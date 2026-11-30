@@ -855,7 +855,7 @@ def _gamma_count(gamma: str, key: str):
     return lambda d: d["dependence_bounds"]["anchor_bounds"][gamma][key]
 
 
-# robustness/study5-posthoc5.json (D129, moved by D130): the registered interval beside placebos of its width.
+# study5-posthoc5.json (D129; moved by D130): the registered interval beside its placebos.
 _P5 = ("by_condition", "s1")
 _P5_REG = (*_P5, "registered_interval")
 _P5_SAME = (*_P5, "placebo_union_plus_the_run_s_registered_width")
