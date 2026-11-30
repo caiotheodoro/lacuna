@@ -52,7 +52,8 @@ aside on integrity: with those counted as not covered it is 269 of 300 (0.857 to
 is 288 of 300 (0.931 to 0.977). The point was closer to the true count than a
 sequence-gap baseline in 223 of the 277 runs, and without the end-state witness the
 interval covered 10. Post hoc, an interval of the same width started at the count the
-logs already hold, which estimates nothing, held it in 261. The bound takes runs as
+logs already hold, which estimates nothing, held it in 261. So coverage does not show
+that the interval is well placed. The bound takes runs as
 independent although they replay shared sessions, an interval with no upper end would
 have counted as covering (none occurred), and this is one rig. Four studies on recorded agent episodes with simulated loss show
 how the estimate fails, each time with no sign in its output: with inexact record
@@ -92,7 +93,13 @@ records by itself, the interval of an estimator named in advance held the true c
 269 of the 277 runs of the primary condition that were left when 23 of the 300 planned
 were set aside on integrity (269 of 300 with those counted as not covered, which reads
 ``not shown''), and its point was closer to the truth than counting sequence gaps or
-counting the union of the logs (\S\ref{sec:s5results}). And the same estimate fails,
+counting the union of the logs (\S\ref{sec:s5results}). That figure is coverage, and
+coverage is not placement: post hoc, an interval of the same width that starts at the
+union of the logs and estimates nothing held the true count in 261 of the same runs.
+What the registered interval adds to its width is read elsewhere, also post hoc and with
+no criterion: its lower end was above the union count in 232 of those runs, and its mean
+interval score is 36.1 actions against 41.9 for that placebo
+(\S\ref{sec:s5results}). And the same estimate fails,
 with nothing in its output to show it, when any of six properties of the deployment
 does not hold (\S\ref{sec:when}). The contributions are these.
 
@@ -101,7 +108,9 @@ does not hold (\S\ref{sec:when}). The contributions are these.
 live rig, two originators and two planes, in which telemetry relays are killed and
 restarted and no loss is simulated: 420 registered runs, one estimator and one criterion
 named in advance, three floors and a sequence-gap baseline beside it
-(\S\ref{sec:s5design}, \S\ref{sec:s5results}).
+(\S\ref{sec:s5design}, \S\ref{sec:s5results}). The criterion is on coverage, which an
+interval that is wide enough reaches wherever it sits, so a placebo of the same width is
+scored beside the estimator, post hoc.
 \item \textbf{Four ways the estimate fails in silence, each with its number.} Records
 matched by what they did and not by an exact id (coverage 0.893 and 0.401, against 0.948
 and 0.946 with exact ids); a channel that no log itemises (0.759); loss that depends on
@@ -321,7 +330,9 @@ runs left, with the artifact's Wilson interval. 23 of the 300 planned \texttt{s1
 with those counted as not covered it is 269 of 300, whose interval straddles the bar and
 reads ``not shown''. The open square is post hoc: 288 of 300, with the 20 runs set aside
 that left a full record scored as they were and the other 3 counted as not covered
-(\S\ref{sec:s5results}). The rows differ in estimator, linkage, loss and unit (replicates
+(\S\ref{sec:s5results}). These squares are coverage, and coverage is not placement: post hoc,
+an interval of the same width that starts at the union count and estimates nothing held the
+true count in 261 of the 277 \texttt{s1} runs. The rows differ in estimator, linkage, loss and unit (replicates
 or runs) and are not one experiment.}
 \label{fig:map}
 \end{figure}
@@ -535,7 +546,11 @@ caveats are fixed by the registration. The bound treats runs as independent, and
 planned runs of a pool draw 24 of the same 72 sessions (below). This is one rig. And an
 interval with no upper end
 would have counted as covering; none occurred in \texttt{s1}, so coverage over bounded
-intervals alone is the same count. Of the eight runs not covered, seven intervals end
+intervals alone is the same count. A fourth caveat is not the registration's and is
+post hoc: coverage is not placement. An interval of the registered width that starts at
+the union count, and estimates nothing, covered 261 of these 277 runs, so P1 as it reads
+does not show that the interval is well placed (the paragraph on what the interval says
+beyond its width, below). Of the eight runs not covered, seven intervals end
 below the true count, by 1 to 5 actions, and one starts 9 above it. The pilot's misses
 are reported beside the verdict, as registered: the interval missed in two of its 20
 runs on recorded sessions and one of its 24 on scripted ones
@@ -549,8 +564,10 @@ the true count, with the artifacts' Wilson 95\% intervals, against the 0.90 bar 
 The first three rows are the registered estimator: on the 277 runs left of the 300
 planned, 23 set aside on integrity; on all 300 with those 23 counted as not covered, which
 reads ``not shown''; and, as an open square, post hoc, with the 20 set aside that left a
-full record scored as they were. Below them are the estimate without the end state, the
-sequence-gap baseline and the three floors; \texttt{union\_bound} covers every run
+full record scored as they were. The open diamond under them is not an estimate: it is
+the post hoc placebo, an interval of the registered width started at the union count,
+and it is drawn to show how much of the coverage above it width alone reaches. Below it
+are the estimate without the end state, the sequence-gap baseline and the three floors; \texttt{union\_bound} covers every run
 because none of its intervals has an upper end. (b) The error of the point in each of the
 277 runs: a box is the quartiles and the median, the whiskers are the 5th and 95th
 percentiles, a dot is a run beyond them and the diamond is the mean. At the right are the
@@ -701,7 +718,9 @@ places the count better than its width alone would.
 \input{tables/study5_s1}
 \caption{Study 5, condition \texttt{s1}: every registered method, the baselines and the
 floors, with their coverage in \texttt{s0} and \texttt{s2}. With the 23 runs set aside
-counted as not covered, P1's coverage is 269 of 300 (``not shown'').}
+counted as not covered, P1's coverage is 269 of 300 (``not shown''). Coverage in this
+table is not placement: the text sets a post hoc placebo of the registered width beside
+it.}
 \label{tab:s1}
 \end{table}
 
@@ -865,7 +884,12 @@ were set aside on integrity; with those counted as not covered it is 269 of 300,
 Wilson interval straddles the bar and reads ``not shown'', and post hoc, with the 20
 that left a full record scored as they were, it is 288 of 300. The point was closer to
 the true count than counting gaps or counting the union, and without the end state the
-interval held the true count in 10 of the same 277 runs. The same estimate fails, with
+interval held the true count in 10 of the same 277 runs. Coverage is not placement:
+post hoc, an interval of the registered width started at the union count, which
+estimates nothing, held the true count in 261 of them, and in the second stressed
+condition in 50 of 51 runs against the registered interval's 49. What the registered
+interval adds to its width shows where its lower end sits, above the union count in 232
+of the 277 runs, and no criterion was registered on that. The same estimate fails, with
 nothing in its output to show it, when records are not linked exactly, when an action
 can take a route no log itemises, when a log loses a batch as one, and, post hoc, when
 loss depends on the action or comes in blocks the interval does not allow for.
@@ -875,7 +899,8 @@ check and the estimate cannot. Four have a failure in the earlier studies, the w
 of another kind has its failure inside study 5, and the first, that no counter can be
 read, is a premise. The next study needs sessions that no two runs share, relays that
 fail independently of each other, a condition in which what the end state hides depends
-on what the logs lose, and a second rig.
+on what the logs lose, a criterion registered on where the interval sits and not only on
+whether it holds the count, and a second rig.
 
 \section*{Disclosures and availability}
 

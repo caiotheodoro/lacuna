@@ -1182,6 +1182,76 @@
         "placebo_union_plus_the_run_s_registered_width",
         "mean_interval_score"
       ]
+    },
+    {
+      "context": "in it, covers [[261]] of the 277 (below)",
+      "source": "artifacts/study5/posthoc5.json",
+      "path": [
+        "by_condition",
+        "s1",
+        "placebo_union_plus_the_run_s_registered_width",
+        "covered"
+      ]
+    },
+    {
+      "context": "covers 261 of the [[277]] (below)",
+      "source": "artifacts/study5/posthoc5.json",
+      "path": [
+        "by_condition",
+        "s1",
+        "placebo_union_plus_the_run_s_registered_width",
+        "runs"
+      ]
+    },
+    {
+      "context": "the placebo holds [[50]] of the 51 runs",
+      "source": "artifacts/study5/posthoc5.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "placebo_union_plus_the_run_s_registered_width",
+        "covered"
+      ]
+    },
+    {
+      "context": "holds 50 of the [[51]] runs against",
+      "source": "artifacts/study5/posthoc5.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "placebo_union_plus_the_run_s_registered_width",
+        "runs"
+      ]
+    },
+    {
+      "context": "runs against [[49]] for the registered",
+      "source": "artifacts/study5/posthoc5.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "registered_interval",
+        "covered"
+      ]
+    },
+    {
+      "context": "and scores [[16.4]] against",
+      "source": "artifacts/study5/posthoc5.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "placebo_union_plus_the_run_s_registered_width",
+        "mean_interval_score"
+      ]
+    },
+    {
+      "context": "scores 16.4 against [[18.7]].",
+      "source": "artifacts/study5/posthoc5.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "registered_interval",
+        "mean_interval_score"
+      ]
     }
   ],
   "paper_abstract": {
@@ -1507,7 +1577,7 @@
         ]
       },
       {
-        "context": "estimates nothing, held it in [[261]].",
+        "context": "estimates nothing, held it in [[261]]. So coverage",
         "source": "artifacts/study5/posthoc5.json",
         "path": [
           "by_condition",

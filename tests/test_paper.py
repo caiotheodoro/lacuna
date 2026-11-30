@@ -630,6 +630,135 @@ def test_v1_quotes_the_counts_the_verdict_artifact_holds():
     assert v["primary"]["P1_clauses"] == {"coverage": "pass", "unbounded": "pass"}
 
 
+# --- coverage is not placement (D129, D130) ----------------------------------
+# P1 counts runs whose interval holds the true count, and a post hoc placebo of the same
+# width with no estimate in it reaches the same bar. Wherever the paper quotes the count
+# of the pass, the part of the paper it is in says so, with the placebo's count.
+
+PLACEBO_BESIDE = (
+    r"\b261\b",  # the runs the placebo held
+    r"estimates nothing",  # what the placebo is
+    r"[Cc]overage is not placement|is well placed",  # what follows from it
+)
+# The parts a reader may take the pass from alone. The abstract is not a \section.
+PLACEMENT_PARTS = ("abstract", "Introduction", "Study 5: results", "Limitations", "Conclusion")
+
+
+def _part(tex: str, title: str) -> str:
+    if title == "abstract":
+        return claims_lib.squash(
+            tex.split("\\begin{abstract}", 1)[1].split("\\end{abstract}", 1)[0]
+        )
+    return _section(tex, title)
+
+
+def _parts_with_the_pass(tex: str) -> list[str]:
+    """Every part of the paper that quotes the count of the pass: the abstract and each
+    \\section, the appendices included."""
+    titles = ["abstract", *re.findall(r"\\section\{([^}]+)\}", tex)]
+    return [title for title in titles if PASS.search(_part(tex, title))]
+
+
+def _placement_problems(tex: str) -> list[str]:
+    problems = []
+    for title in _parts_with_the_pass(tex):
+        part = _part(tex, title)
+        missing = [need for need in PLACEBO_BESIDE if not re.search(need, part)]
+        if missing:
+            problems.append(f"{title}: quotes the pass without {missing}")
+    for title in PLACEMENT_PARTS:
+        if not PASS.search(_part(tex, title)) and title != "Limitations":
+            problems.append(f"{title}: no longer quotes the pass; the gate reads nothing there")
+    if "\\item \\textbf{Coverage is not placement.}" not in tex:
+        problems.append("Limitations: no item 'Coverage is not placement'")
+    return problems
+
+
+@pytest.mark.skipif(not V1.exists(), reason="lacuna-v1.tex not written")
+def test_v1_never_quotes_the_pass_without_the_placebo_beside_it():
+    """The abstract, the introduction, the results and the conclusion each quote 269 of
+    277, and each says in its own words that a placebo of the same width held 261, that
+    it estimates nothing, and that coverage is therefore not placement."""
+    tex = V1.read_text()
+    assert set(_parts_with_the_pass(tex)) >= set(PLACEMENT_PARTS) - {"Limitations"}
+    assert not _placement_problems(tex), "\n".join(_placement_problems(tex))
+    # The count is the artifact's, and it does reach the bar: that is the objection.
+    s1 = _art("study5/posthoc5.json")["by_condition"]["s1"]
+    same = s1["placebo_union_plus_the_run_s_registered_width"]
+    assert (same["covered"], same["runs"]) == (261, 277), "PLACEBO_BESIDE quotes another count"
+    assert same["wilson_lo"] >= 0.90
+    assert same["coverage_clause_as_registered_would_read"] == "pass"
+
+
+@pytest.mark.skipif(not V1.exists(), reason="lacuna-v1.tex not written")
+@pytest.mark.parametrize(
+    ("title", "sentence"),
+    [
+        ("abstract", "which estimates nothing, held it in 261."),
+        ("Introduction", "estimates nothing held the true count in 261 of the same runs."),
+        ("Study 5: results", "and estimates nothing, covered 261 of these 277 runs"),
+        ("Conclusion", "estimates nothing, held the true count in 261 of them"),
+    ],
+)
+def test_the_placement_gate_fires_when_a_part_drops_the_placebo(title, sentence):
+    tex = V1.read_text()
+    assert tex.replace("\n", " ").count(sentence) == 1, f"{sentence!r} is not in the paper once"
+    changed = re.sub(re.escape(sentence).replace("\\ ", r"\s+"), "held it.", tex)
+    assert changed != tex
+    if title == "Study 5: results":
+        # The results also carry the placebo's own paragraph; without both, the gate fires.
+        head = "\\paragraph{What the interval says beyond its width (post hoc).}"
+        start = changed.index(head)
+        changed = changed[:start] + changed[changed.index("\\begin{table}", start) :]
+    assert any(p.startswith(f"{title}:") for p in _placement_problems(changed))
+
+
+@pytest.mark.skipif(not V1.exists(), reason="lacuna-v1.tex not written")
+def test_the_conclusion_keeps_the_condition_in_which_the_placebo_held_more_runs():
+    """A negative result stays visible: in `s2` the placebo held more runs than the
+    registered interval, and the conclusion says so beside the `s1` figure."""
+    s2 = _art("study5/posthoc5.json")["by_condition"]["s2"]
+    same, reg = s2["placebo_union_plus_the_run_s_registered_width"], s2["registered_interval"]
+    assert same["covered"] > reg["covered"] and same["runs"] == reg["runs"]
+    assert same["mean_interval_score"] < reg["mean_interval_score"]
+    want = (
+        f"in {same['covered']} of {same['runs']} runs against the registered interval's "
+        f"{reg['covered']}"
+    )
+    assert want in _section(V1.read_text(), "Conclusion")
+    assert f"it held {same['covered']} of {same['runs']} against {reg['covered']}" in _section(
+        V1.read_text(), "Limitations"
+    )
+
+
+def test_the_results_figure_draws_the_placebo_under_the_primary_rows():
+    """Generated, not typed: the placebo's row is the artifact's cell, it sits after the
+    registered estimator's rows and before every other method, in a style of its own, and
+    it has no row in the panel of points, because it has no point."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import paper_tables
+
+    d = paper_tables.study5_results_rows()
+    styles = [r["style"] for r in d["coverage"]]
+    assert styles == ["study5", "study5", "study5_post_hoc", "placebo"] + ["comparator"] * 2 + (
+        ["floor"] * 3
+    )
+    (row,) = [r for r in d["coverage"] if r["style"] == "placebo"]
+    same = _art("study5/posthoc5.json")["by_condition"]["s1"][
+        "placebo_union_plus_the_run_s_registered_width"
+    ]
+    assert (row["covered"], row["runs"]) == (same["covered"], same["runs"])
+    assert (row["value"], row["lo"], row["hi"]) == pytest.approx(
+        (same["covered"] / same["runs"], same["wilson_lo"], same["wilson_hi"]), abs=1e-12
+    )
+    assert row["label"].startswith("post hoc placebo") and row["runs"] == d["runs"]
+    assert "placebo" not in [r["estimator"] for r in d["errors"]]
+    caption = _section(V1.read_text(), "Study 5: results")
+    assert "The open diamond under them is not an estimate" in caption
+    figures = (ROOT / "scripts" / "paper_figures.py").read_text()
+    assert '"placebo": ("D", "white")' in figures
+
+
 POST_HOC_2 = "\\paragraph{Two descriptions made after the verdicts were read.}"
 # What the owner's decision (D107) has beside the two descriptions wherever they are quoted.
 FENCE_2 = (
@@ -1203,6 +1332,8 @@ BODY_CLAIMS: dict[str, list[dict]] = {
         ),
         cell("post hoc: [[288]] of 300", POST3, *_SCORED, "no_record_as_uncovered", "covered"),
         cell("post hoc: 288 of [[300]]", POST3, *_SCORED, "no_record_as_uncovered", "runs"),
+        cell("true count in [[261]] of the 277 \\texttt{s1} runs", POST5, *_P5_SAME, "covered"),
+        cell("in 261 of the [[277]] \\texttt{s1} runs", POST5, *_P5_SAME, "runs"),
         cell(
             "with the [[20]] runs set aside that left a full record",
             POST3,
@@ -1590,6 +1721,9 @@ BODY_CLAIMS: dict[str, list[dict]] = {
         ),
         # The figure's caption.
         stated("against the [[0.90]] bar (dashed). The first three rows", PREREG5),
+        # The fourth caveat of P1: the placebo beside the pass (posthoc5.json, D130).
+        cell("covered [[261]] of these 277 runs", POST5, *_P5_SAME, "covered"),
+        cell("covered 261 of these [[277]] runs", POST5, *_P5_SAME, "runs"),
         # What the interval says beyond its width, post hoc (posthoc5.json, D129).
         cell("hid a median of [[22]] actions", POST5, *_P5, "actions_in_no_log", "median"),
         cell(
@@ -1895,6 +2029,16 @@ BODY_CLAIMS[S_INTRO] = [
     again("as 0.254 and [[0.574]].", S_EARLIER, "on a third ([[0.574]])"),
     again("interval covered [[10]] of the same 277 runs (", S_RESULTS, _Q3_COVERED),
     again("covered 10 of the same [[277]] runs (", S_RESULTS, _Q3_RUNS),
+    # Coverage is not placement (posthoc5.json, D129 and D130): the placebo beside the pass.
+    cell("true count in [[261]] of the same runs", POST5, *_P5_SAME, "covered"),
+    cell(
+        "union count in [[232]] of those runs",
+        POST5,
+        *_P5_REG,
+        "lower_end_above_the_union_count",
+    ),
+    cell("score is [[36.1]] actions against", POST5, *_P5_REG, "mean_interval_score"),
+    cell("against [[41.9]] for that placebo", POST5, *_P5_SAME, "mean_interval_score"),
 ]
 
 BODY_CLAIMS[S_WHEN] = [
@@ -1956,8 +2100,21 @@ BODY_CLAIMS[S_CONCLUSION] = [
     ),
     again("it is [[288]] of 300. The point", S_RESULTS, "and [[288]] of 300 with the"),
     again("it is 288 of [[300]]. The point", S_RESULTS, "and 288 of [[300]] with the"),
-    again("true count in [[10]] of the same 277 runs. The same", S_RESULTS, _Q3_COVERED),
-    again("in 10 of the same [[277]] runs. The same", S_RESULTS, _Q3_RUNS),
+    again("true count in [[10]] of the same 277 runs. Coverage", S_RESULTS, _Q3_COVERED),
+    again("in 10 of the same [[277]] runs. Coverage", S_RESULTS, _Q3_RUNS),
+    # Coverage is not placement (posthoc5.json, D129 and D130), with the condition in
+    # which the placebo held more runs than the registered interval.
+    cell("true count in [[261]] of them", POST5, *_P5_SAME, "covered"),
+    cell("in [[50]] of 51 runs against", POST5, *_P5_S2_SAME, "covered"),
+    cell("in 50 of [[51]] runs against", POST5, *_P5_S2_SAME, "runs"),
+    cell("registered interval's [[49]]. What", POST5, *_P5_S2, "registered_interval", "covered"),
+    cell(
+        "union count in [[232]] of the 277 runs",
+        POST5,
+        *_P5_REG,
+        "lower_end_above_the_union_count",
+    ),
+    cell("in 232 of the [[277]] runs, and no", POST5, *_P5, "runs"),
 ]
 
 BODY_CLAIMS[S_REGISTRATIONS] = [
