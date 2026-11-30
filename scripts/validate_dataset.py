@@ -282,6 +282,9 @@ LOCAL_ONLY_DIRS = ("rig/runs",)
 NOT_SHIPPED = {
     *STUDY4_RESULTS,
     *STUDY5_NOT_SHIPPED,
+    "availability.json",
+    "floor/report.json",
+    "study6/design.json",
     "derived.json",
     "robustness/bypass-counterfactuals.json",
     "robustness/bypass-analysis-confirm.json",

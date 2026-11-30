@@ -488,6 +488,20 @@ NOT_SHIPPED = {
         "the registered interval beside placebos of its width, post hoc (D129), written "
         f"after the dataset revision that carries study 5; held for the next revision; {_S5_REPO}"
     ),
+    "availability.json": (
+        "what the registries answered about the deposits, the package and this dataset "
+        "(D124), with the time of the lookup: a record about the release, not a result; it "
+        "holds URLs and hostnames, which the privacy gate refuses; in the code repository"
+    ),
+    "floor/report.json": (
+        "the floor report (D125): every method beside union_bound, post hoc, written after "
+        "the published dataset revision; its row labels read as addresses to the privacy "
+        "gate, which refuses the file; in the code repository"
+    ),
+    "study6/design.json": (
+        "design arithmetic for study 6 (D127), a study that has not run: no result; held "
+        "for the revision that carries study 6, if it runs; in the code repository"
+    ),
     "study5/host/pmset-2026-11-16.txt": (
         "the power log of the machine that made study 5's runs (D112): a record of the "
         f"owner's laptop, not a result; {_S5_REPO}"
