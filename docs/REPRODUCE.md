@@ -1,0 +1,81 @@
+# Reproducing from a clone
+
+What a clone of this repository can regenerate, what it needs, and what a run of it on
+record gave. The decision trail on reproduction is D60 and D119 to D121 in
+`docs/DECISIONS.md`; this file adds no claim about a result.
+
+## What is needed
+
+| For | Tool | Notes |
+|---|---|---|
+| everything | `git`, `make`, [`uv`](https://docs.astral.sh/uv/) | `uv` downloads the interpreter and the packages `uv.lock` names. |
+| `make paper` | [`tectonic`](https://tectonic-typesetting.github.io/) | Downloads its TeX bundle on the first build. |
+| `make paper-check` | `pdftotext` (poppler-utils) | It reads the built PDF; without it the target fails, it does not skip. |
+| `make rig-smoke` | `docker` | Not part of any target below. |
+
+No key and no GPU. `make validate` needs no network after `make install`.
+
+The repository does not pin an interpreter: `uv` takes the newest one it finds or can
+download that satisfies `requires-python`. CI runs 3.11. To choose, set `UV_PYTHON`
+before `make install` (`UV_PYTHON=3.11 make install`). The versions each recorded run
+got are in its report, below.
+
+## One command
+
+```bash
+make repro-fresh
+```
+
+`scripts/fresh_clone_repro.py` clones `HEAD` into an empty temporary directory, so it
+starts with the committed tree and nothing else (no `.venv`, no PDF, no ignored file),
+and runs there, in order:
+
+| Step | Command | Passes when |
+|---|---|---|
+| `install` | `make install` | exit 0 and `uv.lock` unchanged |
+| `lint`, `test`, `privacy-gate` | the three parts of `make validate` | exit 0 |
+| `card` | `make card` | `MEASUREMENT_CARD.json` comes out as committed |
+| `tables` | `scripts/paper_tables.py` | every file under `paper/tables` comes out as committed |
+| `figures` | `scripts/paper_figures.py` | every file under `paper/figures` comes out as committed |
+| `paper` | `make paper` | `paper/lacuna-v1.build.json` comes out as committed: the PDF built here has the SHA-256 recorded there |
+| `paper-check` | `make paper-check` | exit 0 |
+| `dist-check` | `make dist-check` | exit 0 |
+| `repro-headline` | `scripts/repro_headline.py` | exit 0; its own report is embedded |
+
+"Comes out as committed" is `git status --porcelain` printing nothing in the clone after
+the step. A step that exits 0 and leaves a difference fails.
+
+A step whose tool is missing is recorded as `unavailable` and the run ends `incomplete`
+with exit status 2; it is not counted as passed. `make dataset` is left out by default:
+its publish dry-run runs `tests/test_dataset.py` and `tests/test_dataset_mutations.py`
+against the built `dataset/` under a time limit of its own
+(`scripts/publish_dataset.py`), which is the longest step here. Ask for it with
+`make repro-fresh REPRO_FRESH_ARGS="--steps install,dataset"`. Other arguments:
+`--python 3.11`, `--ref <commit>`, `--skip <steps>`, `--keep <dir>`, `--report <file>`.
+
+`repro-headline` passing is not an exact reproduction on every machine. The four
+estimators that fit a W1:W2 term at `fin_mid_rho100` are held to a declared envelope
+(D121), and the embedded report says `envelope` and lists each cell that differs when
+they are not identical to the artifact.
+
+## Runs on record
+
+`tests/fixtures/repro/fresh_clone*.json` are reports this script wrote, one per
+interpreter. Each names the commit it cloned, the machine, the interpreter and numpy the
+clone got, the versions of `uv`, `tectonic` and `pdftotext`, and each step's command,
+exit status and wall-clock seconds (how long the command ran there, not effort). They
+are fixtures under `tests/`, not artifacts: no number in the paper or the README is
+sourced from them. `tests/test_fresh_clone_repro.py` holds each report to its own
+steps: a verdict of `reproduced` with a failed or unavailable step in it fails the test.
+
+A report is about the commit it names. Commits after it that change what a step reads
+are not covered until the script is run again.
+
+## What a clone cannot regenerate
+
+- The live episodes (`artifacts/episodes/`) and the study-5 rig runs came from models
+  and containers; they are recorded, and the replays and analyses read the records.
+- The raw rig runs (`artifacts/rig/runs/`) are not in the repository; their summaries
+  are.
+- The simulator sweep (`make sim`) and the analysis scripts other than the ones above
+  are not rerun by `make repro-fresh`. Each writes the artifact its docstring names.
