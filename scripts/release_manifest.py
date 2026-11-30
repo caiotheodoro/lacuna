@@ -4,7 +4,9 @@
   uv run python scripts/release_manifest.py                # HEAD, into artifacts/release/
   uv run python scripts/release_manifest.py --hub          # also compare with the published dataset
   uv run python scripts/release_manifest.py --check        # exit 1 if the recorded commit does not
-                                                           # build what the manifest says
+                                                           # build what the manifest says, or
+                                                           # HEAD is not that commit's content
+  uv run python scripts/release_manifest.py --tip          # the second half alone: no rebuild
 
 Uploads nothing and has no code that could. It reads the Hub's public file listing when
 `--hub` is given, with no key, and writes what came back with the time of the lookup; a
@@ -17,8 +19,20 @@ copy, so an uncommitted edit cannot reach it and the card names the commit and n
 `-dirty`. Each is built twice, and the manifest is written only if the two builds agree
 byte for byte; that is the determinism it claims, on one machine and one zlib.
 
-The manifest of commit C is committed after C, so the commit that holds it is a later
-one. `--check` rebuilds C, which must be in the clone's history.
+Which commit the manifest names. A commit cannot hold its own manifest: the file would
+have to carry the id of a commit that contains the file. So the manifest names the
+release commit C and is committed in the next commit, the holder. The rule that makes
+"the manifest at the tip is the tip's" true is that the holder is C plus the manifest:
+its tree differs from C's in artifacts/release/manifest.json and in no other file.
+`content_sha256` is the hash of C's file listing (mode, blob id, path) without that one
+path. The same hash of HEAD must equal it, which `tip_problems` checks from HEAD alone,
+so a shallow clone can check it. A commit made on top of the holder that changes any
+other file fails it, and so does a manifest committed together with another change: the
+manifest is then of a commit that is not the tip, and is regenerated. Archives are named
+for C, a release is tagged at C, and no archive carries a manifest (scripts/
+release_bundle.py, NOT_PACKED): the one in C's own tree describes an earlier commit.
+
+`--check` rebuilds C, which must be in the clone's history, and then checks the tip.
 
 Whether a credential for the Hub was present is recorded as a yes or no from the
 environment's variable names and the token file's existence. No value is read.
@@ -44,7 +58,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import release_bundle as rb  # noqa: E402
 
 OUT = ROOT / "artifacts" / "release" / "manifest.json"
-SCHEMA = "lacuna-release-manifest/1"
+MANIFEST_PATH = "artifacts/release/manifest.json"
+SCHEMA = "lacuna-release-manifest/2"
 REPO = "caiotheodoro/lacuna-capture-histories"
 HUB = "https://huggingface.co"
 HUB_REVISION = "v1.0.0"
@@ -82,6 +97,14 @@ def folder_files(folder: Path) -> dict[str, dict]:
 def digest(files: dict[str, dict]) -> str:
     """One hash for a file set: of the `sha256  path` lines in byte order of path."""
     return _sha256("".join(f"{f['sha256']}  {p}\n" for p, f in files.items()).encode())
+
+
+def content_digest(repo: Path | None = None, ref: str = "HEAD") -> str:
+    """One hash for every file of a commit but the manifest: mode, blob id and path."""
+    listing = rb._git(repo or ROOT, "ls-tree", "-r", "-z", "--full-tree", f"{ref}^{{commit}}")
+    skip = MANIFEST_PATH.encode()
+    keep = [r for r in listing.split(b"\0") if r and r.split(b"\t", 1)[1] != skip]
+    return _sha256(b"".join(r + b"\0" for r in keep))
 
 
 def bundle_record(index: dict, archives: dict[str, bytes]) -> dict:
@@ -196,8 +219,11 @@ def plan(repo: Path = ROOT, ref: str = "HEAD") -> dict:
         "schema": SCHEMA,
         "about": "Written by scripts/release_manifest.py from the commit below. Hashes are "
         "SHA-256 unless named git_blob. Each part was built twice and the two builds were "
-        "equal byte for byte, on one machine. Nothing was uploaded by the script.",
+        "equal byte for byte, on one machine. Nothing was uploaded by the script. The "
+        "commit that holds this file is a later one: it is the commit below plus "
+        f"{MANIFEST_PATH} and no other change, and content_sha256 is what holds it to that.",
         "commit": index["commit"],
+        "content_sha256": content_digest(repo, index["commit"]),
         "tree": index["tree"],
         "source_date_epoch": index["source_date_epoch"],
         "builds_compared": 2,
@@ -230,12 +256,58 @@ def problems(path: Path = OUT, repo: Path = ROOT) -> list[str]:
     except (OSError, ValueError, KeyError, ManifestError, rb.BundleError) as e:
         return [f"{path.name}: {e}"]
     why = []
-    for part in ("commit", "tree", "source_date_epoch", "bundle", "dataset"):
+    for part in ("commit", "tree", "content_sha256", "source_date_epoch", "bundle", "dataset"):
         if recorded.get(part) != fresh[part]:
             why.append(f"{part} is not what commit {fresh['commit'][:12]} builds")
     if recorded.get("uploaded") is not False:
         why.append("`uploaded` is not false: this script uploads nothing")
     return why
+
+
+def _changed(repo: Path, commit: str, head: str) -> list[str] | None:
+    """The files other than the manifest that differ between two commits, if both are here."""
+    r = subprocess.run(
+        ["git", "-C", str(repo), "diff", "--name-only", "-z", commit, head, "--"],
+        capture_output=True,
+    )
+    if r.returncode != 0:
+        return None
+    return sorted(p for p in r.stdout.decode().split("\0") if p and p != MANIFEST_PATH)
+
+
+def tip_problems(path: Path = OUT, repo: Path | None = None) -> list[str]:
+    """Why HEAD is not the commit the manifest names plus the manifest. Rebuilds nothing.
+
+    Reads HEAD's tree and nothing older, so it answers in a shallow clone. The files that
+    differ are listed only when the named commit is in the clone.
+    """
+    repo = repo or ROOT
+    try:
+        recorded = json.loads(path.read_text())
+        if recorded.get("schema") != SCHEMA:
+            return [f"schema is {recorded.get('schema')!r}, not {SCHEMA!r}"]
+        commit, want = recorded.get("commit"), recorded.get("content_sha256")
+        if not isinstance(commit, str) or not isinstance(want, str):
+            return [f"{path.name}: no commit or no content_sha256"]
+        head = rb._git(repo, "rev-parse", "--verify", "HEAD^{commit}").decode().strip()
+        got = content_digest(repo, head)
+    except (OSError, ValueError, rb.BundleError) as e:
+        return [f"{path.name}: {e}"]
+    if got == want:
+        return []
+    changed = _changed(repo, commit, head)
+    if changed is None:
+        what = "that commit is not in this clone, so the files that differ are not listed"
+    elif not changed:
+        what = "no other file differs, so content_sha256 is not that commit's"
+    else:
+        more = f" and {len(changed) - 5} more" if len(changed) > 5 else ""
+        what = f"{len(changed)} other file(s) differ: {', '.join(changed[:5])}{more}"
+    return [
+        f"{path.name} names commit {commit[:12]}, and HEAD ({head[:12]}) is not that commit "
+        f"plus the manifest: {what}. Run `make release-manifest` at the commit to release "
+        "and commit the manifest alone."
+    ]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -245,12 +317,25 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--hub", action="store_true", help="compare with the published dataset")
     p.add_argument("--hub-revision", default=HUB_REVISION)
     p.add_argument("--check", action="store_true", help="verify --out; write nothing")
+    p.add_argument(
+        "--tip", action="store_true", help="verify that --out is HEAD's; no rebuild, no write"
+    )
     a = p.parse_args(argv)
     try:
-        if a.check:
-            why = problems(a.out)
-            print("\n".join(why) if why else f"{a.out.name} is what its commit builds")
+        if a.tip:
+            why = tip_problems(a.out)
+            print("\n".join(why) if why else f"{a.out.name} names the content of HEAD")
             return 1 if why else 0
+        if a.check:
+            why = problems(a.out) + tip_problems(a.out)
+            print("\n".join(why) if why else f"{a.out.name} is what its commit builds, at HEAD")
+            return 1 if why else 0
+        if a.out.resolve() == OUT.resolve() and content_digest(ref=a.ref) != content_digest():
+            # The committed manifest is the tip's. One of another commit goes elsewhere.
+            raise ManifestError(
+                f"{a.ref} is not HEAD's content, and {MANIFEST_PATH} is the manifest of the "
+                "tip: give --out for the manifest of another commit"
+            )
         m = plan(ref=a.ref)
     except (ManifestError, rb.BundleError) as e:
         print(f"release-manifest: {e}", file=sys.stderr)
@@ -269,6 +354,8 @@ def main(argv: list[str] | None = None) -> int:
         h = m["hub"]
         print(f"hub {h['revision']}: {h.get('error') or h['counts']}")
     print(f"wrote {a.out}; nothing was uploaded")
+    if a.out.resolve() == OUT.resolve():
+        print(f"commit it alone: the commit that holds it is {m['commit'][:12]} plus this file")
     return 0
 
 

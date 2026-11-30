@@ -91,11 +91,19 @@ FROZEN = (
     "scripts/study5_posthoc3.py",
 )
 
-# name -> (what it is, patterns, where it may go). `source` is the whole commit; the
-# others are parts of it for a reader who wants one thing.
+# The record scripts/release_manifest.py writes about a commit. It is committed after the
+# commit it describes, so the copy in a commit's tree describes an earlier commit and
+# never this one. No archive carries it: unpacked beside archives named for this commit
+# it would read as their manifest. The index lists it under `files` with no component.
+NOT_PACKED = ("artifacts/release/manifest.json",)
+
+# name -> (what it is, patterns, where it may go). `source` is the whole commit but for
+# NOT_PACKED; the others are parts of it for a reader who wants one thing.
 COMPONENTS: dict[str, dict] = {
     "source": {
-        "about": "Every file of the commit: code, tests, scripts, rig, docs, paper, artifacts.",
+        "about": "Every file of the commit: code, tests, scripts, rig, docs, paper, artifacts. "
+        "Not artifacts/release/manifest.json: the copy a commit holds describes an earlier "
+        "commit, and this commit's is published beside the archives.",
         "include": ("*",),
         "targets": ("github-release",),
     },
@@ -205,6 +213,7 @@ def members(files: dict, spec: dict, closed: set[str] = frozenset()) -> list[str
         keep -= closed
     else:
         keep |= {p for p in COMMON if p in files}
+    keep -= set(NOT_PACKED)
     return sorted(keep, key=lambda p: p.encode())
 
 
