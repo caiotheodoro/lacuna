@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import study5_lib as lib  # noqa: E402
 import study5_runs as s5  # noqa: E402
 import study6_design as sd  # noqa: E402
+import study6_registration as sr  # noqa: E402
 import study6_runs as s6  # noqa: E402
 
 from lacuna.rig.stress import CONDITIONS  # noqa: E402
@@ -322,6 +323,143 @@ def test_what_a_registration_would_hold_a_run_to(tmp_path):
     )
     assert s6.made_as_planned(folder, "h", "s1") == []
     assert s6.made_as_planned(folder, "g", "s1") and s6.made_as_planned(folder, "h", "s0")
+
+
+# What a registration is, and the draft of one -----------------------------------------
+
+
+def a_registration(tmp_path: Path, plan_runs: list[dict]) -> tuple[dict, Path]:
+    """A file with nothing missing, against a text and a tag that exist only in the test."""
+    text = tmp_path / "PREREG-STUDY6.md"
+    text.write_text("frozen\n")
+    reg = {
+        "commit": "c0ffee", "tag": "prereg-study6", "prereg_sha256": s6.sha256_file(text),
+        "source_sha256": "a",
+        "driver_sha256": s6.sha256_file(ROOT / "scripts" / "rig_run.py"),
+        "lock_sha256": s6.sha256_file(ROOT / "uv.lock"),
+        "configs": {"x": "1"}, "images": {"y": "2"}, "params": {"sessions": 24},
+        "runs": {
+            r["run"]: {"condition": r["condition"], "seed": r["seed"], "pool": r["pool"],
+                       "sessions_sha256": "h"}
+            for r in plan_runs
+        },
+        "decisions": {
+            name: {"answer": "an answer", "decided_by": "owner", "decision_entry": "D999"}
+            for name in s6.OWNER_DECISIONS
+        },
+        "predictions": {"r0": "one", "r1": "two"},
+    }  # fmt: skip
+    return reg, text
+
+
+def signed(tag: str) -> dict:
+    return {"commit": "c0ffee", "signed": True}
+
+
+def test_only_a_whole_registration_is_one(tmp_path):
+    plan_runs = s6.runs({"r0": (2, 80000), "r1": (4, 81000)})
+    reg, text = a_registration(tmp_path, plan_runs)
+    assert s6.registration_problems(reg, plan_runs, text, signed) == []
+
+    def said(change: dict, **kw) -> str:
+        args = {"prereg": text, "tag": signed, **kw}
+        found = s6.registration_problems({**reg, **change}, plan_runs, **args)
+        assert found, change
+        return "; ".join(found)
+
+    assert s6.registration_problems(None, plan_runs, text, signed)
+    assert s6.registration_problems({}, plan_runs, text, signed)
+    for key in s6.REGISTRATION_KEYS:
+        assert f"it has no {key}" in said({key: None})
+    assert "no text is frozen" in said({}, prereg=tmp_path / "absent.md")
+    assert "not the text" in said({"prereg_sha256": "other"})
+    assert "does not exist" in said({}, tag=lambda t: {"commit": None, "signed": False})
+    assert "not on the registered commit" in said({"commit": "other"})
+    assert "no signature" in said({}, tag=lambda t: {"commit": "c0ffee", "signed": False})
+    one = s6.OWNER_DECISIONS[0]
+    rest = {k: v for k, v in reg["decisions"].items() if k != one}
+    assert f"decision {one} has no answer" in said({"decisions": rest})
+    assert "has no answer" in said({"decisions": {**rest, one: {"answer": " "}}})
+    for not_owner in (
+        {"answer": "x", "decided_by": "assistant", "decision_entry": "D999"},
+        {"answer": "x", "decided_by": "owner"},
+    ):
+        assert "not recorded as the owner's" in said({"decisions": {**rest, one: not_owner}})
+    assert "condition r1 has no prediction" in said({"predictions": {"r0": "one"}})
+    assert "not the registered plan" in said({"runs": dict(list(reg["runs"].items())[1:])})
+    name = plan_runs[0]["run"]
+    no_hash = {**reg["runs"], name: {**reg["runs"][name], "sessions_sha256": ""}}
+    assert "no sessions hash" in said({"runs": no_hash})
+    assert "not an object" in said({"runs": {**reg["runs"], name: "x"}})
+    assert "registered driver" in said({"driver_sha256": "z"})
+    assert "registered lock" in said({"lock_sha256": "z"})
+
+    with_r2 = s6.runs({"r1": (2, 81000), "r2": (2, 82000)})
+    reg2, _ = a_registration(tmp_path, with_r2)
+    reg2["predictions"] = {"r1": "one", "r2": "two"}
+    assert "condition r2 has no schedule in the driver" in "; ".join(
+        s6.registration_problems(reg2, with_r2, text, signed)
+    )
+
+
+def test_the_tag_of_a_registration_does_not_exist():
+    assert s6.tag_state("prereg-study6") == {"commit": None, "signed": False}
+    assert not s6.PREREG.exists(), "a frozen text of study 6 exists: this file's premise is gone"
+
+
+@pytest.mark.parametrize("content", ["", "{}", "[]", '{"registered": true}', None])
+def test_go_refuses_a_file_that_is_not_a_registration(tmp_path, content):
+    """A file at the path is not enough; nor is a whole one with no frozen text and no tag."""
+    out = tmp_path / "runs"
+    out.mkdir()
+    file = tmp_path / "registered.json"
+    if content is None:
+        reg, _ = a_registration(tmp_path, s6.runs())
+        content = json.dumps(reg)
+    file.write_text(content)
+    done = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "study6_runs.py"), "--go",
+         "--out", str(out), "--registered", str(file)],
+        capture_output=True,
+        text=True,
+        env={"PYTHONPATH": str(ROOT / "src"), "PATH": "/usr/bin:/bin"},
+    )  # fmt: skip
+    assert done.returncode != 0 and "is not a registration of study 6" in done.stderr
+    assert list(out.iterdir()) == []
+
+
+def test_the_committed_draft_is_what_the_committed_inputs_give():
+    doc = sr.build()
+    assert sr.OUT.read_text() == json.dumps(doc, indent=1) + "\n"
+    page = sr.DOC.read_text()
+    assert page == sr.with_block(page, sr.render(doc))
+
+
+def test_the_draft_decides_nothing_and_registers_nothing():
+    doc = json.loads(sr.OUT.read_text())
+    assert [d["id"] for d in doc["decisions"]] == list(s6.OWNER_DECISIONS)
+    for d in doc["decisions"]:
+        assert d["answer"] is None and d["decided_by"] is None, d["id"]
+        assert d["options"] and d["question"].endswith("?"), d["id"]
+    assert all(v is None for v in doc["predictions"].values())
+    found = sr.blockers()
+    assert doc["blocks_a_freeze"] == found and doc["registered"] is False
+    for name in s6.OWNER_DECISIONS:
+        assert f"decision {name} is open" in found
+    assert any("PREREG-STUDY6.md does not exist" in b for b in found)
+    assert s6.registration_problems(doc, s6.runs({"r1": (2, 81000)}))
+    page = sr.DOC.read_text()
+    assert "Not a registration, not frozen, and nothing has been run" in page
+    assert sr.DOC.name != s6.PREREG.name and not sr.DOC.name.startswith("PREREG-")
+
+
+def test_the_draft_names_a_source_for_every_figure_it_takes_from_study_5():
+    doc = json.loads(sr.OUT.read_text())
+    for name, digest in doc["inputs_sha256"].items():
+        assert s6.sha256_file(ROOT / name) == digest, name
+    for part in ("run_size", "position"):
+        assert doc[part]["source"].startswith("artifacts/study5/confirm.json")
+    assert "post hoc" in doc["position"]["status"].lower()
 
 
 # The design arithmetic --------------------------------------------------------------
