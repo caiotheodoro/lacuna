@@ -101,6 +101,8 @@ Terms:
 
 ```bash
 pip install lacuna-mse    # the command and the import package are both `lacuna`
+# The map and the three logs below are files of this repository, not of the wheel:
+# run the rest from a clone.
 W=tests/fixtures/rig/run/witnesses
 lacuna lint --map rig/map.toml
 lacuna table --map rig/map.toml --in spans=$W/spans.jsonl --in logs=$W/logs.jsonl --in env=$W/env.jsonl
@@ -186,7 +188,15 @@ trail is in `docs/DECISIONS.md` (D44–D54, D61–D73, D92–D95).
 - `src/lacuna/envs/`: back-office kernel with a hidden ground-truth ledger, tools, gateway
   log, harness trace; `bypass.py` adds the `run_script` batch tool (D61)
 - `src/lacuna/thinning.py`: post-hoc logging loss over recorded episodes
+- `src/lacuna/rig/`, `rig/`: the rig of study 5 (originators, relays, stress, integrity
+  rules); `rig/` is frozen with the registration
+- `src/lacuna/cli.py`, `src/lacuna/mapfile.py`, `src/lacuna/ingest/`: the `lacuna`
+  command and the map files that read a deployment's own logs
 - `scripts/`: simulation, episode running, thinning, and the table renderers the docs quote
+- `artifacts/`: what every quoted number is read from; `MEASUREMENT_CARD.json` is built
+  from them by `make card`
+- `docs/`: the registrations (frozen), `DECISIONS.md` (the dated log), the findings and
+  `GUIDE.md`; `llms.txt` is a short index of all of it for a language model
 
 ## Run
 
@@ -212,7 +222,24 @@ uv run python scripts/test_hypotheses.py --run confirm
 
 `scripts/thin_episodes.py` overwrites `artifacts/thinning/` unless given `--out`. The same
 cell can read differently across tables because it was run on more than one set of loss
-seeds; the report's appendix lists each.
+seeds; the appendix of the archived report (`paper/archive/lacuna.tex`) lists each.
+
+What can be rerun from a clone, and what it needs:
+
+| Command | What it reruns | Needs |
+|---|---|---|
+| `make validate` | lint, the tests (the claim gates on this file and on the paper's source among them), the privacy gate | `uv`; no key, no network after `make install` |
+| `make repro-headline` | the registered held-out replay and H1-H4, exact and bounded as described above | `uv`; no key, no network |
+| `make paper`, then `make paper-check` | the tables and figures from the artifacts, the PDF, and the checks of the built paper | `tectonic`, `pdftotext` |
+| `make dataset` | the dataset build and a dry run of its publication; uploads nothing | the `dataset` dependency group |
+| `uv run python scripts/check_availability.py` | the registry lookups behind the availability table below, into `artifacts/availability.json` | network; no key |
+| `make rig-smoke` | one unstressed run of the study-5 rig | docker |
+
+Not rerunnable from a clone: the live agent episodes (a paid model API) and the 420 rig
+runs of study 5 as they were made (one laptop; their records are sealed in
+`artifacts/study5/`). The analyses of both rerun from the committed records. The PDF is
+not committed; `paper/lacuna-v1.build.json` holds the SHA-256 of the last build and of
+each source it read.
 
 ## Data and license
 
@@ -223,10 +250,11 @@ seeds; the report's appendix lists each.
   `paper-v2.1`, [10.5281/zenodo.24484013](https://doi.org/10.5281/zenodo.24484013)
   (D110, D116, D117); earlier versions are separate records under the all-versions DOI
   [10.5281/zenodo.24453637](https://doi.org/10.5281/zenodo.24453637). The text in this
-  tree is `paper-v2.2` (D118 to D121). It is not deposited and no DOI names it
-  (its tag was made on a local copy and is the owner's to push, D121): `CITATION.cff`
-  and `.zenodo.json` describe it as prepared for a deposit and give the all-versions
-  DOI, which resolves to `paper-v2.1` until that deposit is made.
+  tree is `paper-v2.2` (D118 to D123). It is not deposited and no DOI names it:
+  `CITATION.cff` and `.zenodo.json` describe it as prepared for a deposit and give the
+  all-versions DOI, which resolves to `paper-v2.1` until that deposit is made. The tag
+  `paper-v2.2` is on the public repository (D123 corrects D121, which says it was not
+  pushed); it marks the text the metadata describes, not a deposit.
 - Code and data are `Apache-2.0` (`LICENSE`, `NOTICE`). The `transcript` fields in
   `artifacts/episodes/*/episodes.jsonl` hold the reasoning text of the DeepSeek and qwen
   models the live runs used (served through OpenCode Go), which that license does not cover;
@@ -241,3 +269,20 @@ seeds; the report's appendix lists each.
   pools and 0.49 to 0.77 for each pilot pool, in tokens at an assumed price (D89); the
   provider's real price for those models was not found. The 420 runs replay those
   sessions and made no paid call.
+
+### Availability, as the registries answered
+
+Each row was read from a public registry by `scripts/check_availability.py` into
+`artifacts/availability.json`, which carries the time of the lookup;
+`tests/test_availability.py` holds this file, `CITATION.cff`, `.zenodo.json` and
+`llms.txt` to it. A lookup is of its moment: rerun the script before relying on a row.
+
+| What | Where | State at the lookup |
+|---|---|---|
+| Paper, `paper-v2.1` | Zenodo, [10.5281/zenodo.24484013](https://doi.org/10.5281/zenodo.24484013) | deposited; the latest version under the all-versions DOI |
+| Paper, `paper-v2.2` (this tree) | `paper/lacuna-v1.tex`; tag `paper-v2.2` | not deposited; no DOI; the PDF is built by `make paper` and is not committed |
+| Paper on arXiv | | no identifier is recorded in this tree, and a search of arXiv by the title returned no record |
+| Package `lacuna-mse` | [PyPI](https://pypi.org/project/lacuna-mse/) | the release is the version in `pyproject.toml` |
+| Dataset | [Hugging Face](https://huggingface.co/datasets/caiotheodoro/lacuna-capture-histories) | public, not gated, tagged `v1.0.0`; last changed before D118, so what D118 to D123 added is in this repository only |
+| Registrations | tags `prereg-bypass`, `prereg-study4`, `prereg-study5` | on the public repository |
+| Peer review | | none |
