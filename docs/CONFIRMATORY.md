@@ -17,6 +17,35 @@
 > `strat_lc_gated` gap detection 0.0 against 0.01 (signature). No published number
 > depends on them.
 
+> **Reproduction note, limited (D119, D120, D121).** "Exactly" in the note above is
+> what D60 observed on the machine and libraries of its day. It does not hold on
+> other machines, and "No published number depends on them" does not extend to what
+> was found since. What reproduces to the digit in every rerun on record is H1-H4
+> with their detail strings, every cell of `fin_mid`, and at `fin_mid_rho100` every
+> estimator that fits no W1:W2 term (`ll_independence`, the anchors, `trust_trace`,
+> `union_count`, `union_bound`). The four that fit it (`ll_bic`, `ll_average`,
+> `lc_gated`, `strat_lc_gated`) do not: at rho = 1 the cells "exactly one of W1, W2"
+> are zero by construction, the fit with that term has its maximum at infinity, and
+> whether the iteration in `src/lacuna/estimators/loglinear.py` stops as converged or
+> meets a singular matrix one step earlier depends on the OpenBLAS kernel numpy loads.
+> A fit that fails makes `ll_bic` refuse (an interval with no upper end) or hands BIC
+> another model. Eight reruns on one Linux machine, two numpy builds by four kernels
+> (`tests/fixtures/repro/kernel_sensitivity.json`), differed from the committed
+> artifact in 11 to 32 cells of that section and none matched it in all; the largest
+> moves were 0.03 of the replicates for `ll_bic`, 0.14 for `ll_average`, 2.9% of a
+> mean width, and 0.78 of a committed RMSE in one rerun where one replicate's failed
+> fit moved `ll_bic`'s RMSE under exact matching from 18.11 to 32.26 and its coverage
+> from 0.95 to 0.94. One rerun (numpy 2.5.4, kernel Prescott) had no failed fit and
+> gave every `ll_bic` and `lc_gated` cell below to the digit, so the `ll_bic` rows
+> are what the estimator gives when no fit fails. The `fin_mid_rho100` section below
+> and the cells `MEASUREMENT_CARD.json` copies from it (`ll_bic` bias, RMSE, width
+> and gap detection) are therefore the committed run of seed 4242, and are not
+> reproducible to the digit off the machine that made them. `make repro-headline`
+> now holds those cells to a declared envelope and says so when it passes on one
+> (`NOT AN EXACT REPRODUCTION`); `--strict` is the exact test. The estimator is not
+> changed (it is frozen), and the command has not been rerun on the machine that
+> made the artifact.
+
 Pre-registered in `docs/PRE-REGISTRATION.md`, frozen in commit `6ea27e2`
 before this run existed. Tested on two loss configurations held out of every
 exploratory run and of the estimator selection in D27, so the estimator was

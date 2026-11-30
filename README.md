@@ -195,7 +195,15 @@ Needs `uv` and `Python >= 3.11`. `make sim` is a 500-rep coverage sweep (~6 min)
 The registered confirmatory analysis needs `--bootstrap-episodes`; without it `ll_bic` at
 `fin_mid` covers 0.90, not 0.94 (`artifacts/thinning/confirm-heldout-fixed-episodes.json`).
 At 100 replicates the two are not distinguishable. `make repro-headline` reruns the
-registered replay and fails if `confirm.json` or `hypotheses.json` differ.
+registered replay. It is an exact test of H1-H4 (verdicts and detail strings), of every
+cell of `fin_mid`, and at `fin_mid_rho100` of every estimator that fits no W1:W2 term.
+It is not an exact reproduction of the rest on every machine. At `fin_mid_rho100` the
+four estimators that fit that term (`ll_bic`, `ll_average`, `lc_gated`,
+`strat_lc_gated`) depend on the linear-algebra kernel numpy loads, and their cells are
+held to a declared envelope, not to the digit: the command then exits 0 under the banner
+`NOT AN EXACT REPRODUCTION` and prints each cell that differs with its bound, and
+`--strict` fails on any difference (D119 to D121; the cause, the bounds and the reruns
+on record are in `docs/CONFIRMATORY.md` and `tests/fixtures/repro/kernel_sensitivity.json`).
 
 ```bash
 uv run python scripts/thin_episodes.py --run confirm --pool heldout --bootstrap-episodes
@@ -211,9 +219,14 @@ seeds; the report's appendix lists each.
 - The capture histories, ledgers and results are also a Hugging Face dataset,
   [`caiotheodoro/lacuna-capture-histories`](https://huggingface.co/datasets/caiotheodoro/lacuna-capture-histories),
   built by `scripts/build_dataset.py`. It withholds the episode transcripts.
-- The paper is deposited on [Zenodo](https://doi.org/10.5281/zenodo.24484013) (D110, D116, D117), under
-  `CC BY 4.0`; `CITATION.cff` and `.zenodo.json` carry its metadata. Earlier versions are separate
-  records under the same all-versions DOI.
+- The paper is deposited on Zenodo under `CC BY 4.0`. The latest deposited version is
+  `paper-v2.1`, [10.5281/zenodo.24484013](https://doi.org/10.5281/zenodo.24484013)
+  (D110, D116, D117); earlier versions are separate records under the all-versions DOI
+  [10.5281/zenodo.24453637](https://doi.org/10.5281/zenodo.24453637). The text in this
+  tree is `paper-v2.2` (D118 to D121). It is not deposited and no DOI names it
+  (its tag was made on a local copy and is the owner's to push, D121): `CITATION.cff`
+  and `.zenodo.json` describe it as prepared for a deposit and give the all-versions
+  DOI, which resolves to `paper-v2.1` until that deposit is made.
 - Code and data are `Apache-2.0` (`LICENSE`, `NOTICE`). The `transcript` fields in
   `artifacts/episodes/*/episodes.jsonl` hold the reasoning text of the DeepSeek and qwen
   models the live runs used (served through OpenCode Go), which that license does not cover;
