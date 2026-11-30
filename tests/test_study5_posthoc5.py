@@ -1,6 +1,6 @@
 """scripts/study5_posthoc5.py: intervals on a share by four methods, the runs set aside as
 a tipping point, resampling within pools, paired comparisons and the intervals' slack.
-Post hoc (D123). On small inputs, then against the artifact and the generated tables."""
+Post hoc (D126). On small inputs, then against the artifact and the generated tables."""
 
 from __future__ import annotations
 
@@ -214,11 +214,11 @@ def test_the_tables_are_what_the_script_writes(made):
 
 
 def test_the_artifact_says_it_is_post_hoc_and_what_it_read(made, confirm):
-    assert made["post_hoc"] is True and "D123" in made["note"]
+    assert made["post_hoc"] is True and "D126" in made["note"]
     assert made["source"] == "artifacts/study5/confirm.json"
     assert made["source_commit"] == confirm["summarised_at"]["commit"]
     doc = post.DOC.read_text()
-    assert "post hoc" in doc.splitlines()[0] and "D123" in doc
+    assert "post hoc" in doc.splitlines()[0] and "D126" in doc
     assert "Every table here is post hoc" in doc
 
 

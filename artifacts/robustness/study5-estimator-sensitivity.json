@@ -1,5 +1,5 @@
 {
- "note": "Post hoc (docs/DECISIONS.md D123): computed after the verdicts of study 5 were read, with no registered criterion, from artifacts/study5/confirm.json alone. No verdict depends on it.",
+ "note": "Post hoc (docs/DECISIONS.md D126): computed after the verdicts of study 5 were read, with no registered criterion, from artifacts/study5/confirm.json alone. No verdict depends on it.",
  "post_hoc": true,
  "source": "artifacts/study5/confirm.json",
  "source_commit": "b38ab6dc3473923b17538d7ec60034ad4ce6a513",

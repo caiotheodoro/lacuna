@@ -52,7 +52,7 @@ telemetry pipeline, in one rig, at those outage lengths. What goes with the row:
 - The point is the two-list estimate. A plain Chapman interval on the same two lists
   (`chapman_te`, no criterion registered) covers 250 of the 277 runs: what the registered
   estimator adds on these runs is its interval.
-- Further sensitivity checks on these estimators, all post hoc (D123; no criterion):
+- Further sensitivity checks on these estimators, all post hoc (D126; no criterion):
   other intervals on the share covered, the runs set aside as a tipping point,
   resampling, paired comparisons and the intervals' slack, as generated tables in
   `docs/STUDY5-SENSITIVITY.md`.
