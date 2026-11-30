@@ -1,5 +1,5 @@
 # The fields below describe paper-v2.3-draft, the text in this tree (paper/lacuna-v1.tex).
-# It is the text tagged paper-v2.2 with later changes (docs/DECISIONS.md D130); it has no
+# It is the text tagged paper-v2.2 with later changes (docs/DECISIONS.md D134); it has no
 # tag of its own, and neither it nor paper-v2.2 is deposited on Zenodo (D118, D120, D121).
 # `doi` is therefore the all-versions DOI, which resolves to the latest deposited
 # version: paper-v2.1, 10.5281/zenodo.24484013 (D117). When this text is deposited, as

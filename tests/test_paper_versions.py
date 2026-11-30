@@ -1,4 +1,4 @@
-"""One version label, one text (D130).
+"""One version label, one text (D134).
 
 The tag `paper-v2.2` names a commit; the paper's source was edited after it and the
 tree went on calling itself `paper-v2.2`. `scripts/paper_versions.py` writes, for each
@@ -110,7 +110,7 @@ def test_the_artifact_is_what_the_tags_give_where_git_has_them():
 
 
 def test_the_tree_is_not_the_text_of_the_tag_before_it():
-    """What D130 rests on, read from the artifact: the tree differs from `paper-v2.2`."""
+    """What D134 rests on, read from the artifact: the tree differs from `paper-v2.2`."""
     tagged = _recorded()["tags"]["paper-v2.2"]["sources"]
     assert "lacuna-v1.tex" in pv.differing(pv.tree_sources(), tagged)
 
@@ -128,7 +128,7 @@ def _relabelled(label: str) -> dict:
 
 
 def test_the_blocker_is_reported_when_the_tree_takes_the_tag_s_name():
-    """The state before D130: this tree's text under the label `paper-v2.2`."""
+    """The state before D134: this tree's text under the label `paper-v2.2`."""
     assert "two texts are labelled paper-v2.2" in _problems(**_relabelled("paper-v2.2"))
 
 

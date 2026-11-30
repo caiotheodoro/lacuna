@@ -267,13 +267,13 @@ each source it read.
   `paper-v2.1`, [10.5281/zenodo.24484013](https://doi.org/10.5281/zenodo.24484013)
   (D110, D116, D117); earlier versions are separate records under the all-versions DOI
   [10.5281/zenodo.24453637](https://doi.org/10.5281/zenodo.24453637). The text in this
-  tree is `paper-v2.3-draft` (D118 to D130). It is not deposited and no DOI names it:
+  tree is `paper-v2.3-draft` (D118 to D134). It is not deposited and no DOI names it:
   `CITATION.cff` and `.zenodo.json` describe it as prepared for a deposit and give the
   all-versions DOI, which resolves to `paper-v2.1` until that deposit is made. The tag
   `paper-v2.2` is on the public repository (D124 corrects D121, which says it was not
   pushed). It marks an earlier text, which is not deposited either, and it is not
   moved: the paper's source changed after it (D128, D129), so this tree carries a
-  draft label and no tag (D130). `scripts/paper_versions.py` writes the sources each
+  draft label and no tag (D134). `scripts/paper_versions.py` writes the sources each
   paper tag names into `artifacts/paper_versions.json`, and
   `tests/test_paper_versions.py` fails when a tree is labelled with the name of a tag
   whose sources it does not have.

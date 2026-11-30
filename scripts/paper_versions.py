@@ -3,7 +3,7 @@
 
 A version label is a claim that a text is one text. After the tag `paper-v2.2` was made,
 the paper's source was edited and the tree went on calling itself `paper-v2.2`: two texts
-under one label (D130). This script reads the tags of the local repository and, for each,
+under one label (D134). This script reads the tags of the local repository and, for each,
 the git blob id of every file the build of paper/lacuna-v1.tex reads at that commit (the
 source, the bibliography, each table it \\input's and each figure it includes; the rule is
 paper/build_manifest.py's). tests/test_paper_versions.py holds the tree to the file with

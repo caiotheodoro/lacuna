@@ -130,7 +130,7 @@ def availability_problems(
     remote = set(lookup["git"]["tags"])
     for name in ("README.md", "llms.txt"):
         tail = docs[name].split("## Data and license", 1)[-1]
-        # A draft's label is a label and not a tag (D130): it is excused here only while
+        # A draft's label is a label and not a tag (D134): it is excused here only while
         # no remote has it, and only if the document does not call it a tag.
         draft = {version} if version.endswith("-draft") else set()
         for tag in sorted(set(TAG.findall(tail)) - remote - set(hf.get("tags", {})) - draft):
@@ -267,7 +267,7 @@ def test_the_claim_that_a_pushed_tag_is_unpushed_is_reported():
 
 
 def test_a_draft_label_is_no_tag_and_a_release_label_is_held_to_the_remote():
-    """D130: the tree's `-draft` label may be named though no remote has it, but not as
+    """D134: the tree's `-draft` label may be named though no remote has it, but not as
     a tag; a label with no `-draft` that no remote has is still reported."""
     version = _meta()["version"]
     assert version.endswith("-draft") and version not in _lookup()["git"]["tags"]
