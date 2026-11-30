@@ -630,7 +630,7 @@ def test_v1_quotes_the_counts_the_verdict_artifact_holds():
     assert v["primary"]["P1_clauses"] == {"coverage": "pass", "unbounded": "pass"}
 
 
-# --- coverage is not placement (D129, D130) ----------------------------------
+# --- coverage is not placement (D129, D132) ----------------------------------
 # P1 counts runs whose interval holds the true count, and a post hoc placebo of the same
 # width with no estimate in it reaches the same bar. Wherever the paper quotes the count
 # of the pass, the part of the paper it is in says so, with the placebo's count.
@@ -1721,7 +1721,7 @@ BODY_CLAIMS: dict[str, list[dict]] = {
         ),
         # The figure's caption.
         stated("against the [[0.90]] bar (dashed). The first three rows", PREREG5),
-        # The fourth caveat of P1: the placebo beside the pass (posthoc5.json, D130).
+        # The fourth caveat of P1: the placebo beside the pass (posthoc5.json, D132).
         cell("covered [[261]] of these 277 runs", POST5, *_P5_SAME, "covered"),
         cell("covered 261 of these [[277]] runs", POST5, *_P5_SAME, "runs"),
         # What the interval says beyond its width, post hoc (posthoc5.json, D129).
@@ -2029,7 +2029,7 @@ BODY_CLAIMS[S_INTRO] = [
     again("as 0.254 and [[0.574]].", S_EARLIER, "on a third ([[0.574]])"),
     again("interval covered [[10]] of the same 277 runs (", S_RESULTS, _Q3_COVERED),
     again("covered 10 of the same [[277]] runs (", S_RESULTS, _Q3_RUNS),
-    # Coverage is not placement (posthoc5.json, D129 and D130): the placebo beside the pass.
+    # Coverage is not placement (posthoc5.json, D129 and D132): the placebo beside the pass.
     cell("true count in [[261]] of the same runs", POST5, *_P5_SAME, "covered"),
     cell(
         "union count in [[232]] of those runs",
@@ -2102,7 +2102,7 @@ BODY_CLAIMS[S_CONCLUSION] = [
     again("it is 288 of [[300]]. The point", S_RESULTS, "and 288 of [[300]] with the"),
     again("true count in [[10]] of the same 277 runs. Coverage", S_RESULTS, _Q3_COVERED),
     again("in 10 of the same [[277]] runs. Coverage", S_RESULTS, _Q3_RUNS),
-    # Coverage is not placement (posthoc5.json, D129 and D130), with the condition in
+    # Coverage is not placement (posthoc5.json, D129 and D132), with the condition in
     # which the placebo held more runs than the registered interval.
     cell("true count in [[261]] of them", POST5, *_P5_SAME, "covered"),
     cell("in [[50]] of 51 runs against", POST5, *_P5_S2_SAME, "covered"),
