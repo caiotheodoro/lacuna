@@ -4,6 +4,9 @@ Not registered, no criterion, chosen knowing the results, and no verdict depends
 It reads `artifacts/study5/confirm.json` and nothing else; the frozen analysis
 (`scripts/study5_lib.py`) is imported for its Wilson bound and bar and is not changed.
 
+It writes `artifacts/robustness/study5-posthoc5.json`, outside `artifacts/study5/`: that
+directory is the one the frozen manifest records, and this file never was in it (D131).
+
 The objection it answers. P1 counts runs whose 95% interval holds the true count. In
 `s1` the registered interval is wider than the count it is after: a run hides about 22
 actions from every log and the interval is about 32 actions wide. Coverage alone does
@@ -44,7 +47,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import study5_lib as lib  # noqa: E402
 
 CONFIRM = ROOT / "artifacts" / "study5" / "confirm.json"
-OUT = ROOT / "artifacts" / "study5" / "posthoc5.json"
+OUT = ROOT / "artifacts" / "robustness" / "study5-posthoc5.json"
 PRIMARY = "ll_sa_hom"
 BESIDE = "chapman_te"
 CONDITIONS = ("s1", "s2")

@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import study5_lib as lib  # noqa: E402
 import study5_posthoc5 as post  # noqa: E402
 
-ARTIFACT = ROOT / "artifacts" / "study5" / "posthoc5.json"
+ARTIFACT = ROOT / "artifacts" / "robustness" / "study5-posthoc5.json"
 CONFIRM = ROOT / "artifacts" / "study5" / "confirm.json"
 SAME = "placebo_union_plus_the_run_s_registered_width"
 FIT = "placebo_union_plus_a_constant_fitted_to_the_true_counts"
@@ -144,3 +144,27 @@ def test_the_script_reads_the_sealed_analysis_and_writes_nothing_else():
         check=True,
     ).stdout
     assert not changed, f"sealed files differ from the commit: {changed}"
+
+
+def test_the_placebo_is_written_outside_the_sealed_directory():
+    """D131: `artifacts/study5/` holds what the frozen manifest records and nothing else."""
+    sealed_dir = ROOT / "artifacts" / "study5"
+    assert sealed_dir not in post.OUT.parents
+    assert post.OUT == ARTIFACT and ARTIFACT.is_file()
+    assert not (sealed_dir / "posthoc5.json").exists()
+    recorded = json.loads((ROOT / "tests" / "fixtures" / "frozen-sha256.json").read_text())[
+        "sha256"
+    ]
+    assert recorded, "the frozen manifest records no file"
+    assert not any("posthoc5" in rel for rel in recorded)
+    tracked = subprocess.run(
+        ["git", "ls-files", "--", "artifacts/study5"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()
+    assert tracked, "git lists no file under artifacts/study5"
+    unrecorded = sorted(set(tracked) - set(recorded))
+    assert unrecorded == [], f"under the sealed directory and not in the manifest: {unrecorded}"
+    assert sorted(r for r in recorded if r.startswith("artifacts/study5/")) == sorted(tracked)

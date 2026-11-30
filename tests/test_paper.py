@@ -732,7 +732,7 @@ VERDICTS = R + "study5-verdicts.json"
 CONFIRM5 = S5 + "confirm.json"
 POST1, POST2, POST3 = S5 + "posthoc.json", S5 + "posthoc2.json", S5 + "posthoc3.json"
 POST4 = S5 + "posthoc4.json"
-POST5 = S5 + "posthoc5.json"
+POST5 = R + "study5-posthoc5.json"
 PREREG, PREREG5 = "docs/PRE-REGISTRATION.md", "docs/PREREG-STUDY5.md"
 
 S_EARLIER = "Where the estimate fails: studies 1 to 4"
@@ -855,7 +855,7 @@ def _gamma_count(gamma: str, key: str):
     return lambda d: d["dependence_bounds"]["anchor_bounds"][gamma][key]
 
 
-# posthoc5.json (D129): the registered interval beside placebos of its width.
+# study5-posthoc5.json (D129; moved by D131): the registered interval beside its placebos.
 _P5 = ("by_condition", "s1")
 _P5_REG = (*_P5, "registered_interval")
 _P5_SAME = (*_P5, "placebo_union_plus_the_run_s_registered_width")
@@ -1590,7 +1590,7 @@ BODY_CLAIMS: dict[str, list[dict]] = {
         ),
         # The figure's caption.
         stated("against the [[0.90]] bar (dashed). The first three rows", PREREG5),
-        # What the interval says beyond its width, post hoc (posthoc5.json, D129).
+        # What the interval says beyond its width, post hoc (study5-posthoc5.json, D129).
         cell("hid a median of [[22]] actions", POST5, *_P5, "actions_in_no_log", "median"),
         cell(
             "over that count is [[1.50]]",
