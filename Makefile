@@ -7,7 +7,7 @@ export COPYFILE_DISABLE := 1
 # What privacy-gate greps for. scripts/hygiene.py holds the same shapes, and
 # tests/test_hygiene.py holds both to one planted corpus.
 KEY_SHAPES := (sk-[A-Za-z0-9]{20,}|sk-(ant|proj|or-v1|svcacct|admin)-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{20,}|A[KS]IA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abposr]-[A-Za-z0-9-]{10,}|gsk_[A-Za-z0-9]{40,}|xai-[A-Za-z0-9]{40,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)
-.PHONY: help install lint test sim sim-smoke privacy-gate hygiene validate repro-headline repro-fresh card paper paper-check dataset rig-smoke dist-check release-bundle floor floor-check
+.PHONY: help install lint test sim sim-smoke privacy-gate hygiene validate repro-headline repro-fresh card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check floor floor-check
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -79,6 +79,12 @@ dist-check: ## Build the sdist and wheel into a temp dir, install the wheel in a
 release-bundle: ## Pack HEAD into release/: one deterministic .tar.gz per component, SHA256SUMS and RELEASE-INDEX.json, then rebuild and compare. Reads the commit, not the working copy. Uploads nothing. Not part of validate.
 	uv run python scripts/release_bundle.py
 	uv run python scripts/release_bundle.py --check release
+
+release-manifest: ## Build HEAD's release bundle and dataset twice each, in a clean worktree, and write their hashes and a comparison with the published dataset to artifacts/release/manifest.json. Reads the commit, not the working copy; reads the Hub's public listing with no key. Uploads nothing. Not part of validate.
+	uv run --group dataset python scripts/release_manifest.py --hub
+
+release-manifest-check: ## Rebuild the commit artifacts/release/manifest.json names and fail if a hash differs. Needs that commit in the clone's history. No network. Not part of validate.
+	LACUNA_RELEASE_CHECK=1 uv run --group dataset pytest -q tests/test_release_manifest.py
 
 validate: ## Exit condition.
 	$(MAKE) lint

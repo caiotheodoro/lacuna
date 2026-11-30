@@ -493,6 +493,11 @@ NOT_SHIPPED = {
         "(D124), with the time of the lookup: a record about the release, not a result; it "
         "holds URLs and hostnames, which the privacy gate refuses; in the code repository"
     ),
+    "release/manifest.json": (
+        "the hashes of a release bundle and of a build of this dataset at one commit, with "
+        "a comparison against the published revision: a record about the release, not a "
+        "result, and it could not hold the hash of a build that held it; in the code repository"
+    ),
     "floor/report.json": (
         "the floor report (D125): every method beside union_bound, post hoc, written after "
         "the published dataset revision; its row labels read as addresses to the privacy "

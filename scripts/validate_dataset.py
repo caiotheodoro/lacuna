@@ -284,6 +284,7 @@ NOT_SHIPPED = {
     *STUDY5_NOT_SHIPPED,
     "availability.json",
     "floor/report.json",
+    "release/manifest.json",
     "study6/design.json",
     "derived.json",
     "robustness/bypass-counterfactuals.json",
