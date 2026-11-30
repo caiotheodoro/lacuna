@@ -5,7 +5,7 @@
     PYTHONPATH=src uv run python scripts/study6_design.py --check
 
 **Design arithmetic, not a result.** No run of study 6 exists (`docs/DESIGN-STUDY6.md`,
-D115, D123). Nothing here reads a run of the rig, calls a model or draws a number that
+D115, D127). Nothing here reads a run of the rig, calls a model or draws a number that
 is not a function of committed files. It writes `artifacts/study6/design.json`:
 
 - `study5_sharing`: how many sessions two runs of one pool share under study 5's plan,
@@ -64,7 +64,7 @@ CONFIRM = ROOT / "artifacts" / "study5" / "confirm.json"
 POSTHOC3 = ROOT / "artifacts" / "study5" / "posthoc3.json"
 NOTE = (
     "Design arithmetic for a study that is not registered and has no run "
-    "(docs/DESIGN-STUDY6.md, docs/DECISIONS.md D123). Every figure is a function of "
+    "(docs/DESIGN-STUDY6.md, docs/DECISIONS.md D127). Every figure is a function of "
     "committed files; none is a measurement of study 6 and no verdict depends on one."
 )
 RUNS = (100, 150, 200, 277, 300, 400, 500, 600)

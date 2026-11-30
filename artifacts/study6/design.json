@@ -1,5 +1,5 @@
 {
- "note": "Design arithmetic for a study that is not registered and has no run (docs/DESIGN-STUDY6.md, docs/DECISIONS.md D123). Every figure is a function of committed files; none is a measurement of study 6 and no verdict depends on one.",
+ "note": "Design arithmetic for a study that is not registered and has no run (docs/DESIGN-STUDY6.md, docs/DECISIONS.md D127). Every figure is a function of committed files; none is a measurement of study 6 and no verdict depends on one.",
  "inputs_sha256": {
   "artifacts/study5/confirm.json": "5c0b19b85143a4979556d062a8219c903cd248cec2113d4498ef5b7c67a7fdb5",
   "artifacts/study5/pools/ds/pool.json": "ac1282eff1808698ee9cbca054fdfd59dc90d8d49adf7ab0f4928135814c29c6",

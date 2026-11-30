@@ -9,7 +9,7 @@
     PYTHONPATH=src uv run python scripts/study6_runs.py --go --pools DIR --out DIR
 
 **Not a registration.** `docs/DESIGN-STUDY6.md` is a design and nothing in it is frozen
-(D115, D123). The counts in `COUNTS`, the seeds and the size of a run are placeholders the
+(D115, D127). The counts in `COUNTS`, the seeds and the size of a run are placeholders the
 owner decides; every one of them can be given on the command line. No run of study 6
 exists and this script makes none: `--go` refuses until `artifacts/study6/registered.json`
 exists, and nothing here writes that file.

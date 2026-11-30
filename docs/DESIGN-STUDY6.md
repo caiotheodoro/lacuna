@@ -106,7 +106,7 @@ sessions; the runs; the seal; the analysis, once.
 No estimator is changed and none is added to rescue a result. No band, pool or outage
 length becomes a condition after the fact.
 
-## Tooling that exists, and what it does not settle (D123)
+## Tooling that exists, and what it does not settle (D127)
 
 Added 2026-11-30, after this design and without changing it. Still not a registration.
 
