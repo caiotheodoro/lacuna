@@ -13,6 +13,8 @@ import argparse
 import json
 from pathlib import Path
 
+from lacuna.floor import require_floor
+
 ROOT = Path(__file__).resolve().parents[1]
 ORDER = [
     "trust_trace",
@@ -62,6 +64,7 @@ def main(argv: list[str] | None = None) -> None:
             "| estimator | coverage ± MCSE | detects gap | unbounded | mean width | bias | RMSE |"
         )
         print("|---|---|---|---|---|---|---|")
+        require_floor([k for k in ORDER if k in d["estimators"]], f"{run}:{cfg}")
         for k in ORDER:
             m = d["estimators"].get(k)
             if not m:

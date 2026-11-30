@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Emit the two headline tables of docs/ENV-FINDINGS.md from the artifact.
+"""Emit the two headline tables of docs/ENV-FINDINGS.md, and their floor, from the artifact.
 
 Every number in that document comes from here or from scripts/thin_table.py.
 Hand-typing them once produced four wrong figures (AGENTS.md rule 2).
@@ -12,6 +12,8 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+
+from lacuna.floor import FLOOR, require_floor
 
 ROOT = Path(__file__).resolve().parents[1]
 LOSS = [
@@ -56,6 +58,14 @@ def main(argv: list[str] | None = None) -> None:
             f"| {label} | {a['coverage']:.3f} | {a['bias']:+} | {b['coverage']:.3f} "
             f"| {b['bias']:+} |"
         )
+
+    # The floor of every configuration either table names (AGENTS.md rule 5).
+    print("\n| configuration | " + " | ".join(f"`{n}` coverage" for n in FLOOR) + " |")
+    print("|---|" + "---|" * len(FLOOR))
+    for cfg in dict.fromkeys(c for c, _ in LOSS + RHO):
+        e = cfgs[f"{cfg}/oracle"]["estimators"]
+        require_floor(e, f"{args.run}:{cfg}/oracle")
+        print(f"| `{cfg}` | " + " | ".join(f"{e[n]['coverage']:.3f}" for n in FLOOR) + " |")
 
 
 if __name__ == "__main__":

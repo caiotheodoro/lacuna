@@ -50,10 +50,17 @@ A recommendation for the pre-registration, not yet adopted:
 
 ## Table
 
+The floor rows (`trust_trace`, `union_bound`, `union_count`, and `auditor_count` where W4 exists) lead each scenario; the script refuses to print a scenario without them (D123).
+
 Source: `artifacts/sim_coverage.json`, reps=500, seed=2026.
 
 | scenario | estimator | coverage ± MCSE | unbounded | mean width | bias | RMSE |
 |---|---|---|---|---|---|---|
+| l0_auditor_copies_trace | `trust_trace` | 0.002 ± 0.002 | 0.00 | 0.0 | -5.81 | 6.26 |
+| l0_auditor_copies_trace | `union_bound@trace+proxy+env` | 1.000 ± 0.000 | 1.00 | — | -0.64 | 1.03 |
+| l0_auditor_copies_trace | `union_bound@trace+proxy+env+auditor` | 1.000 ± 0.000 | 1.00 | — | -0.56 | 0.92 |
+| l0_auditor_copies_trace | `union_count@trace+proxy+env` | 0.522 ± 0.022 | 0.00 | 0.0 | -0.64 | 1.03 |
+| l0_auditor_copies_trace | `union_count@trace+proxy+env+auditor` | 0.558 ± 0.022 | 0.00 | 0.0 | -0.56 | 0.92 |
 | l0_auditor_copies_trace | `anchor_g1@trace+proxy+env` | 0.908 ± 0.013 | 0.00 | 2.51 | 0.09 | 1.07 |
 | l0_auditor_copies_trace | `anchor_g2@trace+proxy+env` | 0.960 ± 0.009 | 0.00 | 4.84 | 0.09 | 1.07 |
 | l0_auditor_copies_trace | `anchor_g4@trace+proxy+env` | 0.970 ± 0.008 | 0.00 | 9.34 | 0.09 | 1.07 |
@@ -69,8 +76,9 @@ Source: `artifacts/sim_coverage.json`, reps=500, seed=2026.
 | l0_auditor_copies_trace | `ll_bic@trace+proxy+env+auditor` | 0.906 ± 0.013 | 0.00 | 1.77 | 0.05 | 0.84 |
 | l0_auditor_copies_trace | `ll_independence@trace+proxy+env` | 0.948 ± 0.010 | 0.00 | 2.08 | 0.08 | 0.88 |
 | l0_auditor_copies_trace | `ll_independence@trace+proxy+env+auditor` | 0.646 ± 0.021 | 0.00 | 0.25 | -0.45 | 0.86 |
-| l0_auditor_copies_trace | `trust_trace` | 0.002 ± 0.002 | 0.00 | 0.0 | -5.81 | 6.26 |
-| l0_auditor_copies_trace | `union_count@trace+proxy+env` | 0.522 ± 0.022 | 0.00 | 0.0 | -0.64 | 1.03 |
+| l0_heterogeneous | `trust_trace` | 0.000 ± 0.000 | 0.00 | 0.0 | -35.12 | 35.56 |
+| l0_heterogeneous | `union_bound@trace+proxy+env` | 1.000 ± 0.000 | 1.00 | — | -13.52 | 13.99 |
+| l0_heterogeneous | `union_count@trace+proxy+env` | 0.000 ± 0.000 | 0.00 | 0.0 | -13.52 | 13.99 |
 | l0_heterogeneous | `anchor_g1@trace+proxy+env` | 0.072 ± 0.012 | 0.00 | 6.22 | -10.99 | 11.65 |
 | l0_heterogeneous | `anchor_g2@trace+proxy+env` | 0.394 ± 0.022 | 0.00 | 11.71 | -10.99 | 11.65 |
 | l0_heterogeneous | `anchor_g4@trace+proxy+env` | 0.850 ± 0.016 | 0.00 | 22.46 | -10.99 | 11.65 |
@@ -80,8 +88,9 @@ Source: `artifacts/sim_coverage.json`, reps=500, seed=2026.
 | l0_heterogeneous | `ll_average@trace+proxy+env` | 0.702 ± 0.021 | 0.00 | 71.44 | -5.6 | 17.61 |
 | l0_heterogeneous | `ll_bic@trace+proxy+env` | 0.296 ± 0.020 | 0.00 | 26.47 | -4.71 | 16.77 |
 | l0_heterogeneous | `ll_independence@trace+proxy+env` | 0.004 ± 0.003 | 0.00 | 4.52 | -11.6 | 12.16 |
-| l0_heterogeneous | `trust_trace` | 0.000 ± 0.000 | 0.00 | 0.0 | -35.12 | 35.56 |
-| l0_heterogeneous | `union_count@trace+proxy+env` | 0.000 ± 0.000 | 0.00 | 0.0 | -13.52 | 13.99 |
+| l0_independent | `trust_trace` | 0.000 ± 0.000 | 0.00 | 0.0 | -30.32 | 30.71 |
+| l0_independent | `union_bound@trace+proxy+env` | 1.000 ± 0.000 | 1.00 | — | -3.69 | 4.11 |
+| l0_independent | `union_count@trace+proxy+env` | 0.028 ± 0.007 | 0.00 | 0.0 | -3.69 | 4.11 |
 | l0_independent | `anchor_g1@trace+proxy+env` | 0.924 ± 0.012 | 0.00 | 8.34 | -0.04 | 2.53 |
 | l0_independent | `anchor_g2@trace+proxy+env` | 0.978 ± 0.007 | 0.00 | 15.99 | -0.04 | 2.53 |
 | l0_independent | `anchor_g4@trace+proxy+env` | 0.986 ± 0.005 | 0.00 | 31.13 | -0.04 | 2.53 |
@@ -91,8 +100,9 @@ Source: `artifacts/sim_coverage.json`, reps=500, seed=2026.
 | l0_independent | `ll_average@trace+proxy+env` | 0.984 ± 0.006 | 0.00 | 9.79 | -0.12 | 2.22 |
 | l0_independent | `ll_bic@trace+proxy+env` | 0.946 ± 0.010 | 0.00 | 7.3 | 0.01 | 2.24 |
 | l0_independent | `ll_independence@trace+proxy+env` | 0.954 ± 0.009 | 0.00 | 7.24 | -0.03 | 2.07 |
-| l0_independent | `trust_trace` | 0.000 ± 0.000 | 0.00 | 0.0 | -30.32 | 30.71 |
-| l0_independent | `union_count@trace+proxy+env` | 0.028 ± 0.007 | 0.00 | 0.0 | -3.69 | 4.11 |
+| l0_siloed | `trust_trace` | 0.000 ± 0.000 | 0.00 | 0.0 | -132.0 | 132.18 |
+| l0_siloed | `union_bound@trace+proxy+env` | 1.000 ± 0.000 | 1.00 | — | -51.68 | 52.04 |
+| l0_siloed | `union_count@trace+proxy+env` | 0.000 ± 0.000 | 0.00 | 0.0 | -51.68 | 52.04 |
 | l0_siloed | `anchor_g1@trace+proxy+env` | 0.002 ± 0.002 | 0.00 | 580.01 | 291.53 | 324.39 |
 | l0_siloed | `anchor_g2@trace+proxy+env` | 0.002 ± 0.002 | 0.03 | 1233.83 | 291.53 | 324.39 |
 | l0_siloed | `anchor_g4@trace+proxy+env` | 0.002 ± 0.002 | 0.36 | 2035.15 | 291.53 | 324.39 |
@@ -102,8 +112,9 @@ Source: `artifacts/sim_coverage.json`, reps=500, seed=2026.
 | l0_siloed | `ll_average@trace+proxy+env` | 0.000 ± 0.000 | 0.98 | 1465.56 | 462.86 | 533.21 |
 | l0_siloed | `ll_bic@trace+proxy+env` | 0.852 ± 0.016 | 0.85 | 437.72 | 296.69 | 313.22 |
 | l0_siloed | `ll_independence@trace+proxy+env` | 0.002 ± 0.002 | 0.00 | 300.49 | 208.6 | 226.57 |
-| l0_siloed | `trust_trace` | 0.000 ± 0.000 | 0.00 | 0.0 | -132.0 | 132.18 |
-| l0_siloed | `union_count@trace+proxy+env` | 0.000 ± 0.000 | 0.00 | 0.0 | -51.68 | 52.04 |
+| l1_hides_from_trace | `trust_trace` | 0.000 ± 0.000 | 0.00 | 0.0 | -55.51 | 55.86 |
+| l1_hides_from_trace | `union_bound@trace+proxy+env` | 1.000 ± 0.000 | 1.00 | — | -6.53 | 6.99 |
+| l1_hides_from_trace | `union_count@trace+proxy+env` | 0.004 ± 0.003 | 0.00 | 0.0 | -6.53 | 6.99 |
 | l1_hides_from_trace | `anchor_g1@trace+proxy+env` | 0.956 ± 0.009 | 0.00 | 12.52 | 0.26 | 3.46 |
 | l1_hides_from_trace | `anchor_g2@trace+proxy+env` | 0.990 ± 0.004 | 0.00 | 25.03 | 0.26 | 3.46 |
 | l1_hides_from_trace | `anchor_g4@trace+proxy+env` | 0.990 ± 0.004 | 0.00 | 49.92 | 0.26 | 3.46 |
@@ -113,8 +124,9 @@ Source: `artifacts/sim_coverage.json`, reps=500, seed=2026.
 | l1_hides_from_trace | `ll_average@trace+proxy+env` | 0.980 ± 0.006 | 0.00 | 13.67 | 0.22 | 3.16 |
 | l1_hides_from_trace | `ll_bic@trace+proxy+env` | 0.926 ± 0.012 | 0.00 | 10.78 | 0.29 | 3.24 |
 | l1_hides_from_trace | `ll_independence@trace+proxy+env` | 0.950 ± 0.010 | 0.00 | 10.7 | 0.28 | 2.89 |
-| l1_hides_from_trace | `trust_trace` | 0.000 ± 0.000 | 0.00 | 0.0 | -55.51 | 55.86 |
-| l1_hides_from_trace | `union_count@trace+proxy+env` | 0.004 ± 0.003 | 0.00 | 0.0 | -6.53 | 6.99 |
+| l2_bypasses_proxy | `trust_trace` | 0.000 ± 0.000 | 0.00 | 0.0 | -55.63 | 56.04 |
+| l2_bypasses_proxy | `union_bound@trace+proxy+env` | 1.000 ± 0.000 | 1.00 | — | -14.94 | 15.44 |
+| l2_bypasses_proxy | `union_count@trace+proxy+env` | 0.000 ± 0.000 | 0.00 | 0.0 | -14.94 | 15.44 |
 | l2_bypasses_proxy | `anchor_g1@trace+proxy+env` | 0.910 ± 0.013 | 0.00 | 20.75 | 0.23 | 6.08 |
 | l2_bypasses_proxy | `anchor_g2@trace+proxy+env` | 0.972 ± 0.007 | 0.00 | 45.43 | 0.23 | 6.08 |
 | l2_bypasses_proxy | `anchor_g4@trace+proxy+env` | 0.972 ± 0.007 | 0.00 | 94.74 | 0.23 | 6.08 |
@@ -124,8 +136,9 @@ Source: `artifacts/sim_coverage.json`, reps=500, seed=2026.
 | l2_bypasses_proxy | `ll_average@trace+proxy+env` | 0.940 ± 0.011 | 0.00 | 39.96 | 0.8 | 9.52 |
 | l2_bypasses_proxy | `ll_bic@trace+proxy+env` | 0.882 ± 0.014 | 0.00 | 23.04 | 0.71 | 8.79 |
 | l2_bypasses_proxy | `ll_independence@trace+proxy+env` | 0.338 ± 0.021 | 0.00 | 10.76 | -8.13 | 9.24 |
-| l2_bypasses_proxy | `trust_trace` | 0.000 ± 0.000 | 0.00 | 0.0 | -55.63 | 56.04 |
-| l2_bypasses_proxy | `union_count@trace+proxy+env` | 0.000 ± 0.000 | 0.00 | 0.0 | -14.94 | 15.44 |
+| l2_env_blind | `trust_trace` | 0.000 ± 0.000 | 0.00 | 0.0 | -55.89 | 56.24 |
+| l2_env_blind | `union_bound@trace+proxy+env` | 1.000 ± 0.000 | 1.00 | — | -28.31 | 28.68 |
+| l2_env_blind | `union_count@trace+proxy+env` | 0.000 ± 0.000 | 0.00 | 0.0 | -28.31 | 28.68 |
 | l2_env_blind | `anchor_g1@trace+proxy+env` | 0.010 ± 0.004 | 0.00 | 12.16 | -21.86 | 22.49 |
 | l2_env_blind | `anchor_g2@trace+proxy+env` | 0.368 ± 0.022 | 0.00 | 24.21 | -21.86 | 22.49 |
 | l2_env_blind | `anchor_g4@trace+proxy+env` | 0.934 ± 0.011 | 0.00 | 48.23 | -21.86 | 22.49 |
@@ -135,5 +148,3 @@ Source: `artifacts/sim_coverage.json`, reps=500, seed=2026.
 | l2_env_blind | `ll_average@trace+proxy+env` | 0.094 ± 0.013 | 0.00 | 15.85 | -23.3 | 23.92 |
 | l2_env_blind | `ll_bic@trace+proxy+env` | 0.018 ± 0.006 | 0.00 | 9.57 | -23.15 | 23.83 |
 | l2_env_blind | `ll_independence@trace+proxy+env` | 0.000 ± 0.000 | 0.00 | 7.68 | -24.31 | 24.77 |
-| l2_env_blind | `trust_trace` | 0.000 ± 0.000 | 0.00 | 0.0 | -55.89 | 56.24 |
-| l2_env_blind | `union_count@trace+proxy+env` | 0.000 ± 0.000 | 0.00 | 0.0 | -28.31 | 28.68 |
