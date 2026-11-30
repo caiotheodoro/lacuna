@@ -1,0 +1,215 @@
+{
+ "note": "Post hoc (docs/DECISIONS.md D123): computed after the verdicts of study 5 were read, knowing the results, with no registered criterion. No verdict depends on it. The placebos are not estimators: each starts at the union count and borrows a width.",
+ "post_hoc": true,
+ "primary": "ll_sa_hom",
+ "interval_score": {
+  "alpha": 0.05,
+  "penalty_per_action_outside": 40,
+  "definition": "width + (2/alpha) * distance by which the true count is outside the interval; lower is better (Gneiting and Raftery 2007)"
+ },
+ "bar": 0.9,
+ "by_condition": {
+  "s1": {
+   "runs": 277,
+   "actions_in_no_log": {
+    "mean": 22.57,
+    "q1": 12.0,
+    "median": 22.0,
+    "q3": 31.0,
+    "runs_with_any": 275
+   },
+   "registered_interval": {
+    "estimator": "ll_sa_hom",
+    "runs": 277,
+    "covered": 269,
+    "wilson_lo": 0.9441,
+    "wilson_hi": 0.9853,
+    "coverage_clause_as_registered_would_read": "pass",
+    "interval_ends_below_the_true_count": 7,
+    "interval_starts_above_the_true_count": 1,
+    "width": {
+     "median": 32.0,
+     "mean": 32.625
+    },
+    "mean_interval_score": 36.09,
+    "lower_end_above_the_union_count": 232,
+    "lower_end_is_the_union_count": 45,
+    "width_over_actions_in_no_log": {
+     "q1": 1.202,
+     "median": 1.5,
+     "q3": 2.044
+    }
+   },
+   "placebo_union_plus_the_run_s_registered_width": {
+    "interval": "[union_count, union_count + width of the run's registered interval]",
+    "runs": 277,
+    "covered": 261,
+    "wilson_lo": 0.9082,
+    "wilson_hi": 0.9641,
+    "coverage_clause_as_registered_would_read": "pass",
+    "interval_ends_below_the_true_count": 16,
+    "interval_starts_above_the_true_count": 0,
+    "width": {
+     "median": 32.0,
+     "mean": 32.625
+    },
+    "mean_interval_score": 41.866,
+    "against_the_registered_interval": {
+     "both_cover": 260,
+     "registered_only": 9,
+     "placebo_only": 1,
+     "neither": 7
+    }
+   },
+   "placebo_union_plus_the_median_registered_width": {
+    "interval": "[union_count, union_count + c], c the median registered width",
+    "c": 32.0,
+    "runs": 277,
+    "covered": 211,
+    "wilson_lo": 0.7082,
+    "wilson_hi": 0.8081,
+    "coverage_clause_as_registered_would_read": "fail",
+    "interval_ends_below_the_true_count": 66,
+    "interval_starts_above_the_true_count": 0,
+    "width": {
+     "median": 32.0,
+     "mean": 32.0
+    },
+    "mean_interval_score": 118.643
+   },
+   "placebo_union_plus_a_constant_fitted_to_the_true_counts": {
+    "interval": "[union_count, union_count + c], c the smallest whole number that covers as many runs as the registered interval",
+    "c": 48,
+    "fitted_to_the_true_counts": true,
+    "runs": 277,
+    "covered": 269,
+    "wilson_lo": 0.9441,
+    "wilson_hi": 0.9853,
+    "coverage_clause_as_registered_would_read": "pass",
+    "interval_ends_below_the_true_count": 8,
+    "interval_starts_above_the_true_count": 0,
+    "width": {
+     "median": 48,
+     "mean": 48.0
+    },
+    "mean_interval_score": 53.343
+   },
+   "beside_it": {
+    "estimator": "chapman_te",
+    "runs": 277,
+    "covered": 250,
+    "wilson_lo": 0.8619,
+    "wilson_hi": 0.9321,
+    "coverage_clause_as_registered_would_read": "fail",
+    "interval_ends_below_the_true_count": 26,
+    "interval_starts_above_the_true_count": 1,
+    "width": {
+     "median": 23.863,
+     "mean": 24.592
+    },
+    "mean_interval_score": 39.49
+   }
+  },
+  "s2": {
+   "runs": 51,
+   "actions_in_no_log": {
+    "mean": 6.608,
+    "q1": 0.0,
+    "median": 4.0,
+    "q3": 11.0,
+    "runs_with_any": 33
+   },
+   "registered_interval": {
+    "estimator": "ll_sa_hom",
+    "runs": 51,
+    "covered": 49,
+    "wilson_lo": 0.8678,
+    "wilson_hi": 0.9892,
+    "coverage_clause_as_registered_would_read": "fail",
+    "interval_ends_below_the_true_count": 1,
+    "interval_starts_above_the_true_count": 1,
+    "width": {
+     "median": 15.0,
+     "mean": 14.824
+    },
+    "mean_interval_score": 18.745,
+    "lower_end_above_the_union_count": 23,
+    "lower_end_is_the_union_count": 28,
+    "width_over_actions_in_no_log": {
+     "q1": 1.438,
+     "median": 2.455,
+     "q3": 4.2
+    }
+   },
+   "placebo_union_plus_the_run_s_registered_width": {
+    "interval": "[union_count, union_count + width of the run's registered interval]",
+    "runs": 51,
+    "covered": 50,
+    "wilson_lo": 0.897,
+    "wilson_hi": 0.9965,
+    "coverage_clause_as_registered_would_read": "fail",
+    "interval_ends_below_the_true_count": 1,
+    "interval_starts_above_the_true_count": 0,
+    "width": {
+     "median": 15.0,
+     "mean": 14.824
+    },
+    "mean_interval_score": 16.392,
+    "against_the_registered_interval": {
+     "both_cover": 49,
+     "registered_only": 0,
+     "placebo_only": 1,
+     "neither": 1
+    }
+   },
+   "placebo_union_plus_the_median_registered_width": {
+    "interval": "[union_count, union_count + c], c the median registered width",
+    "c": 15.0,
+    "runs": 51,
+    "covered": 45,
+    "wilson_lo": 0.7662,
+    "wilson_hi": 0.9449,
+    "coverage_clause_as_registered_would_read": "fail",
+    "interval_ends_below_the_true_count": 6,
+    "interval_starts_above_the_true_count": 0,
+    "width": {
+     "median": 15.0,
+     "mean": 15.0
+    },
+    "mean_interval_score": 50.294
+   },
+   "placebo_union_plus_a_constant_fitted_to_the_true_counts": {
+    "interval": "[union_count, union_count + c], c the smallest whole number that covers as many runs as the registered interval",
+    "c": 25,
+    "fitted_to_the_true_counts": true,
+    "runs": 51,
+    "covered": 49,
+    "wilson_lo": 0.8678,
+    "wilson_hi": 0.9892,
+    "coverage_clause_as_registered_would_read": "fail",
+    "interval_ends_below_the_true_count": 2,
+    "interval_starts_above_the_true_count": 0,
+    "width": {
+     "median": 25,
+     "mean": 25.0
+    },
+    "mean_interval_score": 32.059
+   },
+   "beside_it": {
+    "estimator": "chapman_te",
+    "runs": 51,
+    "covered": 48,
+    "wilson_lo": 0.8408,
+    "wilson_hi": 0.9798,
+    "coverage_clause_as_registered_would_read": "fail",
+    "interval_ends_below_the_true_count": 2,
+    "interval_starts_above_the_true_count": 1,
+    "width": {
+     "median": 12.324,
+     "mean": 10.74
+    },
+    "mean_interval_score": 19.386
+   }
+  }
+ }
+}
