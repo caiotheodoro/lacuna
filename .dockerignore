@@ -6,3 +6,5 @@
 **/__pycache__
 **/*.pyc
 **/.DS_Store
+# What a macOS copy leaves beside a file; `!src` above would otherwise let one into the image.
+**/._*

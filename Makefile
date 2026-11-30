@@ -1,7 +1,13 @@
 # Targets are the table of contents. validate needs no key, no GPU, no network.
 # PYTHONPATH: uv's editable .pth is flagged hidden on macOS and Python 3.13 skips it.
 export PYTHONPATH := $(CURDIR)/src
-.PHONY: help install lint test sim sim-smoke privacy-gate validate repro-headline card paper paper-check dataset rig-smoke dist-check
+# macOS tar and cp write a `._name` beside each file that has extended attributes unless
+# this is set. No target here may leave one in an archive, a copy or the rig image.
+export COPYFILE_DISABLE := 1
+# What privacy-gate greps for. scripts/hygiene.py holds the same shapes, and
+# tests/test_hygiene.py holds both to one planted corpus.
+KEY_SHAPES := (sk-[A-Za-z0-9]{20,}|sk-(ant|proj|or-v1|svcacct|admin)-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{20,}|A[KS]IA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abposr]-[A-Za-z0-9-]{10,}|gsk_[A-Za-z0-9]{40,}|xai-[A-Za-z0-9]{40,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)
+.PHONY: help install lint test sim sim-smoke privacy-gate hygiene validate repro-headline card paper paper-check dataset rig-smoke dist-check
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -22,12 +28,17 @@ sim: ## Full simulator coverage sweep (~6 min). Writes artifacts/sim_coverage.js
 sim-smoke: ## 40-rep sweep to a scratch file, for iterating.
 	uv run python scripts/sim_coverage.py --reps 40 --out artifacts/smoke.json
 
-privacy-gate: ## Fail if a key-shaped string is in a tracked or untracked non-ignored file.
-	@files="$$(git ls-files -co --exclude-standard)"; \
-	if [ -z "$$files" ]; then echo "privacy-gate: no files"; exit 0; fi; \
-	if echo "$$files" | xargs grep -nE '(sk-[A-Za-z0-9]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|Bearer [A-Za-z0-9._-]{20,}|AKIA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,})' -- 2>/dev/null; then \
-	  echo "privacy-gate: secret-looking string found" >&2; exit 1; fi; \
+privacy-gate: ## Fail if a key-shaped string is in a tracked or untracked non-ignored file. Fails closed: no git, no files or a grep that cannot match is a failure.
+	@files="$$(git ls-files -co --exclude-standard)" || { echo "privacy-gate: git cannot list the files, which is never a pass" >&2; exit 1; }; \
+	if [ -z "$$files" ]; then echo "privacy-gate: no files to scan, which is never a pass" >&2; exit 1; fi; \
+	if ! printf 'AKIA%016d\n' 0 | grep -qE '$(KEY_SHAPES)'; then echo "privacy-gate: this grep does not match a planted key" >&2; exit 1; fi; \
+	hits="$$(git ls-files -z -co --exclude-standard | xargs -0 grep -aHnE '$(KEY_SHAPES)' -- 2>/dev/null | cut -d: -f1,2)"; \
+	if [ -n "$$hits" ]; then echo "$$hits"; \
+	  echo "privacy-gate: secret-looking string found (file:line above; the value is not printed)" >&2; exit 1; fi; \
 	echo "privacy-gate: clean"
+
+hygiene: ## Keys, macOS sidecars, artifact form, the frozen files' hashes and the slim-release rules, as one report. `make test` runs the same checks.
+	uv run python scripts/hygiene.py
 
 card: ## Rewrite MEASUREMENT_CARD.json from the artifacts on disk.
 	uv run python scripts/make_card.py
@@ -54,7 +65,7 @@ rig-smoke: ## One unstressed run of the study-5 rig (docker; ~1 min). Prints cou
 	uv run python scripts/rig_run.py --run smoke --sessions 4 --pace 0.5 --stagger 1
 
 dist-check: ## Build the sdist and wheel into a temp dir, install the wheel in a fresh venv with no extra, run `lacuna` there. Uploads nothing. Not part of validate.
-	LACUNA_DIST_CHECK=1 uv run pytest -q tests/test_dist.py
+	LACUNA_DIST_CHECK=1 uv run pytest -q tests/test_dist.py tests/test_hygiene.py
 
 validate: ## Exit condition.
 	$(MAKE) lint
