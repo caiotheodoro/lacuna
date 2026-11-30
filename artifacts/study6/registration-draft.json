@@ -1,5 +1,5 @@
 {
- "note": "A draft for the owner to decide on, for a study that is not registered and has no run (docs/DRAFT-PREREG-STUDY6.md, docs/DECISIONS.md D130). Every decision is open and every figure is a function of committed files: none is a measurement of study 6, none is a prediction, and what is read from study 5's runs is read after its results were known.",
+ "note": "A draft for the owner to decide on, for a study that is not registered and has no run (docs/DRAFT-PREREG-STUDY6.md, docs/DECISIONS.md D136). Every decision is open and every figure is a function of committed files: none is a measurement of study 6, none is a prediction, and what is read from study 5's runs is read after its results were known.",
  "status": "draft",
  "registered": false,
  "inputs_sha256": {

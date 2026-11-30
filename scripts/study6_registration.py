@@ -6,7 +6,7 @@
     PYTHONPATH=src uv run python scripts/study6_registration.py --blockers
 
 **A draft, not a registration.** No run of study 6 exists, no session of it is recorded
-and no paid call is made by anything here (`docs/DESIGN-STUDY6.md`, D115, D127, D130).
+and no paid call is made by anything here (`docs/DESIGN-STUDY6.md`, D115, D127, D136).
 This script reads committed files only. It writes
 
 - `artifacts/study6/registration-draft.json`: the open decisions (`OWNER_DECISIONS` of
@@ -56,7 +56,7 @@ SENSITIVITY = ROOT / "artifacts" / "robustness" / "study5-estimator-sensitivity.
 DESIGN = ROOT / "artifacts" / "study6" / "design.json"
 NOTE = (
     "A draft for the owner to decide on, for a study that is not registered and has no "
-    "run (docs/DRAFT-PREREG-STUDY6.md, docs/DECISIONS.md D130). Every decision is open "
+    "run (docs/DRAFT-PREREG-STUDY6.md, docs/DECISIONS.md D136). Every decision is open "
     "and every figure is a function of committed files: none is a measurement of study 6, "
     "none is a prediction, and what is read from study 5's runs is read after its "
     "results were known."

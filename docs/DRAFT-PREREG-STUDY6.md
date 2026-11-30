@@ -2,7 +2,7 @@
 
 Status: **draft. Not a registration, not frozen, and nothing has been run.** No session
 of study 6 is recorded, no paid call has been made for it, no run of it exists, and
-`scripts/study6_runs.py --go` refuses (D130). This file is not `docs/PREREG-STUDY6.md`
+`scripts/study6_runs.py --go` refuses (D136). This file is not `docs/PREREG-STUDY6.md`
 and is named otherwise on purpose: that file is the frozen text, it does not exist, and
 it is created only by the freeze described at the end.
 
@@ -189,7 +189,7 @@ a difference from `s1` then has more than one explanation.
 4. A pilot on scripted sessions of every condition kept; it costs nothing and its runs
    are never analysed as study 6's.
 5. Two reviews of the code and a refutation of this text, as study 5 had, by a reader
-   who did not write it. The pass recorded in D130 was the drafter's own.
+   who did not write it. The pass recorded in D136 was the drafter's own.
 
 ## The freeze
 
