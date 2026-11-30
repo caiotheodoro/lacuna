@@ -26,3 +26,5 @@ rig/spikes/*/out-sweep/
 # of the raw runs that carries them is cleaned with scripts/clean_sidecars.py.
 ._*
 .DS_Store
+# Kept parts of scripts/study6_design.py; the file it writes is committed, not these.
+.study6-design-journal/
