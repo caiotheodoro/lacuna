@@ -1769,6 +1769,24 @@
     },
     "source": "artifacts/study5/posthoc3.json (scripts/study5_posthoc3.py)"
   },
+  "study5_post_hoc_placebo": {
+    "median_actions_in_no_log": 22.0,
+    "note": "Post hoc (docs/DECISIONS.md D123): computed after the verdicts of study 5 were read, knowing the results, with no registered criterion. No verdict depends on it. The placebos are not estimators: each starts at the union count and borrows a width.",
+    "placebo": "[union_count, union_count + width of the run's registered interval]",
+    "placebo_coverage_clause_as_registered_would_read": "pass",
+    "placebo_covered": 261,
+    "placebo_mean_interval_score": 41.866,
+    "placebo_wilson": [
+      0.908,
+      0.964
+    ],
+    "registered_covered": 269,
+    "registered_lower_end_above_the_union_count": 232,
+    "registered_mean_interval_score": 36.09,
+    "registered_median_width": 32.0,
+    "runs": 277,
+    "source": "artifacts/study5/posthoc5.json (scripts/study5_posthoc5.py)"
+  },
   "supplement": {
     "episodes": 24,
     "h1_passed": false,

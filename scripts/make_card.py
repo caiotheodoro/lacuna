@@ -823,6 +823,33 @@ def main(argv: list[str] | None = None) -> None:
                 },
             }
 
+        s5p5 = ART / "study5" / "posthoc5.json"
+        if s5p5.exists():
+            # Later again (D123): the registered interval beside a placebo of its width.
+            p5 = json.loads(s5p5.read_text())
+            s1 = p5["by_condition"]["s1"]
+            same = s1["placebo_union_plus_the_run_s_registered_width"]
+            reg = s1["registered_interval"]
+            card["study5_post_hoc_placebo"] = {
+                "source": "artifacts/study5/posthoc5.json (scripts/study5_posthoc5.py)",
+                "note": p5["note"],
+                "runs": s1["runs"],
+                "median_actions_in_no_log": s1["actions_in_no_log"]["median"],
+                "registered_median_width": reg["width"]["median"],
+                "registered_covered": reg["covered"],
+                "registered_lower_end_above_the_union_count": reg[
+                    "lower_end_above_the_union_count"
+                ],
+                "registered_mean_interval_score": reg["mean_interval_score"],
+                "placebo": same["interval"],
+                "placebo_covered": same["covered"],
+                "placebo_wilson": [_round(same["wilson_lo"]), _round(same["wilson_hi"])],
+                "placebo_coverage_clause_as_registered_would_read": same[
+                    "coverage_clause_as_registered_would_read"
+                ],
+                "placebo_mean_interval_score": same["mean_interval_score"],
+            }
+
     dj = ART / "derived.json"
     if dj.exists():
         card["spend"] = {
