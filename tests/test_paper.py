@@ -2265,3 +2265,41 @@ def test_the_built_paper_prints_the_figures_the_source_has():
         assert gone not in text, f"the built paper still prints {gone!r}"
     assert "in the other 2 the end state held no action the telemetry lacked" in text
     assert not re.findall(r"\[\?(?:,\s*\?)*\]|\?\?", text), "an unresolved citation or reference"
+
+
+# --- layout of the v1 paper ------------------------------------------------------
+
+
+def test_no_table_of_the_v1_paper_is_scaled_and_every_note_is_flush_left():
+    """A table scaled to the text width is set at whatever size makes it fit, which in
+    this paper was under 8 pt. Each table the v1 paper reads is set at a fixed size, and
+    its note is flush left and not centred line by line with the float."""
+    scaled, centred = [], []
+    for name in _inputs(V1):
+        tex = (TABLES / f"{name}.tex").read_text()
+        if "\\resizebox" in tex or "\\scalebox" in tex:
+            scaled.append(name)
+        if (
+            "\\par\\smallskip{" in tex
+            and "\\par\\smallskip{\\footnotesize\\raggedright " not in tex
+        ):
+            centred.append(name)
+    assert not scaled, f"tables scaled to fit: {scaled}"
+    assert not centred, f"notes not set flush left: {centred}"
+
+
+def test_the_built_paper_has_no_overfull_box_and_its_appendices_can_be_reached():
+    """The build log is read: a table laid out at a fixed size must still fit the text
+    width. The source is read for the outline and the links a reader follows to the
+    appendices."""
+    tex = V1.read_text()
+    assert "hidelinks" not in tex and "colorlinks=true" in tex and "bookmarksnumbered" in tex
+    intro = tex.split("\\section{Introduction}", 1)[1].split("\\section{", 1)[0]
+    for label in ("app:registration", "app:aside"):
+        assert f"Appendix~\\ref{{{label}}}" in intro, f"the introduction does not point to {label}"
+        assert f"\\label{{{label}}}" in tex.split("\\appendix", 1)[1]
+    log = V1.with_suffix(".log")
+    if not log.exists():
+        _not_there("paper/lacuna-v1.log is not there: the paper was not built with `make paper`")
+    bad = re.findall(r"Overfull \\hbox.*|LaTeX Warning: Reference.*undefined.*", log.read_text())
+    assert not bad, f"the build log of the v1 paper has: {bad}"
