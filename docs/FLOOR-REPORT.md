@@ -62,6 +62,7 @@ Count of method cells by verdict against `union_bound`, per artifact that carrie
 |---|---|---|---|---|---|
 | `artifacts/robustness/baselines-bypass.json` | 20 | 59 | 20 | 0 | 101 |
 | `artifacts/robustness/baselines.json` | 70 | 229 | 70 | 0 | 325 |
+| `artifacts/robustness/study5-estimator-sensitivity.json` | 2 | 7 | 0 | 0 | 15 |
 | `artifacts/sim_coverage.json` | 8 | 39 | 0 | 0 | 29 |
 | `artifacts/study5/confirm.json` | 12 | 87 | 0 | 0 | 45 |
 | `artifacts/study5/pilot-recorded-ds.json` | 4 | 22 | 0 | 0 | 22 |
@@ -345,7 +346,7 @@ A block is a set of estimator summaries for one cell. These artifacts report a m
 | `artifacts/robustness/study4-replication-s4-qwen-backoffice.json` | 2 | 0 | 2 | `union_count` | 0 |
 | `artifacts/robustness/transfer-precision.json` | 8 | 0 | 0 | — | 8 |
 
-35 of 58 artifacts with estimator blocks carry the floor in all.
+36 of 59 artifacts with estimator blocks carry the floor in all.
 
 ## 5. The paper's tables
 

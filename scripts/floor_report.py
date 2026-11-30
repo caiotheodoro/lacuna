@@ -67,7 +67,17 @@ SKIP_DIRS = ("episodes", "rig", "rig-spikes", "floor")
 def _blocks(obj: object) -> list[tuple[str, dict]]:
     out = []
     for path, block in floor.floor_cells(obj):
-        rows = {k: v for k, v in block.items() if ESTIMATOR.match(k) and "coverage" in v}
+        # A coverage cell is one share. A block that keys an estimator to a nested
+        # analysis of its coverage (parts of study5-estimator-sensitivity.json, D126) is
+        # not an estimator table; that file's blocks with plain shares are still read.
+        rows = {
+            k: v
+            for k, v in block.items()
+            if ESTIMATOR.match(k)
+            and "coverage" in v
+            and isinstance(v["coverage"], (int, float))
+            and not isinstance(v["coverage"], bool)
+        }
         if rows:
             out.append((path, rows))
     return out
