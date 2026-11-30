@@ -490,7 +490,7 @@ NOT_SHIPPED = {
     ),
     "study5/posthoc6.json": (
         "the estimate without the end state where each relay has its own outage, post hoc "
-        "(D130), written after the dataset revision that carries study 5; held for the next "
+        "(D133), written after the dataset revision that carries study 5; held for the next "
         f"revision; {_S5_REPO}"
     ),
     "study5/host/pmset-2026-11-16.txt": (

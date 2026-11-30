@@ -866,7 +866,7 @@ _P5_S2 = ("by_condition", "s2")
 _P5_S2_SAME = (*_P5_S2, "placebo_union_plus_the_run_s_registered_width")
 
 
-# posthoc6.json (D130): without the end state, where each relay has its own outage.
+# posthoc6.json (D133): without the end state, where each relay has its own outage.
 _P6_S1 = ("by_condition", "s1", "without_the_end_state")
 _P6_S2 = ("by_condition", "s2", "without_the_end_state")
 _P6_S2_REG = ("by_condition", "s2", "registered")
@@ -1531,7 +1531,7 @@ BODY_CLAIMS: dict[str, list[dict]] = {
             *("Q3_without_env", "coverage", "mean_error"),
             transform="abs",
         ),
-        # Without the end state, on separate outages, post hoc (posthoc6.json, D130).
+        # Without the end state, on separate outages, post hoc (posthoc6.json, D133).
         cell("of the [[267]] intervals of", POST6, *_P6_S1, _P6_BELOW),
         cell("covered [[9]] of its 51 runs, and", POST6, *_P6_S2, "covered"),
         cell("covered 9 of its [[51]] runs, and", POST6, *_P6_S2, "runs"),

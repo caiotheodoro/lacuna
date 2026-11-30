@@ -72,7 +72,7 @@ telemetry pipeline, in one rig, at those outage lengths. What goes with the row:
   estimator from its width. What does: its lower end was above the union count in 232
   runs, and its mean interval score is 36.1 against 41.9 for the placebo.
 - Separate outages did not make the telemetry logs enough. Post hoc
-  (`artifacts/study5/posthoc6.json`, D130; no criterion): in the second stressed
+  (`artifacts/study5/posthoc6.json`, D133; no criterion): in the second stressed
   condition, where each relay has its own outage, the estimate without the end state
   (`chapman_sa`) covered 9 of the 51 runs left and missed on both sides, 23 intervals
   below the true count and 19 above it, so its mean error of +2.4 actions is a

@@ -852,7 +852,7 @@ def main(argv: list[str] | None = None) -> None:
 
         s5p6 = ART / "study5" / "posthoc6.json"
         if s5p6.exists():
-            # Later again (D130): without the end state, where each relay has its own outage.
+            # Later again (D133): without the end state, where each relay has its own outage.
             p6 = json.loads(s5p6.read_text())
             s2 = p6["by_condition"]["s2"]
             alone, both = s2["without_the_end_state"], s2["both_relays_down_together_s"]

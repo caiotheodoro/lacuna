@@ -1,5 +1,5 @@
 {
- "note": "Post hoc (docs/DECISIONS.md D130): computed after the verdicts of study 5 were read, knowing the results, with no registered criterion. No verdict depends on it. The overlap of the two relays' outages was chosen as a variable after the results; every figure is over all runs of a registered condition and none is over a subset of them. The permutation p-values take runs as independent, and runs replay shared sessions.",
+ "note": "Post hoc (docs/DECISIONS.md D133): computed after the verdicts of study 5 were read, knowing the results, with no registered criterion. No verdict depends on it. The overlap of the two relays' outages was chosen as a variable after the results; every figure is over all runs of a registered condition and none is over a subset of them. The permutation p-values take runs as independent, and runs replay shared sessions.",
  "post_hoc": true,
  "relays": {
   "spans": "otelcol-gw",

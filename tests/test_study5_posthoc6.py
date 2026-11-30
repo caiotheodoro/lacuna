@@ -1,4 +1,4 @@
-"""scripts/study5_posthoc6.py: without the end state, where each relay has its own outage (D130)."""
+"""scripts/study5_posthoc6.py: without the end state, where each relay has its own outage (D133)."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Study 5 without the end state, where each relay has its own outage. Post hoc; D130.
+"""Study 5 without the end state, where each relay has its own outage. Post hoc; D133.
 
 Not registered, no criterion, chosen knowing the results, and no verdict depends on it.
 It reads `artifacts/study5/confirm.json` and nothing else; the frozen analysis
@@ -55,7 +55,7 @@ ACCESS_RELAY = "otelcol-node"
 PERMUTATIONS = 10_000
 SEED = 20261130
 NOTE = (
-    "Post hoc (docs/DECISIONS.md D130): computed after the verdicts of study 5 were read, "
+    "Post hoc (docs/DECISIONS.md D133): computed after the verdicts of study 5 were read, "
     "knowing the results, with no registered criterion. No verdict depends on it. The "
     "overlap of the two relays' outages was chosen as a variable after the results; every "
     "figure is over all runs of a registered condition and none is over a subset of them. "
