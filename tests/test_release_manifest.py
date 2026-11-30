@@ -192,3 +192,63 @@ def test_the_script_has_no_code_that_uploads():
     for word in ("huggingface_hub", "upload_folder", "create_repo", "Authorization", "POST"):
         assert word not in src, word
     assert "urllib.request.Request(url, headers=" in src and "data=" not in src
+
+
+# The committed manifest ---------------------------------------------------------------
+
+MANIFEST = ROOT / "artifacts" / "release" / "manifest.json"
+
+
+def _committed() -> dict:
+    return json.loads(MANIFEST.read_text())
+
+
+def test_the_committed_manifest_says_nothing_was_uploaded_and_no_credential_was_present():
+    m = _committed()
+    assert m["schema"] == rm.SCHEMA
+    assert m["uploaded"] is False and m["hub_credentials_present"] is False
+    assert m["builds_compared"] == 2
+    assert MANIFEST.read_bytes() == rm.manifest_bytes(m)
+
+
+def test_the_committed_manifest_adds_up():
+    m = _committed()
+    d = m["dataset"]
+    assert d["files"] == len(d["listing"])
+    assert d["bytes"] == sum(f["bytes"] for f in d["listing"].values())
+    assert d["digest"] == rm.digest(d["listing"])
+    rest = {p: f for p, f in d["listing"].items() if p != rm.CARD}
+    assert rm.CARD in d["listing"] and d["digest_without_card"] == rm.digest(rest)
+    # Every archive is named for the commit and is among the bundle's files with its hash.
+    for c in m["bundle"]["components"].values():
+        assert c["archive"].startswith(f"lacuna-{m['commit'][:12]}-")
+        assert m["bundle"]["files"][c["archive"]]["sha256"] == c["sha256"]
+    # What may go to Hugging Face is the open archive and nothing else.
+    hf = [n for n, c in m["bundle"]["components"].items() if "huggingface" in c["targets"]]
+    assert hf == ["artifacts-open"]
+
+
+def test_the_frozen_files_are_the_ones_the_manifests_commit_held():
+    """A frozen file edited since the manifest was made fails here, byte for byte."""
+    frozen = _committed()["bundle"]["frozen"]
+    assert {"docs/PRE-REGISTRATION.md", "docs/PREREG-STUDY5.md", "scripts/study5_lib.py"} <= set(
+        frozen
+    )
+    assert "scripts/study5_posthoc3.py" in frozen and any(p.startswith("rig/") for p in frozen)
+    for path, sha in frozen.items():
+        assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == sha, path
+
+
+def test_what_docs_release_md_says_of_the_comparison_is_what_the_manifest_holds():
+    """The lookup answered, and the build differs from the published revision in the card only."""
+    h = _committed()["hub"]
+    assert "error" not in h and h["revision"] == rm.HUB_REVISION and h["repo"] == rm.REPO
+    assert h["changed"] == [rm.CARD]
+    assert h["only_in_build"] == [] and h["only_on_hub"] == []
+    assert h["counts"] == {k: len(h[k]) for k in h["counts"]}
+    assert len(h["identical"]) + 1 == _committed()["dataset"]["files"]
+
+
+@rebuilding
+def test_the_committed_manifest_is_what_its_commit_builds():
+    assert rm.problems(MANIFEST) == []
