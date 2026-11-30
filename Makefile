@@ -1,7 +1,7 @@
 # Targets are the table of contents. validate needs no key, no GPU, no network.
 # PYTHONPATH: uv's editable .pth is flagged hidden on macOS and Python 3.13 skips it.
 export PYTHONPATH := $(CURDIR)/src
-.PHONY: help install lint test sim sim-smoke privacy-gate validate repro-headline card paper paper-check dataset rig-smoke dist-check
+.PHONY: help install lint test sim sim-smoke privacy-gate validate repro-headline card paper paper-check dataset rig-smoke dist-check release-bundle
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -55,6 +55,10 @@ rig-smoke: ## One unstressed run of the study-5 rig (docker; ~1 min). Prints cou
 
 dist-check: ## Build the sdist and wheel into a temp dir, install the wheel in a fresh venv with no extra, run `lacuna` there. Uploads nothing. Not part of validate.
 	LACUNA_DIST_CHECK=1 uv run pytest -q tests/test_dist.py
+
+release-bundle: ## Pack HEAD into release/: one deterministic .tar.gz per component, SHA256SUMS and RELEASE-INDEX.json, then rebuild and compare. Reads the commit, not the working copy. Uploads nothing. Not part of validate.
+	uv run python scripts/release_bundle.py
+	uv run python scripts/release_bundle.py --check release
 
 validate: ## Exit condition.
 	$(MAKE) lint

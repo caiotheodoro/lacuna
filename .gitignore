@@ -26,3 +26,6 @@ rig/spikes/*/out-sweep/
 # of the raw runs that carries them is cleaned with scripts/clean_sidecars.py.
 ._*
 .DS_Store
+# Built by scripts/release_bundle.py from a commit; the builder is committed, not its output.
+release/
+.release-build-*/
