@@ -18,8 +18,9 @@ Usage: uv run --group paper python scripts/paper_figures.py
                      against the 0.90 bar; (b) the error of each method's point, run by
                      run. The values are `paper_tables.study5_results_rows()`, read from
                      artifacts/robustness/study5-verdicts.json, artifacts/study5/
-                     confirm.json and, for the one post hoc row, artifacts/study5/
-                     posthoc3.json; grey scale only
+                     confirm.json and, for the two post hoc rows, artifacts/study5/
+                     posthoc3.json and posthoc5.json (the placebo of the registered
+                     width, which is not an estimate); grey scale only
 
 The burst sweep holds ll_bic and ll_independence only. ll_bic_hom is evaluated at
 w = 12 in interval-comparison.json and is not plotted: it is a different seed set.
@@ -226,12 +227,14 @@ def _mark(marker: str, face: str, label: str, edge: str = BLACK) -> Line2D:
 S5_MARKS = {
     "study5": ("s", BLACK),
     "study5_post_hoc": ("s", "white"),
+    "placebo": ("D", "white"),
     "comparator": ("o", BLACK),
     "floor": ("v", "0.6"),
 }
 S5_LEGEND = (
     ("study5", "primary, registered"),
     ("study5_post_hoc", "primary, post hoc"),
+    ("placebo", "placebo, post hoc"),
     ("comparator", "no end state, and baseline"),
     ("floor", "floor"),
 )
@@ -396,7 +399,7 @@ def main() -> None:
     failure_map(ax)
     _save(fig, "fig_failure_map.pdf")
 
-    fig = plt.figure(figsize=(6.5, 4.6), layout="constrained")
+    fig = plt.figure(figsize=(6.5, 4.9), layout="constrained")
     study5_results(fig)
     _save(fig, "fig_study5_results.pdf")
     print(f"wrote 5 figures to {OUT}")
