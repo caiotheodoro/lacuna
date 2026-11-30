@@ -56,6 +56,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import platform
 import re
 import subprocess
@@ -73,6 +74,7 @@ import clean_sidecars  # noqa: E402
 import study5_analysis as analysis  # noqa: E402
 import study5_lib as lib  # noqa: E402
 import study5_verdicts as verdicts  # noqa: E402
+from thin_episodes import blas_kernel  # noqa: E402
 
 from lacuna.envs.registry import ENVS  # noqa: E402
 from lacuna.estimators import sa_hom as library  # noqa: E402
@@ -384,6 +386,11 @@ def compare_verdicts(sealed: dict, again: dict) -> dict:
                 for k in ("covered", "runs", "wilson_lo", "wilson_hi", "unbounded")
             },
             "P1_not_in_test_as_uncovered": v["P1_not_in_test_as_uncovered"],
+            "control": {
+                k: v["control"]["coverage"][k]
+                for k in ("covered", "runs", "unbounded", "runs_with_a_point")
+            }
+            | {"interval_above_truth": v["control"]["false_alarms"]["interval_above_truth"]},
         }
 
     return {
@@ -463,6 +470,10 @@ def machine() -> dict:
         "python": platform.python_version(),
         "numpy": np.__version__,
         "blas": blas(),
+        # The kernel OpenBLAS dispatched to here, and the one asked for, if any (D121).
+        "blas_kernel": blas_kernel(),
+        "openblas_coretype_requested": os.environ.get("OPENBLAS_CORETYPE"),
+        "openblas_num_threads": os.environ.get("OPENBLAS_NUM_THREADS"),
     }
 
 
