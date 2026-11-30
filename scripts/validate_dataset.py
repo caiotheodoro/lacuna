@@ -294,6 +294,8 @@ NOT_SHIPPED = {
     "paper_versions.json",
     "study6/registration-draft.json",
     "release/manifest.json",
+    # The rehearsal of a release beside that manifest (D140).
+    "release/rehearsal.json",
     *STUDY4_RESULTS,
     *STUDY5_NOT_SHIPPED,
     "derived.json",
