@@ -294,6 +294,8 @@ NOT_SHIPPED = {
     "paper_versions.json",
     "study6/registration-draft.json",
     "release/manifest.json",
+    # Design arithmetic for a test of placement that is not registered and has no run (D140).
+    "placement/design.json",
     *STUDY4_RESULTS,
     *STUDY5_NOT_SHIPPED,
     "derived.json",

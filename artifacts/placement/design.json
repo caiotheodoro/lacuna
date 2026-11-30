@@ -1,0 +1,602 @@
+{
+ "note": "Design arithmetic for an experiment that is not registered and has no run (docs/DESIGN-PLACEMENT.md, docs/DECISIONS.md D140). Every figure read from study 5 is post hoc, with no criterion, chosen knowing its results, on runs that share sessions: a planning value, not a finding. Every owner decision is open.",
+ "decision": "D140",
+ "registered": false,
+ "runs_of_the_experiment": 0,
+ "inputs_sha256": {
+  "artifacts/study5/confirm.json": "5c0b19b85143a4979556d062a8219c903cd248cec2113d4498ef5b7c67a7fdb5",
+  "scripts/study6_runs.py": "40e8336766eb6380212062da3db1d281caf77dc2e80df47019531681ab1d9a9c"
+ },
+ "interval_score": {
+  "alpha": 0.05,
+  "penalty_per_action_outside": 40
+ },
+ "clauses": {
+  "PL-A": {
+   "name": "the interval carries something about its own run",
+   "against": "constant placebo: [union + c_lo, union + c_hi], the two constants set on the calibration runs' true counts, the same for every test run",
+   "runs": "test runs",
+   "statistic": "mean over runs of the placebo's interval score minus the interval's",
+   "test": "sign flips of the paired differences, one-sided"
+  },
+  "PL-B": {
+   "name": "where the interval starts matters, beyond how long it is",
+   "against": "zero-offset placebo: [union, union + w], w the run's own interval width (the placebo of D129)",
+   "runs": "calibration and test runs",
+   "statistic": "mean over runs of the placebo's interval score minus the interval's",
+   "test": "sign flips of the paired differences, one-sided"
+  },
+  "PL-C": {
+   "name": "the interval does worse on another run's count than on its own",
+   "against": "the same intervals, each moved to another run of its pool and hung on that run's union count",
+   "runs": "calibration and test runs",
+   "statistic": "mean interval score as made, against its distribution over permutations of the intervals among the runs of a pool",
+   "test": "permutation within pool, one-sided"
+  }
+ },
+ "level_one_sided": 0.025,
+ "owner_decisions": {
+  "PD1": {
+   "question": "Where the criteria live: clauses added to study 6's `r1`, or a study of their own with its own runs.",
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  },
+  "PD2": {
+   "question": "Which of PL-A, PL-B and PL-C carry a verdict, and whether 'placed' needs all of them.",
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  },
+  "PD3": {
+   "question": "The number of runs, and the share dealt to calibration.",
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  },
+  "PD4": {
+   "question": "The dose: the outage length drawn as study 5's `s1` draws it, or dealt in fixed levels (which needs a schedule the driver does not have).",
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  },
+  "PD5": {
+   "question": "Whether the constant placebo may know a run's dose level.",
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  },
+  "PD6": {
+   "question": "The score's alpha, the level of each clause, the number of draws and the seeds.",
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  },
+  "PD7": {
+   "question": "The intervals under test: `ll_sa_hom` alone, or `chapman_te` beside it with a criterion of its own.",
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  },
+  "PD8": {
+   "question": "The owner's predictions, one for each clause that carries a verdict.",
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  },
+  "PD9": {
+   "question": "The stop rules' thresholds: the spend cap, the deadline, the share of runs set aside at which the sequence pauses, the fewest test runs a verdict needs.",
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  },
+  "PD10": {
+   "question": "What an interval with no upper end scores.",
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  }
+ },
+ "planning_values_from_study5": {
+  "what": "The candidate statistics on the analysed runs of study 5. Post hoc; no criterion; the runs share sessions, so a p-value here is a description and its reading is what the clause would say, not a verdict. Study 5 dealt no folds: PL-A is read over random splits.",
+  "draws": 9999,
+  "by_condition": {
+   "s1": {
+    "runs": 277,
+    "hidden_count": {
+     "median": 22.0,
+     "rank_correlation_with_the_outage_length": 0.831
+    },
+    "enough_runs_for_PL-A": true,
+    "estimators": {
+     "ll_sa_hom": {
+      "estimator": "ll_sa_hom",
+      "runs": 277,
+      "mean_interval_score": 36.09,
+      "misses": {
+       "interval_ends_below_the_true_count": 7,
+       "interval_starts_above_the_true_count": 1
+      },
+      "lower_end": {
+       "above_the_union_count": 232,
+       "above_the_union_count_and_not_above_the_true_count": 231,
+       "median_share_of_the_hidden_count_it_certifies": 0.322
+      },
+      "rank_correlation_with_the_hidden_count": {
+       "point_above_the_union": 0.883,
+       "lower_end_above_the_union": 0.874,
+       "width": 0.888
+      },
+      "PL-B": {
+       "runs": 277,
+       "mean_difference": 5.776,
+       "sd_of_differences": 47.562,
+       "runs_where_the_two_differ": 13,
+       "interval_better": 12,
+       "placebo_better": 1,
+       "p_for": 0.0218,
+       "p_against": 0.9827,
+       "would_read": "pass"
+      },
+      "PL-C": {
+       "runs": 277,
+       "mean_interval_score_as_made": 36.09,
+       "mean_interval_score_moved": 239.865,
+       "p_for": 0.0001,
+       "p_against": 1.0,
+       "would_read": "pass"
+      },
+      "PL-A": {
+       "splits": 200,
+       "calibration_runs": 92,
+       "test_runs": 185,
+       "mean_difference_over_splits": 18.203,
+       "least_and_most_over_splits": [
+        14.0,
+        26.216
+       ],
+       "mean_sd_of_differences": 43.833,
+       "mean_placebo_width": 49.865,
+       "splits_that_would_read_pass": 200,
+       "placebo_that_knows_the_dose_half": {
+        "splits_with_enough_calibration_runs": 200,
+        "mean_difference_over_splits": 6.771
+       }
+      }
+     },
+     "chapman_te": {
+      "estimator": "chapman_te",
+      "runs": 277,
+      "mean_interval_score": 39.49,
+      "misses": {
+       "interval_ends_below_the_true_count": 26,
+       "interval_starts_above_the_true_count": 1
+      },
+      "lower_end": {
+       "above_the_union_count": 232,
+       "above_the_union_count_and_not_above_the_true_count": 231,
+       "median_share_of_the_hidden_count_it_certifies": 0.36
+      },
+      "rank_correlation_with_the_hidden_count": {
+       "point_above_the_union": 0.883,
+       "lower_end_above_the_union": 0.884,
+       "width": 0.879
+      },
+      "PL-B": {
+       "runs": 277,
+       "mean_difference": 55.616,
+       "sd_of_differences": 118.962,
+       "runs_where_the_two_differ": 84,
+       "interval_better": 83,
+       "placebo_better": 1,
+       "p_for": 0.0001,
+       "p_against": 1.0,
+       "would_read": "pass"
+      },
+      "PL-C": {
+       "runs": 277,
+       "mean_interval_score_as_made": 39.49,
+       "mean_interval_score_moved": 291.107,
+       "p_for": 0.0001,
+       "p_against": 1.0,
+       "would_read": "pass"
+      },
+      "PL-A": {
+       "splits": 200,
+       "calibration_runs": 92,
+       "test_runs": 185,
+       "mean_difference_over_splits": 14.999,
+       "least_and_most_over_splits": [
+        7.523,
+        26.069
+       ],
+       "mean_sd_of_differences": 62.633,
+       "mean_placebo_width": 49.575,
+       "splits_that_would_read_pass": 193,
+       "placebo_that_knows_the_dose_half": {
+        "splits_with_enough_calibration_runs": 200,
+        "mean_difference_over_splits": 3.508
+       }
+      }
+     }
+    }
+   },
+   "s2": {
+    "runs": 51,
+    "hidden_count": {
+     "median": 4.0,
+     "rank_correlation_with_the_outage_length": 0.129
+    },
+    "enough_runs_for_PL-A": false,
+    "estimators": {
+     "ll_sa_hom": {
+      "estimator": "ll_sa_hom",
+      "runs": 51,
+      "mean_interval_score": 18.745,
+      "misses": {
+       "interval_ends_below_the_true_count": 1,
+       "interval_starts_above_the_true_count": 1
+      },
+      "lower_end": {
+       "above_the_union_count": 23,
+       "above_the_union_count_and_not_above_the_true_count": 22,
+       "median_share_of_the_hidden_count_it_certifies": 0.163
+      },
+      "rank_correlation_with_the_hidden_count": {
+       "point_above_the_union": 0.875,
+       "lower_end_above_the_union": 0.759,
+       "width": 0.855
+      },
+      "PL-B": {
+       "runs": 51,
+       "mean_difference": -2.353,
+       "sd_of_differences": 16.803,
+       "runs_where_the_two_differ": 1,
+       "interval_better": 0,
+       "placebo_better": 1,
+       "p_for": 1.0,
+       "p_against": 0.497,
+       "would_read": "not shown"
+      },
+      "PL-C": {
+       "runs": 51,
+       "mean_interval_score_as_made": 18.745,
+       "mean_interval_score_moved": 128.215,
+       "p_for": 0.0001,
+       "p_against": 1.0,
+       "would_read": "pass"
+      },
+      "PL-A": null
+     },
+     "chapman_te": {
+      "estimator": "chapman_te",
+      "runs": 51,
+      "mean_interval_score": 19.386,
+      "misses": {
+       "interval_ends_below_the_true_count": 2,
+       "interval_starts_above_the_true_count": 1
+      },
+      "lower_end": {
+       "above_the_union_count": 26,
+       "above_the_union_count_and_not_above_the_true_count": 25,
+       "median_share_of_the_hidden_count_it_certifies": 0.167
+      },
+      "rank_correlation_with_the_hidden_count": {
+       "point_above_the_union": 0.876,
+       "lower_end_above_the_union": 0.819,
+       "width": 0.874
+      },
+      "PL-B": {
+       "runs": 51,
+       "mean_difference": -1.053,
+       "sd_of_differences": 32.26,
+       "runs_where_the_two_differ": 4,
+       "interval_better": 3,
+       "placebo_better": 1,
+       "p_for": 0.5649,
+       "p_against": 0.4961,
+       "would_read": "not shown"
+      },
+      "PL-C": {
+       "runs": 51,
+       "mean_interval_score_as_made": 19.386,
+       "mean_interval_score_moved": 153.698,
+       "p_for": 0.0001,
+       "p_against": 1.0,
+       "would_read": "pass"
+      },
+      "PL-A": null
+     }
+    }
+   }
+  }
+ },
+ "chance_of_pass": {
+  "what": "The share of simulated studies in which a clause reads 'pass'. A simulated study draws its runs with replacement from the analysed `s1` runs of study 5 and tests `ll_sa_hom` at one-sided 0.025. It assumes a later study's runs look like study 5's, which is the thing not known, and the values that set the effect come from the runs that raised the question, which flatters them. A share of the intervals is made to add nothing: replaced by the placebo itself for PL-A and PL-B, by another run's interval for PL-C. At a share of 1 PL-C's row is the size of its test and is to be at or below the level; for PL-A and PL-B every difference is then zero and the clause cannot pass.",
+  "reps": 300,
+  "draws_inside_a_study": 199,
+  "monte_carlo_se_at_most": 0.029,
+  "level": 0.025,
+  "runs": [
+   100,
+   150,
+   200,
+   300,
+   400,
+   600
+  ],
+  "rows": [
+   {
+    "clause": "PL-A",
+    "share_adding_nothing": 0.0,
+    "chance_of_pass": {
+     "100": null,
+     "150": 0.94,
+     "200": 0.98,
+     "300": 0.993,
+     "400": 1.0,
+     "600": 1.0
+    }
+   },
+   {
+    "clause": "PL-A",
+    "share_adding_nothing": 0.5,
+    "chance_of_pass": {
+     "100": null,
+     "150": 0.83,
+     "200": 0.897,
+     "300": 0.953,
+     "400": 0.943,
+     "600": 0.997
+    }
+   },
+   {
+    "clause": "PL-B",
+    "share_adding_nothing": 0.0,
+    "chance_of_pass": {
+     "100": 0.2,
+     "150": 0.397,
+     "200": 0.563,
+     "300": 0.55,
+     "400": 0.693,
+     "600": 0.81
+    }
+   },
+   {
+    "clause": "PL-B",
+    "share_adding_nothing": 0.5,
+    "chance_of_pass": {
+     "100": 0.013,
+     "150": 0.12,
+     "200": 0.2,
+     "300": 0.447,
+     "400": 0.453,
+     "600": 0.597
+    }
+   },
+   {
+    "clause": "PL-C",
+    "share_adding_nothing": 0.0,
+    "chance_of_pass": {
+     "100": 1.0,
+     "150": 1.0,
+     "200": 1.0,
+     "300": 1.0,
+     "400": 1.0,
+     "600": 1.0
+    }
+   },
+   {
+    "clause": "PL-C",
+    "share_adding_nothing": 0.5,
+    "chance_of_pass": {
+     "100": 0.947,
+     "150": 1.0,
+     "200": 1.0,
+     "300": 1.0,
+     "400": 1.0,
+     "600": 1.0
+    }
+   },
+   {
+    "clause": "PL-C",
+    "share_adding_nothing": 1.0,
+    "chance_of_pass": {
+     "100": 0.023,
+     "150": 0.017,
+     "200": 0.013,
+     "300": 0.013,
+     "400": 0.033,
+     "600": 0.033
+    }
+   }
+  ],
+  "fewest_runs_on_the_grid_with_chance_at_or_above": {
+   "target": 0.8,
+   "PL-A at 0.0": 150,
+   "PL-A at 0.5": 150,
+   "PL-B at 0.0": 600,
+   "PL-B at 0.5": null,
+   "PL-C at 0.0": 100,
+   "PL-C at 0.5": 100
+  }
+ },
+ "randomization": {
+  "what": "The fold and dose level of each run of a placeholder plan (study 6's `r1` alone, at its placeholder count), dealt by `assign` from the plan and a seed. The count, the levels and the share are candidates (PD3, PD4).",
+  "plan_runs": 300,
+  "seed": 7,
+  "calibration_share": "1 in 3",
+  "dose_levels_s": [
+   15.0,
+   25.0,
+   35.0,
+   45.0
+  ],
+  "runs_by_fold": {
+   "calibration": 102,
+   "test": 198
+  },
+  "runs_by_pool_fold_and_level": {
+   "least": 8,
+   "most": 18
+  },
+  "assignment_sha256": "4b39d4879b9643613b5ab50aef7348219070ef64d306d6345a02c15838fa651e"
+ },
+ "schema": {
+  "row": {
+   "run": [
+    "str",
+    "the run's name in the plan"
+   ],
+   "condition": [
+    "str",
+    "the condition it was made under"
+   ],
+   "pool": [
+    "str",
+    "the pool its sessions came from"
+   ],
+   "fold": [
+    "str",
+    "'calibration' or 'test', as the registered assignment has it"
+   ],
+   "dose_s": [
+    "float",
+    "the outage length the registered assignment dealt it"
+   ],
+   "outage_s": [
+    "float",
+    "the outage length the driver recorded"
+   ],
+   "set_aside": [
+    "list",
+    "reasons the run is out of every test; empty if it is in"
+   ],
+   "union_count": [
+    "int",
+    "actions in at least one log"
+   ],
+   "truth": [
+    "int",
+    "actions in the kernel's ledger, written by the scorer after the seal"
+   ],
+   "intervals": [
+    "dict",
+    "estimator -> {point, lo, hi, bounded}, made without the ledger"
+   ],
+   "sessions_sha256": [
+    "str",
+    "the hash of the run's sessions file"
+   ]
+  },
+  "registration": {
+   "prereg_sha256": "the hash of the frozen docs/PREREG-PLACEMENT.md",
+   "analysis_sha256": "the hash of the analysis script, written before the freeze",
+   "assignment_sha256": "the hash of the fold and dose assignment of every planned run",
+   "assign_seed": "the seed of that assignment",
+   "plan_runs": "how many runs are planned",
+   "clauses": "which of PL-A, PL-B, PL-C carry a verdict",
+   "alpha_interval": "the score's alpha",
+   "alpha_test": "the one-sided level of each clause",
+   "draws": "sign flips and permutations",
+   "test_seed": "the seed of those draws",
+   "stop": "the stop rules' thresholds",
+   "decisions": "PD1 to PD10, each with the owner's answer and its decision entry",
+   "predictions": "the owner's prediction for each clause that carries a verdict",
+   "tag": "the signed tag on the registered commit"
+  },
+  "verdicts": {
+   "registered_sha256": "the hash of artifacts/placement/registered.json",
+   "rows_sha256": "the hash of the sealed rows",
+   "stopped": "the stop rule that ended the sequence",
+   "gates": "runs made, set aside by reason, test and calibration runs left, underpowered",
+   "coverage": "P1's two clauses, as study 5 reads them, beside the placement clauses",
+   "clauses": "per clause: runs, mean difference or made and moved scores, both p-values, reading",
+   "beside": "with no criterion: misses by side, lower ends above the union count, the share of the hidden count the lower end certifies, rank correlations with dose and hidden count, the floors",
+   "placed": "'placed', 'not shown' or 'not placed', by the registered rule over the clauses"
+  },
+  "min_calibration_runs": 39
+ },
+ "stop": {
+  "thresholds": {
+   "pause_after_runs": 20,
+   "pause_set_aside_share": 0.15,
+   "min_test_runs_left": 100
+  },
+  "rules_in_order": [
+   {
+    "reads": "halt: truth read",
+    "when": "the ledger of any run was read before the seal: no verdict; whatever is computed is exploratory"
+   },
+   {
+    "reads": "halt: hashes",
+    "when": "the registered text, analysis, assignment, driver or lock file is not what was registered: no run is made until it is"
+   },
+   {
+    "reads": "seal: complete",
+    "when": "every planned run is made or set aside"
+   },
+   {
+    "reads": "seal: budget",
+    "when": "the registered spend cap is reached"
+   },
+   {
+    "reads": "seal: deadline",
+    "when": "the registered last day is reached"
+   },
+   {
+    "reads": "seal: cannot be powered",
+    "when": "even if every run still to make is kept, fewer test runs are left than a verdict needs: the sequence ends and the clauses read 'underpowered'"
+   },
+   {
+    "reads": "pause: set aside",
+    "when": "past the first runs, the share set aside is above the registered share: the machine is looked at, nothing under src, rig, scripts or uv.lock is touched, the same command resumes, and no run is replaced"
+   },
+   {
+    "reads": "continue",
+    "when": "none of the above"
+   }
+  ],
+  "examples": [
+   {
+    "case": "as planned, part way",
+    "reads": "continue"
+   },
+   {
+    "case": "a ledger was opened",
+    "reads": "halt: truth read"
+   },
+   {
+    "case": "the driver changed",
+    "reads": "halt: hashes"
+   },
+   {
+    "case": "every run made",
+    "reads": "seal: complete"
+   },
+   {
+    "case": "the cap is reached",
+    "reads": "seal: budget"
+   },
+   {
+    "case": "the last day",
+    "reads": "seal: deadline"
+   },
+   {
+    "case": "too many test runs set aside for a verdict",
+    "reads": "seal: cannot be powered"
+   },
+   {
+    "case": "a bad stretch",
+    "reads": "pause: set aside"
+   },
+   {
+    "case": "a bad stretch, looked at and cleared",
+    "reads": "continue"
+   }
+  ]
+ },
+ "blockers": [
+  "no registration: artifacts/placement/registered.json does not exist"
+ ]
+}
