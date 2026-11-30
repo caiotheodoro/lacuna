@@ -3,6 +3,10 @@
 # `doi` is therefore the all-versions DOI, which resolves to the latest deposited
 # version: paper-v2.1, 10.5281/zenodo.24484013 (D117). When paper-v2.2 is deposited,
 # its own version DOI is added under `identifiers` by a dated DECISIONS entry.
+# Each DOI here was resolved against DataCite by scripts/check_availability.py into
+# artifacts/availability.json (D124); tests/test_availability.py holds this file to it.
+# `type: software` is the nearest value CFF 1.2.0 allows (software or dataset); the
+# record is the paper, so the licence is the paper's, CC BY 4.0. The code is Apache-2.0.
 cff-version: 1.2.0
 message: "If you use this work, please cite the paper. The version described here, paper-v2.2, is not yet deposited; the DOI is the all-versions DOI, and the latest deposited version is paper-v2.1 (10.5281/zenodo.24484013)."
 title: "Estimating the agent actions that no log recorded: six conditions for capture-recapture over incomplete logs"
