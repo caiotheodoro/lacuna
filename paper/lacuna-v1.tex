@@ -96,8 +96,9 @@ named in advance, three floors and a sequence-gap baseline beside it
 \item \textbf{Four ways the estimate fails in silence, each with its number.} Records
 matched by what they did and not by an exact id (coverage 0.893 and 0.401, against 0.948
 and 0.946 with exact ids); a channel that no log itemises (0.759); loss that depends on
-the action (0.187); and loss in blocks (0.559, where the wider interval that the live
-study registers gives 0.952) (\S\ref{sec:earlier}). Table~\ref{tab:earlier} prints the
+the action (0.187); and loss in blocks (0.559; on a second set of loss seeds, where
+the plain interval gives 0.566, the wider interval that the live study registers gives
+0.952) (\S\ref{sec:earlier}). Table~\ref{tab:earlier} prints the
 last two on another set of loss seeds, as 0.254 and 0.574.
 \item \textbf{Which witness carries the count.} A record of the end state is what makes
 the missing actions countable: with the two telemetry logs alone the interval covered 10
@@ -609,7 +610,7 @@ times the share of them the end state shows less the share it shows of the rest,
 that second share. The end state does show actions unevenly by place in a session: 0.441
 of those in the first fifth of their session and 0.807 of those in the last. A run's
 sessions start spread over 100 s, so one outage falls on a different part of each, and
-the lost actions sat across the fifths much as the rest did (0.241 of them in the first
+the lost actions sat across the fifths much as the rest did (0.240 of them in the first
 fifth against 0.222 of the rest, and 0.158 against 0.170 in the last). Of the pooled
 difference between the two shares, $-0.008$, place accounts for $-0.006$ and a
 difference within a fifth for $-0.002$. That holds on average and not run by run: place
@@ -622,19 +623,27 @@ shifted by the place part and not fitted again, 4 of the 8 would hold the true c
 4 covered runs would not; shifted by the part within a fifth, all 8 would. So the spread
 of session starts evens out where the lost actions sit, and what is left of each miss is
 mostly not place. A workload whose sessions start together, or one session, has no such
-averaging. By arithmetic on the pooled shares, which is no run: lost actions all in the
-first fifth of their sessions would put the point 0.32 of an action low for each, and
-all in the last 0.44 high, the failure of \S\ref{sec:earlier}. \emph{An interval under
+averaging. By arithmetic on the pooled shares, which is no run: were the lost actions all the
+actions of the first fifth of their sessions, shown at that fifth's rate, and the rest
+the actions of the other four fifths, the point would be 0.32 of an action low for each
+lost action, and with the last fifth 0.44 high, the failure of \S\ref{sec:earlier}.
+Those two figures rest on that choice of what the rest is: with the rest held at its
+pooled rate of 0.604, and not emptied of the fifth that was lost, the same arithmetic
+gives 0.27 low and 0.34 high. \emph{An interval under
 bounded dependence.} The repository's \texttt{anchor\_bounds} keeps the point of
 (\ref{eq:point}) and takes the odds ratio between the end state and the telemetry to
 lie between 1 and a stated $\Gamma$, an assumption of the kind the bounds
 of~\citep{sun2020bounds} make and not their method. At $\Gamma=1$ its interval held the
 true count in 250 of the 277 runs (0.903) at a mean width of 23.9 actions, against 32.6
-for the registered interval. At 1.25, with a width of 32.1, it held 263 (0.950); at 1.5,
+for the registered interval. At 1.25, with a width of 32.1, it held 263 (0.949); at 1.5,
 with a width of 40.3, it held 271 (0.978), 6 of the 8 runs the registered interval
-missed among them; and at 2 the same 271 at a width of 56.6, because 4 of the 6 runs
-still missed have an interval above the true count, where an odds ratio of 1 or more
-does not reach. The four values of $\Gamma$ were chosen after the results. At the
+missed among them; and at 2 the same 271 at a width of 56.6. A larger $\Gamma$ only raises the upper
+end, and that does not help the 6 runs still missed: 4 have an interval above the true
+count, where an odds ratio of 1 or more does not reach, and in the other 2 the end state
+held no action the telemetry lacked, so the count that (\ref{eq:point}) adds is zero,
+$\Gamma$ multiplies zero, and the interval stays below the true count. Of the 6, 4 are
+runs the registered interval covered; this interval is not widened by the dispersion
+between sessions. The four values of $\Gamma$ were chosen after the results. At the
 registered interval's width the bound covered fewer runs. \emph{The limit on the design
 effect.} The upper limit of 7.51 on the design effect (above) takes the permutation
 distribution as normal. Read from the same 10000 permutations with no such

@@ -32,19 +32,21 @@ privacy-gate: ## Fail if a key-shaped string is in a tracked or untracked non-ig
 card: ## Rewrite MEASUREMENT_CARD.json from the artifacts on disk.
 	uv run python scripts/make_card.py
 
-paper: ## Regenerate the tables and figures from artifacts and build paper/lacuna-v1.pdf, the one paper (tectonic). Drafts in paper/archive are not built.
+paper: ## Regenerate the tables and figures from artifacts, build paper/lacuna-v1.pdf, the one paper (tectonic), and record the build in paper/lacuna-v1.build.json. Drafts in paper/archive are not built.
 	uv run python scripts/paper_tables.py
 	uv run --group paper python scripts/paper_figures.py
-	cd paper && SOURCE_DATE_EPOCH="$${SOURCE_DATE_EPOCH:-$$(git log -1 --format=%ct 2>/dev/null || echo 0)}" tectonic -X compile lacuna-v1.tex
+	cd paper && export SOURCE_DATE_EPOCH="$${SOURCE_DATE_EPOCH:-$$(git log -1 --format=%ct -- lacuna-v1.tex refs.bib tables figures 2>/dev/null || echo 0)}" \
+	  && tectonic -X compile --keep-logs lacuna-v1.tex \
+	  && uv run python build_manifest.py
 
-paper-check: ## Fail on any unsourced number, pending section or missing-artifact table.
-	PAPER_FINAL=1 uv run pytest -q tests/test_paper.py
+paper-check: ## Fail on any unsourced number, pending section or missing-artifact table, and on a paper that is not built from these sources (needs the PDF, its log and pdftotext: nothing about the built paper is skipped).
+	PAPER_FINAL=1 uv run pytest -q tests/test_paper.py tests/test_zenodo_and_bib.py
 
 dataset: ## Build dataset/ and dry-run the HF publish, which runs the tests and validator itself. Uploads nothing.
 	uv run --group dataset python scripts/build_dataset.py
 	uv run --group dataset python scripts/publish_dataset.py --dry-run
 
-repro-headline: ## Rerun the registered held-out replay and H1-H4 into a temp dir; fail if confirm.json or hypotheses.json differ. No key, no network.
+repro-headline: ## Rerun the registered held-out replay and H1-H4 into a temp dir; fail if H1-H4, fin_mid or an estimator with no W1:W2 term differ, or a solver-sensitive cell at fin_mid_rho100 leaves its declared envelope (D121; --strict fails on any difference). No key, no network.
 	uv run python scripts/repro_headline.py
 
 rig-smoke: ## One unstressed run of the study-5 rig (docker; ~1 min). Prints counts, loss per witness and the integrity check. Not part of validate.

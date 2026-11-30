@@ -7,12 +7,14 @@ Three things went wrong before these gates and none was caught by a test:
 code's licence for a record whose type is the article.
 
 Nothing here builds the paper. The two checks on the built paper read
-paper/lacuna-v1.pdf and a build log only if they are there, and skip otherwise.
+paper/lacuna-v1.pdf and a build log only if they are there, and skip otherwise;
+under `make paper-check` (PAPER_FINAL=1) their absence is a failure, not a skip.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -306,15 +308,23 @@ def test_citation_cff_and_zenodo_describe_one_record():
 # --- the built paper, when it is there ---------------------------------------
 
 
+def _not_there(why: str):
+    """Skip where the paper is not built; under `make paper-check` (PAPER_FINAL=1) that
+    is a failure, since a skipped check of the built paper asserts nothing (D121)."""
+    if os.environ.get("PAPER_FINAL") == "1":
+        pytest.fail(f"{why} (PAPER_FINAL=1: run `make paper` first, with pdftotext installed)")
+    pytest.skip(why)
+
+
 def test_the_built_paper_has_no_unresolved_citation():
     """A citation natbib could not resolve prints as [?] (or (?) in author-year style)."""
     if not PDF.exists():
-        pytest.skip("paper/lacuna-v1.pdf is not built")
+        _not_there("paper/lacuna-v1.pdf is not built")
     if PDF.stat().st_mtime < max(V1.stat().st_mtime, BIB.stat().st_mtime):
-        pytest.skip("paper/lacuna-v1.pdf is older than its sources; run `make paper`")
+        _not_there("paper/lacuna-v1.pdf is older than its sources; run `make paper`")
     tool = shutil.which("pdftotext")
     if not tool:
-        pytest.skip("pdftotext is not installed")
+        _not_there("pdftotext is not installed")
     text = subprocess.run(
         [tool, "-q", str(PDF), "-"], check=True, capture_output=True, text=True
     ).stdout
@@ -341,10 +351,10 @@ def test_the_overfull_reader_reads_a_log():
 def test_the_built_paper_has_no_box_far_over_the_margin():
     logs = [p for p in LOGS if p.exists()]
     if not logs:
-        pytest.skip("no build log of lacuna-v1 is kept (tectonic --keep-logs writes one)")
+        _not_there("no build log of lacuna-v1 is kept (tectonic --keep-logs writes one)")
     log = max(logs, key=lambda p: p.stat().st_mtime)
     if log.stat().st_mtime < V1.stat().st_mtime:
-        pytest.skip(f"{log.name} is older than lacuna-v1.tex")
+        _not_there(f"{log.name} is older than lacuna-v1.tex")
     wide = [
         line for pt, line in overfull_hboxes(log.read_text(errors="replace")) if pt > OVERFULL_PT
     ]

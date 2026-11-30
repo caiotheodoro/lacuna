@@ -1094,7 +1094,7 @@
     }
   ],
   "paper_abstract": {
-    "file": "paper/lacuna-workshop.tex",
+    "file": "paper/archive/lacuna-workshop.tex",
     "claims": [
       {
         "context": "(coverage [[0.940]], bar 0.90)",
