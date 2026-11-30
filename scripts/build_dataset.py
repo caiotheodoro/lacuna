@@ -484,7 +484,7 @@ NOT_SHIPPED = {
         "(D126), written after the dataset revision that carries study 5; held for the "
         f"next revision; {_S5_REPO}"
     ),
-    "study5/posthoc5.json": (
+    "robustness/study5-posthoc5.json": (
         "the registered interval beside placebos of its width, post hoc (D129), written "
         f"after the dataset revision that carries study 5; held for the next revision; {_S5_REPO}"
     ),

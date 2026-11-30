@@ -823,7 +823,7 @@ def main(argv: list[str] | None = None) -> None:
                 },
             }
 
-        s5p5 = ART / "study5" / "posthoc5.json"
+        s5p5 = ART / "robustness" / "study5-posthoc5.json"
         if s5p5.exists():
             # Later again (D129): the registered interval beside a placebo of its width.
             p5 = json.loads(s5p5.read_text())
@@ -831,7 +831,7 @@ def main(argv: list[str] | None = None) -> None:
             same = s1["placebo_union_plus_the_run_s_registered_width"]
             reg = s1["registered_interval"]
             card["study5_post_hoc_placebo"] = {
-                "source": "artifacts/study5/posthoc5.json (scripts/study5_posthoc5.py)",
+                "source": "artifacts/robustness/study5-posthoc5.json (scripts/study5_posthoc5.py)",
                 "note": p5["note"],
                 "runs": s1["runs"],
                 "median_actions_in_no_log": s1["actions_in_no_log"]["median"],

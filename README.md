@@ -63,7 +63,7 @@ telemetry pipeline, in one rig, at those outage lengths. What goes with the row:
   show dependence nor exclude enough of it to matter. And
   against the larger of the sequence-gap count and the union, a baseline that does read
   the end state, the point was closer in 219 of the 277 runs (exact lower bound 0.738).
-- Coverage is not placement. Post hoc (`artifacts/study5/posthoc5.json`, D129; no
+- Coverage is not placement. Post hoc (`artifacts/robustness/study5-posthoc5.json`, D129; no
   criterion): the registered interval is wider than the count it is after (median width
   32.0 actions; a run hid a median of 22.0 from every log), and an interval of the same
   width that starts at the union count and estimates nothing held the true count in 261
