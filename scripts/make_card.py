@@ -849,6 +849,19 @@ def main(argv: list[str] | None = None) -> None:
                 ],
                 "placebo_mean_interval_score": same["mean_interval_score"],
             }
+            # D130: the condition in which the placebo held more runs than the interval.
+            s2 = p5["by_condition"]["s2"]
+            s2_same, s2_reg = (
+                s2["placebo_union_plus_the_run_s_registered_width"],
+                s2["registered_interval"],
+            )
+            card["study5_post_hoc_placebo"]["s2"] = {
+                "runs": s2["runs"],
+                "registered_covered": s2_reg["covered"],
+                "registered_mean_interval_score": s2_reg["mean_interval_score"],
+                "placebo_covered": s2_same["covered"],
+                "placebo_mean_interval_score": s2_same["mean_interval_score"],
+            }
 
     dj = ART / "derived.json"
     if dj.exists():

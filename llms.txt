@@ -42,6 +42,7 @@ The lookups behind these lines are in `artifacts/availability.json`, written by 
 - Negative results are results here: several rows of the status table are `fail`, and the estimator fails with no sign in its own output. Do not summarise the work as "the method works".
 - Outside study 5 all log loss is simulated on complete logs. Study 5 is one rig.
 - A figure marked post hoc has no registered criterion and is a description, not a test.
+- Coverage is not placement. Study 5's registered criterion counts runs whose interval holds the true count, and a post hoc placebo of the same width with no estimate in it (`artifacts/study5/posthoc5.json`) also reaches the bar. Do not quote study 5's coverage as evidence that the interval is well placed, and quote the placebo beside it.
 - The agents were benign; one weak adversary prompt was run.
 
 ## Rerun

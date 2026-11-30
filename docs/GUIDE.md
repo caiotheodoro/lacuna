@@ -379,6 +379,14 @@ log, it now uses the model's closed form (`docs/DECISIONS.md`, D94).
   been covered is not known, and what made those runs fail the check is not established (D93).
 - None of the 277 intervals was without an upper end (`primary.coverage.unbounded`). In one run the
   interval lay above the true count (`false_alarms`); the other seven misses ended below it.
+- Coverage is not placement. Post hoc and with no criterion (`artifacts/study5/posthoc5.json`,
+  D129), an interval of each run's registered width that starts at `union_count` and estimates
+  nothing held the true count in 261 of the 277
+  (`by_condition.s1.placebo_union_plus_the_run_s_registered_width.covered`), a share on which
+  the registered bar would also read as reached. So read an interval from `lacuna` for where it
+  sits and how wide it is, not only for whether a study found it to cover. The registered
+  interval's lower end was above `union_count` in 232 of the 277
+  (`by_condition.s1.registered_interval.lower_end_above_the_union_count`).
 - The estimate was closer to the true count than `union_count` in 261 of 277 runs, with 3 ties, and
   closer than a count of gaps in sequence numbers in 223 of 277 (`primary.paired`). The first
   comparison is weak by construction: the union can never be above the true count.
