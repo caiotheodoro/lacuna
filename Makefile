@@ -1,7 +1,7 @@
 # Targets are the table of contents. validate needs no key, no GPU, no network.
 # PYTHONPATH: uv's editable .pth is flagged hidden on macOS and Python 3.13 skips it.
 export PYTHONPATH := $(CURDIR)/src
-.PHONY: help install lint test sim sim-smoke privacy-gate validate repro-headline card paper paper-check dataset rig-smoke dist-check
+.PHONY: help install lint test sim sim-smoke privacy-gate validate repro-headline repro-fresh card paper paper-check dataset rig-smoke dist-check
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -48,6 +48,9 @@ dataset: ## Build dataset/ and dry-run the HF publish, which runs the tests and 
 
 repro-headline: ## Rerun the registered held-out replay and H1-H4 into a temp dir; fail if H1-H4, fin_mid or an estimator with no W1:W2 term differ, or a solver-sensitive cell at fin_mid_rho100 leaves its declared envelope (D121; --strict fails on any difference). No key, no network.
 	uv run python scripts/repro_headline.py
+
+repro-fresh: ## Clone HEAD into an empty temp dir and reproduce it there: install, validate, card, tables, figures, paper, paper-check, dist-check, repro-headline; fail if a regenerated file differs from the committed one. Needs tectonic and pdftotext (absent: exit 2, never a pass) and the network for packages and the TeX bundle. Most of an hour. Not part of validate.
+	uv run python scripts/fresh_clone_repro.py $(REPRO_FRESH_ARGS)
 
 rig-smoke: ## One unstressed run of the study-5 rig (docker; ~1 min). Prints counts, loss per witness and the integrity check. Not part of validate.
 	rm -rf artifacts/rig/runs/smoke
