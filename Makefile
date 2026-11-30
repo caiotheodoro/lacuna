@@ -51,7 +51,7 @@ paper: ## Regenerate the tables and figures from artifacts, build paper/lacuna-v
 	  && uv run python build_manifest.py
 
 paper-check: ## Fail on any unsourced number, pending section or missing-artifact table, and on a paper that is not built from these sources (needs the PDF, its log and pdftotext: nothing about the built paper is skipped).
-	PAPER_FINAL=1 uv run pytest -q tests/test_paper.py tests/test_zenodo_and_bib.py
+	PAPER_FINAL=1 uv run pytest -q tests/test_paper.py tests/test_paper_number_ledger.py tests/test_zenodo_and_bib.py
 
 dataset: ## Build dataset/ and dry-run the HF publish, which runs the tests and validator itself. Uploads nothing.
 	uv run --group dataset python scripts/build_dataset.py

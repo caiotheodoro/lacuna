@@ -12,6 +12,10 @@ nobody computed and not a number copied from the wrong cell. The strict one
 (`test_v1_body_claims_match_exact_artifact_cells`) binds the figures of the v1 paper's
 sections on studies 1 to 5 each to one JSON path, by the words around it.
 
+A third, `tests/test_paper_number_ledger.py`, covers what the strict one leaves to the
+coarse one: the whole numbers of those sections and every numeral of the sections it
+does not read. There a numeral is bound, a name, or bounded by hand with a reason.
+
 `make paper-check` additionally sets PAPER_FINAL=1, which fails while any
 \\pending{} box or MISSING ARTIFACT table remains in the canonical paper.
 
