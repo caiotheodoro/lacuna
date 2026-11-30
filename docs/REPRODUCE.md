@@ -71,7 +71,7 @@ steps: a verdict of `reproduced` with a failed or unavailable step in it fails t
 A report is about the commit it names. Commits after it that change what a step reads
 are not covered until the script is run again.
 
-## Reruns outside `make repro-fresh`, and what stopped (D130)
+## Reruns outside `make repro-fresh`, and what stopped (D137)
 
 One Linux x86-64 machine, 2026-11-30 UTC, on the branch `hillclimb/w2/lacuna-repro-completion`.
 What passed, what was fixed and what did not finish:
