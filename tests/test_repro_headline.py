@@ -1,10 +1,14 @@
 """The diff behind `make repro-headline`, on small inputs (the make target itself replays
-the pool and takes minutes)."""
+the pool and takes minutes), and its envelope against the recorded reruns."""
 
 from __future__ import annotations
 
+import copy
 import importlib.util
+import json
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("repro_headline", ROOT / "scripts/repro_headline.py")
@@ -12,6 +16,10 @@ rh = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rh)
 
 OLD = {"configs": {"c/signature": {"estimators": {"ll_bic": {"coverage": 0.94, "bias": None}}}}}
+
+COMMITTED = json.loads((ROOT / "artifacts/thinning/confirm.json").read_text())
+RECORD = json.loads((ROOT / "tests/fixtures/repro/kernel_sensitivity.json").read_text())
+COUPLED = ("fin_mid_rho100/oracle", "fin_mid_rho100/signature")
 
 
 def test_equal_artifacts_match():
@@ -32,26 +40,203 @@ def test_a_missing_field_is_a_mismatch_and_a_new_one_is_not():
     assert any("coverage" in m for m in rh.diff_numbers(new, OLD))
 
 
-def _path(cfg, lk, est, field):
-    return f"/configs/{cfg}/{lk}/estimators/{est}/{field}: 1 != 2"
+def _set(art: dict, cfg: str, linkage: str, est: str, field: str, value) -> dict:
+    out = copy.deepcopy(art)
+    out["configs"][f"{cfg}/{linkage}"]["estimators"][est][field] = value
+    return out
 
 
-def test_exactly_the_eight_known_cells_are_split_off():
-    assert len(rh.DRIFT) == 8 and {c for c, *_ in rh.DRIFT} == {"fin_mid_rho100"}
-    known = [_path(c, lk, e, f) for c, lk, e, f in sorted(rh.DRIFT)]
-    failures, drift = rh.split_drift(known)
-    assert failures == [] and drift == known
+def _cell(cfg: str, linkage: str, est: str, field: str):
+    return COMMITTED["configs"][f"{cfg}/{linkage}"]["estimators"][est][field]
 
 
-def test_the_same_estimators_elsewhere_or_in_other_fields_still_fail():
-    bad = [
-        _path("fin_mid", "oracle", "ll_average", "bias"),  # other config
-        _path("fin_mid_rho100", "oracle", "ll_average", "coverage"),  # other field
-        _path("fin_mid_rho100", "signature", "strat_lc_gated", "bias"),  # other field
-        _path("fin_mid_rho100", "oracle", "strat_lc_gated", "detects_gap"),  # other linkage
-        _path("fin_mid_rho100", "oracle", "ll_bic", "coverage"),
-        "/configs/fin_mid_rho100/oracle/estimators/ll_average: missing from the rerun",
-        "hypotheses/hypotheses/H1 recovery/passed: False != True",
-    ]
-    failures, drift = rh.split_drift(bad)
-    assert drift == [] and failures == bad
+def test_the_committed_artifact_against_itself_is_exact():
+    assert rh.classify(COMMITTED, COMMITTED) == ([], [])
+    assert rh.verdict([], [], [], strict=True) == (0, "exact")
+
+
+def test_the_sensitive_set_is_one_config_and_four_estimators():
+    assert rh.CFG == "fin_mid_rho100"
+    assert {"ll_bic", "ll_average", "lc_gated", "strat_lc_gated"} == rh.SENSITIVE_ESTIMATORS
+    assert set(rh.MAX_MOVED_SHARE) == rh.SENSITIVE_ESTIMATORS
+    assert rh.is_sensitive(("fin_mid_rho100", "oracle", "ll_bic", "bias"))
+    assert not rh.is_sensitive(("fin_mid", "oracle", "ll_bic", "bias"))
+    assert not rh.is_sensitive(("fin_mid_rho100", "oracle", "ll_independence", "bias"))
+    assert not rh.is_sensitive(None)
+
+
+@pytest.mark.parametrize(
+    ("cfg", "linkage", "est", "field"),
+    [
+        ("fin_mid", "signature", "ll_bic", "coverage"),  # the headline cell
+        ("fin_mid", "oracle", "ll_average", "bias"),  # a sensitive estimator, other config
+        ("fin_mid", "signature", "lc_gated", "unbounded_rate"),
+        ("fin_mid_rho100", "signature", "ll_independence", "coverage"),  # feeds H3
+        ("fin_mid_rho100", "oracle", "anchor_g1", "mean_width"),
+        ("fin_mid_rho100", "oracle", "union_count", "bias"),
+    ],
+)
+def test_the_smallest_move_outside_the_sensitive_set_fails(cfg, linkage, est, field):
+    new = _set(COMMITTED, cfg, linkage, est, field, _cell(cfg, linkage, est, field) + 0.01)
+    failures, drift = rh.classify(new, COMMITTED)
+    assert len(failures) == 1 and drift == []
+    assert rh.verdict(failures, drift, [], strict=False) == (1, "failed")
+
+
+def test_what_is_not_an_estimator_cell_fails_even_at_the_coupled_config():
+    new = copy.deepcopy(COMMITTED)
+    new["configs"]["fin_mid_rho100/signature"]["mean_unseen_by_w1w2w3"] += 0.01
+    del new["configs"]["fin_mid_rho100/oracle"]["estimators"]["ll_average"]
+    failures, drift = rh.classify(new, COMMITTED)
+    assert len(failures) == 2 and drift == []
+
+
+def test_a_sensitive_cell_inside_its_bound_is_drift_and_strict_fails_on_it():
+    new = _set(COMMITTED, "fin_mid_rho100", "oracle", "ll_bic", "unbounded_rate", 0.03)
+    failures, drift = rh.classify(new, COMMITTED)
+    assert failures == [] and len(drift) == 1 and "ll_bic/unbounded_rate" in drift[0]
+    assert rh.verdict(failures, drift, [], strict=False) == (0, "envelope")
+    assert rh.verdict(failures, drift, [], strict=True) == (1, "failed")
+
+
+@pytest.mark.parametrize(
+    ("est", "field", "delta"),
+    [
+        ("ll_bic", "unbounded_rate", 0.06),  # more than 5 replicates of 100
+        ("ll_bic", "coverage", -0.06),
+        ("ll_average", "unbounded_rate", 0.26),
+        ("lc_gated", "detects_gap", -0.06),
+        ("ll_bic", "mean_width", 0.06 * 73.24),  # more than 5% of the committed width
+        ("ll_bic", "bias", -19.0),  # more than one committed RMSE (18.11)
+        ("ll_bic", "rmse", 19.0),
+    ],
+)
+def test_a_sensitive_cell_outside_its_bound_fails(est, field, delta):
+    old = _cell("fin_mid_rho100", "oracle", est, field)
+    new = _set(COMMITTED, "fin_mid_rho100", "oracle", est, field, round(old + delta, 4))
+    failures, drift = rh.classify(new, COMMITTED)
+    assert drift == [] and len(failures) == 1 and "outside its envelope" in failures[0]
+
+
+def test_ll_bic_degraded_to_the_independence_fit_fails():
+    """The envelope is loose, not empty: the failure H3 is about is far outside it."""
+    new = copy.deepcopy(COMMITTED)
+    for linkage in ("oracle", "signature"):
+        ests = new["configs"][f"fin_mid_rho100/{linkage}"]["estimators"]
+        ests["ll_bic"] = dict(ests["ll_independence"])
+    failures, _ = rh.classify(new, COMMITTED)
+    fields = {rh.cell_of(m.split("  ")[0])[3] for m in failures}
+    assert {"coverage", "mean_width", "bias", "rmse"} <= fields
+
+
+def test_a_number_where_the_artifact_has_null_has_no_bound():
+    assert _cell("fin_mid_rho100", "oracle", "strat_lc_gated", "mean_width") is None
+    new = _set(COMMITTED, "fin_mid_rho100", "oracle", "strat_lc_gated", "mean_width", 12.0)
+    failures, drift = rh.classify(new, COMMITTED)
+    assert drift == [] and len(failures) == 1
+
+
+def test_the_coverage_error_must_follow_the_reruns_coverage():
+    cov = _cell("fin_mid_rho100", "oracle", "ll_average", "coverage") - 0.02
+    new = _set(COMMITTED, "fin_mid_rho100", "oracle", "ll_average", "coverage", cov)
+    ok = _set(new, "fin_mid_rho100", "oracle", "ll_average", "coverage_mcse", rh.mcse_of(cov, 100))
+    assert rh.classify(ok, COMMITTED)[0] == [] and len(rh.classify(ok, COMMITTED)[1]) == 2
+    wrong = _set(new, "fin_mid_rho100", "oracle", "ll_average", "coverage_mcse", 0.05)
+    (failure,) = rh.classify(wrong, COMMITTED)[0]
+    assert "coverage_mcse" in failure
+
+
+def test_a_hypothesis_difference_fails_whatever_the_cells_do():
+    assert rh.verdict([], [], ["hypotheses/all_passed: False != True"], strict=False)[0] == 1
+    assert rh.verdict([], ["x"], ["hypotheses/all_passed: False != True"], strict=False)[0] == 1
+
+
+# --- the recorded reruns: tests/fixtures/repro/kernel_sensitivity.json ----------------
+
+
+def _coupled_only(configs: dict) -> dict:
+    return {"reps": COMMITTED["reps"], "configs": {k: configs[k] for k in COUPLED}}
+
+
+def _old_coupled() -> dict:
+    return _coupled_only(
+        {k: {"estimators": COMMITTED["configs"][k]["estimators"]} for k in COUPLED}
+    )
+
+
+def test_the_record_is_of_the_committed_run():
+    assert RECORD["committed"] == {"reps": COMMITTED["reps"], "seed": COMMITTED["seed"]}
+    assert len(RECORD["reruns"]) == 8
+    assert {r["numpy"] for r in RECORD["reruns"]} == {"2.4.6", "2.5.4"}
+    assert len({r["blas_kernel"] for r in RECORD["reruns"]}) == 4
+
+
+def test_every_recorded_rerun_is_inside_the_envelope_and_none_is_exact():
+    old = _old_coupled()
+    for r in RECORD["reruns"]:
+        failures, drift = rh.classify(_coupled_only(r["configs"]), old)
+        assert failures == [], (r["numpy"], r["blas_kernel"], failures)
+        assert drift, "a recorded rerun reproduced the artifact exactly; say so in the docs"
+        assert all(rh.is_sensitive(rh.cell_of(m.split("  ")[0])) for m in drift)
+
+
+def test_the_full_recorded_reruns_match_the_verdicts_and_fin_mid_exactly():
+    full = [r for r in RECORD["reruns"] if r["scope"] == "full replay"]
+    assert len(full) == 4
+    assert all(r["fin_mid_cells_identical"] and r["hypotheses_identical"] for r in full)
+
+
+def test_ll_bic_matches_to_the_digit_on_one_kernel_and_not_on_its_neighbour():
+    """Same interpreter, numpy and machine; only the kernel differs."""
+    by_kernel = {r["blas_kernel"]: r for r in RECORD["reruns"] if r["numpy"] == "2.5.4"}
+    old = _old_coupled()
+
+    def ll_bic_cells(r):
+        _, drift = rh.classify(_coupled_only(r["configs"]), old)
+        return [m for m in drift if rh.estimator_of(m) == "ll_bic"]
+
+    assert ll_bic_cells(by_kernel["Katmai"]) == []
+    assert len(ll_bic_cells(by_kernel["Haswell"])) == 10
+
+
+def _largest_moves() -> dict[tuple[str, str], float]:
+    out: dict[tuple[str, str], float] = {}
+    for r in RECORD["reruns"]:
+        for key in COUPLED:
+            for est in rh.SENSITIVE_ESTIMATORS:
+                new = r["configs"][key]["estimators"][est]
+                old = COMMITTED["configs"][key]["estimators"][est]
+                for field, o in old.items():
+                    if o is None or field == "coverage_mcse":
+                        continue
+                    d = abs(new[field] - o)
+                    if field in rh.RATE_FIELDS:
+                        kind = "share"
+                    elif field == "mean_width":
+                        kind, d = "width", d / old["mean_width"]
+                    else:
+                        kind, d = "error", d / old["rmse"]
+                    out[est, kind] = max(out.get((est, kind), 0.0), d)
+    return out
+
+
+def test_the_bounds_sit_above_the_record_and_the_docstring_numbers_are_the_records():
+    moves = _largest_moves()
+    share = {est: round(moves[est, "share"], 4) for est in rh.SENSITIVE_ESTIMATORS}
+    # The figures the script's comments quote.
+    assert share == {"ll_bic": 0.03, "lc_gated": 0.01, "strat_lc_gated": 0.01, "ll_average": 0.14}
+    assert round(max(v for (_, k), v in moves.items() if k == "width"), 3) == 0.029
+    assert round(max(v for (_, k), v in moves.items() if k == "error"), 2) == 0.78
+    for est, cap in rh.MAX_MOVED_SHARE.items():
+        assert share[est] < cap <= 2 * max(share[est], 0.025) or est == "ll_average"
+    assert share["ll_average"] < rh.MAX_MOVED_SHARE["ll_average"] <= 2 * share["ll_average"]
+    assert 0.029 < rh.WIDTH_REL <= 0.06
+    assert 0.78 < rh.ERROR_RMSE <= 1.0
+
+
+def test_the_estimators_without_a_w1w2_term_never_moved_in_the_record():
+    for r in RECORD["reruns"]:
+        for key in COUPLED:
+            old = COMMITTED["configs"][key]["estimators"]
+            for est in set(old) - rh.SENSITIVE_ESTIMATORS:
+                assert r["configs"][key]["estimators"][est] == old[est], (r["blas_kernel"], est)

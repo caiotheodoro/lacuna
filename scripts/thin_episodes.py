@@ -12,8 +12,11 @@ conditional on the agent behaviour recorded in that run (docs/DECISIONS.md D12).
 from __future__ import annotations
 
 import argparse
+import ctypes
 import json
 import math
+import platform
+import re
 import time
 from pathlib import Path
 
@@ -51,6 +54,65 @@ def auditor_recall(episodes) -> list[float]:
         seen = sum(int(c) for h, c in enumerate(t) if h >> AUDITOR & 1)
         out.append(seen / len(ledger))
     return out
+
+
+def blas_kernel() -> str | None:
+    """The OpenBLAS kernel numpy dispatched to in this process (Linux), else None.
+
+    numpy's wheels carry an OpenBLAS built with every x86-64 kernel and pick one
+    from the CPU at load time, or the one `OPENBLAS_CORETYPE` names. The kernel
+    decides the last bits of every matrix product and solve, and at the coupled
+    configuration those bits decide whether an IRLS on a boundary table converges
+    (scripts/repro_headline.py). A baseline request (`Prescott`) is reported
+    under the first alias of that kernel, `Katmai`.
+    """
+    np.linalg.solve(np.eye(2), np.ones(2))  # make sure the library is loaded
+    try:
+        maps = Path("/proc/self/maps").read_text()
+    except OSError:
+        return None
+    for path in dict.fromkeys(re.findall(r"(/\S*openblas\S*\.so\S*)", maps)):
+        try:
+            lib = ctypes.CDLL(path)
+        except OSError:
+            continue
+        for sym in (
+            "scipy_openblas_get_corename64_",
+            "scipy_openblas_get_corename",
+            "openblas_get_corename64_",
+            "openblas_get_corename",
+        ):
+            fn = getattr(lib, sym, None)
+            if fn is not None:
+                fn.restype = ctypes.c_char_p
+                return fn().decode()
+    return None
+
+
+def numerics() -> dict:
+    """What the floating-point results of this run depend on besides the code and the seed."""
+    return {
+        "python": platform.python_version(),
+        "numpy": np.__version__,
+        "machine": platform.machine(),
+        "system": platform.system(),
+        "blas_kernel": blas_kernel(),
+    }
+
+
+def nonconverged(rows: list[tuple[int, dict]]) -> dict[str, int]:
+    """Per estimator, the replicates it refused because a fit did not converge.
+
+    Only estimators that say so in their detail are counted (`ll_bic` and the
+    other single-model profile intervals); `ll_average` and `lc_gated` drop a
+    failed fit inside and do not report it.
+    """
+    out: dict[str, int] = {}
+    for _, r in rows:
+        for name, e in r.items():
+            if isinstance(e.detail, dict) and e.detail.get("nonconverged"):
+                out[name] = out.get(name, 0) + 1
+    return dict(sorted(out.items()))
 
 
 def summarise(rows: list[tuple[int, dict]]) -> dict:
@@ -126,6 +188,7 @@ def main() -> None:
         "bootstrap_episodes": bool(args.bootstrap_episodes or args.n_episodes),
         "n_episodes_sampled": args.n_episodes or len(episodes),
         "seed": args.seed,
+        "numerics": numerics(),
         "auditor_recall": {
             "mean": round(float(np.mean(recall)), 4),
             "min": round(float(np.min(recall)), 4),
@@ -164,6 +227,7 @@ def main() -> None:
                 "config": cfg.__dict__,
                 "mean_unseen_by_w1w2w3": round(float(np.mean(missing)), 2),
                 "estimators": summarise(rows),
+                "nonconverged_replicates": nonconverged(rows),
             }
             print(f"{cfg.name}/{linkage}: done ({time.perf_counter() - t0:.0f}s)", flush=True)
 
