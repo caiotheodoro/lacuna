@@ -293,6 +293,10 @@ NOT_SHIPPED = {
     *STUDY4_RESULTS,
     *STUDY5_NOT_SHIPPED,
     "derived.json",
+    # D124, D125, D127: a record of the release, a post hoc reading and a design's arithmetic.
+    "availability.json",
+    "floor/report.json",
+    "study6/design.json",
     "robustness/bypass-counterfactuals.json",
     "robustness/bypass-analysis-confirm.json",
     "robustness/bypass-verdicts-scripted.json",
