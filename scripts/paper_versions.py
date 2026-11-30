@@ -127,7 +127,7 @@ def version_problems(
     if label in tags:
         tagged = tags[label]["sources"]
         if tagged is None:
-            problems.append(f"the tag {label} holds no {PAPER}/{NAME}.tex; the tree's label is its name")
+            problems.append(f"the tag {label} holds no {NAME}.tex; the tree's label is its name")
         elif diff := differing(tree, tagged):
             problems.append(
                 f"two texts are labelled {label}: the tag (commit {tags[label]['commit'][:7]}) "
@@ -141,7 +141,7 @@ def version_problems(
         )
     base = RELEASE_LABEL.match(label).group(0)
     if label.endswith("-draft") and base in tags:
-        problems.append(f"{label} is a draft of {base}, which is already a tag: take the next number")
+        problems.append(f"{label} is a draft of {base}, already a tag: take the next number")
     dates = re.findall(r"(?m)^\\date\{.*$", tex)
     if len(dates) != 1 or f"\\texttt{{{label}}}" not in dates[0]:
         problems.append(f"the paper's \\date line does not carry the label {label}")

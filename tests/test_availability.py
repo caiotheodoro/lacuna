@@ -139,9 +139,7 @@ def availability_problems(
             problems.append(f"{name} calls {version} a tag; it is on no remote looked up")
     pushed = sorted(t for t in remote if t.startswith("paper-v") and f"`{t}`" in docs["README.md"])
     if pushed and re.search(r"(?i)owner's to push|not pushed\b(?!\))", docs["README.md"]):
-        problems.append(
-            f"README.md says the tag {pushed[-1]} is not pushed; the remote has it"
-        )
+        problems.append(f"README.md says the tag {pushed[-1]} is not pushed; the remote has it")
     return problems
 
 
