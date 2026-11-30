@@ -232,7 +232,84 @@ def test_the_debt_list_only_shrinks(report):
         if name not in tables or set(rows) != set(tables[name]["floor_not_shown"])
     }
     assert not stale, f"tests/floor_debt.json is stale for: {stale}"
-    assert len(DEBT["paper_tables"]) <= 40  # D125's count; it goes down, not up
+    assert len(DEBT["paper_tables"]) <= 32  # D135's count (D125: 40); it goes down, not up
+
+
+def test_the_ledger_is_the_debt_list_and_every_row_has_a_computed_class(report, report_mod):
+    """Section 6 of the report has one row per table on the debt list, no other, and each
+    row's class follows from what its source artifacts hold."""
+    led = report["debt"]["tables"]
+    assert set(led) == set(DEBT["paper_tables"])
+    census = report["census"]
+    for name, row in led.items():
+        assert set(row["left_out"]) == set(DEBT["paper_tables"][name]), name
+        held = row["source_blocks"]
+        assert all(census[a]["blocks"] == b["blocks"] for a, b in held.items()), name
+        whole = any(b["with_floor"] for b in held.values())
+        part = any(b["part_present"] for b in held.values())
+        want = (
+            report_mod.IN_SOURCE
+            if whole
+            else report_mod.PART
+            if part
+            else report_mod.NONE
+            if held
+            else report_mod.SUMMARY
+        )
+        assert row["class"] == want, name
+        if not whole and not part:
+            assert row["printable_without_a_rerun"] == [], name
+    assert sum(report["debt"]["tally"].values()) == len(led)
+
+
+def test_a_floor_held_and_not_printed_needs_a_reason_in_words(report, report_mod):
+    """Where a source artifact does hold the floor the omission is a choice, so it carries
+    its reason; a table whose sources hold none needs no words and may not borrow any."""
+    led = report["debt"]["tables"]
+    held = {n for n, r in led.items() if r["class"] == report_mod.IN_SOURCE}
+    assert set(DEBT["why"]) == held
+    for name in held:
+        assert len(DEBT["why"][name]["why"]) > 80, name
+        assert led[name]["why"] == DEBT["why"][name]["why"]
+        assert f"- `{name}`: " in report_mod.OUT_MD.read_text()
+
+
+def test_the_built_papers_one_debt_table_has_its_floor_beside_it(report, report_mod):
+    """Of the tables paper/lacuna-v1.tex reads, one leaves floor rows out. The three rows
+    for its runs are printed in another table of the same paper, and the verdict artifact
+    it is drawn from holds the same floor cells as the analysis artifact."""
+    d = report["debt"]
+    assert d["in_built_paper"] == ["study5_predictions"]
+    row = d["tables"]["study5_predictions"]
+    assert row["floor_printed_in"] == "study5_s1"
+    assert row["floor_printed_in_same_document"] is True
+    beside = report["paper_tables"]["study5_s1"]
+    assert beside["floor_shown"] == list(floor.FLOOR) and report_mod.BUILT in beside["read_by"]
+    v = json.loads((ROOT / "artifacts/robustness/study5-verdicts.json").read_text())
+    c = json.loads((ROOT / "artifacts/study5/confirm.json").read_text())
+    est = c["by_condition"][v["condition"]]["estimators"]
+    assert set(v["floors"]) == set(floor.FLOOR)
+    for name, m in v["floors"].items():
+        assert m == est[name], name
+    tex = (ROOT / "paper/tables/study5_s1.tex").read_text()
+    for name, m in v["floors"].items():
+        head = "\\texttt{" + report_mod.TEX_FLOOR[name] + "} & floor & "
+        line = next(x for x in tex.splitlines() if x.startswith(head))
+        assert line.startswith(f"{head}{m['covered']} & "), name
+
+
+def test_a_configuration_name_is_not_read_as_a_method(report_mod):
+    assert not report_mod.TEX_METHOD.search("\\texttt{full\\_mid\\_hidden}")
+    assert report_mod.TEX_METHOD.search("\\texttt{ll\\_bic}")
+
+
+@pytest.mark.parametrize(
+    "name", ["sim", "live", "coupling", "mnar", "mnar_strat", "falsepos", "cheaper_checks"]
+)
+def test_tables_that_gained_the_floor_keep_it(report, name):
+    """D135 printed the floor in these from the artifact each already read."""
+    t = report["paper_tables"][name]
+    assert t["floor_shown"] == list(floor.FLOOR) and t["status"] == "floor shown"
 
 
 def test_every_paper_table_is_classified(report):

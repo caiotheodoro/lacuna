@@ -2,15 +2,24 @@
 \toprule
 config & estimator & false gap & bias & false gap & bias \\
 \midrule
-\texttt{light} & \texttt{ll\_independence} & 0.00 & +0.1 & 0.00 & -0.0 \\
+\texttt{light} & \texttt{trust\_trace} & 0.00 & -83.3 & 0.00 & -80.9 \\
+ & \texttt{union\_count} & 0.00 & -0.1 & 0.00 & -0.2 \\
+ & \texttt{union\_bound} & 0.00 & -0.1 & 0.00 & -0.2 \\
+ & \texttt{ll\_independence} & 0.00 & +0.1 & 0.00 & -0.0 \\
  & \texttt{ll\_bic} & 0.00 & +0.1 & 0.00 & -0.0 \\
  & \texttt{strat\_bic} & 0.00 & -0.1 & 0.00 & -0.2 \\
-\texttt{anti\_full} & \texttt{ll\_independence} & 0.94 & +5.9 & 0.93 & +4.8 \\
+\texttt{anti\_full} & \texttt{trust\_trace} & 0.00 & -333.8 & 0.00 & -331.3 \\
+ & \texttt{union\_count} & 0.00 & +0.0 & 0.00 & -1.0 \\
+ & \texttt{union\_bound} & 0.00 & +0.0 & 0.00 & -1.0 \\
+ & \texttt{ll\_independence} & 0.94 & +5.9 & 0.93 & +4.8 \\
  & \texttt{ll\_bic} & 0.00 & +0.0 & 0.00 & +0.3 \\
  & \texttt{strat\_bic} & 0.00 & +0.0 & 0.00 & -1.0 \\
-\texttt{anti\_fin} & \texttt{ll\_independence} & 1.00 & +59.3 & 1.00 & +58.1 \\
+\texttt{anti\_fin} & \texttt{trust\_trace} & 0.00 & -330.8 & 0.00 & -333.1 \\
+ & \texttt{union\_count} & 0.00 & +0.0 & 0.00 & -0.8 \\
+ & \texttt{union\_bound} & 0.00 & +0.0 & 0.00 & -0.8 \\
+ & \texttt{ll\_independence} & 1.00 & +59.3 & 1.00 & +58.1 \\
  & \texttt{ll\_bic} & 0.00 & +0.0 & 1.00 & +17.1 \\
  & \texttt{strat\_bic} & 1.00 & +236.0 & 1.00 & +237.3 \\
 \bottomrule
 \end{tabular}
-\par\smallskip{\footnotesize\raggedright Nothing is hidden by construction under \texttt{anti}: the gateway and trace never lose the same action. ``False gap'' is the share of replicates whose lower end exceeds the union. First pair of columns: oracle linkage; second: effect-signature linkage. Source: \texttt{artifacts/thinning/confirm-falsepos.json}.\par}
+\par\smallskip{\footnotesize\raggedright Nothing is hidden by construction under \texttt{anti}: the gateway and trace never lose the same action. ``False gap'' is the share of replicates whose lower end exceeds the union. First pair of columns: oracle linkage; second: effect-signature linkage. The first three are the floor (AGENTS.md rule 5): the trace's own count, the count of what any witness saw, and that count as a lower bound with no upper end. Source: \texttt{artifacts/thinning/confirm-falsepos.json}.\par}

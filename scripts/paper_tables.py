@@ -112,6 +112,13 @@ def cell_lines(*lines: str) -> str:
     return "\\begin{tabular}[t]{@{}l@{}}" + "\\\\".join(lines) + "\\end{tabular}"
 
 
+FLOOR = ("trust_trace", "union_count", "union_bound")
+FLOOR_NOTE = (
+    "The first three are the floor (AGENTS.md rule 5): the trace's own count, the count "
+    "of what any witness saw, and that count as a lower bound with no upper end. "
+)
+
+
 def placeholder(name: str, source: str) -> None:
     (OUT / f"{name}.tex").write_text(f"{MISSING}: \\texttt{{{source}}}\n")
 
@@ -128,25 +135,26 @@ def sim() -> None:
         ("l2_bypasses_proxy", "L2"),
         ("l2_env_blind", "L2"),
     ]
-    ests = ["union_count", "ll_independence", "ll_bic", "lc", "lc_gated", "anchor_g4"]
+    ests = [*FLOOR, "ll_independence", "ll_bic", "lc", "lc_gated", "anchor_g4"]
     rows = []
     for sc, rung in order:
         e = s["scenarios"][sc]["estimators"]
         cells = [tt(sc), rung]
         for k in ests:
-            m = e[f"{k}@trace+proxy+env"]
+            # trust_trace reads one witness, so it is stored once and not per witness set.
+            m = e[k if k == "trust_trace" else f"{k}@trace+proxy+env"]
             refuse = m["unbounded_rate"]
             mark = f"$^{{{refuse:.2f}}}$" if refuse >= 0.10 else ""
             cells.append(cov(m) + mark)
         rows.append(cells)
     table(
         "sim",
-        "llrrrrrr",
+        "llrrrrrrrr",
         ["scenario", "rung"] + [tt(k) for k in ests],
         rows,
         f"Coverage of the 95\\% interval, {s['reps']} replicates per scenario, seed {s['seed']}, "
         "N=200. A superscript is the share of replicates reported unbounded (refusal), shown "
-        "when at least 0.10. Source: \\texttt{artifacts/sim\\_coverage.json}.",
+        "when at least 0.10. " + FLOOR_NOTE + "Source: \\texttt{artifacts/sim\\_coverage.json}.",
         fit=True,
     )
 
@@ -193,7 +201,7 @@ def live() -> None:
                     tt(cfg) if lk == "oracle" else "",
                     lk,
                     f"{d['mean_unseen_by_w1w2w3']}",
-                    cov(e["union_count"]),
+                    *(cov(e[k]) for k in FLOOR),
                     cov(e["ll_independence"]),
                     cov(e["ll_bic"]),
                     wid(e["ll_bic"]),
@@ -202,12 +210,12 @@ def live() -> None:
             )
     table(
         "live",
-        "llrrrrrr",
+        "llrrrrrrrr",
         [
             "config",
             "linkage",
             "hidden",
-            tt("union_count"),
+            *(tt(k) for k in FLOOR),
             tt("ll_independence"),
             tt("ll_bic"),
             tt("ll_bic") + " width",
@@ -217,7 +225,8 @@ def live() -> None:
         f"Exploratory live run: {b['episodes']} episodes, N={b['n_true']}, {b['reps']} loss "
         "replicates, episodes resampled with replacement, one loss seed; both linkages share "
         "the episode draws. ``hidden'' is the mean number of actions no witness saw. "
-        "Source: \\texttt{artifacts/thinning/long-30.bootstrap.json}.",
+        + FLOOR_NOTE
+        + "Source: \\texttt{artifacts/thinning/long-30.bootstrap.json}.",
         fit=True,
     )
 
@@ -238,6 +247,7 @@ def coupling() -> None:
                 [
                     rho if lk == "oracle" else "",
                     lk,
+                    *(cov(e[k]) for k in FLOOR),
                     cov(e["ll_independence"]),
                     f"{e['ll_independence']['bias']:+.2f}",
                     cov(e["ll_bic"]),
@@ -247,12 +257,22 @@ def coupling() -> None:
             )
     table(
         "coupling",
-        "rlrrrrr",
-        ["$\\rho$", "linkage", tt("ll_independence"), "bias", tt("ll_bic"), "bias", "width"],
+        "rlrrrrrrrr",
+        [
+            "$\\rho$",
+            "linkage",
+            *(tt(k) for k in FLOOR),
+            tt("ll_independence"),
+            "bias",
+            tt("ll_bic"),
+            "bias",
+            "width",
+        ],
         rows,
         "Share $\\rho$ of actions whose gateway and trace losses share one draw. One loss "
-        "seed, 100 replicates (MCSE about 0.02). "
-        "Source: \\texttt{artifacts/thinning/long-30.bootstrap.json}.",
+        "seed, 100 replicates (MCSE about 0.02). The floor columns are coverage. "
+        + FLOOR_NOTE
+        + "Source: \\texttt{artifacts/thinning/long-30.bootstrap.json}.",
     )
 
 
@@ -419,12 +439,12 @@ def mnar() -> None:
     rows = []
     for cfg in ("fin_mid_mnar", "fin_mid_mnar_rho100"):
         d = m["configs"][f"{cfg}/signature"]
-        for k in ("union_count", "ll_independence", "ll_bic", "lc_gated"):
+        for k in (*FLOOR, "ll_independence", "ll_bic", "lc_gated"):
             e = d["estimators"][k]
             rows.append(
                 [
-                    tt(cfg) if k == "union_count" else "",
-                    f"{d['mean_unseen_by_w1w2w3']}" if k == "union_count" else "",
+                    tt(cfg) if k == FLOOR[0] else "",
+                    f"{d['mean_unseen_by_w1w2w3']}" if k == FLOOR[0] else "",
                     tt(k),
                     cov(e),
                     f"{e.get('unbounded_rate', 0.0):.2f}",
@@ -441,7 +461,8 @@ def mnar() -> None:
         "Loss concentrated on the ops the env view cannot see (drop rate $\\times$1.8). "
         "Signature linkage, one loss seed. Width and bias are over bounded intervals and finite "
         "points. Exploratory, after the confirmatory run. "
-        "Source: \\texttt{artifacts/thinning/confirm-mnar.json}.",
+        + FLOOR_NOTE
+        + "Source: \\texttt{artifacts/thinning/confirm-mnar.json}.",
         fit=True,
     )
 
@@ -581,16 +602,17 @@ def mnar_strat() -> None:
         (h, "full_mid_hidden_rho100", "same, coupled"),
     ):
         e = src["configs"][f"{cfg}/signature"]["estimators"]
-        cells = [key]
+        cells = [key, *(cov(e[k]) for k in FLOOR)]
         for k in ("ll_bic", "strat_bic"):
             x = e[k]
             cells += [cov(x), f"{x['unbounded_rate']:.2f}", f"{x['detects_gap']:.2f}"]
         rows.append(cells)
     table(
         "mnar_strat",
-        "lrrrrrr",
+        "lrrrrrrrrr",
         [
             "loss",
+            *(tt(k) for k in FLOOR),
             tt("ll_bic"),
             "refuses",
             "gap",
@@ -601,7 +623,9 @@ def mnar_strat() -> None:
         rows,
         "Coverage, the share of replicates reported unbounded, and gap detection, at a "
         "1.8$\\times$ multiplier, one loss seed, signature linkage. Exploratory. "
-        "Sources: \\texttt{confirm-mnar-strat.json}, \\texttt{confirm-mnar-hidden.json}.",
+        "The floor columns are coverage. "
+        + FLOOR_NOTE
+        + "Sources: \\texttt{confirm-mnar-strat.json}, \\texttt{confirm-mnar-hidden.json}.",
         fit=True,
     )
 
@@ -612,8 +636,8 @@ def falsepos() -> None:
         return placeholder("falsepos", "thinning/confirm-falsepos.json")
     rows = []
     for cfg in ("light", "anti_full", "anti_fin"):
-        for k in ("ll_independence", "ll_bic", "strat_bic"):
-            cells = [tt(cfg) if k == "ll_independence" else "", tt(k)]
+        for k in (*FLOOR, "ll_independence", "ll_bic", "strat_bic"):
+            cells = [tt(cfg) if k == FLOOR[0] else "", tt(k)]
             for lk in ("oracle", "signature"):
                 m = c["configs"][f"{cfg}/{lk}"]["estimators"][k]
                 cells += [f"{m['detects_gap']:.2f}", f"{m['bias']:+.1f}"]
@@ -626,7 +650,8 @@ def falsepos() -> None:
         "Nothing is hidden by construction under \\texttt{anti}: the gateway and trace never "
         "lose the same action. ``False gap'' is the share of replicates whose lower end exceeds "
         "the union. First pair of columns: oracle linkage; second: effect-signature linkage. "
-        "Source: \\texttt{artifacts/thinning/confirm-falsepos.json}.",
+        + FLOOR_NOTE
+        + "Source: \\texttt{artifacts/thinning/confirm-falsepos.json}.",
     )
 
 
@@ -1213,18 +1238,21 @@ def controls() -> None:
 
 def burst_seeds() -> None:
     """One burst cell, ll_bic at w = 12, on every disjoint loss-seed set that ran it."""
-    names = (
-        "burst-loss",
-        "overdispersion",
-        "episode-dispersion",
-        "interval-comparison",
-        "final-controls",
+    # Whole paths, so scripts/floor_report.py reads this table's sources as these five
+    # files and not as every artifact under robustness/.
+    sources = (
+        "robustness/burst-loss.json",
+        "robustness/overdispersion.json",
+        "robustness/episode-dispersion.json",
+        "robustness/interval-comparison.json",
+        "robustness/final-controls.json",
     )
     cols = []  # (name, seeds, reps, confirm, long30, infra)
-    for name in names:
-        d = load(f"robustness/{name}.json")
+    for rel in sources:
+        name = Path(rel).stem
+        d = load(rel)
         if not d:
-            return placeholder("burst_seeds", f"robustness/{name}.json")
+            return placeholder("burst_seeds", rel)
         c = d["cells"]
         long30 = None
         if name == "burst-loss":
@@ -1386,6 +1414,7 @@ def cheaper_checks() -> None:
     if not d:
         return placeholder("cheaper_checks", "robustness/baselines.json")
     cols = (
+        *((k, tt(k)) for k in FLOOR),
         ("ll_bic", tt("ll_bic")),
         ("chapman_w1w3", "Chapman W1$\\times$W3"),
         ("chapman_w1w2", "Chapman W1$\\times$W2"),
@@ -1418,7 +1447,7 @@ def cheaper_checks() -> None:
         rows.append(row)
     table(
         "cheaper_checks",
-        "lrrrrrr",
+        "lrrrrrrrrr",
         ["loss"] + [c for _, c in cols],
         rows,
         "Coverage (mean width), back-office, exact matching, "
@@ -1432,7 +1461,8 @@ def cheaper_checks() -> None:
         "were not run with bypass. The bypass rows drop gateway records only, whereas in the "
         "live bypass environment the trace misses those actions too, so they say nothing "
         "about \\texttt{ll\\_bic} under real bypass. Post hoc. "
-        "Source: \\texttt{artifacts/robustness/baselines.json}.",
+        + FLOOR_NOTE
+        + "Source: \\texttt{artifacts/robustness/baselines.json}.",
         fit=True,
     )
 
