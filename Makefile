@@ -7,7 +7,7 @@ export COPYFILE_DISABLE := 1
 # What privacy-gate greps for. scripts/hygiene.py holds the same shapes, and
 # tests/test_hygiene.py holds both to one planted corpus.
 KEY_SHAPES := (sk-[A-Za-z0-9]{20,}|sk-(ant|proj|or-v1|svcacct|admin)-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{20,}|A[KS]IA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abposr]-[A-Za-z0-9-]{10,}|gsk_[A-Za-z0-9]{40,}|xai-[A-Za-z0-9]{40,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)
-.PHONY: help install lint test sim sim-smoke privacy-gate hygiene validate repro-headline repro-fresh card paper paper-check dataset rig-smoke dist-check release-bundle floor floor-check
+.PHONY: help install lint test sim sim-smoke privacy-gate hygiene validate repro-headline repro-fresh card paper paper-check dataset rig-smoke dist-check release-bundle floor floor-check paper-versions
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -79,6 +79,10 @@ dist-check: ## Build the sdist and wheel into a temp dir, install the wheel in a
 release-bundle: ## Pack HEAD into release/: one deterministic .tar.gz per component, SHA256SUMS and RELEASE-INDEX.json, then rebuild and compare. Reads the commit, not the working copy. Uploads nothing. Not part of validate.
 	uv run python scripts/release_bundle.py
 	uv run python scripts/release_bundle.py --check release
+
+paper-versions: ## Rewrite artifacts/paper_versions.json from the paper-v* tags (needs git and the tags), then fail if the tree's label names a tag with other sources. Moves no tag. Not part of validate.
+	uv run python scripts/paper_versions.py
+	uv run python scripts/paper_versions.py --check
 
 validate: ## Exit condition.
 	$(MAKE) lint
