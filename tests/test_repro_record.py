@@ -1,0 +1,72 @@
+"""The recorded reruns of `make sim` and `make rig-smoke` (scripts/repro_record.py) say
+what the tree they name holds: the sweep they compared is the committed one, the rig they
+ran is the committed rig, and neither says more than its own fields do."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+from lacuna.rig.manifest import config_hashes
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURES = ROOT / "tests" / "fixtures" / "repro"
+spec = importlib.util.spec_from_file_location("repro_record", ROOT / "scripts/repro_record.py")
+rr = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = rr
+spec.loader.exec_module(rr)
+
+
+def _load(name: str) -> dict:
+    path = FIXTURES / name
+    if not path.exists():
+        pytest.skip(f"no {name} on record")
+    text = path.read_text()
+    # No path of the machine that ran it, and no user name, is in the record.
+    assert "/home/" not in text and "/Users/" not in text
+    return json.loads(text)
+
+
+def test_compare_counts_what_differs_and_reports_identical_as_identical():
+    a = {"x": {"y": [1, 2.0, "s"]}, "z": 1}
+    assert rr.compare(a, a)["differing"] == 0 and rr.compare(a, a)["max_abs_difference"] is None
+    b = {"x": {"y": [1, 2.5, "t"]}, "w": 1}
+    d = rr.compare(a, b)
+    assert (d["differing"], d["max_abs_difference"]) == (2, 0.5)
+    assert (d["only_in_committed"], d["only_in_rerun"]) == (1, 1)
+
+
+def test_the_sim_record_is_about_the_committed_sweep_and_is_consistent():
+    rec = _load("sim_rerun.json")
+    sim = ROOT / "artifacts" / "sim_coverage.json"
+    committed = json.loads(sim.read_text())
+    assert rec["committed_sha256"] == rr.sha256(sim)
+    assert (rec["reps"], rec["seed"]) == (committed["reps"], committed["seed"])
+    d = rec["difference"]
+    same = d["differing"] == 0 and d["only_in_committed"] == 0 and d["only_in_rerun"] == 0
+    assert rec["byte_identical"] == (rec["committed_sha256"] == rec["rerun_sha256"])
+    if rec["byte_identical"]:
+        assert same
+    assert d["leaves"] == sum(1 for _ in rr.leaves(committed))
+
+
+def test_the_rig_smoke_record_ran_the_committed_rig_with_the_pinned_images():
+    rec = _load("rig_smoke.json")
+    rig = ROOT / "rig"
+    paths = [rig / name for name in rec["configs"]]
+    assert rec["configs"] == config_hashes(rig, paths)
+    assert rec["source_worktree_dirty"] is False
+    pinned = (rig / "compose.yaml").read_text()
+    for service in ("backend", "otelcol-gw", "otelcol-node", "agentgateway"):
+        assert rec["images"][service] in pinned, service
+    # The smoke run is the Makefile's: unstressed.
+    assert rec["params"]["condition"] == "none" and rec["params"]["sessions"] == 4
+    assert rec["integrity"] == {"ok": True, "problems": []}
+    assert set(rec["agent_exit_codes"].values()) == {0}
+    h = rec["headline"]
+    assert h["actions_in_ledger"] == h["plane_a"]["actions"] + h["plane_b"]["actions"]
+    assert h["union_count"] <= h["actions_in_ledger"]
