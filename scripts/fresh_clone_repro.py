@@ -91,7 +91,7 @@ STEPS: tuple[Step, ...] = (
     Step("dataset", ("make", "dataset"), regenerates=True),
 )
 NAMES = tuple(s.name for s in STEPS)
-# `dataset` reruns the test suite inside the publish dry-run, so it is asked for by name.
+# `dataset` runs the dataset tests inside the publish dry-run (long), so it is asked for by name.
 DEFAULT = tuple(n for n in NAMES if n != "dataset")
 
 

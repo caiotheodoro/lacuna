@@ -46,8 +46,10 @@ and runs there, in order:
 the step. A step that exits 0 and leaves a difference fails.
 
 A step whose tool is missing is recorded as `unavailable` and the run ends `incomplete`
-with exit status 2; it is not counted as passed. `make dataset` is left out by default
-because its publish dry-run runs the test suite again; ask for it with
+with exit status 2; it is not counted as passed. `make dataset` is left out by default:
+its publish dry-run runs `tests/test_dataset.py` and `tests/test_dataset_mutations.py`
+against the built `dataset/` under a time limit of its own
+(`scripts/publish_dataset.py`), which is the longest step here. Ask for it with
 `make repro-fresh REPRO_FRESH_ARGS="--steps install,dataset"`. Other arguments:
 `--python 3.11`, `--ref <commit>`, `--skip <steps>`, `--keep <dir>`, `--report <file>`.
 
