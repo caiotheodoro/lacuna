@@ -117,6 +117,7 @@ From a clone:
 make install    # needs uv
 make validate   # lint + tests + privacy gate; no key, no network
 make paper      # tables, figures and paper/lacuna-v1.pdf (needs tectonic)
+make release-bundle  # release/: deterministic archives of HEAD, SHA256SUMS, an index; uploads nothing
 ```
 
 ## What the results mean
