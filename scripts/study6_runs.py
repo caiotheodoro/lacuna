@@ -12,7 +12,11 @@
 (D115, D127). The counts in `COUNTS`, the seeds and the size of a run are placeholders the
 owner decides; every one of them can be given on the command line. No run of study 6
 exists and this script makes none: `--go` refuses until `artifacts/study6/registered.json`
-exists, and nothing here writes that file.
+exists **and is a registration** (`registration_problems`: the frozen text it names, a
+signed tag on its commit, every owner decision of `OWNER_DECISIONS` answered by the
+owner, the owner's predictions, and a plan the driver can make). An empty or hand-made
+file does not open it. Nothing here writes that file. The draft the owner decides on is
+`docs/DRAFT-PREREG-STUDY6.md` (`scripts/study6_registration.py`).
 
 What it adds to `scripts/study5_runs.py`, which is not edited:
 
@@ -71,6 +75,31 @@ ROOT = Path(__file__).resolve().parents[1]
 POOLS_DIR = ROOT / "artifacts" / "study6" / "pools"
 RUNS_DIR = ROOT / "artifacts" / "rig" / "runs"
 REGISTERED = ROOT / "artifacts" / "study6" / "registered.json"
+# The registration's text once it is frozen. It does not exist: the draft is
+# `docs/DRAFT-PREREG-STUDY6.md`, under another name so that it is never taken for it.
+PREREG = ROOT / "docs" / "PREREG-STUDY6.md"
+# What the owner decides before a freeze (`docs/DRAFT-PREREG-STUDY6.md`, "Owner
+# decisions"). A registration answers every one; `--go` refuses one that does not.
+OWNER_DECISIONS = (
+    "OD1-run-size-and-spend",
+    "OD2-machine",
+    "OD3-conditions-and-counts",
+    "OD4-r2-schedule",
+    "OD5-r3-definition",
+    "OD6-second-layout",
+    "OD7-adversary",
+    "OD8-earlier-episodes",
+    "OD9-head-to-head",
+    "OD10-gates-and-set-aside-rules",
+    "OD11-models-and-provider",
+    "OD12-predictions",
+    "OD13-deposit",
+    "OD14-freeze",
+)
+REGISTRATION_KEYS = (
+    "commit", "tag", "prereg_sha256", "source_sha256", "driver_sha256", "lock_sha256",
+    "configs", "images", "params", "runs", "decisions", "predictions",
+)  # fmt: skip
 LEDGER = "study6-ledger.jsonl"
 SESSION_FILES = "_study6-sessions"
 
@@ -543,6 +572,94 @@ def registered_problems(manifest: dict, reg: dict) -> list[str]:
     return out
 
 
+def tag_state(tag: str) -> dict:
+    """What git says of a tag: the commit it names and whether it carries a signature.
+
+    Whether the signature verifies against the owner's key is not read here; it is a
+    step of the freeze (`docs/DRAFT-PREREG-STUDY6.md`, "The freeze").
+    """
+
+    def git(*args: str) -> str | None:
+        done = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True)
+        return done.stdout if done.returncode == 0 else None
+
+    commit = git("rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}")
+    body = git("cat-file", "tag", f"refs/tags/{tag}") or ""
+    return {
+        "commit": (commit or "").strip() or None,
+        "signed": "-----BEGIN SSH SIGNATURE-----" in body
+        or "-----BEGIN PGP SIGNATURE-----" in body,
+    }
+
+
+def registration_problems(
+    reg: object,
+    plan_runs: list[dict],
+    prereg: Path = PREREG,
+    tag: Callable[[str], dict] = tag_state,
+) -> list[str]:
+    """Why a file at `REGISTERED` is not a registration of study 6. Empty: it is one.
+
+    A registration is the owner's (D115): a frozen text, a signed tag on the commit it
+    was frozen at, an answer of the owner's to every open decision, and predictions
+    written before a run. This reads what a file can show of that and refuses the rest;
+    it cannot tell who wrote an answer, which is why each names its decision entry.
+    """
+    if not isinstance(reg, dict):
+        return ["it is not a JSON object"]
+    out = [f"it has no {k}" for k in REGISTRATION_KEYS if not reg.get(k)]
+    if out:
+        return out
+    if not prereg.exists():
+        out.append(f"{prereg.name} does not exist: no text is frozen")
+    elif sha256_file(prereg) != reg["prereg_sha256"]:
+        out.append(f"{prereg.name} is not the text the registration names")
+    state = tag(str(reg["tag"]))
+    if state.get("commit") is None:
+        out.append(f"the tag {reg['tag']} does not exist")
+    else:
+        if state["commit"] != reg["commit"]:
+            out.append(f"the tag {reg['tag']} is not on the registered commit")
+        if not state.get("signed"):
+            out.append(f"the tag {reg['tag']} carries no signature")
+    decisions = reg["decisions"] if isinstance(reg["decisions"], dict) else {}
+    for name in OWNER_DECISIONS:
+        d = decisions.get(name)
+        if not isinstance(d, dict) or not str(d.get("answer") or "").strip():
+            out.append(f"decision {name} has no answer")
+        elif d.get("decided_by") != "owner" or not str(d.get("decision_entry") or "").strip():
+            out.append(f"decision {name} is not recorded as the owner's, with its entry")
+    predictions = reg["predictions"] if isinstance(reg["predictions"], dict) else {}
+    runs_of = reg["runs"] if isinstance(reg["runs"], dict) else {}
+    if any(not isinstance(r, dict) for r in runs_of.values()):
+        return [*out, "a registered run is not an object"]
+    conditions = sorted({str((r or {}).get("condition")) for r in runs_of.values()})
+    for c in conditions:
+        if c not in DRIVER:
+            out.append(f"condition {c} is not one this script knows")
+        elif DRIVER[c] is None:
+            out.append(f"condition {c} has no schedule in the driver")
+        if not str(predictions.get(c) or "").strip():
+            out.append(f"condition {c} has no prediction")
+    planned = {
+        r["run"]: {"condition": r["condition"], "seed": r["seed"], "pool": r["pool"]}
+        for r in plan_runs
+    }
+    registered = {
+        name: {k: (r or {}).get(k) for k in ("condition", "seed", "pool")}
+        for name, r in runs_of.items()
+    }
+    if planned != registered:
+        out.append("the plan asked for is not the registered plan")
+    if any(not (r or {}).get("sessions_sha256") for r in runs_of.values()):
+        out.append("a registered run has no sessions hash")
+    if sha256_file(ROOT / "scripts" / "rig_run.py") != reg["driver_sha256"]:
+        out.append("scripts/rig_run.py is not the registered driver")
+    if sha256_file(ROOT / "uv.lock") != reg["lock_sha256"]:
+        out.append("uv.lock is not the registered lock file")
+    return out
+
+
 def rehearsal_pools(
     plan_runs: list[dict], per_run: int, tickets: int, pace: float
 ) -> dict[str, list[Session]]:
@@ -615,7 +732,16 @@ def main() -> None:
                 f"not started: {a.registered} does not exist. Study 6 is a design "
                 "(docs/DESIGN-STUDY6.md); nothing is registered and no run is made."
             )
-        reg = json.loads(a.registered.read_text())
+        try:
+            reg = json.loads(a.registered.read_text())
+        except json.JSONDecodeError:
+            reg = None
+        not_one = registration_problems(reg, plan_runs)
+        if not_one:
+            sys.exit(
+                f"not started: {a.registered} is not a registration of study 6: "
+                + "; ".join(not_one)
+            )
         pools = load_pools(a.pools)
         bad = check(plan_runs, pools, per_run)
         if bad:
