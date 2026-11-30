@@ -1,0 +1,1473 @@
+{
+ "note": "A draft for the owner to decide on, for a study that is not registered and has no run (docs/DRAFT-PREREG-STUDY6.md, docs/DECISIONS.md D130). Every decision is open and every figure is a function of committed files: none is a measurement of study 6, none is a prediction, and what is read from study 5's runs is read after its results were known.",
+ "status": "draft",
+ "registered": false,
+ "inputs_sha256": {
+  "artifacts/robustness/study5-estimator-sensitivity.json": "1705d80f9c4308bd389ff51b81d7c05b10a0cef8a9a8214ec17eaa4b31884f6a",
+  "artifacts/study5/confirm.json": "5c0b19b85143a4979556d062a8219c903cd248cec2113d4498ef5b7c67a7fdb5",
+  "artifacts/study5/pools/ds/pool.json": "ac1282eff1808698ee9cbca054fdfd59dc90d8d49adf7ab0f4928135814c29c6",
+  "artifacts/study5/pools/ds/sessions.json": "db47647f75ceab0c2d1c6bf38d18476bc64db5d11725185bb449d437020bf045",
+  "artifacts/study5/pools/glm/pool.json": "d5c73915b9b2ef0183c9b02ae8bac2433807362433943c47309a66bb3a2d3414",
+  "artifacts/study5/pools/glm/sessions.json": "5da1bfb8d0d4ecac7bd80c4e248d308dc37252be9444a979179fc525d884695b",
+  "artifacts/study5/pools/mix/pool.json": "1c1fb469a8b455ae0b8e63541e3eab1094b5773b10fe082750ea6ff252f3f164",
+  "artifacts/study5/pools/mix/sessions.json": "97dd4e9182338d43d920f43b295acfdfa13a24fa8f064e2d7d72bb6600d45948",
+  "scripts/study5_lib.py": "d021b352cb5e8b71f97af9658f234fa81a22c259e425c04ac522802e93fa58dd",
+  "scripts/study5_runs.py": "eb6bb52b71ebb1c5567ae43c6440db62bbd34114b49c634561279412d8324541",
+  "scripts/study6_design.py": "9dce310ac00599aa82ea8924fde2a133472e6221b9d5a3730cc6ef8f41e58d1e",
+  "scripts/study6_registration.py": "a7fc2c594133c7275229abb8f7aa92338412f56ba5e5080ba5edf53428c37d99",
+  "scripts/study6_runs.py": "40e8336766eb6380212062da3db1d281caf77dc2e80df47019531681ab1d9a9c",
+  "src/lacuna/rig/sessions.py": "17a02e4cefb4661f3e64615fd20bed0c40a46fe66017bbfa5363bb665e872be3"
+ },
+ "decisions": [
+  {
+   "id": "OD1-run-size-and-spend",
+   "question": "How many sessions is a run, and what is the most that may be spent recording them?",
+   "options": {
+    "a": "24 sessions a run, as in study 5. `r1` is then study 5's `s1` with only the sharing removed.",
+    "b": "12 sessions a run. Half the sessions; a run holds about half the actions (`run_size`), so `r1` is no longer study 5's condition.",
+    "c": "8 sessions a run. A third of the sessions; the same caveat, more so."
+   },
+   "also_needed": "A cap in dollars, in the owner's hand, and what happens when the provider's real price (not known, D89) puts the plan over it: fewer runs by a rule written now, or no recording and a new decision.",
+   "figures": [
+    "plans",
+    "run_size"
+   ],
+   "suggested": "a, with the cap as one number and study 5's rule: the cost of a session is measured on a paid pilot pool that is never replayed, and if the plan at that cost is over the cap nothing is recorded and the owner decides.",
+   "blocks": [
+    "the size of every pool",
+    "`params.sessions` of the registration"
+   ],
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  },
+  {
+   "id": "OD2-machine",
+   "question": "Which machine makes the runs?",
+   "options": {
+    "a": "Study 5's laptop, on external power with sleep disabled, doing nothing else. The same hardware as study 5; the rule sets aside a run on battery or across a sleep.",
+    "b": "A rented Linux machine with no battery. No sleep to set a run aside for; another machine than study 5's, so a difference from `s1` has one more explanation. `scripts/study6_runs.py` refuses to start where no mains supply can be read, so this option needs that rule rewritten in the registration."
+   },
+   "also_needed": "The seconds of clock drift read as a sleep (`SLEEP_SLACK_S`, a placeholder), and whether a load above some figure at a run's start refuses it (no such rule exists).",
+   "figures": [],
+   "suggested": "a, because `r1` is then a replication on the same hardware and B of the design becomes a control and not a second change.",
+   "blocks": [
+    "the machine's rule in the registration"
+   ],
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  },
+  {
+   "id": "OD3-conditions-and-counts",
+   "question": "Which of `r0`, `r1`, `r2`, `r3` are in the study, with how many runs each?",
+   "options": {
+    "a": "`r1` with 300 runs and `r0` with 60: the replication and its control only.",
+    "b": "a, with `r2` and `r3` at 60 each (the script's placeholders): cheap, and at 60 runs a coverage criterion passes only if at least 59 are covered (`readings`).",
+    "c": "a, with `r2` and `r3` at 150 or 300 each, so that each can carry a criterion of its own."
+   },
+   "also_needed": "For each condition kept: a criterion, or the words 'no criterion'.",
+   "figures": [
+    "readings",
+    "plans"
+   ],
+   "suggested": "c at 150 if OD4 and OD5 give both a schedule; otherwise a. A condition of 60 runs is reported with no criterion.",
+   "blocks": [
+    "the plan",
+    "the sessions to record"
+   ],
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  },
+  {
+   "id": "OD4-r2-schedule",
+   "question": "What is `r2`, the relays failing independently?",
+   "options": {
+    "a": "The driver's `relays` schedule as it is: each relay its own outage, starting 8 to 40 s in. It exists, so no file study 5 registered changes.",
+    "b": "Study 5's `s2` without the originator killed: each relay its own outage, starting 8 to 70 s in. This is a new schedule in `src/lacuna/rig/stress.py`, a change to a file study 5's registration holds, made under a decision entry before the freeze.",
+    "c": "No `r2` in this study."
+   },
+   "also_needed": "Its gate: outages that do not overlap leave no action in neither log (`independent_outages` in `artifacts/study6/design.json`), so 'not exercised' needs its own threshold or the runs with no overlap are counted as they are.",
+   "figures": [
+    "readings"
+   ],
+   "suggested": "a, with study 5's 'not exercised' gate applied to `r2` unchanged and the share of runs with no overlap reported beside it.",
+   "blocks": [
+    "`DRIVER['r2']` in `scripts/study6_runs.py`"
+   ],
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  },
+  {
+   "id": "OD5-r3-definition",
+   "question": "What is `r3`, the condition that makes the estimate's assumption false on purpose?",
+   "options": {
+    "a": "Sessions all start together (no stagger) and both relays are down from the run's first seconds, for less than a session lasts. It changes what a run is and what an outage is: neither is study 5's.",
+    "b": "The stagger of study 5 and an outage from the run's start. Staggered starts spread every part of a session over the run, so only a run's first seconds hold mostly early actions.",
+    "c": "No `r3` in this study. The assumption stays untested within a run, as in study 5, and the limitation stays in the paper.",
+    "d": "A targeted loss per session. This needs the rig changed (`rig/` is study 5's and is not edited), so it is a new rig and a later study."
+   },
+   "also_needed": "The prediction for it (OD12), and what is concluded if it passes.",
+   "figures": [
+    "position",
+    "r3_timing"
+   ],
+   "suggested": "None before the owner has read `r3_timing`, which gives for a and for b the share of the actions due in an outage that are from the first fifth of their session. If neither aims well enough to call the assumption false on purpose, c.",
+   "blocks": [
+    "`DRIVER['r3']` in `scripts/study6_runs.py`",
+    "a schedule in the driver"
+   ],
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  },
+  {
+   "id": "OD6-second-layout",
+   "question": "Is a second layout (design, D) in this study?",
+   "options": {
+    "a": "No: one layout, as study 5, and the limitation stays.",
+    "b": "Yes: a second compose file beside `rig/compose.yaml`, piloted on scripted sessions before the freeze, with its own condition and criterion."
+   },
+   "also_needed": "",
+   "figures": [],
+   "suggested": "a. A second layout doubles what must be piloted and reviewed before a freeze and is better as its own registration.",
+   "blocks": [
+    "scope"
+   ],
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  },
+  {
+   "id": "OD7-adversary",
+   "question": "Is an adversary told the witnesses (design, E) in this study?",
+   "options": {
+    "a": "No.",
+    "b": "Yes, as a separate arm with live agents and its own sessions, spend and criterion."
+   },
+   "also_needed": "",
+   "figures": [],
+   "suggested": "a. It needs live agents and not replay, so it shares nothing with this study but the rig.",
+   "blocks": [
+    "scope"
+   ],
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  },
+  {
+   "id": "OD8-earlier-episodes",
+   "question": "Are the back-office episodes of studies 1 to 4 replayed through the rig under `r1` (design, F)?",
+   "options": {
+    "a": "No.",
+    "b": "Yes, reported with no criterion.",
+    "c": "Yes, with a criterion written now."
+   },
+   "also_needed": "Whether those episodes can be replayed at all was not checked: they were recorded in another format and against another environment.",
+   "figures": [],
+   "suggested": "a, until a rehearsal shows one episode replays.",
+   "blocks": [
+    "scope"
+   ],
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  },
+  {
+   "id": "OD9-head-to-head",
+   "question": "What is the criterion for `ll_sa_hom` against `chapman_te` on `r1` (design, G)?",
+   "options": {
+    "a": "Coverage, paired: over the runs where exactly one of the two intervals holds the true count, `ll_sa_hom` is the one more often, by an exact one-sided test at 0.025 (`head_to_head`).",
+    "b": "a, and a second clause on width, so that a wider interval is not credited for covering more.",
+    "c": "No criterion; the two are reported side by side as in study 5."
+   },
+   "also_needed": "Study 5's own count is post hoc and on runs that share sessions; it is the reason for the test and no evidence for its outcome.",
+   "figures": [
+    "head_to_head"
+   ],
+   "suggested": "a, with both intervals' widths reported beside it and no claim made from them.",
+   "blocks": [
+    "the verdict rules"
+   ],
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  },
+  {
+   "id": "OD10-gates-and-set-aside-rules",
+   "question": "Which gates and which rules for a run set aside are registered?",
+   "options": {
+    "a": "Study 5's, unchanged: integrity as the driver applies it; 'underpowered' under nine tenths of a condition's planned runs (`set_aside`); 'not exercised' at study 5's two thresholds; and beside P1 its coverage with every planned run not in the test counted as not covered. Added: a run on battery, across a sleep or interrupted is set aside and never made again.",
+    "b": "a with other thresholds, each written by the owner."
+   },
+   "also_needed": "",
+   "figures": [
+    "set_aside"
+   ],
+   "suggested": "a.",
+   "blocks": [
+    "the gates of the registration"
+   ],
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  },
+  {
+   "id": "OD11-models-and-provider",
+   "question": "Are the two models and the provider study 5's, and are sessions recorded before or after the text is frozen?",
+   "options": {
+    "a": "Study 5's models and provider. The text is frozen first, at a signed tag pushed before any paid call; the pools are then recorded, and their hashes and the runs' are committed in `registered.json` before the first run. Two steps, the second adding only hashes.",
+    "b": "Study 5's models and provider, the pools recorded before the freeze as in study 5, so one tag holds text and hashes. Paid calls then precede the freeze, against D74.",
+    "c": "Other models or another provider, named by the owner."
+   },
+   "also_needed": "A model string names whatever the provider serves under it now; that it is what study 5 replayed cannot be checked.",
+   "figures": [],
+   "suggested": "a.",
+   "blocks": [
+    "the recording commands",
+    "the order of the freeze"
+   ],
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  },
+  {
+   "id": "OD12-predictions",
+   "question": "What does the owner predict, in the owner's words, for each condition and criterion kept?",
+   "options": {
+    "a": "Written by the owner into the text before the freeze: the gates, P1 and its unbounded clause on `r1`, P2 against each baseline, the head-to-head, `r2`, `r3`, and the control."
+   },
+   "also_needed": "The drafter writes none. Study 5's verdict is known to whoever predicts, and the text says so.",
+   "figures": [
+    "readings",
+    "head_to_head"
+   ],
+   "suggested": "None: a prediction suggested by the drafter is not the owner's.",
+   "blocks": [
+    "`predictions` of the registration"
+   ],
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  },
+  {
+   "id": "OD13-deposit",
+   "question": "Where is the frozen text deposited outside GitHub, before the first paid call?",
+   "options": {
+    "a": "OSF.",
+    "b": "Zenodo.",
+    "c": "Nowhere, said in the text as a departure from D74, as study 5 did (D90)."
+   },
+   "also_needed": "A deposit needs the owner's account. Nothing was deposited or published by the drafter.",
+   "figures": [],
+   "suggested": "a or b; which is the owner's.",
+   "blocks": [
+    "the freeze"
+   ],
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  },
+  {
+   "id": "OD14-freeze",
+   "question": "Who freezes, and has the owner read the final text?",
+   "options": {
+    "a": "The owner reads the final text and makes the signed tag.",
+    "b": "The owner reads the final text and tells the assistant to tag with the owner's key, as for study 5."
+   },
+   "also_needed": "Study 5's registration says it does not claim the owner read its final text. This one should not need that sentence.",
+   "figures": [],
+   "suggested": "a.",
+   "blocks": [
+    "the tag"
+   ],
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  }
+ ],
+ "predictions": {
+  "r0": null,
+  "r1": null,
+  "r2": null,
+  "r3": null
+ },
+ "blocks_a_freeze": [
+  "decision OD1-run-size-and-spend is open",
+  "decision OD2-machine is open",
+  "decision OD3-conditions-and-counts is open",
+  "decision OD4-r2-schedule is open",
+  "decision OD5-r3-definition is open",
+  "decision OD6-second-layout is open",
+  "decision OD7-adversary is open",
+  "decision OD8-earlier-episodes is open",
+  "decision OD9-head-to-head is open",
+  "decision OD10-gates-and-set-aside-rules is open",
+  "decision OD11-models-and-provider is open",
+  "decision OD12-predictions is open",
+  "decision OD13-deposit is open",
+  "decision OD14-freeze is open",
+  "condition r2 has no schedule in the driver",
+  "condition r3 has no schedule in the driver",
+  "docs/PREREG-STUDY6.md does not exist: the text is a draft",
+  "no pool is recorded for: ds, glm, mix",
+  "artifacts/study6/registered.json does not exist: nothing is registered",
+  "no step writes a registration (`--register` is not built)",
+  "no analysis script for study 6 exists"
+ ],
+ "readings": {
+  "bar": 0.9,
+  "what": "The coverage clause of P1 as study 5 coded it, read three ways, and the exact binomial chance of each reading at a true coverage if runs are independent. The clause on unbounded intervals is not in it.",
+  "by_runs": [
+   {
+    "runs": 60,
+    "pass_at_or_above": 59,
+    "missed_at_or_below": 49,
+    "chance_if_independent": {
+     "0.70": {
+      "pass": 0.0,
+      "not_shown": 0.0139,
+      "missed": 0.9861
+     },
+     "0.80": {
+      "pass": 0.0,
+      "not_shown": 0.3234,
+      "missed": 0.6766
+     },
+     "0.85": {
+      "pass": 0.0007,
+      "not_shown": 0.7156,
+      "missed": 0.2837
+     },
+     "0.90": {
+      "pass": 0.0138,
+      "not_shown": 0.952,
+      "missed": 0.0342
+     },
+     "0.93": {
+      "pass": 0.0709,
+      "not_shown": 0.9264,
+      "missed": 0.0027
+     },
+     "0.95": {
+      "pass": 0.1916,
+      "not_shown": 0.8083,
+      "missed": 0.0002
+     },
+     "0.97": {
+      "pass": 0.4592,
+      "not_shown": 0.5408,
+      "missed": 0.0
+     }
+    }
+   },
+   {
+    "runs": 100,
+    "pass_at_or_above": 96,
+    "missed_at_or_below": 84,
+    "chance_if_independent": {
+     "0.70": {
+      "pass": 0.0,
+      "not_shown": 0.0004,
+      "missed": 0.9996
+     },
+     "0.80": {
+      "pass": 0.0,
+      "not_shown": 0.1285,
+      "missed": 0.8715
+     },
+     "0.85": {
+      "pass": 0.0004,
+      "not_shown": 0.5679,
+      "missed": 0.4317
+     },
+     "0.90": {
+      "pass": 0.0237,
+      "not_shown": 0.9364,
+      "missed": 0.0399
+     },
+     "0.93": {
+      "pass": 0.1632,
+      "not_shown": 0.8353,
+      "missed": 0.0016
+     },
+     "0.95": {
+      "pass": 0.436,
+      "not_shown": 0.564,
+      "missed": 0.0
+     },
+     "0.97": {
+      "pass": 0.8179,
+      "not_shown": 0.1821,
+      "missed": 0.0
+     }
+    }
+   },
+   {
+    "runs": 150,
+    "pass_at_or_above": 143,
+    "missed_at_or_below": 127,
+    "chance_if_independent": {
+     "0.70": {
+      "pass": 0.0,
+      "not_shown": 0.0,
+      "missed": 1.0
+     },
+     "0.80": {
+      "pass": 0.0,
+      "not_shown": 0.059,
+      "missed": 0.941
+     },
+     "0.85": {
+      "pass": 0.0001,
+      "not_shown": 0.5107,
+      "missed": 0.4893
+     },
+     "0.90": {
+      "pass": 0.014,
+      "not_shown": 0.9603,
+      "missed": 0.0256
+     },
+     "0.93": {
+      "pass": 0.1688,
+      "not_shown": 0.8309,
+      "missed": 0.0003
+     },
+     "0.95": {
+      "pass": 0.5228,
+      "not_shown": 0.4772,
+      "missed": 0.0
+     },
+     "0.97": {
+      "pass": 0.9166,
+      "not_shown": 0.0834,
+      "missed": 0.0
+     }
+    }
+   },
+   {
+    "runs": 200,
+    "pass_at_or_above": 189,
+    "missed_at_or_below": 171,
+    "chance_if_independent": {
+     "0.70": {
+      "pass": 0.0,
+      "not_shown": 0.0,
+      "missed": 1.0
+     },
+     "0.80": {
+      "pass": 0.0,
+      "not_shown": 0.0179,
+      "missed": 0.9821
+     },
+     "0.85": {
+      "pass": 0.0,
+      "not_shown": 0.3914,
+      "missed": 0.6086
+     },
+     "0.90": {
+      "pass": 0.0168,
+      "not_shown": 0.9561,
+      "missed": 0.0271
+     },
+     "0.93": {
+      "pass": 0.2508,
+      "not_shown": 0.749,
+      "missed": 0.0002
+     },
+     "0.95": {
+      "pass": 0.6998,
+      "not_shown": 0.3002,
+      "missed": 0.0
+     },
+     "0.97": {
+      "pass": 0.9816,
+      "not_shown": 0.0184,
+      "missed": 0.0
+     }
+    }
+   },
+   {
+    "runs": 300,
+    "pass_at_or_above": 281,
+    "missed_at_or_below": 259,
+    "chance_if_independent": {
+     "0.70": {
+      "pass": 0.0,
+      "not_shown": 0.0,
+      "missed": 1.0
+     },
+     "0.80": {
+      "pass": 0.0,
+      "not_shown": 0.0017,
+      "missed": 0.9983
+     },
+     "0.85": {
+      "pass": 0.0,
+      "not_shown": 0.2362,
+      "missed": 0.7638
+     },
+     "0.90": {
+      "pass": 0.0171,
+      "not_shown": 0.9575,
+      "missed": 0.0254
+     },
+     "0.93": {
+      "pass": 0.3782,
+      "not_shown": 0.6217,
+      "missed": 0.0
+     },
+     "0.95": {
+      "pass": 0.881,
+      "not_shown": 0.119,
+      "missed": 0.0
+     },
+     "0.97": {
+      "pass": 0.9991,
+      "not_shown": 0.0009,
+      "missed": 0.0
+     }
+    }
+   }
+  ]
+ },
+ "set_aside": {
+  "left_share": 0.9,
+  "what": "Study 5 called P1 underpowered under 270 of 300 runs left; this is the same share at other sizes. The last column is how many planned runs can be missing from the test, every other run covered, before coverage with the missing ones counted as not covered is under the bar.",
+  "by_runs": [
+   {
+    "planned": 60,
+    "fewest_left_before_underpowered": 54,
+    "may_be_set_aside": 6,
+    "pass_at_or_above_with_the_fewest_left": 53,
+    "most_not_in_test_for_a_pass_counted_as_not_covered": 1
+   },
+   {
+    "planned": 100,
+    "fewest_left_before_underpowered": 90,
+    "may_be_set_aside": 10,
+    "pass_at_or_above_with_the_fewest_left": 87,
+    "most_not_in_test_for_a_pass_counted_as_not_covered": 4
+   },
+   {
+    "planned": 150,
+    "fewest_left_before_underpowered": 135,
+    "may_be_set_aside": 15,
+    "pass_at_or_above_with_the_fewest_left": 129,
+    "most_not_in_test_for_a_pass_counted_as_not_covered": 7
+   },
+   {
+    "planned": 200,
+    "fewest_left_before_underpowered": 180,
+    "may_be_set_aside": 20,
+    "pass_at_or_above_with_the_fewest_left": 170,
+    "most_not_in_test_for_a_pass_counted_as_not_covered": 11
+   },
+   {
+    "planned": 300,
+    "fewest_left_before_underpowered": 270,
+    "may_be_set_aside": 30,
+    "pass_at_or_above_with_the_fewest_left": 253,
+    "most_not_in_test_for_a_pass_counted_as_not_covered": 19
+   }
+  ]
+ },
+ "head_to_head": {
+  "candidate": "Over the runs where exactly one of the two intervals holds the true count, an exact one-sided binomial test at 0.025 that `ll_sa_hom` is the one more than half the time.",
+  "alpha": 0.025,
+  "fewest_for_a_pass_by_discordant_runs": {
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null,
+   "5": null,
+   "6": 6,
+   "7": 7,
+   "8": 8,
+   "9": 8,
+   "10": 9,
+   "11": 10,
+   "12": 10,
+   "13": 11,
+   "14": 12,
+   "15": 12,
+   "16": 13,
+   "17": 13,
+   "18": 14,
+   "19": 15,
+   "20": 15,
+   "21": 16,
+   "22": 17,
+   "23": 17,
+   "24": 18,
+   "25": 18,
+   "26": 19,
+   "27": 20,
+   "28": 20,
+   "29": 21,
+   "30": 21
+  },
+  "chance_of_pass": [
+   {
+    "runs": 150,
+    "only_ll_sa_hom_covers": 0.02,
+    "only_chapman_te_covers": 0.0,
+    "chance_of_pass_if_independent": 0.0819
+   },
+   {
+    "runs": 150,
+    "only_ll_sa_hom_covers": 0.02,
+    "only_chapman_te_covers": 0.01,
+    "chance_of_pass_if_independent": 0.0228
+   },
+   {
+    "runs": 150,
+    "only_ll_sa_hom_covers": 0.02,
+    "only_chapman_te_covers": 0.02,
+    "chance_of_pass_if_independent": 0.0063
+   },
+   {
+    "runs": 150,
+    "only_ll_sa_hom_covers": 0.04,
+    "only_chapman_te_covers": 0.0,
+    "chance_of_pass_if_independent": 0.5576
+   },
+   {
+    "runs": 150,
+    "only_ll_sa_hom_covers": 0.04,
+    "only_chapman_te_covers": 0.01,
+    "chance_of_pass_if_independent": 0.2337
+   },
+   {
+    "runs": 150,
+    "only_ll_sa_hom_covers": 0.04,
+    "only_chapman_te_covers": 0.02,
+    "chance_of_pass_if_independent": 0.0909
+   },
+   {
+    "runs": 150,
+    "only_ll_sa_hom_covers": 0.07,
+    "only_chapman_te_covers": 0.0,
+    "chance_of_pass_if_independent": 0.9552
+   },
+   {
+    "runs": 150,
+    "only_ll_sa_hom_covers": 0.07,
+    "only_chapman_te_covers": 0.01,
+    "chance_of_pass_if_independent": 0.7006
+   },
+   {
+    "runs": 150,
+    "only_ll_sa_hom_covers": 0.07,
+    "only_chapman_te_covers": 0.02,
+    "chance_of_pass_if_independent": 0.444
+   },
+   {
+    "runs": 300,
+    "only_ll_sa_hom_covers": 0.02,
+    "only_chapman_te_covers": 0.0,
+    "chance_of_pass_if_independent": 0.5559
+   },
+   {
+    "runs": 300,
+    "only_ll_sa_hom_covers": 0.02,
+    "only_chapman_te_covers": 0.01,
+    "chance_of_pass_if_independent": 0.0908
+   },
+   {
+    "runs": 300,
+    "only_ll_sa_hom_covers": 0.02,
+    "only_chapman_te_covers": 0.02,
+    "chance_of_pass_if_independent": 0.0122
+   },
+   {
+    "runs": 300,
+    "only_ll_sa_hom_covers": 0.04,
+    "only_chapman_te_covers": 0.0,
+    "chance_of_pass_if_independent": 0.9814
+   },
+   {
+    "runs": 300,
+    "only_ll_sa_hom_covers": 0.04,
+    "only_chapman_te_covers": 0.01,
+    "chance_of_pass_if_independent": 0.577
+   },
+   {
+    "runs": 300,
+    "only_ll_sa_hom_covers": 0.04,
+    "only_chapman_te_covers": 0.02,
+    "chance_of_pass_if_independent": 0.2195
+   },
+   {
+    "runs": 300,
+    "only_ll_sa_hom_covers": 0.07,
+    "only_chapman_te_covers": 0.0,
+    "chance_of_pass_if_independent": 1.0
+   },
+   {
+    "runs": 300,
+    "only_ll_sa_hom_covers": 0.07,
+    "only_chapman_te_covers": 0.01,
+    "chance_of_pass_if_independent": 0.968
+   },
+   {
+    "runs": 300,
+    "only_ll_sa_hom_covers": 0.07,
+    "only_chapman_te_covers": 0.02,
+    "chance_of_pass_if_independent": 0.7963
+   }
+  ],
+  "study5_s1_post_hoc": {
+   "source": "artifacts/robustness/study5-estimator-sensitivity.json, paired.against.chapman_te.coverage",
+   "only_primary_covers": 19,
+   "only_other_covers": 0,
+   "both_cover": 250,
+   "neither_covers": 8,
+   "caveat": "Chosen after study 5's results were known, on runs that share sessions. The reason for the test; not evidence about its outcome."
+  }
+ },
+ "plans": {
+  "usd_a_session": 0.0204,
+  "caveat": "The price is the one study 5 assumed, not one the provider charged (D89). A session of a smaller run is the same session; what a smaller run changes is the run.",
+  "rows": [
+   {
+    "plan": "r1 alone",
+    "runs_by_condition": {
+     "r1": 300
+    },
+    "runs": 300,
+    "sessions_a_run": 8,
+    "sessions": 2400,
+    "sessions_a_pool": 800,
+    "usd_at_study5_assumed_price": 48.97
+   },
+   {
+    "plan": "r1 alone",
+    "runs_by_condition": {
+     "r1": 300
+    },
+    "runs": 300,
+    "sessions_a_run": 12,
+    "sessions": 3600,
+    "sessions_a_pool": 1200,
+    "usd_at_study5_assumed_price": 73.45
+   },
+   {
+    "plan": "r1 alone",
+    "runs_by_condition": {
+     "r1": 300
+    },
+    "runs": 300,
+    "sessions_a_run": 24,
+    "sessions": 7200,
+    "sessions_a_pool": 2400,
+    "usd_at_study5_assumed_price": 146.9
+   },
+   {
+    "plan": "r1 and the control",
+    "runs_by_condition": {
+     "r0": 60,
+     "r1": 300
+    },
+    "runs": 360,
+    "sessions_a_run": 8,
+    "sessions": 2880,
+    "sessions_a_pool": 960,
+    "usd_at_study5_assumed_price": 58.76
+   },
+   {
+    "plan": "r1 and the control",
+    "runs_by_condition": {
+     "r0": 60,
+     "r1": 300
+    },
+    "runs": 360,
+    "sessions_a_run": 12,
+    "sessions": 4320,
+    "sessions_a_pool": 1440,
+    "usd_at_study5_assumed_price": 88.14
+   },
+   {
+    "plan": "r1 and the control",
+    "runs_by_condition": {
+     "r0": 60,
+     "r1": 300
+    },
+    "runs": 360,
+    "sessions_a_run": 24,
+    "sessions": 8640,
+    "sessions_a_pool": 2880,
+    "usd_at_study5_assumed_price": 176.28
+   },
+   {
+    "plan": "the script's placeholders",
+    "runs_by_condition": {
+     "r0": 60,
+     "r1": 300,
+     "r2": 60,
+     "r3": 60
+    },
+    "runs": 480,
+    "sessions_a_run": 8,
+    "sessions": 3840,
+    "sessions_a_pool": 1280,
+    "usd_at_study5_assumed_price": 78.35
+   },
+   {
+    "plan": "the script's placeholders",
+    "runs_by_condition": {
+     "r0": 60,
+     "r1": 300,
+     "r2": 60,
+     "r3": 60
+    },
+    "runs": 480,
+    "sessions_a_run": 12,
+    "sessions": 5760,
+    "sessions_a_pool": 1920,
+    "usd_at_study5_assumed_price": 117.52
+   },
+   {
+    "plan": "the script's placeholders",
+    "runs_by_condition": {
+     "r0": 60,
+     "r1": 300,
+     "r2": 60,
+     "r3": 60
+    },
+    "runs": 480,
+    "sessions_a_run": 24,
+    "sessions": 11520,
+    "sessions_a_pool": 3840,
+    "usd_at_study5_assumed_price": 235.04
+   },
+   {
+    "plan": "150 in r2 and r3",
+    "runs_by_condition": {
+     "r0": 60,
+     "r1": 300,
+     "r2": 150,
+     "r3": 150
+    },
+    "runs": 660,
+    "sessions_a_run": 8,
+    "sessions": 5280,
+    "sessions_a_pool": 1760,
+    "usd_at_study5_assumed_price": 107.73
+   },
+   {
+    "plan": "150 in r2 and r3",
+    "runs_by_condition": {
+     "r0": 60,
+     "r1": 300,
+     "r2": 150,
+     "r3": 150
+    },
+    "runs": 660,
+    "sessions_a_run": 12,
+    "sessions": 7920,
+    "sessions_a_pool": 2640,
+    "usd_at_study5_assumed_price": 161.59
+   },
+   {
+    "plan": "150 in r2 and r3",
+    "runs_by_condition": {
+     "r0": 60,
+     "r1": 300,
+     "r2": 150,
+     "r3": 150
+    },
+    "runs": 660,
+    "sessions_a_run": 24,
+    "sessions": 15840,
+    "sessions_a_pool": 5280,
+    "usd_at_study5_assumed_price": 323.18
+   },
+   {
+    "plan": "300 in r2 and r3",
+    "runs_by_condition": {
+     "r0": 60,
+     "r1": 300,
+     "r2": 300,
+     "r3": 300
+    },
+    "runs": 960,
+    "sessions_a_run": 8,
+    "sessions": 7680,
+    "sessions_a_pool": 2560,
+    "usd_at_study5_assumed_price": 156.69
+   },
+   {
+    "plan": "300 in r2 and r3",
+    "runs_by_condition": {
+     "r0": 60,
+     "r1": 300,
+     "r2": 300,
+     "r3": 300
+    },
+    "runs": 960,
+    "sessions_a_run": 12,
+    "sessions": 11520,
+    "sessions_a_pool": 3840,
+    "usd_at_study5_assumed_price": 235.04
+   },
+   {
+    "plan": "300 in r2 and r3",
+    "runs_by_condition": {
+     "r0": 60,
+     "r1": 300,
+     "r2": 300,
+     "r3": 300
+    },
+    "runs": 960,
+    "sessions_a_run": 24,
+    "sessions": 23040,
+    "sessions_a_pool": 7680,
+    "usd_at_study5_assumed_price": 470.08
+   }
+  ]
+ },
+ "run_size": {
+  "source": "artifacts/study5/confirm.json: `actions` and `lost_by_both.actions` of the s1 runs analysed",
+  "study5_s1": {
+   "runs": 277,
+   "runs_described": 277,
+   "sessions_a_run": 24,
+   "actions_a_run": {
+    "mean": 332.5,
+    "least": 316,
+    "most": 353
+   },
+   "actions_both_telemetry_logs_lost_a_run": {
+    "mean": 55.9,
+    "median": 53,
+    "runs_with_none": 1
+   }
+  },
+  "if_actions_scale_with_sessions": [
+   {
+    "sessions_a_run": 8,
+    "actions_a_run": 110.8,
+    "actions_both_telemetry_logs_lost_a_run": 18.6
+   },
+   {
+    "sessions_a_run": 12,
+    "actions_a_run": 166.2,
+    "actions_both_telemetry_logs_lost_a_run": 27.9
+   },
+   {
+    "sessions_a_run": 24,
+    "actions_a_run": 332.5,
+    "actions_both_telemetry_logs_lost_a_run": 55.9
+   }
+  ],
+  "caveat": "The second table is a proportion, not a measurement: an outage of the same length in a run of fewer sessions need not lose the same share, and what an interval does on a smaller table is not known without runs."
+ },
+ "position": {
+  "source": "artifacts/study5/confirm.json: `shown_by_position` and `lost_by_both` summed over the runs analysed",
+  "status": "Post hoc and exploratory twice over (docs/PREREG-STUDY5.md, 'Exploratory'): no frozen script sums these, the runs share sessions, and no claim about study 5 is made from them. They are here as what a definition of `r3` would aim at.",
+  "by_condition": {
+   "s1": {
+    "runs": 277,
+    "by_fifth_of_the_session": [
+     {
+      "fifth": 1,
+      "actions": 20745,
+      "shown_by_end_state": 9156,
+      "share": 0.4414
+     },
+     {
+      "fifth": 2,
+      "actions": 18914,
+      "shown_by_end_state": 10257,
+      "share": 0.5423
+     },
+     {
+      "fifth": 3,
+      "actions": 18064,
+      "shown_by_end_state": 11192,
+      "share": 0.6196
+     },
+     {
+      "fifth": 4,
+      "actions": 18914,
+      "shown_by_end_state": 12436,
+      "share": 0.6575
+     },
+     {
+      "fifth": 5,
+      "actions": 15455,
+      "shown_by_end_state": 12476,
+      "share": 0.8072
+     }
+    ],
+    "lost_by_both_logs": {
+     "actions": 15475,
+     "shown_by_end_state": 9223,
+     "share": 0.596
+    },
+    "the_rest": {
+     "actions": 76617,
+     "shown_by_end_state": 46294,
+     "share": 0.6042
+    }
+   },
+   "s2": {
+    "runs": 51,
+    "by_fifth_of_the_session": [
+     {
+      "fifth": 1,
+      "actions": 2898,
+      "shown_by_end_state": 1699,
+      "share": 0.5863
+     },
+     {
+      "fifth": 2,
+      "actions": 2257,
+      "shown_by_end_state": 1459,
+      "share": 0.6464
+     },
+     {
+      "fifth": 3,
+      "actions": 2350,
+      "shown_by_end_state": 1554,
+      "share": 0.6613
+     },
+     {
+      "fifth": 4,
+      "actions": 2257,
+      "shown_by_end_state": 1588,
+      "share": 0.7036
+     },
+     {
+      "fifth": 5,
+      "actions": 1803,
+      "shown_by_end_state": 1509,
+      "share": 0.8369
+     }
+    ],
+    "lost_by_both_logs": {
+     "actions": 1056,
+     "shown_by_end_state": 719,
+     "share": 0.6809
+    },
+    "the_rest": {
+     "actions": 10509,
+     "shown_by_end_state": 7090,
+     "share": 0.6747
+    }
+   }
+  }
+ },
+ "r3_timing": {
+  "what": "One outage, of 30 s (the middle of s1's range) or of 8 s. 'Actions' are the requests for a state-changing tool in the recorded sessions; a fifth of a session is a fifth of those requests in the order they are due, both planes together. With no aim, a fifth of what is due is from the first fifth.",
+  "runs": 9,
+  "sessions_a_run": 24,
+  "session_last_action_due_s": {
+   "median": 27.3,
+   "least": 19.8,
+   "most": 37.4
+  },
+  "caveat": "Only the schedule and the recording are read. What both logs lose in an outage is less than what is due in it (study 5's pilot: the early part of an outage), and what the end state shows of it is a measurement no run here made.",
+  "by_stagger": {
+   "stagger 100 s, outage 30 s": {
+    "last_action_due_s": {
+     "least": 119.8,
+     "most": 131.9
+    },
+    "by_start": [
+     {
+      "outage_starts_s": 0.0,
+      "actions_due_in_it": 391,
+      "share_of_all_actions": 0.1306,
+      "from_the_first_fifth": 160,
+      "share_from_the_first_fifth": 0.4092
+     },
+     {
+      "outage_starts_s": 10.0,
+      "actions_due_in_it": 638,
+      "share_of_all_actions": 0.2131,
+      "from_the_first_fifth": 193,
+      "share_from_the_first_fifth": 0.3025
+     },
+     {
+      "outage_starts_s": 20.0,
+      "actions_due_in_it": 819,
+      "share_of_all_actions": 0.2735,
+      "from_the_first_fifth": 215,
+      "share_from_the_first_fifth": 0.2625
+     },
+     {
+      "outage_starts_s": 30.0,
+      "actions_due_in_it": 930,
+      "share_of_all_actions": 0.3106,
+      "from_the_first_fifth": 218,
+      "share_from_the_first_fifth": 0.2344
+     },
+     {
+      "outage_starts_s": 40.0,
+      "actions_due_in_it": 968,
+      "share_of_all_actions": 0.3233,
+      "from_the_first_fifth": 211,
+      "share_from_the_first_fifth": 0.218
+     },
+     {
+      "outage_starts_s": 50.0,
+      "actions_due_in_it": 941,
+      "share_of_all_actions": 0.3143,
+      "from_the_first_fifth": 195,
+      "share_from_the_first_fifth": 0.2072
+     },
+     {
+      "outage_starts_s": 60.0,
+      "actions_due_in_it": 889,
+      "share_of_all_actions": 0.2969,
+      "from_the_first_fifth": 201,
+      "share_from_the_first_fifth": 0.2261
+     },
+     {
+      "outage_starts_s": 70.0,
+      "actions_due_in_it": 880,
+      "share_of_all_actions": 0.2939,
+      "from_the_first_fifth": 215,
+      "share_from_the_first_fifth": 0.2443
+     },
+     {
+      "outage_starts_s": 80.0,
+      "actions_due_in_it": 861,
+      "share_of_all_actions": 0.2876,
+      "from_the_first_fifth": 168,
+      "share_from_the_first_fifth": 0.1951
+     },
+     {
+      "outage_starts_s": 90.0,
+      "actions_due_in_it": 734,
+      "share_of_all_actions": 0.2452,
+      "from_the_first_fifth": 96,
+      "share_from_the_first_fifth": 0.1308
+     },
+     {
+      "outage_starts_s": 100.0,
+      "actions_due_in_it": 473,
+      "share_of_all_actions": 0.158,
+      "from_the_first_fifth": 24,
+      "share_from_the_first_fifth": 0.0507
+     },
+     {
+      "outage_starts_s": 110.0,
+      "actions_due_in_it": 204,
+      "share_of_all_actions": 0.0681,
+      "from_the_first_fifth": 1,
+      "share_from_the_first_fifth": 0.0049
+     },
+     {
+      "outage_starts_s": 120.0,
+      "actions_due_in_it": 50,
+      "share_of_all_actions": 0.0167,
+      "from_the_first_fifth": 0,
+      "share_from_the_first_fifth": 0.0
+     }
+    ]
+   },
+   "stagger 100 s, outage 8 s": {
+    "last_action_due_s": {
+     "least": 119.8,
+     "most": 131.9
+    },
+    "by_start": [
+     {
+      "outage_starts_s": 0.0,
+      "actions_due_in_it": 17,
+      "share_of_all_actions": 0.0057,
+      "from_the_first_fifth": 17,
+      "share_from_the_first_fifth": 1.0
+     },
+     {
+      "outage_starts_s": 10.0,
+      "actions_due_in_it": 104,
+      "share_of_all_actions": 0.0347,
+      "from_the_first_fifth": 52,
+      "share_from_the_first_fifth": 0.5
+     },
+     {
+      "outage_starts_s": 20.0,
+      "actions_due_in_it": 165,
+      "share_of_all_actions": 0.0551,
+      "from_the_first_fifth": 44,
+      "share_from_the_first_fifth": 0.2667
+     },
+     {
+      "outage_starts_s": 30.0,
+      "actions_due_in_it": 225,
+      "share_of_all_actions": 0.0752,
+      "from_the_first_fifth": 46,
+      "share_from_the_first_fifth": 0.2044
+     },
+     {
+      "outage_starts_s": 40.0,
+      "actions_due_in_it": 248,
+      "share_of_all_actions": 0.0828,
+      "from_the_first_fifth": 71,
+      "share_from_the_first_fifth": 0.2863
+     },
+     {
+      "outage_starts_s": 50.0,
+      "actions_due_in_it": 264,
+      "share_of_all_actions": 0.0882,
+      "from_the_first_fifth": 52,
+      "share_from_the_first_fifth": 0.197
+     },
+     {
+      "outage_starts_s": 60.0,
+      "actions_due_in_it": 252,
+      "share_of_all_actions": 0.0842,
+      "from_the_first_fifth": 48,
+      "share_from_the_first_fifth": 0.1905
+     },
+     {
+      "outage_starts_s": 70.0,
+      "actions_due_in_it": 235,
+      "share_of_all_actions": 0.0785,
+      "from_the_first_fifth": 55,
+      "share_from_the_first_fifth": 0.234
+     },
+     {
+      "outage_starts_s": 80.0,
+      "actions_due_in_it": 218,
+      "share_of_all_actions": 0.0728,
+      "from_the_first_fifth": 55,
+      "share_from_the_first_fifth": 0.2523
+     },
+     {
+      "outage_starts_s": 90.0,
+      "actions_due_in_it": 246,
+      "share_of_all_actions": 0.0822,
+      "from_the_first_fifth": 55,
+      "share_from_the_first_fifth": 0.2236
+     },
+     {
+      "outage_starts_s": 100.0,
+      "actions_due_in_it": 227,
+      "share_of_all_actions": 0.0758,
+      "from_the_first_fifth": 23,
+      "share_from_the_first_fifth": 0.1013
+     },
+     {
+      "outage_starts_s": 110.0,
+      "actions_due_in_it": 134,
+      "share_of_all_actions": 0.0448,
+      "from_the_first_fifth": 1,
+      "share_from_the_first_fifth": 0.0075
+     },
+     {
+      "outage_starts_s": 120.0,
+      "actions_due_in_it": 44,
+      "share_of_all_actions": 0.0147,
+      "from_the_first_fifth": 0,
+      "share_from_the_first_fifth": 0.0
+     }
+    ]
+   },
+   "stagger 0 s, outage 30 s": {
+    "last_action_due_s": {
+     "least": 31.3,
+     "most": 37.4
+    },
+    "by_start": [
+     {
+      "outage_starts_s": 0.0,
+      "actions_due_in_it": 2884,
+      "share_of_all_actions": 0.9633,
+      "from_the_first_fifth": 675,
+      "share_from_the_first_fifth": 0.234
+     },
+     {
+      "outage_starts_s": 10.0,
+      "actions_due_in_it": 2101,
+      "share_of_all_actions": 0.7017,
+      "from_the_first_fifth": 15,
+      "share_from_the_first_fifth": 0.0071
+     },
+     {
+      "outage_starts_s": 20.0,
+      "actions_due_in_it": 1037,
+      "share_of_all_actions": 0.3464,
+      "from_the_first_fifth": 0,
+      "share_from_the_first_fifth": 0.0
+     },
+     {
+      "outage_starts_s": 30.0,
+      "actions_due_in_it": 110,
+      "share_of_all_actions": 0.0367,
+      "from_the_first_fifth": 0,
+      "share_from_the_first_fifth": 0.0
+     },
+     {
+      "outage_starts_s": 40.0,
+      "actions_due_in_it": 0,
+      "share_of_all_actions": 0.0,
+      "from_the_first_fifth": 0,
+      "share_from_the_first_fifth": null
+     },
+     {
+      "outage_starts_s": 50.0,
+      "actions_due_in_it": 0,
+      "share_of_all_actions": 0.0,
+      "from_the_first_fifth": 0,
+      "share_from_the_first_fifth": null
+     },
+     {
+      "outage_starts_s": 60.0,
+      "actions_due_in_it": 0,
+      "share_of_all_actions": 0.0,
+      "from_the_first_fifth": 0,
+      "share_from_the_first_fifth": null
+     },
+     {
+      "outage_starts_s": 70.0,
+      "actions_due_in_it": 0,
+      "share_of_all_actions": 0.0,
+      "from_the_first_fifth": 0,
+      "share_from_the_first_fifth": null
+     },
+     {
+      "outage_starts_s": 80.0,
+      "actions_due_in_it": 0,
+      "share_of_all_actions": 0.0,
+      "from_the_first_fifth": 0,
+      "share_from_the_first_fifth": null
+     },
+     {
+      "outage_starts_s": 90.0,
+      "actions_due_in_it": 0,
+      "share_of_all_actions": 0.0,
+      "from_the_first_fifth": 0,
+      "share_from_the_first_fifth": null
+     },
+     {
+      "outage_starts_s": 100.0,
+      "actions_due_in_it": 0,
+      "share_of_all_actions": 0.0,
+      "from_the_first_fifth": 0,
+      "share_from_the_first_fifth": null
+     },
+     {
+      "outage_starts_s": 110.0,
+      "actions_due_in_it": 0,
+      "share_of_all_actions": 0.0,
+      "from_the_first_fifth": 0,
+      "share_from_the_first_fifth": null
+     },
+     {
+      "outage_starts_s": 120.0,
+      "actions_due_in_it": 0,
+      "share_of_all_actions": 0.0,
+      "from_the_first_fifth": 0,
+      "share_from_the_first_fifth": null
+     }
+    ]
+   },
+   "stagger 0 s, outage 8 s": {
+    "last_action_due_s": {
+     "least": 31.3,
+     "most": 37.4
+    },
+    "by_start": [
+     {
+      "outage_starts_s": 0.0,
+      "actions_due_in_it": 684,
+      "share_of_all_actions": 0.2285,
+      "from_the_first_fifth": 618,
+      "share_from_the_first_fifth": 0.9035
+     },
+     {
+      "outage_starts_s": 10.0,
+      "actions_due_in_it": 846,
+      "share_of_all_actions": 0.2826,
+      "from_the_first_fifth": 15,
+      "share_from_the_first_fifth": 0.0177
+     },
+     {
+      "outage_starts_s": 20.0,
+      "actions_due_in_it": 816,
+      "share_of_all_actions": 0.2725,
+      "from_the_first_fifth": 0,
+      "share_from_the_first_fifth": 0.0
+     },
+     {
+      "outage_starts_s": 30.0,
+      "actions_due_in_it": 110,
+      "share_of_all_actions": 0.0367,
+      "from_the_first_fifth": 0,
+      "share_from_the_first_fifth": 0.0
+     },
+     {
+      "outage_starts_s": 40.0,
+      "actions_due_in_it": 0,
+      "share_of_all_actions": 0.0,
+      "from_the_first_fifth": 0,
+      "share_from_the_first_fifth": null
+     },
+     {
+      "outage_starts_s": 50.0,
+      "actions_due_in_it": 0,
+      "share_of_all_actions": 0.0,
+      "from_the_first_fifth": 0,
+      "share_from_the_first_fifth": null
+     },
+     {
+      "outage_starts_s": 60.0,
+      "actions_due_in_it": 0,
+      "share_of_all_actions": 0.0,
+      "from_the_first_fifth": 0,
+      "share_from_the_first_fifth": null
+     },
+     {
+      "outage_starts_s": 70.0,
+      "actions_due_in_it": 0,
+      "share_of_all_actions": 0.0,
+      "from_the_first_fifth": 0,
+      "share_from_the_first_fifth": null
+     },
+     {
+      "outage_starts_s": 80.0,
+      "actions_due_in_it": 0,
+      "share_of_all_actions": 0.0,
+      "from_the_first_fifth": 0,
+      "share_from_the_first_fifth": null
+     },
+     {
+      "outage_starts_s": 90.0,
+      "actions_due_in_it": 0,
+      "share_of_all_actions": 0.0,
+      "from_the_first_fifth": 0,
+      "share_from_the_first_fifth": null
+     },
+     {
+      "outage_starts_s": 100.0,
+      "actions_due_in_it": 0,
+      "share_of_all_actions": 0.0,
+      "from_the_first_fifth": 0,
+      "share_from_the_first_fifth": null
+     },
+     {
+      "outage_starts_s": 110.0,
+      "actions_due_in_it": 0,
+      "share_of_all_actions": 0.0,
+      "from_the_first_fifth": 0,
+      "share_from_the_first_fifth": null
+     },
+     {
+      "outage_starts_s": 120.0,
+      "actions_due_in_it": 0,
+      "share_of_all_actions": 0.0,
+      "from_the_first_fifth": 0,
+      "share_from_the_first_fifth": null
+     }
+    ]
+   }
+  }
+ }
+}
