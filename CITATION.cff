@@ -6,7 +6,7 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite the paper. The version described here, paper-v2.2, is not yet deposited; the DOI is the all-versions DOI, and the latest deposited version is paper-v2.1 (10.5281/zenodo.24484013)."
 title: "Estimating the agent actions that no log recorded: six conditions for capture-recapture over incomplete logs"
-type: article
+type: software
 authors:
   - family-names: Theodoro
     given-names: Caio
