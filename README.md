@@ -82,6 +82,14 @@ telemetry pipeline, in one rig, at those outage lengths. What goes with the row:
   between the time both relays were down together and its error is -0.657, against
   -0.04 for the registered estimate. One outage per relay is loss in blocks: no
   condition has telemetry logs that lose records independently of each other.
+- What the shared sessions do to that correlation's permutation p-values, which D133 kept
+  out of the paper because they take runs as independent. Post hoc (D140; no criterion):
+  the permutation needs the overlap to have been drawn apart from the sessions, not
+  independent runs; under D112's model of session terms the null is not widened at any
+  share of variance given to sessions; and a bound over the worst arrangement of the
+  overlap leaves the reading as it was. The limits are stated with the generated tables in
+  `docs/STUDY5-DEPENDENCE.md`. The coverage bound's own caveat on shared sessions is not
+  touched by this.
 - What the end state hides is by the author's design: the author wrote the task mix and
   its weights, and chose the estimator and the condition after a pilot on the same rig.
 - Floors on the runs left: `union_count` covers 2 and `trust_trace` none; `union_bound`
