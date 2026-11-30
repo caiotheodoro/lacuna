@@ -845,3 +845,63 @@ def test_the_validator_recomputes_the_design_effect():
     post = _json("study5/posthoc.json")["dependence_between_runs"]
     assert gate.largest_design_effect(post["covered"], post["runs"]) == 4.05
     assert post["largest_design_effect_at_or_above_the_bar"] == 4.05
+
+
+# --- the three files written after the revision (D124, D125, D127): placement -----------
+
+POST_REVISION = ("availability.json", "floor/report.json", "study6/design.json")
+
+
+def test_the_three_post_revision_files_are_placed_once_and_the_same_way_in_both_scripts():
+    assert set(build._POST_REVISION) == set(POST_REVISION) == gate.POST_REVISION_NOT_SHIPPED
+    found = build.result_artifacts(ARTIFACTS)
+    for name in POST_REVISION:
+        assert name in found, name
+        assert name in build.NOT_SHIPPED and name in gate.NOT_SHIPPED, name
+        assert name not in build.SHIPPED_RESULTS and name not in gate.SHIPPED_RESULTS, name
+        assert "in the code repository" in build.NOT_SHIPPED[name], name
+    # The gate itself is unchanged: the tree as committed leaves nothing unplaced.
+    build.check_results_accounted(ARTIFACTS)
+
+
+@pytest.mark.parametrize("name", POST_REVISION)
+def test_dropping_a_post_revision_placement_fails_the_build_again(name, monkeypatch):
+    monkeypatch.setattr(
+        build, "NOT_SHIPPED", {k: v for k, v in build.NOT_SHIPPED.items() if k != name}
+    )
+    with pytest.raises(build.BuildError, match=name):
+        build.check_results_accounted(ARTIFACTS)
+
+
+def test_each_post_revision_reason_is_true_of_the_file():
+    # Said to be refused by the privacy gate: it is, and for what the reason names.
+    said = [n for n in POST_REVISION if "privacy gate refuses" in build.NOT_SHIPPED[n]]
+    assert said == ["availability.json", "floor/report.json"]
+    availability = " ".join(gate.privacy_findings(_json_text("availability.json"), "x")[0])
+    assert "URL" in availability and "hostname" in availability
+    floor_findings = gate.privacy_findings(_json_text("floor/report.json"), "x")[0]
+    assert floor_findings and all("without a domain" in f for f in floor_findings)
+    # The design passes the gate; its reason is the unshipped files it pins, and it says so.
+    assert gate.privacy_findings(_json_text("study6/design.json"), "x")[0] == []
+    assert "privacy gate" not in build.NOT_SHIPPED["study6/design.json"]
+    design = json.loads(_json_text("study6/design.json"))
+    pinned = {p.removeprefix("artifacts/") for p in design["inputs_sha256"]}
+    assert {"study5/confirm.json", "study5/pools/ds/sessions.json"} <= pinned & gate.NOT_SHIPPED
+    assert "not registered" in design["note"] and "D127" in design["note"]
+    # The floor report rereads files that are not shipped, and is post hoc by its own record.
+    floor = json.loads(_json_text("floor/report.json"))
+    assert floor["post_hoc"] is True and floor["decision"] == "D125"
+    reread = set(floor["comparisons"]) | set(floor["census"])
+    assert "study5/confirm.json" in reread and reread & gate.STUDY4_RESULTS
+    assert "D124" in build.NOT_SHIPPED["availability.json"]
+    assert "checked_utc" in json.loads(_json_text("availability.json"))
+
+
+def test_the_publish_tests_timeout_can_be_lengthened_and_never_shortened(monkeypatch):
+    monkeypatch.delenv("LACUNA_DATASET_TESTS_TIMEOUT", raising=False)
+    assert publish.tests_timeout() == publish.TESTS_TIMEOUT_S == 1800
+    monkeypatch.setenv("LACUNA_DATASET_TESTS_TIMEOUT", "60")
+    assert publish.tests_timeout() == 1800
+    monkeypatch.setenv("LACUNA_DATASET_TESTS_TIMEOUT", "14400")
+    assert publish.tests_timeout() == 14400
+    assert publish.TESTS == ("tests/test_dataset.py", "tests/test_dataset_mutations.py")

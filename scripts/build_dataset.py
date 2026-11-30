@@ -459,7 +459,28 @@ _S5_POOL_FILES = {
         "(D101), withheld as every transcript is"
     ),
 }
+# Three files written after the dataset revision that carries study 5, none of them a
+# measurement of a study. Two are refused by the privacy gate as they stand and the third
+# pins files that are not shipped; `tests/test_dataset.py` holds each reason to the file.
+_POST_REVISION = {
+    "availability.json": (
+        "a dated check of the public registries (D124), not a result: it records URLs and "
+        "the hosts of the code repository and the DOI registry, which the privacy gate "
+        "refuses; in the code repository"
+    ),
+    "floor/report.json": (
+        "the floor report (D125), post hoc: it rereads artifacts that are not shipped "
+        "(study 4's, study 5's analysis and pilots) and its cell paths read as addresses "
+        "without a domain, which the privacy gate refuses; in the code repository"
+    ),
+    "study6/design.json": (
+        "design arithmetic for a study that is not registered and has no run (D127), not a "
+        "result: it pins study 5's analysis and session pools, which are not shipped; in "
+        "the code repository"
+    ),
+}
 NOT_SHIPPED = {
+    **_POST_REVISION,
     "study5/confirm.json": (
         "study 5's analysis; one set-aside reason quotes a local path with the owner's handle "
         "and a socket URL, which the privacy gate refuses; its per-run records ship as the "

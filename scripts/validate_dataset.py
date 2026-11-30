@@ -279,7 +279,16 @@ STUDY5_NOT_SHIPPED = {
 # Under artifacts/ and gitignored: the raw rig runs, on a machine that made them. They are
 # not in the repository, so they are not results (the builder's `is_local_only` says why).
 LOCAL_ONLY_DIRS = ("rig/runs",)
+# Written after the dataset revision that carries study 5, and none a measurement of a study:
+# the registry check (D124) and the floor report (D125), both refused by the privacy gate as
+# they stand, and study 6's design arithmetic (D127), which pins files that are not shipped.
+POST_REVISION_NOT_SHIPPED = {
+    "availability.json",
+    "floor/report.json",
+    "study6/design.json",
+}
 NOT_SHIPPED = {
+    *POST_REVISION_NOT_SHIPPED,
     *STUDY4_RESULTS,
     *STUDY5_NOT_SHIPPED,
     "derived.json",
