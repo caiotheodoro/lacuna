@@ -1,12 +1,19 @@
-"""Every figure in paper/lacuna.tex and the two short papers must trace to an
-artifact, a frozen pre-registration, or a code constant checked here.
+"""Every figure in paper/lacuna-v1.tex, and in the two earlier drafts wherever they are
+kept, must trace to an artifact, a frozen pre-registration, or a code constant checked
+here.
 
 Tables are generated (scripts/paper_tables.py) and excluded. Prose is not, and
 prose is where a hand-typed number slips in: D26 caught four, the README gate
 caught six more.
 
+There are two gates on the prose. The coarse one accepts a number that any artifact
+holds anywhere; over the whole tree that is a very large bag, so it catches a number
+nobody computed and not a number copied from the wrong cell. The strict one
+(`test_v1_body_claims_match_exact_artifact_cells`) binds the figures of the v1 paper's
+sections on studies 1 to 5 each to one JSON path, by the words around it.
+
 `make paper-check` additionally sets PAPER_FINAL=1, which fails while any
-\\pending{} box or MISSING ARTIFACT table remains.
+\\pending{} box or MISSING ARTIFACT table remains in the canonical paper.
 
 paper/lacuna-v1.tex also carries study 5, whose registration fixes how its
 verdict may be worded; the last tests here hold the paper to that wording.
@@ -14,7 +21,9 @@ verdict may be worded; the last tests here hold the paper to that wording.
 
 from __future__ import annotations
 
+import functools
 import json
+import math
 import os
 import re
 import sys
@@ -24,13 +33,27 @@ import claims_lib
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-TEX = ROOT / "paper" / "lacuna.tex"
+PAPER = ROOT / "paper"
+# Drafts from before study 5 are kept in paper/archive once they are moved there.
+ARCHIVE = PAPER / "archive"
+
+
+def _draft(name: str) -> Path:
+    """An earlier draft, where it is: in paper/ until it is archived, then paper/archive/."""
+    return PAPER / name if (PAPER / name).exists() else ARCHIVE / name
+
+
+TEX = _draft("lacuna.tex")
 # The workshop version condenses the report; its numbers face the same gate.
-WORKSHOP = ROOT / "paper" / "lacuna-workshop.tex"
-# The v1 paper is the short paper from study 5 on.
-V1 = ROOT / "paper" / "lacuna-v1.tex"
+WORKSHOP = _draft("lacuna-workshop.tex")
+# The v1 paper is the short paper from study 5 on, and the canonical one.
+V1 = PAPER / "lacuna-v1.tex"
+# The coarse prose gate reads every draft that exists, archived or not.
 TEXES = [TEX, WORKSHOP, V1]
-TABLES = ROOT / "paper" / "tables"
+# What `make paper` compiles and PAPER_FINAL=1 holds to "finished": the canonical paper
+# only. An archived draft keeps the \\pending boxes and table inputs it was archived with.
+CANONICAL = [V1]
+TABLES = PAPER / "tables"
 
 # Cited from another paper, with the citation next to it in the text.
 CITED = {"4.1"}
@@ -98,7 +121,8 @@ def _numbers_in(obj, out: set[str]) -> set[str]:
     return out
 
 
-def _allowed() -> set[str]:
+@functools.cache
+def _allowed() -> frozenset[str]:
     allowed: set[str] = set()
     for p in list((ROOT / "artifacts").rglob("*.json")) + [ROOT / "MEASUREMENT_CARD.json"]:
         try:
@@ -108,7 +132,7 @@ def _allowed() -> set[str]:
     prereg = (ROOT / "docs" / "PRE-REGISTRATION.md").read_text()
     allowed |= set(re.findall(r"\d+(?:\.\d+)?", prereg))
     allowed |= _study5_gate_constants()
-    return allowed | CITED | NAMES | STRUCTURAL | _code_facts()
+    return frozenset(allowed | CITED | NAMES | STRUCTURAL | _code_facts())
 
 
 def _prose(tex: str) -> str:
@@ -125,6 +149,8 @@ def _prose(tex: str) -> str:
 
 @pytest.mark.parametrize("tex", TEXES, ids=lambda p: p.name)
 def test_every_prose_number_has_a_source(tex):
+    """The coarse backstop: a number no artifact holds anywhere. It cannot tell a number
+    from the wrong cell; `test_v1_body_claims_match_exact_artifact_cells` does that."""
     if not tex.exists():
         pytest.skip(f"{tex.name} not written")
     allowed = _allowed()
@@ -138,7 +164,7 @@ def _inputs(tex: Path) -> list[str]:
 
 
 @pytest.mark.skipif(os.environ.get("PAPER_FINAL") != "1", reason="draft: pending sections allowed")
-@pytest.mark.parametrize("tex", TEXES, ids=lambda p: p.name)
+@pytest.mark.parametrize("tex", CANONICAL, ids=lambda p: p.name)
 def test_paper_is_finished(tex):
     body = tex.read_text().split("\\begin{document}", 1)[1]
     assert "\\pending{" not in body, "unfinished \\pending box"
@@ -146,6 +172,20 @@ def test_paper_is_finished(tex):
     assert not bad, f"tables without an artifact: {bad}"
     unwritten = [t for t in _inputs(tex) if not (TABLES / f"{t}.tex").exists()]
     assert not unwritten, f"{tex.name} inputs tables nothing generated: {unwritten}"
+
+
+def test_the_canonical_paper_is_not_archived_and_the_drafts_are_in_one_place():
+    """paper/lacuna-v1.tex is the paper. An earlier draft is in paper/ or in
+    paper/archive/, never both: two copies of one draft are two texts to keep right."""
+    assert V1.exists() and V1.parent == PAPER
+    assert not (ARCHIVE / V1.name).exists(), "the canonical paper is in the archive"
+    twice = [
+        n
+        for n in ("lacuna.tex", "lacuna-workshop.tex")
+        if (PAPER / n).exists() and (ARCHIVE / n).exists()
+    ]
+    assert not twice, f"drafts both in paper/ and in paper/archive/: {twice}"
+    assert V1 in TEXES and [V1] == CANONICAL
 
 
 def test_the_tables_are_what_the_generator_writes(tmp_path, monkeypatch):
@@ -439,7 +479,9 @@ def _abstract_numbers(tex: Path) -> tuple[str, dict[int, str]]:
 
 def _abstract_claims(key: str) -> list[dict]:
     block = json.loads(claims_lib.MAP.read_text())[key]
-    assert ROOT / block["file"] == ABSTRACTS[key], f"{key} maps {block['file']}"
+    # The map names the file by where it was written; an archived draft is the same file.
+    mapped = ROOT / block["file"]
+    assert ABSTRACTS[key] in (mapped, ARCHIVE / mapped.name), f"{key} maps {block['file']}"
     return block["claims"]
 
 
@@ -665,3 +707,1094 @@ def test_v1_tables_of_estimates_carry_the_floors():
             lacking.append(name)
     assert len(judged) >= 3, f"the check found only these tables of estimates: {judged}"
     assert not lacking, f"tables of estimates without all three floors: {lacking}"
+
+
+# --- cell-bound gate for the body of the v1 paper ----------------------------
+# The coarse gate above asks whether a number is anywhere in the artifacts. The tree
+# holds so many numbers that a coverage typed from the wrong row, or off by one in its
+# last decimal, is almost always "somewhere". Here each figure in the three sections
+# that report studies 1 to 5 is bound, by the words around it, to one JSON path of one
+# artifact (or to the frozen text that sets it), and must be that value rounded half-up
+# to the decimals the paper shows.
+#
+# What must be bound: every number with a decimal point in these sections, and every
+# whole number listed in BODY_CLAIMS. A new decimal in the prose with no claim fails.
+
+R = "artifacts/robustness/"
+S5 = "artifacts/study5/"
+VERDICTS = R + "study5-verdicts.json"
+CONFIRM5 = S5 + "confirm.json"
+POST1, POST2, POST3 = S5 + "posthoc.json", S5 + "posthoc2.json", S5 + "posthoc3.json"
+POST4 = S5 + "posthoc4.json"
+PREREG, PREREG5 = "docs/PRE-REGISTRATION.md", "docs/PREREG-STUDY5.md"
+
+S_EARLIER = "Where the estimate fails: studies 1 to 4"
+S_DESIGN = "Study 5: design"
+S_RESULTS = "Study 5: results"
+
+NUMBER = r"(?<![\w.])\d+(?:\.\d+)?(?![\w])"
+
+
+def cell(context: str, source: str, *path, **extra) -> dict:
+    """`context` marks one number with [[..]]; it is the value at `path` in `source`."""
+    return {"context": context, "source": source, "path": list(path), **extra}
+
+
+def stated(context: str, source: str) -> dict:
+    """A constant a frozen text sets (a bar, a limit): it must be stated in `source`."""
+    return {"context": context, "source": source, "constant": True}
+
+
+def derived(context: str, source: str, how) -> dict:
+    """A figure the artifact holds in pieces: `how` computes it from the loaded `source`."""
+    return {"context": context, "source": source, "how": how}
+
+
+def _ll_bic(*cell_path) -> tuple:
+    return (*cell_path, "ll_bic", "coverage")
+
+
+_PRECISION = ("runs", "confirm", "fin_mid/signature", "ll_bic")
+_NEW_LOSS = "confirm/fin_mid/{}/all/0.05"
+_S4_INDEP = ("text_parsed_control", "worlds_independent_loss", "fin_mid", "callid", "estimators")
+_DOSE = "artifacts/robustness/mnar-dose.json"
+_BASE = "artifacts/robustness/baselines.json"
+_BURST = "artifacts/robustness/burst-loss.json"
+_IC = "artifacts/robustness/interval-comparison.json"
+
+
+def _base(key: str, field: str = "coverage") -> tuple:
+    return ("cells", key, "linkage", "oracle", "estimators", "ll_bic", field)
+
+
+def _s5(cond: str, est: str, field: str) -> tuple:
+    return ("by_condition", cond, "estimators", est, field)
+
+
+_SCORED = ("runs_set_aside", "estimator", "with_the_runs_set_aside_as_scored")
+_POWER = ("runs_set_aside", "beside_the_power_log")
+_WINDOW = (*_POWER, "windows")
+_ON_BATTERY = (*_WINDOW, "on_battery_until_external_power")
+_DEP = ("dependence_between_runs",)
+_NEED = ("dependence_each_run_would_need",)
+_SHOWN = ("end_state_shows_what_both_telemetry_logs_lost",)
+
+
+def _misses(v: dict) -> list[dict]:
+    return v["exploratory"]["not_covered"]["ll_sa_hom"]
+
+
+def _below(v: dict) -> list[float]:
+    """By how much each interval that ends below the true count falls short of it."""
+    return [m["outside_by"] for m in _misses(v) if m["hi"] < m["actions"]]
+
+
+def _above(v: dict) -> list[float]:
+    return [m["outside_by"] for m in _misses(v) if m["lo"] > m["actions"]]
+
+
+def _s1_actions(c: dict) -> list[int]:
+    """The true count of each s1 run in the test."""
+    aside = {r["run"] for r in c["runs_set_aside"]}
+    return [r["actions"] for r in c["runs"] if r["condition"] == "s1" and r["run"] not in aside]
+
+
+def _charge_at_last_battery_reading(p: dict) -> int:
+    b = p["runs_set_aside"]["beside_the_power_log"]
+    (at,) = [r for r in b["power_readings"] if r["at"] == b["last_reading_on_battery_before_it"]]
+    assert at["source"] == "battery"
+    return at["charge"]
+
+
+# posthoc4.json (D118): where the error comes from, the bounded-dependence interval, and
+# the limits on the design effect.
+_ERR = ("where_the_error_comes_from", "from_the_analysis")
+_FIFTH = ("where_the_error_comes_from", "from_the_run_folders", "by_fifth_of_a_session")
+_GAMMA = ("dependence_bounds", "anchor_bounds")
+_TAIL = ("design_effect_tail", "by_outcome", "miss")
+_LIMITS = ("design_effect_tail", "misses", "upper_95")
+
+
+def _fifth_missed(d: dict) -> list[dict]:
+    return d["where_the_error_comes_from"]["from_the_run_folders"]["by_fifth_of_a_session"][
+        "missed"
+    ]
+
+
+def _yardstick(d: dict) -> float:
+    """The multiple of the chance deviation the artifact counts runs beyond."""
+    (key,) = [
+        k for k in d["where_the_error_comes_from"]["from_the_analysis"]["missed"] if "beyond" in k
+    ]
+    return float(key.split("_")[2])
+
+
+def _still_missed(gamma: str):
+    return lambda d: (
+        d["dependence_bounds"]["anchor_bounds"][gamma]["runs"]
+        - d["dependence_bounds"]["anchor_bounds"][gamma]["covered"]
+    )
+
+
+def _width_ratio(key: str):
+    """How many times wider the interval scaled by the dispersion is than the plain one."""
+    return lambda d: (
+        d["cells"][key]["ll_bic_hom"]["mean_width"] / (d["cells"][key]["ll_bic"]["mean_width"])
+    )
+
+
+BODY_CLAIMS: dict[str, list[dict]] = {
+    S_EARLIER: [
+        stated("with the bar of [[0.90]] on coverage", PREREG),
+        # Linkage (studies 1 and 2).
+        cell("is $[[0.893]] \\pm 0.006$", R + "precision.json", *_PRECISION, "coverage"),
+        cell("$0.893 \\pm [[0.006]]$", R + "precision.json", *_PRECISION, "coverage_mcse"),
+        cell("over [[30]] fresh loss seeds", R + "precision.json", "seeds", transform="span"),
+        cell(
+            "second row; [[0.401]] over 20 seeds",
+            R + "transfer-precision.json",
+            *_ll_bic("runs", "transfer", "transfer_mid/signature"),
+        ),
+        cell(
+            "0.401 over [[20]] seeds",
+            R + "transfer-precision.json",
+            "seeds",
+            transform="span",
+        ),
+        cell(
+            "then [[0.948]] in back-office",
+            R + "precision.json",
+            *_ll_bic("runs", "confirm", "fin_mid/oracle"),
+        ),
+        cell(
+            "and [[0.946]] in infra. Matching",
+            R + "transfer-precision.json",
+            *_ll_bic("runs", "transfer", "transfer_mid/oracle"),
+        ),
+        cell(
+            "back-office figure ([[0.946]])",
+            R + "linkage-arms.json",
+            *_ll_bic("cells", "confirm/fin_mid/callid"),
+        ),
+        cell(
+            "the infra one ([[0.859]])",
+            R + "linkage-arms.json",
+            *_ll_bic("cells", "transfer/transfer_mid/callid"),
+        ),
+        cell(
+            "three logs coverage is [[0.094]]",
+            R + "new-loss.json",
+            *_ll_bic("cells", _NEW_LOSS.format("dup"), "callid"),
+        ),
+        cell(
+            "three it is [[0.000]]",
+            R + "new-loss.json",
+            *_ll_bic("cells", _NEW_LOSS.format("phantom_forged"), "callid"),
+        ),
+        # Itemised channels (study 3).
+        cell("The agent ran [[0.856]] of its", R + "bypass-verdicts.json", "B0", "share"),
+        cell(
+            "of its [[1283]] actions through the tool",
+            R + "bypass-analysis-bypass-llm.json",
+            "descriptive",
+            "n_true",
+        ),
+        cell(
+            "a gap in [[0.995]] of replicates",
+            R + "bypass-verdicts.json",
+            "B3",
+            "ll_bic_detects_gap",
+        ),
+        cell(
+            "from the ledger, restores [[0.949]]",
+            R + "bypass-counterfactuals.json",
+            *("runs", "bypass-llm", "worlds", "parsed_scripts", "fin_mid", "callid"),
+            *("estimators", "ll_bic", "coverage"),
+        ),
+        # Batches lost as one (study 4).
+        cell("Coverage is then [[0.469]]", R + "study4-verdicts.json", "tests", "A2n", "coverage"),
+        cell(
+            "one by one give [[0.952]]",
+            R + "study4-adversary-s4-neutral.json",
+            *_ll_bic(*_S4_INDEP),
+        ),
+        cell(
+            "the pair is [[0.610]] against", R + "study4-verdicts.json", "tests", "A2", "coverage"
+        ),
+        cell(
+            "0.610 against [[0.940]]",
+            R + "study4-adversary-s4-l2.json",
+            *_ll_bic(*_S4_INDEP),
+        ),
+        cell(
+            "second model [[0.335]] against",
+            R + "study4-adversary-s4-qwen-bypass.json",
+            *("text_parsed_control", "headline", "callid", "coverage"),
+        ),
+        cell(
+            "0.335 against [[0.941]]",
+            R + "study4-adversary-s4-qwen-bypass.json",
+            *_ll_bic(*_S4_INDEP),
+        ),
+        cell("model routed [[0.970]] of", R + "study4-verdicts.json", "tests", "Q0", "share"),
+        cell(
+            "([[11]] of 23 episodes used no script",
+            R + "study4-adversary-s4-l2.json",
+            "behaviour",
+            "episodes_with_share_zero",
+        ),
+        cell(
+            "(11 of [[23]] episodes used no script",
+            R + "study4-adversary-s4-l2.json",
+            "behaviour",
+            "episodes",
+        ),
+        cell(
+            "against [[1]] under the neutral prompt",
+            R + "study4-adversary-s4-neutral.json",
+            "behaviour",
+            "episodes_with_share_zero",
+        ),
+        # Loss that depends on the action (post hoc): the series of doses.
+        cell("to [[0.647]] and a fifth", _DOSE, *_ll_bic("op_keyed", "1.1/oracle")),
+        cell("a fifth more to [[0.187]], on", _DOSE, *_ll_bic("op_keyed", "1.2/oracle")),
+        cell("[[0.303]] at three tenths more", _DOSE, *_ll_bic("op_keyed", "1.3/oracle")),
+        cell("[[0.517]] at two fifths", _DOSE, *_ll_bic("op_keyed", "1.4/oracle")),
+        cell("[[0.857]] at three fifths", _DOSE, *_ll_bic("op_keyed", "1.6/oracle")),
+        cell("[[0.907]] at four fifths", _DOSE, *_ll_bic("op_keyed", "1.8/oracle")),
+        cell(
+            "mean width is [[1902.9]] actions",
+            _DOSE,
+            *("op_keyed", "1.8/oracle", "ll_bic", "mean_width"),
+        ),
+        cell(
+            "against [[38.9]] with no excess",
+            _DOSE,
+            *("op_keyed", "1/oracle", "ll_bic", "mean_width"),
+        ),
+        cell("([[300]] replicates a dose)", _DOSE, "reps"),
+        # The same dose in the table, on other seeds: the two must not be confused.
+        cell("prints [[0.254]] for the fifth-more dose", _BASE, *_base("mnar_op_x1.2")),
+        cell(
+            "where the series gives [[0.187]]",
+            _DOSE,
+            *_ll_bic("op_keyed", "1.2/oracle"),
+        ),
+        cell("with [[500]] replicates (Monte Carlo", _BASE, *_base("mnar_op_x1.2", "reps")),
+        cell(
+            "standard errors [[0.0195]] there",
+            _BASE,
+            *_base("mnar_op_x1.2", "coverage_mcse"),
+        ),
+        cell(
+            "and [[0.0225]] in the series",
+            _DOSE,
+            *("op_keyed", "1.2/oracle", "ll_bic", "coverage_mcse"),
+        ),
+        # Loss in blocks (post hoc): three sets of seeds, three artifacts.
+        cell(
+            "With [[12]] consecutive actions lost",
+            _BURST,
+            *("cells", "confirm/financial/indep/w12", "width"),
+        ),
+        cell(
+            "back-office is [[0.559]] over 2000",
+            _BURST,
+            *_ll_bic("cells", "confirm/financial/indep/w12"),
+        ),
+        cell(
+            "0.559 over [[2000]] replicates",
+            _BURST,
+            *("cells", "confirm/financial/indep/w12", "ll_bic", "reps"),
+        ),
+        cell(
+            "replicates and [[0.802]] in infra",
+            _BURST,
+            *_ll_bic("cells", "transfer/full/indep/w12"),
+        ),
+        cell("intervals ([[0.566]] and 0.795)", _IC, *_ll_bic("cells", "burst/confirm/w12")),
+        cell("(0.566 and [[0.795]])", _IC, *_ll_bic("cells", "burst/transfer/w12")),
+        cell("on a third ([[0.574]])", _BASE, *_base("burst_w12")),
+        cell(
+            "restores [[0.952]] in back-office",
+            _IC,
+            *("cells", "burst/confirm/w12", "ll_bic_hom", "coverage"),
+        ),
+        cell(
+            "and [[0.994]] in infra, at",
+            _IC,
+            *("cells", "burst/transfer/w12", "ll_bic_hom", "coverage"),
+        ),
+        derived("at [[2.5]] to 3 times the width", _IC, _width_ratio("burst/transfer/w12")),
+        derived("at 2.5 to [[3]] times the width", _IC, _width_ratio("burst/confirm/w12")),
+        cell(
+            "gives [[0.894]] on a pool of longer",
+            _IC,
+            *("cells", "burst/long-60/w12", "ll_bic_hom", "coverage"),
+        ),
+        cell(
+            "[[1000]] replicates a cell",
+            _IC,
+            *("cells", "session/shared/confirm/full", "ll_bic", "reps"),
+        ),
+        cell(
+            "interval covers [[0.495]] in back-office",
+            _IC,
+            *("cells", "session/shared/confirm/full", "ll_bic_hom", "coverage"),
+        ),
+        cell(
+            "and [[0.174]] in infra, against",
+            _IC,
+            *("cells", "session/shared/transfer/full", "ll_bic_hom", "coverage"),
+        ),
+        cell(
+            "against [[0.432]] and 0.124",
+            _IC,
+            *_ll_bic("cells", "session/shared/confirm/full"),
+        ),
+        cell(
+            "0.432 and [[0.124]] for the plain",
+            _IC,
+            *_ll_bic("cells", "session/shared/transfer/full"),
+        ),
+        cell(
+            "other loss seeds and [[500]] replicates",
+            _BASE,
+            *_base("shared_quality_fin", "reps"),
+        ),
+        cell("covers [[0.194]] there", _BASE, *_base("shared_quality_fin")),
+        # The caption of the figure: study 5's three rows.
+        # The caption of the table: the two rows on other loss seeds than the abstract's.
+        cell("unseen operations is [[0.254]] here", _BASE, *_base("mnar_op_x1.2")),
+        cell("[[0.187]] in the series of doses", _DOSE, *_ll_bic("op_keyed", "1.2/oracle")),
+        cell("loss in blocks is [[0.574]] here", _BASE, *_base("burst_w12")),
+        cell(
+            "[[0.559]] in the series of block lengths",
+            _BURST,
+            *_ll_bic("cells", "confirm/financial/indep/w12"),
+        ),
+        stated("Coverage against the [[0.90]] bar (dashed)", PREREG5),
+        cell(
+            "covered [[269]] of 277 \\texttt{s1} runs left",
+            VERDICTS,
+            "primary",
+            "coverage",
+            "covered",
+        ),
+        cell(
+            "covered 269 of [[277]] \\texttt{s1} runs left",
+            VERDICTS,
+            "primary",
+            "coverage",
+            "runs",
+        ),
+        cell(
+            "[[23]] of the 300 planned \\texttt{s1} runs were set aside",
+            VERDICTS,
+            "P1_not_in_test_as_uncovered",
+            "not_in_test",
+        ),
+        cell(
+            "it is [[269]] of 300, whose interval",
+            VERDICTS,
+            "P1_not_in_test_as_uncovered",
+            "covered",
+        ),
+        cell(
+            "it is 269 of [[300]], whose interval",
+            VERDICTS,
+            "P1_not_in_test_as_uncovered",
+            "runs",
+        ),
+        cell("post hoc: [[288]] of 300", POST3, *_SCORED, "no_record_as_uncovered", "covered"),
+        cell("post hoc: 288 of [[300]]", POST3, *_SCORED, "no_record_as_uncovered", "runs"),
+        cell(
+            "with the [[20]] runs set aside that left a full record",
+            POST3,
+            "runs_set_aside",
+            "estimator",
+            "with_a_full_record",
+        ),
+    ],
+    S_DESIGN: [
+        cell("A run replays [[24]] sessions", POST3, *_DEP, "sessions_a_run"),
+        cell("The plan is [[420]] runs", CONFIRM5, "planned_runs"),
+        stated("is at or above [[0.90]] and under", PREREG5),
+        stated("and under [[0.05]] of intervals", PREREG5),
+        stated("one-sided [[97.5]]\\% lower bound", PREREG5),
+        stated("is above [[0.5]], a tie", PREREG5),
+        cell("fewer than [[270]] \\texttt{s1} runs left", VERDICTS, "min_runs"),
+        stated("in no log under [[0.02]]", PREREG5),
+        stated("loses under [[0.01]] of a plane", PREREG5),
+        stated("more than [[0.25]] s late", PREREG5),
+        stated("more than [[0.5]] s from the driver", PREREG5),
+    ],
+    S_RESULTS: [
+        # The runs.
+        cell("All [[420]] runs were made", CONFIRM5, "runs_read"),
+        cell("set aside [[34]] of them", VERDICTS, "runs_set_aside"),
+        cell("[[2]] of 60 in \\texttt{s0}", VERDICTS, "runs_set_aside_by", "s0", "integrity"),
+        cell("2 of [[60]] in \\texttt{s0}", CONFIRM5, "planned_by_condition", "s0"),
+        cell("[[23]] of 300 in \\texttt{s1}", VERDICTS, "runs_set_aside_by", "s1", "integrity"),
+        cell("23 of [[300]] in \\texttt{s1}", CONFIRM5, "planned_by_condition", "s1"),
+        cell("[[9]] of 60 in \\texttt{s2}", VERDICTS, "runs_set_aside_by", "s2", "integrity"),
+        cell("9 of [[60]] in \\texttt{s2}", CONFIRM5, "planned_by_condition", "s2"),
+        cell(
+            "[[277]] \\texttt{s1} runs are left",
+            VERDICTS,
+            *("primary", "gates", "runs_passing_integrity"),
+        ),
+        cell("against a bar of [[270]]", VERDICTS, "min_runs"),
+        cell(
+            "in no log is [[0.068]]",
+            VERDICTS,
+            *("primary", "gates", "mean_union_missed_share"),
+        ),
+        derived("run has [[316]] to 353 actions", CONFIRM5, lambda c: min(_s1_actions(c))),
+        derived("run has 316 to [[353]] actions", CONFIRM5, lambda c: max(_s1_actions(c))),
+        # P1.
+        cell(
+            "covered [[269]] of 277 \\texttt{s1} runs (Wilson",
+            VERDICTS,
+            *("primary", "coverage", "covered"),
+        ),
+        cell(
+            "covered 269 of [[277]] \\texttt{s1} runs (Wilson",
+            VERDICTS,
+            *("primary", "coverage", "runs"),
+        ),
+        cell("(Wilson [[0.944]] to 0.985) and no", VERDICTS, "primary", "coverage", "wilson_lo"),
+        cell("(Wilson 0.944 to [[0.985]]) and no", VERDICTS, "primary", "coverage", "wilson_hi"),
+        cell(
+            "[[23]] of the 300 planned \\texttt{s1} runs were set aside on integrity",
+            VERDICTS,
+            "P1_not_in_test_as_uncovered",
+            "not_in_test",
+        ),
+        cell(
+            "23 of the [[300]] planned \\texttt{s1} runs were set aside on integrity",
+            VERDICTS,
+            "P1_not_in_test_as_uncovered",
+            "planned",
+        ),
+        cell("it is [[269]] of 300, Wilson", VERDICTS, "P1_not_in_test_as_uncovered", "covered"),
+        cell("it is 269 of [[300]], Wilson", VERDICTS, "P1_not_in_test_as_uncovered", "runs"),
+        cell(
+            "Wilson [[0.857]] to 0.926, which", VERDICTS, "P1_not_in_test_as_uncovered", "wilson", 0
+        ),
+        cell(
+            "Wilson 0.857 to [[0.926]], which", VERDICTS, "P1_not_in_test_as_uncovered", "wilson", 1
+        ),
+        stated("which straddles the [[0.90]] bar", PREREG5),
+        cell("pool draw [[24]] of the same 72 sessions", POST3, *_DEP, "sessions_a_run"),
+        cell("pool draw 24 of the same [[72]] sessions", POST3, *_DEP, "sessions_a_pool"),
+        derived("by [[1]] to 5 actions", VERDICTS, lambda v: min(_below(v))),
+        derived("by 1 to [[5]] actions", VERDICTS, lambda v: max(_below(v))),
+        derived("one starts [[9]] above it", VERDICTS, lambda v: _above(v)[0]),
+        # The runs set aside (post hoc).
+        cell("Of the [[34]] runs set aside over", POST3, *_POWER, "set_aside"),
+        cell("three conditions, [[8]] had a call", POST3, *_POWER, "by_kind", "long"),
+        cell(
+            "[[3]] were made before the retained log",
+            POST3,
+            *_POWER,
+            "long",
+            "before_the_log_begins",
+        ),
+        cell("each of the other [[5]] sits beside", POST3, *_POWER, "long", "beside_a_sleep"),
+        cell(
+            "each of the [[6]] sleeps the log records",
+            POST3,
+            *_POWER,
+            "sleeps_while_runs_were_made",
+            "sleeps",
+        ),
+        cell("Another [[21]] had a call late", POST3, *_POWER, "by_kind", "short"),
+        derived(
+            "remaining [[5]] left no record or delivered no line",
+            POST3,
+            lambda p: sum(
+                p["runs_set_aside"]["beside_the_power_log"]["by_kind"][k]
+                for k in ("no record", "no access line")
+            ),
+        ),
+        cell("Of the [[21]], 17 are among", POST3, *_POWER, "by_kind", "short"),
+        cell("Of the 21, [[17]] are among", POST3, *_ON_BATTERY, "set_aside_short"),
+        cell("among the [[58]] runs started", POST3, *_ON_BATTERY, "runs"),
+        derived("at [[11]]\\% charge", POST3, _charge_at_last_battery_reading),
+        cell(
+            "against [[3]] among the 314 runs before",
+            POST3,
+            *_WINDOW,
+            "before_the_last_battery_reading",
+            "set_aside_short",
+        ),
+        cell(
+            "3 among the [[314]] runs before",
+            POST3,
+            *_WINDOW,
+            "before_the_last_battery_reading",
+            "runs",
+        ),
+        cell(
+            "and [[1]] among the 45 after",
+            POST3,
+            *_WINDOW,
+            "after_external_power",
+            "set_aside_short",
+        ),
+        cell("1 among the [[45]] after", POST3, *_WINDOW, "after_external_power", "runs"),
+        cell(
+            "([[2]] of 9 in \\texttt{s0}",
+            POST3,
+            *_ON_BATTERY,
+            "by_condition",
+            "s0",
+            "set_aside_short",
+        ),
+        cell("(2 of [[9]] in \\texttt{s0}", POST3, *_ON_BATTERY, "by_condition", "s0", "runs"),
+        cell(
+            "against [[11]] of 41 in \\texttt{s1}",
+            POST3,
+            *_ON_BATTERY,
+            "by_condition",
+            "s1",
+            "set_aside_short",
+        ),
+        cell(
+            "against 11 of [[41]] in \\texttt{s1}",
+            POST3,
+            *_ON_BATTERY,
+            "by_condition",
+            "s1",
+            "runs",
+        ),
+        cell(
+            "and [[4]] of 8 in \\texttt{s2}",
+            POST3,
+            *_ON_BATTERY,
+            "by_condition",
+            "s2",
+            "set_aside_short",
+        ),
+        cell("and 4 of [[8]] in \\texttt{s2}", POST3, *_ON_BATTERY, "by_condition", "s2", "runs"),
+        cell(
+            "[[20]] of the 23 left a full record",
+            POST3,
+            "runs_set_aside",
+            "estimator",
+            "with_a_full_record",
+        ),
+        cell(
+            "20 of the [[23]] left a full record",
+            POST3,
+            "runs_set_aside",
+            "estimator",
+            "set_aside",
+        ),
+        derived(
+            "full record and [[3]] left none",
+            POST3,
+            lambda p: len(p["runs_set_aside"]["estimator"]["with_no_record"]),
+        ),
+        cell("true count in [[19]], which", POST3, "runs_set_aside", "estimator", "covered"),
+        cell("count is [[288]] of 297", POST3, *_SCORED, "runs_with_a_record", "covered"),
+        cell("count is 288 of [[297]]", POST3, *_SCORED, "runs_with_a_record", "runs"),
+        cell("and [[288]] of 300 with the", POST3, *_SCORED, "no_record_as_uncovered", "covered"),
+        cell("and 288 of [[300]] with the", POST3, *_SCORED, "no_record_as_uncovered", "runs"),
+        cell("(Wilson [[0.931]] to 0.977)", POST3, *_SCORED, "no_record_as_uncovered", "wilson", 0),
+        cell("(Wilson 0.931 to [[0.977]])", POST3, *_SCORED, "no_record_as_uncovered", "wilson", 1),
+        # Dependence between runs (post hoc).
+        cell("pool holds [[72]] sessions", POST3, *_DEP, "sessions_a_pool"),
+        cell("each run draws [[24]] of them", POST3, *_DEP, "sessions_a_run"),
+        cell(
+            "up to a design effect of [[4.05]]",
+            POST1,
+            *_DEP,
+            "largest_design_effect_at_or_above_the_bar",
+        ),
+        cell("they share, [[8.0]] on average", POST3, *_DEP, "shared_sessions", "mean"),
+        cell("over the [[12652]] pairs of runs", POST3, *_DEP, "pairs_of_one_pool"),
+        cell("is estimated at [[0.063]]", POST3, *_DEP, "by_outcome", "miss", "rho"),
+        cell("$p=[[0.244]]$", POST3, *_DEP, "by_outcome", "miss", "p_one_sided"),
+        cell(
+            "a design effect of [[2.92]], at which",
+            POST3,
+            *_DEP,
+            "by_outcome",
+            "miss",
+            "design_effect",
+        ),
+        cell(
+            "the lower end is [[0.915]]",
+            POST3,
+            *_DEP,
+            "wilson_lo_at_the_design_effect_for_misses",
+        ),
+        cell(
+            "is a design effect of [[7.51]], past",
+            POST3,
+            *_DEP,
+            "by_outcome",
+            "miss",
+            "design_effect_upper_95",
+        ),
+        # Two descriptions made after the verdicts were read (post hoc).
+        cell("over the [[277]] \\texttt{s1} runs in the test", POST2, *_SHOWN, "runs"),
+        cell("lost [[15475]] actions", POST2, *_SHOWN, "lost_by_both_telemetry_logs", "actions"),
+        cell("shows [[9223]], a share", POST2, *_SHOWN, "lost_by_both_telemetry_logs", "shown"),
+        cell("a share of [[0.596]];", POST2, *_SHOWN, "lost_by_both_telemetry_logs", "share"),
+        cell("of the other [[76617]] actions", POST2, *_SHOWN, "the_rest", "actions"),
+        cell("it shows [[46294]], a share", POST2, *_SHOWN, "the_rest", "shown"),
+        cell("a share of [[0.604]].", POST2, *_SHOWN, "the_rest", "share"),
+        cell("defined in [[274]] of the 277 runs", POST2, *_NEED, "defined"),
+        cell("defined in 274 of the [[277]] runs", POST2, *_NEED, "runs"),
+        cell("in the other [[3]] the end state", POST2, *_NEED, "not_defined"),
+        cell("Its median is [[1.039]]", POST2, *_NEED, "implied_odds_ratio", "median"),
+        cell("its quartiles are [[0.828]]", POST2, *_NEED, "implied_odds_ratio", "q1"),
+        cell("0.828 and [[1.288]];", POST2, *_NEED, "implied_odds_ratio", "q3"),
+        cell("[[137]] runs are within", POST2, *_NEED, "within_a_factor_of_1", 0, "runs"),
+        cell(
+            "within a factor of [[1.25]] of 1", POST2, *_NEED, "within_a_factor_of_1", 0, "factor"
+        ),
+        cell("and [[201]] within a factor", POST2, *_NEED, "within_a_factor_of_1", 1, "runs"),
+        cell("201 within a factor of [[1.5]].", POST2, *_NEED, "within_a_factor_of_1", 1, "factor"),
+        # P2.
+        cell(
+            "\\texttt{seq\\_gap\\_tail} in [[223]] runs",
+            VERDICTS,
+            *("primary", "paired", "seq_gap_tail", "wins"),
+        ),
+        cell(
+            "(exact lower bound [[0.753]])",
+            VERDICTS,
+            *("primary", "paired", "seq_gap_tail", "lower_97_5"),
+        ),
+        cell(
+            "\\texttt{union\\_count} in [[261]], with",
+            VERDICTS,
+            *("primary", "paired", "union_count", "wins"),
+        ),
+        cell("in 261, with [[3]] ties", VERDICTS, *("primary", "paired", "union_count", "ties")),
+        cell("3 ties ([[0.908]])", VERDICTS, *("primary", "paired", "union_count", "lower_97_5")),
+        cell(
+            "already exact in [[2]] runs",
+            VERDICTS,
+            *("primary", "gates", "runs_with_nothing_in_no_log"),
+        ),
+        cell(
+            "covered [[34]] of the 277 runs, \\texttt{union\\_count}",
+            CONFIRM5,
+            *_s5("s1", "seq_gap_tail", "covered"),
+        ),
+        cell(
+            "covered 34 of the [[277]] runs, \\texttt{union\\_count}",
+            CONFIRM5,
+            *_s5("s1", "seq_gap_tail", "runs"),
+        ),
+        cell(
+            "\\texttt{union\\_count} [[2]], \\texttt{trust\\_trace} none",
+            VERDICTS,
+            *("floors", "union_count", "covered"),
+        ),
+        # Q3, without the end state.
+        cell("[[10]] of 277 runs covered", VERDICTS, *("Q3_without_env", "coverage", "covered")),
+        cell("10 of [[277]] runs covered", VERDICTS, *("Q3_without_env", "coverage", "runs")),
+        cell(
+            "covered (Wilson [[0.020]] to 0.065)",
+            VERDICTS,
+            *("Q3_without_env", "coverage", "wilson_lo"),
+        ),
+        cell(
+            "covered (Wilson 0.020 to [[0.065]])",
+            VERDICTS,
+            *("Q3_without_env", "coverage", "wilson_hi"),
+        ),
+        cell(
+            "[[4]] wins and a tie against",
+            VERDICTS,
+            *("Q3_without_env", "paired", "seq_gap_tail", "wins"),
+        ),
+        cell(
+            "and [[3]] wins against \\texttt{union\\_count}",
+            VERDICTS,
+            *("Q3_without_env", "paired", "union_count", "wins"),
+        ),
+        cell(
+            "mean error is $-[[54.3]]$ actions",
+            VERDICTS,
+            *("Q3_without_env", "coverage", "mean_error"),
+            transform="abs",
+        ),
+        # Control and the heavy condition.
+        cell("[[58]] of the 60 \\texttt{s0} runs", VERDICTS, "control", "coverage", "runs"),
+        cell("58 of the [[60]] \\texttt{s0} runs", CONFIRM5, "planned_by_condition", "s0"),
+        cell("[[51]] of its 60 runs", CONFIRM5, *_s5("s2", "ll_sa_hom", "runs")),
+        cell("51 of its [[60]] runs", CONFIRM5, "planned_by_condition", "s2"),
+        cell("covered [[49]] of them", CONFIRM5, *_s5("s2", "ll_sa_hom", "covered")),
+        cell("of them (Wilson [[0.868]] to", CONFIRM5, *_s5("s2", "ll_sa_hom", "wilson_lo")),
+        cell("(Wilson 0.868 to [[0.989]])", CONFIRM5, *_s5("s2", "ll_sa_hom", "wilson_hi")),
+        cell("union was exact in [[18]] of those", CONFIRM5, *_s5("s2", "union_count", "covered")),
+        cell(
+            "in [[25]] of the 51, which",
+            CONFIRM5,
+            *("by_condition", "s2", "paired", "ll_sa_hom", "union_count", "wins"),
+        ),
+        cell(
+            "under half, with [[15]] ties",
+            CONFIRM5,
+            *("by_condition", "s2", "paired", "ll_sa_hom", "union_count", "ties"),
+        ),
+        cell(
+            "\\texttt{seq\\_gap\\_tail} in [[28]], with",
+            CONFIRM5,
+            *("by_condition", "s2", "paired", "ll_sa_hom", "seq_gap_tail", "wins"),
+        ),
+        cell(
+            "in 28, with [[15]] ties",
+            CONFIRM5,
+            *("by_condition", "s2", "paired", "ll_sa_hom", "seq_gap_tail", "ties"),
+        ),
+        # Beside the primary estimator.
+        cell(
+            "in [[224]] runs against 223",
+            CONFIRM5,
+            *("by_condition", "s1", "paired", "chapman_te", "seq_gap_tail", "wins"),
+        ),
+        cell(
+            "224 runs against [[223]]",
+            VERDICTS,
+            *("primary", "paired", "seq_gap_tail", "wins"),
+        ),
+        cell(
+            "error of [[4.0]] actions against",
+            CONFIRM5,
+            *_s5("s1", "chapman_te", "median_abs_error"),
+        ),
+        cell(
+            "actions against [[3.9]].",
+            VERDICTS,
+            *("primary", "coverage", "median_abs_error"),
+        ),
+        cell("interval covered [[250]] of the 277", CONFIRM5, *_s5("s1", "chapman_te", "covered")),
+        cell("interval covered 250 of the [[277]]", CONFIRM5, *_s5("s1", "chapman_te", "runs")),
+        cell(
+            "closer in [[219]] of the 277",
+            POST1,
+            *("gap_baseline_that_reads_the_end_state", "wins"),
+        ),
+        cell(
+            "closer in 219 of the [[277]]",
+            POST1,
+            *("gap_baseline_that_reads_the_end_state", "runs"),
+        ),
+        cell(
+            "(lower bound [[0.738]])",
+            POST1,
+            *("gap_baseline_that_reads_the_end_state", "lower_97_5"),
+        ),
+        # The figure's caption.
+        stated("against the [[0.90]] bar (dashed). The first three rows", PREREG5),
+        # Three further descriptions, post hoc (posthoc4.json, D118).
+        cell(
+            "[[0.441]] of those in the first fifth",
+            POST4,
+            *_ERR,
+            "shown_by_fifth_of_a_session",
+            "first",
+        ),
+        cell("[[0.807]] of those in the last", POST4, *_ERR, "shown_by_fifth_of_a_session", "last"),
+        cell(
+            "([[0.241]] of them in the first fifth",
+            POST4,
+            *_FIFTH,
+            "pooled",
+            "share_of_the_lost",
+            0,
+        ),
+        cell(
+            "fifth against [[0.222]] of the rest", POST4, *_FIFTH, "pooled", "share_of_the_rest", 0
+        ),
+        cell(
+            "and [[0.158]] against 0.170 in the last",
+            POST4,
+            *_FIFTH,
+            "pooled",
+            "share_of_the_lost",
+            4,
+        ),
+        cell(
+            "0.158 against [[0.170]] in the last", POST4, *_FIFTH, "pooled", "share_of_the_rest", 4
+        ),
+        cell("two shares, $-[[0.008]]$, place", POST4, *_FIFTH, "pooled", "gap", transform="abs"),
+        cell("place accounts for $-[[0.006]]$", POST4, *_FIFTH, "pooled", "mix", transform="abs"),
+        cell(
+            "within a fifth for $-[[0.002]]$", POST4, *_FIFTH, "pooled", "within", transform="abs"
+        ),
+        cell(
+            "carries [[0.227]] of the variance",
+            POST4,
+            *_FIFTH,
+            "share_of_the_variance_of_the_gap",
+            "mix",
+        ),
+        cell(
+            "part within a fifth [[0.773]]",
+            POST4,
+            *_FIFTH,
+            "share_of_the_variance_of_the_gap",
+            "within",
+        ),
+        derived("more than [[1.96]] times the deviation", POST4, _yardstick),
+        cell(
+            "as it was in [[14]] of the 268",
+            POST4,
+            *_ERR,
+            "covered",
+            "gap_beyond_1.96_chance_deviations",
+        ),
+        cell("14 of the [[268]] covered runs", POST4, *_ERR, "covered", "runs_with_a_lost_action"),
+        cell("median width [[16]] actions", POST4, *_ERR, "missed", "width", "median"),
+        cell("16 actions against [[32]])", POST4, *_ERR, "covered", "width", "median"),
+        derived(
+            "is the smaller part in [[7]]",
+            POST4,
+            lambda d: sum(abs(m["mix"]) < abs(m["within"]) for m in _fifth_missed(d)),
+        ),
+        cell(
+            "[[4]] of the 8 would hold",
+            POST4,
+            *_FIFTH,
+            "interval_moved",
+            "missed_that_cover_without_mix",
+        ),
+        cell("4 of the [[8]] would hold", POST4, *_FIFTH, "interval_moved", "missed_runs"),
+        cell(
+            "and [[4]] covered runs would not",
+            POST4,
+            *_FIFTH,
+            "interval_moved",
+            "covered_that_miss_without_mix",
+        ),
+        cell(
+            "within a fifth, all [[8]] would",
+            POST4,
+            *_FIFTH,
+            "interval_moved",
+            "missed_that_cover_without_within",
+        ),
+        cell(
+            "the point [[0.32]] of an action low",
+            POST4,
+            *(*_ERR, "shown_by_fifth_of_a_session", "if_every_lost_action_sat_in_one_fifth"),
+            "error_per_lost_action_first_fifth",
+            transform="abs",
+        ),
+        cell(
+            "all in the last [[0.44]] high",
+            POST4,
+            *(*_ERR, "shown_by_fifth_of_a_session", "if_every_lost_action_sat_in_one_fifth"),
+            "error_per_lost_action_last_fifth",
+        ),
+        cell("true count in [[250]] of the 277 runs (0.903)", POST4, *_GAMMA, "1", "covered"),
+        cell("in 250 of the [[277]] runs (0.903)", POST4, *_GAMMA, "1", "runs"),
+        cell("277 runs ([[0.903]]) at a mean width", POST4, *_GAMMA, "1", "coverage"),
+        cell("mean width of [[23.9]] actions", POST4, *_GAMMA, "1", "mean_width"),
+        cell(
+            "against [[32.6]] for the registered",
+            POST4,
+            "dependence_bounds",
+            "registered",
+            "mean_width",
+        ),
+        cell("At [[1.25]], with a width", POST4, *_GAMMA, "1.25", "gamma"),
+        cell("with a width of [[32.1]], it held", POST4, *_GAMMA, "1.25", "mean_width"),
+        cell("it held [[263]] (0.950)", POST4, *_GAMMA, "1.25", "covered"),
+        cell("held 263 ([[0.950]])", POST4, *_GAMMA, "1.25", "coverage"),
+        cell("at [[1.5]], with a width", POST4, *_GAMMA, "1.5", "gamma"),
+        cell("with a width of [[40.3]], it held", POST4, *_GAMMA, "1.5", "mean_width"),
+        cell("it held [[271]] (0.978)", POST4, *_GAMMA, "1.5", "covered"),
+        cell("held 271 ([[0.978]])", POST4, *_GAMMA, "1.5", "coverage"),
+        cell(
+            "[[6]] of the 8 runs the registered interval missed",
+            POST4,
+            *(*_GAMMA, "1.5", "of_the_runs_the_registered_interval_missed", "covered"),
+        ),
+        cell("the same [[271]] at a width", POST4, *_GAMMA, "2", "covered"),
+        cell("at a width of [[56.6]], because", POST4, *_GAMMA, "2", "mean_width"),
+        cell("because [[4]] of the 6 runs still missed", POST4, *_GAMMA, "2", "missed_above"),
+        derived("because 4 of the [[6]] runs still missed", POST4, _still_missed("2")),
+        cell(
+            "upper limit of [[7.51]] on the design effect (above)",
+            POST4,
+            *_LIMITS,
+            "normal",
+            "design_effect",
+        ),
+        cell("the same [[10000]] permutations", POST4, *_TAIL, "permutation", "permutations"),
+        cell("it is [[7.59]] by the null", POST4, *_LIMITS, "null_percentile", "design_effect"),
+        cell(
+            "and [[7.41]] by inverting the test",
+            POST4,
+            *_LIMITS,
+            "inverting_the_test",
+            "design_effect",
+        ),
+        cell("gives [[8.31]], at which", POST4, *_LIMITS, "bootstrap", "design_effect"),
+        cell("lower end is [[0.850]], and", POST4, *_LIMITS, "bootstrap", "wilson_lo"),
+        cell(
+            "and [[0.338]] of its resamples",
+            POST4,
+            *(*_TAIL, "bootstrap", "share_with_design_effect_above_what_the_bound_bears"),
+        ),
+        cell(
+            "exceed the [[4.05]] the bound bears",
+            POST4,
+            "design_effect_tail",
+            "design_effect_the_bound_bears",
+        ),
+        cell(
+            "limits are past [[4.05]], so",
+            POST4,
+            "design_effect_tail",
+            "design_effect_the_bound_bears",
+        ),
+    ],
+}
+
+
+def _section(tex: str, title: str) -> str:
+    """One section of the paper as prose: no diagram, no comment, whitespace squashed.
+    Generated tables are \\input and so are not in it; their own tests hold them."""
+    head = f"\\section{{{title}}}"
+    assert tex.count(head) == 1, f"the paper has {tex.count(head)} sections titled {title!r}"
+    body = tex.split(head, 1)[1].split("\\section{", 1)[0].split("\\appendix", 1)[0]
+    body = re.sub(r"\\begin\{tikzpicture\}.*?\\end\{tikzpicture\}", " ", body, flags=re.S)
+    body = re.sub(r"(?m)(?<!\\)%.*$", "", body)
+    return claims_lib.squash(body)
+
+
+def _claim_problem(claim: dict, quoted: str) -> str | None:
+    """None if the artifact cell reads as the paper quotes it, else why not."""
+    if "how" not in claim:
+        return claims_lib.check(claim, quoted)
+    src = ROOT / claim["source"]
+    if not src.exists():
+        return f"{claim['source']} does not exist"
+    value = claim["how"](json.loads(src.read_text()))
+    if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value):
+        return f"{claim['source']}: the derivation gave {value!r}, not a number"
+    got = claims_lib.rounded(value, quoted)
+    if got != quoted:
+        return f"{claim['source']} (derived) = {value}, which reads {got}, not {quoted}"
+    return None
+
+
+def _body_problems(body: str, claims: list[dict]) -> list[str]:
+    """What is wrong between one section's prose and its claims: a claim whose words are
+    not there exactly once, a claim whose cell does not read as quoted, and a number
+    with a decimal point that no claim binds."""
+    numbers = {m.start(): m.group() for m in re.finditer(NUMBER, body)}
+    problems: list[str] = []
+    bound: set[int] = set()
+    for claim in claims:
+        try:
+            pos, quoted = claims_lib.locate(body, claim["context"])
+        except AssertionError as e:
+            problems.append(str(e))
+            continue
+        if numbers.get(pos) != quoted:
+            problems.append(
+                f"{claim['context']!r} marks {quoted!r}, not a whole number in the text"
+            )
+            continue
+        if pos in bound:
+            problems.append(f"{claim['context']!r} binds a number another claim binds")
+        bound.add(pos)
+        why = _claim_problem(claim, quoted)
+        if why:
+            problems.append(f"{claim['context']!r}: {why}")
+    for pos, n in sorted(numbers.items()):
+        if "." in n and pos not in bound:
+            near = body[max(0, pos - 50) : pos + len(n) + 25]
+            problems.append(f"{n} at ...{near!r} is bound to no artifact cell")
+    return problems
+
+
+@pytest.mark.skipif(not V1.exists(), reason="lacuna-v1.tex not written")
+@pytest.mark.parametrize("title", BODY_CLAIMS)
+def test_v1_body_claims_match_exact_artifact_cells(title):
+    """Every decimal figure in the sections on studies 1 to 5, and the counts listed in
+    BODY_CLAIMS, is the one artifact cell it is said to be, at the decimals shown. A
+    figure added to these sections needs a claim here: add `cell(...)` with the words
+    around it and the JSON path, not a looser pattern."""
+    problems = _body_problems(_section(V1.read_text(), title), BODY_CLAIMS[title])
+    assert not problems, (
+        f"lacuna-v1.tex, section {title!r}: figures not backed by their artifact cell:\n"
+        + "\n".join(problems)
+    )
+
+
+def test_the_cell_bound_gate_is_not_empty_and_names_real_sources():
+    """A gate with nothing in it passes. Each section has claims, most are cells of
+    artifacts (not constants of a frozen text), and every source is a file in the tree."""
+    claims = [c for cs in BODY_CLAIMS.values() for c in cs]
+    assert len(BODY_CLAIMS[S_EARLIER]) >= 50 and len(BODY_CLAIMS[S_RESULTS]) >= 100
+    assert len(BODY_CLAIMS[S_DESIGN]) >= 8
+    missing = sorted({c["source"] for c in claims if not (ROOT / c["source"]).exists()})
+    assert not missing, f"claims name sources that do not exist: {missing}"
+    constants = [c for c in claims if c.get("constant")]
+    assert len(constants) * 10 < len(claims), "the gate is mostly constants of frozen texts"
+    for c in constants:
+        assert c["source"].startswith("docs/PRE"), f"a constant from {c['source']}"
+    # The sealed study-5 artifacts are among the sources, and are read, never written.
+    assert {CONFIRM5, VERDICTS} <= {c["source"] for c in claims}
+
+
+# A figure moved to a neighbouring value that some other artifact cell holds: the coarse
+# gate lets each through, the cell-bound gate must not. (section, as written, as changed)
+WRONG_CELLS = (
+    # The series' coverage at the fifth-more dose, swapped for the table's (other seeds).
+    (S_EARLIER, "a fifth more to 0.187, on", "a fifth more to 0.254, on"),
+    # Back-office under the ledger id, swapped for infra's.
+    (S_EARLIER, "then 0.948 in back-office", "then 0.946 in back-office"),
+    # One step in the last decimal of the registered study-1 figure.
+    (S_EARLIER, "is $0.893 \\pm 0.006$", "is $0.894 \\pm 0.006$"),
+    # P1's Wilson lower end, swapped for the post hoc one.
+    (S_RESULTS, "(Wilson 0.944 to 0.985) and no", "(Wilson 0.931 to 0.985) and no"),
+    # The design effect for misses, swapped for the one for errors.
+    (S_RESULTS, "a design effect of 2.92, at which", "a design effect of 2.7, at which"),
+    # Chapman's count of runs covered, swapped for the registered estimator's.
+    (S_RESULTS, "interval covered 250 of the 277", "interval covered 269 of the 277"),
+)
+
+
+@pytest.mark.skipif(not V1.exists(), reason="lacuna-v1.tex not written")
+@pytest.mark.parametrize("title,written,changed", WRONG_CELLS)
+def test_the_cell_bound_gate_fires_on_a_figure_from_the_wrong_cell(title, written, changed):
+    """The reason the gate exists: each changed figure is in the coarse gate's bag, so the
+    coarse gate passes it, and the cell-bound gate reports it."""
+    body = _section(V1.read_text(), title)
+    assert body.count(written) == 1, f"the paper no longer says {written!r}"
+    wrong = set(re.findall(NUMBER, changed)) - set(re.findall(NUMBER, written))
+    assert len(wrong) == 1 and wrong <= _allowed(), f"{wrong} would fail the coarse gate too"
+    assert not _body_problems(body, BODY_CLAIMS[title])
+    assert _body_problems(body.replace(written, changed), BODY_CLAIMS[title])
+
+
+@pytest.mark.skipif(not V1.exists(), reason="lacuna-v1.tex not written")
+def test_the_cell_bound_gate_fires_on_a_decimal_with_no_claim():
+    body = _section(V1.read_text(), S_RESULTS)
+    added = body + " Post hoc, the bound's coverage was 0.971 on these runs."
+    assert "0.971" in _allowed(), "the example is meant to be a figure the coarse gate passes"
+    problems = _body_problems(added, BODY_CLAIMS[S_RESULTS])
+    assert len(problems) == 1 and "0.971" in problems[0] and "no artifact cell" in problems[0]
+
+
+def test_the_cell_bound_gate_rounds_half_up_and_reads_derived_figures():
+    assert _claim_problem(cell("x", VERDICTS, "primary", "coverage", "wilson_lo"), "0.944") is None
+    assert _claim_problem(cell("x", VERDICTS, "primary", "coverage", "wilson_lo"), "0.945")
+    assert _claim_problem(cell("x", VERDICTS, "primary", "coverage", "no_such_key"), "0.944")
+    assert _claim_problem(derived("x", VERDICTS, lambda v: len(_misses(v))), "8") is None
+    assert _claim_problem(derived("x", VERDICTS, lambda v: len(_misses(v))), "7")
+    assert _claim_problem(derived("x", VERDICTS, lambda v: float("nan")), "7")

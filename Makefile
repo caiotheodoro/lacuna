@@ -32,10 +32,10 @@ privacy-gate: ## Fail if a key-shaped string is in a tracked or untracked non-ig
 card: ## Rewrite MEASUREMENT_CARD.json from the artifacts on disk.
 	uv run python scripts/make_card.py
 
-paper: ## Regenerate the papers' tables and figures from artifacts and build the three PDFs (tectonic).
+paper: ## Regenerate the tables and figures from artifacts and build paper/lacuna-v1.pdf, the one paper (tectonic). Drafts in paper/archive are not built.
 	uv run python scripts/paper_tables.py
 	uv run --group paper python scripts/paper_figures.py
-	cd paper && tectonic -X compile lacuna.tex && tectonic -X compile lacuna-workshop.tex && tectonic -X compile lacuna-v1.tex
+	cd paper && SOURCE_DATE_EPOCH="$${SOURCE_DATE_EPOCH:-$$(git log -1 --format=%ct 2>/dev/null || echo 0)}" tectonic -X compile lacuna-v1.tex
 
 paper-check: ## Fail on any unsourced number, pending section or missing-artifact table.
 	PAPER_FINAL=1 uv run pytest -q tests/test_paper.py

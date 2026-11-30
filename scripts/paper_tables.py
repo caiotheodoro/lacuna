@@ -55,11 +55,16 @@ def table(
     note: str = "",
     fit: bool = False,
     rule_before: tuple[int, ...] = (),
+    compact: bool = False,
 ) -> None:
     # fit=True scales a wide table to the text width; the note stays outside
     # the box so it wraps normally. rule_before: row indexes that start a new block.
+    # compact=True sets the table at a fixed, readable size instead (COMPACT): the type
+    # is never scaled, so a table that does not fit has to be laid out again, not shrunk.
+    assert not (fit and compact), name
     lines = [
-        ("\\resizebox{\\linewidth}{!}{" if fit else "") + f"\\begin{{tabular}}{{{colspec}}}",
+        ("\\resizebox{\\linewidth}{!}{" if fit else "{" + COMPACT if compact else "")
+        + f"\\begin{{tabular}}{{{colspec}}}",
         "\\toprule",
         " & ".join(header) + " \\\\",
         "\\midrule",
@@ -69,10 +74,27 @@ def table(
             lines.append("\\midrule")
         lines.append(" & ".join(r) + " \\\\")
     lines.append("\\bottomrule")
-    lines.append("\\end{tabular}" + ("}" if fit else ""))
+    lines.append("\\end{tabular}" + ("}" if fit or compact else ""))
     if note:
         lines.append(f"\\par\\smallskip{{\\footnotesize {note}}}")
     (OUT / f"{name}.tex").write_text("\n".join(lines) + "\n")
+
+
+# A wide table at a size that is read, not scaled: \\footnotesize (9 pt in the v1 paper's
+# 11 pt class) with narrower column gaps, inside a group so neither reaches the caption.
+COMPACT = "\\footnotesize\\setlength{\\tabcolsep}{3.5pt}"
+
+
+def stack(*lines: str, align: str = "r") -> str:
+    """A column head on more than one line. \\shortstack is in the LaTeX kernel, so the
+    paper needs no package for it; the default alignment is a number column's."""
+    return f"\\shortstack[{align}]{{" + "\\\\".join(lines) + "}"
+
+
+def cell_lines(*lines: str) -> str:
+    """A left-aligned body cell on more than one line, its first line on the row's
+    baseline so it reads with the rest of its row (a \\shortstack sits on its last)."""
+    return "\\begin{tabular}[t]{@{}l@{}}" + "\\\\".join(lines) + "\\end{tabular}"
 
 
 def placeholder(name: str, source: str) -> None:
@@ -2388,6 +2410,114 @@ def failure_map_rows() -> list[dict] | None:
     return rows
 
 
+# Study 5's results figure (`scripts/paper_figures.py`): the methods it shows beside the
+# primary, with the class each is drawn in. Floors last (rule 5), all three of them.
+S5_FIGURE_OTHERS = (
+    ("chapman_sa", "comparator", "no end state, Q3"),
+    ("seq_gap_tail", "comparator", "baseline"),
+    ("trust_trace", "floor", "floor"),
+    ("union_count", "floor", "floor"),
+    ("union_bound", "floor", "floor, no upper end"),
+)
+# The methods whose error per run the second panel shows. `union_bound` is not one: its
+# point is `union_count`'s, and the panel is of points.
+S5_FIGURE_ERRORS = ("ll_sa_hom", "seq_gap_tail", "chapman_sa", "union_count", "trust_trace")
+
+
+def study5_results_rows() -> dict | None:
+    """What study 5's results figure draws, with no plotting library. None if an artifact
+    is missing.
+
+    `coverage`: one row a bar. The first rows are the failure map's study-5 rows (the
+    primary on the runs left, on all runs planned with those set aside as not covered,
+    and, post hoc from `artifacts/study5/posthoc3.json`, with those set aside that left a
+    record as scored); then the methods of S5_FIGURE_OTHERS on the runs left. Each has
+    its counts and the artifact's Wilson 95% interval; nothing is computed but a count
+    over a count. `style` is `study5`, `study5_post_hoc`, `comparator` or `floor`.
+
+    `errors`: for each method of S5_FIGURE_ERRORS, the error of its point in every run
+    left of the primary condition, as `artifacts/study5/confirm.json` records it per run,
+    with the mean and the median absolute error the registered analysis computed. The
+    per-run errors are checked here to give that mean and that median.
+    """
+    v, c = _s5_inputs()
+    cells = failure_map_cells()
+    if not (v and c and cells):
+        return None
+    cond = v["condition"]
+    est = c["by_condition"][cond]["estimators"]
+    primary = v["primary"]["primary"]
+    assert v["primary"]["coverage"] == est[primary]
+    assert v["Q3_without_env"]["coverage"] == est[v["Q3_without_env"]["primary"]]
+    for f, m in v["floors"].items():
+        assert m == est[f], f
+    assert {f for f, cls, _ in S5_FIGURE_OTHERS if cls == "floor"} == set(v["floors"])
+
+    coverage = []
+    for cell in cells:
+        if not cell["study5"]:
+            continue
+        assert cell["estimator"] == primary
+        head, _, rest = cell["label"].partition(f"study 5, {cond}: ")
+        coverage.append(
+            {
+                "label": f"{head}{primary}, {rest}",
+                "estimator": primary,
+                "covered": cell["covered"],
+                "runs": cell["runs"],
+                "value": cell["coverage"],
+                "lo": cell["wilson"][0],
+                "hi": cell["wilson"][1],
+                "style": "study5_post_hoc" if cell["post_hoc"] else "study5",
+            }
+        )
+    for name, cls, role in S5_FIGURE_OTHERS:
+        m = est[name]
+        assert m["runs"] == est[primary]["runs"]
+        assert (m["unbounded_rate"] == 1.0) == ("no upper end" in role), name
+        coverage.append(
+            {
+                "label": f"{name} ({role})",
+                "estimator": name,
+                "covered": m["covered"],
+                "runs": m["runs"],
+                "value": m["covered"] / m["runs"],
+                "lo": m["wilson_lo"],
+                "hi": m["wilson_hi"],
+                "style": cls,
+            }
+        )
+    for row in coverage:
+        assert row["lo"] <= row["value"] <= row["hi"], row
+
+    left = [r for r in c["runs"] if r["condition"] == cond]
+    assert len(left) == est[primary]["runs"] and all(r["integrity"]["ok"] for r in left)
+    errors = []
+    for name in S5_FIGURE_ERRORS:
+        m = est[name]
+        assert m["runs_with_a_point"] == len(left), name
+        per_run = [float(r["estimates"][name]["error"]) for r in left]
+        absolute = [float(r["estimates"][name]["abs_error"]) for r in left]
+        # The figure shows what the registered analysis summarised, not another sample.
+        assert abs(statistics.fmean(per_run) - m["mean_error"]) < 1e-3, name
+        assert abs(statistics.median(absolute) - m["median_abs_error"]) < 1e-3, name
+        errors.append(
+            {
+                "estimator": name,
+                "errors": per_run,
+                "mean_error": m["mean_error"],
+                "median_abs_error": m["median_abs_error"],
+            }
+        )
+    return {
+        "condition": cond,
+        "runs": len(left),
+        "coverage": coverage,
+        "errors": errors,
+        "sources": (S5_VERDICTS, S5_CONFIRM, S5_POSTHOC3),
+    }
+
+
 def v1_earlier() -> None:
     earlier = _v1_earlier_cells()
     if earlier is None:
@@ -2625,7 +2755,7 @@ def study5_set_aside() -> None:
         if n == 1:
             # The run the launcher stopped on (D92): its driver did not finish.
             assert "run driver stopped" in why[names[0]], names
-            label = f"run {at + 1}, under way when Docker Desktop quit"
+            label = f"run {at + 1}"  # the note says which run this is
         else:
             label = f"runs {at + 1} to {at + n}"
         rows.append(row(label, names))
@@ -2638,18 +2768,25 @@ def study5_set_aside() -> None:
     )
     table(
         "study5_set_aside",
-        "lrrr" + "r" * len(heads),
-        ["", "runs planned", "set aside", "of them " + tt(primary), *heads],
+        "@{}lrrr" + "r" * len(heads) + "@{}",
+        [
+            "",
+            stack("runs", "planned"),
+            stack("set", "aside"),
+            stack("of them", tt(primary)),
+            *heads,
+        ],
         rows,
         "Counts of runs. Upper block: by condition. Lower block: by place in the order the "
         "runs were made, which interleaves the three conditions, in the five stretches the "
-        "decision log records. A run is counted once under each reason it has, so the "
+        f"decision log records; run {S5_STRETCHES[0] + S5_STRETCHES[1] + 1} was under way "
+        "when Docker Desktop quit. A run is counted once under each reason it has, so the "
         f"reasons add to more than the runs set aside. Reasons: {glossary}. No coverage, "
         "estimate or error is computed for any stretch. Sources: \\texttt{runs\\_set\\_aside} "
         "in \\texttt{artifacts/study5/confirm.json}, and the order \\texttt{runs()} gives in "
         "\\texttt{scripts/study5\\_runs.py}, checked against "
         "\\texttt{artifacts/study5/registered.json}.",
-        fit=True,
+        compact=True,
         rule_before=(first_stretch,),
     )
 
@@ -2659,8 +2796,8 @@ def study5_host() -> None:
 
     Counts of runs only, from `artifacts/study5/posthoc3.json`. Post hoc.
     """
-    post = load(S5_POSTHOC3)
-    if not post:
+    post, c = load(S5_POSTHOC3), load(S5_CONFIRM)
+    if not (post and c):
         return placeholder("study5_host", S5_POSTHOC3)
     b = post["runs_set_aside"]["beside_the_power_log"]
     w = b["windows"]
@@ -2690,6 +2827,17 @@ def study5_host() -> None:
     lg, sl, kinds = b["long"], b["sleeps_while_runs_were_made"], b["by_kind"]
     assert sum(int(r[2]) for r in rows) == kinds["long"]
     assert sum(int(r[3]) for r in rows) == kinds["short"]
+    # What the note says of the two kinds in neither column. A run with no record has no
+    # start time, so it is in no row; a run with no access line started, so it is in `runs`.
+    in_rows = sum(x["runs"] for x in w.values())
+    assert set(w) == {key for key, _ in labels}
+    assert in_rows + kinds["no record"] == c["planned_runs"]
+    assert sum(kinds.values()) == len(b["runs"]) == b["set_aside"]
+    assert sum(x["set_aside"] for x in w.values()) == b["set_aside"] - kinds["no record"]
+    assert (
+        sum(x["set_aside"] - x["set_aside_long"] - x["set_aside_short"] for x in w.values())
+        == kinds["no access line"]
+    )
     table(
         "study5_host",
         "lrrrrrr",
@@ -2706,9 +2854,11 @@ def study5_host() -> None:
         "Post hoc. Counts of runs, by when a run started against the power log of the "
         "machine that made it; no estimate is read. Long: set aside with "
         f"{b['long_means']} ({kinds['long']} runs). Short: set aside for less than that "
-        f"({kinds['short']} runs). Not in a column: the {kinds['no record']} runs that left "
-        f"no record and the {kinds['no access line']} whose relay delivered no line of an "
-        f"access log. Of the {lg['runs']} long runs, {lg['before_the_log_begins']} were made "
+        f"({kinds['short']} runs). Not in the runs column: the {kinds['no record']} runs "
+        f"that left no record ({in_rows} + {kinds['no record']} = {c['planned_runs']} "
+        f"planned). In the runs column and in neither long nor short: the "
+        f"{kinds['no access line']} runs whose relay delivered no line of an access log. "
+        f"Of the {lg['runs']} long runs, {lg['before_the_log_begins']} were made "
         f"before the retained log begins and the other {lg['in_the_log']} are each beside a "
         f"sleep of the machine; each of the {sl['sleeps']} sleeps the log records while "
         "runs were made is beside one of them. Sources: "
@@ -2751,13 +2901,20 @@ def study5_s1() -> None:
         p = paired[name][base]
         return str(p["wins"]) + (f" ({p['ties']})" if p["ties"] else "")
 
+    # The two longest roles on two lines each: with them on one the table is wider than
+    # the page at any size that is read.
+    role_lines = {
+        "primary, no id trusted": ("primary,", "no id trusted"),
+        "no end state (Q3)": ("no end state", "(Q3)"),
+    }
+    assert set(role_lines) <= {role for _, role in S5_METHODS}
     rows = []
     for name, role in S5_METHODS:
         m = est[name]
         rows.append(
             [
                 tt(name),
-                role,
+                cell_lines(*role_lines[role]) if role in role_lines else role,
                 str(m["covered"]),
                 _wil(m),
                 str(m["unbounded"]),
@@ -2774,18 +2931,18 @@ def study5_s1() -> None:
     first = {role: i for i, (_, role) in reversed(list(enumerate(S5_METHODS)))}
     table(
         "study5_s1",
-        "llrrrrrrrr" + "r" * len(others),
+        "@{}llrrrrrrrr" + "r" * len(others) + "@{}",
         [
             "method",
             "role",
             "covered",
             "Wilson 95\\%",
-            "unbounded",
+            stack("un-", "bounded"),
             "width",
-            "abs.\\ error",
+            stack("abs.", "error"),
             "error",
-            "vs.\\ " + tt("seq_gap_tail"),
-            "vs.\\ " + tt("union_count"),
+            stack("vs.", tt("seq_gap"), tt("_tail")),
+            stack("vs.", tt("union"), tt("_count")),
             *(tt(k) for k in others),
         ],
         rows,
@@ -2800,7 +2957,7 @@ def study5_s1() -> None:
         + " and ".join(f"{left[k]} left in \\texttt{{{k}}}" for k in others)
         + ", neither with a criterion. "
         + S5_SOURCES,
-        fit=True,
+        compact=True,
         rule_before=(first["no end state (Q3)"], first["baseline"], first["floor"]),
     )
 
@@ -2902,32 +3059,40 @@ def study5_pools() -> None:
     cond = v["condition"]
     by_pool = c["by_condition"][cond]["by_pool"]
     shown = ("ll_sa_hom", "trust_trace", "union_count", "union_bound")
-    rows = []
     planned = set()
     for p in S5_POOLS:
         pj = pools[p]
         assert not pj["failed_sessions"] and not pj["stopped"], p
         planned.add(sum((r["condition"], r["pool"]) == (cond, p) for r in reg["runs"].values()))
-        rows.append(
-            [
-                tt(p),
-                tt(pj["models"]["a"]),
-                tt(pj["models"]["b"]),
-                str(pj["sessions_recorded"]),
-                str(pj["actions_recorded"]),
-                f"{pj['hidden_share']:.3f}",
-                str(by_pool[p][shown[0]]["runs"]),
-                *(str(by_pool[p][name]["covered"]) for name in shown),
-            ]
-        )
+        assert len({by_pool[p][name]["runs"] for name in shown}) == 1, p
     assert len(planned) == 1, planned
+    # The two columns of model names were the widest of eleven and held two names between
+    # them, so the note carries them. Every method's head stays whole: the test of rule 5
+    # finds a table of estimates, and its floors, by their names.
+    rows = [
+        [
+            tt(p),
+            str(pools[p]["sessions_recorded"]),
+            str(pools[p]["actions_recorded"]),
+            f"{pools[p]['hidden_share']:.3f}",
+            str(by_pool[p][shown[0]]["runs"]),
+            *(str(by_pool[p][name]["covered"]) for name in shown),
+        ]
+        for p in S5_POOLS
+    ]
+
+    def models(p: str) -> str:
+        m = pools[p]["models"]
+        assert set(m) == {"a", "b"}, p
+        if m["a"] == m["b"]:
+            return f"{tt(p)}, {tt(m['a'])} on both planes"
+        return f"{tt(p)}, {tt(m['a'])} on plane A and {tt(m['b'])} on plane B"
+
     table(
         "study5_pools",
-        "lllrrrrrrrr",
+        "@{}l" + "r" * (4 + len(shown)) + "@{}",
         [
             "pool",
-            "plane A",
-            "plane B",
             "sessions",
             "actions",
             "hidden",
@@ -2935,14 +3100,15 @@ def study5_pools() -> None:
             *(tt(name) for name in shown),
         ],
         rows,
+        f"Models: {'; '.join(models(p) for p in S5_POOLS)}. "
         "Actions: ledger actions as recorded. Hidden: one minus the rows the end state holds "
         f"over the actions. Runs left: of the {planned.pop()} \\texttt{{{cond}}} runs planned "
-        "on each pool. Last four columns: runs left whose interval holds the true count, "
-        "reported as registered with no criterion; a pool is one model pairing on its own "
-        "ticket seeds, and no conclusion is drawn by pool. Sources: \\texttt{pool.json}, "
+        f"on each pool. Last {len(shown)} columns: runs left whose interval holds the true "
+        "count, reported as registered with no criterion; a pool is one model pairing on its "
+        "own ticket seeds, and no conclusion is drawn by pool. Sources: \\texttt{pool.json}, "
         "\\texttt{registered.json} and \\texttt{confirm.json} under "
         "\\texttt{artifacts/study5}.",
-        fit=True,
+        compact=True,
     )
 
 

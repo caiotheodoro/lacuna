@@ -5,6 +5,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \usepackage{graphicx}
 \usepackage{tikz}
@@ -22,8 +23,9 @@
 \setlength{\floatsep}{8pt plus 2pt minus 2pt}
 
 \title{Estimating the agent actions that no log recorded:\\six conditions for capture-recapture over incomplete logs}
-\author{Caio Theodoro\\\small Avenza Labs (\texttt{avenza.cloud})}
-\date{First version 16 November 2026; this version 23 November 2026}
+\author{Caio Theodoro\\\small Avenza Labs (\texttt{avenza.cloud})\\
+\small ORCID \href{https://orcid.org/0009-0005-7343-981X}{0009-0005-7343-981X}}
+\date{First version 16 November 2026; this version 30 November 2026 (\texttt{paper-v2.2})}
 
 \begin{document}
 \maketitle
@@ -95,7 +97,8 @@ named in advance, three floors and a sequence-gap baseline beside it
 matched by what they did and not by an exact id (coverage 0.893 and 0.401, against 0.948
 and 0.946 with exact ids); a channel that no log itemises (0.759); loss that depends on
 the action (0.187); and loss in blocks (0.559, where the wider interval that the live
-study registers gives 0.952) (\S\ref{sec:earlier}).
+study registers gives 0.952) (\S\ref{sec:earlier}). Table~\ref{tab:earlier} prints the
+last two on another set of loss seeds, as 0.254 and 0.574.
 \item \textbf{Which witness carries the count.} A record of the end state is what makes
 the missing actions countable: with the two telemetry logs alone the interval covered 10
 of the same 277 runs (\S\ref{sec:s5results}).
@@ -142,7 +145,9 @@ bound on the dependence between pairs of lists~\citep{sun2020bounds}, which is p
 identification and returns a set, not a point; and the assumption that the lists are
 ``not arbitrarily dependent'' within the part the others missed~\citep{dulcerubio2024}.
 Each replaces one assumption about dependence with another. None was a registered
-estimator of any study here, and this paper reports no estimate from any of them.
+estimator of any study here, and this paper reports no estimate from any of them. An
+interval under a bounded odds ratio, this repository's own, is set beside the registered
+one post hoc (\S\ref{sec:s5results}).
 
 \section{Terms and method}
 \label{sec:method}
@@ -156,9 +161,9 @@ tool call, or a batch tool that runs a script of many operations in one call. A 
 
 \paragraph{Estimates.} Capture-recapture cross-classifies the actions by which witnesses
 recorded them and estimates the cell nobody recorded. Studies 1 to 4 use
-\texttt{ll\_bic}: Poisson log-linear models of the three-log table~\citep{fienberg1972},
-pairwise interactions chosen by BIC, a 95\% profile-likelihood interval, no three-way
-interaction. Study 5 registers \texttt{ll\_sa\_hom} (\S\ref{sec:s5design}).
+\texttt{ll\_bic}: Poisson log-linear models of the three-log
+table~\citep{fienberg1972,cormack1989loglinear}, pairwise interactions chosen by BIC, a
+95\% profile-likelihood interval~\citep{cormack1992interval}, no three-way interaction. Study 5 registers \texttt{ll\_sa\_hom} (\S\ref{sec:s5design}).
 
 \paragraph{Scoring.} \emph{Coverage} is the share of replicates (studies 1 to 4) or of
 runs (study 5) whose 95\% interval holds $N$. Every registration sets the bar at 0.90
@@ -197,7 +202,11 @@ interval width and the floors, and Figure~\ref{fig:map} draws the coverages.
 \centering\small
 \input{tables/v1_earlier}
 \caption{Studies 1 to 4 and the post hoc loss cells: coverage of \texttt{ll\_bic}, of a
-tail-corrected sequence counter where it was computed, and of the three floors.}
+tail-corrected sequence counter where it was computed, and of the three floors. Two
+rows are not the runs the abstract quotes: loss on unseen operations is 0.254 here and
+0.187 in the series of doses, and loss in blocks is 0.574 here and 0.559 in the series
+of block lengths. Each pair is one loss and one linkage on two sets of loss seeds; the
+two post hoc paragraphs of this section give both.}
 \label{tab:earlier}
 \end{table}
 
@@ -401,7 +410,8 @@ what each condition lost.}
 \paragraph{The registered estimator.} \texttt{ll\_sa\_hom} sums the two planes' tables
 and names one model in advance. Its point is the plain two-list estimate between any
 telemetry and the end state; what it adds is the interval. The simple alternative is
-Chapman's estimate with a Wald interval on the same two lists, \texttt{chapman\_te},
+Chapman's estimate with a Wald interval on the same two lists, from the variance Seber
+gives for it~\citep{seber1982estimation}, \texttt{chapman\_te},
 which the registration reports beside it with no criterion; \S\ref{sec:s5results} sets
 the two side by side, as a description. Write $y_h$ for the number of a run's actions with
 capture history $h$, the set of witnesses that hold the action, with S for
@@ -427,7 +437,7 @@ access. With $s_h$, $a_h$ and $e_h$ equal to 1 when $h$ holds S, A and E and 0 w
 \end{equation}
 in which the two telemetry logs may lose the same records and the end state is taken to
 miss actions independently of both. The interval is that model's profile likelihood over
-whole counts $N\ge n$. With the table completed by $y_\varnothing=N-n$ and
+whole counts $N\ge n$~\citep{cormack1992interval}. With the table completed by $y_\varnothing=N-n$ and
 $\hat\mu_h(N)$ the model's fit to it,
 \begin{equation}
 \ell(N)=\log N!-\log(N-n)!+\sum_{h}y_h\log\frac{\hat\mu_h(N)}{N},
@@ -462,7 +472,8 @@ the point stands and the upper end is infinite. And if the iterated fit of
 the delivered telemetry of each session and plane, counts the ids missing up to the last
 one seen, converts requests to actions at the share of seen calls that were actions, and
 adds the expected lost tail. It is told each session's first id and is not shown the end
-state. P1 passes if the Wilson 95\% lower end of coverage over the \texttt{s1} runs left
+state. P1 passes if the Wilson 95\% lower end~\citep{wilson1927probable} of coverage over
+the \texttt{s1} runs left
 is at or above 0.90 and under 0.05 of intervals are unbounded; an interval with no upper
 end counts as covering unless its lower end is above the truth. P2 passes against a
 baseline if the exact one-sided 97.5\% lower bound on the share of runs in which the
@@ -513,6 +524,23 @@ below the true count, by 1 to 5 actions, and one starts 9 above it. The pilot's 
 are reported beside the verdict, as registered: the interval missed in two of its 20
 runs on recorded sessions and one of its 24 on scripted ones
 (Appendix~\ref{app:registration} names them).
+
+\begin{figure}[!tb]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_study5_results}
+\caption{Study 5, condition \texttt{s1}. (a) The share of runs whose 95\% interval holds
+the true count, with the artifacts' Wilson 95\% intervals, against the 0.90 bar (dashed).
+The first three rows are the registered estimator: on the 277 runs left of the 300
+planned, 23 set aside on integrity; on all 300 with those 23 counted as not covered, which
+reads ``not shown''; and, as an open square, post hoc, with the 20 set aside that left a
+full record scored as they were. Below them are the estimate without the end state, the
+sequence-gap baseline and the three floors; \texttt{union\_bound} covers every run
+because none of its intervals has an upper end. (b) The error of the point in each of the
+277 runs: a box is the quartiles and the median, the whiskers are the 5th and 95th
+percentiles, a dot is a run beyond them and the diamond is the mean. At the right are the
+mean error and the median absolute error, in actions.}
+\label{fig:s5results}
+\end{figure}
 
 \paragraph{The runs set aside.} None of the 23 is of the two kinds the registration says
 can follow from the loss under study, an empty witness file and an access log with no
@@ -571,6 +599,49 @@ and 1.288; 137 runs are within a factor of 1.25 of 1 and 201 within a factor of 
 That describes how far each run sat from independence, in the spirit of the work on
 dependence between lists cited in \S\ref{sec:related}. It is none of those papers'
 methods, and nothing is computed from them.
+
+\paragraph{Three further descriptions, post hoc.} These were computed for this version,
+after the verdicts were read and knowing the results. They have no criterion, no verdict
+depends on any of them, and all describe the 277 \texttt{s1} runs of the test, 23 of the
+300 planned set aside. \emph{Where the error comes from.} In every run the error of the
+point of (\ref{eq:point}) is exactly the number of actions both telemetry logs lost,
+times the share of them the end state shows less the share it shows of the rest, over
+that second share. The end state does show actions unevenly by place in a session: 0.441
+of those in the first fifth of their session and 0.807 of those in the last. A run's
+sessions start spread over 100 s, so one outage falls on a different part of each, and
+the lost actions sat across the fifths much as the rest did (0.241 of them in the first
+fifth against 0.222 of the rest, and 0.158 against 0.170 in the last). Of the pooled
+difference between the two shares, $-0.008$, place accounts for $-0.006$ and a
+difference within a fifth for $-0.002$. That holds on average and not run by run: place
+carries 0.227 of the variance of a run's difference and the part within a fifth 0.773.
+In each of the eight runs not covered the difference was more than 1.96 times the
+deviation it would have by chance, as it was in 14 of the 268 covered runs that lost an
+action, and their intervals were narrow (median width 16 actions against 32). Place has
+the sign of the difference in all eight and is the smaller part in 7. With an interval
+shifted by the place part and not fitted again, 4 of the 8 would hold the true count and
+4 covered runs would not; shifted by the part within a fifth, all 8 would. So the spread
+of session starts evens out where the lost actions sit, and what is left of each miss is
+mostly not place. A workload whose sessions start together, or one session, has no such
+averaging. By arithmetic on the pooled shares, which is no run: lost actions all in the
+first fifth of their sessions would put the point 0.32 of an action low for each, and
+all in the last 0.44 high, the failure of \S\ref{sec:earlier}. \emph{An interval under
+bounded dependence.} The repository's \texttt{anchor\_bounds} keeps the point of
+(\ref{eq:point}) and takes the odds ratio between the end state and the telemetry to
+lie between 1 and a stated $\Gamma$, an assumption of the kind the bounds
+of~\citep{sun2020bounds} make and not their method. At $\Gamma=1$ its interval held the
+true count in 250 of the 277 runs (0.903) at a mean width of 23.9 actions, against 32.6
+for the registered interval. At 1.25, with a width of 32.1, it held 263 (0.950); at 1.5,
+with a width of 40.3, it held 271 (0.978), 6 of the 8 runs the registered interval
+missed among them; and at 2 the same 271 at a width of 56.6, because 4 of the 6 runs
+still missed have an interval above the true count, where an odds ratio of 1 or more
+does not reach. The four values of $\Gamma$ were chosen after the results. At the
+registered interval's width the bound covered fewer runs. \emph{The limit on the design
+effect.} The upper limit of 7.51 on the design effect (above) takes the permutation
+distribution as normal. Read from the same 10000 permutations with no such
+approximation it is 7.59 by the null's 95th percentile and 7.41 by inverting the test.
+A bootstrap of runs within a pool, itself approximate, gives 8.31, at which the Wilson
+lower end is 0.850, and 0.338 of its resamples exceed the 4.05 the bound bears. All four
+limits are past 4.05, so the reading above stands as it is.
 
 \begin{table}[!tb]
 \centering\small
@@ -668,7 +739,9 @@ telemetry logs whose collectors fail independently.
 This is the estimate's assumption. Simulated loss that broke it took coverage to 0.187
 (0.254 on the loss seeds of Table~\ref{tab:earlier}) with no sign in the output. Study 5
 does not test it within a run, and its pilot saw the end state show actions unevenly by
-kind and by place in a session. Post hoc and pooled over the 277 runs, the end state
+kind and by place in a session. Its sessions start spread over 100 s, which evens out
+where in a session the lost actions sit; sessions that start together, or one session,
+would not have that (\S\ref{sec:s5results}, post hoc). Post hoc and pooled over the 277 runs, the end state
 shows 0.596 of what both telemetry logs lost and 0.604 of the rest, an average that is
 not a test, and the odds ratio a run would have needed between its two lists has
 quartiles 0.828 and 1.288 (\S\ref{sec:s5results}).

@@ -116,14 +116,16 @@ From a clone:
 ```bash
 make install    # needs uv
 make validate   # lint + tests + privacy gate; no key, no network
-make paper      # tables, figures and the PDFs (needs tectonic)
+make paper      # tables, figures and paper/lacuna-v1.pdf (needs tectonic)
 ```
 
 ## What the results mean
 
-Numbers here are quoted from artifacts through `tests/claims_map.json`; the full tables
-are in `paper/lacuna.tex`, the short version in `paper/lacuna-v1.tex` (`paper/lacuna-workshop.tex` is the earlier short paper, written before study 5), the decision
-trail in `docs/DECISIONS.md` (D44–D54, D61–D73, D92–D95).
+Numbers here are quoted from artifacts through `tests/claims_map.json`; the paper is
+`paper/lacuna-v1.tex`, the only one `make paper` builds. The long report with the full
+tables of the earlier studies and the short paper written before study 5 are kept, no
+longer built, in `paper/archive/` (`lacuna.tex`, `lacuna-workshop.tex`). The decision
+trail is in `docs/DECISIONS.md` (D44–D54, D61–D73, D92–D95).
 
 - **Linkage broke the first two, not the estimator.** Signature matching merges distinct
   actions and manufactures false overlaps; matching by ledger id is nominal in both
@@ -211,7 +213,7 @@ seeds; the report's appendix lists each.
   built by `scripts/build_dataset.py`. It withholds the episode transcripts.
 - The paper is deposited on [Zenodo](https://doi.org/10.5281/zenodo.24484013) (D110, D116, D117), under
   `CC BY 4.0`; `CITATION.cff` and `.zenodo.json` carry its metadata. Earlier versions are separate
-  record under the same all-versions DOI.
+  records under the same all-versions DOI.
 - Code and data are `Apache-2.0` (`LICENSE`, `NOTICE`). The `transcript` fields in
   `artifacts/episodes/*/episodes.jsonl` hold the reasoning text of the DeepSeek and qwen
   models the live runs used (served through OpenCode Go), which that license does not cover;

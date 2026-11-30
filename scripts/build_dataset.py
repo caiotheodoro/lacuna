@@ -474,6 +474,11 @@ NOT_SHIPPED = {
         "(D111, D112), written after the dataset revision that carries study 5; held for the "
         f"next revision; {_S5_REPO}"
     ),
+    "study5/posthoc4.json": (
+        "where the estimate's error comes from, an interval under bounded dependence and "
+        "the limits on the design effect, post hoc (D118), written after the dataset "
+        f"revision that carries study 5; held for the next revision; {_S5_REPO}"
+    ),
     "study5/host/pmset-2026-11-16.txt": (
         "the power log of the machine that made study 5's runs (D112): a record of the "
         f"owner's laptop, not a result; {_S5_REPO}"
