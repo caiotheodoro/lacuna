@@ -1,5 +1,5 @@
 {
- "_": "Paper tables that report a method and leave floor rows out, as of D123. tests/test_floor.py fails if a table not listed here leaves one out, or if a listed table leaves out a row not listed for it. Entries are removed when a table gains its floor; one is added only with a docs/DECISIONS.md entry.",
+ "_": "Paper tables that report a method and leave floor rows out, as of D125. tests/test_floor.py fails if a table not listed here leaves one out, or if a listed table leaves out a row not listed for it. Entries are removed when a table gains its floor; one is added only with a docs/DECISIONS.md entry.",
  "paper_tables": {
   "burst_seeds": [
    "trust_trace",

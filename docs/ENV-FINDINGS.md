@@ -47,7 +47,7 @@ the gateway and trace losses, as one outage takes both pipes down.
 | full | 0.780 | -10.82 | 0.960 | -0.51 |
 
 The floor of every configuration in the two tables above, from the same artifact
-and script (added post hoc, D123):
+and script (added post hoc, D125):
 
 | configuration | `trust_trace` coverage | `union_count` coverage | `union_bound` coverage |
 |---|---|---|---|

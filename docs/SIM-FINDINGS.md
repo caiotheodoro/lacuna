@@ -50,7 +50,7 @@ A recommendation for the pre-registration, not yet adopted:
 
 ## Table
 
-The floor rows (`trust_trace`, `union_bound`, `union_count`, and `auditor_count` where W4 exists) lead each scenario; the script refuses to print a scenario without them (D123).
+The floor rows (`trust_trace`, `union_bound`, `union_count`, and `auditor_count` where W4 exists) lead each scenario; the script refuses to print a scenario without them (D125).
 
 Source: `artifacts/sim_coverage.json`, reps=500, seed=2026.
 

@@ -13,7 +13,7 @@ Three pieces, none of them an estimator:
   without the floor rows its source has.
 
 The verdicts are readings of numbers already in an artifact. They were written
-after every study was run and are post hoc (docs/DECISIONS.md D123).
+after every study was run and are post hoc (docs/DECISIONS.md D125).
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""The floor cannot be left out (AGENTS.md rule 5; docs/DECISIONS.md D123)."""
+"""The floor cannot be left out (AGENTS.md rule 5; docs/DECISIONS.md D125)."""
 
 from __future__ import annotations
 
@@ -232,7 +232,7 @@ def test_the_debt_list_only_shrinks(report):
         if name not in tables or set(rows) != set(tables[name]["floor_not_shown"])
     }
     assert not stale, f"tests/floor_debt.json is stale for: {stale}"
-    assert len(DEBT["paper_tables"]) <= 40  # D123's count; it goes down, not up
+    assert len(DEBT["paper_tables"]) <= 40  # D125's count; it goes down, not up
 
 
 def test_every_paper_table_is_classified(report):
