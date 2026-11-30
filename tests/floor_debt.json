@@ -1,0 +1,201 @@
+{
+ "_": "Paper tables that report a method and leave floor rows out, as of D123. tests/test_floor.py fails if a table not listed here leaves one out, or if a listed table leaves out a row not listed for it. Entries are removed when a table gains its floor; one is added only with a docs/DECISIONS.md entry.",
+ "paper_tables": {
+  "burst_seeds": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "bursts": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "bypass_cf_short": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "bypass_counterfactuals": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "bypass_posthoc": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "bypass_short": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "bypass_verdicts": [
+   "trust_trace",
+   "union_bound"
+  ],
+  "cheaper_canary": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "cheaper_checks": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "configs": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "controls": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "coupling": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "episode_dispersion": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "falsegap": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "falsepos": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "hidden_key": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "hypotheses": [
+   "trust_trace",
+   "union_bound"
+  ],
+  "interval_comparison": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "linkage_arms": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "linkage_short": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "live": [
+   "trust_trace",
+   "union_bound"
+  ],
+  "mnar": [
+   "trust_trace",
+   "union_bound"
+  ],
+  "mnar_dose": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "mnar_strat": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "new_loss": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "outages": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "overdispersion": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "power": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "precision": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "quasi_short": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "session_and_phase": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "sim": [
+   "trust_trace",
+   "union_bound"
+  ],
+  "study4_clustered": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "study4_short": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "study4_verdicts": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "study5_predictions": [
+   "trust_trace",
+   "union_bound"
+  ],
+  "supplement": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "transfer": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "transfer_mech": [
+   "trust_trace",
+   "union_count",
+   "union_bound"
+  ],
+  "worst": [
+   "trust_trace"
+  ]
+ },
+ "renderers": {
+  "scripts/transfer_table.py falsepos": "prints no floor row; its output is pasted in docs/TRANSFER.md, which the dataset pins to its build commit",
+  "scripts/mnar_tables.py": "prints `union_count` only; its output is pasted in docs/MNAR-ROBUSTNESS.md"
+ }
+}
