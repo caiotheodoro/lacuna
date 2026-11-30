@@ -22,3 +22,7 @@ rig/spikes/*/out/
 # Raw rig runs: large, and they hold container addresses. Summaries are committed.
 artifacts/rig/runs/
 rig/spikes/*/out-sweep/
+# What macOS leaves beside files it copies. Never part of a run or of the source; a copy
+# of the raw runs that carries them is cleaned with scripts/clean_sidecars.py.
+._*
+.DS_Store
