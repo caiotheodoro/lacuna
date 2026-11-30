@@ -571,18 +571,6 @@ NOT_SHIPPED = {
     ),
     "thinning/long-30.fixed-episodes.json": "byte-identical to thinning/long-30.json",
     "derived.json": "figures derived for the paper, not a measurement",
-    "availability.json": (
-        "what the public registries answered about the deposits, the package and the tags "
-        "(D124): a record of the release, not a result of a study; in the code repository"
-    ),
-    "floor/report.json": (
-        "every method read against the floor from the shipped results, post hoc (D125): "
-        "written after the dataset revision that carries them; in the code repository"
-    ),
-    "study6/design.json": (
-        "design arithmetic for a study that is not registered and has no run (D127): "
-        "not a measurement; in the code repository"
-    ),
     "mnar-coverage-split.json": "splits strat_bic's coverage in "
     "thinning/confirm-mnar-hidden.json into refusals and finite intervals, for the paper",
     "thinning/confirm-plus-supp.json": "the 24-episode pool's thinning, summarised in "
