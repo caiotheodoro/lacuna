@@ -481,6 +481,19 @@ _POST_REVISION = {
 }
 NOT_SHIPPED = {
     **_POST_REVISION,
+    "paper_versions.json": (
+        "git blob ids of the paper's build sources at each paper tag (D134): a record about "
+        "the release, not a result; in the code repository"
+    ),
+    "study6/registration-draft.json": (
+        "the open owner decisions of a draft registration for a study that is not registered "
+        "and has no run (D136), not a result; in the code repository"
+    ),
+    "release/manifest.json": (
+        "the hashes of a release bundle and of a build of this dataset at one commit, with "
+        "a comparison against the published revision (D138): a record about the release, not "
+        "a result, and it could not hold the hash of a build that held it; in the code repository"
+    ),
     "study5/confirm.json": (
         "study 5's analysis; one set-aside reason quotes a local path with the owner's handle "
         "and a socket URL, which the privacy gate refuses; its per-run records ship as the "

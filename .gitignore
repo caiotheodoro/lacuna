@@ -27,7 +27,7 @@ rig/spikes/*/out-sweep/
 ._*
 .DS_Store
 # Built by scripts/release_bundle.py from a commit; the builder is committed, not its output.
-release/
+/release/
 .release-build-*/
 # Kept parts of scripts/study6_design.py; the file it writes is committed, not these.
 .study6-design-journal/
