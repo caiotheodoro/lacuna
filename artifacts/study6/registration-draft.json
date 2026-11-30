@@ -14,7 +14,7 @@
   "scripts/study5_lib.py": "d021b352cb5e8b71f97af9658f234fa81a22c259e425c04ac522802e93fa58dd",
   "scripts/study5_runs.py": "eb6bb52b71ebb1c5567ae43c6440db62bbd34114b49c634561279412d8324541",
   "scripts/study6_design.py": "9dce310ac00599aa82ea8924fde2a133472e6221b9d5a3730cc6ef8f41e58d1e",
-  "scripts/study6_registration.py": "a7fc2c594133c7275229abb8f7aa92338412f56ba5e5080ba5edf53428c37d99",
+  "scripts/study6_registration.py": "ced498072e1b3d718163c36231b3a19e6e1b796b12df5efaf640da340749c151",
   "scripts/study6_runs.py": "40e8336766eb6380212062da3db1d281caf77dc2e80df47019531681ab1d9a9c",
   "src/lacuna/rig/sessions.py": "17a02e4cefb4661f3e64615fd20bed0c40a46fe66017bbfa5363bb665e872be3"
  },
