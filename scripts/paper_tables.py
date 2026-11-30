@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Emit every results table in paper/lacuna.tex and the short papers from the artifacts.
+"""Emit every results table of the paper and the archived drafts from the artifacts.
+
+The paper is paper/lacuna-v1.tex. The long report and the earlier short paper are
+paper/archive/lacuna.tex and paper/archive/lacuna-workshop.tex since D118; they are no
+longer built, and their tables are still written to paper/tables/ (paper/archive/README.md).
 
 The papers \\input{} these files. Nothing in a table is typed by hand: four
 figures once were, and four were wrong (D26).

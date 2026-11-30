@@ -2967,7 +2967,8 @@ paths, request ids and the owner's names before any upload.
 
 ## Citation
 
-The method and results are in `paper/lacuna.tex` in the code repository.
+The method and results are in `paper/lacuna-v1.tex` in the code repository; the long report
+with the full tables of the earlier studies is `paper/archive/lacuna.tex`.
 
 ```bibtex
 @misc{{lacuna_capture_histories,

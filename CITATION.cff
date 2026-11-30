@@ -1,5 +1,10 @@
+# The fields below describe paper-v2.2, the text in this tree (paper/lacuna-v1.tex).
+# paper-v2.2 is NOT deposited on Zenodo (docs/DECISIONS.md D118, D120, D121).
+# `doi` is therefore the all-versions DOI, which resolves to the latest deposited
+# version: paper-v2.1, 10.5281/zenodo.24484013 (D117). When paper-v2.2 is deposited,
+# its own version DOI is added under `identifiers` by a dated DECISIONS entry.
 cff-version: 1.2.0
-message: "If you use this work, please cite the paper."
+message: "If you use this work, please cite the paper. The version described here, paper-v2.2, is not yet deposited; the DOI is the all-versions DOI, and the latest deposited version is paper-v2.1 (10.5281/zenodo.24484013)."
 title: "Estimating the agent actions that no log recorded: six conditions for capture-recapture over incomplete logs"
 type: article
 authors:
@@ -9,10 +14,17 @@ authors:
     orcid: "https://orcid.org/0009-0005-7343-981X"
 version: paper-v2.2
 date-released: 2026-11-30
-doi: 10.5281/zenodo.24484013
+doi: 10.5281/zenodo.24453637
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24453637
+    description: "All versions of the paper on Zenodo; resolves to the latest deposited version."
+  - type: doi
+    value: 10.5281/zenodo.24484013
+    description: "paper-v2.1, the latest deposited version. paper-v2.2 is not deposited."
 license: CC-BY-4.0
 repository-code: "https://github.com/caiotheodoro/lacuna"
-url: "https://doi.org/10.5281/zenodo.24484013"
+url: "https://doi.org/10.5281/zenodo.24453637"
 keywords:
   - AI agents
   - audit logs
