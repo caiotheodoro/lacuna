@@ -250,10 +250,10 @@ each source it read.
   `paper-v2.1`, [10.5281/zenodo.24484013](https://doi.org/10.5281/zenodo.24484013)
   (D110, D116, D117); earlier versions are separate records under the all-versions DOI
   [10.5281/zenodo.24453637](https://doi.org/10.5281/zenodo.24453637). The text in this
-  tree is `paper-v2.2` (D118 to D123). It is not deposited and no DOI names it:
+  tree is `paper-v2.2` (D118 to D124). It is not deposited and no DOI names it:
   `CITATION.cff` and `.zenodo.json` describe it as prepared for a deposit and give the
   all-versions DOI, which resolves to `paper-v2.1` until that deposit is made. The tag
-  `paper-v2.2` is on the public repository (D123 corrects D121, which says it was not
+  `paper-v2.2` is on the public repository (D124 corrects D121, which says it was not
   pushed); it marks the text the metadata describes, not a deposit.
 - Code and data are `Apache-2.0` (`LICENSE`, `NOTICE`). The `transcript` fields in
   `artifacts/episodes/*/episodes.jsonl` hold the reasoning text of the DeepSeek and qwen
@@ -283,6 +283,6 @@ Each row was read from a public registry by `scripts/check_availability.py` into
 | Paper, `paper-v2.2` (this tree) | `paper/lacuna-v1.tex`; tag `paper-v2.2` | not deposited; no DOI; the PDF is built by `make paper` and is not committed |
 | Paper on arXiv | | no identifier is recorded in this tree, and a search of arXiv by the title returned no record |
 | Package `lacuna-mse` | [PyPI](https://pypi.org/project/lacuna-mse/) | the release is the version in `pyproject.toml` |
-| Dataset | [Hugging Face](https://huggingface.co/datasets/caiotheodoro/lacuna-capture-histories) | public, not gated, tagged `v1.0.0`; last changed before D118, so what D118 to D123 added is in this repository only |
+| Dataset | [Hugging Face](https://huggingface.co/datasets/caiotheodoro/lacuna-capture-histories) | public, not gated, tagged `v1.0.0`; last changed before D118, so what D118 to D124 added is in this repository only |
 | Registrations | tags `prereg-bypass`, `prereg-study4`, `prereg-study5` | on the public repository |
 | Peer review | | none |

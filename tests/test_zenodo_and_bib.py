@@ -288,7 +288,7 @@ def test_citation_cff_gives_the_article_the_paper_s_licence():
     """The record CITATION.cff describes is the paper (its title is the deposit's), and
     the paper is CC BY 4.0, the deposit's licence in .zenodo.json. Apache-2.0 is the
     code's. CFF 1.2.0 allows only `software` or `dataset` as a type, so the check does
-    not depend on the type: it used to skip for any type but `article` (D123)."""
+    not depend on the type: it used to skip for any type but `article` (D124)."""
     cff = _cff()
     assert cff.get("type") in ("software", "dataset"), f"not a CFF 1.2.0 type: {cff.get('type')}"
     assert cff.get("license") == "CC-BY-4.0", cff.get("license")

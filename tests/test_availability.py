@@ -3,7 +3,7 @@
 `scripts/check_availability.py` asks DataCite, doi.org, PyPI, Hugging Face, the public Git
 remote and arXiv, and writes artifacts/availability.json. These tests read that file and
 no network: they fail when README.md, CITATION.cff, .zenodo.json or llms.txt says
-something the lookup does not support (AGENTS.md rule 2; D123). They do not show that
+something the lookup does not support (AGENTS.md rule 2; D124). They do not show that
 the lookup is still current; the artifact carries its time.
 """
 
@@ -158,7 +158,7 @@ def test_the_documents_claim_what_the_registries_answered():
 
 
 def test_the_tree_s_version_is_not_deposited_and_the_latest_is_named():
-    """The state D120 to D123 record, read from the lookup and not from the documents."""
+    """The state D120 to D124 record, read from the lookup and not from the documents."""
     lookup, meta = _lookup(), _meta()
     deposited = _deposited(lookup, meta["title"])
     _, concept_record = _concept(lookup, meta["title"])

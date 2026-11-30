@@ -2626,7 +2626,7 @@ D120 recorded the metadata's side of the verification pass and said the correcti
 
 **D122. Correction to D121's H3 coverage figure (2026-11-30 UTC).** D121 says H3's signature-linkage `ll_bic` coverage equalled the committed 0.95 in all eight reruns. The committed cell and all eight fixture reruns are 0.93 (`artifacts/thinning/confirm.json`, `fin_mid_rho100/signature/ll_bic/coverage`); 0.95 is the oracle-linkage cell, and H3's `+0.010` is 0.94 minus 0.93. The substantive claim stands unchanged: H3's detail string is exact in the bounded reproduction gate. This entry corrects the figure only and does not edit D121.
 
-**D123. The availability claims resolved against the registries, D121's sentence on the tag corrected, and an index for language models (2026-11-30 UTC).**
+**D124. The availability claims resolved against the registries, D121's sentence on the tag corrected, and an index for language models (2026-11-30 UTC).**
 
 D120 and D121 both list under "Not checked" that the all-versions DOI was not resolved over the network. This entry makes that check and holds the documents to it. It was written by an AI assistant on a Linux copy of the repository, on the branch `hillclimb/w1/lacuna-metadata` made from `sprint/v22-arxiv-polish`; the owner has not read it. No registration, sealed script, sealed artifact, file under `src/` or `rig/`, table, figure or sentence of the paper was edited, and no registered figure, verdict or wording changes. Nothing was deposited.
 
