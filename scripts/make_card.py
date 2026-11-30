@@ -850,6 +850,37 @@ def main(argv: list[str] | None = None) -> None:
                 "placebo_mean_interval_score": same["mean_interval_score"],
             }
 
+        s5p6 = ART / "study5" / "posthoc6.json"
+        if s5p6.exists():
+            # Later again (D130): without the end state, where each relay has its own outage.
+            p6 = json.loads(s5p6.read_text())
+            s2 = p6["by_condition"]["s2"]
+            alone, both = s2["without_the_end_state"], s2["both_relays_down_together_s"]
+            card["study5_post_hoc_separate_outages"] = {
+                "source": "artifacts/study5/posthoc6.json (scripts/study5_posthoc6.py)",
+                "note": p6["note"],
+                "condition": "s2",
+                "estimator": alone["estimator"],
+                "runs": alone["runs"],
+                "covered": alone["covered"],
+                "interval_ends_below_the_true_count": alone["interval_ends_below_the_true_count"],
+                "interval_starts_above_the_true_count": alone[
+                    "interval_starts_above_the_true_count"
+                ],
+                "mean_error": alone["error"]["mean"],
+                "median_abs_error": alone["error"]["median_abs"],
+                "median_s_both_relays_down_together": both["median"],
+                "overlap_against_error_spearman_rho": alone["overlap_against_error"][
+                    "spearman_rho"
+                ],
+                "registered_overlap_against_error_spearman_rho": s2["registered"][
+                    "overlap_against_error"
+                ]["spearman_rho"],
+                "s1_interval_ends_below_the_true_count": p6["by_condition"]["s1"][
+                    "without_the_end_state"
+                ]["interval_ends_below_the_true_count"],
+            }
+
     dj = ART / "derived.json"
     if dj.exists():
         card["spend"] = {
