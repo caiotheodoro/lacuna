@@ -192,6 +192,17 @@ WHOLE: dict[str, list[dict]] = {
         again("on the [[277]] runs left of the 300 planned, 23", S_RESULTS, t._P1_RUNS),
         again("runs left of the [[300]] planned, 23 set", S_RESULTS, t._PLANNED_300),
         again("of the 300 planned, [[23]] set aside on integrity; on", S_RESULTS, t._ASIDE_23),
+        # The post hoc placebo paragraph (D129) restates the same two counts.
+        again(
+            "those left when [[23]] of the 300 planned were set aside. Coverage",
+            S_RESULTS,
+            t._ASIDE_23,
+        ),
+        again(
+            "those left when 23 of the [[300]] planned were set aside. Coverage",
+            S_RESULTS,
+            t._PLANNED_300,
+        ),
         again("on all [[300]] with those 23 counted", S_RESULTS, t._ALL_RUNS),
         again("on all 300 with those [[23]] counted", S_RESULTS, t._ASIDE_23),
         again("post hoc, with the [[20]] set aside that left", S_RESULTS, _FULL_20),

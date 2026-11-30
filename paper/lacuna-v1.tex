@@ -51,9 +51,10 @@ aside on integrity: with those counted as not covered it is 269 of 300 (0.857 to
 ``not shown''), and post hoc, with the 20 that left a full record scored as they were, it
 is 288 of 300 (0.931 to 0.977). The point was closer to the true count than a
 sequence-gap baseline in 223 of the 277 runs, and without the end-state witness the
-interval covered 10. The bound takes runs as independent although they replay shared
-sessions, an interval with no upper end would have counted as covering (none occurred),
-and this is one rig. Four studies on recorded agent episodes with simulated loss show
+interval covered 10. Post hoc, an interval of the same width started at the count the
+logs already hold, which estimates nothing, held it in 261. The bound takes runs as
+independent although they replay shared sessions, an interval with no upper end would
+have counted as covering (none occurred), and this is one rig. Four studies on recorded agent episodes with simulated loss show
 how the estimate fails, each time with no sign in its output: with inexact record
 linkage (coverage 0.893 against a bar of 0.90), with a channel that no log itemises
 (0.759), and, post hoc, with loss that depends on the action (0.187) and loss in blocks
@@ -667,6 +668,34 @@ A bootstrap of runs within a pool, itself approximate, gives 8.31, at which the 
 lower end is 0.850, and 0.338 of its resamples exceed the 4.05 the bound bears. All four
 limits are past 4.05, so the reading above stands as it is.
 
+\paragraph{What the interval says beyond its width (post hoc).} This was computed for
+this version, after the verdicts were read and knowing the results; it has no criterion
+and no verdict depends on it (\texttt{artifacts/study5/posthoc5.json}). It describes
+the same runs of \texttt{s1}, those left when 23 of the 300 planned were set aside. Coverage counts an
+interval that is long enough as it counts one that is well placed, and the registered
+interval is longer than the count it is after: a run hid a median of 22 actions from
+every log, and the median of the interval's width over that count is 1.50. So a placebo
+was scored by the registered rule: the interval from the union count to the union count
+plus the width of that run's registered interval. It estimates nothing, and it starts at
+the floor every log already gives. It held the true count in 261 of the 277 runs (Wilson
+0.908 to 0.964), a share on which the registered coverage bar would also read as
+reached. Coverage as P1 measures it therefore does not separate the estimator from an
+interval of its length hung on the union, and the verdict on P1 is to be read with that.
+The placebo borrows its length from the estimate. With one length for every run, the
+median registered width of 32 actions, it held 211 runs; the shortest single length that
+holds as many runs as the registered interval is 48 actions, and that length is fitted
+to the true counts. What the registered interval adds shows on three other counts. Its
+lower end was above the union count in 232 runs, of the 275 that hid an action: it says
+that actions are missing, which an interval that starts at the union never does. 7 of
+its intervals end below the true count, against 16 of the placebo's. And its mean
+interval score~\citep{gneiting2007strictly}, the width plus 40 times the distance by
+which the true count lies outside, lower being better, is 36.1 actions, against 41.9 for
+the placebo, 39.5 for the \texttt{chapman\_te} interval and 53.3 for the single length
+of 48. In \texttt{s2} the registered interval does not come out ahead: a run hid a
+median of 4 actions, the placebo held 50 of the 51 runs against 49, and its score is
+16.4 against 18.7. So where little is lost these runs do not show that the interval
+places the count better than its width alone would.
+
 \begin{table}[!tb]
 \centering\small
 \input{tables/study5_s1}
@@ -795,6 +824,13 @@ points under the interval's level, so the study does not show coverage at 95\%. 
 here says at which outage lengths, on which pools or at which amounts of loss the
 estimate works or fails: the registration bars that reading and the study is not sized
 for it.
+\item \textbf{Coverage is not placement.} The registered interval is wider than the
+count it bounds, and post hoc an interval of the same width that starts at the union
+count and estimates nothing held the true count in 261 of the 277 runs, against 269
+for the registered one; in the second stressed condition it held 50 of 51 against 49
+(\S\ref{sec:s5results}). The study registered no criterion on width or on an interval
+score, so its verdict on coverage does not by itself show that the interval is
+well placed.
 \item \textbf{Runs share sessions.} The bound on coverage takes runs as independent.
 The dependence was estimated post hoc and too loosely to settle
 (\S\ref{sec:s5results}).

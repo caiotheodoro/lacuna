@@ -732,6 +732,7 @@ VERDICTS = R + "study5-verdicts.json"
 CONFIRM5 = S5 + "confirm.json"
 POST1, POST2, POST3 = S5 + "posthoc.json", S5 + "posthoc2.json", S5 + "posthoc3.json"
 POST4 = S5 + "posthoc4.json"
+POST5 = S5 + "posthoc5.json"
 PREREG, PREREG5 = "docs/PRE-REGISTRATION.md", "docs/PREREG-STUDY5.md"
 
 S_EARLIER = "Where the estimate fails: studies 1 to 4"
@@ -852,6 +853,16 @@ def _share(count, of):
 
 def _gamma_count(gamma: str, key: str):
     return lambda d: d["dependence_bounds"]["anchor_bounds"][gamma][key]
+
+
+# posthoc5.json (D129): the registered interval beside placebos of its width.
+_P5 = ("by_condition", "s1")
+_P5_REG = (*_P5, "registered_interval")
+_P5_SAME = (*_P5, "placebo_union_plus_the_run_s_registered_width")
+_P5_MED = (*_P5, "placebo_union_plus_the_median_registered_width")
+_P5_FIT = (*_P5, "placebo_union_plus_a_constant_fitted_to_the_true_counts")
+_P5_S2 = ("by_condition", "s2")
+_P5_S2_SAME = (*_P5_S2, "placebo_union_plus_the_run_s_registered_width")
 
 
 def _lost_in_fifth(i: int):
@@ -1579,6 +1590,66 @@ BODY_CLAIMS: dict[str, list[dict]] = {
         ),
         # The figure's caption.
         stated("against the [[0.90]] bar (dashed). The first three rows", PREREG5),
+        # What the interval says beyond its width, post hoc (posthoc5.json, D129).
+        cell("hid a median of [[22]] actions", POST5, *_P5, "actions_in_no_log", "median"),
+        cell(
+            "over that count is [[1.50]]",
+            POST5,
+            *_P5_REG,
+            "width_over_actions_in_no_log",
+            "median",
+        ),
+        cell("true count in [[261]] of the 277 runs (Wilson", POST5, *_P5_SAME, "covered"),
+        cell("true count in 261 of the [[277]] runs (Wilson", POST5, *_P5_SAME, "runs"),
+        cell("runs (Wilson [[0.908]] to 0.964)", POST5, *_P5_SAME, "wilson_lo"),
+        cell("runs (Wilson 0.908 to [[0.964]])", POST5, *_P5_SAME, "wilson_hi"),
+        cell("registered width of [[32]] actions", POST5, *_P5_MED, "c"),
+        cell("it held [[211]] runs", POST5, *_P5_MED, "covered"),
+        cell("registered interval is [[48]] actions", POST5, *_P5_FIT, "c"),
+        cell("union count in [[232]] runs", POST5, *_P5_REG, "lower_end_above_the_union_count"),
+        cell(
+            "of the [[275]] that hid an action", POST5, *_P5, "actions_in_no_log", "runs_with_any"
+        ),
+        cell(
+            "[[7]] of its intervals end below",
+            POST5,
+            *_P5_REG,
+            "interval_ends_below_the_true_count",
+        ),
+        cell(
+            "against [[16]] of the placebo's",
+            POST5,
+            *_P5_SAME,
+            "interval_ends_below_the_true_count",
+        ),
+        cell(
+            "the width plus [[40]] times",
+            POST5,
+            *("interval_score", "penalty_per_action_outside"),
+        ),
+        cell("is [[36.1]] actions, against", POST5, *_P5_REG, "mean_interval_score"),
+        cell("against [[41.9]] for the placebo", POST5, *_P5_SAME, "mean_interval_score"),
+        cell(
+            "[[39.5]] for the \\texttt{chapman\\_te} interval",
+            POST5,
+            *_P5,
+            "beside_it",
+            "mean_interval_score",
+        ),
+        cell("and [[53.3]] for the single length", POST5, *_P5_FIT, "mean_interval_score"),
+        cell("single length of [[48]]. In", POST5, *_P5_FIT, "c"),
+        cell("median of [[4]] actions", POST5, *_P5_S2, "actions_in_no_log", "median"),
+        cell("placebo held [[50]] of the 51 runs", POST5, *_P5_S2_SAME, "covered"),
+        cell("placebo held 50 of the [[51]] runs", POST5, *_P5_S2_SAME, "runs"),
+        cell(
+            "51 runs against [[49]], and its score",
+            POST5,
+            *_P5_S2,
+            "registered_interval",
+            "covered",
+        ),
+        cell("score is [[16.4]] against 18.7", POST5, *_P5_S2_SAME, "mean_interval_score"),
+        cell("16.4 against [[18.7]]", POST5, *_P5_S2, "registered_interval", "mean_interval_score"),
         # Three further descriptions, post hoc (posthoc4.json, D118).
         cell(
             "[[0.441]] of those in the first fifth",
@@ -1864,6 +1935,12 @@ BODY_CLAIMS[S_LIMITS] = [
     again("on 277 of the [[300]] planned runs, with", S_RESULTS, _PLANNED_300),
     again("planned runs, with [[23]] set aside", S_RESULTS, _ASIDE_23),
     stated("The bar is [[0.90]], five points", PREREG5),
+    cell("true count in [[261]] of the 277 runs, against 269", POST5, *_P5_SAME, "covered"),
+    cell("in 261 of the [[277]] runs, against 269", POST5, *_P5_SAME, "runs"),
+    cell("runs, against [[269]] for the registered one", POST5, *_P5_REG, "covered"),
+    cell("it held [[50]] of 51 against 49", POST5, *_P5_S2_SAME, "covered"),
+    cell("it held 50 of [[51]] against 49", POST5, *_P5_S2_SAME, "runs"),
+    cell("50 of 51 against [[49]]", POST5, *_P5_S2, "registered_interval", "covered"),
 ]
 
 BODY_CLAIMS[S_CONCLUSION] = [

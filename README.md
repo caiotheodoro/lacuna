@@ -63,6 +63,14 @@ telemetry pipeline, in one rig, at those outage lengths. What goes with the row:
   show dependence nor exclude enough of it to matter. And
   against the larger of the sequence-gap count and the union, a baseline that does read
   the end state, the point was closer in 219 of the 277 runs (exact lower bound 0.738).
+- Coverage is not placement. Post hoc (`artifacts/study5/posthoc5.json`, D129; no
+  criterion): the registered interval is wider than the count it is after (median width
+  32.0 actions; a run hid a median of 22.0 from every log), and an interval of the same
+  width that starts at the union count and estimates nothing held the true count in 261
+  of the 277 runs (Wilson 0.908 to 0.964), a share on which the registered coverage bar
+  would also read as reached. So the coverage verdict does not by itself separate the
+  estimator from its width. What does: its lower end was above the union count in 232
+  runs, and its mean interval score is 36.1 against 41.9 for the placebo.
 - What the end state hides is by the author's design: the author wrote the task mix and
   its weights, and chose the estimator and the condition after a pilot on the same rig.
 - Floors on the runs left: `union_count` covers 2 and `trust_trace` none; `union_bound`
