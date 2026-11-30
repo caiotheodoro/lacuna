@@ -1,0 +1,130 @@
+{
+ "note": "Post hoc (docs/DECISIONS.md D130): computed after the verdicts of study 5 were read, knowing the results, with no registered criterion. No verdict depends on it. The overlap of the two relays' outages was chosen as a variable after the results; every figure is over all runs of a registered condition and none is over a subset of them. The permutation p-values take runs as independent, and runs replay shared sessions.",
+ "post_hoc": true,
+ "relays": {
+  "spans": "otelcol-gw",
+  "access": "otelcol-node"
+ },
+ "by_condition": {
+  "s1": {
+   "runs": 277,
+   "both_relays_down_together_s": {
+    "q1": 24.135,
+    "median": 30.459,
+    "q3": 37.526,
+    "runs_with_none": 0,
+    "runs_in_which_it_is_the_whole_of_the_shorter_outage": 277
+   },
+   "without_the_end_state": {
+    "estimator": "chapman_sa",
+    "runs": 277,
+    "covered": 10,
+    "wilson_lo": 0.0197,
+    "wilson_hi": 0.0652,
+    "interval_ends_below_the_true_count": 267,
+    "interval_starts_above_the_true_count": 0,
+    "point_below_the_true_count": 275,
+    "point_above_the_true_count": 2,
+    "error": {
+     "mean": -54.261,
+     "median_abs": 50.68,
+     "least": -133.607,
+     "most": 1.58
+    },
+    "overlap_against_error": {
+     "defined": true,
+     "spearman_rho": -0.847,
+     "permutations": 10000,
+     "seed": 20261130,
+     "p_two_sided": 0.0001,
+     "p_takes_runs_as_independent": true
+    }
+   },
+   "registered": {
+    "estimator": "ll_sa_hom",
+    "runs": 277,
+    "covered": 269,
+    "wilson_lo": 0.9441,
+    "wilson_hi": 0.9853,
+    "interval_ends_below_the_true_count": 7,
+    "interval_starts_above_the_true_count": 1,
+    "point_below_the_true_count": 156,
+    "point_above_the_true_count": 120,
+    "error": {
+     "mean": -0.517,
+     "median_abs": 3.949,
+     "least": -24.289,
+     "most": 36.093
+    },
+    "overlap_against_error": {
+     "defined": true,
+     "spearman_rho": 0.015,
+     "permutations": 10000,
+     "seed": 20261130,
+     "p_two_sided": 0.8002,
+     "p_takes_runs_as_independent": true
+    }
+   }
+  },
+  "s2": {
+   "runs": 51,
+   "both_relays_down_together_s": {
+    "q1": 1.463,
+    "median": 11.452,
+    "q3": 19.421,
+    "runs_with_none": 10,
+    "runs_in_which_it_is_the_whole_of_the_shorter_outage": 11
+   },
+   "without_the_end_state": {
+    "estimator": "chapman_sa",
+    "runs": 51,
+    "covered": 9,
+    "wilson_lo": 0.0957,
+    "wilson_hi": 0.3025,
+    "interval_ends_below_the_true_count": 23,
+    "interval_starts_above_the_true_count": 19,
+    "point_below_the_true_count": 25,
+    "point_above_the_true_count": 26,
+    "error": {
+     "mean": 2.426,
+     "median_abs": 29.52,
+     "least": -88.0,
+     "most": 201.76
+    },
+    "overlap_against_error": {
+     "defined": true,
+     "spearman_rho": -0.657,
+     "permutations": 10000,
+     "seed": 20261130,
+     "p_two_sided": 0.0001,
+     "p_takes_runs_as_independent": true
+    }
+   },
+   "registered": {
+    "estimator": "ll_sa_hom",
+    "runs": 51,
+    "covered": 49,
+    "wilson_lo": 0.8678,
+    "wilson_hi": 0.9892,
+    "interval_ends_below_the_true_count": 1,
+    "interval_starts_above_the_true_count": 1,
+    "point_below_the_true_count": 16,
+    "point_above_the_true_count": 20,
+    "error": {
+     "mean": 0.414,
+     "median_abs": 2.032,
+     "least": -11.787,
+     "most": 23.31
+    },
+    "overlap_against_error": {
+     "defined": true,
+     "spearman_rho": -0.04,
+     "permutations": 10000,
+     "seed": 20261130,
+     "p_two_sided": 0.7803,
+     "p_takes_runs_as_independent": true
+    }
+   }
+  }
+ }
+}

@@ -257,6 +257,7 @@ STUDY5_NOT_SHIPPED = {
     "study5/posthoc4.json",
     "robustness/study5-estimator-sensitivity.json",
     "study5/posthoc5.json",
+    "study5/posthoc6.json",
     "study5/host/pmset-2026-11-16.txt",
     "study5/pilot-round1.json",
     "study5/pilot-round2.json",
