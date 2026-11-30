@@ -118,6 +118,7 @@ make install    # needs uv
 make validate   # lint + tests + privacy gate; no key, no network
 make paper      # tables, figures and paper/lacuna-v1.pdf (needs tectonic)
 make repro-fresh # all of the above and more in a new clone of HEAD; fails if a regenerated file differs
+make release-bundle  # release/: deterministic archives of HEAD, SHA256SUMS, an index; uploads nothing
 ```
 
 What each needs, what `make repro-fresh` checks and the runs of it on record:

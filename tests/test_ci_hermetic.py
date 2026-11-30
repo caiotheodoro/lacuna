@@ -28,6 +28,7 @@ FORBIDDEN = re.compile(
     r"|--group|API_KEY|_TOKEN|\bscripts/|\bpython3?\b|LACUNA_DIST_CHECK"
     r"|\bmake (paper|dataset|sim|sim-smoke|repro-headline|repro-fresh|card|paper-check|rig-smoke"
     r"|dist-check)\b"
+    r"|\bmake release-bundle\b"
 )
 
 
@@ -89,6 +90,8 @@ def test_validate_target_stays_offline():
         "make rig-smoke",
         "make dist-check",
         "make repro-fresh",
+        "make release-bundle",
+        "uv run python scripts/release_bundle.py",
         "uv build --out-dir /tmp/dist",
         "LACUNA_DIST_CHECK=1 uv run pytest -q tests/test_dist.py",
         "make paper",
