@@ -4,11 +4,19 @@
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{xurl}
-\usepackage[hidelinks]{hyperref}
+\usepackage[bookmarksnumbered,bookmarksopen,bookmarksopenlevel=1]{hyperref}
 \usepackage{graphicx}
 \usepackage{tikz}
+% Links are dark blue, not boxed, so a reference to a section, table, figure or
+% appendix reads as one in print and can be followed on screen; the PDF outline
+% carries the section numbers and the appendix letters.
+\definecolor{linkblue}{rgb}{0.05,0.20,0.45}
+\hypersetup{colorlinks=true, allcolors=linkblue,
+  pdftitle={Estimating the agent actions that no log recorded: six conditions for capture-recapture over incomplete logs},
+  pdfauthor={Caio Theodoro}}
 \usetikzlibrary{arrows.meta}
 \usepackage[font=footnotesize,skip=3pt]{caption}
 \sloppy
@@ -109,6 +117,12 @@ estimate; a small tool checks part of them from a map of a deployment's logs
 \end{itemize}
 
 Figure~\ref{fig:map} sets the cells of all five studies against the bar.
+
+\paragraph{Where things are.} \S\ref{sec:earlier} reports the studies under
+simulated loss, \S\ref{sec:s5design} and \S\ref{sec:s5results} the live rig and its
+results, and \S\ref{sec:when} the conditions, with the limitations in
+\S\ref{sec:limits}. Appendix~\ref{app:registration} holds the registrations, the
+predictions and the deviations, and Appendix~\ref{app:aside} the runs set aside.
 
 \section{Related work}
 \label{sec:related}

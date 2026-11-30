@@ -80,13 +80,24 @@ def table(
     lines.append("\\bottomrule")
     lines.append("\\end{tabular}" + ("}" if fit or compact else ""))
     if note:
-        lines.append(f"\\par\\smallskip{{\\footnotesize {note}}}")
+        lines.append(f"\\par\\smallskip{{\\footnotesize\\raggedright {note}\\par}}")
     (OUT / f"{name}.tex").write_text("\n".join(lines) + "\n")
 
 
+# The note under a table is set flush left: the tables sit in \\centering floats, where a
+# note of several lines would otherwise be centred line by line and its artifact paths
+# stranded on lines of their own.
+#
 # A wide table at a size that is read, not scaled: \\footnotesize (9 pt in the v1 paper's
 # 11 pt class) with narrower column gaps, inside a group so neither reaches the caption.
 COMPACT = "\\footnotesize\\setlength{\\tabcolsep}{3.5pt}"
+
+
+def wrap(width: str) -> str:
+    """A text column of a fixed width, set ragged right with continuation lines indented,
+    so a long label wraps in its cell instead of forcing the table to be scaled down.
+    Needs the array package in the paper that reads the table."""
+    return f">{{\\raggedright\\hangindent=0.8em\\arraybackslash}}p{{{width}}}"
 
 
 def stack(*lines: str, align: str = "r") -> str:
@@ -2547,12 +2558,12 @@ def v1_earlier() -> None:
     assert src["s1"]["reps"] == src["s2"]["reps"]
     table(
         "v1_earlier",
-        "llrrrrr",
+        "@{}" + wrap("4.35cm") + "lrrrrr@{}",
         [
             "cell",
             "linkage",
             tt("ll_bic"),
-            "sequence counter",
+            stack("sequence", "counter"),
             tt("trust_trace"),
             tt("union_count"),
             tt("union_bound"),
@@ -2568,7 +2579,7 @@ def v1_earlier() -> None:
         "end. Sources: \\texttt{artifacts/thinning/\\{confirm,transfer\\}.json}, "
         "\\texttt{artifacts/robustness/bypass-analysis-\\{bypass-llm,confirm\\}.json}, "
         "\\texttt{study4-adversary-s4-qwen-bypass.json}, \\texttt{baselines.json}.",
-        fit=True,
+        compact=True,
         rule_before=(first_post,),
     )
 
@@ -3041,7 +3052,7 @@ def study5_predictions() -> None:
     u = v["P1_not_in_test_as_uncovered"]
     table(
         "study5_predictions",
-        "lp{6.4cm}p{8.4cm}l",
+        "@{}l" + wrap("4.9cm") + wrap("7.25cm") + "l@{}",
         ["", "registered prediction", "result", ""],
         rows,
         f"Every result is on the runs left: {cv['runs']} of the {u['planned']} planned "
@@ -3050,7 +3061,7 @@ def study5_predictions() -> None:
         "\\texttt{s0} runs. The "
         "registration marks the P1 prediction wrong if the coverage clause passes. Source: "
         "\\texttt{artifacts/robustness/study5-verdicts.json}.",
-        fit=True,
+        compact=True,
     )
 
 
