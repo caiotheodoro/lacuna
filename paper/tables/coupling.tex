@@ -1,13 +1,13 @@
-\begin{tabular}{rlrrrrr}
+\begin{tabular}{rlrrrrrrrr}
 \toprule
-$\rho$ & linkage & \texttt{ll\_independence} & bias & \texttt{ll\_bic} & bias & width \\
+$\rho$ & linkage & \texttt{trust\_trace} & \texttt{union\_count} & \texttt{union\_bound} & \texttt{ll\_independence} & bias & \texttt{ll\_bic} & bias & width \\
 \midrule
-0 & oracle & 0.970 & +0.48 & 0.950 & +1.21 & 38.8 \\
- & signature & 0.960 & -0.98 & 0.930 & -1.54 & 36.3 \\
-0.5 & oracle & 0.920 & -4.64 & 0.930 & -2.47 & 37.1 \\
- & signature & 0.920 & -6.07 & 0.870 & +3.01 & 111.1 \\
-1 & oracle & 0.780 & -10.82 & 0.960 & -0.51 & 40.6 \\
- & signature & 0.770 & -9.44 & 0.970 & +0.55 & 40.8 \\
+0 & oracle & 0.000 & 0.000 & 1.000 & 0.970 & +0.48 & 0.950 & +1.21 & 38.8 \\
+ & signature & 0.000 & 0.000 & 1.000 & 0.960 & -0.98 & 0.930 & -1.54 & 36.3 \\
+0.5 & oracle & 0.000 & 0.000 & 1.000 & 0.920 & -4.64 & 0.930 & -2.47 & 37.1 \\
+ & signature & 0.000 & 0.000 & 1.000 & 0.920 & -6.07 & 0.870 & +3.01 & 111.1 \\
+1 & oracle & 0.000 & 0.000 & 1.000 & 0.780 & -10.82 & 0.960 & -0.51 & 40.6 \\
+ & signature & 0.000 & 0.000 & 1.000 & 0.770 & -9.44 & 0.970 & +0.55 & 40.8 \\
 \bottomrule
 \end{tabular}
-\par\smallskip{\footnotesize\raggedright Share $\rho$ of actions whose gateway and trace losses share one draw. One loss seed, 100 replicates (MCSE about 0.02). Source: \texttt{artifacts/thinning/long-30.bootstrap.json}.\par}
+\par\smallskip{\footnotesize\raggedright Share $\rho$ of actions whose gateway and trace losses share one draw. One loss seed, 100 replicates (MCSE about 0.02). The floor columns are coverage. The first three are the floor (AGENTS.md rule 5): the trace's own count, the count of what any witness saw, and that count as a lower bound with no upper end. Source: \texttt{artifacts/thinning/long-30.bootstrap.json}.\par}
