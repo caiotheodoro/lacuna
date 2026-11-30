@@ -5,7 +5,7 @@ It reads `artifacts/study5/confirm.json` and nothing else; the frozen analysis
 (`scripts/study5_lib.py`) is imported for its Wilson bound and bar and is not changed.
 
 It writes `artifacts/robustness/study5-posthoc5.json`, outside `artifacts/study5/`: that
-directory is the one the frozen manifest records, and this file never was in it (D130).
+directory is the one the frozen manifest records, and this file never was in it (D131).
 
 The objection it answers. P1 counts runs whose 95% interval holds the true count. In
 `s1` the registered interval is wider than the count it is after: a run hides about 22

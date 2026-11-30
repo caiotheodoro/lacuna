@@ -147,7 +147,7 @@ def test_the_script_reads_the_sealed_analysis_and_writes_nothing_else():
 
 
 def test_the_placebo_is_written_outside_the_sealed_directory():
-    """D130: `artifacts/study5/` holds what the frozen manifest records and nothing else."""
+    """D131: `artifacts/study5/` holds what the frozen manifest records and nothing else."""
     sealed_dir = ROOT / "artifacts" / "study5"
     assert sealed_dir not in post.OUT.parents
     assert post.OUT == ARTIFACT and ARTIFACT.is_file()
