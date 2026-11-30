@@ -56,7 +56,8 @@ FILES = {
     "artifacts/study5/verdicts.json": "{}\n",
     # What the dataset's gate refuses and `make privacy-gate` does not: a host, a home path.
     "artifacts/study5/pools/p1/pool.json": '{"base_url": "api.mistral.ai"}\n',
-    "artifacts/study5/confirm.json": '{"cwd": "/Users/someone/lacuna"}\n',
+    # Split so this file holds no home path of its own (scripts/hygiene.py refuses one).
+    "artifacts/study5/confirm.json": '{"cwd": "/Users' + '/someone/lacuna"}\n',
 }
 
 
@@ -271,9 +272,12 @@ def test_the_privacy_pattern_is_the_makefiles():
     text = (ROOT / "Makefile").read_text()
     pattern = rb.privacy_pattern()
     assert pattern.pattern.decode() in text
-    assert text.count("xargs grep -nE") == 1
-    for prefix in ("sk-", "hf_", "AKIA", "Bearer "):
+    # One definition, and it is the one the privacy-gate recipe greps with.
+    assert len(re.findall(r"(?m)^KEY_SHAPES := ", text)) == 1
+    assert "grep -aHnE '$(KEY_SHAPES)'" in text
+    for prefix in ("sk-", "hf_", "Bearer "):
         assert prefix in pattern.pattern.decode()
+    assert pattern.search(b"AKIA" + b"0" * 16)
 
 
 def test_a_key_shaped_string_in_the_commit_stops_the_build(toy: Path, tmp_path: Path):

@@ -147,7 +147,7 @@ def _sha256(data: bytes) -> str:
 
 def privacy_pattern(makefile: Path = ROOT / "Makefile") -> re.Pattern[bytes]:
     """The key-shaped pattern `make privacy-gate` greps for, read from the Makefile."""
-    m = re.search(r"xargs grep -nE '([^']+)'", makefile.read_text())
+    m = re.search(r"(?m)^KEY_SHAPES := (.+)$", makefile.read_text())
     if not m:
         raise BundleError("the privacy-gate pattern was not found in the Makefile")
     return re.compile(m.group(1).encode())
