@@ -1,4 +1,4 @@
-"""scripts/study5_posthoc5.py: intervals on a share by four methods, the runs set aside as
+"""scripts/study5_sensitivity.py: intervals on a share by four methods, the runs set aside as
 a tipping point, resampling within pools, paired comparisons and the intervals' slack.
 Post hoc (D126). On small inputs, then against the artifact and the generated tables."""
 
@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import study5_lib as lib  # noqa: E402
-import study5_posthoc5 as post  # noqa: E402
+import study5_sensitivity as post  # noqa: E402
 
 CONFIRM = ROOT / "artifacts" / "study5" / "confirm.json"
 
