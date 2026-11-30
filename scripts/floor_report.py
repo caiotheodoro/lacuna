@@ -18,7 +18,7 @@ simulator's own seeded tables:
 5. `paper_tables`: every table scripts/paper_tables.py writes, whether it reports a
    method, which floor rows it prints, and whether its source artifacts hold the rest.
 6. `debt`: each table that leaves a floor row out, which document reads it, what its
-   sources hold, and the class of reason the row is not there (docs/DECISIONS.md D130).
+   sources hold, and the class of reason the row is not there (docs/DECISIONS.md D135).
 
 The verdicts are post hoc readings (docs/DECISIONS.md D125).
 
@@ -613,7 +613,7 @@ def markdown(r: dict) -> str:
     w("")
     w(
         f"{len(d['tables'])} tables report a method without all three floor rows "
-        "(`docs/DECISIONS.md` D130). No row is invented to close one: a floor row is printed "
+        "(`docs/DECISIONS.md` D135). No row is invented to close one: a floor row is printed "
         "only where an artifact the table reads holds it for the same cells. The class is "
         "computed from the census of section 4, not typed."
     )

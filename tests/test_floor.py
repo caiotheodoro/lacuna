@@ -232,7 +232,7 @@ def test_the_debt_list_only_shrinks(report):
         if name not in tables or set(rows) != set(tables[name]["floor_not_shown"])
     }
     assert not stale, f"tests/floor_debt.json is stale for: {stale}"
-    assert len(DEBT["paper_tables"]) <= 32  # D130's count (D125: 40); it goes down, not up
+    assert len(DEBT["paper_tables"]) <= 32  # D135's count (D125: 40); it goes down, not up
 
 
 def test_the_ledger_is_the_debt_list_and_every_row_has_a_computed_class(report, report_mod):
@@ -307,7 +307,7 @@ def test_a_configuration_name_is_not_read_as_a_method(report_mod):
     "name", ["sim", "live", "coupling", "mnar", "mnar_strat", "falsepos", "cheaper_checks"]
 )
 def test_tables_that_gained_the_floor_keep_it(report, name):
-    """D130 printed the floor in these from the artifact each already read."""
+    """D135 printed the floor in these from the artifact each already read."""
     t = report["paper_tables"][name]
     assert t["floor_shown"] == list(floor.FLOOR) and t["status"] == "floor shown"
 
