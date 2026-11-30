@@ -130,12 +130,18 @@ def availability_problems(
     remote = set(lookup["git"]["tags"])
     for name in ("README.md", "llms.txt"):
         tail = docs[name].split("## Data and license", 1)[-1]
-        for tag in sorted(set(TAG.findall(tail)) - remote - set(hf.get("tags", {}))):
+        # A draft's label is a label and not a tag (D130): it is excused here only while
+        # no remote has it, and only if the document does not call it a tag.
+        draft = {version} if version.endswith("-draft") else set()
+        for tag in sorted(set(TAG.findall(tail)) - remote - set(hf.get("tags", {})) - draft):
             problems.append(f"{name} names the tag {tag}, which is on no remote looked up")
-    if version in remote and re.search(
-        r"(?i)owner's to push|not pushed\b(?!\))", docs["README.md"]
-    ):
-        problems.append(f"README.md says the tag {version} is not pushed; the remote has it")
+        if draft and re.search(rf"(?i)\btag\s+`?{re.escape(version)}(?![\w.-])", docs[name]):
+            problems.append(f"{name} calls {version} a tag; it is on no remote looked up")
+    pushed = sorted(t for t in remote if t.startswith("paper-v") and f"`{t}`" in docs["README.md"])
+    if pushed and re.search(r"(?i)owner's to push|not pushed\b(?!\))", docs["README.md"]):
+        problems.append(
+            f"README.md says the tag {pushed[-1]} is not pushed; the remote has it"
+        )
     return problems
 
 
@@ -224,8 +230,9 @@ def test_a_version_doi_given_to_the_tree_s_version_is_reported():
     )
     assert "to a version not deposited" in _problems(docs)
     docs = _docs()
-    docs["llms.txt"] += "\n- `paper-v2.2`: DOI 10.5281/zenodo.24484013\n"
-    assert "beside paper-v2.2 alone" in _problems(docs)
+    version = _meta()["version"]
+    docs["llms.txt"] += f"\n- `{version}`: DOI 10.5281/zenodo.24484013\n"
+    assert f"beside {version} alone" in _problems(docs)
 
 
 def test_a_deposit_of_the_tree_s_version_makes_the_documents_stale():
@@ -259,6 +266,21 @@ def test_the_claim_that_a_pushed_tag_is_unpushed_is_reported():
     docs = _docs()
     docs["README.md"] += "\nIts tag was made on a local copy and is the owner's to push.\n"
     assert "is not pushed; the remote has it" in _problems(docs)
+
+
+def test_a_draft_label_is_no_tag_and_a_release_label_is_held_to_the_remote():
+    """D130: the tree's `-draft` label may be named though no remote has it, but not as
+    a tag; a label with no `-draft` that no remote has is still reported."""
+    version = _meta()["version"]
+    assert version.endswith("-draft") and version not in _lookup()["git"]["tags"]
+    assert "a tag" not in _problems()
+    docs = _docs()
+    docs["llms.txt"] += f"\n- The tag `{version}` marks this text.\n"
+    assert f"llms.txt calls {version} a tag" in _problems(docs)
+    release = version.removesuffix("-draft")
+    docs = {n: text.replace(version, release) for n, text in _docs().items()}
+    meta = {**_meta(), "version": release}
+    assert f"names the tag {release}, which is on no remote" in _problems(docs, meta=meta)
 
 
 def test_an_arxiv_identifier_the_search_did_not_find_is_reported():

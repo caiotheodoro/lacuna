@@ -5,7 +5,7 @@
   "query_title": "Estimating the agent actions that no log recorded",
   "records": []
  },
- "checked_utc": "2026-11-30T16:21:32Z",
+ "checked_utc": "2026-11-30T18:55:56Z",
  "git": {
   "remote": "https://github.com/caiotheodoro/lacuna",
   "tags": {
@@ -49,7 +49,7 @@
  },
  "tree": {
   "package_version": "1.0.0",
-  "paper_version": "paper-v2.2"
+  "paper_version": "paper-v2.3-draft"
  },
  "zenodo": {
   "10.5281/zenodo.22929082": {
