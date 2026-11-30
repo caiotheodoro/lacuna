@@ -2,7 +2,7 @@
 """The floor report: capture, noncoverage, and every method read against the floor.
 
 Writes artifacts/floor/report.json and docs/FLOOR-REPORT.md. Nothing here is a new
-estimate of N. It has five parts, each from artifacts already in the tree or from the
+estimate of N. It has six parts, each from artifacts already in the tree or from the
 simulator's own seeded tables:
 
 1. `sim_capture`: the tables of artifacts/sim_coverage.json drawn again (same seed,
@@ -17,6 +17,8 @@ simulator's own seeded tables:
    rows are in it. A block without them is listed, not skipped.
 5. `paper_tables`: every table scripts/paper_tables.py writes, whether it reports a
    method, which floor rows it prints, and whether its source artifacts hold the rest.
+6. `debt`: each table that leaves a floor row out, which document reads it, what its
+   sources hold, and the class of reason the row is not there (docs/DECISIONS.md D130).
 
 The verdicts are post hoc readings (docs/DECISIONS.md D125).
 
@@ -51,13 +53,19 @@ OUT_JSON = ART / "floor" / "report.json"
 OUT_MD = ROOT / "docs" / "FLOOR-REPORT.md"
 TABLES = ROOT / "paper" / "tables"
 PAPER_TABLES = ROOT / "scripts" / "paper_tables.py"
+PAPER = ROOT / "paper"
+BUILT = "lacuna-v1.tex"  # the one paper `make paper` builds; the rest are archived drafts
+DEBT = ROOT / "tests" / "floor_debt.json"
 
 # A summary is an estimator's only if its key reads as one of these.
 ESTIMATOR = re.compile(
     r"^(trust_trace|auditor_count|union_|ll_|lc($|_|@)|anchor_|chapman|strat_|seq_gap|canary)"
 )
 # The same names as LaTeX prints them (\texttt{ll\_bic}); floor names are matched apart.
-TEX_METHOD = re.compile(r"(ll\\_|lc\\_gated|\\texttt\{lc\}|anchor\\_|chapman|strat\\_|seq\\_gap)")
+# `ll\_` is not matched inside a longer word: `full\_mid` is a loss configuration's name.
+TEX_METHOD = re.compile(
+    r"((?<![a-z])ll\\_|lc\\_gated|\\texttt\{lc\}|anchor\\_|chapman|strat\\_|seq\\_gap)"
+)
 TEX_FLOOR = {n: n.replace("_", "\\_") for n in floor.FLOOR}
 # Detailed in the markdown; the JSON holds every artifact.
 SHOWN = ("sim_coverage.json", "thinning/confirm.json", "thinning/transfer.json")
@@ -261,8 +269,104 @@ def paper_sources() -> dict[str, list[str]]:
     return out
 
 
+def table_readers() -> dict[str, list[str]]:
+    """table name -> the documents under paper/ that \\input it, the built paper first."""
+    out: dict[str, list[str]] = {}
+    docs = [PAPER / BUILT, *sorted((PAPER / "archive").glob("*.tex"))]
+    for doc in docs:
+        text = re.sub(r"(?m)(?<!\\)%.*$", "", doc.read_text())
+        for name in sorted(set(re.findall(r"\\input\{tables/([A-Za-z0-9_]+)\}", text))):
+            out.setdefault(name, []).append(str(doc.relative_to(PAPER)))
+    return out
+
+
+# --- 6. the debt ledger ---------------------------------------------------------
+
+IN_SOURCE = "floor in a source artifact, not printed"
+PART = "source artifacts hold part of the floor"
+NONE = "source artifacts hold estimator blocks and no floor row"
+SUMMARY = "drawn from a summary that holds no estimator block"
+CLASSES = {
+    IN_SOURCE: "An artifact the table reads has all three rows. The omission needs a reason "
+    "in words, held in tests/floor_debt.json, or the table is to print them.",
+    PART: "The analysis stored `union_count` beside the methods and neither `trust_trace` "
+    "nor `union_bound`. The missing rows are in no artifact; they come only from running "
+    "the analysis again over the recorded episodes.",
+    NONE: "The battery stored the methods under test and not the floor. No floor row for "
+    "these cells is in any artifact; they come only from running the battery again.",
+    SUMMARY: "The table is drawn from a file of verdicts or derived figures with no "
+    "per-estimator block, so there is no floor row to print from it.",
+}
+
+
+def debt_ledger(tables: dict, census: dict) -> dict:
+    """One row per paper table that reports a method and leaves a floor row out: who reads
+    it, what its sources hold, and why the row is not there. The class is computed; the
+    words for a table whose source does hold the floor are tests/floor_debt.json's."""
+    notes = json.loads(DEBT.read_text()).get("why", {})
+    rows = {}
+    for name, t in tables.items():
+        if not t["floor_not_shown"]:
+            continue
+        matched = sorted(a for a in census if any(fnmatch.fnmatch(a, p) for p in t["sources"]))
+        held = {
+            a: {
+                "blocks": census[a]["blocks"],
+                "with_floor": census[a]["with_floor"],
+                "part_present": census[a]["part_present"],
+            }
+            for a in matched
+        }
+        part = sorted({r for a in matched for r in census[a]["part_present"]})
+        if t["sources_with_floor"]:
+            cls = IN_SOURCE
+        elif part:
+            cls = PART
+        elif matched:
+            cls = NONE
+        else:
+            cls = SUMMARY
+        note = notes.get(name)
+        row = {
+            "read_by": t["read_by"],
+            "in_built_paper": BUILT in t["read_by"],
+            "left_out": t["floor_not_shown"],
+            "sources": t["sources"],
+            "source_blocks": held,
+            "class": cls,
+            # Rows a source holds that the table does not print: work that needs no rerun.
+            "printable_without_a_rerun": (
+                t["floor_not_shown"]
+                if cls == IN_SOURCE
+                else sorted(set(part) & set(t["floor_not_shown"]))
+            ),
+        }
+        if note:
+            row["why"] = note["why"]
+            if "floor_printed_in" in note:
+                beside = note["floor_printed_in"]
+                row["floor_printed_in"] = beside
+                row["floor_printed_in_same_document"] = bool(
+                    tables[beside]["floor_shown"] == list(floor.FLOOR)
+                    and set(t["read_by"]) <= set(tables[beside]["read_by"])
+                )
+        rows[name] = row
+    tally: dict[str, int] = {}
+    for r in rows.values():
+        tally[r["class"]] = tally.get(r["class"], 0) + 1
+    return {
+        "note": "post hoc; no row here is a new number. A class is computed from what the "
+        "table's source artifacts hold.",
+        "classes": CLASSES,
+        "tally": tally,
+        "in_built_paper": sorted(n for n, r in rows.items() if r["in_built_paper"]),
+        "tables": rows,
+    }
+
+
 def paper_tables(census: dict) -> dict:
     sources = paper_sources()
+    readers = table_readers()
     out = {}
     for tex in sorted(TABLES.glob("*.tex")):
         text = tex.read_text()
@@ -288,6 +392,7 @@ def paper_tables(census: dict) -> dict:
         else:
             status = "floor rows left out; no source artifact has them"
         out[tex.stem] = {
+            "read_by": readers.get(tex.stem, []),
             "reports_method": reports_method,
             "floor_shown": shown,
             "floor_not_shown": not_shown if reports_method else [],
@@ -303,6 +408,7 @@ def paper_tables(census: dict) -> dict:
 
 def build() -> dict:
     census, comparisons = census_and_comparisons()
+    tables = paper_tables(census)
     return {
         "decision": "D125",
         "post_hoc": True,
@@ -319,7 +425,8 @@ def build() -> dict:
         "episode_capture": episode_capture(),
         "census": census,
         "comparisons": comparisons,
-        "paper_tables": paper_tables(census),
+        "paper_tables": tables,
+        "debt": debt_ledger(tables, census),
     }
 
 
@@ -499,6 +606,59 @@ def markdown(r: dict) -> str:
     w("")
     for k in sorted(tally):
         w(f"- {k}: {tally[k]}")
+
+    d = r["debt"]
+    w("")
+    w("## 6. The debt: each table that leaves a floor row out, and why")
+    w("")
+    w(
+        f"{len(d['tables'])} tables report a method without all three floor rows "
+        "(`docs/DECISIONS.md` D130). No row is invented to close one: a floor row is printed "
+        "only where an artifact the table reads holds it for the same cells. The class is "
+        "computed from the census of section 4, not typed."
+    )
+    w("")
+    for k, v in d["classes"].items():
+        w(f"- **{k}** ({d['tally'].get(k, 0)}): {v}")
+    w("")
+    built = ", ".join(f"`{n}`" for n in d["in_built_paper"]) or "none"
+    w(
+        f"Read by the built paper (`paper/{BUILT}`): {built}. Every other table below is read "
+        "only by a draft in `paper/archive/`, which `make paper` does not build."
+    )
+    w("")
+    w(
+        "| table | read by | left out | source artifacts (blocks with the floor / blocks) "
+        "| class | printable without a rerun |"
+    )
+    w("|---|---|---|---|---|---|")
+    for name, t in d["tables"].items():
+        src = (
+            "; ".join(
+                f"`{a}` {b['with_floor']}/{b['blocks']}" for a, b in t["source_blocks"].items()
+            )
+            or "; ".join(f"`{x}`" for x in t["sources"]) + " (no estimator block)"
+        )
+        readers = ", ".join(f"`{x}`" for x in t["read_by"]) or "nothing"
+        w(
+            f"| `{name}` | {readers} | {', '.join(f'`{x}`' for x in t['left_out'])} | {src} "
+            f"| {t['class']} "
+            f"| {', '.join(f'`{x}`' for x in t['printable_without_a_rerun']) or '—'} |"
+        )
+    said = {n: t for n, t in d["tables"].items() if "why" in t}
+    if said:
+        w("")
+        w("Reasons in words, from `tests/floor_debt.json`:")
+        w("")
+        for name, t in said.items():
+            line = f"- `{name}`: {t['why']}"
+            if "floor_printed_in" in t:
+                ok = "yes" if t["floor_printed_in_same_document"] else "NO"
+                line += (
+                    f" Floor printed in `{t['floor_printed_in']}`, read by every document "
+                    f"that reads this table: {ok}."
+                )
+            w(line)
     return "\n".join(L) + "\n"
 
 

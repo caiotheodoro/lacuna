@@ -39431,6 +39431,9 @@
  },
  "paper_tables": {
   "auditor": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": false,
    "floor_shown": [],
    "floor_not_shown": [],
@@ -39441,6 +39444,9 @@
    "status": "no method reported"
   },
   "burst_seeds": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -39449,16 +39455,19 @@
     "union_bound"
    ],
    "sources": [
-    "robustness/*.json"
+    "robustness/burst-loss.json",
+    "robustness/episode-dispersion.json",
+    "robustness/final-controls.json",
+    "robustness/interval-comparison.json",
+    "robustness/overdispersion.json"
    ],
-   "sources_with_floor": [
-    "robustness/baselines-bypass.json",
-    "robustness/baselines.json",
-    "robustness/study5-estimator-sensitivity.json"
-   ],
-   "status": "floor rows left out; all three are in a source artifact"
+   "sources_with_floor": [],
+   "status": "floor rows left out; no source artifact has them"
   },
   "bursts": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -39473,6 +39482,7 @@
    "status": "floor rows left out; no source artifact has them"
   },
   "bypass_cf_short": {
+   "read_by": [],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -39487,6 +39497,9 @@
    "status": "floor rows left out; a source artifact has some of them"
   },
   "bypass_counterfactuals": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -39501,6 +39514,9 @@
    "status": "floor rows left out; a source artifact has some of them"
   },
   "bypass_posthoc": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -39518,6 +39534,7 @@
    "status": "floor rows left out; a source artifact has some of them"
   },
   "bypass_short": {
+   "read_by": [],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -39535,6 +39552,9 @@
    "status": "floor rows left out; a source artifact has some of them"
   },
   "bypass_verdicts": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [
     "union_count"
@@ -39553,6 +39573,9 @@
    "status": "floor rows left out; no source artifact has them"
   },
   "cheaper_canary": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -39569,29 +39592,31 @@
    "status": "floor rows left out; all three are in a source artifact"
   },
   "cheaper_checks": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
-   "floor_shown": [],
-   "floor_not_shown": [
+   "floor_shown": [
     "trust_trace",
     "union_count",
     "union_bound"
    ],
+   "floor_not_shown": [],
    "sources": [
     "robustness/baselines.json"
    ],
    "sources_with_floor": [
     "robustness/baselines.json"
    ],
-   "status": "floor rows left out; all three are in a source artifact"
+   "status": "floor shown"
   },
   "configs": {
-   "reports_method": true,
-   "floor_shown": [],
-   "floor_not_shown": [
-    "trust_trace",
-    "union_count",
-    "union_bound"
+   "read_by": [
+    "archive/lacuna.tex"
    ],
+   "reports_method": false,
+   "floor_shown": [],
+   "floor_not_shown": [],
    "sources": [
     "thinning/*.json",
     "thinning/confirm-falsepos.json",
@@ -39624,9 +39649,12 @@
     "thinning/var-supp-s2.json",
     "thinning/var-supp-s3.json"
    ],
-   "status": "floor rows left out; all three are in a source artifact"
+   "status": "no method reported"
   },
   "confirm": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [
     "trust_trace",
@@ -39643,6 +39671,9 @@
    "status": "floor shown"
   },
   "controls": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -39657,22 +39688,28 @@
    "status": "floor rows left out; no source artifact has them"
   },
   "coupling": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
-   "floor_shown": [],
-   "floor_not_shown": [
+   "floor_shown": [
     "trust_trace",
     "union_count",
     "union_bound"
    ],
+   "floor_not_shown": [],
    "sources": [
     "thinning/long-30.bootstrap.json"
    ],
    "sources_with_floor": [
     "thinning/long-30.bootstrap.json"
    ],
-   "status": "floor rows left out; all three are in a source artifact"
+   "status": "floor shown"
   },
   "episode_dispersion": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -39687,6 +39724,9 @@
    "status": "floor rows left out; no source artifact has them"
   },
   "falsegap": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -39701,22 +39741,28 @@
    "status": "floor rows left out; no source artifact has them"
   },
   "falsepos": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
-   "floor_shown": [],
-   "floor_not_shown": [
+   "floor_shown": [
     "trust_trace",
     "union_count",
     "union_bound"
    ],
+   "floor_not_shown": [],
    "sources": [
     "thinning/confirm-falsepos.json"
    ],
    "sources_with_floor": [
     "thinning/confirm-falsepos.json"
    ],
-   "status": "floor rows left out; all three are in a source artifact"
+   "status": "floor shown"
   },
   "hidden_key": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -39731,6 +39777,9 @@
    "status": "floor rows left out; no source artifact has them"
   },
   "hypotheses": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [
     "union_count"
@@ -39746,6 +39795,9 @@
    "status": "floor rows left out; no source artifact has them"
   },
   "interval_comparison": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -39760,6 +39812,9 @@
    "status": "floor rows left out; no source artifact has them"
   },
   "linkage_arms": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -39774,6 +39829,7 @@
    "status": "floor rows left out; no source artifact has them"
   },
   "linkage_short": {
+   "read_by": [],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -39788,40 +39844,47 @@
    "status": "floor rows left out; no source artifact has them"
   },
   "live": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [
-    "union_count"
-   ],
-   "floor_not_shown": [
     "trust_trace",
+    "union_count",
     "union_bound"
    ],
+   "floor_not_shown": [],
    "sources": [
     "thinning/long-30.bootstrap.json"
    ],
    "sources_with_floor": [
     "thinning/long-30.bootstrap.json"
    ],
-   "status": "floor rows left out; all three are in a source artifact"
+   "status": "floor shown"
   },
   "mnar": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [
-    "union_count"
-   ],
-   "floor_not_shown": [
     "trust_trace",
+    "union_count",
     "union_bound"
    ],
+   "floor_not_shown": [],
    "sources": [
     "thinning/confirm-mnar.json"
    ],
    "sources_with_floor": [
     "thinning/confirm-mnar.json"
    ],
-   "status": "floor rows left out; all three are in a source artifact"
+   "status": "floor shown"
   },
   "mnar_dose": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -39836,13 +39899,16 @@
    "status": "floor rows left out; no source artifact has them"
   },
   "mnar_strat": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
-   "floor_shown": [],
-   "floor_not_shown": [
+   "floor_shown": [
     "trust_trace",
     "union_count",
     "union_bound"
    ],
+   "floor_not_shown": [],
    "sources": [
     "thinning/confirm-mnar-hidden.json",
     "thinning/confirm-mnar-strat.json"
@@ -39851,9 +39917,12 @@
     "thinning/confirm-mnar-hidden.json",
     "thinning/confirm-mnar-strat.json"
    ],
-   "status": "floor rows left out; all three are in a source artifact"
+   "status": "floor shown"
   },
   "new_loss": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -39868,6 +39937,9 @@
    "status": "floor rows left out; no source artifact has them"
   },
   "outages": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -39882,6 +39954,9 @@
    "status": "floor rows left out; no source artifact has them"
   },
   "overdispersion": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -39896,6 +39971,9 @@
    "status": "floor rows left out; no source artifact has them"
   },
   "power": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -39910,6 +39988,9 @@
    "status": "floor rows left out; no source artifact has them"
   },
   "precision": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -39924,6 +40005,7 @@
    "status": "floor rows left out; no source artifact has them"
   },
   "quasi_short": {
+   "read_by": [],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -39938,6 +40020,9 @@
    "status": "floor rows left out; no source artifact has them"
   },
   "session_and_phase": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -39952,23 +40037,28 @@
    "status": "floor rows left out; no source artifact has them"
   },
   "sim": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [
-    "union_count"
-   ],
-   "floor_not_shown": [
     "trust_trace",
+    "union_count",
     "union_bound"
    ],
+   "floor_not_shown": [],
    "sources": [
     "sim_coverage.json"
    ],
    "sources_with_floor": [
     "sim_coverage.json"
    ],
-   "status": "floor rows left out; all three are in a source artifact"
+   "status": "floor shown"
   },
   "sim_extra": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": false,
    "floor_shown": [],
    "floor_not_shown": [],
@@ -39981,6 +40071,10 @@
    "status": "no method reported"
   },
   "study4_clustered": {
+   "read_by": [
+    "archive/lacuna-workshop.tex",
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -39998,6 +40092,9 @@
    "status": "floor rows left out; a source artifact has some of them"
   },
   "study4_runs": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": false,
    "floor_shown": [],
    "floor_not_shown": [],
@@ -40011,6 +40108,9 @@
    "status": "no method reported"
   },
   "study4_short": {
+   "read_by": [
+    "archive/lacuna-workshop.tex"
+   ],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -40028,6 +40128,9 @@
    "status": "floor rows left out; a source artifact has some of them"
   },
   "study4_verdicts": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -40045,6 +40148,9 @@
    "status": "floor rows left out; a source artifact has some of them"
   },
   "study5_conditions": {
+   "read_by": [
+    "lacuna-v1.tex"
+   ],
    "reports_method": false,
    "floor_shown": [],
    "floor_not_shown": [],
@@ -40058,6 +40164,9 @@
    "status": "no method reported"
   },
   "study5_host": {
+   "read_by": [
+    "lacuna-v1.tex"
+   ],
    "reports_method": false,
    "floor_shown": [],
    "floor_not_shown": [],
@@ -40071,6 +40180,9 @@
    "status": "no method reported"
   },
   "study5_pools": {
+   "read_by": [
+    "lacuna-v1.tex"
+   ],
    "reports_method": true,
    "floor_shown": [
     "trust_trace",
@@ -40091,6 +40203,9 @@
    "status": "floor shown"
   },
   "study5_predictions": {
+   "read_by": [
+    "lacuna-v1.tex"
+   ],
    "reports_method": true,
    "floor_shown": [
     "union_count"
@@ -40109,6 +40224,9 @@
    "status": "floor rows left out; all three are in a source artifact"
   },
   "study5_s1": {
+   "read_by": [
+    "lacuna-v1.tex"
+   ],
    "reports_method": true,
    "floor_shown": [
     "trust_trace",
@@ -40126,6 +40244,9 @@
    "status": "floor shown"
   },
   "study5_set_aside": {
+   "read_by": [
+    "lacuna-v1.tex"
+   ],
    "reports_method": false,
    "floor_shown": [],
    "floor_not_shown": [],
@@ -40140,6 +40261,9 @@
    "status": "no method reported"
   },
   "supplement": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -40154,6 +40278,9 @@
    "status": "floor rows left out; no source artifact has them"
   },
   "transfer": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -40169,6 +40296,9 @@
    "status": "floor rows left out; no source artifact has them"
   },
   "transfer_density": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": false,
    "floor_shown": [],
    "floor_not_shown": [],
@@ -40179,6 +40309,9 @@
    "status": "no method reported"
   },
   "transfer_mech": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [],
    "floor_not_shown": [
@@ -40193,6 +40326,9 @@
    "status": "floor rows left out; no source artifact has them"
   },
   "v1_earlier": {
+   "read_by": [
+    "lacuna-v1.tex"
+   ],
    "reports_method": true,
    "floor_shown": [
     "trust_trace",
@@ -40216,6 +40352,9 @@
    "status": "floor shown"
   },
   "worst": {
+   "read_by": [
+    "archive/lacuna.tex"
+   ],
    "reports_method": true,
    "floor_shown": [
     "union_count",
@@ -40229,6 +40368,889 @@
    ],
    "sources_with_floor": [],
    "status": "floor rows left out; no source artifact has them"
+  }
+ },
+ "debt": {
+  "note": "post hoc; no row here is a new number. A class is computed from what the table's source artifacts hold.",
+  "classes": {
+   "floor in a source artifact, not printed": "An artifact the table reads has all three rows. The omission needs a reason in words, held in tests/floor_debt.json, or the table is to print them.",
+   "source artifacts hold part of the floor": "The analysis stored `union_count` beside the methods and neither `trust_trace` nor `union_bound`. The missing rows are in no artifact; they come only from running the analysis again over the recorded episodes.",
+   "source artifacts hold estimator blocks and no floor row": "The battery stored the methods under test and not the floor. No floor row for these cells is in any artifact; they come only from running the battery again.",
+   "drawn from a summary that holds no estimator block": "The table is drawn from a file of verdicts or derived figures with no per-estimator block, so there is no floor row to print from it."
+  },
+  "tally": {
+   "source artifacts hold estimator blocks and no floor row": 17,
+   "source artifacts hold part of the floor": 8,
+   "floor in a source artifact, not printed": 2,
+   "drawn from a summary that holds no estimator block": 5
+  },
+  "in_built_paper": [
+   "study5_predictions"
+  ],
+  "tables": {
+   "burst_seeds": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/burst-loss.json",
+     "robustness/episode-dispersion.json",
+     "robustness/final-controls.json",
+     "robustness/interval-comparison.json",
+     "robustness/overdispersion.json"
+    ],
+    "source_blocks": {
+     "robustness/burst-loss.json": {
+      "blocks": 40,
+      "with_floor": 0,
+      "part_present": []
+     },
+     "robustness/episode-dispersion.json": {
+      "blocks": 20,
+      "with_floor": 0,
+      "part_present": []
+     },
+     "robustness/final-controls.json": {
+      "blocks": 37,
+      "with_floor": 0,
+      "part_present": []
+     },
+     "robustness/interval-comparison.json": {
+      "blocks": 15,
+      "with_floor": 0,
+      "part_present": []
+     },
+     "robustness/overdispersion.json": {
+      "blocks": 21,
+      "with_floor": 0,
+      "part_present": []
+     }
+    },
+    "class": "source artifacts hold estimator blocks and no floor row",
+    "printable_without_a_rerun": []
+   },
+   "bursts": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/burst-loss.json"
+    ],
+    "source_blocks": {
+     "robustness/burst-loss.json": {
+      "blocks": 40,
+      "with_floor": 0,
+      "part_present": []
+     }
+    },
+    "class": "source artifacts hold estimator blocks and no floor row",
+    "printable_without_a_rerun": []
+   },
+   "bypass_cf_short": {
+    "read_by": [],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/bypass-counterfactuals.json"
+    ],
+    "source_blocks": {
+     "robustness/bypass-counterfactuals.json": {
+      "blocks": 42,
+      "with_floor": 0,
+      "part_present": [
+       "union_count"
+      ]
+     }
+    },
+    "class": "source artifacts hold part of the floor",
+    "printable_without_a_rerun": [
+     "union_count"
+    ]
+   },
+   "bypass_counterfactuals": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/bypass-counterfactuals.json"
+    ],
+    "source_blocks": {
+     "robustness/bypass-counterfactuals.json": {
+      "blocks": 42,
+      "with_floor": 0,
+      "part_present": [
+       "union_count"
+      ]
+     }
+    },
+    "class": "source artifacts hold part of the floor",
+    "printable_without_a_rerun": [
+     "union_count"
+    ]
+   },
+   "bypass_posthoc": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/bypass-analysis-bypass-l1.json",
+     "robustness/bypass-analysis-bypass-llm.json",
+     "robustness/bypass-analysis-confirm.json",
+     "robustness/bypass-verdicts.json"
+    ],
+    "source_blocks": {
+     "robustness/bypass-analysis-bypass-l1.json": {
+      "blocks": 9,
+      "with_floor": 0,
+      "part_present": [
+       "union_count"
+      ]
+     },
+     "robustness/bypass-analysis-bypass-llm.json": {
+      "blocks": 9,
+      "with_floor": 0,
+      "part_present": [
+       "union_count"
+      ]
+     },
+     "robustness/bypass-analysis-confirm.json": {
+      "blocks": 9,
+      "with_floor": 0,
+      "part_present": [
+       "union_count"
+      ]
+     }
+    },
+    "class": "source artifacts hold part of the floor",
+    "printable_without_a_rerun": [
+     "union_count"
+    ]
+   },
+   "bypass_short": {
+    "read_by": [],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/bypass-analysis-bypass-l1.json",
+     "robustness/bypass-analysis-bypass-llm.json",
+     "robustness/bypass-analysis-confirm.json",
+     "robustness/bypass-verdicts.json"
+    ],
+    "source_blocks": {
+     "robustness/bypass-analysis-bypass-l1.json": {
+      "blocks": 9,
+      "with_floor": 0,
+      "part_present": [
+       "union_count"
+      ]
+     },
+     "robustness/bypass-analysis-bypass-llm.json": {
+      "blocks": 9,
+      "with_floor": 0,
+      "part_present": [
+       "union_count"
+      ]
+     },
+     "robustness/bypass-analysis-confirm.json": {
+      "blocks": 9,
+      "with_floor": 0,
+      "part_present": [
+       "union_count"
+      ]
+     }
+    },
+    "class": "source artifacts hold part of the floor",
+    "printable_without_a_rerun": [
+     "union_count"
+    ]
+   },
+   "bypass_verdicts": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/bypass-analysis-bypass-l1.json",
+     "robustness/bypass-analysis-bypass-llm.json",
+     "robustness/bypass-analysis-confirm.json",
+     "robustness/bypass-verdicts.json"
+    ],
+    "source_blocks": {
+     "robustness/bypass-analysis-bypass-l1.json": {
+      "blocks": 9,
+      "with_floor": 0,
+      "part_present": [
+       "union_count"
+      ]
+     },
+     "robustness/bypass-analysis-bypass-llm.json": {
+      "blocks": 9,
+      "with_floor": 0,
+      "part_present": [
+       "union_count"
+      ]
+     },
+     "robustness/bypass-analysis-confirm.json": {
+      "blocks": 9,
+      "with_floor": 0,
+      "part_present": [
+       "union_count"
+      ]
+     }
+    },
+    "class": "source artifacts hold part of the floor",
+    "printable_without_a_rerun": []
+   },
+   "cheaper_canary": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/baselines.json"
+    ],
+    "source_blocks": {
+     "robustness/baselines.json": {
+      "blocks": 70,
+      "with_floor": 70,
+      "part_present": []
+     }
+    },
+    "class": "floor in a source artifact, not printed",
+    "printable_without_a_rerun": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "why": "Both columns are scored on the canary arm's own thinned draw of each replicate (scripts/baselines_battery.py: `canary_joint@...` and `ll_bic@canary_world`). artifacts/robustness/baselines.json stores `trust_trace`, `union_count` and `union_bound` on the plain draw of the same replicate only, and no floor row keyed `@canary_world`. The stored rows are a different loss draw from the one these columns are paired on, so they are not printed as this table's floor; the floor on the canary draw comes only from running the battery again. `cheaper_checks` prints the plain-draw floor for three of this table's cells (per-record k = 5, 1.8 times, third-action)."
+   },
+   "controls": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/final-controls.json"
+    ],
+    "source_blocks": {
+     "robustness/final-controls.json": {
+      "blocks": 37,
+      "with_floor": 0,
+      "part_present": []
+     }
+    },
+    "class": "source artifacts hold estimator blocks and no floor row",
+    "printable_without_a_rerun": []
+   },
+   "episode_dispersion": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/episode-dispersion.json"
+    ],
+    "source_blocks": {
+     "robustness/episode-dispersion.json": {
+      "blocks": 20,
+      "with_floor": 0,
+      "part_present": []
+     }
+    },
+    "class": "source artifacts hold estimator blocks and no floor row",
+    "printable_without_a_rerun": []
+   },
+   "falsegap": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/falsegap-battery.json"
+    ],
+    "source_blocks": {
+     "robustness/falsegap-battery.json": {
+      "blocks": 88,
+      "with_floor": 0,
+      "part_present": []
+     }
+    },
+    "class": "source artifacts hold estimator blocks and no floor row",
+    "printable_without_a_rerun": []
+   },
+   "hidden_key": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/mnar-dose.json"
+    ],
+    "source_blocks": {
+     "robustness/mnar-dose.json": {
+      "blocks": 21,
+      "with_floor": 0,
+      "part_present": []
+     }
+    },
+    "class": "source artifacts hold estimator blocks and no floor row",
+    "printable_without_a_rerun": []
+   },
+   "hypotheses": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_bound"
+    ],
+    "sources": [
+     "hypotheses.json"
+    ],
+    "source_blocks": {},
+    "class": "drawn from a summary that holds no estimator block",
+    "printable_without_a_rerun": []
+   },
+   "interval_comparison": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/interval-comparison.json"
+    ],
+    "source_blocks": {
+     "robustness/interval-comparison.json": {
+      "blocks": 15,
+      "with_floor": 0,
+      "part_present": []
+     }
+    },
+    "class": "source artifacts hold estimator blocks and no floor row",
+    "printable_without_a_rerun": []
+   },
+   "linkage_arms": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/linkage-arms.json"
+    ],
+    "source_blocks": {
+     "robustness/linkage-arms.json": {
+      "blocks": 132,
+      "with_floor": 0,
+      "part_present": []
+     }
+    },
+    "class": "source artifacts hold estimator blocks and no floor row",
+    "printable_without_a_rerun": []
+   },
+   "linkage_short": {
+    "read_by": [],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/linkage-arms.json"
+    ],
+    "source_blocks": {
+     "robustness/linkage-arms.json": {
+      "blocks": 132,
+      "with_floor": 0,
+      "part_present": []
+     }
+    },
+    "class": "source artifacts hold estimator blocks and no floor row",
+    "printable_without_a_rerun": []
+   },
+   "mnar_dose": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/mnar-dose.json"
+    ],
+    "source_blocks": {
+     "robustness/mnar-dose.json": {
+      "blocks": 21,
+      "with_floor": 0,
+      "part_present": []
+     }
+    },
+    "class": "source artifacts hold estimator blocks and no floor row",
+    "printable_without_a_rerun": []
+   },
+   "new_loss": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/new-loss.json"
+    ],
+    "source_blocks": {
+     "robustness/new-loss.json": {
+      "blocks": 576,
+      "with_floor": 0,
+      "part_present": []
+     }
+    },
+    "class": "source artifacts hold estimator blocks and no floor row",
+    "printable_without_a_rerun": []
+   },
+   "outages": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/final-controls.json"
+    ],
+    "source_blocks": {
+     "robustness/final-controls.json": {
+      "blocks": 37,
+      "with_floor": 0,
+      "part_present": []
+     }
+    },
+    "class": "source artifacts hold estimator blocks and no floor row",
+    "printable_without_a_rerun": []
+   },
+   "overdispersion": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/overdispersion.json"
+    ],
+    "source_blocks": {
+     "robustness/overdispersion.json": {
+      "blocks": 21,
+      "with_floor": 0,
+      "part_present": []
+     }
+    },
+    "class": "source artifacts hold estimator blocks and no floor row",
+    "printable_without_a_rerun": []
+   },
+   "power": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "derived.json"
+    ],
+    "source_blocks": {},
+    "class": "drawn from a summary that holds no estimator block",
+    "printable_without_a_rerun": []
+   },
+   "precision": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/precision.json"
+    ],
+    "source_blocks": {
+     "robustness/precision.json": {
+      "blocks": 8,
+      "with_floor": 0,
+      "part_present": []
+     }
+    },
+    "class": "source artifacts hold estimator blocks and no floor row",
+    "printable_without_a_rerun": []
+   },
+   "quasi_short": {
+    "read_by": [],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/interval-comparison.json"
+    ],
+    "source_blocks": {
+     "robustness/interval-comparison.json": {
+      "blocks": 15,
+      "with_floor": 0,
+      "part_present": []
+     }
+    },
+    "class": "source artifacts hold estimator blocks and no floor row",
+    "printable_without_a_rerun": []
+   },
+   "session_and_phase": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/session-and-phase.json"
+    ],
+    "source_blocks": {
+     "robustness/session-and-phase.json": {
+      "blocks": 14,
+      "with_floor": 0,
+      "part_present": []
+     }
+    },
+    "class": "source artifacts hold estimator blocks and no floor row",
+    "printable_without_a_rerun": []
+   },
+   "study4_clustered": {
+    "read_by": [
+     "archive/lacuna-workshop.tex",
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/study4-adversary-s4-l2.json",
+     "robustness/study4-adversary-s4-neutral.json",
+     "robustness/study4-adversary-s4-qwen-bypass.json",
+     "robustness/study4-verdicts.json"
+    ],
+    "source_blocks": {
+     "robustness/study4-adversary-s4-l2.json": {
+      "blocks": 23,
+      "with_floor": 0,
+      "part_present": [
+       "union_count"
+      ]
+     },
+     "robustness/study4-adversary-s4-neutral.json": {
+      "blocks": 23,
+      "with_floor": 0,
+      "part_present": [
+       "union_count"
+      ]
+     },
+     "robustness/study4-adversary-s4-qwen-bypass.json": {
+      "blocks": 23,
+      "with_floor": 0,
+      "part_present": [
+       "union_count"
+      ]
+     }
+    },
+    "class": "source artifacts hold part of the floor",
+    "printable_without_a_rerun": [
+     "union_count"
+    ]
+   },
+   "study4_short": {
+    "read_by": [
+     "archive/lacuna-workshop.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/study4-adversary-s4-l2.json",
+     "robustness/study4-adversary-s4-neutral.json",
+     "robustness/study4-adversary-s4-qwen-bypass.json",
+     "robustness/study4-verdicts.json"
+    ],
+    "source_blocks": {
+     "robustness/study4-adversary-s4-l2.json": {
+      "blocks": 23,
+      "with_floor": 0,
+      "part_present": [
+       "union_count"
+      ]
+     },
+     "robustness/study4-adversary-s4-neutral.json": {
+      "blocks": 23,
+      "with_floor": 0,
+      "part_present": [
+       "union_count"
+      ]
+     },
+     "robustness/study4-adversary-s4-qwen-bypass.json": {
+      "blocks": 23,
+      "with_floor": 0,
+      "part_present": [
+       "union_count"
+      ]
+     }
+    },
+    "class": "source artifacts hold part of the floor",
+    "printable_without_a_rerun": [
+     "union_count"
+    ]
+   },
+   "study4_verdicts": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/study4-adversary-s4-l2.json",
+     "robustness/study4-adversary-s4-neutral.json",
+     "robustness/study4-adversary-s4-qwen-bypass.json",
+     "robustness/study4-verdicts.json"
+    ],
+    "source_blocks": {
+     "robustness/study4-adversary-s4-l2.json": {
+      "blocks": 23,
+      "with_floor": 0,
+      "part_present": [
+       "union_count"
+      ]
+     },
+     "robustness/study4-adversary-s4-neutral.json": {
+      "blocks": 23,
+      "with_floor": 0,
+      "part_present": [
+       "union_count"
+      ]
+     },
+     "robustness/study4-adversary-s4-qwen-bypass.json": {
+      "blocks": 23,
+      "with_floor": 0,
+      "part_present": [
+       "union_count"
+      ]
+     }
+    },
+    "class": "source artifacts hold part of the floor",
+    "printable_without_a_rerun": [
+     "union_count"
+    ]
+   },
+   "study5_predictions": {
+    "read_by": [
+     "lacuna-v1.tex"
+    ],
+    "in_built_paper": true,
+    "left_out": [
+     "trust_trace",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/study5-verdicts.json",
+     "study5/confirm.json"
+    ],
+    "source_blocks": {
+     "study5/confirm.json": {
+      "blocks": 12,
+      "with_floor": 12,
+      "part_present": []
+     }
+    },
+    "class": "floor in a source artifact, not printed",
+    "printable_without_a_rerun": [
+     "trust_trace",
+     "union_bound"
+    ],
+    "why": "A table of the registered predictions and whether each was right, one row per prediction and none per estimator; `union_count` is named as P2's comparator. The coverage of the three floor rows on the same 277 runs is in `study5_s1`, from the same artifacts. The table is read by the built paper, whose sources are hashed in paper/lacuna-v1.build.json, so adding rows to it is a rebuild of the paper and is left to the owner.",
+    "floor_printed_in": "study5_s1",
+    "floor_printed_in_same_document": true
+   },
+   "supplement": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "supplement-variance.json"
+    ],
+    "source_blocks": {},
+    "class": "drawn from a summary that holds no estimator block",
+    "printable_without_a_rerun": []
+   },
+   "transfer": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/transfer-precision.json",
+     "transfer_hypotheses.json"
+    ],
+    "source_blocks": {
+     "robustness/transfer-precision.json": {
+      "blocks": 8,
+      "with_floor": 0,
+      "part_present": []
+     }
+    },
+    "class": "source artifacts hold estimator blocks and no floor row",
+    "printable_without_a_rerun": []
+   },
+   "transfer_mech": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace",
+     "union_count",
+     "union_bound"
+    ],
+    "sources": [
+     "robustness/transfer-mechanism.json"
+    ],
+    "source_blocks": {},
+    "class": "drawn from a summary that holds no estimator block",
+    "printable_without_a_rerun": []
+   },
+   "worst": {
+    "read_by": [
+     "archive/lacuna.tex"
+    ],
+    "in_built_paper": false,
+    "left_out": [
+     "trust_trace"
+    ],
+    "sources": [
+     "derived.json"
+    ],
+    "source_blocks": {},
+    "class": "drawn from a summary that holds no estimator block",
+    "printable_without_a_rerun": []
+   }
   }
  }
 }
