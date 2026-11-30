@@ -1,7 +1,7 @@
 # Targets are the table of contents. validate needs no key, no GPU, no network.
 # PYTHONPATH: uv's editable .pth is flagged hidden on macOS and Python 3.13 skips it.
 export PYTHONPATH := $(CURDIR)/src
-.PHONY: help install lint test sim sim-smoke privacy-gate validate repro-headline card paper paper-check dataset rig-smoke dist-check
+.PHONY: help install lint test sim sim-smoke privacy-gate validate repro-headline card paper paper-check dataset rig-smoke dist-check floor floor-check
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -28,6 +28,12 @@ privacy-gate: ## Fail if a key-shaped string is in a tracked or untracked non-ig
 	if echo "$$files" | xargs grep -nE '(sk-[A-Za-z0-9]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|Bearer [A-Za-z0-9._-]{20,}|AKIA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,})' -- 2>/dev/null; then \
 	  echo "privacy-gate: secret-looking string found" >&2; exit 1; fi; \
 	echo "privacy-gate: clean"
+
+floor: ## Rewrite artifacts/floor/report.json and docs/FLOOR-REPORT.md: capture, noncoverage, every method against the floor.
+	uv run python scripts/floor_report.py
+
+floor-check: ## Fail if the floor report is stale. Also run by `make test`.
+	uv run python scripts/floor_report.py --check
 
 card: ## Rewrite MEASUREMENT_CARD.json from the artifacts on disk.
 	uv run python scripts/make_card.py
