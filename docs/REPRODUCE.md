@@ -71,6 +71,32 @@ steps: a verdict of `reproduced` with a failed or unavailable step in it fails t
 A report is about the commit it names. Commits after it that change what a step reads
 are not covered until the script is run again.
 
+## Reruns outside `make repro-fresh`, and what stopped (D130)
+
+One Linux x86-64 machine, 2026-11-30 UTC, on the branch `hillclimb/w2/lacuna-repro-completion`.
+What passed, what was fixed and what did not finish:
+
+| Target | Outcome | Record |
+|---|---|---|
+| `make rig-smoke` | passed, integrity ok, at commit `b9da59d` | `tests/fixtures/repro/rig_smoke.json` (`scripts/repro_record.py rig-smoke`) |
+| `make repro-headline` | passed as `envelope`, not exact: H1-H4, `fin_mid` and the estimators with no W1:W2 term match; cells at `fin_mid_rho100` differ inside D121's envelope | none committed: the run's report was not kept |
+| `make repro-fresh` at `265db20` | `paper` failed: the committed `paper/lacuna-v1.build.json` named an epoch earlier than the merge `b9da59d`, the last commit touching the paper's sources. Fixed in `d2bf463` by recording the build | none committed |
+| `make repro-fresh` at `d2bf463` | install, lint, test, privacy-gate, card, tables, figures, paper, paper-check and dist-check passed; `repro-headline` and `dataset` had not finished when the work was stopped | none committed: no report is written until the run ends |
+| `make dataset` | the build stopped at three unplaced wave-1 artifacts; fixed in `265db20`. After the fix the build and the release check pass; the publish dry-run's own run of the dataset tests hit its 1800 s limit (`scripts/publish_dataset.py`) with three other jobs on the machine. Not passed | none |
+| `make sim` | a rerun at 500 reps, seed 2026 had not finished after about an hour on one core and was not compared with `artifacts/sim_coverage.json`. Not reproduced, not refuted | none |
+
+Friction that is the machine's, not the repository's:
+
+- Docker Hub answered 429 to the machine's address. `rig/` pins its images by digest and
+  is not edited; the two Docker Hub images were pulled by those digests through the
+  `mirror.gcr.io` registry mirror (`registry-mirrors` in the daemon's configuration, then
+  `docker pull <image>@sha256:...` before the build). A pull by digest is
+  content-addressed, so the images are the pinned ones; the record's image ids are
+  checked against `rig/compose.yaml` by `tests/test_repro_record.py`.
+- After a merge that touches `paper/lacuna-v1.tex`, `refs.bib`, `tables` or `figures`,
+  `make paper` takes `SOURCE_DATE_EPOCH` from the merge commit, which does not exist
+  while the merge is being made. The build is recorded in a commit after the merge.
+
 ## What a clone cannot regenerate
 
 - The live episodes (`artifacts/episodes/`) and the study-5 rig runs came from models
