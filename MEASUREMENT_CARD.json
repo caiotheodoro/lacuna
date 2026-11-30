@@ -1785,6 +1785,13 @@
     "registered_mean_interval_score": 36.09,
     "registered_median_width": 32.0,
     "runs": 277,
+    "s2": {
+      "placebo_covered": 50,
+      "placebo_mean_interval_score": 16.392,
+      "registered_covered": 49,
+      "registered_mean_interval_score": 18.745,
+      "runs": 51
+    },
     "source": "artifacts/robustness/study5-posthoc5.json (scripts/study5_posthoc5.py)"
   },
   "supplement": {

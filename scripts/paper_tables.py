@@ -2439,6 +2439,38 @@ S5_FIGURE_OTHERS = (
 S5_FIGURE_ERRORS = ("ll_sa_hom", "seq_gap_tail", "chapman_sa", "union_count", "trust_trace")
 
 
+S5_POSTHOC5 = "robustness/study5-posthoc5.json"
+S5_PLACEBO = "placebo_union_plus_the_run_s_registered_width"
+
+
+def _s5_placebo_row(cond: str, primary: dict) -> dict | None:
+    """The post hoc placebo of `artifacts/robustness/study5-posthoc5.json` (D129) as a row of the
+    figure's first panel: an interval of the run's registered width started at the union
+    count, scored by the registered coverage rule. It is not an estimator and has no
+    point, so it is in no row of the second panel. None if the artifact is not there."""
+    post = load(S5_POSTHOC5)
+    if not post:
+        return None
+    by = post["by_condition"][cond]
+    m, reg = by[S5_PLACEBO], by["registered_interval"]
+    # The placebo is beside the same runs and the same registered interval as the row above.
+    assert (m["runs"], reg["runs"], reg["covered"]) == (
+        primary["runs"],
+        primary["runs"],
+        primary["covered"],
+    )
+    return {
+        "label": "post hoc placebo: union_count + that width",
+        "estimator": "placebo",
+        "covered": m["covered"],
+        "runs": m["runs"],
+        "value": m["covered"] / m["runs"],
+        "lo": m["wilson_lo"],
+        "hi": m["wilson_hi"],
+        "style": "placebo",
+    }
+
+
 def study5_results_rows() -> dict | None:
     """What study 5's results figure draws, with no plotting library. None if an artifact
     is missing.
@@ -2446,9 +2478,11 @@ def study5_results_rows() -> dict | None:
     `coverage`: one row a bar. The first rows are the failure map's study-5 rows (the
     primary on the runs left, on all runs planned with those set aside as not covered,
     and, post hoc from `artifacts/study5/posthoc3.json`, with those set aside that left a
-    record as scored); then the methods of S5_FIGURE_OTHERS on the runs left. Each has
-    its counts and the artifact's Wilson 95% interval; nothing is computed but a count
-    over a count. `style` is `study5`, `study5_post_hoc`, `comparator` or `floor`.
+    record as scored); then the post hoc placebo of `artifacts/robustness/study5-posthoc5.json`,
+    which is an interval of the registered width with no estimate in it; then the methods
+    of S5_FIGURE_OTHERS on the runs left. Each has its counts and the artifact's Wilson
+    95% interval; nothing is computed but a count over a count. `style` is `study5`,
+    `study5_post_hoc`, `placebo`, `comparator` or `floor`.
 
     `errors`: for each method of S5_FIGURE_ERRORS, the error of its point in every run
     left of the primary condition, as `artifacts/study5/confirm.json` records it per run,
@@ -2486,6 +2520,9 @@ def study5_results_rows() -> dict | None:
                 "style": "study5_post_hoc" if cell["post_hoc"] else "study5",
             }
         )
+    placebo = _s5_placebo_row(cond, est[primary])
+    if placebo:
+        coverage.append(placebo)
     for name, cls, role in S5_FIGURE_OTHERS:
         m = est[name]
         assert m["runs"] == est[primary]["runs"]
