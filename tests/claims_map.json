@@ -1252,6 +1252,92 @@
         "registered_interval",
         "mean_interval_score"
       ]
+    },
+    {
+      "context": "(`chapman_sa`) covered [[9]] of the 51 runs left",
+      "source": "artifacts/robustness/study5-posthoc6.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "without_the_end_state",
+        "covered"
+      ]
+    },
+    {
+      "context": "covered 9 of the [[51]] runs left and missed",
+      "source": "artifacts/robustness/study5-posthoc6.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "without_the_end_state",
+        "runs"
+      ]
+    },
+    {
+      "context": "both sides, [[23]] intervals below",
+      "source": "artifacts/robustness/study5-posthoc6.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "without_the_end_state",
+        "interval_ends_below_the_true_count"
+      ]
+    },
+    {
+      "context": "true count and [[19]] above it",
+      "source": "artifacts/robustness/study5-posthoc6.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "without_the_end_state",
+        "interval_starts_above_the_true_count"
+      ]
+    },
+    {
+      "context": "mean error of +[[2.4]] actions",
+      "source": "artifacts/robustness/study5-posthoc6.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "without_the_end_state",
+        "error",
+        "mean"
+      ]
+    },
+    {
+      "context": "(median absolute error [[29.5]])",
+      "source": "artifacts/robustness/study5-posthoc6.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "without_the_end_state",
+        "error",
+        "median_abs"
+      ]
+    },
+    {
+      "context": "its error is -[[0.657]], against",
+      "source": "artifacts/robustness/study5-posthoc6.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "without_the_end_state",
+        "overlap_against_error",
+        "spearman_rho"
+      ],
+      "transform": "abs"
+    },
+    {
+      "context": "against -[[0.04]] for the registered estimate",
+      "source": "artifacts/robustness/study5-posthoc6.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "registered",
+        "overlap_against_error",
+        "spearman_rho"
+      ],
+      "transform": "abs"
     }
   ],
   "paper_abstract": {

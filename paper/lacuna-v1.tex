@@ -120,7 +120,8 @@ the plain interval gives 0.566, the wider interval that the live study registers
 last two on another set of loss seeds, as 0.254 and 0.574.
 \item \textbf{Which witness carries the count.} A record of the end state is what makes
 the missing actions countable: with the two telemetry logs alone the interval covered 10
-of the same 277 runs (\S\ref{sec:s5results}).
+of the same 277 runs, and 9 of 51 where each relay had its own outage, a condition with
+no criterion (\S\ref{sec:s5results}).
 \item \textbf{Six conditions a design review can check.} None can be read off an
 estimate; a small tool checks part of them from a map of a deployment's logs
 (\S\ref{sec:when}).
@@ -746,6 +747,27 @@ against both baselines: 4 wins and a tie against \texttt{seq\_gap\_tail}, and 3 
 against \texttt{union\_count}. Its mean error is $-54.3$ actions. The two telemetry logs
 lose to the same outage, so their overlap says little about what both missed.
 
+\paragraph{Without the end state, on separate outages (post hoc).} This was computed for
+this version, after the verdicts were read and knowing the results; it has no criterion
+and no verdict depends on it (\texttt{artifacts/robustness/study5-posthoc6.json}). Q3's failure
+in \texttt{s1} could be put down to the design, which kills both relays together: of the
+267 intervals of \texttt{chapman\_sa} that missed there, every one ends below the true
+count. \texttt{s2} gives each relay its own outage, and the two telemetry logs alone
+did not count there either. \texttt{chapman\_sa} covered 9 of its 51 runs, and it missed on both sides: 23 intervals end below the true count and 19
+start above it, which reports missing actions that did not happen. Its mean error of
+$+2.4$ actions is those two cancelling; the median absolute error is 29.5 actions, and
+the errors run from 88.0 low to 201.8 high. The side follows how long the two relays
+were down together, a median of 11.5 s and not at all in 10 runs: over the 51 runs the
+rank correlation between that time and the error is $-0.657$, against $-0.040$ for the
+registered estimate, which reads the end state. A relay's outage takes a block from its
+log. While both are down the two logs lose the same actions and the count comes out
+low; while one is down alone, what it loses the other holds, and the count comes out
+high. So relays that fail at separate times are not logs that lose records independently
+of each other, and no condition of this study has such logs. The time the relays share
+was picked as a variable after the results, both figures are over every run of
+\texttt{s2} left, 9 of the 60 planned set aside, and no subset of runs is given a
+figure. \texttt{s2} also kills one originator, and its runs replay shared sessions.
+
 \paragraph{Control and the heavy condition.} 58 of the 60 \texttt{s0} runs are in the
 test (Table~\ref{tab:s1}, last columns). No interval lies above the true count, and every
 estimator's point is the count in every run that has a point. One run has none. In
@@ -805,8 +827,12 @@ no batch tool: it assumes this condition.
 \item \textbf{One witness is of another kind.} The end state misses what was overwritten
 or undone, and the telemetry what an outage took. With both, the estimate is the case
 above. With the two telemetry logs alone it covered 10 of the same 277 runs. In
-\texttt{s1} both relays are killed together by design, so that result does not speak to
-telemetry logs whose collectors fail independently.
+\texttt{s1} both relays are killed together by design. Giving each relay its own outage
+did not repair it: in \texttt{s2}, which has no criterion, the same estimate covered 9
+of 51 runs and, post hoc, missed on both sides, 23 intervals below the true count and 19
+above (\S\ref{sec:s5results}). One outage per relay is loss in blocks and not loss
+record by record, so neither result speaks to telemetry logs that lose records
+independently of each other.
 \item \textbf{What the logs lose together is as visible to that witness as the rest.}
 This is the estimate's assumption. Simulated loss that broke it took coverage to 0.187
 (0.254 on the loss seeds of Table~\ref{tab:earlier}) with no sign in the output. Study 5
@@ -897,8 +923,9 @@ loss depends on the action or comes in blocks the interval does not allow for.
 What separates the two is six conditions of the deployment, which a design review can
 check and the estimate cannot. Four have a failure in the earlier studies, the witness
 of another kind has its failure inside study 5, and the first, that no counter can be
-read, is a premise. The next study needs sessions that no two runs share, relays that
-fail independently of each other, a condition in which what the end state hides depends
+read, is a premise. The next study needs sessions that no two runs share, telemetry
+logs that lose records independently of each other, which relays on separate outages
+did not give (\S\ref{sec:s5results}), a condition in which what the end state hides depends
 on what the logs lose, a criterion registered on where the interval sits and not only on
 whether it holds the count, and a second rig.
 

@@ -73,6 +73,15 @@ telemetry pipeline, in one rig, at those outage lengths. What goes with the row:
   runs, and its mean interval score is 36.1 against 41.9 for the placebo. Where little
   is lost it does not come out ahead: in the heavier condition `s2` the placebo holds 50
   of the 51 runs against 49 for the registered interval, and scores 16.4 against 18.7.
+- Separate outages did not make the telemetry logs enough. Post hoc
+  (`artifacts/robustness/study5-posthoc6.json`, D133; no criterion): in the second stressed
+  condition, where each relay has its own outage, the estimate without the end state
+  (`chapman_sa`) covered 9 of the 51 runs left and missed on both sides, 23 intervals
+  below the true count and 19 above it, so its mean error of +2.4 actions is a
+  cancellation (median absolute error 29.5). Over those runs the rank correlation
+  between the time both relays were down together and its error is -0.657, against
+  -0.04 for the registered estimate. One outage per relay is loss in blocks: no
+  condition has telemetry logs that lose records independently of each other.
 - What the end state hides is by the author's design: the author wrote the task mix and
   its weights, and chose the estimator and the condition after a pilot on the same rig.
 - Floors on the runs left: `union_count` covers 2 and `trust_trace` none; `union_bound`

@@ -862,6 +862,7 @@ CONFIRM5 = S5 + "confirm.json"
 POST1, POST2, POST3 = S5 + "posthoc.json", S5 + "posthoc2.json", S5 + "posthoc3.json"
 POST4 = S5 + "posthoc4.json"
 POST5 = R + "study5-posthoc5.json"
+POST6 = R + "study5-posthoc6.json"
 PREREG, PREREG5 = "docs/PRE-REGISTRATION.md", "docs/PREREG-STUDY5.md"
 
 S_EARLIER = "Where the estimate fails: studies 1 to 4"
@@ -992,6 +993,15 @@ _P5_MED = (*_P5, "placebo_union_plus_the_median_registered_width")
 _P5_FIT = (*_P5, "placebo_union_plus_a_constant_fitted_to_the_true_counts")
 _P5_S2 = ("by_condition", "s2")
 _P5_S2_SAME = (*_P5_S2, "placebo_union_plus_the_run_s_registered_width")
+
+
+# posthoc6.json (D133): without the end state, where each relay has its own outage.
+_P6_S1 = ("by_condition", "s1", "without_the_end_state")
+_P6_S2 = ("by_condition", "s2", "without_the_end_state")
+_P6_S2_REG = ("by_condition", "s2", "registered")
+_P6_TOGETHER = ("by_condition", "s2", "both_relays_down_together_s")
+_P6_BELOW, _P6_ABOVE = "interval_ends_below_the_true_count", "interval_starts_above_the_true_count"
+_P6_RHO = ("overlap_against_error", "spearman_rho")
 
 
 def _lost_in_fifth(i: int):
@@ -1652,6 +1662,35 @@ BODY_CLAIMS: dict[str, list[dict]] = {
             *("Q3_without_env", "coverage", "mean_error"),
             transform="abs",
         ),
+        # Without the end state, on separate outages, post hoc (posthoc6.json, D133).
+        cell("of the [[267]] intervals of", POST6, *_P6_S1, _P6_BELOW),
+        cell("covered [[9]] of its 51 runs, and", POST6, *_P6_S2, "covered"),
+        cell("covered 9 of its [[51]] runs, and", POST6, *_P6_S2, "runs"),
+        cell("[[23]] intervals end below the true count and 19", POST6, *_P6_S2, _P6_BELOW),
+        cell("end below the true count and [[19]] start above", POST6, *_P6_S2, _P6_ABOVE),
+        cell("mean error of $+[[2.4]]$ actions", POST6, *_P6_S2, "error", "mean"),
+        cell("absolute error is [[29.5]] actions", POST6, *_P6_S2, "error", "median_abs"),
+        cell("run from [[88.0]] low", POST6, *_P6_S2, "error", "least", transform="abs"),
+        cell("to [[201.8]] high", POST6, *_P6_S2, "error", "most"),
+        cell("a median of [[11.5]] s and", POST6, *_P6_TOGETHER, "median"),
+        cell("not at all in [[10]] runs: over", POST6, *_P6_TOGETHER, "runs_with_none"),
+        cell("over the [[51]] runs the rank correlation", POST6, *_P6_S2, "runs"),
+        cell("the error is $-[[0.657]]$", POST6, *_P6_S2, *_P6_RHO, transform="abs"),
+        cell("against $-[[0.040]]$ for", POST6, *_P6_S2_REG, *_P6_RHO, transform="abs"),
+        derived(
+            "left, [[9]] of the 60 planned set aside, and no subset",
+            CONFIRM5,
+            lambda c: (
+                c["planned_by_condition"]["s2"]
+                - c["by_condition"]["s2"]["gates"]["runs_passing_integrity"]
+            ),
+        ),
+        cell(
+            "left, 9 of the [[60]] planned set aside, and no subset",
+            CONFIRM5,
+            "planned_by_condition",
+            "s2",
+        ),
         # Control and the heavy condition.
         cell("[[58]] of the 60 \\texttt{s0} runs", VERDICTS, "control", "coverage", "runs"),
         cell("58 of the [[60]] \\texttt{s0} runs", CONFIRM5, "planned_by_condition", "s0"),
@@ -2027,8 +2066,10 @@ BODY_CLAIMS[S_INTRO] = [
     again("registers gives [[0.952]]) (", S_EARLIER, "restores [[0.952]] in back-office"),
     again("loss seeds, as [[0.254]] and 0.574", S_EARLIER, _TABLE_254),
     again("as 0.254 and [[0.574]].", S_EARLIER, "on a third ([[0.574]])"),
-    again("interval covered [[10]] of the same 277 runs (", S_RESULTS, _Q3_COVERED),
-    again("covered 10 of the same [[277]] runs (", S_RESULTS, _Q3_RUNS),
+    again("interval covered [[10]] of the same 277 runs, and", S_RESULTS, _Q3_COVERED),
+    again("covered 10 of the same [[277]] runs, and", S_RESULTS, _Q3_RUNS),
+    cell("runs, and [[9]] of 51 where each relay", POST6, *_P6_S2, "covered"),
+    cell("runs, and 9 of [[51]] where each relay", POST6, *_P6_S2, "runs"),
     # Coverage is not placement (posthoc5.json, D129 and D132): the placebo beside the pass.
     cell("true count in [[261]] of the same runs", POST5, *_P5_SAME, "covered"),
     cell(
@@ -2058,6 +2099,10 @@ BODY_CLAIMS[S_WHEN] = [
     again("0.335 to [[0.610]]. Study 5", S_EARLIER, "the pair is [[0.610]] against"),
     again("it covered [[10]] of the same 277 runs. In", S_RESULTS, _Q3_COVERED),
     again("covered 10 of the same [[277]] runs. In", S_RESULTS, _Q3_RUNS),
+    cell("estimate covered [[9]] of 51 runs and", POST6, *_P6_S2, "covered"),
+    cell("covered 9 of [[51]] runs and", POST6, *_P6_S2, "runs"),
+    cell("both sides, [[23]] intervals below", POST6, *_P6_S2, _P6_BELOW),
+    cell("below the true count and [[19]] above", POST6, *_P6_S2, _P6_ABOVE),
     again("took coverage to [[0.187]] (0.254", S_EARLIER, _DOSE_187),
     again("0.187 ([[0.254]] on the loss seeds", S_EARLIER, _TABLE_254),
     again(

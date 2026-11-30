@@ -2,14 +2,14 @@
  "about": "Written by paper/build_manifest.py after a build. Hashes are SHA-256.",
  "pdf": {
   "file": "lacuna-v1.pdf",
-  "sha256": "63a33677b83c495f47fb48c546f2b8bc9c4c11e3bad40551fdb4cc5e870d3805",
-  "bytes": 202607
+  "sha256": "09789e3b7d5b53def6bc9905b9721a0fa3d9c13e035b41f808c2ed5c48e61e21",
+  "bytes": 203109
  },
  "source_date_epoch": 1796061677,
  "sources": {
   "figures/fig_failure_map.pdf": "b0162e4a997753081e02ce4941e4e2e2d49d5ff33045594ec55ac1c24122f235",
-  "figures/fig_study5_results.pdf": "902912cb6e8d817eeb038c06bde19196046aeced6ad8306b69fdee6cd70c5dc6",
-  "lacuna-v1.tex": "b3f30bdcb8495a6405e5c5675a5eb929666cb7571caa4c6957ce2c5ef8694078",
+  "figures/fig_study5_results.pdf": "c368cd4dcc1e0550f4f5a9a6a77ac0805cf0a4210d06a88db828ad814bea5b96",
+  "lacuna-v1.tex": "3ea583458c4decb17599287628d610b9d58f8266178f57877cbca6eca8b145aa",
   "refs.bib": "6428eb22fc5cb8a658e91a0f552c4552e8bfc7f225aa05e17110b8dbfa2c6606",
   "tables/study5_conditions.tex": "be7439e69a9cfd9676f4f0e86bf896261982fbab80ecc34ca057200440d7fa78",
   "tables/study5_host.tex": "9716d80aea81572595e3c0769d99eb724396e6a09827484745acd1bf77d2a6b1",

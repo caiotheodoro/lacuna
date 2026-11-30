@@ -1794,6 +1794,22 @@
     },
     "source": "artifacts/robustness/study5-posthoc5.json (scripts/study5_posthoc5.py)"
   },
+  "study5_post_hoc_separate_outages": {
+    "condition": "s2",
+    "covered": 9,
+    "estimator": "chapman_sa",
+    "interval_ends_below_the_true_count": 23,
+    "interval_starts_above_the_true_count": 19,
+    "mean_error": 2.426,
+    "median_abs_error": 29.52,
+    "median_s_both_relays_down_together": 11.452,
+    "note": "Post hoc (docs/DECISIONS.md D133): computed after the verdicts of study 5 were read, knowing the results, with no registered criterion. No verdict depends on it. The overlap of the two relays' outages was chosen as a variable after the results; every figure is over all runs of a registered condition and none is over a subset of them. The permutation p-values take runs as independent, and runs replay shared sessions.",
+    "overlap_against_error_spearman_rho": -0.657,
+    "registered_overlap_against_error_spearman_rho": -0.04,
+    "runs": 51,
+    "s1_interval_ends_below_the_true_count": 267,
+    "source": "artifacts/robustness/study5-posthoc6.json (scripts/study5_posthoc6.py)"
+  },
   "supplement": {
     "episodes": 24,
     "h1_passed": false,
