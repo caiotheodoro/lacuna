@@ -1,0 +1,13164 @@
+{
+ "about": "Written by scripts/sim_knife_edge.py. Which replicates of lc_gated@trace+proxy+env decide the committed artifact's difference from a rerun, and how far the gate's comparisons on them are from their thresholds. Not an artifact.",
+ "commit": "bc8a1a6c973c5de464a14cd320a9302a2757386e",
+ "machine": {
+  "system": "Linux",
+  "machine": "x86_64",
+  "python": "3.15.2",
+  "numpy": "2.5.4",
+  "OPENBLAS_CORETYPE": null
+ },
+ "reps": 500,
+ "seed": 2026,
+ "estimator": "lc_gated@trace+proxy+env",
+ "margin_units": {
+  "bic": "delta_bic - (BIC - best BIC); a model is supported when >= 0",
+  "cap": "CAP_RATIO * n - point; a supported model is bounded when >= 0",
+  "lc_lo": "point - lc interval lower end; inside when >= 0",
+  "lc_hi": "lc interval upper end - point; inside when >= 0"
+ },
+ "scenarios": {
+  "l0_auditor_copies_trace": {
+   "summary_here": {
+    "coverage": 1.0,
+    "coverage_mcse": 0.0,
+    "unbounded_rate": 0.036,
+    "mean_width": 6.43,
+    "bias": 0.39,
+    "rmse": 1.21,
+    "finite_points": 482
+   },
+   "summary_committed": {
+    "bias": 0.39,
+    "coverage": 1.0,
+    "coverage_mcse": 0.0,
+    "finite_points": 481,
+    "mean_width": 6.44,
+    "rmse": 1.21,
+    "unbounded_rate": 0.038
+   },
+   "equal": false,
+   "single_flips_that_give_the_committed_summary": [
+    {
+     "rep": 0,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      1,
+      63,
+      0,
+      35,
+      2,
+      74
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 5.6843418860808015e-12,
+      "model_point": 200.00000000000568
+     }
+    },
+    {
+     "rep": 4,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      3,
+      53,
+      1,
+      34,
+      2,
+      85
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.6363636363636829,
+      "model_point": 199.63636363636368
+     }
+    },
+    {
+     "rep": 5,
+     "n_true": 200,
+     "table": [
+      0,
+      17,
+      1,
+      71,
+      0,
+      37,
+      4,
+      69
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 2.361844053666573e-11,
+      "model_point": 199.00000000002362
+     }
+    },
+    {
+     "rep": 6,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      1,
+      49,
+      1,
+      41,
+      2,
+      80
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.5114503816793388,
+      "model_point": 199.51145038167934
+     }
+    },
+    {
+     "rep": 8,
+     "n_true": 200,
+     "table": [
+      0,
+      27,
+      1,
+      44,
+      0,
+      38,
+      1,
+      89
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.0544454198679887e-11,
+      "model_point": 200.00000000001054
+     }
+    },
+    {
+     "rep": 10,
+     "n_true": 200,
+     "table": [
+      0,
+      26,
+      2,
+      54,
+      2,
+      35,
+      2,
+      78
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "bic",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.7085129952202962
+     }
+    },
+    {
+     "rep": 11,
+     "n_true": 200,
+     "table": [
+      0,
+      26,
+      4,
+      46,
+      0,
+      35,
+      3,
+      84
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      198.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 3.205968823749572e-11,
+      "model_point": 198.00000000003206
+     }
+    },
+    {
+     "rep": 13,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      1,
+      60,
+      0,
+      36,
+      3,
+      74
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.4296119843493216e-11,
+      "model_point": 199.0000000000143
+     }
+    },
+    {
+     "rep": 16,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      2,
+      50,
+      1,
+      30,
+      5,
+      86
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.6363636363668945,
+      "model_point": 199.6363636363669
+     }
+    },
+    {
+     "rep": 17,
+     "n_true": 200,
+     "table": [
+      0,
+      29,
+      2,
+      64,
+      1,
+      32,
+      3,
+      68
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "bic",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.7110493000405924
+     }
+    },
+    {
+     "rep": 18,
+     "n_true": 200,
+     "table": [
+      0,
+      17,
+      1,
+      57,
+      0,
+      41,
+      3,
+      81
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 3.0610181056545116e-11,
+      "model_point": 200.0000000000306
+     }
+    },
+    {
+     "rep": 19,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      2,
+      51,
+      1,
+      41,
+      2,
+      77
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.6500000000033594,
+      "model_point": 199.65000000000336
+     }
+    },
+    {
+     "rep": 20,
+     "n_true": 200,
+     "table": [
+      0,
+      30,
+      2,
+      48,
+      1,
+      37,
+      4,
+      78
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.6722689075663482,
+      "model_point": 200.67226890756635
+     }
+    },
+    {
+     "rep": 21,
+     "n_true": 200,
+     "table": [
+      0,
+      28,
+      2,
+      52,
+      1,
+      39,
+      3,
+      75
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.7008547008584003,
+      "model_point": 200.7008547008584
+     }
+    },
+    {
+     "rep": 22,
+     "n_true": 200,
+     "table": [
+      0,
+      17,
+      2,
+      54,
+      0,
+      34,
+      1,
+      90
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      201.0
+     ],
+     "lc_point_lo_hi": [
+      198.0,
+      198.0,
+      201.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.1198153515579179e-11,
+      "model_point": 198.0000000000112
+     }
+    },
+    {
+     "rep": 25,
+     "n_true": 200,
+     "table": [
+      0,
+      32,
+      1,
+      53,
+      1,
+      39,
+      3,
+      70
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.5714285714315679,
+      "model_point": 199.57142857143157
+     }
+    },
+    {
+     "rep": 26,
+     "n_true": 200,
+     "table": [
+      0,
+      15,
+      0,
+      53,
+      2,
+      33,
+      4,
+      90
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      197.0,
+      201.0
+     ],
+     "lc_point_lo_hi": [
+      198.0,
+      197.0,
+      201.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 5.684341886080801e-13,
+      "model_point": 197.00000000000057
+     }
+    },
+    {
+     "rep": 32,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      1,
+      58,
+      2,
+      37,
+      2,
+      74
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4776119402984875,
+      "model_point": 199.4776119402985
+     }
+    },
+    {
+     "rep": 33,
+     "n_true": 200,
+     "table": [
+      0,
+      30,
+      0,
+      49,
+      1,
+      35,
+      2,
+      82
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 9.29389898374211e-12,
+      "model_point": 199.0000000000093
+     }
+    },
+    {
+     "rep": 34,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      3,
+      58,
+      0,
+      34,
+      1,
+      84
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 3.5072389437118545e-11,
+      "model_point": 200.00000000003507
+     }
+    },
+    {
+     "rep": 35,
+     "n_true": 200,
+     "table": [
+      0,
+      18,
+      2,
+      57,
+      1,
+      41,
+      1,
+      78
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      198.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.40909090909093493,
+      "model_point": 198.40909090909093
+     }
+    },
+    {
+     "rep": 36,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      1,
+      58,
+      1,
+      34,
+      5,
+      75
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4347826086979296,
+      "model_point": 199.43478260869793
+     }
+    },
+    {
+     "rep": 37,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      3,
+      64,
+      1,
+      24,
+      3,
+      81
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      198.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "bic",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.7132600866795116
+     }
+    },
+    {
+     "rep": 38,
+     "n_true": 200,
+     "table": [
+      0,
+      16,
+      0,
+      63,
+      1,
+      34,
+      2,
+      84
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 1.764988155628089e-11,
+      "model_point": 200.00000000001765
+     }
+    },
+    {
+     "rep": 41,
+     "n_true": 200,
+     "table": [
+      0,
+      27,
+      1,
+      61,
+      0,
+      33,
+      5,
+      73
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 5.115907697472721e-13,
+      "model_point": 200.0000000000005
+     }
+    },
+    {
+     "rep": 44,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      4,
+      49,
+      0,
+      47,
+      6,
+      72
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 1.1937117960769683e-12,
+      "model_point": 199.0000000000012
+     }
+    },
+    {
+     "rep": 45,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      1,
+      56,
+      1,
+      42,
+      2,
+      78
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.4545454545456096,
+      "model_point": 200.4545454545456
+     }
+    },
+    {
+     "rep": 50,
+     "n_true": 200,
+     "table": [
+      0,
+      37,
+      3,
+      48,
+      0,
+      33,
+      2,
+      76
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.02499999999986
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      205.02499999999986
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 2.1174173525650986e-11,
+      "model_point": 199.00000000002117
+     }
+    },
+    {
+     "rep": 51,
+     "n_true": 200,
+     "table": [
+      0,
+      17,
+      1,
+      52,
+      1,
+      37,
+      3,
+      88
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.38461538461740474,
+      "model_point": 199.3846153846174
+     }
+    },
+    {
+     "rep": 52,
+     "n_true": 200,
+     "table": [
+      0,
+      17,
+      0,
+      56,
+      1,
+      32,
+      6,
+      88
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 1.1652900866465643e-12,
+      "model_point": 200.00000000000117
+     }
+    },
+    {
+     "rep": 53,
+     "n_true": 200,
+     "table": [
+      0,
+      27,
+      2,
+      52,
+      2,
+      40,
+      5,
+      71
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      199.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "bic",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.7270691217669238
+     }
+    },
+    {
+     "rep": 55,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      0,
+      60,
+      0,
+      38,
+      1,
+      79
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 8.270717444247566e-12,
+      "model_point": 200.00000000000827
+     }
+    },
+    {
+     "rep": 57,
+     "n_true": 200,
+     "table": [
+      0,
+      16,
+      0,
+      58,
+      0,
+      40,
+      3,
+      83
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 5.4285465012071654e-11,
+      "model_point": 200.00000000005429
+     }
+    },
+    {
+     "rep": 58,
+     "n_true": 200,
+     "table": [
+      0,
+      32,
+      2,
+      47,
+      0,
+      36,
+      4,
+      79
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 2.2168933355715126e-12,
+      "model_point": 200.00000000000222
+     }
+    },
+    {
+     "rep": 60,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      1,
+      67,
+      1,
+      40,
+      1,
+      67
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.3793103448275872,
+      "model_point": 199.3793103448276
+     }
+    },
+    {
+     "rep": 61,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      1,
+      54,
+      2,
+      39,
+      2,
+      80
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      198.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.44852941176466743,
+      "model_point": 198.44852941176467
+     }
+    },
+    {
+     "rep": 65,
+     "n_true": 200,
+     "table": [
+      0,
+      26,
+      3,
+      60,
+      1,
+      31,
+      3,
+      76
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "bic",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.7378826189971477
+     }
+    },
+    {
+     "rep": 66,
+     "n_true": 200,
+     "table": [
+      0,
+      17,
+      2,
+      58,
+      2,
+      37,
+      2,
+      81
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.5795454545475138,
+      "model_point": 199.5795454545475
+     }
+    },
+    {
+     "rep": 70,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      1,
+      48,
+      1,
+      42,
+      4,
+      82
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4850746268682542,
+      "model_point": 200.48507462686825
+     }
+    },
+    {
+     "rep": 71,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      3,
+      51,
+      0,
+      38,
+      0,
+      84
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.02499999999986
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.02499999999986
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 8.907363735488616e-11,
+      "model_point": 200.00000000008907
+     }
+    },
+    {
+     "rep": 72,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      3,
+      55,
+      1,
+      42,
+      2,
+      77
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.6446280991735591,
+      "model_point": 200.64462809917356
+     }
+    },
+    {
+     "rep": 74,
+     "n_true": 200,
+     "table": [
+      0,
+      16,
+      2,
+      64,
+      0,
+      27,
+      4,
+      86
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.318767317570746e-11,
+      "model_point": 199.0000000000132
+     }
+    },
+    {
+     "rep": 75,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      1,
+      59,
+      0,
+      38,
+      2,
+      78
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.3159251466277055e-11,
+      "model_point": 200.00000000001316
+     }
+    },
+    {
+     "rep": 76,
+     "n_true": 200,
+     "table": [
+      0,
+      15,
+      0,
+      56,
+      1,
+      35,
+      0,
+      93
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      202.02499999999986
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      202.02499999999986
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 1.7621459846850485e-11,
+      "model_point": 200.00000000001762
+     }
+    },
+    {
+     "rep": 77,
+     "n_true": 200,
+     "table": [
+      0,
+      12,
+      1,
+      58,
+      1,
+      32,
+      3,
+      92
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.2941176470603182,
+      "model_point": 199.29411764706032
+     }
+    },
+    {
+     "rep": 80,
+     "n_true": 200,
+     "table": [
+      0,
+      28,
+      0,
+      53,
+      2,
+      38,
+      5,
+      73
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 1.0516032489249483e-12,
+      "model_point": 199.00000000000105
+     }
+    },
+    {
+     "rep": 81,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      3,
+      48,
+      1,
+      37,
+      4,
+      85
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.5714285714315679,
+      "model_point": 199.57142857143157
+     }
+    },
+    {
+     "rep": 82,
+     "n_true": 200,
+     "table": [
+      0,
+      18,
+      0,
+      49,
+      0,
+      47,
+      2,
+      84
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 2.5153212845907547e-11,
+      "model_point": 200.00000000002515
+     }
+    },
+    {
+     "rep": 84,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      0,
+      49,
+      2,
+      38,
+      4,
+      87
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 1.3358203432289883e-12,
+      "model_point": 200.00000000000134
+     }
+    },
+    {
+     "rep": 85,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      2,
+      71,
+      1,
+      26,
+      2,
+      78
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.5714285714288678,
+      "model_point": 200.57142857142887
+     }
+    },
+    {
+     "rep": 86,
+     "n_true": 200,
+     "table": [
+      0,
+      14,
+      2,
+      60,
+      0,
+      39,
+      1,
+      84
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 6.934897101018578e-12,
+      "model_point": 200.00000000000693
+     }
+    },
+    {
+     "rep": 87,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      1,
+      51,
+      0,
+      49,
+      2,
+      72
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.1795009413617663e-11,
+      "model_point": 200.0000000000118
+     }
+    },
+    {
+     "rep": 88,
+     "n_true": 200,
+     "table": [
+      0,
+      33,
+      3,
+      48,
+      0,
+      37,
+      4,
+      75
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 2.5295321393059567e-12,
+      "model_point": 200.00000000000253
+     }
+    },
+    {
+     "rep": 89,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      1,
+      54,
+      1,
+      36,
+      3,
+      79
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4558823529435756,
+      "model_point": 199.45588235294358
+     }
+    },
+    {
+     "rep": 90,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      2,
+      58,
+      0,
+      33,
+      2,
+      84
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 4.661160346586257e-12,
+      "model_point": 199.00000000000466
+     }
+    },
+    {
+     "rep": 93,
+     "n_true": 200,
+     "table": [
+      0,
+      15,
+      3,
+      59,
+      1,
+      35,
+      1,
+      86
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.4166666666666572,
+      "model_point": 200.41666666666666
+     }
+    },
+    {
+     "rep": 95,
+     "n_true": 200,
+     "table": [
+      0,
+      30,
+      1,
+      61,
+      3,
+      35,
+      2,
+      68
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.5190839694655836,
+      "model_point": 200.51908396946558
+     }
+    },
+    {
+     "rep": 96,
+     "n_true": 200,
+     "table": [
+      0,
+      29,
+      3,
+      52,
+      1,
+      29,
+      3,
+      83
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.7304347826124342,
+      "model_point": 200.73043478261243
+     }
+    },
+    {
+     "rep": 97,
+     "n_true": 200,
+     "table": [
+      0,
+      17,
+      1,
+      56,
+      0,
+      46,
+      2,
+      77
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 9.947598300641403e-13,
+      "model_point": 199.000000000001
+     }
+    },
+    {
+     "rep": 98,
+     "n_true": 200,
+     "table": [
+      0,
+      33,
+      1,
+      52,
+      1,
+      27,
+      4,
+      82
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "bic",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.2889003792323308
+     }
+    },
+    {
+     "rep": 99,
+     "n_true": 200,
+     "table": [
+      0,
+      19,
+      2,
+      51,
+      1,
+      42,
+      1,
+      84
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.42937853107343926,
+      "model_point": 200.42937853107344
+     }
+    },
+    {
+     "rep": 102,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      0,
+      59,
+      1,
+      43,
+      8,
+      69
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 2.2737367544323206e-13,
+      "model_point": 200.00000000000023
+     }
+    },
+    {
+     "rep": 103,
+     "n_true": 200,
+     "table": [
+      0,
+      18,
+      0,
+      58,
+      2,
+      34,
+      2,
+      86
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 7.048583938740194e-12,
+      "model_point": 200.00000000000705
+     }
+    },
+    {
+     "rep": 104,
+     "n_true": 200,
+     "table": [
+      0,
+      23,
+      0,
+      58,
+      1,
+      34,
+      4,
+      79
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 3.240074875066057e-12,
+      "model_point": 199.00000000000324
+     }
+    },
+    {
+     "rep": 108,
+     "n_true": 200,
+     "table": [
+      0,
+      17,
+      2,
+      49,
+      1,
+      38,
+      4,
+      88
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.5230769230795147,
+      "model_point": 199.52307692307951
+     }
+    },
+    {
+     "rep": 110,
+     "n_true": 200,
+     "table": [
+      0,
+      19,
+      1,
+      51,
+      1,
+      47,
+      3,
+      78
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.5075757575783655,
+      "model_point": 200.50757575757837
+     }
+    },
+    {
+     "rep": 111,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      0,
+      52,
+      2,
+      46,
+      1,
+      79
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.02499999999986
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      205.02499999999986
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 2.6403768060845323e-11,
+      "model_point": 200.0000000000264
+     }
+    },
+    {
+     "rep": 112,
+     "n_true": 200,
+     "table": [
+      0,
+      15,
+      2,
+      58,
+      2,
+      41,
+      4,
+      78
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "bic",
+      "pairs": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": -0.07723897665565005
+     }
+    },
+    {
+     "rep": 113,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      0,
+      60,
+      0,
+      37,
+      0,
+      81
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      201.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      201.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 1.4210854715202004e-13,
+      "model_point": 199.00000000000014
+     }
+    },
+    {
+     "rep": 117,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      0,
+      55,
+      1,
+      26,
+      2,
+      96
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 5.8548721426632255e-12,
+      "model_point": 200.00000000000585
+     }
+    },
+    {
+     "rep": 118,
+     "n_true": 200,
+     "table": [
+      0,
+      23,
+      1,
+      56,
+      1,
+      27,
+      2,
+      89
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.3469387755120579,
+      "model_point": 199.34693877551206
+     }
+    },
+    {
+     "rep": 122,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      1,
+      62,
+      1,
+      32,
+      4,
+      75
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4042553191510194,
+      "model_point": 199.40425531915102
+     }
+    },
+    {
+     "rep": 123,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      0,
+      48,
+      0,
+      32,
+      4,
+      95
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.0,
+      "model_point": 199.0
+     }
+    },
+    {
+     "rep": 125,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      1,
+      45,
+      2,
+      40,
+      4,
+      86
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.46666666666911283,
+      "model_point": 199.4666666666691
+     }
+    },
+    {
+     "rep": 126,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      3,
+      64,
+      0,
+      37,
+      1,
+      74
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 4.0245140553452075e-11,
+      "model_point": 200.00000000004025
+     }
+    },
+    {
+     "rep": 128,
+     "n_true": 200,
+     "table": [
+      0,
+      27,
+      1,
+      56,
+      0,
+      38,
+      3,
+      75
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 4.945377440890297e-12,
+      "model_point": 200.00000000000495
+     }
+    },
+    {
+     "rep": 130,
+     "n_true": 200,
+     "table": [
+      0,
+      23,
+      1,
+      56,
+      1,
+      33,
+      3,
+      82
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.40425531915104784,
+      "model_point": 199.40425531915105
+     }
+    },
+    {
+     "rep": 133,
+     "n_true": 200,
+     "table": [
+      0,
+      27,
+      1,
+      49,
+      1,
+      38,
+      4,
+      80
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4962406015062868,
+      "model_point": 200.4962406015063
+     }
+    },
+    {
+     "rep": 134,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      4,
+      54,
+      0,
+      30,
+      3,
+      88
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.1908696251339279e-11,
+      "model_point": 199.0000000000119
+     }
+    },
+    {
+     "rep": 135,
+     "n_true": 200,
+     "table": [
+      0,
+      23,
+      1,
+      54,
+      0,
+      37,
+      1,
+      82
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      201.0
+     ],
+     "lc_point_lo_hi": [
+      198.0,
+      198.0,
+      201.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.4779288903810084e-12,
+      "model_point": 198.00000000000148
+     }
+    },
+    {
+     "rep": 136,
+     "n_true": 200,
+     "table": [
+      0,
+      19,
+      3,
+      66,
+      0,
+      32,
+      4,
+      75
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.5063505998114124e-11,
+      "model_point": 199.00000000001506
+     }
+    },
+    {
+     "rep": 137,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      0,
+      63,
+      0,
+      37,
+      3,
+      75
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.0,
+      "model_point": 200.0
+     }
+    },
+    {
+     "rep": 138,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      2,
+      59,
+      0,
+      28,
+      2,
+      88
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 4.320099833421409e-12,
+      "model_point": 199.00000000000432
+     }
+    },
+    {
+     "rep": 139,
+     "n_true": 200,
+     "table": [
+      0,
+      23,
+      1,
+      54,
+      1,
+      46,
+      4,
+      70
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.5468750000028137,
+      "model_point": 199.5468750000028
+     }
+    },
+    {
+     "rep": 140,
+     "n_true": 200,
+     "table": [
+      0,
+      23,
+      1,
+      61,
+      2,
+      36,
+      2,
+      75
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4420289855073065,
+      "model_point": 200.4420289855073
+     }
+    },
+    {
+     "rep": 143,
+     "n_true": 200,
+     "table": [
+      0,
+      19,
+      1,
+      47,
+      0,
+      36,
+      2,
+      94
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.1652900866465643e-12,
+      "model_point": 199.00000000000117
+     }
+    },
+    {
+     "rep": 147,
+     "n_true": 200,
+     "table": [
+      0,
+      29,
+      1,
+      50,
+      1,
+      31,
+      5,
+      82
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4452554744549957,
+      "model_point": 199.445255474455
+     }
+    },
+    {
+     "rep": 149,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      4,
+      50,
+      1,
+      32,
+      4,
+      88
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.6048387096806209,
+      "model_point": 200.60483870968062
+     }
+    },
+    {
+     "rep": 152,
+     "n_true": 200,
+     "table": [
+      0,
+      23,
+      2,
+      65,
+      1,
+      31,
+      2,
+      76
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.02499999999986
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.02499999999986
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.6686046511628376,
+      "model_point": 200.66860465116284
+     }
+    },
+    {
+     "rep": 154,
+     "n_true": 200,
+     "table": [
+      0,
+      15,
+      3,
+      59,
+      1,
+      41,
+      3,
+      77
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.36585365853849794,
+      "model_point": 199.3658536585385
+     }
+    },
+    {
+     "rep": 155,
+     "n_true": 200,
+     "table": [
+      0,
+      31,
+      2,
+      54,
+      1,
+      30,
+      2,
+      80
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "bic",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.7021554718302667
+     }
+    },
+    {
+     "rep": 156,
+     "n_true": 200,
+     "table": [
+      0,
+      27,
+      0,
+      54,
+      0,
+      43,
+      3,
+      73
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.0,
+      "model_point": 200.0
+     }
+    },
+    {
+     "rep": 157,
+     "n_true": 200,
+     "table": [
+      0,
+      29,
+      2,
+      50,
+      1,
+      34,
+      2,
+      82
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.6864406779695571,
+      "model_point": 200.68644067796956
+     }
+    },
+    {
+     "rep": 158,
+     "n_true": 200,
+     "table": [
+      0,
+      35,
+      0,
+      49,
+      0,
+      36,
+      5,
+      74
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.0,
+      "model_point": 199.0
+     }
+    },
+    {
+     "rep": 160,
+     "n_true": 200,
+     "table": [
+      0,
+      23,
+      2,
+      47,
+      3,
+      41,
+      1,
+      82
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "bic",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.7834789622580658
+     }
+    },
+    {
+     "rep": 162,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      0,
+      54,
+      0,
+      32,
+      0,
+      92
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      201.02499999999986
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      201.02499999999986
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 1.4210854715202004e-13,
+      "model_point": 199.00000000000014
+     }
+    },
+    {
+     "rep": 163,
+     "n_true": 200,
+     "table": [
+      0,
+      19,
+      4,
+      63,
+      0,
+      28,
+      3,
+      83
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.3983481039758772e-11,
+      "model_point": 200.00000000001398
+     }
+    },
+    {
+     "rep": 168,
+     "n_true": 200,
+     "table": [
+      0,
+      13,
+      4,
+      57,
+      0,
+      35,
+      3,
+      88
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 6.934897101018578e-12,
+      "model_point": 200.00000000000693
+     }
+    },
+    {
+     "rep": 169,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      1,
+      56,
+      0,
+      34,
+      7,
+      77
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 3.410605131648481e-13,
+      "model_point": 200.00000000000034
+     }
+    },
+    {
+     "rep": 170,
+     "n_true": 200,
+     "table": [
+      0,
+      26,
+      0,
+      47,
+      1,
+      33,
+      0,
+      92
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 2.2140511646284722e-11,
+      "model_point": 199.00000000002214
+     }
+    },
+    {
+     "rep": 171,
+     "n_true": 200,
+     "table": [
+      0,
+      23,
+      1,
+      50,
+      1,
+      32,
+      2,
+      91
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.39160839161039007,
+      "model_point": 200.3916083916104
+     }
+    },
+    {
+     "rep": 173,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      0,
+      52,
+      1,
+      36,
+      6,
+      83
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      198.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 5.684341886080801e-13,
+      "model_point": 198.00000000000057
+     }
+    },
+    {
+     "rep": 174,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      0,
+      60,
+      2,
+      30,
+      5,
+      79
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      197.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      198.0,
+      197.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 8.242295734817162e-13,
+      "model_point": 197.00000000000082
+     }
+    },
+    {
+     "rep": 175,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      2,
+      53,
+      1,
+      33,
+      3,
+      86
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.6311475409867455,
+      "model_point": 200.63114754098675
+     }
+    },
+    {
+     "rep": 176,
+     "n_true": 200,
+     "table": [
+      0,
+      28,
+      1,
+      56,
+      2,
+      37,
+      1,
+      73
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      198.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.5153846153845905,
+      "model_point": 198.5153846153846
+     }
+    },
+    {
+     "rep": 180,
+     "n_true": 200,
+     "table": [
+      0,
+      17,
+      1,
+      61,
+      0,
+      34,
+      1,
+      86
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.2249756764504127e-11,
+      "model_point": 200.00000000001225
+     }
+    },
+    {
+     "rep": 182,
+     "n_true": 200,
+     "table": [
+      0,
+      19,
+      0,
+      57,
+      0,
+      41,
+      2,
+      81
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 2.205524651799351e-11,
+      "model_point": 200.00000000002206
+     }
+    },
+    {
+     "rep": 184,
+     "n_true": 200,
+     "table": [
+      0,
+      29,
+      1,
+      45,
+      0,
+      34,
+      4,
+      87
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 5.9401372709544376e-12,
+      "model_point": 200.00000000000594
+     }
+    },
+    {
+     "rep": 185,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      0,
+      49,
+      1,
+      32,
+      3,
+      90
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 7.73070496506989e-12,
+      "model_point": 200.00000000000773
+     }
+    },
+    {
+     "rep": 186,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      1,
+      53,
+      1,
+      38,
+      4,
+      79
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      197.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      198.0,
+      197.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.44117647059056253,
+      "model_point": 197.44117647059056
+     }
+    },
+    {
+     "rep": 188,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      3,
+      64,
+      1,
+      32,
+      1,
+      77
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.6358381502890325,
+      "model_point": 200.63583815028903
+     }
+    },
+    {
+     "rep": 189,
+     "n_true": 200,
+     "table": [
+      0,
+      16,
+      2,
+      47,
+      1,
+      38,
+      3,
+      93
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.4850746268682258,
+      "model_point": 200.48507462686823
+     }
+    },
+    {
+     "rep": 190,
+     "n_true": 200,
+     "table": [
+      0,
+      19,
+      1,
+      56,
+      0,
+      40,
+      2,
+      82
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.1795009413617663e-11,
+      "model_point": 200.0000000000118
+     }
+    },
+    {
+     "rep": 192,
+     "n_true": 200,
+     "table": [
+      0,
+      26,
+      1,
+      53,
+      3,
+      35,
+      3,
+      79
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4740740740741103,
+      "model_point": 200.4740740740741
+     }
+    },
+    {
+     "rep": 196,
+     "n_true": 200,
+     "table": [
+      0,
+      19,
+      2,
+      45,
+      1,
+      44,
+      1,
+      86
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      198.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.43428571428572127,
+      "model_point": 198.43428571428572
+     }
+    },
+    {
+     "rep": 197,
+     "n_true": 200,
+     "table": [
+      0,
+      13,
+      1,
+      57,
+      0,
+      44,
+      0,
+      85
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 1.517719283583574e-11,
+      "model_point": 200.00000000001518
+     }
+    },
+    {
+     "rep": 198,
+     "n_true": 200,
+     "table": [
+      0,
+      18,
+      2,
+      50,
+      2,
+      39,
+      2,
+      87
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.6136363636363455,
+      "model_point": 200.61363636363635
+     }
+    },
+    {
+     "rep": 199,
+     "n_true": 200,
+     "table": [
+      0,
+      17,
+      3,
+      57,
+      0,
+      34,
+      5,
+      84
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.1965539670200087e-11,
+      "model_point": 200.00000000001197
+     }
+    },
+    {
+     "rep": 200,
+     "n_true": 200,
+     "table": [
+      0,
+      27,
+      0,
+      41,
+      1,
+      41,
+      4,
+      85
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 1.0061285138363019e-11,
+      "model_point": 199.00000000001006
+     }
+    },
+    {
+     "rep": 201,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      1,
+      62,
+      1,
+      33,
+      3,
+      80
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.3724137931054088,
+      "model_point": 200.3724137931054
+     }
+    },
+    {
+     "rep": 202,
+     "n_true": 200,
+     "table": [
+      0,
+      23,
+      1,
+      73,
+      0,
+      42,
+      2,
+      59
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 1.0658141036401503e-11,
+      "model_point": 200.00000000001066
+     }
+    },
+    {
+     "rep": 203,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      1,
+      64,
+      0,
+      32,
+      1,
+      79
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 4.746425474877469e-12,
+      "model_point": 199.00000000000475
+     }
+    },
+    {
+     "rep": 204,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      2,
+      52,
+      2,
+      35,
+      3,
+      82
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      198.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "bic",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.7181128266676211
+     }
+    },
+    {
+     "rep": 206,
+     "n_true": 200,
+     "table": [
+      0,
+      15,
+      0,
+      53,
+      1,
+      36,
+      2,
+      92
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 6.821210263296962e-12,
+      "model_point": 199.00000000000682
+     }
+    },
+    {
+     "rep": 207,
+     "n_true": 200,
+     "table": [
+      0,
+      30,
+      1,
+      60,
+      1,
+      26,
+      5,
+      77
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4014084507063558,
+      "model_point": 200.40140845070636
+     }
+    },
+    {
+     "rep": 208,
+     "n_true": 200,
+     "table": [
+      0,
+      19,
+      2,
+      63,
+      0,
+      37,
+      0,
+      79
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.0115286386280786e-10,
+      "model_point": 200.00000000010115
+     }
+    },
+    {
+     "rep": 211,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      1,
+      65,
+      3,
+      36,
+      2,
+      69
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.02499999999986
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.02499999999986
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4632352941176521,
+      "model_point": 200.46323529411765
+     }
+    },
+    {
+     "rep": 216,
+     "n_true": 200,
+     "table": [
+      0,
+      15,
+      1,
+      54,
+      0,
+      31,
+      4,
+      93
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      201.0
+     ],
+     "lc_point_lo_hi": [
+      198.0,
+      198.0,
+      201.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.0459189070388675e-11,
+      "model_point": 198.00000000001046
+     }
+    },
+    {
+     "rep": 217,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      1,
+      66,
+      1,
+      40,
+      2,
+      64
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.5000000000026716,
+      "model_point": 199.50000000000267
+     }
+    },
+    {
+     "rep": 218,
+     "n_true": 200,
+     "table": [
+      0,
+      16,
+      3,
+      55,
+      2,
+      41,
+      1,
+      82
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "bic",
+      "pairs": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": -0.45744626129149424
+     }
+    },
+    {
+     "rep": 219,
+     "n_true": 200,
+     "table": [
+      0,
+      23,
+      0,
+      40,
+      1,
+      42,
+      1,
+      93
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 9.43600753089413e-12,
+      "model_point": 200.00000000000944
+     }
+    },
+    {
+     "rep": 221,
+     "n_true": 200,
+     "table": [
+      0,
+      23,
+      0,
+      56,
+      0,
+      37,
+      3,
+      80
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 2.1998403099132702e-11,
+      "model_point": 199.000000000022
+     }
+    },
+    {
+     "rep": 223,
+     "n_true": 200,
+     "table": [
+      0,
+      26,
+      0,
+      43,
+      1,
+      47,
+      1,
+      81
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 3.979039320256561e-12,
+      "model_point": 199.00000000000398
+     }
+    },
+    {
+     "rep": 224,
+     "n_true": 200,
+     "table": [
+      0,
+      18,
+      0,
+      48,
+      2,
+      48,
+      2,
+      80
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      198.0,
+      198.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 2.665956344571896e-11,
+      "model_point": 198.00000000002666
+     }
+    },
+    {
+     "rep": 225,
+     "n_true": 200,
+     "table": [
+      0,
+      19,
+      2,
+      67,
+      0,
+      34,
+      3,
+      75
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 4.0472514228895307e-11,
+      "model_point": 200.00000000004047
+     }
+    },
+    {
+     "rep": 226,
+     "n_true": 200,
+     "table": [
+      0,
+      28,
+      1,
+      47,
+      1,
+      35,
+      5,
+      83
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.47407407407652613,
+      "model_point": 200.47407407407653
+     }
+    },
+    {
+     "rep": 227,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      1,
+      61,
+      1,
+      40,
+      4,
+      68
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4962406015063152,
+      "model_point": 200.49624060150632
+     }
+    },
+    {
+     "rep": 228,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      1,
+      55,
+      1,
+      39,
+      2,
+      78
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.47407407407644087,
+      "model_point": 200.47407407407644
+     }
+    },
+    {
+     "rep": 229,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      2,
+      53,
+      0,
+      36,
+      2,
+      87
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 4.121147867408581e-12,
+      "model_point": 200.00000000000412
+     }
+    },
+    {
+     "rep": 231,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      1,
+      44,
+      1,
+      46,
+      0,
+      82
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.29069767441907857,
+      "model_point": 199.29069767441908
+     }
+    },
+    {
+     "rep": 232,
+     "n_true": 200,
+     "table": [
+      0,
+      29,
+      1,
+      48,
+      2,
+      35,
+      3,
+      82
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4962406015063152,
+      "model_point": 200.49624060150632
+     }
+    },
+    {
+     "rep": 233,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      1,
+      40,
+      1,
+      37,
+      2,
+      98
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [],
+      "value": 0.39645869665952205,
+      "model_point": 199.39645869665952
+     }
+    },
+    {
+     "rep": 234,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      1,
+      52,
+      0,
+      45,
+      3,
+      73
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      202.02499999999986
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      198.0,
+      202.02499999999986
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.1993961379630491e-11,
+      "model_point": 198.000000000012
+     }
+    },
+    {
+     "rep": 235,
+     "n_true": 200,
+     "table": [
+      0,
+      18,
+      1,
+      60,
+      2,
+      38,
+      3,
+      77
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4142857142878711,
+      "model_point": 199.41428571428787
+     }
+    },
+    {
+     "rep": 236,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      1,
+      55,
+      2,
+      30,
+      1,
+      87
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.39160839160840055,
+      "model_point": 200.3916083916084
+     }
+    },
+    {
+     "rep": 237,
+     "n_true": 200,
+     "table": [
+      0,
+      29,
+      0,
+      53,
+      3,
+      38,
+      5,
+      71
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 1.4210854715202004e-12,
+      "model_point": 199.00000000000142
+     }
+    },
+    {
+     "rep": 238,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      0,
+      54,
+      1,
+      34,
+      1,
+      89
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 2.7000623958883807e-12,
+      "model_point": 200.0000000000027
+     }
+    },
+    {
+     "rep": 239,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      0,
+      50,
+      2,
+      43,
+      5,
+      74
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 2.7853275241795927e-12,
+      "model_point": 199.00000000000279
+     }
+    },
+    {
+     "rep": 241,
+     "n_true": 200,
+     "table": [
+      0,
+      19,
+      2,
+      51,
+      0,
+      34,
+      0,
+      93
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 2.941646926046815e-11,
+      "model_point": 199.00000000002942
+     }
+    },
+    {
+     "rep": 242,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      2,
+      54,
+      2,
+      38,
+      1,
+      78
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.7352941176470722,
+      "model_point": 200.73529411764707
+     }
+    },
+    {
+     "rep": 244,
+     "n_true": 200,
+     "table": [
+      0,
+      18,
+      2,
+      51,
+      1,
+      36,
+      0,
+      90
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      198.0,
+      198.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "bic",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": -0.153759745068065
+     }
+    },
+    {
+     "rep": 245,
+     "n_true": 200,
+     "table": [
+      0,
+      17,
+      3,
+      63,
+      0,
+      41,
+      1,
+      74
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 7.645439836778678e-12,
+      "model_point": 199.00000000000765
+     }
+    },
+    {
+     "rep": 246,
+     "n_true": 200,
+     "table": [
+      0,
+      23,
+      1,
+      60,
+      0,
+      35,
+      1,
+      80
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 5.115907697472721e-12,
+      "model_point": 200.00000000000512
+     }
+    },
+    {
+     "rep": 247,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      0,
+      51,
+      0,
+      33,
+      4,
+      92
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.0,
+      "model_point": 200.0
+     }
+    },
+    {
+     "rep": 249,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      1,
+      47,
+      1,
+      43,
+      2,
+      85
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.4571428571429692,
+      "model_point": 199.45714285714297
+     }
+    },
+    {
+     "rep": 250,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      0,
+      48,
+      0,
+      33,
+      3,
+      91
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 2.05773176276125e-11,
+      "model_point": 199.00000000002058
+     }
+    },
+    {
+     "rep": 252,
+     "n_true": 200,
+     "table": [
+      0,
+      23,
+      0,
+      57,
+      2,
+      38,
+      1,
+      79
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 2.3732127374387346e-11,
+      "model_point": 200.00000000002373
+     }
+    },
+    {
+     "rep": 253,
+     "n_true": 200,
+     "table": [
+      0,
+      19,
+      1,
+      56,
+      0,
+      34,
+      2,
+      88
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 3.694822225952521e-12,
+      "model_point": 200.0000000000037
+     }
+    },
+    {
+     "rep": 255,
+     "n_true": 200,
+     "table": [
+      0,
+      18,
+      3,
+      46,
+      1,
+      35,
+      3,
+      94
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.5075757575783939,
+      "model_point": 200.5075757575784
+     }
+    },
+    {
+     "rep": 256,
+     "n_true": 200,
+     "table": [
+      0,
+      23,
+      1,
+      51,
+      1,
+      39,
+      5,
+      79
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.46666666666911283,
+      "model_point": 199.4666666666691
+     }
+    },
+    {
+     "rep": 257,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      2,
+      60,
+      1,
+      38,
+      2,
+      75
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.6358381502890325,
+      "model_point": 200.63583815028903
+     }
+    },
+    {
+     "rep": 258,
+     "n_true": 200,
+     "table": [
+      0,
+      28,
+      0,
+      63,
+      1,
+      36,
+      1,
+      69
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      198.0,
+      198.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 3.495870259939693e-12,
+      "model_point": 198.0000000000035
+     }
+    },
+    {
+     "rep": 261,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      1,
+      43,
+      0,
+      34,
+      0,
+      101
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 2.4357404981856234e-11,
+      "model_point": 199.00000000002436
+     }
+    },
+    {
+     "rep": 264,
+     "n_true": 200,
+     "table": [
+      0,
+      26,
+      0,
+      54,
+      0,
+      36,
+      4,
+      78
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      201.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      198.0,
+      201.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.0,
+      "model_point": 198.0
+     }
+    },
+    {
+     "rep": 265,
+     "n_true": 200,
+     "table": [
+      0,
+      28,
+      2,
+      51,
+      0,
+      35,
+      2,
+      81
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.3301360013429075e-11,
+      "model_point": 199.0000000000133
+     }
+    },
+    {
+     "rep": 266,
+     "n_true": 200,
+     "table": [
+      0,
+      13,
+      3,
+      59,
+      1,
+      40,
+      5,
+      78
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.32500000000160867,
+      "model_point": 199.3250000000016
+     }
+    },
+    {
+     "rep": 268,
+     "n_true": 200,
+     "table": [
+      0,
+      18,
+      2,
+      48,
+      0,
+      38,
+      1,
+      93
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 9.805489753489383e-12,
+      "model_point": 200.0000000000098
+     }
+    },
+    {
+     "rep": 270,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      1,
+      60,
+      1,
+      28,
+      3,
+      83
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.3630136986319883,
+      "model_point": 200.363013698632
+     }
+    },
+    {
+     "rep": 273,
+     "n_true": 200,
+     "table": [
+      0,
+      31,
+      2,
+      47,
+      0,
+      38,
+      2,
+      79
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.2931877790833823e-11,
+      "model_point": 199.00000000001293
+     }
+    },
+    {
+     "rep": 275,
+     "n_true": 200,
+     "table": [
+      0,
+      27,
+      1,
+      61,
+      2,
+      30,
+      2,
+      75
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      198.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4275362318840905,
+      "model_point": 198.4275362318841
+     }
+    },
+    {
+     "rep": 277,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      3,
+      47,
+      0,
+      36,
+      5,
+      84
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 4.007461029686965e-12,
+      "model_point": 199.000000000004
+     }
+    },
+    {
+     "rep": 279,
+     "n_true": 200,
+     "table": [
+      0,
+      23,
+      2,
+      43,
+      1,
+      42,
+      4,
+      85
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.5190839694683689,
+      "model_point": 200.51908396946837
+     }
+    },
+    {
+     "rep": 280,
+     "n_true": 200,
+     "table": [
+      0,
+      27,
+      0,
+      48,
+      0,
+      34,
+      2,
+      88
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 2.2851054382044822e-11,
+      "model_point": 199.00000000002285
+     }
+    },
+    {
+     "rep": 281,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      2,
+      58,
+      0,
+      37,
+      0,
+      77
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 3.817035576503258e-11,
+      "model_point": 199.00000000003817
+     }
+    },
+    {
+     "rep": 284,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      2,
+      56,
+      2,
+      38,
+      2,
+      75
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "bic",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.709307663247607
+     }
+    },
+    {
+     "rep": 286,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      4,
+      62,
+      1,
+      38,
+      3,
+      72
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.7610619469065512,
+      "model_point": 200.76106194690655
+     }
+    },
+    {
+     "rep": 287,
+     "n_true": 200,
+     "table": [
+      0,
+      23,
+      2,
+      49,
+      0,
+      37,
+      1,
+      88
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.1425527191022411e-11,
+      "model_point": 200.00000000001143
+     }
+    },
+    {
+     "rep": 289,
+     "n_true": 200,
+     "table": [
+      0,
+      13,
+      0,
+      49,
+      1,
+      35,
+      0,
+      102
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 1.6768808563938364e-11,
+      "model_point": 200.00000000001677
+     }
+    },
+    {
+     "rep": 290,
+     "n_true": 200,
+     "table": [
+      0,
+      28,
+      3,
+      53,
+      0,
+      33,
+      1,
+      81
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 3.709033080667723e-11,
+      "model_point": 199.0000000000371
+     }
+    },
+    {
+     "rep": 291,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      2,
+      54,
+      0,
+      44,
+      2,
+      78
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 3.143441063002683e-11,
+      "model_point": 200.00000000003143
+     }
+    },
+    {
+     "rep": 292,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      1,
+      50,
+      3,
+      35,
+      3,
+      84
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4525547445255427,
+      "model_point": 200.45255474452554
+     }
+    },
+    {
+     "rep": 293,
+     "n_true": 200,
+     "table": [
+      0,
+      17,
+      1,
+      60,
+      2,
+      37,
+      2,
+      79
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      198.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.3971631205673418,
+      "model_point": 198.39716312056734
+     }
+    },
+    {
+     "rep": 294,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      2,
+      50,
+      1,
+      37,
+      2,
+      85
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.5967741935514823,
+      "model_point": 199.59677419355148
+     }
+    },
+    {
+     "rep": 296,
+     "n_true": 200,
+     "table": [
+      0,
+      26,
+      2,
+      61,
+      1,
+      27,
+      2,
+      81
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [],
+      "value": 0.6934315518459471,
+      "model_point": 200.69343155184595
+     }
+    },
+    {
+     "rep": 297,
+     "n_true": 200,
+     "table": [
+      0,
+      27,
+      1,
+      60,
+      2,
+      33,
+      2,
+      75
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4525547445255427,
+      "model_point": 200.45255474452554
+     }
+    },
+    {
+     "rep": 298,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      0,
+      55,
+      1,
+      27,
+      2,
+      93
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 6.338041202980094e-12,
+      "model_point": 200.00000000000634
+     }
+    },
+    {
+     "rep": 299,
+     "n_true": 200,
+     "table": [
+      0,
+      26,
+      1,
+      56,
+      1,
+      38,
+      4,
+      74
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.48507462686816893,
+      "model_point": 200.48507462686817
+     }
+    },
+    {
+     "rep": 301,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      0,
+      61,
+      2,
+      43,
+      2,
+      71
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.02499999999986
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      205.02499999999986
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 2.2737367544323206e-12,
+      "model_point": 199.00000000000227
+     }
+    },
+    {
+     "rep": 302,
+     "n_true": 200,
+     "table": [
+      0,
+      28,
+      3,
+      60,
+      0,
+      39,
+      3,
+      66
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.5575096767861396e-11,
+      "model_point": 199.00000000001558
+     }
+    },
+    {
+     "rep": 305,
+     "n_true": 200,
+     "table": [
+      0,
+      19,
+      2,
+      58,
+      0,
+      35,
+      4,
+      81
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.1965539670200087e-11,
+      "model_point": 199.00000000001197
+     }
+    },
+    {
+     "rep": 309,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      1,
+      61,
+      2,
+      38,
+      1,
+      77
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4316546762590008,
+      "model_point": 200.431654676259
+     }
+    },
+    {
+     "rep": 310,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      0,
+      57,
+      0,
+      35,
+      2,
+      83
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 7.645439836778678e-12,
+      "model_point": 199.00000000000765
+     }
+    },
+    {
+     "rep": 311,
+     "n_true": 200,
+     "table": [
+      0,
+      23,
+      4,
+      56,
+      1,
+      36,
+      2,
+      78
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.7155172413794446,
+      "model_point": 200.71551724137944
+     }
+    },
+    {
+     "rep": 312,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      0,
+      63,
+      2,
+      38,
+      1,
+      75
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 5.8832938520936295e-12,
+      "model_point": 199.00000000000588
+     }
+    },
+    {
+     "rep": 316,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      1,
+      49,
+      0,
+      30,
+      4,
+      90
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 3.1320723792305216e-11,
+      "model_point": 199.00000000003132
+     }
+    },
+    {
+     "rep": 317,
+     "n_true": 200,
+     "table": [
+      0,
+      31,
+      1,
+      57,
+      1,
+      31,
+      5,
+      74
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4632352941200111,
+      "model_point": 200.46323529412
+     }
+    },
+    {
+     "rep": 318,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      1,
+      50,
+      0,
+      42,
+      4,
+      83
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.0231815394945443e-11,
+      "model_point": 200.00000000001023
+     }
+    },
+    {
+     "rep": 319,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      1,
+      54,
+      0,
+      32,
+      3,
+      90
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 4.519051799434237e-12,
+      "model_point": 200.00000000000452
+     }
+    },
+    {
+     "rep": 320,
+     "n_true": 200,
+     "table": [
+      0,
+      14,
+      2,
+      55,
+      0,
+      43,
+      7,
+      77
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      198.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 3.126388037344441e-13,
+      "model_point": 198.0000000000003
+     }
+    },
+    {
+     "rep": 321,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      4,
+      49,
+      0,
+      34,
+      2,
+      89
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 1.3727685654885136e-11,
+      "model_point": 200.00000000001373
+     }
+    },
+    {
+     "rep": 322,
+     "n_true": 200,
+     "table": [
+      0,
+      29,
+      1,
+      54,
+      1,
+      31,
+      4,
+      80
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.44202898550943814,
+      "model_point": 200.44202898550944
+     }
+    },
+    {
+     "rep": 323,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      4,
+      59,
+      2,
+      34,
+      1,
+      74
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "bic",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.9365703711674698
+     }
+    },
+    {
+     "rep": 324,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      2,
+      51,
+      1,
+      45,
+      1,
+      76
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.5581395348837077,
+      "model_point": 200.5581395348837
+     }
+    },
+    {
+     "rep": 328,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      2,
+      64,
+      1,
+      27,
+      2,
+      83
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.5747126436785379,
+      "model_point": 199.57471264367854
+     }
+    },
+    {
+     "rep": 331,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      0,
+      54,
+      1,
+      36,
+      3,
+      82
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 1.5063505998114124e-12,
+      "model_point": 200.0000000000015
+     }
+    },
+    {
+     "rep": 332,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      1,
+      58,
+      1,
+      25,
+      3,
+      87
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.3445945945964297,
+      "model_point": 200.34459459459643
+     }
+    },
+    {
+     "rep": 333,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      1,
+      61,
+      0,
+      34,
+      2,
+      76
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 5.5990767577895895e-12,
+      "model_point": 199.0000000000056
+     }
+    },
+    {
+     "rep": 334,
+     "n_true": 200,
+     "table": [
+      0,
+      19,
+      0,
+      62,
+      1,
+      44,
+      3,
+      70
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 2.0747847884194925e-12,
+      "model_point": 199.00000000000207
+     }
+    },
+    {
+     "rep": 337,
+     "n_true": 200,
+     "table": [
+      0,
+      15,
+      2,
+      63,
+      2,
+      30,
+      1,
+      87
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.4166666666666856,
+      "model_point": 200.41666666666669
+     }
+    },
+    {
+     "rep": 340,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      4,
+      51,
+      1,
+      39,
+      3,
+      77
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.6638655462220981,
+      "model_point": 199.6638655462221
+     }
+    },
+    {
+     "rep": 341,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      2,
+      60,
+      0,
+      34,
+      2,
+      78
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 5.5422333389287814e-12,
+      "model_point": 200.00000000000554
+     }
+    },
+    {
+     "rep": 342,
+     "n_true": 200,
+     "table": [
+      0,
+      16,
+      0,
+      50,
+      0,
+      40,
+      4,
+      90
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.0,
+      "model_point": 200.0
+     }
+    },
+    {
+     "rep": 344,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      0,
+      53,
+      0,
+      41,
+      1,
+      80
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      201.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      201.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 9.066525308298878e-12,
+      "model_point": 199.00000000000907
+     }
+    },
+    {
+     "rep": 345,
+     "n_true": 200,
+     "table": [
+      0,
+      34,
+      0,
+      50,
+      2,
+      34,
+      1,
+      77
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      198.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 2.8194335754960775e-11,
+      "model_point": 198.0000000000282
+     }
+    },
+    {
+     "rep": 346,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      2,
+      53,
+      0,
+      38,
+      4,
+      78
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.7621459846850485e-12,
+      "model_point": 200.00000000000176
+     }
+    },
+    {
+     "rep": 347,
+     "n_true": 200,
+     "table": [
+      0,
+      30,
+      0,
+      54,
+      0,
+      40,
+      2,
+      74
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 2.7853275241795927e-11,
+      "model_point": 200.00000000002785
+     }
+    },
+    {
+     "rep": 349,
+     "n_true": 200,
+     "table": [
+      0,
+      23,
+      1,
+      54,
+      0,
+      46,
+      1,
+      74
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.2164491636212915e-11,
+      "model_point": 199.00000000001216
+     }
+    },
+    {
+     "rep": 350,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      0,
+      58,
+      0,
+      31,
+      5,
+      80
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.0,
+      "model_point": 199.0
+     }
+    },
+    {
+     "rep": 351,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      1,
+      59,
+      1,
+      41,
+      2,
+      68
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      197.0,
+      201.0
+     ],
+     "lc_point_lo_hi": [
+      198.0,
+      197.0,
+      201.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.5193798449638791,
+      "model_point": 197.51937984496388
+     }
+    },
+    {
+     "rep": 355,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      2,
+      52,
+      1,
+      34,
+      2,
+      88
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [],
+      "value": 0.5948663926418192,
+      "model_point": 200.59486639264182
+     }
+    },
+    {
+     "rep": 357,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      3,
+      57,
+      1,
+      34,
+      2,
+      82
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.6864406779662602,
+      "model_point": 200.68644067796626
+     }
+    },
+    {
+     "rep": 358,
+     "n_true": 200,
+     "table": [
+      0,
+      26,
+      2,
+      55,
+      0,
+      36,
+      4,
+      76
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 4.945377440890297e-12,
+      "model_point": 199.00000000000495
+     }
+    },
+    {
+     "rep": 360,
+     "n_true": 200,
+     "table": [
+      0,
+      26,
+      2,
+      51,
+      1,
+      40,
+      3,
+      77
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.6583333333333883,
+      "model_point": 200.6583333333334
+     }
+    },
+    {
+     "rep": 363,
+     "n_true": 200,
+     "table": [
+      0,
+      29,
+      1,
+      55,
+      0,
+      41,
+      2,
+      71
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 5.201172825763933e-12,
+      "model_point": 199.0000000000052
+     }
+    },
+    {
+     "rep": 364,
+     "n_true": 200,
+     "table": [
+      0,
+      23,
+      0,
+      61,
+      0,
+      34,
+      1,
+      81
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 7.58859641791787e-12,
+      "model_point": 200.0000000000076
+     }
+    },
+    {
+     "rep": 365,
+     "n_true": 200,
+     "table": [
+      0,
+      34,
+      0,
+      59,
+      1,
+      36,
+      3,
+      67
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.02499999999986
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.02499999999986
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 3.694822225952521e-12,
+      "model_point": 200.0000000000037
+     }
+    },
+    {
+     "rep": 367,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      1,
+      53,
+      0,
+      37,
+      2,
+      86
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.3926637620897964e-12,
+      "model_point": 200.0000000000014
+     }
+    },
+    {
+     "rep": 368,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      0,
+      69,
+      2,
+      34,
+      3,
+      71
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 7.673861546209082e-13,
+      "model_point": 200.00000000000077
+     }
+    },
+    {
+     "rep": 369,
+     "n_true": 200,
+     "table": [
+      0,
+      28,
+      0,
+      52,
+      1,
+      37,
+      1,
+      80
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 3.410605131648481e-12,
+      "model_point": 199.0000000000034
+     }
+    },
+    {
+     "rep": 370,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      2,
+      58,
+      2,
+      31,
+      3,
+      82
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "bic",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.7044642983848206
+     }
+    },
+    {
+     "rep": 371,
+     "n_true": 200,
+     "table": [
+      0,
+      13,
+      0,
+      66,
+      1,
+      42,
+      4,
+      74
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 2.2737367544323206e-13,
+      "model_point": 200.00000000000023
+     }
+    },
+    {
+     "rep": 372,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      1,
+      46,
+      0,
+      35,
+      1,
+      94
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 9.777068044058979e-12,
+      "model_point": 199.00000000000978
+     }
+    },
+    {
+     "rep": 374,
+     "n_true": 200,
+     "table": [
+      0,
+      17,
+      1,
+      64,
+      1,
+      31,
+      3,
+      83
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.3266666666683591,
+      "model_point": 200.32666666666836
+     }
+    },
+    {
+     "rep": 376,
+     "n_true": 200,
+     "table": [
+      0,
+      19,
+      1,
+      56,
+      1,
+      24,
+      1,
+      98
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [],
+      "value": 0.27581352630980405,
+      "model_point": 200.2758135263098
+     }
+    },
+    {
+     "rep": 377,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      3,
+      56,
+      1,
+      39,
+      3,
+      75
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.6923076923112319,
+      "model_point": 199.69230769231123
+     }
+    },
+    {
+     "rep": 378,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      2,
+      59,
+      2,
+      47,
+      4,
+      65
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "bic",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.22929660551275788
+     }
+    },
+    {
+     "rep": 379,
+     "n_true": 200,
+     "table": [
+      0,
+      19,
+      2,
+      66,
+      0,
+      40,
+      1,
+      72
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 2.8705926524708048e-12,
+      "model_point": 200.00000000000287
+     }
+    },
+    {
+     "rep": 380,
+     "n_true": 200,
+     "table": [
+      0,
+      31,
+      1,
+      52,
+      0,
+      35,
+      6,
+      73
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      198.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 1.2789769243681803e-12,
+      "model_point": 198.00000000000128
+     }
+    },
+    {
+     "rep": 382,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      1,
+      49,
+      1,
+      31,
+      3,
+      94
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.3630136986319883,
+      "model_point": 200.363013698632
+     }
+    },
+    {
+     "rep": 383,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      0,
+      55,
+      2,
+      33,
+      2,
+      83
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 8.071765478234738e-12,
+      "model_point": 200.00000000000807
+     }
+    },
+    {
+     "rep": 384,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      1,
+      54,
+      1,
+      33,
+      2,
+      84
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4214285714307664,
+      "model_point": 200.42142857143077
+     }
+    },
+    {
+     "rep": 385,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      1,
+      46,
+      0,
+      39,
+      3,
+      89
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 3.893774191965349e-12,
+      "model_point": 199.0000000000039
+     }
+    },
+    {
+     "rep": 389,
+     "n_true": 200,
+     "table": [
+      0,
+      27,
+      0,
+      55,
+      1,
+      38,
+      3,
+      76
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 1.2505552149377763e-12,
+      "model_point": 200.00000000000125
+     }
+    },
+    {
+     "rep": 391,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      2,
+      51,
+      1,
+      29,
+      5,
+      90
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.5967741935514539,
+      "model_point": 199.59677419355145
+     }
+    },
+    {
+     "rep": 393,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      0,
+      46,
+      1,
+      37,
+      4,
+      90
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 3.069544618483633e-12,
+      "model_point": 200.00000000000307
+     }
+    },
+    {
+     "rep": 394,
+     "n_true": 200,
+     "table": [
+      0,
+      27,
+      1,
+      52,
+      1,
+      38,
+      3,
+      77
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.5000000000025864,
+      "model_point": 199.5000000000026
+     }
+    },
+    {
+     "rep": 395,
+     "n_true": 200,
+     "table": [
+      0,
+      28,
+      1,
+      52,
+      1,
+      28,
+      3,
+      87
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4014084507062705,
+      "model_point": 200.40140845070627
+     }
+    },
+    {
+     "rep": 396,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      1,
+      48,
+      0,
+      43,
+      3,
+      81
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.02499999999986
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      203.02499999999986
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 4.206412995699793e-12,
+      "model_point": 200.0000000000042
+     }
+    },
+    {
+     "rep": 397,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      3,
+      56,
+      2,
+      44,
+      2,
+      69
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "bic",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.7758007742190074
+     }
+    },
+    {
+     "rep": 398,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      2,
+      59,
+      1,
+      37,
+      2,
+      76
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.6395348837209838,
+      "model_point": 199.63953488372098
+     }
+    },
+    {
+     "rep": 401,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      4,
+      62,
+      1,
+      40,
+      4,
+      68
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.776785714289673,
+      "model_point": 200.77678571428967
+     }
+    },
+    {
+     "rep": 402,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      0,
+      54,
+      1,
+      31,
+      5,
+      83
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 1.2789769243681803e-12,
+      "model_point": 199.00000000000128
+     }
+    },
+    {
+     "rep": 403,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      2,
+      54,
+      0,
+      38,
+      1,
+      80
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.3017142919125035e-11,
+      "model_point": 199.00000000001302
+     }
+    },
+    {
+     "rep": 405,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      4,
+      47,
+      0,
+      42,
+      3,
+      80
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 3.979039320256561e-12,
+      "model_point": 200.00000000000398
+     }
+    },
+    {
+     "rep": 406,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      4,
+      57,
+      1,
+      34,
+      2,
+      79
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.7217391304347984,
+      "model_point": 199.7217391304348
+     }
+    },
+    {
+     "rep": 407,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      0,
+      62,
+      1,
+      28,
+      2,
+      81
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 2.3874235921539366e-12,
+      "model_point": 199.0000000000024
+     }
+    },
+    {
+     "rep": 408,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      1,
+      63,
+      2,
+      38,
+      1,
+      70
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4776119402986012,
+      "model_point": 199.4776119402986
+     }
+    },
+    {
+     "rep": 409,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      0,
+      47,
+      2,
+      37,
+      3,
+      89
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 3.069544618483633e-12,
+      "model_point": 199.00000000000307
+     }
+    },
+    {
+     "rep": 410,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      3,
+      54,
+      1,
+      41,
+      2,
+      77
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.6499999999999204,
+      "model_point": 199.64999999999992
+     }
+    },
+    {
+     "rep": 411,
+     "n_true": 200,
+     "table": [
+      0,
+      27,
+      0,
+      65,
+      0,
+      32,
+      1,
+      75
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 7.958078640513122e-12,
+      "model_point": 200.00000000000796
+     }
+    },
+    {
+     "rep": 412,
+     "n_true": 200,
+     "table": [
+      0,
+      31,
+      0,
+      55,
+      0,
+      37,
+      0,
+      77
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 2.5579538487363607e-13,
+      "model_point": 200.00000000000026
+     }
+    },
+    {
+     "rep": 413,
+     "n_true": 200,
+     "table": [
+      0,
+      27,
+      1,
+      48,
+      0,
+      32,
+      0,
+      92
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 3.149125404888764e-11,
+      "model_point": 200.0000000000315
+     }
+    },
+    {
+     "rep": 414,
+     "n_true": 200,
+     "table": [
+      0,
+      26,
+      0,
+      59,
+      3,
+      32,
+      2,
+      78
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.02499999999986
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.02499999999986
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 3.126388037344441e-12,
+      "model_point": 200.00000000000313
+     }
+    },
+    {
+     "rep": 415,
+     "n_true": 200,
+     "table": [
+      0,
+      26,
+      1,
+      54,
+      2,
+      30,
+      3,
+      84
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.41134751773265066,
+      "model_point": 200.41134751773265
+     }
+    },
+    {
+     "rep": 416,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      0,
+      55,
+      4,
+      45,
+      3,
+      68
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 8.58335624798201e-12,
+      "model_point": 200.00000000000858
+     }
+    },
+    {
+     "rep": 419,
+     "n_true": 200,
+     "table": [
+      0,
+      27,
+      3,
+      62,
+      1,
+      29,
+      1,
+      77
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "bic",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.7172960009897196
+     }
+    },
+    {
+     "rep": 420,
+     "n_true": 200,
+     "table": [
+      0,
+      29,
+      0,
+      54,
+      1,
+      32,
+      0,
+      83
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 2.333422344236169e-11,
+      "model_point": 199.00000000002333
+     }
+    },
+    {
+     "rep": 422,
+     "n_true": 200,
+     "table": [
+      0,
+      26,
+      1,
+      47,
+      0,
+      37,
+      1,
+      87
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.1652900866465643e-11,
+      "model_point": 199.00000000001165
+     }
+    },
+    {
+     "rep": 423,
+     "n_true": 200,
+     "table": [
+      0,
+      32,
+      1,
+      57,
+      0,
+      27,
+      4,
+      79
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 2.248157215944957e-11,
+      "model_point": 200.00000000002248
+     }
+    },
+    {
+     "rep": 425,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      1,
+      58,
+      3,
+      27,
+      2,
+      84
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.38194444444442865,
+      "model_point": 200.38194444444443
+     }
+    },
+    {
+     "rep": 426,
+     "n_true": 200,
+     "table": [
+      0,
+      32,
+      0,
+      53,
+      2,
+      29,
+      5,
+      79
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 1.5063505998114124e-12,
+      "model_point": 200.0000000000015
+     }
+    },
+    {
+     "rep": 427,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      0,
+      60,
+      0,
+      29,
+      2,
+      85
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 6.963318810448982e-12,
+      "model_point": 200.00000000000696
+     }
+    },
+    {
+     "rep": 429,
+     "n_true": 200,
+     "table": [
+      0,
+      32,
+      1,
+      51,
+      0,
+      42,
+      3,
+      69
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      198.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.389821591146756e-11,
+      "model_point": 198.0000000000139
+     }
+    },
+    {
+     "rep": 430,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      2,
+      54,
+      1,
+      30,
+      3,
+      90
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.6178861788649215,
+      "model_point": 200.61788617886492
+     }
+    },
+    {
+     "rep": 431,
+     "n_true": 200,
+     "table": [
+      0,
+      18,
+      2,
+      60,
+      0,
+      30,
+      1,
+      87
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      198.0,
+      198.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.233502189279534e-11,
+      "model_point": 198.00000000001234
+     }
+    },
+    {
+     "rep": 432,
+     "n_true": 200,
+     "table": [
+      0,
+      23,
+      1,
+      58,
+      2,
+      42,
+      2,
+      72
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.5075757575783939,
+      "model_point": 200.5075757575784
+     }
+    },
+    {
+     "rep": 434,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      1,
+      62,
+      1,
+      39,
+      3,
+      70
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.474074074076583,
+      "model_point": 200.47407407407658
+     }
+    },
+    {
+     "rep": 435,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      0,
+      63,
+      1,
+      30,
+      3,
+      80
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      198.0,
+      198.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 9.094947017729282e-13,
+      "model_point": 198.0000000000009
+     }
+    },
+    {
+     "rep": 436,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      3,
+      53,
+      1,
+      37,
+      5,
+      76
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.6779661016984448,
+      "model_point": 199.67796610169844
+     }
+    },
+    {
+     "rep": 439,
+     "n_true": 200,
+     "table": [
+      0,
+      17,
+      3,
+      51,
+      1,
+      44,
+      2,
+      81
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.5590551181102228,
+      "model_point": 199.55905511811022
+     }
+    },
+    {
+     "rep": 440,
+     "n_true": 200,
+     "table": [
+      0,
+      18,
+      3,
+      54,
+      1,
+      41,
+      5,
+      77
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.6097560975640306,
+      "model_point": 199.60975609756403
+     }
+    },
+    {
+     "rep": 441,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      0,
+      76,
+      1,
+      48,
+      4,
+      50
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 1.7053025658242404e-13,
+      "model_point": 200.00000000000017
+     }
+    },
+    {
+     "rep": 443,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      0,
+      70,
+      0,
+      31,
+      3,
+      71
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.0,
+      "model_point": 200.0
+     }
+    },
+    {
+     "rep": 445,
+     "n_true": 200,
+     "table": [
+      0,
+      27,
+      1,
+      60,
+      1,
+      29,
+      2,
+      79
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4042553191510194,
+      "model_point": 199.40425531915102
+     }
+    },
+    {
+     "rep": 446,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      3,
+      49,
+      0,
+      38,
+      1,
+      88
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 2.964384293591138e-11,
+      "model_point": 200.00000000002964
+     }
+    },
+    {
+     "rep": 447,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      1,
+      54,
+      3,
+      42,
+      1,
+      72
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      198.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.5511811023621931,
+      "model_point": 198.5511811023622
+     }
+    },
+    {
+     "rep": 448,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      1,
+      59,
+      2,
+      34,
+      4,
+      75
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      197.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      198.0,
+      197.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.42028985507465677,
+      "model_point": 197.42028985507466
+     }
+    },
+    {
+     "rep": 452,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      2,
+      57,
+      0,
+      28,
+      2,
+      89
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 4.291678123991005e-12,
+      "model_point": 199.0000000000043
+     }
+    },
+    {
+     "rep": 454,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      1,
+      62,
+      0,
+      38,
+      1,
+      72
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.5859313862165436e-11,
+      "model_point": 199.00000000001586
+     }
+    },
+    {
+     "rep": 455,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      3,
+      54,
+      0,
+      40,
+      2,
+      80
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 3.254285729781259e-11,
+      "model_point": 199.00000000003254
+     }
+    },
+    {
+     "rep": 456,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      1,
+      55,
+      1,
+      27,
+      2,
+      92
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      198.0,
+      198.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.32214765100670206,
+      "model_point": 198.3221476510067
+     }
+    },
+    {
+     "rep": 457,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      1,
+      63,
+      0,
+      28,
+      3,
+      83
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.432454155292362e-11,
+      "model_point": 199.00000000001432
+     }
+    },
+    {
+     "rep": 458,
+     "n_true": 200,
+     "table": [
+      0,
+      26,
+      1,
+      51,
+      1,
+      31,
+      0,
+      90
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [],
+      "value": 0.25652649894232127,
+      "model_point": 200.25652649894232
+     }
+    },
+    {
+     "rep": 459,
+     "n_true": 200,
+     "table": [
+      0,
+      19,
+      3,
+      63,
+      1,
+      30,
+      2,
+      81
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.6551724137936219,
+      "model_point": 199.65517241379362
+     }
+    },
+    {
+     "rep": 460,
+     "n_true": 200,
+     "table": [
+      0,
+      26,
+      1,
+      49,
+      0,
+      37,
+      4,
+      83
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.1510792319313623e-11,
+      "model_point": 200.0000000000115
+     }
+    },
+    {
+     "rep": 461,
+     "n_true": 200,
+     "table": [
+      0,
+      19,
+      1,
+      59,
+      0,
+      32,
+      0,
+      88
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 3.40207861881936e-11,
+      "model_point": 199.00000000003402
+     }
+    },
+    {
+     "rep": 462,
+     "n_true": 200,
+     "table": [
+      0,
+      27,
+      1,
+      49,
+      2,
+      30,
+      4,
+      86
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4244604316569678,
+      "model_point": 199.42446043165697
+     }
+    },
+    {
+     "rep": 463,
+     "n_true": 200,
+     "table": [
+      0,
+      23,
+      2,
+      49,
+      1,
+      39,
+      2,
+      83
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.5967741935515676,
+      "model_point": 199.59677419355157
+     }
+    },
+    {
+     "rep": 465,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      1,
+      47,
+      1,
+      45,
+      1,
+      80
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.4186046511627808,
+      "model_point": 199.41860465116278
+     }
+    },
+    {
+     "rep": 466,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      0,
+      44,
+      1,
+      46,
+      1,
+      86
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 4.206412995699793e-12,
+      "model_point": 200.0000000000042
+     }
+    },
+    {
+     "rep": 467,
+     "n_true": 200,
+     "table": [
+      0,
+      17,
+      1,
+      61,
+      1,
+      34,
+      2,
+      83
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      202.02499999999986
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      202.02499999999986
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.35616438356350955,
+      "model_point": 199.3561643835635
+     }
+    },
+    {
+     "rep": 468,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      0,
+      54,
+      0,
+      35,
+      4,
+      85
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.0,
+      "model_point": 200.0
+     }
+    },
+    {
+     "rep": 469,
+     "n_true": 200,
+     "table": [
+      0,
+      28,
+      1,
+      63,
+      1,
+      34,
+      5,
+      68
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.4632352941200679,
+      "model_point": 200.46323529412007
+     }
+    },
+    {
+     "rep": 470,
+     "n_true": 200,
+     "table": [
+      0,
+      16,
+      1,
+      64,
+      1,
+      43,
+      1,
+      74
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.2500000000000284,
+      "model_point": 200.25000000000003
+     }
+    },
+    {
+     "rep": 475,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      3,
+      57,
+      0,
+      33,
+      3,
+      79
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 5.4569682106375694e-12,
+      "model_point": 200.00000000000546
+     }
+    },
+    {
+     "rep": 476,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      1,
+      46,
+      1,
+      40,
+      1,
+      89
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [],
+      "value": 0.368861345169222,
+      "model_point": 200.36886134516922
+     }
+    },
+    {
+     "rep": 480,
+     "n_true": 200,
+     "table": [
+      0,
+      18,
+      1,
+      49,
+      1,
+      48,
+      5,
+      78
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.5075757575783086,
+      "model_point": 200.5075757575783
+     }
+    },
+    {
+     "rep": 481,
+     "n_true": 200,
+     "table": [
+      0,
+      26,
+      0,
+      57,
+      1,
+      45,
+      1,
+      70
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 1.0487610779819079e-11,
+      "model_point": 200.0000000000105
+     }
+    },
+    {
+     "rep": 482,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      3,
+      49,
+      1,
+      38,
+      2,
+      85
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 0.5919999999999561,
+      "model_point": 200.59199999999996
+     }
+    },
+    {
+     "rep": 483,
+     "n_true": 200,
+     "table": [
+      0,
+      27,
+      2,
+      52,
+      1,
+      34,
+      1,
+      81
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      198.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [],
+      "value": 0.5950559711221501,
+      "model_point": 198.59505597112215
+     }
+    },
+    {
+     "rep": 486,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      1,
+      50,
+      0,
+      42,
+      1,
+      80
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      201.0
+     ],
+     "lc_point_lo_hi": [
+      198.0,
+      198.0,
+      201.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 4.348521542851813e-12,
+      "model_point": 198.00000000000435
+     }
+    },
+    {
+     "rep": 488,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      2,
+      56,
+      1,
+      41,
+      2,
+      78
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.571428571428612,
+      "model_point": 200.5714285714286
+     }
+    },
+    {
+     "rep": 489,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      3,
+      58,
+      0,
+      37,
+      2,
+      76
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      205.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.3983481039758772e-11,
+      "model_point": 200.00000000001398
+     }
+    },
+    {
+     "rep": 493,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      2,
+      56,
+      2,
+      37,
+      1,
+      77
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.7352941176470438,
+      "model_point": 200.73529411764704
+     }
+    },
+    {
+     "rep": 494,
+     "n_true": 200,
+     "table": [
+      0,
+      18,
+      0,
+      57,
+      0,
+      43,
+      1,
+      79
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      198.0,
+      200.0
+     ],
+     "lc_point_lo_hi": [
+      198.0,
+      198.0,
+      200.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 2.2936319510336034e-11,
+      "model_point": 198.00000000002294
+     }
+    },
+    {
+     "rep": 495,
+     "n_true": 200,
+     "table": [
+      0,
+      19,
+      1,
+      64,
+      2,
+      30,
+      3,
+      80
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.34693877551202945,
+      "model_point": 199.34693877551203
+     }
+    },
+    {
+     "rep": 496,
+     "n_true": 200,
+     "table": [
+      0,
+      19,
+      0,
+      56,
+      1,
+      45,
+      1,
+      78
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      204.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      204.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 2.4556356947869062e-11,
+      "model_point": 200.00000000002456
+     }
+    },
+    {
+     "rep": 498,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      0,
+      61,
+      1,
+      34,
+      4,
+      79
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 2.3590018827235326e-12,
+      "model_point": 199.00000000000236
+     }
+    },
+    {
+     "rep": 499,
+     "n_true": 200,
+     "table": [
+      0,
+      25,
+      1,
+      66,
+      2,
+      35,
+      2,
+      69
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      206.0
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      206.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.45255474452548583,
+      "model_point": 200.4525547445255
+     }
+    }
+   ],
+   "closest_decisions": [
+    {
+     "rep": 123,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      0,
+      48,
+      0,
+      32,
+      4,
+      95
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      202.0
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      202.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.0,
+      "model_point": 199.0
+     }
+    },
+    {
+     "rep": 137,
+     "n_true": 200,
+     "table": [
+      0,
+      22,
+      0,
+      63,
+      0,
+      37,
+      3,
+      75
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.0,
+      "model_point": 200.0
+     }
+    },
+    {
+     "rep": 156,
+     "n_true": 200,
+     "table": [
+      0,
+      27,
+      0,
+      54,
+      0,
+      43,
+      3,
+      73
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.0,
+      "model_point": 200.0
+     }
+    },
+    {
+     "rep": 158,
+     "n_true": 200,
+     "table": [
+      0,
+      35,
+      0,
+      49,
+      0,
+      36,
+      5,
+      74
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      199.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      199.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.0,
+      "model_point": 199.0
+     }
+    },
+    {
+     "rep": 247,
+     "n_true": 200,
+     "table": [
+      0,
+      20,
+      0,
+      51,
+      0,
+      33,
+      4,
+      92
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      200.0,
+      203.0
+     ],
+     "lc_point_lo_hi": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.0,
+      "model_point": 200.0
+     }
+    }
+   ]
+  },
+  "l2_env_blind": {
+   "summary_here": {
+    "coverage": 0.22,
+    "coverage_mcse": 0.0185,
+    "unbounded_rate": 0.004,
+    "mean_width": 21.04,
+    "bias": -22.41,
+    "rmse": 23.0,
+    "finite_points": 498
+   },
+   "summary_committed": {
+    "bias": -22.41,
+    "coverage": 0.218,
+    "coverage_mcse": 0.0185,
+    "finite_points": 499,
+    "mean_width": 21.05,
+    "rmse": 23.0,
+    "unbounded_rate": 0.002
+   },
+   "equal": false,
+   "single_flips_that_give_the_committed_summary": [
+    {
+     "rep": 346,
+     "n_true": 200,
+     "table": [
+      0,
+      18,
+      2,
+      36,
+      13,
+      26,
+      12,
+      61
+     ],
+     "bounded_here": false,
+     "interval_here": [
+      168.0,
+      "inf"
+     ],
+     "lc_point_lo_hi": [
+      174.0,
+      169.0,
+      194.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": -5.684341886080802e-14,
+      "model_point": 168.99999999999994
+     }
+    }
+   ],
+   "closest_decisions": [
+    {
+     "rep": 346,
+     "n_true": 200,
+     "table": [
+      0,
+      18,
+      2,
+      36,
+      13,
+      26,
+      12,
+      61
+     ],
+     "bounded_here": false,
+     "interval_here": [
+      168.0,
+      "inf"
+     ],
+     "lc_point_lo_hi": [
+      174.0,
+      169.0,
+      194.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": -5.684341886080802e-14,
+      "model_point": 168.99999999999994
+     }
+    },
+    {
+     "rep": 113,
+     "n_true": 200,
+     "table": [
+      0,
+      15,
+      4,
+      38,
+      10,
+      31,
+      9,
+      61
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      168.0,
+      187.02499999999986
+     ],
+     "lc_point_lo_hi": [
+      172.0,
+      168.0,
+      187.02499999999986
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "bic",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": -0.0029687244115521594
+     }
+    },
+    {
+     "rep": 316,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      4,
+      36,
+      11,
+      28,
+      12,
+      58
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      174.0,
+      191.0
+     ],
+     "lc_point_lo_hi": [
+      179.0,
+      174.0,
+      191.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "bic",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "value": 0.0061839242968062536
+     }
+    },
+    {
+     "rep": 430,
+     "n_true": 200,
+     "table": [
+      0,
+      21,
+      7,
+      43,
+      13,
+      27,
+      4,
+      63
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      180.0,
+      215.0
+     ],
+     "lc_point_lo_hi": [
+      188.0,
+      180.0,
+      215.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "bic",
+      "pairs": [],
+      "value": -0.013090308787425897
+     }
+    },
+    {
+     "rep": 177,
+     "n_true": 200,
+     "table": [
+      0,
+      12,
+      9,
+      35,
+      11,
+      23,
+      6,
+      74
+     ],
+     "bounded_here": true,
+     "interval_here": [
+      171.0,
+      194.0
+     ],
+     "lc_point_lo_hi": [
+      177.0,
+      171.0,
+      194.0
+     ],
+     "models_converged": [
+      8,
+      8
+     ],
+     "closest_margin": {
+      "what": "bic",
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": 0.014317479930447519
+     }
+    }
+   ]
+  }
+ }
+}
