@@ -1,0 +1,166 @@
+{
+ "note": "Post hoc (docs/DECISIONS.md D153): made after the verdicts of study 5 were read, with no registered criterion. No verdict depends on it and no sealed file was written. The tables, the dispersion and the true counts are the sealed record's and are not checked here; what is checked is that the sealed interval of the registered estimator is the interval its model has on that table, computed with no iteration. It says nothing of the estimators that choose a model, of ll_sa_hom_sig, or of another rig.",
+ "made_at": {
+  "commit": "4408914fe952a78517dc7c22ab181a9b5d9e99fe",
+  "dirty": false
+ },
+ "machine": {
+  "system": "Linux",
+  "machine": "x86_64",
+  "python": "3.15.2",
+  "numpy": "2.5.4"
+ },
+ "sealed": {
+  "analysis": {
+   "path": "artifacts/study5/confirm.json",
+   "sha256": "5c0b19b85143a4979556d062a8219c903cd248cec2113d4498ef5b7c67a7fdb5"
+  },
+  "estimator": "ll_sa_hom"
+ },
+ "library_sources": {
+  "src/lacuna/estimators/sa_hom.py": "4937f562ef62dad421b00a2b46e6931faf6ce511682e95bfb9d40f30b82b37d2",
+  "src/lacuna/estimators/loglinear.py": "c6087f530ba36f26b736d844085657ae32b22fd0e1452ed1cf827d8f5955cc29"
+ },
+ "method": {
+  "likelihood": "l(N) = log N! - log (N-n)! + sum_j L_j log L_j + sum_k E_k log E_k - 2 N log N, the registered model's profile with the fit in closed form",
+  "interval": "every whole N from n to the cap and one past it whose l is within phi * chi2 / 2 of the largest; no search, no iteration, no matrix",
+  "chi2": 3.841458820694124,
+  "cap_ratio": 20,
+  "phi": "the sealed record's, per run",
+  "margin": "least distance in log-likelihood between the cutoff and l at an end or at the whole count next outside it; an end moves only if rounding is that large"
+ },
+ "runs": 386,
+ "sealed_interval_is_the_exact_one": 385,
+ "search_same_as_scan": 386,
+ "by_condition": {
+  "s0": {
+   "runs": 58,
+   "sealed_interval_is_the_exact_one": 57,
+   "differing": [
+    "s5-s0-021"
+   ],
+   "runs_with_an_empty_cell": 58,
+   "sealed": {
+    "runs": 58,
+    "covered": 58,
+    "wilson_lo": 0.9379,
+    "wilson_hi": 1.0,
+    "unbounded": 1,
+    "runs_with_a_point": 57
+   },
+   "exact": {
+    "runs": 58,
+    "covered": 58,
+    "wilson_lo": 0.9379,
+    "wilson_hi": 1.0,
+    "unbounded": 0,
+    "runs_with_a_point": 58
+   },
+   "smallest_margin": 0.001633
+  },
+  "s1": {
+   "runs": 277,
+   "sealed_interval_is_the_exact_one": 277,
+   "differing": [],
+   "runs_with_an_empty_cell": 61,
+   "sealed": {
+    "runs": 277,
+    "covered": 269,
+    "wilson_lo": 0.9441,
+    "wilson_hi": 0.9853,
+    "unbounded": 0,
+    "runs_with_a_point": 277
+   },
+   "exact": {
+    "runs": 277,
+    "covered": 269,
+    "wilson_lo": 0.9441,
+    "wilson_hi": 0.9853,
+    "unbounded": 0,
+    "runs_with_a_point": 277
+   },
+   "smallest_margin": 0.000335
+  },
+  "s2": {
+   "runs": 51,
+   "sealed_interval_is_the_exact_one": 51,
+   "differing": [],
+   "runs_with_an_empty_cell": 21,
+   "sealed": {
+    "runs": 51,
+    "covered": 49,
+    "wilson_lo": 0.8678,
+    "wilson_hi": 0.9892,
+    "unbounded": 0,
+    "runs_with_a_point": 51
+   },
+   "exact": {
+    "runs": 51,
+    "covered": 49,
+    "wilson_lo": 0.8678,
+    "wilson_hi": 0.9892,
+    "unbounded": 0,
+    "runs_with_a_point": 51
+   },
+   "smallest_margin": 0.001442
+  }
+ },
+ "smallest_margin": {
+  "run": "s5-s1-027",
+  "condition": "s1",
+  "log_likelihood": 0.000335,
+  "over_float_spacing_at_l": 2950000000.0
+ },
+ "s0_runs_by_empty_cells": {
+  "5": {
+   "runs": 58,
+   "sealed_with_a_point": 57
+  }
+ },
+ "differing_runs": [
+  {
+   "run": "s5-s0-021",
+   "condition": "s0",
+   "actions": 325,
+   "seen": 325,
+   "empty_cells": 5,
+   "phi": 1.1164593296938115,
+   "sealed": {
+    "point": "inf",
+    "lo": 325.0,
+    "hi": "inf",
+    "covers": true,
+    "bounded": false,
+    "nonconverged": true
+   },
+   "exact": {
+    "point": 325.0,
+    "lo": 325.0,
+    "hi": 326.0,
+    "covers": true,
+    "bounded": true
+   },
+   "margin": 0.176828
+  }
+ ],
+ "against_the_second_machine": {
+  "path": "artifacts/robustness/study5-recompute.json",
+  "sha256": "a643cfb971b9c134417f28a64585ae5b656f4b8805f0ed2459135205d05c9229",
+  "runs_it_found_differing": [
+   "s5-s0-021"
+  ],
+  "runs": [
+   {
+    "run": "s5-s0-021",
+    "registered_code_on_the_second_machine": {
+     "point": 325.0,
+     "lo": 325.0,
+     "hi": 326.0,
+     "covers": true,
+     "bounded": true
+    },
+    "same_as_exact": true
+   }
+  ]
+ }
+}

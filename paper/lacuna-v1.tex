@@ -777,6 +777,15 @@ trusted. By the registered rule that interval counts as covering. An estimator t
 returns nothing on a complete log is defective. On a table with five empty cells the iterated fit loses rank where $N$ is the
 count seen. Post hoc, the library's version of the estimator falls back to the model's
 closed form there; the registered artifacts are not regenerated and no verdict changes.
+That it returned nothing was the first machine's rounding and not the run. Post hoc:
+all 58 control tables have those empty cells and the registered fit gave a point on 57
+of them; the registered code, run again on one other machine from the deposited runs,
+gave this run an interval from 325 to 326; and that is the model's interval when it
+is computed from the closed form at every whole count, with nothing iterated. Computed
+so from the sealed tables, the interval is the sealed one, end for end, on 385 of the
+386 runs scored, every run of \texttt{s1} and \texttt{s2} among them: no figure of the
+primary estimator rests on the iteration. That check takes the dispersion and the
+tables from the sealed record.
 \texttt{s2}, the heavy condition, has no criterion and no prediction. 51 of its 60 runs
 are in the test, and \texttt{ll\_sa\_hom} covered 49 of them (Wilson 0.868 to 0.989)
 with none unbounded. The union was exact in 18 of those
@@ -785,7 +794,9 @@ half, with 15 ties, and closer than \texttt{seq\_gap\_tail} in 28, with 15 ties.
 
 \paragraph{Beside the primary estimator.} The registration reports seven other estimates
 with no criterion, and none stands in for the primary one (Table~\ref{tab:s1}). With no
-id trusted the primary estimate gave the same counts. \texttt{chapman\_te} is Chapman's
+id trusted the primary estimate gave the same counts. The estimates that choose a model
+are the first machine's: post hoc, on the other machine \texttt{ll\_bic\_boot} kept its
+interval on 350 of the 386 runs and changed whether it covered on 2. \texttt{chapman\_te} is Chapman's
 estimate on the same two lists, any telemetry and the end state, with a Wald interval.
 Its point did as well as the registered one: closer than \texttt{seq\_gap\_tail} in
 224 runs against 223, with a median absolute error of 4.0 actions against 3.9. Its

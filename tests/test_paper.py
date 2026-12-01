@@ -863,6 +863,8 @@ POST1, POST2, POST3 = S5 + "posthoc.json", S5 + "posthoc2.json", S5 + "posthoc3.
 POST4 = S5 + "posthoc4.json"
 POST5 = R + "study5-posthoc5.json"
 POST6 = R + "study5-posthoc6.json"
+EXACT5 = R + "study5-exact-profile.json"
+RECOMP5 = R + "study5-recompute.json"
 PREREG, PREREG5 = "docs/PRE-REGISTRATION.md", "docs/PREREG-STUDY5.md"
 
 S_EARLIER = "Where the estimate fails: studies 1 to 4"
@@ -1692,6 +1694,33 @@ BODY_CLAIMS: dict[str, list[dict]] = {
             "s2",
         ),
         # Control and the heavy condition.
+        # The run with no point, against the exact profile and the second machine (D153, D140).
+        cell("all [[58]] control tables", EXACT5, "s0_runs_by_empty_cells", "5", "runs"),
+        cell(
+            "gave a point on [[57]] of them",
+            EXACT5,
+            *("s0_runs_by_empty_cells", "5", "sealed_with_a_point"),
+        ),
+        cell("an interval from [[325]] to 326", EXACT5, "differing_runs", 0, "exact", "lo"),
+        cell("an interval from 325 to [[326]]", EXACT5, "differing_runs", 0, "exact", "hi"),
+        cell("end for end, on [[385]] of the 386", EXACT5, "sealed_interval_is_the_exact_one"),
+        cell("on 385 of the [[386]] runs scored", EXACT5, "runs"),
+        # Beside the primary estimator: the comparator that moved (study5-recompute.json, D140).
+        cell(
+            "interval on [[350]] of the 386 runs and changed",
+            RECOMP5,
+            *("analysis_again", "estimates", "ll_bic_boot", "same_ends_and_flags"),
+        ),
+        cell(
+            "interval on 350 of the [[386]] runs and changed",
+            RECOMP5,
+            *("analysis_again", "estimates", "ll_bic_boot", "runs"),
+        ),
+        derived(
+            "changed whether it covered on [[2]].",
+            RECOMP5,
+            lambda c: len(c["analysis_again"]["estimates"]["ll_bic_boot"]["covers_changed"]),
+        ),
         cell("[[58]] of the 60 \\texttt{s0} runs", VERDICTS, "control", "coverage", "runs"),
         cell("58 of the [[60]] \\texttt{s0} runs", CONFIRM5, "planned_by_condition", "s0"),
         cell("[[51]] of its 60 runs", CONFIRM5, *_s5("s2", "ll_sa_hom", "runs")),
