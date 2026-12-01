@@ -1,0 +1,1120 @@
+{
+ "note": "Post hoc (docs/DECISIONS.md D145): computed after the verdicts of study 5 were read, knowing the results, with no registered criterion. No verdict depends on it. It is a sensitivity analysis of the permutation p-values of study5-posthoc6.json (D133), which were themselves post hoc. Part A rests on the overlap having been drawn apart from the sessions; parts B and C rest on a model in which a run's outcome is its pool's mean plus a term for each session it replays plus noise of its own. Neither is a test of a mechanism, every figure is over all runs of a registered condition, and none is over a subset of them.",
+ "post_hoc": true,
+ "what_is_examined": "by_condition.*.*.overlap_against_error.p_two_sided of artifacts/robustness/study5-posthoc6.json",
+ "limits": [
+  "The runs set aside on integrity are not in confirm.json's rows and were not set aside at random; if being set aside went with both the overlap and the sessions, the overlaps of the runs kept are not exchangeable and part A does not hold.",
+  "Parts B and C hold under the additive session model and say nothing of dependence of another shape: a term for a pair of sessions, a drift of the machine over the hours of the runs, or a session whose weight depends on the outage.",
+  "Part C's formula is a ratio of expectations and its p-value a normal approximation applied to ranks; the draws of the same arrangement are the check on both, with normal terms only. It bounds the arrangement of the overlap, not the model.",
+  "rho_s is not estimated for these outcomes. The marks from posthoc3.json are D112's estimate and upper limit for the signed error of ll_sa_hom in s1, set beside the grid for scale and used in no computation.",
+  "One rig, and the pools of 72 sessions as recorded: a p-value here is about these runs and these sessions and is not a statement about sessions not recorded."
+ ],
+ "rho_s_grid": [
+  0.0,
+  0.1,
+  0.2,
+  0.3,
+  0.4,
+  0.5,
+  0.6,
+  0.7,
+  0.8,
+  0.9,
+  1.0
+ ],
+ "permutations": 10000,
+ "draws": 10000,
+ "smallest_p_the_permutations_can_give": 0.0001,
+ "p_values_simulated_for_each_estimate": 22,
+ "families": {
+  "normal": "standard normal terms",
+  "t3": "Student's t, 3 df, scaled"
+ },
+ "reference_marks_from_posthoc3": {
+  "what": "D112, s1, signed error of ll_sa_hom; for scale, used in no computation",
+  "rho": 0.0559,
+  "rho_upper_95": 0.2328
+ },
+ "by_condition": {
+  "s1": {
+   "runs": 277,
+   "runs_planned": 300,
+   "runs_planned_and_not_in_the_rows": 23,
+   "planned_runs_the_driver_would_refuse_for_sessions_or_schedule": 0,
+   "runs_by_pool": {
+    "ds": 92,
+    "glm": 94,
+    "mix": 91
+   },
+   "sessions_a_run": 24,
+   "sessions_two_runs_of_a_pool_share": {
+    "pairs": 12652,
+    "mean": 7.972,
+    "least": 1,
+    "most": 15
+   },
+   "is_the_overlap_drawn_apart_from_the_sessions": {
+    "by_design": "lacuna.rig.stress.plan seeds random.Random with '<condition>/<seed>', lacuna.rig.sessions.draw with 'draw/<seed>'; pools go round by run index",
+    "overlap_as_it_happened_minus_as_planned_s": {
+     "largest_abs": 0.0,
+     "rank_correlation": 1.0
+    },
+    "session_dependence_of_the_overlap_itself": {
+     "what": "D112's estimator (study5_posthoc3.dependence) with the overlap's ranks within pools in place of an outcome: the share of the overlap's variance that goes with which sessions a run drew",
+     "rho": -0.0218,
+     "p_one_sided": 0.5728,
+     "permutations": 10000,
+     "seed": 20261201
+    }
+   },
+   "largest_alignment_any_overlap_could_have": 2.093,
+   "mean_alignment": -0.332,
+   "by_estimator": {
+    "without_the_end_state": {
+     "estimator": "chapman_sa",
+     "runs_taken_as_independent": {
+      "source": "scripts/study5_posthoc6.rank_correlation, as in study5-posthoc6.json",
+      "spearman_rho": -0.847,
+      "p_two_sided": 0.0001,
+      "permutations": 10000,
+      "seed": 20261130
+     },
+     "permuted_within_pools": {
+      "rho_of_ranks_within_pools": -0.838,
+      "permutations": 10000,
+      "seed": 20262201,
+      "p_two_sided": 0.0001
+     },
+     "session_model_with_the_overlaps_as_they_are": {
+      "alignment_of_the_overlap_with_shared_sessions": -0.3449,
+      "variance_inflation_at_rho_s_1_by_the_formula": 0.981,
+      "draws": 10000,
+      "simulated": {
+       "normal": {
+        "0.0": {
+         "sd_of_rho_under_the_null": 0.06,
+         "variance_against_independent_runs": 0.993,
+         "abs_rho_exceeded_in_5_percent": 0.1193,
+         "p_two_sided": 0.0001
+        },
+        "0.1": {
+         "sd_of_rho_under_the_null": 0.0599,
+         "variance_against_independent_runs": 0.99,
+         "abs_rho_exceeded_in_5_percent": 0.1172,
+         "p_two_sided": 0.0001
+        },
+        "0.2": {
+         "sd_of_rho_under_the_null": 0.0606,
+         "variance_against_independent_runs": 1.015,
+         "abs_rho_exceeded_in_5_percent": 0.1203,
+         "p_two_sided": 0.0001
+        },
+        "0.3": {
+         "sd_of_rho_under_the_null": 0.0602,
+         "variance_against_independent_runs": 0.999,
+         "abs_rho_exceeded_in_5_percent": 0.1171,
+         "p_two_sided": 0.0001
+        },
+        "0.4": {
+         "sd_of_rho_under_the_null": 0.0603,
+         "variance_against_independent_runs": 1.004,
+         "abs_rho_exceeded_in_5_percent": 0.1171,
+         "p_two_sided": 0.0001
+        },
+        "0.5": {
+         "sd_of_rho_under_the_null": 0.0608,
+         "variance_against_independent_runs": 1.022,
+         "abs_rho_exceeded_in_5_percent": 0.1184,
+         "p_two_sided": 0.0001
+        },
+        "0.6": {
+         "sd_of_rho_under_the_null": 0.0607,
+         "variance_against_independent_runs": 1.017,
+         "abs_rho_exceeded_in_5_percent": 0.1184,
+         "p_two_sided": 0.0001
+        },
+        "0.7": {
+         "sd_of_rho_under_the_null": 0.0606,
+         "variance_against_independent_runs": 1.015,
+         "abs_rho_exceeded_in_5_percent": 0.1167,
+         "p_two_sided": 0.0001
+        },
+        "0.8": {
+         "sd_of_rho_under_the_null": 0.0599,
+         "variance_against_independent_runs": 0.991,
+         "abs_rho_exceeded_in_5_percent": 0.117,
+         "p_two_sided": 0.0001
+        },
+        "0.9": {
+         "sd_of_rho_under_the_null": 0.0608,
+         "variance_against_independent_runs": 1.02,
+         "abs_rho_exceeded_in_5_percent": 0.1177,
+         "p_two_sided": 0.0001
+        },
+        "1.0": {
+         "sd_of_rho_under_the_null": 0.0608,
+         "variance_against_independent_runs": 1.02,
+         "abs_rho_exceeded_in_5_percent": 0.1185,
+         "p_two_sided": 0.0001
+        }
+       },
+       "t3": {
+        "0.0": {
+         "sd_of_rho_under_the_null": 0.0603,
+         "variance_against_independent_runs": 1.004,
+         "abs_rho_exceeded_in_5_percent": 0.1178,
+         "p_two_sided": 0.0001
+        },
+        "0.1": {
+         "sd_of_rho_under_the_null": 0.0606,
+         "variance_against_independent_runs": 1.015,
+         "abs_rho_exceeded_in_5_percent": 0.1182,
+         "p_two_sided": 0.0001
+        },
+        "0.2": {
+         "sd_of_rho_under_the_null": 0.0601,
+         "variance_against_independent_runs": 0.996,
+         "abs_rho_exceeded_in_5_percent": 0.1174,
+         "p_two_sided": 0.0001
+        },
+        "0.3": {
+         "sd_of_rho_under_the_null": 0.0607,
+         "variance_against_independent_runs": 1.016,
+         "abs_rho_exceeded_in_5_percent": 0.119,
+         "p_two_sided": 0.0001
+        },
+        "0.4": {
+         "sd_of_rho_under_the_null": 0.0606,
+         "variance_against_independent_runs": 1.013,
+         "abs_rho_exceeded_in_5_percent": 0.1174,
+         "p_two_sided": 0.0001
+        },
+        "0.5": {
+         "sd_of_rho_under_the_null": 0.0607,
+         "variance_against_independent_runs": 1.016,
+         "abs_rho_exceeded_in_5_percent": 0.1186,
+         "p_two_sided": 0.0001
+        },
+        "0.6": {
+         "sd_of_rho_under_the_null": 0.0613,
+         "variance_against_independent_runs": 1.038,
+         "abs_rho_exceeded_in_5_percent": 0.1196,
+         "p_two_sided": 0.0001
+        },
+        "0.7": {
+         "sd_of_rho_under_the_null": 0.061,
+         "variance_against_independent_runs": 1.028,
+         "abs_rho_exceeded_in_5_percent": 0.1197,
+         "p_two_sided": 0.0001
+        },
+        "0.8": {
+         "sd_of_rho_under_the_null": 0.0613,
+         "variance_against_independent_runs": 1.037,
+         "abs_rho_exceeded_in_5_percent": 0.1189,
+         "p_two_sided": 0.0001
+        },
+        "0.9": {
+         "sd_of_rho_under_the_null": 0.061,
+         "variance_against_independent_runs": 1.025,
+         "abs_rho_exceeded_in_5_percent": 0.1182,
+         "p_two_sided": 0.0001
+        },
+        "1.0": {
+         "sd_of_rho_under_the_null": 0.0609,
+         "variance_against_independent_runs": 1.025,
+         "abs_rho_exceeded_in_5_percent": 0.119,
+         "p_two_sided": 0.0001
+        }
+       }
+      },
+      "largest_p_over_the_grid_and_both_families": 0.0001,
+      "smallest_p_a_simulation_of_this_size_can_give": 0.0001,
+      "variance_against_independent_runs_least": 0.99,
+      "variance_against_independent_runs_most": 1.038
+     },
+     "worst_arrangement_of_the_overlap": {
+      "largest_alignment": 2.093,
+      "mean_alignment": -0.332,
+      "z_under_independence": 13.871,
+      "by_rho_s": {
+       "0.0": {
+        "variance_inflation": 1.0,
+        "p_two_sided_normal": 0.0,
+        "variance_inflation_in_the_draws": 1.057,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.1201,
+        "p_two_sided_in_the_draws": 0.0001
+       },
+       "0.1": {
+        "variance_inflation": 1.251,
+        "p_two_sided_normal": 0.0,
+        "variance_inflation_in_the_draws": 1.256,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.1331,
+        "p_two_sided_in_the_draws": 0.0001
+       },
+       "0.2": {
+        "variance_inflation": 1.52,
+        "p_two_sided_normal": 0.0,
+        "variance_inflation_in_the_draws": 1.576,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.1472,
+        "p_two_sided_in_the_draws": 0.0001
+       },
+       "0.3": {
+        "variance_inflation": 1.808,
+        "p_two_sided_normal": 0.0,
+        "variance_inflation_in_the_draws": 1.843,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.1613,
+        "p_two_sided_in_the_draws": 0.0001
+       },
+       "0.4": {
+        "variance_inflation": 2.119,
+        "p_two_sided_normal": 0.0,
+        "variance_inflation_in_the_draws": 2.116,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.1716,
+        "p_two_sided_in_the_draws": 0.0001
+       },
+       "0.5": {
+        "variance_inflation": 2.454,
+        "p_two_sided_normal": 0.0,
+        "variance_inflation_in_the_draws": 2.505,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.1853,
+        "p_two_sided_in_the_draws": 0.0001
+       },
+       "0.6": {
+        "variance_inflation": 2.817,
+        "p_two_sided_normal": 0.0,
+        "variance_inflation_in_the_draws": 2.749,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.1933,
+        "p_two_sided_in_the_draws": 0.0001
+       },
+       "0.7": {
+        "variance_inflation": 3.212,
+        "p_two_sided_normal": 0.0,
+        "variance_inflation_in_the_draws": 3.161,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.2091,
+        "p_two_sided_in_the_draws": 0.0001
+       },
+       "0.8": {
+        "variance_inflation": 3.642,
+        "p_two_sided_normal": 0.0,
+        "variance_inflation_in_the_draws": 3.584,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.2231,
+        "p_two_sided_in_the_draws": 0.0001
+       },
+       "0.9": {
+        "variance_inflation": 4.113,
+        "p_two_sided_normal": 0.0,
+        "variance_inflation_in_the_draws": 4.044,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.2336,
+        "p_two_sided_in_the_draws": 0.0001
+       },
+       "1.0": {
+        "variance_inflation": 4.631,
+        "p_two_sided_normal": 0.0,
+        "variance_inflation_in_the_draws": 4.466,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.2449,
+        "p_two_sided_in_the_draws": 0.0001
+       }
+      },
+      "rho_s_at_which_p_reaches_0.05": null,
+      "reading": "below 0.05 at every rho_s from 0 to 1",
+      "p_at_rho_s_1": 0.0,
+      "draws": 10000,
+      "largest_p_in_the_draws_over_the_grid": 0.0001
+     }
+    },
+    "registered": {
+     "estimator": "ll_sa_hom",
+     "runs_taken_as_independent": {
+      "source": "scripts/study5_posthoc6.rank_correlation, as in study5-posthoc6.json",
+      "spearman_rho": 0.015,
+      "p_two_sided": 0.8002,
+      "permutations": 10000,
+      "seed": 20261130
+     },
+     "permuted_within_pools": {
+      "rho_of_ranks_within_pools": 0.013,
+      "permutations": 10000,
+      "seed": 20263201,
+      "p_two_sided": 0.8279
+     },
+     "session_model_with_the_overlaps_as_they_are": {
+      "alignment_of_the_overlap_with_shared_sessions": -0.3449,
+      "variance_inflation_at_rho_s_1_by_the_formula": 0.981,
+      "draws": 10000,
+      "simulated": {
+       "normal": {
+        "0.0": {
+         "sd_of_rho_under_the_null": 0.0597,
+         "variance_against_independent_runs": 0.983,
+         "abs_rho_exceeded_in_5_percent": 0.1167,
+         "p_two_sided": 0.8016
+        },
+        "0.1": {
+         "sd_of_rho_under_the_null": 0.0595,
+         "variance_against_independent_runs": 0.979,
+         "abs_rho_exceeded_in_5_percent": 0.1173,
+         "p_two_sided": 0.8015
+        },
+        "0.2": {
+         "sd_of_rho_under_the_null": 0.0608,
+         "variance_against_independent_runs": 1.022,
+         "abs_rho_exceeded_in_5_percent": 0.1195,
+         "p_two_sided": 0.7944
+        },
+        "0.3": {
+         "sd_of_rho_under_the_null": 0.0602,
+         "variance_against_independent_runs": 0.999,
+         "abs_rho_exceeded_in_5_percent": 0.1163,
+         "p_two_sided": 0.8036
+        },
+        "0.4": {
+         "sd_of_rho_under_the_null": 0.0607,
+         "variance_against_independent_runs": 1.016,
+         "abs_rho_exceeded_in_5_percent": 0.1203,
+         "p_two_sided": 0.8011
+        },
+        "0.5": {
+         "sd_of_rho_under_the_null": 0.0608,
+         "variance_against_independent_runs": 1.02,
+         "abs_rho_exceeded_in_5_percent": 0.1197,
+         "p_two_sided": 0.8017
+        },
+        "0.6": {
+         "sd_of_rho_under_the_null": 0.0607,
+         "variance_against_independent_runs": 1.016,
+         "abs_rho_exceeded_in_5_percent": 0.1175,
+         "p_two_sided": 0.8055
+        },
+        "0.7": {
+         "sd_of_rho_under_the_null": 0.0606,
+         "variance_against_independent_runs": 1.013,
+         "abs_rho_exceeded_in_5_percent": 0.1159,
+         "p_two_sided": 0.8039
+        },
+        "0.8": {
+         "sd_of_rho_under_the_null": 0.0605,
+         "variance_against_independent_runs": 1.009,
+         "abs_rho_exceeded_in_5_percent": 0.1173,
+         "p_two_sided": 0.8008
+        },
+        "0.9": {
+         "sd_of_rho_under_the_null": 0.0607,
+         "variance_against_independent_runs": 1.018,
+         "abs_rho_exceeded_in_5_percent": 0.1178,
+         "p_two_sided": 0.8033
+        },
+        "1.0": {
+         "sd_of_rho_under_the_null": 0.0608,
+         "variance_against_independent_runs": 1.02,
+         "abs_rho_exceeded_in_5_percent": 0.1186,
+         "p_two_sided": 0.8062
+        }
+       },
+       "t3": {
+        "0.0": {
+         "sd_of_rho_under_the_null": 0.0596,
+         "variance_against_independent_runs": 0.981,
+         "abs_rho_exceeded_in_5_percent": 0.1154,
+         "p_two_sided": 0.8048
+        },
+        "0.1": {
+         "sd_of_rho_under_the_null": 0.0603,
+         "variance_against_independent_runs": 1.002,
+         "abs_rho_exceeded_in_5_percent": 0.1181,
+         "p_two_sided": 0.8005
+        },
+        "0.2": {
+         "sd_of_rho_under_the_null": 0.0606,
+         "variance_against_independent_runs": 1.013,
+         "abs_rho_exceeded_in_5_percent": 0.1174,
+         "p_two_sided": 0.8071
+        },
+        "0.3": {
+         "sd_of_rho_under_the_null": 0.0601,
+         "variance_against_independent_runs": 0.998,
+         "abs_rho_exceeded_in_5_percent": 0.1177,
+         "p_two_sided": 0.7954
+        },
+        "0.4": {
+         "sd_of_rho_under_the_null": 0.0607,
+         "variance_against_independent_runs": 1.017,
+         "abs_rho_exceeded_in_5_percent": 0.1182,
+         "p_two_sided": 0.8014
+        },
+        "0.5": {
+         "sd_of_rho_under_the_null": 0.0606,
+         "variance_against_independent_runs": 1.013,
+         "abs_rho_exceeded_in_5_percent": 0.1186,
+         "p_two_sided": 0.8022
+        },
+        "0.6": {
+         "sd_of_rho_under_the_null": 0.0608,
+         "variance_against_independent_runs": 1.019,
+         "abs_rho_exceeded_in_5_percent": 0.119,
+         "p_two_sided": 0.8013
+        },
+        "0.7": {
+         "sd_of_rho_under_the_null": 0.0608,
+         "variance_against_independent_runs": 1.019,
+         "abs_rho_exceeded_in_5_percent": 0.1179,
+         "p_two_sided": 0.8015
+        },
+        "0.8": {
+         "sd_of_rho_under_the_null": 0.0604,
+         "variance_against_independent_runs": 1.008,
+         "abs_rho_exceeded_in_5_percent": 0.1182,
+         "p_two_sided": 0.7995
+        },
+        "0.9": {
+         "sd_of_rho_under_the_null": 0.0608,
+         "variance_against_independent_runs": 1.02,
+         "abs_rho_exceeded_in_5_percent": 0.1162,
+         "p_two_sided": 0.8123
+        },
+        "1.0": {
+         "sd_of_rho_under_the_null": 0.0608,
+         "variance_against_independent_runs": 1.019,
+         "abs_rho_exceeded_in_5_percent": 0.1173,
+         "p_two_sided": 0.8048
+        }
+       }
+      },
+      "largest_p_over_the_grid_and_both_families": 0.8123,
+      "smallest_p_a_simulation_of_this_size_can_give": 0.0001,
+      "variance_against_independent_runs_least": 0.979,
+      "variance_against_independent_runs_most": 1.022
+     },
+     "worst_arrangement_of_the_overlap": {
+      "largest_alignment": 2.093,
+      "mean_alignment": -0.332,
+      "z_under_independence": 0.215,
+      "by_rho_s": {
+       "0.0": {
+        "variance_inflation": 1.0,
+        "p_two_sided_normal": 0.829621,
+        "variance_inflation_in_the_draws": 1.057,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.1201,
+        "p_two_sided_in_the_draws": 0.8343
+       },
+       "0.1": {
+        "variance_inflation": 1.251,
+        "p_two_sided_normal": 0.847424,
+        "variance_inflation_in_the_draws": 1.256,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.1331,
+        "p_two_sided_in_the_draws": 0.8425
+       },
+       "0.2": {
+        "variance_inflation": 1.52,
+        "p_two_sided_normal": 0.861419,
+        "variance_inflation_in_the_draws": 1.576,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.1472,
+        "p_two_sided_in_the_draws": 0.865
+       },
+       "0.3": {
+        "variance_inflation": 1.808,
+        "p_two_sided_normal": 0.872853,
+        "variance_inflation_in_the_draws": 1.843,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.1613,
+        "p_two_sided_in_the_draws": 0.878
+       },
+       "0.4": {
+        "variance_inflation": 2.119,
+        "p_two_sided_normal": 0.88247,
+        "variance_inflation_in_the_draws": 2.116,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.1716,
+        "p_two_sided_in_the_draws": 0.883
+       },
+       "0.5": {
+        "variance_inflation": 2.454,
+        "p_two_sided_normal": 0.890741,
+        "variance_inflation_in_the_draws": 2.505,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.1853,
+        "p_two_sided_in_the_draws": 0.8923
+       },
+       "0.6": {
+        "variance_inflation": 2.817,
+        "p_two_sided_normal": 0.897986,
+        "variance_inflation_in_the_draws": 2.749,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.1933,
+        "p_two_sided_in_the_draws": 0.9028
+       },
+       "0.7": {
+        "variance_inflation": 3.212,
+        "p_two_sided_normal": 0.904426,
+        "variance_inflation_in_the_draws": 3.161,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.2091,
+        "p_two_sided_in_the_draws": 0.9052
+       },
+       "0.8": {
+        "variance_inflation": 3.642,
+        "p_two_sided_normal": 0.910224,
+        "variance_inflation_in_the_draws": 3.584,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.2231,
+        "p_two_sided_in_the_draws": 0.9123
+       },
+       "0.9": {
+        "variance_inflation": 4.113,
+        "p_two_sided_normal": 0.915501,
+        "variance_inflation_in_the_draws": 4.044,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.2336,
+        "p_two_sided_in_the_draws": 0.9205
+       },
+       "1.0": {
+        "variance_inflation": 4.631,
+        "p_two_sided_normal": 0.92035,
+        "variance_inflation_in_the_draws": 4.466,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.2449,
+        "p_two_sided_in_the_draws": 0.919
+       }
+      },
+      "rho_s_at_which_p_reaches_0.05": null,
+      "reading": "not below 0.05 at any rho_s, independence included",
+      "p_at_rho_s_1": 0.92035,
+      "draws": 10000,
+      "largest_p_in_the_draws_over_the_grid": 0.9205
+     }
+    }
+   }
+  },
+  "s2": {
+   "runs": 51,
+   "runs_planned": 60,
+   "runs_planned_and_not_in_the_rows": 9,
+   "planned_runs_the_driver_would_refuse_for_sessions_or_schedule": 0,
+   "runs_by_pool": {
+    "ds": 17,
+    "glm": 17,
+    "mix": 17
+   },
+   "sessions_a_run": 24,
+   "sessions_two_runs_of_a_pool_share": {
+    "pairs": 408,
+    "mean": 8.096,
+    "least": 3,
+    "most": 13
+   },
+   "is_the_overlap_drawn_apart_from_the_sessions": {
+    "by_design": "lacuna.rig.stress.plan seeds random.Random with '<condition>/<seed>', lacuna.rig.sessions.draw with 'draw/<seed>'; pools go round by run index",
+    "overlap_as_it_happened_minus_as_planned_s": {
+     "largest_abs": 0.0,
+     "rank_correlation": 1.0
+    },
+    "session_dependence_of_the_overlap_itself": {
+     "what": "D112's estimator (study5_posthoc3.dependence) with the overlap's ranks within pools in place of an outcome: the share of the overlap's variance that goes with which sessions a run drew",
+     "rho": 0.4983,
+     "p_one_sided": 0.2033,
+     "permutations": 10000,
+     "seed": 20271201
+    }
+   },
+   "largest_alignment_any_overlap_could_have": 0.403,
+   "mean_alignment": -0.337,
+   "by_estimator": {
+    "without_the_end_state": {
+     "estimator": "chapman_sa",
+     "runs_taken_as_independent": {
+      "source": "scripts/study5_posthoc6.rank_correlation, as in study5-posthoc6.json",
+      "spearman_rho": -0.657,
+      "p_two_sided": 0.0001,
+      "permutations": 10000,
+      "seed": 20261130
+     },
+     "permuted_within_pools": {
+      "rho_of_ranks_within_pools": -0.641,
+      "permutations": 10000,
+      "seed": 20272201,
+      "p_two_sided": 0.0001
+     },
+     "session_model_with_the_overlaps_as_they_are": {
+      "alignment_of_the_overlap_with_shared_sessions": -0.2852,
+      "variance_inflation_at_rho_s_1_by_the_formula": 1.079,
+      "draws": 10000,
+      "simulated": {
+       "normal": {
+        "0.0": {
+         "sd_of_rho_under_the_null": 0.1385,
+         "variance_against_independent_runs": 0.959,
+         "abs_rho_exceeded_in_5_percent": 0.2705,
+         "p_two_sided": 0.0001
+        },
+        "0.1": {
+         "sd_of_rho_under_the_null": 0.1409,
+         "variance_against_independent_runs": 0.993,
+         "abs_rho_exceeded_in_5_percent": 0.2746,
+         "p_two_sided": 0.0001
+        },
+        "0.2": {
+         "sd_of_rho_under_the_null": 0.1387,
+         "variance_against_independent_runs": 0.961,
+         "abs_rho_exceeded_in_5_percent": 0.2727,
+         "p_two_sided": 0.0001
+        },
+        "0.3": {
+         "sd_of_rho_under_the_null": 0.1394,
+         "variance_against_independent_runs": 0.971,
+         "abs_rho_exceeded_in_5_percent": 0.2717,
+         "p_two_sided": 0.0001
+        },
+        "0.4": {
+         "sd_of_rho_under_the_null": 0.1372,
+         "variance_against_independent_runs": 0.941,
+         "abs_rho_exceeded_in_5_percent": 0.2676,
+         "p_two_sided": 0.0001
+        },
+        "0.5": {
+         "sd_of_rho_under_the_null": 0.138,
+         "variance_against_independent_runs": 0.952,
+         "abs_rho_exceeded_in_5_percent": 0.2694,
+         "p_two_sided": 0.0001
+        },
+        "0.6": {
+         "sd_of_rho_under_the_null": 0.1362,
+         "variance_against_independent_runs": 0.928,
+         "abs_rho_exceeded_in_5_percent": 0.2662,
+         "p_two_sided": 0.0001
+        },
+        "0.7": {
+         "sd_of_rho_under_the_null": 0.1342,
+         "variance_against_independent_runs": 0.9,
+         "abs_rho_exceeded_in_5_percent": 0.2607,
+         "p_two_sided": 0.0001
+        },
+        "0.8": {
+         "sd_of_rho_under_the_null": 0.1347,
+         "variance_against_independent_runs": 0.907,
+         "abs_rho_exceeded_in_5_percent": 0.2637,
+         "p_two_sided": 0.0001
+        },
+        "0.9": {
+         "sd_of_rho_under_the_null": 0.1336,
+         "variance_against_independent_runs": 0.893,
+         "abs_rho_exceeded_in_5_percent": 0.2599,
+         "p_two_sided": 0.0001
+        },
+        "1.0": {
+         "sd_of_rho_under_the_null": 0.1346,
+         "variance_against_independent_runs": 0.906,
+         "abs_rho_exceeded_in_5_percent": 0.2643,
+         "p_two_sided": 0.0001
+        }
+       },
+       "t3": {
+        "0.0": {
+         "sd_of_rho_under_the_null": 0.1395,
+         "variance_against_independent_runs": 0.973,
+         "abs_rho_exceeded_in_5_percent": 0.2717,
+         "p_two_sided": 0.0001
+        },
+        "0.1": {
+         "sd_of_rho_under_the_null": 0.1384,
+         "variance_against_independent_runs": 0.958,
+         "abs_rho_exceeded_in_5_percent": 0.2682,
+         "p_two_sided": 0.0001
+        },
+        "0.2": {
+         "sd_of_rho_under_the_null": 0.1388,
+         "variance_against_independent_runs": 0.963,
+         "abs_rho_exceeded_in_5_percent": 0.2706,
+         "p_two_sided": 0.0001
+        },
+        "0.3": {
+         "sd_of_rho_under_the_null": 0.1386,
+         "variance_against_independent_runs": 0.961,
+         "abs_rho_exceeded_in_5_percent": 0.2714,
+         "p_two_sided": 0.0001
+        },
+        "0.4": {
+         "sd_of_rho_under_the_null": 0.1369,
+         "variance_against_independent_runs": 0.938,
+         "abs_rho_exceeded_in_5_percent": 0.2667,
+         "p_two_sided": 0.0001
+        },
+        "0.5": {
+         "sd_of_rho_under_the_null": 0.1364,
+         "variance_against_independent_runs": 0.93,
+         "abs_rho_exceeded_in_5_percent": 0.2672,
+         "p_two_sided": 0.0001
+        },
+        "0.6": {
+         "sd_of_rho_under_the_null": 0.1354,
+         "variance_against_independent_runs": 0.917,
+         "abs_rho_exceeded_in_5_percent": 0.2657,
+         "p_two_sided": 0.0001
+        },
+        "0.7": {
+         "sd_of_rho_under_the_null": 0.1363,
+         "variance_against_independent_runs": 0.928,
+         "abs_rho_exceeded_in_5_percent": 0.2652,
+         "p_two_sided": 0.0001
+        },
+        "0.8": {
+         "sd_of_rho_under_the_null": 0.1352,
+         "variance_against_independent_runs": 0.915,
+         "abs_rho_exceeded_in_5_percent": 0.2633,
+         "p_two_sided": 0.0001
+        },
+        "0.9": {
+         "sd_of_rho_under_the_null": 0.1338,
+         "variance_against_independent_runs": 0.896,
+         "abs_rho_exceeded_in_5_percent": 0.2618,
+         "p_two_sided": 0.0001
+        },
+        "1.0": {
+         "sd_of_rho_under_the_null": 0.134,
+         "variance_against_independent_runs": 0.898,
+         "abs_rho_exceeded_in_5_percent": 0.2627,
+         "p_two_sided": 0.0001
+        }
+       }
+      },
+      "largest_p_over_the_grid_and_both_families": 0.0001,
+      "smallest_p_a_simulation_of_this_size_can_give": 0.0001,
+      "variance_against_independent_runs_least": 0.893,
+      "variance_against_independent_runs_most": 0.993
+     },
+     "worst_arrangement_of_the_overlap": {
+      "largest_alignment": 0.403,
+      "mean_alignment": -0.337,
+      "z_under_independence": 4.441,
+      "by_rho_s": {
+       "0.0": {
+        "variance_inflation": 1.0,
+        "p_two_sided_normal": 9e-06,
+        "variance_inflation_in_the_draws": 1.02,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.2815,
+        "p_two_sided_in_the_draws": 0.0001
+       },
+       "0.1": {
+        "variance_inflation": 1.077,
+        "p_two_sided_normal": 1.9e-05,
+        "variance_inflation_in_the_draws": 1.082,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.2903,
+        "p_two_sided_in_the_draws": 0.0001
+       },
+       "0.2": {
+        "variance_inflation": 1.159,
+        "p_two_sided_normal": 3.7e-05,
+        "variance_inflation_in_the_draws": 1.112,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.2903,
+        "p_two_sided_in_the_draws": 0.0001
+       },
+       "0.3": {
+        "variance_inflation": 1.247,
+        "p_two_sided_normal": 7e-05,
+        "variance_inflation_in_the_draws": 1.21,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.301,
+        "p_two_sided_in_the_draws": 0.0001
+       },
+       "0.4": {
+        "variance_inflation": 1.342,
+        "p_two_sided_normal": 0.000127,
+        "variance_inflation_in_the_draws": 1.31,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.3147,
+        "p_two_sided_in_the_draws": 0.0001
+       },
+       "0.5": {
+        "variance_inflation": 1.445,
+        "p_two_sided_normal": 0.000221,
+        "variance_inflation_in_the_draws": 1.374,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.3217,
+        "p_two_sided_in_the_draws": 0.0001
+       },
+       "0.6": {
+        "variance_inflation": 1.557,
+        "p_two_sided_normal": 0.000372,
+        "variance_inflation_in_the_draws": 1.453,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.3307,
+        "p_two_sided_in_the_draws": 0.0001
+       },
+       "0.7": {
+        "variance_inflation": 1.679,
+        "p_two_sided_normal": 0.000609,
+        "variance_inflation_in_the_draws": 1.556,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.3427,
+        "p_two_sided_in_the_draws": 0.0001
+       },
+       "0.8": {
+        "variance_inflation": 1.811,
+        "p_two_sided_normal": 0.000968,
+        "variance_inflation_in_the_draws": 1.638,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.3491,
+        "p_two_sided_in_the_draws": 0.0001
+       },
+       "0.9": {
+        "variance_inflation": 1.957,
+        "p_two_sided_normal": 0.0015,
+        "variance_inflation_in_the_draws": 1.795,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.3614,
+        "p_two_sided_in_the_draws": 0.0001
+       },
+       "1.0": {
+        "variance_inflation": 2.117,
+        "p_two_sided_normal": 0.002273,
+        "variance_inflation_in_the_draws": 1.925,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.372,
+        "p_two_sided_in_the_draws": 0.0001
+       }
+      },
+      "rho_s_at_which_p_reaches_0.05": null,
+      "reading": "below 0.05 at every rho_s from 0 to 1",
+      "p_at_rho_s_1": 0.002273,
+      "draws": 10000,
+      "largest_p_in_the_draws_over_the_grid": 0.0001
+     }
+    },
+    "registered": {
+     "estimator": "ll_sa_hom",
+     "runs_taken_as_independent": {
+      "source": "scripts/study5_posthoc6.rank_correlation, as in study5-posthoc6.json",
+      "spearman_rho": -0.04,
+      "p_two_sided": 0.7803,
+      "permutations": 10000,
+      "seed": 20261130
+     },
+     "permuted_within_pools": {
+      "rho_of_ranks_within_pools": -0.052,
+      "permutations": 10000,
+      "seed": 20273201,
+      "p_two_sided": 0.7211
+     },
+     "session_model_with_the_overlaps_as_they_are": {
+      "alignment_of_the_overlap_with_shared_sessions": -0.2852,
+      "variance_inflation_at_rho_s_1_by_the_formula": 1.079,
+      "draws": 10000,
+      "simulated": {
+       "normal": {
+        "0.0": {
+         "sd_of_rho_under_the_null": 0.1345,
+         "variance_against_independent_runs": 0.905,
+         "abs_rho_exceeded_in_5_percent": 0.2609,
+         "p_two_sided": 0.7677
+        },
+        "0.1": {
+         "sd_of_rho_under_the_null": 0.1334,
+         "variance_against_independent_runs": 0.889,
+         "abs_rho_exceeded_in_5_percent": 0.2596,
+         "p_two_sided": 0.7605
+        },
+        "0.2": {
+         "sd_of_rho_under_the_null": 0.1325,
+         "variance_against_independent_runs": 0.878,
+         "abs_rho_exceeded_in_5_percent": 0.2591,
+         "p_two_sided": 0.7678
+        },
+        "0.3": {
+         "sd_of_rho_under_the_null": 0.1333,
+         "variance_against_independent_runs": 0.889,
+         "abs_rho_exceeded_in_5_percent": 0.2628,
+         "p_two_sided": 0.7589
+        },
+        "0.4": {
+         "sd_of_rho_under_the_null": 0.1329,
+         "variance_against_independent_runs": 0.884,
+         "abs_rho_exceeded_in_5_percent": 0.2598,
+         "p_two_sided": 0.7703
+        },
+        "0.5": {
+         "sd_of_rho_under_the_null": 0.1304,
+         "variance_against_independent_runs": 0.851,
+         "abs_rho_exceeded_in_5_percent": 0.2548,
+         "p_two_sided": 0.7611
+        },
+        "0.6": {
+         "sd_of_rho_under_the_null": 0.1297,
+         "variance_against_independent_runs": 0.841,
+         "abs_rho_exceeded_in_5_percent": 0.2548,
+         "p_two_sided": 0.7611
+        },
+        "0.7": {
+         "sd_of_rho_under_the_null": 0.1323,
+         "variance_against_independent_runs": 0.875,
+         "abs_rho_exceeded_in_5_percent": 0.2592,
+         "p_two_sided": 0.7578
+        },
+        "0.8": {
+         "sd_of_rho_under_the_null": 0.1311,
+         "variance_against_independent_runs": 0.859,
+         "abs_rho_exceeded_in_5_percent": 0.2551,
+         "p_two_sided": 0.7573
+        },
+        "0.9": {
+         "sd_of_rho_under_the_null": 0.1286,
+         "variance_against_independent_runs": 0.827,
+         "abs_rho_exceeded_in_5_percent": 0.2532,
+         "p_two_sided": 0.7589
+        },
+        "1.0": {
+         "sd_of_rho_under_the_null": 0.1288,
+         "variance_against_independent_runs": 0.829,
+         "abs_rho_exceeded_in_5_percent": 0.2521,
+         "p_two_sided": 0.748
+        }
+       },
+       "t3": {
+        "0.0": {
+         "sd_of_rho_under_the_null": 0.1287,
+         "variance_against_independent_runs": 0.828,
+         "abs_rho_exceeded_in_5_percent": 0.2512,
+         "p_two_sided": 0.7571
+        },
+        "0.1": {
+         "sd_of_rho_under_the_null": 0.1307,
+         "variance_against_independent_runs": 0.854,
+         "abs_rho_exceeded_in_5_percent": 0.2542,
+         "p_two_sided": 0.7604
+        },
+        "0.2": {
+         "sd_of_rho_under_the_null": 0.1272,
+         "variance_against_independent_runs": 0.809,
+         "abs_rho_exceeded_in_5_percent": 0.2522,
+         "p_two_sided": 0.7532
+        },
+        "0.3": {
+         "sd_of_rho_under_the_null": 0.1293,
+         "variance_against_independent_runs": 0.835,
+         "abs_rho_exceeded_in_5_percent": 0.253,
+         "p_two_sided": 0.7571
+        },
+        "0.4": {
+         "sd_of_rho_under_the_null": 0.1303,
+         "variance_against_independent_runs": 0.848,
+         "abs_rho_exceeded_in_5_percent": 0.2575,
+         "p_two_sided": 0.7503
+        },
+        "0.5": {
+         "sd_of_rho_under_the_null": 0.1294,
+         "variance_against_independent_runs": 0.837,
+         "abs_rho_exceeded_in_5_percent": 0.2545,
+         "p_two_sided": 0.7592
+        },
+        "0.6": {
+         "sd_of_rho_under_the_null": 0.129,
+         "variance_against_independent_runs": 0.832,
+         "abs_rho_exceeded_in_5_percent": 0.2531,
+         "p_two_sided": 0.7531
+        },
+        "0.7": {
+         "sd_of_rho_under_the_null": 0.1287,
+         "variance_against_independent_runs": 0.828,
+         "abs_rho_exceeded_in_5_percent": 0.2517,
+         "p_two_sided": 0.756
+        },
+        "0.8": {
+         "sd_of_rho_under_the_null": 0.1286,
+         "variance_against_independent_runs": 0.827,
+         "abs_rho_exceeded_in_5_percent": 0.2523,
+         "p_two_sided": 0.7498
+        },
+        "0.9": {
+         "sd_of_rho_under_the_null": 0.1278,
+         "variance_against_independent_runs": 0.817,
+         "abs_rho_exceeded_in_5_percent": 0.2529,
+         "p_two_sided": 0.745
+        },
+        "1.0": {
+         "sd_of_rho_under_the_null": 0.1276,
+         "variance_against_independent_runs": 0.814,
+         "abs_rho_exceeded_in_5_percent": 0.2502,
+         "p_two_sided": 0.7472
+        }
+       }
+      },
+      "largest_p_over_the_grid_and_both_families": 0.7703,
+      "smallest_p_a_simulation_of_this_size_can_give": 0.0001,
+      "variance_against_independent_runs_least": 0.809,
+      "variance_against_independent_runs_most": 0.905
+     },
+     "worst_arrangement_of_the_overlap": {
+      "largest_alignment": 0.403,
+      "mean_alignment": -0.337,
+      "z_under_independence": 0.36,
+      "by_rho_s": {
+       "0.0": {
+        "variance_inflation": 1.0,
+        "p_two_sided_normal": 0.718648,
+        "variance_inflation_in_the_draws": 1.02,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.2815,
+        "p_two_sided_in_the_draws": 0.7336
+       },
+       "0.1": {
+        "variance_inflation": 1.077,
+        "p_two_sided_normal": 0.728434,
+        "variance_inflation_in_the_draws": 1.082,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.2903,
+        "p_two_sided_in_the_draws": 0.743
+       },
+       "0.2": {
+        "variance_inflation": 1.159,
+        "p_two_sided_normal": 0.737873,
+        "variance_inflation_in_the_draws": 1.112,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.2903,
+        "p_two_sided_in_the_draws": 0.7503
+       },
+       "0.3": {
+        "variance_inflation": 1.247,
+        "p_two_sided_normal": 0.746997,
+        "variance_inflation_in_the_draws": 1.21,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.301,
+        "p_two_sided_in_the_draws": 0.7587
+       },
+       "0.4": {
+        "variance_inflation": 1.342,
+        "p_two_sided_normal": 0.755841,
+        "variance_inflation_in_the_draws": 1.31,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.3147,
+        "p_two_sided_in_the_draws": 0.7702
+       },
+       "0.5": {
+        "variance_inflation": 1.445,
+        "p_two_sided_normal": 0.764431,
+        "variance_inflation_in_the_draws": 1.374,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.3217,
+        "p_two_sided_in_the_draws": 0.7763
+       },
+       "0.6": {
+        "variance_inflation": 1.557,
+        "p_two_sided_normal": 0.772794,
+        "variance_inflation_in_the_draws": 1.453,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.3307,
+        "p_two_sided_in_the_draws": 0.7775
+       },
+       "0.7": {
+        "variance_inflation": 1.679,
+        "p_two_sided_normal": 0.780956,
+        "variance_inflation_in_the_draws": 1.556,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.3427,
+        "p_two_sided_in_the_draws": 0.7914
+       },
+       "0.8": {
+        "variance_inflation": 1.811,
+        "p_two_sided_normal": 0.788939,
+        "variance_inflation_in_the_draws": 1.638,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.3491,
+        "p_two_sided_in_the_draws": 0.8026
+       },
+       "0.9": {
+        "variance_inflation": 1.957,
+        "p_two_sided_normal": 0.796764,
+        "variance_inflation_in_the_draws": 1.795,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.3614,
+        "p_two_sided_in_the_draws": 0.8156
+       },
+       "1.0": {
+        "variance_inflation": 2.117,
+        "p_two_sided_normal": 0.804454,
+        "variance_inflation_in_the_draws": 1.925,
+        "abs_rho_exceeded_in_5_percent_of_the_draws": 0.372,
+        "p_two_sided_in_the_draws": 0.8172
+       }
+      },
+      "rho_s_at_which_p_reaches_0.05": null,
+      "reading": "not below 0.05 at any rho_s, independence included",
+      "p_at_rho_s_1": 0.804454,
+      "draws": 10000,
+      "largest_p_in_the_draws_over_the_grid": 0.8172
+     }
+    }
+   }
+  }
+ }
+}
