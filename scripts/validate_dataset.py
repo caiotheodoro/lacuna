@@ -293,6 +293,8 @@ NOT_SHIPPED = {
     # Records about the release and a draft, added at the wave-2 integration (D134, D136, D138).
     "paper_versions.json",
     "study6/registration-draft.json",
+    # The consequences of that draft's open decisions (D140): not a result either.
+    "study6/decision-matrix.json",
     "release/manifest.json",
     *STUDY4_RESULTS,
     *STUDY5_NOT_SHIPPED,
