@@ -69,7 +69,7 @@ def test_every_make_step_names_a_target_the_makefile_has():
 
 
 def test_the_test_step_runs_every_test_file_and_none_skips_itself_whole():
-    """Until D162 `tests/test_dataset_mutations.py` skipped itself whole in the `dev` group
+    """Until D163 `tests/test_dataset_mutations.py` skipped itself whole in the `dev` group
     `make install` gives a clone, and only the `dataset` step ran it. The `test` step now
     runs it (in shares; tests/test_mutations_in_validate.py, which also holds that no test
     file skips itself whole), and `docs/REPRODUCE.md` says which reports were made before."""
@@ -79,7 +79,7 @@ def test_the_test_step_runs_every_test_file_and_none_skips_itself_whole():
     assert "def test_every_dataset_mutation_test_runs_once_and_passes_in_shares(" in guard
     assert "def test_no_test_file_skips_itself_whole_for_want_of_a_package(" in guard
     doc = (ROOT / "docs/REPRODUCE.md").read_text()
-    assert "`tests/test_dataset_mutations.py`" in doc and "D162" in doc
+    assert "`tests/test_dataset_mutations.py`" in doc and "D163" in doc
 
 
 def test_the_steps_that_rewrite_committed_files_are_checked_for_a_difference():

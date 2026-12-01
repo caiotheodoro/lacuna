@@ -72,7 +72,7 @@ dev = [
     "opentelemetry-sdk>=1.45,<2",
     "opentelemetry-exporter-otlp-proto-http>=1.45,<2",
     # The dataset's validator reads the card's front matter with it, so
-    # tests/test_dataset_mutations.py runs in `make validate` and is not skipped (D162).
+    # tests/test_dataset_mutations.py runs in `make validate` and is not skipped (D163).
     "pyyaml>=6",
 ]
 # Only for scripts/{build,validate,publish}_dataset.py: `datasets` loads every

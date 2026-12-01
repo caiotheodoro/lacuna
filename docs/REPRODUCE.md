@@ -81,9 +81,9 @@ asked for is listed as not requested, not as passed.
 
 The `test` column is the count pytest printed at the end of the clone's `make test`,
 read from the report. It is there because a passed step does not say how much ran.
-Until D162 `make install` gave a clone a `dev` group with no `yaml`, and
+Until D163 `make install` gave a clone a `dev` group with no `yaml`, and
 `tests/test_dataset_mutations.py` skipped itself whole in the `test` step, there and in
-CI; until D154 `tests/test_dataset_shards.py` did the same. Since D162 the `dev` group
+CI; until D154 `tests/test_dataset_shards.py` did the same. Since D163 the `dev` group
 has `yaml`, the mutation file is an error without it, and the `test` step runs every test
 of it: `tests/test_mutations_in_validate.py` starts them in pytest processes side by
 side, by the publisher's split, and fails unless each was collected, run once and passed,
@@ -92,7 +92,7 @@ above it, `dataset mutation tests, run in shares: ...`, carries their own count;
 report's `output_tail` keeps both. The `dataset` step still runs them in the `dataset`
 group, inside the publish dry-run with `tests/test_dataset.py`, and
 `tests/test_dataset_shards.py` by name, first (D156). The report below was made before
-D154, D156 and D162: its `test` step skipped `tests/test_dataset_shards.py` and
+D154, D156 and D163: its `test` step skipped `tests/test_dataset_shards.py` and
 `tests/test_dataset_mutations.py`, and its `dataset` step ran the second.
 
 `fresh_clone_py311.json` is the report of a run at `bc8a1a6`, the integrated wave-3

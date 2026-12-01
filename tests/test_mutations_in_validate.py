@@ -1,6 +1,6 @@
 """`make validate` runs the dataset mutation tests, every one, and none in line.
 
-Until D162 `tests/test_dataset_mutations.py` skipped itself whole wherever `yaml` was
+Until D163 `tests/test_dataset_mutations.py` skipped itself whole wherever `yaml` was
 absent, which was every `make install`, every `make validate` and CI. A test of it broken
 by a merge was seen only by `make dataset` (D161). Now the `dev` group installs `yaml`,
 the file is an error without it, and the first test below runs the file as the publisher

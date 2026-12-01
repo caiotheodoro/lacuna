@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 # The validator reads the card's front matter with `yaml`, which the `dev` group installs
-# (D162). Without it this file is an error, where it used to skip itself whole: a gate that
+# (D163). Without it this file is an error, where it used to skip itself whole: a gate that
 # cannot run its tests has not passed them.
 import yaml  # noqa: F401
 
