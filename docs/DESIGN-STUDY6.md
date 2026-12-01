@@ -122,3 +122,12 @@ Added 2026-11-30, after this design and without changing it. Still not a registr
   schedules the driver already has, for whoever defines `r2`.
 - `r2` and `r3` have no schedule. `r3` needs to know which part of a session the end state
   hides most, which is a measurement on runs this tree does not hold.
+
+## A criterion on where the interval sits (D147)
+
+Added 2026-11-30, after this design and without changing it. Study 5's coverage clause
+does not separate the registered interval from its width (D129, D132), and P1 on `r1`
+would not either. `docs/DESIGN-PLACEMENT.md` designs clauses that would: the interval
+against three placebos, with a randomization of folds and doses, stop rules and a schema.
+It is a design with its own open decisions; whether its clauses join this study is the
+first of them.
