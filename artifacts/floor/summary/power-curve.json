@@ -1,6 +1,6 @@
 {
  "_": "trust_trace, union_count and union_bound on the replicates of the power curve of artifacts/derived.json: scripts/derived_artifacts.py `power_curve` run again with ll_bic fitted and the floor of each table kept beside it (scripts/floor_rows_summary.py). The block the run returned equals the stored `power_curve` in every field. Post hoc.",
- "decision": "D151",
+ "decision": "D158",
  "post_hoc": true,
  "battery": "scripts/derived_artifacts.py",
  "source": "artifacts/derived.json",

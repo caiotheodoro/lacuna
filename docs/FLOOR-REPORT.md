@@ -117,7 +117,7 @@ Count of method cells by verdict against `union_bound`, per artifact that carrie
 | `artifacts/thinning/var-supp-s2.json` | 4 | 30 | 4 | 0 | 2 | stored |
 | `artifacts/thinning/var-supp-s3.json` | 4 | 26 | 4 | 0 | 6 | stored |
 
-"Drawn again" (20 artifacts): the run stored its methods and not all three floor rows, and the rows it lacks were drawn afterwards on the same replicates into `artifacts/floor/rows/` (`docs/DECISIONS.md` D144; the files drawn later, D151). `scripts/floor_rows.py` matched each cell to the stored method blocks on replicate count and mean hidden count; `scripts/floor_rows_bypass.py`, for the bypass and study 4 analyses, on the whole stored `union_count` block. The method numbers are the stored ones; nothing was refit. Over these artifacts: 858 beats, 2 says no more, 198 under nominal, not below the floor, 1597 loses.
+"Drawn again" (20 artifacts): the run stored its methods and not all three floor rows, and the rows it lacks were drawn afterwards on the same replicates into `artifacts/floor/rows/` (`docs/DECISIONS.md` D144; the files drawn later, D158). `scripts/floor_rows.py` matched each cell to the stored method blocks on replicate count and mean hidden count; `scripts/floor_rows_bypass.py`, for the bypass and study 4 analyses, on the whole stored `union_count` block. The method numbers are the stored ones; nothing was refit. Over these artifacts: 858 beats, 2 says no more, 198 under nominal, not below the floor, 1597 loses.
 
 ### `artifacts/sim_coverage.json`
 
@@ -414,7 +414,7 @@ Every file in `paper/tables/`. A table that reports a method and leaves a floor 
 
 ## 6. The debt: each table that leaves a floor row out, and why
 
-2 tables report a method without all three floor rows (`docs/DECISIONS.md` D135, D144, D151). No row is invented to close one: a floor row is printed only where an artifact the table reads holds it for the same cells, where the summary the table is drawn from was computed from such cells and they are read and held to the summary's figures (D151), or where it was drawn again on the replicates of those cells and matched to them (D144, D151). The class is computed from the census of section 4, not typed.
+2 tables report a method without all three floor rows (`docs/DECISIONS.md` D135, D144, D158). No row is invented to close one: a floor row is printed only where an artifact the table reads holds it for the same cells, where the summary the table is drawn from was computed from such cells and they are read and held to the summary's figures (D158), or where it was drawn again on the replicates of those cells and matched to them (D144, D158). The class is computed from the census of section 4, not typed.
 
 - **floor in a source artifact, not printed** (2): An artifact the table reads has all three rows. The omission needs a reason in words, held in tests/floor_debt.json, or the table is to print them.
 - **source artifacts hold part of the floor** (0): The analysis stored `union_count` beside the methods and neither `trust_trace` nor `union_bound`. The missing rows are in no artifact; they come only from running the analysis again over the recorded episodes.

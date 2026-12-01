@@ -1,4 +1,4 @@
-"""The floor of the tables that are drawn from summaries (docs/DECISIONS.md D151).
+"""The floor of the tables that are drawn from summaries (docs/DECISIONS.md D158).
 
 Two ways, and neither types a number. Where the summary was computed from cells of an
 artifact that stores the floor, `scripts/paper_tables.py` reads those cells, holds them to
@@ -61,7 +61,7 @@ def test_the_stored_files_agree_with_their_sources(frs, stored):
     assert frs.check() == []
     for name, doc in stored.items():
         d = doc["draw_check"]
-        assert doc["post_hoc"] is True and doc["decision"] == "D151", name
+        assert doc["post_hoc"] is True and doc["decision"] == "D158", name
         assert d["mismatched"] == 0 and d["cells"] == d["cells_in_source"] > 0, name
         assert doc["source"] == f"artifacts/{frs.SOURCES[name][1]}"
         for path, c in frs.fr.cells(doc["rows"]):
@@ -138,7 +138,7 @@ def test_power_and_transfer_mech_print_the_drawn_floor(stored):
         assert any(line.endswith(f"& {t} \\\\") for t in tails), line
     for name in ("power", "transfer_mech"):
         assert all(_tt(f) in _tex(name) for f in FLOOR), name
-        assert "D151" in _tex(name) and "post hoc" in _tex(name)
+        assert "D158" in _tex(name) and "post hoc" in _tex(name)
 
 
 # --- read from the artifact the summary was computed from ----------------------------------
@@ -227,7 +227,7 @@ def test_worst_prints_trust_trace_by_the_reduction_derived_json_used():
 
 
 def test_no_table_of_the_built_paper_was_given_a_block():
-    """The built paper's sources are hashed; none of its tables carries a D151 block."""
+    """The built paper's sources are hashed; none of its tables carries a D158 block."""
     built = set(
         __import__("re").findall(
             r"\\input\{tables/([A-Za-z0-9_]+)\}", (ROOT / "paper" / "lacuna-v1.tex").read_text()
@@ -235,7 +235,7 @@ def test_no_table_of_the_built_paper_was_given_a_block():
     )
     assert built
     for name in built:
-        assert "D151" not in _tex(name), name
+        assert "D158" not in _tex(name), name
 
 
 # --- study 4: the control worlds, and the tables of verdicts ---------------------------------
@@ -296,7 +296,7 @@ def test_the_study4_tables_print_the_floor_of_the_cells_their_figures_come_from(
         ("study4_short", ("R1", "Q1", "A2", "A2n")),
     ):
         tex = _tex(table)
-        assert "post hoc" in tex and "D151" in tex
+        assert "post hoc" in tex and "D158" in tex
         for k in tests:
             stem, path = cells[k]
             src = json.loads((ART / "robustness" / f"study4-{stem}.json").read_text())

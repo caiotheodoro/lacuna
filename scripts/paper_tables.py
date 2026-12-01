@@ -178,7 +178,7 @@ def floor_block() -> tuple[list[str], str]:
     return lines, note
 
 
-# --- the floor of a table drawn from a summary (D151) -------------------------------
+# --- the floor of a table drawn from a summary (D158) -------------------------------
 #
 # A file of verdicts or derived figures holds no estimator block, so a table drawn from it
 # had no floor row to print. Where the summary was computed from cells of an artifact that
@@ -227,7 +227,7 @@ def stored_floor_block(cells: list[tuple[str, list[dict]]], rels: list[str]) -> 
         "bound, which has no upper end in any replicate. None of the three ever puts its "
         "lower end above the union. ``hidden'' is the mean count no witness saw. The rows "
         "are the ones the run stored beside its methods; the file this table is drawn from "
-        f"keeps none, and they are read from {srcs} (D151)."
+        f"keeps none, and they are read from {srcs} (D158)."
     )
     return lines, note
 
@@ -275,7 +275,7 @@ def drawn_floor_block(cells: list[tuple[str, str, tuple[str, ...], float]]) -> t
         "three ever puts its lower end above the union. ``hidden'' is the mean count no "
         "witness saw. The analyses stored \\texttt{union\\_count} only; the three rows were "
         "drawn again from their seeds and matched to the stored \\texttt{union\\_count} "
-        f"block (\\texttt{{scripts/floor\\_rows\\_bypass.py}}, D144, D151), post hoc. "
+        f"block (\\texttt{{scripts/floor\\_rows\\_bypass.py}}, D144, D158), post hoc. "
         f"Source: {srcs}."
     )
     return lines, note
@@ -286,7 +286,7 @@ FLOOR_SUMMARY = ART / "floor" / "summary"
 
 def summary_floor(name: str, rel: str) -> dict:
     """The floor drawn again on the replicates behind a summary file
-    (scripts/floor_rows_summary.py, D151): the `rows` of artifacts/floor/summary/<name>.json,
+    (scripts/floor_rows_summary.py, D158): the `rows` of artifacts/floor/summary/<name>.json,
     read only while `rel` is still the file those rows were matched against."""
     import hashlib
 
@@ -312,7 +312,7 @@ def floor_cols_note(name: str) -> str:
         "count of what any witness saw, and that count as a lower bound, which has no upper "
         "end in any replicate. None of the three ever puts its lower end above the union. "
         "The run did not store them; they were drawn again from its seeds and matched to "
-        "its stored figures (\\texttt{scripts/floor\\_rows\\_summary.py}, D151), post hoc: "
+        "its stored figures (\\texttt{scripts/floor\\_rows\\_summary.py}, D158), post hoc: "
         f"\\texttt{{artifacts/floor/summary/{name}.json}}."
     )
 
@@ -576,7 +576,7 @@ def worst() -> None:
     # derived.json keeps `union_count` and `union_bound` of the floor and not `trust_trace`.
     # The replay it reduced stores all three, so the third row is the same reduction
     # (scripts/derived_artifacts.py `worst_case`) of the same file, and the reduction is
-    # held to the two floor rows derived.json does keep (D151).
+    # held to the two floor rows derived.json does keep (D158).
     assert w["source"] == "artifacts/thinning/long-30.bootstrap.json"
     b = load("thinning/long-30.bootstrap.json")
     w = {**w}
@@ -754,7 +754,7 @@ def hypotheses() -> None:
         )
     # The verdicts were computed by scripts/test_hypotheses.py from two cells of the held-out
     # replay, which stores the floor. They are read here, held to the verdict file's own
-    # figures, and their floor is set under the table (D151).
+    # figures, and their floor is set under the table (D158).
     assert h["run"] == "confirm" and h["linkage"] == "signature"
     c = load("thinning/confirm.json")
     primary, coupled = c["configs"]["fin_mid/signature"], c["configs"]["fin_mid_rho100/signature"]
@@ -875,7 +875,7 @@ def supplement() -> None:
 def _supplement_floor(v: dict) -> tuple[list, str]:
     """The floor at the cells scripts/supplement_variance.py read: per pool and loss seed,
     fin_mid and fin_mid_rho100 under signature linkage, in the per-seed replays, which
-    store it. Each cell is held to the summary's own figures before it is used (D151)."""
+    store it. Each cell is held to the summary's own figures before it is used (D158)."""
     files = {
         "21 eps (registered)": ("thinning/confirm.json", "thinning/var-confirm-s*.json"),
         "24 eps (supplement)": ("thinning/confirm-plus-supp.json", "thinning/var-supp-s*.json"),

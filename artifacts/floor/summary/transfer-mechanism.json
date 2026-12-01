@@ -1,6 +1,6 @@
 {
  "_": "trust_trace, union_count and union_bound on the replicates of artifacts/robustness/transfer-mechanism.json: scripts/transfer_robustness.py `keyed_replicates` over the seeds of `mechanism`, `best_bic` replaced by a stand-in that fits nothing (scripts/floor_rows_summary.py). Each variant matched its stored summary on reps, hidden, mean_union and mean_w1w2_overlap. Post hoc.",
- "decision": "D151",
+ "decision": "D158",
  "post_hoc": true,
  "battery": "scripts/transfer_robustness.py",
  "source": "artifacts/robustness/transfer-mechanism.json",

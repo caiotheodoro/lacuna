@@ -480,7 +480,7 @@ _POST_REVISION = {
     ),
 }
 # The floor of the robustness batteries and of the bypass and study 4 analyses, drawn again
-# on their own replicates (D144; the last nine under D151).
+# on their own replicates (D144; the last nine under D158).
 FLOOR_ROWS = (
     "burst-loss",
     "bypass-analysis-bypass-l1",
@@ -503,7 +503,7 @@ FLOOR_ROWS = (
     "study4-replication-s4-qwen-backoffice",
     "transfer-precision",
 )
-# The floor on the replicates behind two summary files (scripts/floor_rows_summary.py, D151).
+# The floor on the replicates behind two summary files (scripts/floor_rows_summary.py, D158).
 FLOOR_SUMMARY = {
     "power-curve": "derived.json (`power_curve`)",
     "transfer-mechanism": "robustness/transfer-mechanism.json",
@@ -522,7 +522,7 @@ NOT_SHIPPED = {
     **{
         f"floor/summary/{name}.json": (
             "trust_trace, union_count and union_bound on the replicates of "
-            f"{src}, drawn again (scripts/floor_rows_summary.py, D151), post hoc: read by "
+            f"{src}, drawn again (scripts/floor_rows_summary.py, D158), post hoc: read by "
             "the archived drafts' tables, which are not shipped; in the code repository"
         )
         for name, src in FLOOR_SUMMARY.items()

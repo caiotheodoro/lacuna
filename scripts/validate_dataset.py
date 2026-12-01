@@ -291,8 +291,8 @@ POST_REVISION_NOT_SHIPPED = {
     "study6/design.json",
 }
 # The floor of the robustness batteries and of the bypass and study 4 analyses, drawn again
-# on their own replicates (D144; the last eight under D151), and the floor on the replicates
-# behind two summary files (D151): read by the floor report and the archived drafts' tables,
+# on their own replicates (D144; the last eight under D158), and the floor on the replicates
+# behind two summary files (D158): read by the floor report and the archived drafts' tables,
 # neither of which is shipped.
 FLOOR_ROWS_NOT_SHIPPED = {
     "floor/rows/burst-loss.json",

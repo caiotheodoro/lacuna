@@ -1,5 +1,5 @@
 {
- "_": "Paper tables that report a method and leave floor rows out, as of D151 (D144 listed 18, D135 32, D125 40). tests/test_floor.py fails if a table not listed here leaves one out, or if a listed table leaves out a row not listed for it. Entries are removed when a table gains its floor; one is added only with a docs/DECISIONS.md entry. `why` holds the reason in words for a table whose source artifact does hold the floor; the test requires one for each such table and refuses one for any other.",
+ "_": "Paper tables that report a method and leave floor rows out, as of D158 (D144 listed 18, D135 32, D125 40). tests/test_floor.py fails if a table not listed here leaves one out, or if a listed table leaves out a row not listed for it. Entries are removed when a table gains its floor; one is added only with a docs/DECISIONS.md entry. `why` holds the reason in words for a table whose source artifact does hold the floor; the test requires one for each such table and refuses one for any other.",
  "paper_tables": {
   "cheaper_canary": [
    "trust_trace",

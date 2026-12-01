@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The floor on the draws behind two tables that are drawn from summaries (D151).
+"""The floor on the draws behind two tables that are drawn from summaries (D158).
 
 `paper/tables/power.tex` is drawn from `artifacts/derived.json` (`power_curve`) and
 `paper/tables/transfer_mech.tex` from `artifacts/robustness/transfer-mechanism.json`.
@@ -49,7 +49,7 @@ from lacuna.histories import keep_witnesses, observed_total  # noqa: E402
 
 ART = fr.ART
 OUT = ART / "floor" / "summary"
-DECISION = "D151"
+DECISION = "D158"
 SOURCES = {
     "power-curve": ("derived_artifacts", "derived.json"),
     "transfer-mechanism": ("transfer_robustness", "robustness/transfer-mechanism.json"),

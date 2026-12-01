@@ -19,7 +19,7 @@ MCSE and Wilson interval, bias, rmse, width, gap detection) and the cell's `repl
 `mean_n_true`, `mean_union` and `mean_hidden` equal the stored ones. One cell that differs
 and no file is written.
 
-**Study 4's control worlds (D151).** `study4-adversary-*.json` also holds cells outside
+**Study 4's control worlds (D158).** `study4-adversary-*.json` also holds cells outside
 `cells`: the `parsed_scripts_control` world (drawn by `bypass_counterfactuals.run_seed`) and
 the `text_parsed_control` world, lost a script at a time (`worlds`) and record by record
 (`worlds_independent_loss`), both drawn by `study4_lib.run_world_seed`. They are drawn here
@@ -137,7 +137,7 @@ def plan(name: str, src: dict) -> list[tuple[tuple[str, ...], tuple, dict]]:
             cfg_name, arm = key.split("/")
             draw = ("cells", src["run"], None, cfg_name, p["seed0"], p["seeds"], p["reps_per_seed"])
             out.append((("cells", key), (draw, arm), stored))
-        # Study 4's control worlds, each from the seeds its own block records (D151).
+        # Study 4's control worlds, each from the seeds its own block records (D158).
         for at, sub, kind, world in (
             ("parsed_scripts_control", "worlds", "worlds", "parsed_scripts"),
             ("text_parsed_control", "worlds", "control", "text_parsed"),

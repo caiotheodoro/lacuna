@@ -591,7 +591,7 @@ def markdown(r: dict) -> str:
             f'"Drawn again" ({len(again)} artifacts): the run stored its methods and not all '
             "three floor rows, and the rows it lacks were drawn afterwards on the same "
             "replicates into `artifacts/floor/rows/` (`docs/DECISIONS.md` D144; the files "
-            "drawn later, D151). "
+            "drawn later, D158). "
             "`scripts/floor_rows.py` matched each cell to the stored method blocks on replicate "
             "count and mean hidden count; `scripts/floor_rows_bypass.py`, for the bypass and "
             "study 4 analyses, on the whole stored `union_count` block. The method numbers are "
@@ -687,11 +687,11 @@ def markdown(r: dict) -> str:
     w("")
     w(
         f"{len(d['tables'])} tables report a method without all three floor rows "
-        "(`docs/DECISIONS.md` D135, D144, D151). No row is invented to close one: a floor "
+        "(`docs/DECISIONS.md` D135, D144, D158). No row is invented to close one: a floor "
         "row is printed only where an artifact the table reads holds it for the same cells, "
         "where the summary the table is drawn from was computed from such cells and they "
-        "are read and held to the summary's figures (D151), or where it was drawn again on "
-        "the replicates of those cells and matched to them (D144, D151). The class is "
+        "are read and held to the summary's figures (D158), or where it was drawn again on "
+        "the replicates of those cells and matched to them (D144, D158). The class is "
         "computed from the census of section 4, not typed."
     )
     w("")
