@@ -383,6 +383,7 @@ def test_the_file_is_left_out_when_pytest_walks_to_it(args):
         (ROOT / "tests", "test_dataset_mutations.py"),
         (ROOT / "docs", "../tests/test_dataset_mutations.py"),
     ],
+    ids=["from-the-root", "one-test-of-it", "absolute", "from-its-folder", "from-a-sibling"],
 )
 def test_the_file_is_collected_when_it_is_named(start, arg):
     path = ROOT / MUTATIONS
