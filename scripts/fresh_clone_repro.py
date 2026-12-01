@@ -37,8 +37,27 @@ each step's command, exit status and wall-clock seconds. The seconds are how lon
 command ran on that machine, not effort. Nothing is written under the source tree
 unless `--report` points there.
 
+`--lanes` runs the steps in up to four clones of the same commit at once (LANES below):
+the steps that regenerate and build stay in one clone, in their order, and `test`,
+`repro-headline` and `dataset`, which read nothing an earlier step leaves behind, get a
+clone each. Every clone is made the same way and is given its own `make install`, held
+to the same rule as the `install` step (exit 0, `uv.lock` unchanged); a lane whose
+install fails has its steps recorded as failed, not run. No step is dropped, shortened
+or given another command; what changes is that a step no longer starts from the files
+the steps before it left in the clone, and that the wall-clock is the longest lane's and
+not the sum. The report says `"lanes": true` and names each step's lane.
+
+With `--report`, the state is also written to `<report>.partial` after every step, with
+the verdict `unfinished` and exit status 3, and removed when the run ends. A run that is
+stopped therefore leaves what it had established and what was pending; it is never a
+pass and is not a report (`tests/test_fresh_clone_repro.py`).
+
+The variables of DECLARED that are set where the run is started reach the clone like
+the rest of the environment, and the report records their values: they change how long
+the dataset tests may take, how many shares run them and which BLAS kernel is used.
+
 Usage: uv run python scripts/fresh_clone_repro.py [--ref REF] [--steps a,b,..]
-           [--skip a,b,..] [--python X.Y] [--keep DIR] [--report FILE]
+           [--skip a,b,..] [--python X.Y] [--keep DIR] [--report FILE] [--lanes]
 """
 
 from __future__ import annotations
@@ -51,6 +70,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -59,6 +79,16 @@ ROOT = Path(__file__).resolve().parents[1]
 # Variables that would make the clone's make or uv act on the source tree's environment.
 SCRUB = ("MAKEFLAGS", "MFLAGS", "MAKELEVEL", "PYTHONPATH", "VIRTUAL_ENV", "UV_PROJECT_ENVIRONMENT")
 TAIL_LINES = 15
+# Set by the caller, handed to the clone with the rest of the environment, and recorded.
+DECLARED = (
+    "LACUNA_DATASET_TESTS_TIMEOUT",
+    "LACUNA_DATASET_TESTS_SHARDS",
+    "OPENBLAS_CORETYPE",
+    "OPENBLAS_NUM_THREADS",
+    "OMP_NUM_THREADS",
+)
+# What a state written before the run ended says of itself. `verdict` never returns these.
+UNFINISHED = (3, "unfinished")
 
 
 @dataclass(frozen=True)
@@ -91,6 +121,29 @@ STEPS: tuple[Step, ...] = (
     Step("dataset", ("make", "dataset"), regenerates=True),
 )
 NAMES = tuple(s.name for s in STEPS)
+# `--lanes`: the steps of one lane share a clone and keep the order of STEPS. `paper-check`
+# needs the PDF `paper` builds, and the steps that regenerate are checked one after another
+# against one tree; the other three lanes hold one step each.
+LANES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    (
+        "build",
+        (
+            "install",
+            "lint",
+            "privacy-gate",
+            "card",
+            "tables",
+            "figures",
+            "paper",
+            "paper-check",
+            "dist-check",
+        ),
+    ),
+    ("test", ("test",)),
+    ("headline", ("repro-headline",)),
+    ("dataset", ("dataset",)),
+)
+INSTALL = STEPS[0]
 # `dataset` runs the dataset tests inside the publish dry-run (long), so it is asked for by name.
 DEFAULT = tuple(n for n in NAMES if n != "dataset")
 
@@ -195,7 +248,7 @@ def run_step(step: Step, clone: Path, env: dict[str, str], headline: Path) -> di
         ok = ok and not rec["changed"]
     rec["status"] = "passed" if ok else "failed"
     tail = r.stdout.strip().splitlines()[-TAIL_LINES:]
-    if step.name == "test" or not ok:
+    if step.name in ("test", "dataset") or not ok:
         # The counts of passed and skipped tests, or what went wrong.
         rec["output_tail"] = [line.replace(str(clone), "<clone>") for line in tail]
     if step.name == "repro-headline" and headline.exists():
@@ -214,41 +267,171 @@ def verdict(records: list[dict]) -> tuple[int, str]:
     return 0, "reproduced"
 
 
+def plan(steps: list[Step], lanes: bool) -> list[tuple[str, list[Step]]]:
+    """(lane, its steps in the order of STEPS). Without `lanes`, one lane with every step."""
+    if not lanes:
+        return [("all", list(steps))]
+    out = []
+    for lane, names in LANES:
+        mine = [s for s in steps if s.name in names]
+        if mine:
+            out.append((lane, mine))
+    return out
+
+
+def declared(env: dict[str, str]) -> dict[str, str]:
+    return {k: env[k] for k in DECLARED if env.get(k)}
+
+
+def run_lane(
+    lane: str,
+    steps: list[Step],
+    clone: Path,
+    env: dict[str, str],
+    headline: Path,
+    done,
+    own_install: bool = False,
+) -> dict | None:
+    """Run one lane's steps in its clone, calling `done(record)` after each.
+
+    With `own_install`, a lane that does not hold the `install` step installs first; that
+    record is returned and is not one of the steps. If it fails, the lane's steps are
+    failed without running.
+    """
+    run = run_step
+    installed = None
+    if own_install and INSTALL not in steps:
+        installed = run(INSTALL, clone, env, headline) | {"lane": lane}
+        if installed["status"] != "passed":
+            for step in steps:
+                done(
+                    {
+                        "step": step.name,
+                        "command": " ".join(step.cmd).replace("{headline}", "<tmp>/headline.json"),
+                        "status": "failed",
+                        "reason": f"`make install` failed in the clone of lane {lane}",
+                        "lane": lane,
+                    }
+                )
+            return installed
+    for i, step in enumerate(steps):
+        rec = run(step, clone, env, headline) | {"lane": lane}
+        done(rec)
+        if rec["status"] == "failed" and step.name == "install":
+            for later in steps[i + 1 :]:  # nothing after it can run
+                done(
+                    {
+                        "step": later.name,
+                        "command": " ".join(later.cmd),
+                        "status": "failed",
+                        "reason": "`make install` failed",
+                        "lane": lane,
+                    }
+                )
+            break
+    return installed
+
+
 def reproduce(
-    source: Path, ref: str, steps: list[Step], python: str | None = None, keep: Path | None = None
+    source: Path,
+    ref: str,
+    steps: list[Step],
+    python: str | None = None,
+    keep: Path | None = None,
+    lanes: bool = False,
+    partial: Path | None = None,
 ) -> dict:
     env = clean_env(python)
+    lanes_planned = plan(steps, lanes)
     with tempfile.TemporaryDirectory(prefix="lacuna-fresh-") as tmp:
-        clone = keep or Path(tmp) / "clone"
-        if clone.exists() and any(clone.iterdir()):
-            raise SystemExit(f"{clone} is not empty: a fresh clone needs an empty directory")
-        sha = clone_commit(source, ref, clone)
+        base = keep or Path(tmp) / "clone"
+        if base.exists() and any(base.iterdir()):
+            raise SystemExit(f"{base} is not empty: a fresh clone needs an empty directory")
+        clones = {lane: (base / lane if lanes else base) for lane, _ in lanes_planned}
+        sha = ""
+        for clone in clones.values():
+            sha = clone_commit(source, ref, clone)
+        if not sha:
+            sha = git(["rev-parse", "--verify", f"{ref}^{{commit}}"], source).strip()
+        dirty = bool(changed(source))
         headline = Path(tmp) / "headline.json"
-        records = []
-        for step in steps:
-            records.append(run_step(step, clone, env, headline))
-            if records[-1]["status"] == "failed" and step.name == "install":
-                break  # nothing after it can run
-        status, word = verdict(records)
-        return {
-            "about": "Written by scripts/fresh_clone_repro.py. Seconds are wall-clock on "
-            "this machine. `reproduced` covers the steps in `scope` and no others.",
-            "commit": sha,
-            "source_worktree_dirty": bool(changed(source)),
-            "verdict": word,
-            "exit_status": status,
-            "scope": [r["step"] for r in records],
-            "not_requested": [n for n in NAMES if n not in {s.name for s in steps}],
+        records: list[dict] = []
+        installs: dict[str, dict] = {}
+        lock = threading.Lock()
+
+        def state(finished: bool) -> dict:
+            recs = _ordered(records, lanes)
+            status, word = verdict(recs) if finished else UNFINISHED
+            out = {
+                "about": "Written by scripts/fresh_clone_repro.py. Seconds are wall-clock on "
+                "this machine. `reproduced` covers the steps in `scope` and no others.",
+                "commit": sha,
+                "source_worktree_dirty": dirty,
+                "verdict": word,
+                "exit_status": status,
+                "scope": [r["step"] for r in recs],
+                "not_requested": [n for n in NAMES if n not in {s.name for s in steps}],
+            }
+            if not finished:
+                seen = {r["step"] for r in recs}
+                out["pending"] = [s.name for s in steps if s.name not in seen]
+            if lanes:
+                out["lanes"] = True
+                out["lane_installs"] = [installs[k] for k in sorted(installs)]
+            out["declared_environment"] = declared(env)
+            out["steps"] = recs
+            return out
+
+        def done(rec: dict) -> None:
+            with lock:
+                records.append(rec)
+                if partial:
+                    partial.parent.mkdir(parents=True, exist_ok=True)
+                    partial.write_text(json.dumps(state(False), indent=1) + "\n")
+
+        def work(lane: str, mine: list[Step]) -> None:
+            try:
+                own = run_lane(lane, mine, clones[lane], env, headline, done, lanes)
+            except Exception as exc:  # a lane that dies is a failure of its steps, never silence
+                seen = {r["step"] for r in records}
+                for step in mine:
+                    if step.name not in seen:
+                        done(
+                            {
+                                "step": step.name,
+                                "command": " ".join(step.cmd),
+                                "status": "failed",
+                                "reason": f"the lane stopped: {type(exc).__name__}",
+                                "lane": lane,
+                            }
+                        )
+                return
+            if own is not None:
+                with lock:
+                    installs[lane] = own
+
+        threads = [threading.Thread(target=work, args=lane) for lane in lanes_planned]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        first = next(iter(clones.values()), None)
+        return state(True) | {
             "machine": {
                 "system": platform.system(),
                 "machine": platform.machine(),
                 "platform": platform.platform(),
             },
             "python_requested": python,
-            "environment": clone_python(clone, env),
+            "environment": clone_python(first, env) if first else None,
             "tools": tool_versions(),
-            "steps": records,
         }
+
+
+def _ordered(records: list[dict], lanes: bool) -> list[dict]:
+    order = {n: i for i, n in enumerate(NAMES)}
+    recs = sorted(records, key=lambda r: order[r["step"]])
+    return recs if lanes else [{k: v for k, v in r.items() if k != "lane"} for r in recs]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -261,16 +444,23 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--python", help="interpreter for uv in the clone (UV_PYTHON), e.g. 3.11")
     ap.add_argument("--keep", type=Path, help="clone here (an empty directory) and keep it")
     ap.add_argument("--report", type=Path, help="write the report as JSON here")
+    ap.add_argument(
+        "--lanes",
+        action="store_true",
+        help="run test, repro-headline and dataset each in a clone of their own, at once",
+    )
     args = ap.parse_args(argv)
 
     steps = select(args.steps, args.skip)
     for tool in ("git", "make", "uv"):
         if shutil.which(tool) is None:
             raise SystemExit(f"fresh-clone: needs {tool}")
-    report = reproduce(ROOT, args.ref, steps, args.python, args.keep)
+    partial = args.report.with_name(args.report.name + ".partial") if args.report else None
+    report = reproduce(ROOT, args.ref, steps, args.python, args.keep, args.lanes, partial)
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps(report, indent=1) + "\n")
+        partial.unlink(missing_ok=True)
     for r in report["steps"]:
         extra = f" missing {r['missing']}" if r["status"] == "unavailable" else ""
         extra += f" changed {r['changed']}" if r.get("changed") else ""

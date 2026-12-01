@@ -177,3 +177,129 @@ def test_a_recorded_report_claims_no_more_than_its_steps(path):
             assert (h["outcome"] == "envelope") == bool(h["drift_within_envelope"])
     # No path of the machine that ran it, and no user name, is in the record.
     assert "/home/" not in path.read_text() and "/Users/" not in path.read_text()
+
+
+# --lanes, the state a stopped run leaves, and the declared environment (D169).
+
+
+def _toy(name: str, code: str = "pass", regenerates: bool = False):
+    return fc.Step(name, _py(code), regenerates=regenerates)
+
+
+def test_the_lanes_hold_every_step_once_and_keep_what_must_share_a_clone_together():
+    in_lanes = [n for _, names in fc.LANES for n in names]
+    assert sorted(in_lanes) == sorted(fc.NAMES)
+    by_step = {n: lane for lane, names in fc.LANES for n in names}
+    # `paper-check` reads the PDF `paper` builds; every regenerating step but `dataset`
+    # is checked against the one tree the ones before it left.
+    assert by_step["paper"] == by_step["paper-check"] == by_step["install"]
+    assert {by_step[s.name] for s in fc.STEPS if s.regenerates} == {"build", "dataset"}
+    for lane, steps in fc.plan(list(fc.STEPS), lanes=True):
+        assert [s.name for s in steps] == [n for n in fc.NAMES if by_step[n] == lane]
+    assert fc.plan(list(fc.STEPS), lanes=False) == [("all", list(fc.STEPS))]
+    assert fc.INSTALL.cmd == ("make", "install") and fc.INSTALL.regenerates
+
+
+@needs_git
+def test_each_lane_runs_in_a_clone_of_its_own_with_its_own_install(repo, tmp_path, monkeypatch):
+    monkeypatch.setattr(fc, "INSTALL", _toy("install", "open('built.pdf','a').write('i')", True))
+    alone = (
+        "import os; "
+        "assert sorted(os.listdir('.')) == ['.git', '.gitignore', 'built.pdf', 'table.tex']"
+    )
+    steps = [
+        fc.INSTALL,
+        _toy("card", "open('note.aux','w')"),
+        _toy("test", alone),
+        _toy("dataset", "assert open('built.pdf').read() == 'i'", True),
+    ]
+    keep = tmp_path / "keep"
+    report = fc.reproduce(repo, "HEAD", steps, keep=keep, lanes=True)
+    assert (report["exit_status"], report["verdict"]) == (0, "reproduced"), report
+    assert report["lanes"] is True
+    assert report["scope"] == ["install", "test", "card", "dataset"]
+    assert [s["lane"] for s in report["steps"]] == ["build", "test", "build", "dataset"]
+    assert sorted(p.name for p in keep.iterdir()) == ["build", "dataset", "test"]
+    # The lanes without the `install` step installed once each, and that is on record.
+    assert [(i["lane"], i["step"], i["status"]) for i in report["lane_installs"]] == [
+        ("dataset", "install", "passed"),
+        ("test", "install", "passed"),
+    ]
+    for lane in ("build", "dataset", "test"):
+        assert (keep / lane / "built.pdf").read_text() == "i"
+    assert (report["exit_status"], report["verdict"]) == fc.verdict(report["steps"])
+
+
+@needs_git
+def test_a_lane_whose_install_fails_fails_its_steps_and_runs_none(repo, tmp_path, monkeypatch):
+    monkeypatch.setattr(fc, "INSTALL", _toy("install", "open('uv.lock','w').write('x')", True))
+    steps = [_toy("lint"), _toy("test", "open('ran','w')")]
+    keep = tmp_path / "keep"
+    report = fc.reproduce(repo, "HEAD", steps, keep=keep, lanes=True)
+    assert (report["exit_status"], report["verdict"]) == (1, "failed")
+    assert {s["step"]: s["status"] for s in report["steps"]} == {"lint": "failed", "test": "failed"}
+    assert all("exit_status" not in s and "install" in s["reason"] for s in report["steps"])
+    assert not (keep / "test" / "ran").exists()
+    assert {i["status"] for i in report["lane_installs"]} == {"failed"}
+    assert report["lane_installs"][0]["changed"] == ["?? uv.lock"]
+
+
+@needs_git
+def test_without_lanes_there_is_one_clone_no_install_of_its_own_and_no_lane(repo, tmp_path):
+    keep = tmp_path / "keep"
+    report = fc.reproduce(repo, "HEAD", [_toy("lint"), _toy("test")], keep=keep)
+    assert report["verdict"] == "reproduced" and "lanes" not in report
+    assert "lane_installs" not in report and all("lane" not in s for s in report["steps"])
+    assert (keep / ".git").is_dir()
+
+
+@needs_git
+def test_a_run_that_is_stopped_leaves_a_state_that_is_never_a_pass(repo, tmp_path):
+    partial, seen = tmp_path / "out" / "r.json.partial", tmp_path / "seen.json"
+    copy = f"import shutil; shutil.copy({str(partial)!r}, {str(seen)!r})"
+    report = fc.reproduce(repo, "HEAD", [_toy("lint"), _toy("test", copy)], partial=partial)
+    assert report["verdict"] == "reproduced" and "pending" not in report
+    # What the second step saw: the first step passed, and the state does not say reproduced.
+    state = json.loads(seen.read_text())
+    assert [s["status"] for s in state["steps"]] == ["passed"] and state["scope"] == ["lint"]
+    assert (state["exit_status"], state["verdict"]) == fc.UNFINISHED == (3, "unfinished")
+    assert state["pending"] == ["test"]
+    # It cannot be committed as a report: the test of recorded reports asks for `verdict(steps)`.
+    assert fc.verdict(state["steps"]) != (state["exit_status"], state["verdict"])
+    for states in (["passed"], ["failed"], ["unavailable"], []):
+        assert fc.verdict([{"status": s} for s in states]) != fc.UNFINISHED
+    assert json.loads(partial.read_text())["pending"] == []
+    assert json.loads(partial.read_text())["verdict"] == "unfinished"
+
+
+@needs_git
+def test_the_declared_variables_reach_the_clone_and_are_recorded(repo, tmp_path, monkeypatch):
+    monkeypatch.setenv("LACUNA_DATASET_TESTS_TIMEOUT", "7200")
+    monkeypatch.delenv("LACUNA_DATASET_TESTS_SHARDS", raising=False)
+    monkeypatch.delenv("OPENBLAS_CORETYPE", raising=False)
+    monkeypatch.delenv("OPENBLAS_NUM_THREADS", raising=False)
+    monkeypatch.delenv("OMP_NUM_THREADS", raising=False)
+    step = _toy("lint", "import os; assert os.environ['LACUNA_DATASET_TESTS_TIMEOUT'] == '7200'")
+    report = fc.reproduce(repo, "HEAD", [step])
+    assert report["verdict"] == "reproduced"
+    assert report["declared_environment"] == {"LACUNA_DATASET_TESTS_TIMEOUT": "7200"}
+
+
+@pytest.mark.parametrize("path", REPORTS, ids=lambda p: p.name)
+def test_a_recorded_report_made_in_lanes_says_which_and_shows_their_installs(path):
+    report = json.loads(path.read_text())
+    assert "pending" not in report and report["verdict"] != "unfinished"
+    if not report.get("lanes"):
+        assert all("lane" not in s for s in report["steps"])
+        return
+    by_step = {n: lane for lane, names in fc.LANES for n in names}
+    assert all(s["lane"] == by_step[s["step"]] for s in report["steps"])
+    used = {s["lane"] for s in report["steps"]}
+    home = by_step["install"] if "install" in report["scope"] else None
+    assert {i["lane"] for i in report["lane_installs"]} == used - {home}
+    for i in report["lane_installs"]:
+        steps = [s for s in report["steps"] if s["lane"] == i["lane"]]
+        if i["status"] != "passed":
+            assert all(s["status"] == "failed" for s in steps)
+        else:
+            assert i["exit_status"] == 0 and not i["changed"]
