@@ -1,4 +1,4 @@
-"""The floor drawn again on a battery's own replicates (docs/DECISIONS.md D140).
+"""The floor drawn again on a battery's own replicates (docs/DECISIONS.md D144).
 
 `scripts/floor_rows.py` runs a robustness battery with its methods replaced by a stand-in
 and keeps `trust_trace`, `union_count` and `union_bound`. These tests hold what makes
@@ -55,14 +55,14 @@ def stored(fr, every):
 
 
 def test_every_battery_has_its_rows_and_they_agree_with_the_source(fr, frb, every, stored):
-    # Not every battery the scripts can draw has been drawn (D140 lists the ones left).
+    # Not every battery the scripts can draw has been drawn (D144 lists the ones left).
     assert set(every) <= set(fr.BATTERIES) | set(frb.ANALYSES)
     assert len(stored) >= 8 and len(every) - len(stored) >= 3
     assert fr.check() == []
     assert frb.check() == []
     for name, doc in every.items():
         d = doc["draw_check"]
-        assert doc["post_hoc"] is True and doc["decision"] == "D140"
+        assert doc["post_hoc"] is True and doc["decision"] == "D144"
         assert d["mismatched"] == 0 and d["cells"] == d["cells_in_source"] > 0, name
         assert d["stored_method_blocks_matched"] >= d["cells"], name
         assert d["cells"] == sum(1 for _ in fr.cells(doc["rows"])), name
@@ -258,7 +258,7 @@ def test_a_table_prints_the_floor_of_the_cells_it_read_and_no_other(fr, stored):
         want = [f"{c[f]['coverage']:.3f}" for f in FLOOR] + [f"{c['draw']['hidden']:.1f}"]
         assert line.replace(" \\\\", "").split(" & ")[2:] == want
         assert k.replace("_", "\\_") in line
-    assert "artifacts/floor/rows/burst-loss.json" in note and "D140" in note
+    assert "artifacts/floor/rows/burst-loss.json" in note and "D144" in note
     assert pt.floor_block() == ([], "")  # and the next table starts with nothing read
 
 

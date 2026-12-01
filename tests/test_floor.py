@@ -232,7 +232,7 @@ def test_the_debt_list_only_shrinks(report):
         if name not in tables or set(rows) != set(tables[name]["floor_not_shown"])
     }
     assert not stale, f"tests/floor_debt.json is stale for: {stale}"
-    # D140's count (D135: 32, D125: 40); it goes down, not up
+    # D144's count (D135: 32, D125: 40); it goes down, not up
     assert len(DEBT["paper_tables"]) <= 18
 
 

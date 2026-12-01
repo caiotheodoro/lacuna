@@ -1,6 +1,6 @@
 {
  "_": "trust_trace, union_count and union_bound on the draws of an analysis that stored union_count and neither of the others: the analysis's own run_seed over the seeds it records, estimate_all replaced by one that fits nothing (scripts/floor_rows_bypass.py). Each cell's union_count summary equals the stored block in every field, and its replicates, mean_n_true, mean_union and mean_hidden equal the stored cell's. Post hoc.",
- "decision": "D140",
+ "decision": "D144",
  "post_hoc": true,
  "battery": "scripts/bypass_analysis.py",
  "source": "artifacts/robustness/bypass-analysis-confirm.json",

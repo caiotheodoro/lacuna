@@ -1,6 +1,6 @@
 {
  "_": "trust_trace, union_count and union_bound on the draws of a battery that stored only its methods: the battery's own code over its own seeds, the methods replaced by a stand-in that fits nothing (scripts/floor_rows.py). Each cell matched every stored method block at that cell on `reps` and `hidden`. Post hoc.",
- "decision": "D140",
+ "decision": "D144",
  "post_hoc": true,
  "battery": "scripts/mnar_dose.py",
  "source": "artifacts/robustness/mnar-dose.json",

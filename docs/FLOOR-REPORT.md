@@ -108,7 +108,7 @@ Count of method cells by verdict against `union_bound`, per artifact that carrie
 | `artifacts/thinning/var-supp-s2.json` | 4 | 30 | 4 | 0 | 2 | stored |
 | `artifacts/thinning/var-supp-s3.json` | 4 | 26 | 4 | 0 | 6 | stored |
 
-"Drawn again" (11 artifacts): the run stored its methods and not all three floor rows, and the rows it lacks were drawn afterwards on the same replicates into `artifacts/floor/rows/` (`docs/DECISIONS.md` D140). `scripts/floor_rows.py` matched each cell to the stored method blocks on replicate count and mean hidden count; `scripts/floor_rows_bypass.py`, for the bypass and study 4 analyses, on the whole stored `union_count` block. The method numbers are the stored ones; nothing was refit. Over these artifacts: 323 beats, 2 says no more, 0 under nominal, not below the floor, 464 loses.
+"Drawn again" (11 artifacts): the run stored its methods and not all three floor rows, and the rows it lacks were drawn afterwards on the same replicates into `artifacts/floor/rows/` (`docs/DECISIONS.md` D144). `scripts/floor_rows.py` matched each cell to the stored method blocks on replicate count and mean hidden count; `scripts/floor_rows_bypass.py`, for the bypass and study 4 analyses, on the whole stored `union_count` block. The method numbers are the stored ones; nothing was refit. Over these artifacts: 323 beats, 2 says no more, 0 under nominal, not below the floor, 464 loses.
 
 ### `artifacts/sim_coverage.json`
 
@@ -331,7 +331,7 @@ Count of method cells by verdict against `union_bound`, per artifact that carrie
 
 ## 4. Artifacts whose estimator blocks do not carry the floor
 
-A block is a set of estimator summaries for one cell. These artifacts report a method's coverage with fewer than the three floor rows beside it, so a table drawn from them alone cannot show the floor. Listed so the gap is visible; none was regenerated here. An artifact whose floor was drawn again on its own replicates (D140, section 3) is counted with its drawn rows and so is not listed; its own file still holds no floor row.
+A block is a set of estimator summaries for one cell. These artifacts report a method's coverage with fewer than the three floor rows beside it, so a table drawn from them alone cannot show the floor. Listed so the gap is visible; none was regenerated here. An artifact whose floor was drawn again on its own replicates (D144, section 3) is counted with its drawn rows and so is not listed; its own file still holds no floor row.
 
 | artifact | blocks | with all three | with some | which | with none |
 |---|---|---|---|---|---|
@@ -416,7 +416,7 @@ Every file in `paper/tables/`. A table that reports a method and leaves a floor 
 
 ## 6. The debt: each table that leaves a floor row out, and why
 
-18 tables report a method without all three floor rows (`docs/DECISIONS.md` D135, D140). No row is invented to close one: a floor row is printed only where an artifact the table reads holds it for the same cells, or where it was drawn again on the replicates of those cells and matched to them (D140). The class is computed from the census of section 4, not typed.
+18 tables report a method without all three floor rows (`docs/DECISIONS.md` D135, D144). No row is invented to close one: a floor row is printed only where an artifact the table reads holds it for the same cells, or where it was drawn again on the replicates of those cells and matched to them (D144). The class is computed from the census of section 4, not typed.
 
 - **floor in a source artifact, not printed** (3): An artifact the table reads has all three rows. The omission needs a reason in words, held in tests/floor_debt.json, or the table is to print them.
 - **source artifacts hold part of the floor** (5): The analysis stored `union_count` beside the methods and neither `trust_trace` nor `union_bound`. The missing rows are in no artifact; they come only from running the analysis again over the recorded episodes.
@@ -448,6 +448,6 @@ Read by the built paper (`paper/lacuna-v1.tex`): `study5_predictions`. Every oth
 
 Reasons in words, from `tests/floor_debt.json`:
 
-- `bypass_verdicts`: A table of the registered tests B0 to B3 and L1 and whether each passed, one row per test, read from artifacts/robustness/bypass-verdicts.json. Its function loads the three bypass-analysis artifacts and reads no estimator cell of them (only the neutral run's `descriptive` block), so there is no cell whose floor it could print. The cell the verdicts are computed on, fin_mid with call-id linkage in each of the three runs, has its three floor rows under `bypass_short`, drawn again on the same replicates (artifacts/floor/rows/bypass-analysis-*.json, D140). Floor printed in `bypass_short`, read by every document that reads this table: NO.
+- `bypass_verdicts`: A table of the registered tests B0 to B3 and L1 and whether each passed, one row per test, read from artifacts/robustness/bypass-verdicts.json. Its function loads the three bypass-analysis artifacts and reads no estimator cell of them (only the neutral run's `descriptive` block), so there is no cell whose floor it could print. The cell the verdicts are computed on, fin_mid with call-id linkage in each of the three runs, has its three floor rows under `bypass_short`, drawn again on the same replicates (artifacts/floor/rows/bypass-analysis-*.json, D144). Floor printed in `bypass_short`, read by every document that reads this table: NO.
 - `cheaper_canary`: Both columns are scored on the canary arm's own thinned draw of each replicate (scripts/baselines_battery.py: `canary_joint@...` and `ll_bic@canary_world`). artifacts/robustness/baselines.json stores `trust_trace`, `union_count` and `union_bound` on the plain draw of the same replicate only, and no floor row keyed `@canary_world`. The stored rows are a different loss draw from the one these columns are paired on, so they are not printed as this table's floor; the floor on the canary draw comes only from running the battery again. `cheaper_checks` prints the plain-draw floor for three of this table's cells (per-record k = 5, 1.8 times, third-action).
 - `study5_predictions`: A table of the registered predictions and whether each was right, one row per prediction and none per estimator; `union_count` is named as P2's comparator. The coverage of the three floor rows on the same 277 runs is in `study5_s1`, from the same artifacts. The table is read by the built paper, whose sources are hashed in paper/lacuna-v1.build.json, so adding rows to it is a rebuild of the paper and is left to the owner. Floor printed in `study5_s1`, read by every document that reads this table: yes.

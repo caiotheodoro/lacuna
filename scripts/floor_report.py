@@ -56,7 +56,7 @@ PAPER_TABLES = ROOT / "scripts" / "paper_tables.py"
 PAPER = ROOT / "paper"
 BUILT = "lacuna-v1.tex"  # the one paper `make paper` builds; the rest are archived drafts
 DEBT = ROOT / "tests" / "floor_debt.json"
-FLOOR_ROWS = ART / "floor" / "rows"  # written by scripts/floor_rows.py (D140)
+FLOOR_ROWS = ART / "floor" / "rows"  # written by scripts/floor_rows.py (D144)
 
 # A summary is an estimator's only if its key reads as one of these.
 ESTIMATOR = re.compile(
@@ -180,7 +180,7 @@ def census_and_comparisons() -> tuple[dict, dict]:
         if not blocks:
             continue
         # A battery that stored no floor row may have had its floor drawn again on the
-        # same replicates (scripts/floor_rows.py, D140). Those rows are read beside the
+        # same replicates (scripts/floor_rows.py, D144). Those rows are read beside the
         # stored methods of the same cell, and the census says where they came from.
         drawn = drawn_floor(rel)
         from_rows = 0
@@ -590,7 +590,7 @@ def markdown(r: dict) -> str:
         w(
             f'"Drawn again" ({len(again)} artifacts): the run stored its methods and not all '
             "three floor rows, and the rows it lacks were drawn afterwards on the same "
-            "replicates into `artifacts/floor/rows/` (`docs/DECISIONS.md` D140). "
+            "replicates into `artifacts/floor/rows/` (`docs/DECISIONS.md` D144). "
             "`scripts/floor_rows.py` matched each cell to the stored method blocks on replicate "
             "count and mean hidden count; `scripts/floor_rows_bypass.py`, for the bypass and "
             "study 4 analyses, on the whole stored `union_count` block. The method numbers are "
@@ -633,7 +633,7 @@ def markdown(r: dict) -> str:
         "method's coverage with fewer than the three floor rows beside it, so a table drawn "
         "from them alone cannot show the floor. Listed so the gap is visible; none was "
         "regenerated here. An artifact whose floor was drawn again on its own replicates "
-        "(D140, section 3) is counted with its drawn rows and so is not listed; its own "
+        "(D144, section 3) is counted with its drawn rows and so is not listed; its own "
         "file still holds no floor row."
     )
     w("")
@@ -686,10 +686,10 @@ def markdown(r: dict) -> str:
     w("")
     w(
         f"{len(d['tables'])} tables report a method without all three floor rows "
-        "(`docs/DECISIONS.md` D135, D140). No row is invented to close one: a floor row is "
+        "(`docs/DECISIONS.md` D135, D144). No row is invented to close one: a floor row is "
         "printed only where an artifact the table reads holds it for the same cells, or "
         "where it was drawn again on the replicates of those cells and matched to them "
-        "(D140). The class is computed from the census of section 4, not typed."
+        "(D144). The class is computed from the census of section 4, not typed."
     )
     w("")
     for k, v in d["classes"].items():

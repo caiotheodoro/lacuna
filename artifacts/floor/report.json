@@ -59305,7 +59305,7 @@
      "trust_trace",
      "union_bound"
     ],
-    "why": "A table of the registered tests B0 to B3 and L1 and whether each passed, one row per test, read from artifacts/robustness/bypass-verdicts.json. Its function loads the three bypass-analysis artifacts and reads no estimator cell of them (only the neutral run's `descriptive` block), so there is no cell whose floor it could print. The cell the verdicts are computed on, fin_mid with call-id linkage in each of the three runs, has its three floor rows under `bypass_short`, drawn again on the same replicates (artifacts/floor/rows/bypass-analysis-*.json, D140).",
+    "why": "A table of the registered tests B0 to B3 and L1 and whether each passed, one row per test, read from artifacts/robustness/bypass-verdicts.json. Its function loads the three bypass-analysis artifacts and reads no estimator cell of them (only the neutral run's `descriptive` block), so there is no cell whose floor it could print. The cell the verdicts are computed on, fin_mid with call-id linkage in each of the three runs, has its three floor rows under `bypass_short`, drawn again on the same replicates (artifacts/floor/rows/bypass-analysis-*.json, D144).",
     "floor_printed_in": "bypass_short",
     "floor_printed_in_same_document": false
    },

@@ -480,7 +480,7 @@ _POST_REVISION = {
     ),
 }
 # The floor of eight robustness batteries and three bypass analyses, drawn again on their
-# own replicates (D140).
+# own replicates (D144).
 FLOOR_ROWS = (
     "burst-loss",
     "bypass-analysis-bypass-l1",
@@ -499,7 +499,7 @@ NOT_SHIPPED = {
     **{
         f"floor/rows/{name}.json": (
             "trust_trace, union_count and union_bound on the replicates of "
-            f"robustness/{name}.json, drawn again (scripts/floor_rows*.py, D140), post hoc: "
+            f"robustness/{name}.json, drawn again (scripts/floor_rows*.py, D144), post hoc: "
             "read by the floor report and the archived drafts' tables, neither of which is "
             "shipped; in the code repository"
         )

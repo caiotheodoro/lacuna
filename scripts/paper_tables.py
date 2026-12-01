@@ -40,7 +40,7 @@ def load(rel: str) -> dict | None:
     return _Read(doc, rel, (), frozenset(_cells(rows["rows"]))) if rows else doc
 
 
-# --- the floor of a battery that did not store it (D140) -------------------------
+# --- the floor of a battery that did not store it (D144) -------------------------
 #
 # artifacts/floor/rows/<battery>.json holds trust_trace, union_count and union_bound on
 # the draws of a battery whose artifact has only its methods (scripts/floor_rows.py). A
@@ -173,7 +173,7 @@ def floor_block() -> tuple[list[str], str]:
         "upper end in any replicate. None of the three ever puts its lower end above the "
         "union. ``hidden'' is the mean count no witness saw. The battery did not store these "
         "rows; they were drawn again from its seeds and matched to its stored cells "
-        f"(\\texttt{{scripts/floor\\_rows.py}}, D140), post hoc. Source: {srcs}."
+        f"(\\texttt{{scripts/floor\\_rows.py}}, D144), post hoc. Source: {srcs}."
     )
     return lines, note
 

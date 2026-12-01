@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""trust_trace and union_bound on the draws of the bypass and study 4 analyses (D140).
+"""trust_trace and union_bound on the draws of the bypass and study 4 analyses (D144).
 
 `scripts/bypass_analysis.py`, `scripts/bypass_counterfactuals.py` and
 `scripts/study4_analysis.py` store `union_count` beside their methods and neither of the

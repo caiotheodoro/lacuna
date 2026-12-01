@@ -1,5 +1,5 @@
 {
- "_": "Paper tables that report a method and leave floor rows out, as of D140 (D135 listed 32, D125 40). tests/test_floor.py fails if a table not listed here leaves one out, or if a listed table leaves out a row not listed for it. Entries are removed when a table gains its floor; one is added only with a docs/DECISIONS.md entry. `why` holds the reason in words for a table whose source artifact does hold the floor; the test requires one for each such table and refuses one for any other.",
+ "_": "Paper tables that report a method and leave floor rows out, as of D144 (D135 listed 32, D125 40). tests/test_floor.py fails if a table not listed here leaves one out, or if a listed table leaves out a row not listed for it. Entries are removed when a table gains its floor; one is added only with a docs/DECISIONS.md entry. `why` holds the reason in words for a table whose source artifact does hold the floor; the test requires one for each such table and refuses one for any other.",
  "paper_tables": {
   "bypass_cf_short": [
    "trust_trace",
@@ -96,7 +96,7 @@
    "floor_printed_in": "study5_s1"
   },
   "bypass_verdicts": {
-   "why": "A table of the registered tests B0 to B3 and L1 and whether each passed, one row per test, read from artifacts/robustness/bypass-verdicts.json. Its function loads the three bypass-analysis artifacts and reads no estimator cell of them (only the neutral run's `descriptive` block), so there is no cell whose floor it could print. The cell the verdicts are computed on, fin_mid with call-id linkage in each of the three runs, has its three floor rows under `bypass_short`, drawn again on the same replicates (artifacts/floor/rows/bypass-analysis-*.json, D140).",
+   "why": "A table of the registered tests B0 to B3 and L1 and whether each passed, one row per test, read from artifacts/robustness/bypass-verdicts.json. Its function loads the three bypass-analysis artifacts and reads no estimator cell of them (only the neutral run's `descriptive` block), so there is no cell whose floor it could print. The cell the verdicts are computed on, fin_mid with call-id linkage in each of the three runs, has its three floor rows under `bypass_short`, drawn again on the same replicates (artifacts/floor/rows/bypass-analysis-*.json, D144).",
    "floor_printed_in": "bypass_short"
   }
  },

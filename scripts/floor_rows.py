@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The floor on the draws of a robustness battery that did not store it (D140).
+"""The floor on the draws of a robustness battery that did not store it (D144).
 
 A battery under `scripts/` thins recorded episodes with seeded loss, runs the methods
 under test on each thinned table and stores one summary per method. Twelve of them stored
@@ -50,7 +50,7 @@ from lacuna.histories import observed_total  # noqa: E402
 
 ART = ROOT / "artifacts"
 OUT = ART / "floor" / "rows"
-DECISION = "D140"
+DECISION = "D144"
 FLOOR_FN = {
     "trust_trace": baselines.trust_trace,
     "union_count": baselines.union_count,
