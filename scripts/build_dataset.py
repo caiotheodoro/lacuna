@@ -540,6 +540,11 @@ NOT_SHIPPED = {
         "(D146): arithmetic for a study that is not registered and has no run, not a result; "
         "in the code repository"
     ),
+    "study6/what-if.json": (
+        "what sets of answers to the open owner decisions of study 6's draft registration "
+        "would bring (D160): arithmetic for a study that is not registered and has no run, "
+        "not a result; in the code repository"
+    ),
     "placement/design.json": (
         "design arithmetic for a test of interval placement that is not registered and has "
         "no run (D147), not a result: its planning values are post hoc readings of study 5's "
