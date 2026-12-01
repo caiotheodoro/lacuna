@@ -269,6 +269,10 @@ def test_a_run_that_is_stopped_leaves_a_state_that_is_never_a_pass(repo, tmp_pat
     for states in (["passed"], ["failed"], ["unavailable"], []):
         assert fc.verdict([{"status": s} for s in states]) != fc.UNFINISHED
     assert json.loads(partial.read_text())["pending"] == []
+    # In lanes, a state written after a lane's first step already holds that lane's install.
+    lane_state = tmp_path / "out" / "l.json.partial"
+    fc.reproduce(repo, "HEAD", [_toy("test")], lanes=True, partial=lane_state)
+    assert [i["lane"] for i in json.loads(lane_state.read_text())["lane_installs"]] == ["test"]
     assert json.loads(partial.read_text())["verdict"] == "unfinished"
 
 

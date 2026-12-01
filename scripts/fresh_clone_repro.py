@@ -291,6 +291,7 @@ def run_lane(
     headline: Path,
     done,
     own_install: bool = False,
+    on_install=None,
 ) -> dict | None:
     """Run one lane's steps in its clone, calling `done(record)` after each.
 
@@ -302,6 +303,8 @@ def run_lane(
     installed = None
     if own_install and INSTALL not in steps:
         installed = run(INSTALL, clone, env, headline) | {"lane": lane}
+        if on_install:
+            on_install(installed)  # before the lane's first step, so every state has it
         if installed["status"] != "passed":
             for step in steps:
                 done(
@@ -389,9 +392,13 @@ def reproduce(
                     partial.parent.mkdir(parents=True, exist_ok=True)
                     partial.write_text(json.dumps(state(False), indent=1) + "\n")
 
+        def installed(rec: dict) -> None:
+            with lock:
+                installs[rec["lane"]] = rec
+
         def work(lane: str, mine: list[Step]) -> None:
             try:
-                own = run_lane(lane, mine, clones[lane], env, headline, done, lanes)
+                run_lane(lane, mine, clones[lane], env, headline, done, lanes, installed)
             except Exception as exc:  # a lane that dies is a failure of its steps, never silence
                 seen = {r["step"] for r in records}
                 for step in mine:
@@ -406,9 +413,6 @@ def reproduce(
                             }
                         )
                 return
-            if own is not None:
-                with lock:
-                    installs[lane] = own
 
         threads = [threading.Thread(target=work, args=lane) for lane in lanes_planned]
         for t in threads:
