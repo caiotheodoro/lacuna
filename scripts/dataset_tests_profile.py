@@ -14,6 +14,10 @@ Writes artifacts/dataset_tests/profile.json. Three measurements, on this machine
 and `comparison`, which holds the two runs to the same tests with the same outcomes. The
 script exits 1 if either run fails or the outcomes differ.
 
+`--memo-only` makes the first two measurements and not the third: `runs.no_memo` and
+`comparison` are null and `no_memo_not_run` says so. It exits 1 if the run fails. It
+compares nothing, so it is no evidence about the memo.
+
 Wall times here are of one machine under whatever else it was running; the load average
 is recorded beside them. Processor seconds (`cpu_s`) are what the tests themselves used,
 summed over tests, and move far less with load; they leave out each pytest's start and
@@ -152,18 +156,35 @@ def compare(memo: dict, no_memo: dict) -> dict:
     }
 
 
+NOT_RUN = (
+    "not run: --memo-only. The run without the memo is the comparator, several times the "
+    "processor time of the publisher's own run; that the memo changes no answer of the "
+    "validator is held by tests/test_dataset_mutations.py whether or not it is timed here."
+)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument(
+        "--memo-only",
+        action="store_true",
+        help="time the phase as the publisher runs it and leave the run without the memo "
+        "out, said so in the file; for a machine too busy for both",
+    )
     args = ap.parse_args(argv)
 
     validator = validator_profile()
     print(f"validator: {validator['validate_cpu_s']} processor s for one validation", flush=True)
     memo = one_run(no_memo=False)
     print(f"memo:    {memo['tail']}", flush=True)
-    no_memo = one_run(no_memo=True)
-    print(f"no memo: {no_memo['tail']}", flush=True)
-    comparison = compare(memo, no_memo)
+    if args.memo_only:
+        no_memo, comparison = None, None
+        print(f"no memo: {NOT_RUN}", flush=True)
+    else:
+        no_memo = one_run(no_memo=True)
+        print(f"no memo: {no_memo['tail']}", flush=True)
+        comparison = compare(memo, no_memo)
     body = {
         "written_by": "scripts/dataset_tests_profile.py",
         "written_utc": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -182,11 +203,14 @@ def main(argv: list[str] | None = None) -> int:
         "default_timeout_s": publish.TESTS_TIMEOUT_S,
         "validator": validator,
         "runs": {"memo": memo, "no_memo": no_memo},
+        "no_memo_not_run": NOT_RUN if args.memo_only else None,
         "comparison": comparison,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(body, indent=1) + "\n")
     print(f"wrote {args.out}")
+    if args.memo_only:
+        return 0 if memo["ok"] else 1
     good = memo["ok"] and no_memo["ok"] and comparison["same_outcomes"]
     return 0 if good and comparison["same_tests_in_the_same_order"] else 1
 
