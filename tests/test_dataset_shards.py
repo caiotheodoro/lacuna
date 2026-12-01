@@ -3,6 +3,11 @@
 The split and the check on it are tried here on a small test file made on the spot, not on
 the dataset tests themselves: `scripts/publish_dataset.py` runs those, and they would start
 this file's pytest processes again inside each of theirs.
+
+Nothing here needs the `dataset` dependency group: the publisher imports no optional
+package until it validates or uploads, and the project these tests run is made on the
+spot. So `make install` and `make validate` run this file, and the split and its refusals
+are held by the gate every commit passes, not only by `make dataset` (D151).
 """
 
 from __future__ import annotations
@@ -16,8 +21,6 @@ import time
 from pathlib import Path
 
 import pytest
-
-pytest.importorskip("yaml")
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
@@ -379,3 +382,20 @@ def test_the_publisher_still_runs_both_dataset_test_files_whole():
     for flag in ('"-k"', '"-m"', '"--deselect"', '"-x"', '"--lf"', '"--ignore"'):
         assert flag not in src.replace('"-m", "pytest"', ""), flag
     assert "*TESTS" in call
+
+
+def test_this_file_runs_without_the_dataset_group():
+    """It was skipped whole where `yaml` was absent, which is every `make install` (D151)."""
+    src = Path(__file__).read_text()
+    assert "import" + "orskip" not in src
+    for name in ("yaml", "datasets", "huggingface_hub"):
+        assert f"\nimport {name}" not in src and f"\nfrom {name} " not in src
+    # The publisher module itself asks for an optional package only inside a function.
+    top = [
+        line
+        for line in (SCRIPTS / "publish_dataset.py").read_text().splitlines()
+        if line.startswith(("import ", "from "))
+    ]
+    assert not [
+        line for line in top if "huggingface" in line or "yaml" in line or "datasets" in line
+    ]

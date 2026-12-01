@@ -76,8 +76,8 @@ dataset: ## Build dataset/ and dry-run the HF publish, which runs the tests (eve
 	uv run --group dataset python scripts/build_dataset.py
 	uv run --group dataset python scripts/publish_dataset.py --dry-run
 
-dataset-tests-profile: ## Time the dataset tests as the publish dry-run runs them (in shares), with and without the tests' memo, and rewrite artifacts/dataset_tests/profile.json; fail if a test's outcome differs between the two. Long on a busy machine: LACUNA_DATASET_TESTS_TIMEOUT lengthens the wait. Not part of validate.
-	uv run --group dataset python scripts/dataset_tests_profile.py
+dataset-tests-profile: ## Time the dataset tests as the publish dry-run runs them (in shares), with and without the tests' memo, and rewrite artifacts/dataset_tests/profile.json; fail if a test's outcome differs between the two. Long on a busy machine: LACUNA_DATASET_TESTS_TIMEOUT lengthens the wait, and DATASET_TESTS_PROFILE_ARGS=--memo-only times the publisher's own run alone and says so in the file. Not part of validate.
+	uv run --group dataset python scripts/dataset_tests_profile.py $(DATASET_TESTS_PROFILE_ARGS)
 
 repro-headline: ## Rerun the registered held-out replay and H1-H4 into a temp dir; fail if H1-H4, fin_mid or an estimator with no W1:W2 term differ, or a solver-sensitive cell at fin_mid_rho100 leaves its declared envelope (D121; --strict fails on any difference). No key, no network.
 	uv run python scripts/repro_headline.py
