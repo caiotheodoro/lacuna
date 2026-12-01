@@ -53,10 +53,19 @@ def test_every_recorded_report_has_a_row_with_its_commit_and_verdict():
 def test_a_row_puts_each_step_under_its_own_status_and_never_under_passed():
     cells = [c.strip() for c in rr.row("r.json", _report()).strip("|").split("|")]
     assert cells[0] == "`r.json`" and cells[1] == "`abababababab`"
-    assert cells[3] == "`failed`"
-    assert cells[4:8] == ["`install`", "`dataset`", "`paper`", "none"]
-    assert cells[8] == "not run" and cells[9] == "not run"
+    assert cells[3] == "one" and cells[4] == "`failed`"
+    assert cells[5:9] == ["`install`", "`dataset`", "`paper`", "none"]
+    assert cells[9] == "not run" and cells[10] == "not run"
     assert len(cells) == rr.HEAD.count("|") - 1
+
+
+def test_a_run_in_lanes_is_shown_as_one_and_counts_the_clones_its_steps_ran_in():
+    report = _report() | {"lanes": True}
+    lanes = iter(["build", "dataset", "build", "test"])
+    report["steps"] = [s | {"lane": next(lanes)} for s in report["steps"]]
+    used = len({s["lane"] for s in report["steps"]})
+    cells = [c.strip() for c in rr.row("r.json", report).strip("|").split("|")]
+    assert cells[3] == f"{used}, `--lanes`"
 
 
 def _test_step(tail: list[str] | None, status: str = "passed") -> dict:
@@ -67,9 +76,9 @@ def _test_step(tail: list[str] | None, status: str = "passed") -> dict:
 def test_the_test_cell_is_the_count_pytest_printed_and_never_a_bare_pass():
     tail = ["", "-- Docs: https://docs.pytest.org/", "1091 passed, 18 skipped, 8 warnings in 9.27s"]
     cells = [c.strip() for c in rr.row("r.json", _report(steps=[_test_step(tail)])).split("|")]
-    assert cells[9] == "1091 passed, 18 skipped"
+    assert cells[10] == "1091 passed, 18 skipped"
     # The time and the warnings are not carried: the table has no seconds.
-    assert "9.27" not in cells[9] and "warnings" not in cells[9]
+    assert "9.27" not in cells[10] and "warnings" not in cells[10]
     failed = ["FAILED tests/test_x.py::test_y - assert 1 == 2", "2 failed, 40 passed in 3.1s"]
     assert rr._tests(_report(steps=[_test_step(failed, "failed")])) == "2 failed, 40 passed"
     # A report that kept no count is not given one, and a step that did not run has none.
@@ -84,7 +93,7 @@ def test_the_committed_test_cell_is_in_the_report_it_is_read_from():
     block = doc.split(rr.BEGIN)[1].split(rr.END)[0]
     for name, report in rr.reports():
         (line,) = [ln for ln in block.splitlines() if f"`{name}`" in ln]
-        cell = [c.strip() for c in line.split("|")][9]
+        cell = [c.strip() for c in line.split("|")][10]
         (step,) = [s for s in report["steps"] if s["step"] == "test"] or [None]
         if step is None or "no count kept" in cell or cell == "not run":
             continue
