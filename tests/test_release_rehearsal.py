@@ -4,13 +4,16 @@
 commit the manifest names, downloads the published dataset and hashes it, and reads
 GitHub's refs and releases. The first tests hold its parts to inputs made here, with no
 network and no build. The last hold the committed file to the manifest beside it and to
-what `docs/RELEASE.md` and D149 say of it.
+what `docs/RELEASE.md` and D149 say of it. The commands are held to the rule of the two
+commits (D148, D151): no command is told to run where that rule makes it fail.
 """
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -236,6 +239,164 @@ def test_the_script_has_no_code_that_uploads_or_writes_to_a_remote():
     assert '"--dry-run"]' in src
 
 
+# The commands, and what lies built -----------------------------------------------------
+
+
+def _toy_manifest(tars: dict[str, bytes], dataset: dict[str, bytes]) -> tuple[dict, dict]:
+    """A manifest of the shape scripts/release_manifest.py writes, and the bundle's files."""
+    commit = "c" * 40
+    files, components = {}, {}
+    for name, tar in tars.items():
+        archive = f"lacuna-{commit[:12]}-{name}.tar.gz"
+        files[archive] = gzip.compress(tar, mtime=0)
+        components[name] = {"archive": archive, "tar_sha256": hashlib.sha256(tar).hexdigest()}
+    files["SHA256SUMS"] = b"sums\n"
+    files["RELEASE-INDEX.json"] = b"{}\n"
+    files["RELEASE-INDEX.md"] = b"index\n"
+    listing = {p: _file(b) for p, b in sorted(dataset.items())}
+    m = {
+        "schema": rm.SCHEMA,
+        "commit": commit,
+        "bundle": {
+            "files": {
+                n: {"sha256": hashlib.sha256(b).hexdigest(), "bytes": len(b)}
+                for n, b in sorted(files.items())
+            },
+            "components": components,
+        },
+        "dataset": {
+            "listing": listing,
+            "digest": rm.digest(listing),
+            "files": len(listing),
+            "bytes": sum(f["bytes"] for f in listing.values()),
+        },
+    }
+    return m, files
+
+
+TOY_TARS = {"artifacts-open": b"open tar", "source": b"source tar"}
+TOY_DATASET = {"README.md": b"card\n", "rows/a.jsonl": b"{}\n"}
+
+
+def _lay(tmp_path: Path, files: dict[str, bytes], dataset: dict[str, bytes]) -> tuple[Path, Path]:
+    release, data = tmp_path / "release", tmp_path / "dataset"
+    for folder, content in ((release, files), (data, dataset)):
+        for name, b in content.items():
+            (folder / name).parent.mkdir(parents=True, exist_ok=True)
+            (folder / name).write_bytes(b)
+    return release, data
+
+
+def test_the_commands_put_each_check_where_the_rule_of_the_two_commits_lets_it_pass():
+    m, _ = _toy_manifest(TOY_TARS, TOY_DATASET)
+    c = rr.commands(m, {"main_holds_the_revisions_files": True, "against_build": {}}, "f" * 64)
+    holder, release = c["check_at_the_holder"], c["check_at_the_release_commit"]
+    # `make validate` holds the tip test, which passes at the holder alone (D148): it is
+    # asked for there and nowhere else, and so are the two checks of the committed records.
+    assert holder[0] == "git checkout --detach <holder>"
+    assert holder[1:] == [
+        "make validate",
+        "make release-manifest-check",
+        "make release-rehearsal-check",
+    ]
+    assert release[0] == f"git checkout --detach {m['commit']}"
+    assert not any(
+        re.search(r"make (validate|test|release-manifest-check|release-rehearsal-check)\b", ln)
+        for ln in release
+    )
+    assert "check" not in c
+    # The build is held to the hashes the file carries, and to the holder's manifest.
+    sums = m["bundle"]["files"]["SHA256SUMS"]["sha256"]
+    assert f'echo "{sums}  release/SHA256SUMS" | sha256sum -c' in release
+    assert f"git show <holder>:{rm.MANIFEST_PATH} > {rr.MANIFEST_COPY}" in release
+    assert f'echo "{"f" * 64}  {rr.MANIFEST_COPY}" | sha256sum -c' in release
+    assert release[-1] == f"uv run python scripts/release_rehearsal.py --built {rr.MANIFEST_COPY}"
+    assert release.index("make release-bundle") < release.index("make dataset") < len(release) - 3
+    # The manifest published beside the archives is that copy, not the release commit's own
+    # file, which is of an earlier commit.
+    gh = c["github_release"][-1]
+    assert f" {rr.MANIFEST_COPY} " in gh and rm.MANIFEST_PATH not in gh
+    assert all(f"release/{a}" in gh for a in c["archives"])
+    assert c["manifest_sha256"] == "f" * 64 and c["sha256sums"] == sums
+    # The copy lies where git ignores it, or the publisher would not see a clean HEAD.
+    assert rr.MANIFEST_COPY.startswith("release/")
+    assert "/release/" in (ROOT / ".gitignore").read_text().splitlines()
+    # No line of any block uploads but the ones marked as the owner's.
+    for block in ("check_at_the_holder", "check_at_the_release_commit", "login"):
+        assert not any("upload" in ln or "gh release" in ln or "push" in ln for ln in c[block])
+
+
+def test_built_holds_release_and_dataset_to_a_manifest_and_builds_nothing(tmp_path):
+    m, files = _toy_manifest(TOY_TARS, TOY_DATASET)
+    release, data = _lay(tmp_path, files, TOY_DATASET)
+    assert rr.built_problems(m, release, data) == []
+    # The holder's manifest copied beside the archives is not counted as a file of the bundle.
+    (release / Path(rr.MANIFEST_COPY).name).write_bytes(rm.manifest_bytes(m))
+    assert rr.built_problems(m, release, data) == []
+
+    def after(change) -> list[str]:
+        root = tmp_path / f"case{len(list(tmp_path.iterdir()))}"
+        r, d = _lay(root, files, TOY_DATASET)
+        change(r, d)
+        return rr.built_problems(m, r, d)
+
+    archive = m["bundle"]["components"]["source"]["archive"]
+    assert any(
+        "not the file" in w and "SHA256SUMS" in w
+        for w in after(lambda r, d: (r / "SHA256SUMS").write_bytes(b"other\n"))
+    )
+    assert any("missing" in w and archive in w for w in after(lambda r, d: (r / archive).unlink()))
+    assert any(
+        "not a file of the manifest's bundle" in w
+        for w in after(lambda r, d: (r / "stray.tar.gz").write_bytes(b"x"))
+    )
+    # The same tar under another compression is named as that, and is still a difference:
+    # the archive hash the manifest carries is then not the hash of the file to upload.
+    regz = after(lambda r, d: (r / archive).write_bytes(gzip.compress(b"source tar", 1, mtime=0)))
+    assert len(regz) == 1 and "another zlib" in regz[0]
+    other = after(lambda r, d: (r / archive).write_bytes(gzip.compress(b"another tar", mtime=0)))
+    assert len(other) == 1 and "not the file the manifest names" in other[0]
+    assert any(
+        "dataset/README.md is not the file" in w
+        for w in after(lambda r, d: (d / "README.md").write_bytes(b"another card\n"))
+    )
+    assert any(
+        "dataset/rows/a.jsonl is missing" in w
+        for w in after(lambda r, d: (d / "rows" / "a.jsonl").unlink())
+    )
+    assert any(
+        "not a file of the manifest's dataset" in w
+        for w in after(lambda r, d: (d / "extra.txt").write_bytes(b"x"))
+    )
+    # Nothing built is two problems, each naming the target that builds it.
+    empty = rr.built_problems(m, tmp_path / "no-release", tmp_path / "no-dataset")
+    assert len(empty) == 2 and "make release-bundle" in empty[0] and "make dataset" in empty[1]
+
+
+def test_built_report_exits_on_a_difference_and_on_a_checkout_of_another_commit(tmp_path, capsys):
+    m, files = _toy_manifest(TOY_TARS, TOY_DATASET)
+    release, data = _lay(tmp_path, files, TOY_DATASET)
+    path = tmp_path / "manifest.json"
+    path.write_bytes(rm.manifest_bytes(m))
+    # tmp_path is no git repository: there is no HEAD to compare, and the files decide.
+    assert rr.built_report(path, release, data, repo=tmp_path) == 0
+    out = capsys.readouterr().out
+    assert hashlib.sha256(path.read_bytes()).hexdigest() in out and m["dataset"]["digest"] in out
+    assert "nothing uploaded" in out
+    (data / "README.md").write_bytes(b"another card\n")
+    assert rr.built_report(path, release, data, repo=tmp_path) == 1
+    (data / "README.md").write_bytes(TOY_DATASET["README.md"])
+    # In this repository HEAD is not the toy's commit: an upload from here would carry a
+    # card that names another commit than the manifest does.
+    if (ROOT / ".git").exists():
+        assert rr.built_report(path, release, data, repo=ROOT) == 1
+        assert "the manifest names cccccccccccc" in capsys.readouterr().out
+    # A file that is not a manifest is refused, not read as one.
+    path.write_text(json.dumps({"schema": "lacuna-release-rehearsal/2"}))
+    assert rr.built_report(path, release, data, repo=tmp_path) == 1
+    assert rr.built_report(tmp_path / "absent.json", release, data, repo=tmp_path) == 1
+
+
 # The committed file --------------------------------------------------------------------
 
 
@@ -304,3 +465,23 @@ def test_what_docs_release_md_says_of_the_rehearsal_is_what_the_file_holds():
     assert "error" not in g and "releases_error" not in g and g["public"] is True
     assert g["tags_at_commit"] == [] and g["archives_already_released"] == []
     assert r["commands"]["dataset_files_to_delete_by_hand"] == []
+
+
+def test_the_committed_commands_are_the_ones_docs_release_md_gives():
+    """The page and the file name the same lines; `make validate` is the holder's."""
+    c = _committed()["commands"]
+    page = (ROOT / "docs" / "RELEASE.md").read_text()
+    assert c["check_at_the_holder"][1:] and "make validate" in c["check_at_the_holder"]
+    assert "make validate" not in c["check_at_the_release_commit"]
+    generic = {
+        _committed()["commit"]: "<commit>",
+        c["sha256sums"]: "<sha256 of SHA256SUMS>",
+        c["manifest_sha256"]: "<sha256 of the manifest>",
+    }
+    for block in ("check_at_the_holder", "check_at_the_release_commit"):
+        for ln in c[block]:
+            for word, name in generic.items():
+                ln = ln.replace(word, name)
+            assert ln in page, ln
+    assert c["manifest_sha256"] == _committed()["manifest_sha256"]
+    assert rr.MANIFEST_COPY in page
