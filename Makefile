@@ -7,7 +7,7 @@ export COPYFILE_DISABLE := 1
 # What privacy-gate greps for. scripts/hygiene.py holds the same shapes, and
 # tests/test_hygiene.py holds both to one planted corpus.
 KEY_SHAPES := (sk-[A-Za-z0-9]{20,}|sk-(ant|proj|or-v1|svcacct|admin)-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{20,}|A[KS]IA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abposr]-[A-Za-z0-9-]{10,}|gsk_[A-Za-z0-9]{40,}|xai-[A-Za-z0-9]{40,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)
-.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile
+.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke rig-smoke-record dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -102,6 +102,15 @@ repro-runs: ## Rewrite the table of recorded repro-fresh runs in docs/REPRODUCE.
 rig-smoke: ## One unstressed run of the study-5 rig (docker; ~1 min). Prints counts, loss per witness and the integrity check. Not part of validate.
 	rm -rf artifacts/rig/runs/smoke
 	uv run python scripts/rig_run.py --run smoke --sessions 4 --pace 0.5 --stagger 1
+
+# Where rig-smoke-record writes. One record per commit; a record on file is never overwritten.
+RIG_RECORD_OUT ?= tests/fixtures/repro/rig_smoke_$(shell git rev-parse --short=7 HEAD).json
+rig-smoke-record: ## `make rig-smoke` under GNU `time -v`, then the run written as a record of this commit (scripts/repro_record.py rig-smoke --log; D169). Needs docker and GNU time at /usr/bin/time (absent: exit 2). Refuses if the record exists or the run did not pass. The record is to be named in docs/REPRODUCE.md and tests/test_repro_record.py. Not part of validate.
+	@/usr/bin/time -v true >/dev/null 2>&1 || { echo "rig-smoke-record needs GNU time at /usr/bin/time"; exit 2; }
+	@test ! -e $(RIG_RECORD_OUT) || { echo "$(RIG_RECORD_OUT) exists; a record is never overwritten"; exit 1; }
+	@mkdir -p artifacts/rig/runs
+	@/usr/bin/time -v $(MAKE) rig-smoke > artifacts/rig/runs/smoke.time.log 2>&1; s=$$?; cat artifacts/rig/runs/smoke.time.log; exit $$s
+	uv run python scripts/repro_record.py rig-smoke --log artifacts/rig/runs/smoke.time.log --out $(RIG_RECORD_OUT) $(if $(RIG_RECORD_NOTE),--note "$(RIG_RECORD_NOTE)")
 
 dist-check: ## Build the sdist and wheel into a temp dir, install the wheel in a fresh venv with no extra, run `lacuna` there. Uploads nothing. Not part of validate.
 	LACUNA_DIST_CHECK=1 uv run pytest -q tests/test_dist.py tests/test_hygiene.py

@@ -95,14 +95,35 @@ def test_the_profile_names_every_estimator_the_sweep_scores():
 RIG_RECORDS = sorted(p.name for p in FIXTURES.glob("rig_smoke*.json"))
 
 
-def test_the_rig_records_on_file_are_the_two_the_documents_name():
+def test_the_rig_records_on_file_are_the_ones_the_documents_name():
     # docs/REPRODUCE.md names each by its file; a record added or removed is named there.
-    assert RIG_RECORDS == ["rig_smoke.json", "rig_smoke_ef56b0e.json"]
+    assert RIG_RECORDS == ["rig_smoke.json", "rig_smoke_61f205b.json", "rig_smoke_ef56b0e.json"]
     text = (ROOT / "docs" / "REPRODUCE.md").read_text()
     for name in RIG_RECORDS:
         rec = _load(name)
         row = next(ln for ln in text.splitlines() if f"`tests/fixtures/repro/{name}`" in ln)
         assert "`make rig-smoke`" in row and f"`{rec['commit'][:7]}`" in row, name
+
+
+def test_a_rig_record_made_by_the_makefile_is_named_for_the_commit_it_ran():
+    # `make rig-smoke-record` names its file by the short commit (D169); a record on file
+    # that was made so carries that commit. The first record predates the target.
+    for name in RIG_RECORDS:
+        if name != "rig_smoke.json":
+            assert name == f"rig_smoke_{_load(name)['commit'][:7]}.json"
+
+
+def test_the_record_target_times_the_smoke_target_and_records_from_that_same_log():
+    recipe = (ROOT / "Makefile").read_text().split("\nrig-smoke-record:", 1)[1].split("\n\n", 1)[0]
+    log = "artifacts/rig/runs/smoke.time.log"
+    # The run is the Makefile's own target, under GNU time, and its status is the recipe's.
+    assert f"/usr/bin/time -v $(MAKE) rig-smoke > {log} 2>&1; s=$$?" in recipe
+    assert "exit $$s" in recipe
+    # The record is read from the log of that run, and is never written over one on file.
+    assert f"scripts/repro_record.py rig-smoke --log {log} --out $(RIG_RECORD_OUT)" in recipe
+    assert "test ! -e $(RIG_RECORD_OUT)" in recipe
+    # The log is under a folder git ignores: it holds the machine's paths.
+    assert "artifacts/rig/runs/" in (ROOT / ".gitignore").read_text().splitlines()
 
 
 def test_the_time_of_a_rig_smoke_run_is_read_from_a_log_that_shows_it_passed():
