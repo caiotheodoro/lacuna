@@ -1,0 +1,139 @@
+{
+ "_": "trust_trace, union_count and union_bound on the draws of an analysis that stored union_count and neither of the others: the analysis's own run_seed over the seeds it records, estimate_all replaced by one that fits nothing (scripts/floor_rows_bypass.py). Each cell's union_count summary equals the stored block in every field, and its replicates, mean_n_true, mean_union and mean_hidden equal the stored cell's. Post hoc.",
+ "decision": "D144",
+ "post_hoc": true,
+ "battery": "scripts/study4_analysis.py",
+ "source": "artifacts/robustness/study4-replication-s4-qwen-backoffice.json",
+ "source_sha256": "c34e01549cd08e5acfd07ea4c4810a15346a50ccd8b720755127fb1fe8f5fccb",
+ "draw_check": {
+  "fields": [
+   "replicates",
+   "mean_n_true",
+   "mean_union",
+   "mean_hidden",
+   "estimators.union_count (whole block)"
+  ],
+  "cells": 2,
+  "cells_in_source": 2,
+  "stored_method_blocks_matched": 2,
+  "mismatched": 0
+ },
+ "not_drawn": "blocks of the source outside the cells named in `rows` (the leave-one-out pools of study 4, where present, which hold no estimator block)",
+ "numerics": {
+  "python": "3.15.2",
+  "numpy": "2.5.4",
+  "machine": "x86_64",
+  "system": "Linux",
+  "blas_kernel": "Haswell"
+ },
+ "rows": {
+  "cells": {
+   "fin_mid/callid": {
+    "trust_trace": {
+     "reps": 3000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.0,
+      0.0013
+     ],
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -448.54,
+     "rmse": 448.9,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "reps": 3000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.0,
+      0.0013
+     ],
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -62.01,
+     "rmse": 62.42,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "reps": 3000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.9987,
+      1.0
+     ],
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -62.01,
+     "rmse": 62.42,
+     "detects_gap": 0.0
+    },
+    "draw": {
+     "replicates": 3000,
+     "mean_n_true": 896.74,
+     "mean_union": 834.73,
+     "mean_hidden": 62.01,
+     "reps": 3000,
+     "hidden": 62.01,
+     "stored_union_count_block_equal": true
+    }
+   },
+   "fin_mid/signature": {
+    "trust_trace": {
+     "reps": 3000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.0,
+      0.0013
+     ],
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -448.54,
+     "rmse": 448.9,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "reps": 3000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.0,
+      0.0013
+     ],
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -62.27,
+     "rmse": 62.68,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "reps": 3000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.9987,
+      1.0
+     ],
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -62.27,
+     "rmse": 62.68,
+     "detects_gap": 0.0
+    },
+    "draw": {
+     "replicates": 3000,
+     "mean_n_true": 896.74,
+     "mean_union": 834.47,
+     "mean_hidden": 62.27,
+     "reps": 3000,
+     "hidden": 62.27,
+     "stored_union_count_block_equal": true
+    }
+   }
+  }
+ }
+}

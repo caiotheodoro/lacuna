@@ -1,0 +1,197 @@
+{
+ "_": "trust_trace, union_count and union_bound on the replicates of the power curve of artifacts/derived.json: scripts/derived_artifacts.py `power_curve` run again with ll_bic fitted and the floor of each table kept beside it (scripts/floor_rows_summary.py). The block the run returned equals the stored `power_curve` in every field. Post hoc.",
+ "decision": "D151",
+ "post_hoc": true,
+ "battery": "scripts/derived_artifacts.py",
+ "source": "artifacts/derived.json",
+ "source_sha256": "78ca7a9fef21b20221ee55978fd42e4d6bf6d60e0d0f044f0d3d4d3872fbc796",
+ "draw_check": {
+  "what": "the whole `power_curve` block of the source, refitted here, is equal",
+  "cells": 4,
+  "cells_in_source": 4,
+  "mismatched": 0
+ },
+ "numerics": {
+  "python": "3.15.2",
+  "numpy": "2.5.4",
+  "machine": "x86_64",
+  "system": "Linux",
+  "blas_kernel": "Haswell"
+ },
+ "rows": {
+  "power_curve": {
+   "4": {
+    "trust_trace": {
+     "reps": 60,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 60,
+     "coverage_among_finite": 0.0,
+     "bias": -45.62,
+     "mean_width": 0.0,
+     "hidden": 12.78
+    },
+    "union_count": {
+     "reps": 60,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 60,
+     "coverage_among_finite": 0.0,
+     "bias": -12.78,
+     "mean_width": 0.0,
+     "hidden": 12.78
+    },
+    "union_bound": {
+     "reps": 60,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 1.0,
+     "n_finite": 0,
+     "coverage_among_finite": null,
+     "bias": -12.78,
+     "mean_width": null,
+     "hidden": 12.78
+    },
+    "draw": {
+     "reps": 60,
+     "hidden": 12.78,
+     "n_mean": 157
+    }
+   },
+   "8": {
+    "trust_trace": {
+     "reps": 60,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 60,
+     "coverage_among_finite": 0.0,
+     "bias": -93.95,
+     "mean_width": 0.0,
+     "hidden": 25.32
+    },
+    "union_count": {
+     "reps": 60,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 60,
+     "coverage_among_finite": 0.0,
+     "bias": -25.32,
+     "mean_width": 0.0,
+     "hidden": 25.32
+    },
+    "union_bound": {
+     "reps": 60,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 1.0,
+     "n_finite": 0,
+     "coverage_among_finite": null,
+     "bias": -25.32,
+     "mean_width": null,
+     "hidden": 25.32
+    },
+    "draw": {
+     "reps": 60,
+     "hidden": 25.32,
+     "n_mean": 314
+    }
+   },
+   "15": {
+    "trust_trace": {
+     "reps": 60,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 60,
+     "coverage_among_finite": 0.0,
+     "bias": -176.52,
+     "mean_width": 0.0,
+     "hidden": 48.55
+    },
+    "union_count": {
+     "reps": 60,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 60,
+     "coverage_among_finite": 0.0,
+     "bias": -48.55,
+     "mean_width": 0.0,
+     "hidden": 48.55
+    },
+    "union_bound": {
+     "reps": 60,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 1.0,
+     "n_finite": 0,
+     "coverage_among_finite": null,
+     "bias": -48.55,
+     "mean_width": null,
+     "hidden": 48.55
+    },
+    "draw": {
+     "reps": 60,
+     "hidden": 48.55,
+     "n_mean": 589
+    }
+   },
+   "30": {
+    "trust_trace": {
+     "reps": 60,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 60,
+     "coverage_among_finite": 0.0,
+     "bias": -355.05,
+     "mean_width": 0.0,
+     "hidden": 97.03
+    },
+    "union_count": {
+     "reps": 60,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 60,
+     "coverage_among_finite": 0.0,
+     "bias": -97.03,
+     "mean_width": 0.0,
+     "hidden": 97.03
+    },
+    "union_bound": {
+     "reps": 60,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 1.0,
+     "n_finite": 0,
+     "coverage_among_finite": null,
+     "bias": -97.03,
+     "mean_width": null,
+     "hidden": 97.03
+    },
+    "draw": {
+     "reps": 60,
+     "hidden": 97.03,
+     "n_mean": 1179
+    }
+   }
+  }
+ }
+}
