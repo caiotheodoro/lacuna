@@ -1,7 +1,7 @@
 {
  "note": "Post hoc (docs/DECISIONS.md D153): made after the verdicts of study 5 were read, with no registered criterion. No verdict depends on it and no sealed file was written. The tables, the dispersion and the true counts are the sealed record's and are not checked here; what is checked is that the sealed interval of the registered estimator is the interval its model has on that table, computed with no iteration. It says nothing of the estimators that choose a model, of ll_sa_hom_sig, or of another rig.",
  "made_at": {
-  "commit": "4408914fe952a78517dc7c22ab181a9b5d9e99fe",
+  "commit": "96c93b550d692e3f057092f977f08496e6ea0866",
   "dirty": false
  },
  "machine": {
