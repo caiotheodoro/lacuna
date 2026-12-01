@@ -92,7 +92,9 @@ none skipped. They are counted as that one test in pytest's last line, and the l
 above it, `dataset mutation tests, run in shares: ...`, carries their own count; a
 report's `output_tail` keeps both. The `dataset` step still runs them in the `dataset`
 group, inside the publish dry-run with `tests/test_dataset.py`, and
-`tests/test_dataset_shards.py` by name, first (D156). `fresh_clone_py311.json` was made before
+`tests/test_dataset_shards.py` by name, first (D156). Where the transfer study's files are
+placed, which only the mutation file held until D166, is also in `tests/test_dataset.py`,
+so the `test` step checks it there too. `fresh_clone_py311.json` was made before
 D154, D156 and D163: its `test` step skipped `tests/test_dataset_shards.py` and
 `tests/test_dataset_mutations.py`, and its `dataset` step ran the second.
 

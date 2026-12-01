@@ -508,6 +508,17 @@ FLOOR_SUMMARY = {
     "power-curve": "derived.json (`power_curve`)",
     "transfer-mechanism": "robustness/transfer-mechanism.json",
 }
+# A file with "transfer" in its name ships, with two exceptions held by name (D166): the floor
+# drawn again on the replicates of a transfer result that does ship. Each is post hoc, records
+# the path and the sha256 of the shipped result it was drawn on, and stays in the code
+# repository like every file under artifacts/floor/. `transfer_placement_problems` holds this
+# for the build; the validator pins the same two names apart from this file. A third name
+# here, or a transfer file placed under floor/ without one, is a change to what the dataset
+# says about the transfer study and needs its own decision.
+TRANSFER_FLOOR_DRAWS = {
+    "floor/rows/transfer-precision.json": "robustness/transfer-precision.json",
+    "floor/summary/transfer-mechanism.json": "robustness/transfer-mechanism.json",
+}
 NOT_SHIPPED = {
     **_POST_REVISION,
     **{
@@ -1433,6 +1444,44 @@ def result_artifacts(artifacts: Path) -> list[str]:
     return sorted(n for n in names if not is_local_only(n))
 
 
+def transfer_placement_problems(artifacts: Path, names: list[str] | set[str]) -> list[str]:
+    """What is wrong with where the transfer study's files are placed (D166); empty if nothing.
+
+    A file with "transfer" in its name ships, unless it is one of TRANSFER_FLOOR_DRAWS. A draw
+    is not shipped, has a reason, is marked post hoc, and names a shipped transfer result as
+    its source with that file's sha256 as it is under `artifacts`. A NOT_SHIPPED entry alone
+    does not keep a transfer file out of the dataset.
+    """
+    problems = []
+    for name in sorted(n for n in names if "transfer" in n):
+        if name not in TRANSFER_FLOOR_DRAWS:
+            if name not in SHIPPED_RESULTS:
+                problems.append(f"{name} is a transfer file neither shipped nor a pinned draw")
+            continue
+        source = TRANSFER_FLOOR_DRAWS[name]
+        if name in SHIPPED_RESULTS or not NOT_SHIPPED.get(name, "").strip():
+            problems.append(f"{name} is a pinned floor draw and must be not shipped, with a reason")
+        if source not in SHIPPED_RESULTS or "transfer" not in source:
+            problems.append(f"{name} is drawn on {source}, which is not a shipped transfer result")
+            continue
+        try:
+            doc = json.loads((artifacts / name).read_text())
+        except ValueError:
+            doc = None
+        if not isinstance(doc, dict):
+            problems.append(f"{name} is not a JSON object")
+            continue
+        if doc.get("post_hoc") is not True:
+            problems.append(f"{name} is not marked post hoc")
+        if doc.get("source") != f"artifacts/{source}":
+            problems.append(f"{name} names {doc.get('source')!r} as its source, not {source}")
+        shipped = artifacts / source
+        digest = hashlib.sha256(shipped.read_bytes()).hexdigest() if shipped.is_file() else None
+        if doc.get("source_sha256") != digest:
+            problems.append(f"{name} was not drawn on {source} as it is shipped (sha256 differs)")
+    return problems
+
+
 def check_results_accounted(artifacts: Path) -> None:
     """Every artifact is shipped or excluded with a reason; a new one fails the build."""
     found = set(result_artifacts(artifacts))
@@ -1441,6 +1490,9 @@ def check_results_accounted(artifacts: Path) -> None:
         raise BuildError(
             f"unplaced artifacts {sorted(unplaced)}: add to SHIPPED_RESULTS or NOT_SHIPPED"
         )
+    misplaced = transfer_placement_problems(artifacts, found)
+    if misplaced:
+        raise BuildError(f"transfer placement (D166): {'; '.join(misplaced)}")
     missing = set(SHIPPED_RESULTS) - found
     if missing:
         raise BuildError(f"SHIPPED_RESULTS names missing artifacts {sorted(missing)}")

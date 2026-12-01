@@ -909,3 +909,164 @@ def test_the_publish_tests_timeout_can_be_lengthened_and_never_shortened(monkeyp
     monkeypatch.setenv("LACUNA_DATASET_TESTS_TIMEOUT", "14400")
     assert publish.tests_timeout() == 14400
     assert publish.TESTS == ("tests/test_dataset.py", "tests/test_dataset_mutations.py")
+
+
+# --- the transfer study's files: what ships, and the two floor draws that do not (D166) ---
+
+# Pinned here, apart from both scripts: a transfer file moved from one list to the other in the
+# builder and the validator alike would otherwise pass every check that compares the two.
+TRANSFER_SHIPPED = (
+    "robustness/transfer-behaviour.json",
+    "robustness/transfer-density.json",
+    "robustness/transfer-falsegap.json",
+    "robustness/transfer-mechanism.json",
+    "robustness/transfer-precision.json",
+    "thinning/transfer-falsepos.json",
+    "thinning/transfer-scripted-24.json",
+    "thinning/transfer-scripted.json",
+    "thinning/transfer.json",
+    "transfer_hypotheses.json",
+)
+TRANSFER_DRAWS = {
+    "floor/rows/transfer-precision.json": "robustness/transfer-precision.json",
+    "floor/summary/transfer-mechanism.json": "robustness/transfer-mechanism.json",
+}
+
+
+def _transfer_names() -> list[str]:
+    return [n for n in build.result_artifacts(ARTIFACTS) if "transfer" in n]
+
+
+def _transfer_problems(artifacts: Path) -> tuple[list[str], list[str]]:
+    """What the builder and the validator each say of the transfer files under `artifacts`."""
+    names = [n for n in build.result_artifacts(artifacts) if "transfer" in n]
+    return (
+        build.transfer_placement_problems(artifacts, names),
+        gate.transfer_placement_problems({n: artifacts / n for n in names}),
+    )
+
+
+@pytest.fixture
+def transfer_tree(tmp_path):
+    for name in _transfer_names():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_bytes((ARTIFACTS / name).read_bytes())
+    assert _transfer_problems(tmp_path) == ([], [])
+    return tmp_path
+
+
+def test_every_transfer_artifact_ships_or_is_one_of_two_pinned_floor_draws():
+    """In `make validate`: the test this replaces sat in a file the dev group skips (D161)."""
+    assert sorted(_transfer_names()) == sorted([*TRANSFER_SHIPPED, *TRANSFER_DRAWS])
+    for name in TRANSFER_SHIPPED:
+        assert name in build.SHIPPED_RESULTS and name in gate.SHIPPED_RESULTS, name
+        assert name not in build.NOT_SHIPPED and name not in gate.NOT_SHIPPED, name
+    assert build.TRANSFER_FLOOR_DRAWS == gate.TRANSFER_FLOOR_DRAWS == TRANSFER_DRAWS
+    assert _transfer_problems(ARTIFACTS) == ([], [])
+    build.check_results_accounted(ARTIFACTS)
+
+
+@pytest.mark.parametrize("name", sorted(TRANSFER_DRAWS))
+def test_each_transfer_floor_draw_is_what_its_placement_says(name):
+    source = TRANSFER_DRAWS[name]
+    assert source in TRANSFER_SHIPPED
+    assert name in build.NOT_SHIPPED and name in gate.NOT_SHIPPED
+    assert name not in build.SHIPPED_RESULTS and name not in gate.SHIPPED_RESULTS
+    reason = build.NOT_SHIPPED[name]
+    assert source in reason and "post hoc" in reason and "in the code repository" in reason
+    doc = json.loads(_json_text(name))
+    assert doc["post_hoc"] is True and doc["source"] == f"artifacts/{source}"
+    assert doc["source_sha256"] == gate._sha(ARTIFACTS / source)
+    assert doc["draw_check"]["mismatched"] == 0
+    assert doc["draw_check"]["cells"] == doc["draw_check"]["cells_in_source"] > 0
+    # The gate would let the file through as it stands, and the reason does not claim otherwise:
+    # it is kept out as a post hoc draw, like every file under artifacts/floor/, not as refused.
+    assert gate.privacy_findings(_json_text(name), name)[0] == []
+    assert "privacy gate" not in reason
+    assert not [n for n in build.SHIPPED_RESULTS if n.startswith("floor/")]
+
+
+def test_a_new_transfer_file_under_floor_is_refused_even_with_a_not_shipped_reason(
+    transfer_tree, monkeypatch
+):
+    """The prefix `floor/` is not an exemption: only the two names are (D166)."""
+    new = "floor/rows/transfer-density.json"
+    draw = "floor/rows/transfer-precision.json"
+    (transfer_tree / new).write_bytes((transfer_tree / draw).read_bytes())
+    monkeypatch.setattr(build, "NOT_SHIPPED", {**build.NOT_SHIPPED, new: "a reason"})
+    monkeypatch.setattr(gate, "NOT_SHIPPED", {*gate.NOT_SHIPPED, new})
+    built, gated = _transfer_problems(transfer_tree)
+    assert len(built) == len(gated) == 1 and new in built[0] and new in gated[0]
+
+
+def test_a_new_transfer_result_that_is_only_listed_as_not_shipped_is_refused(
+    transfer_tree, monkeypatch
+):
+    new = "robustness/transfer-later.json"
+    (transfer_tree / new).write_text("{}")
+    monkeypatch.setattr(build, "NOT_SHIPPED", {**build.NOT_SHIPPED, new: "a reason"})
+    monkeypatch.setattr(gate, "NOT_SHIPPED", {*gate.NOT_SHIPPED, new})
+    built, gated = _transfer_problems(transfer_tree)
+    assert len(built) == len(gated) == 1 and new in built[0] and new in gated[0]
+
+
+@pytest.mark.parametrize("name", sorted(TRANSFER_DRAWS))
+def test_a_transfer_result_edited_after_its_floor_was_drawn_is_refused(transfer_tree, name):
+    source = transfer_tree / TRANSFER_DRAWS[name]
+    source.write_text(source.read_text() + "\n")
+    built, gated = _transfer_problems(transfer_tree)
+    assert len(built) == len(gated) == 1 and name in built[0] and name in gated[0]
+
+
+@pytest.mark.parametrize(
+    "field, value",
+    [("post_hoc", False), ("source", "artifacts/robustness/precision.json"), ("source_sha256", "")],
+)
+@pytest.mark.parametrize("name", sorted(TRANSFER_DRAWS))
+def test_a_transfer_floor_draw_that_no_longer_says_what_it_is_is_refused(
+    transfer_tree, name, field, value
+):
+    doc = json.loads((transfer_tree / name).read_text())
+    doc[field] = value
+    (transfer_tree / name).write_text(json.dumps(doc))
+    built, gated = _transfer_problems(transfer_tree)
+    assert built and all(name in p for p in built)
+    assert len(gated) == 1 and name in gated[0]
+
+
+@pytest.mark.parametrize("name", sorted(TRANSFER_DRAWS))
+def test_a_transfer_floor_draw_cannot_be_shipped_or_lose_its_source_quietly(
+    transfer_tree, name, monkeypatch
+):
+    source = TRANSFER_DRAWS[name]
+    with monkeypatch.context() as m:
+        m.setattr(build, "SHIPPED_RESULTS", (*build.SHIPPED_RESULTS, name))
+        m.setattr(gate, "SHIPPED_RESULTS", {*gate.SHIPPED_RESULTS, name})
+        built, gated = _transfer_problems(transfer_tree)
+        assert any(name in p and "not shipped" in p for p in built)
+        assert any(name in p and "not shipped" in p for p in gated)
+    with monkeypatch.context() as m:
+        m.setattr(build, "SHIPPED_RESULTS", tuple(n for n in build.SHIPPED_RESULTS if n != source))
+        m.setattr(gate, "SHIPPED_RESULTS", gate.SHIPPED_RESULTS - {source})
+        built, gated = _transfer_problems(transfer_tree)
+        assert any(name in p and source in p for p in built)
+        assert any(name in p and source in p for p in gated)
+    assert _transfer_problems(transfer_tree) == ([], [])
+
+
+def test_the_build_and_the_validator_stop_on_a_misplaced_transfer_file(tmp_path, monkeypatch):
+    """Through the two entry points, not the helper: the build raises and `results` fails."""
+    results = tmp_path / "dataset" / "results"
+    for name in build.SHIPPED_RESULTS:
+        (results / name).parent.mkdir(parents=True, exist_ok=True)
+        (results / name).write_bytes((ARTIFACTS / name).read_bytes())
+    label, ok, detail = gate.check_results(tmp_path / "dataset", ARTIFACTS)
+    assert label == "results" and ok, detail
+    one = "floor/summary/transfer-mechanism.json"
+    rest = {k: v for k, v in TRANSFER_DRAWS.items() if k != one}
+    monkeypatch.setattr(gate, "TRANSFER_FLOOR_DRAWS", rest)
+    label, ok, detail = gate.check_results(tmp_path / "dataset", ARTIFACTS)
+    assert not ok and one in detail and "neither shipped nor a pinned draw" in detail
+    monkeypatch.setattr(build, "TRANSFER_FLOOR_DRAWS", rest)
+    with pytest.raises(build.BuildError, match=r"transfer placement \(D166\).*transfer-mechanism"):
+        build.check_results_accounted(ARTIFACTS)
