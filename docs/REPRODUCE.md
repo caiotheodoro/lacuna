@@ -82,13 +82,14 @@ asked for is listed as not requested, not as passed.
 The `test` column is the count pytest printed at the end of the clone's `make test`,
 read from the report. It is there because a passed step does not say how much ran:
 `make install` gives a clone the `dev` group, which has no `yaml`, so
-`tests/test_dataset_mutations.py` and `tests/test_dataset_shards.py` are skipped whole
-in the `test` step, there and in CI (`uv run pytest -q --co -rs` names them and the
-reason). The `dataset` step runs both in the `dataset` group: the second by name,
-first, and the first inside the publish dry-run with `tests/test_dataset.py`. A report
-with `dataset` under "Not requested" is a report in which those two files did not run.
-Until D156 `make dataset` did not run `tests/test_dataset_shards.py`, so in the report
-below, made before it, no step ran that file.
+`tests/test_dataset_mutations.py` is skipped whole in the `test` step, there and in CI
+(`uv run pytest -q --co -rs` names it and the reason). Until D154
+`tests/test_dataset_shards.py` was skipped whole in the same way; it no longer asks for
+`yaml` and the `test` step runs it. The `dataset` step runs both in the `dataset` group:
+the second by name, first (D156), and the first inside the publish dry-run with
+`tests/test_dataset.py`. A report with `dataset` under "Not requested" is a report in
+which the mutation tests did not run. The report below was made before D154 and D156:
+its `test` step skipped `tests/test_dataset_shards.py` and no other step ran that file.
 
 `fresh_clone_py311.json` is the report of a run at `bc8a1a6`, the integrated wave-3
 tip, with `--python 3.11` and all twelve steps (D156). The run was made by the

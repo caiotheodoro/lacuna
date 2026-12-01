@@ -75,7 +75,7 @@ paper: ## Regenerate the tables and figures from artifacts, build paper/lacuna-v
 paper-check: ## Fail on any unsourced number, pending section or missing-artifact table, and on a paper that is not built from these sources (needs the PDF, its log and pdftotext: nothing about the built paper is skipped).
 	PAPER_FINAL=1 uv run pytest -q tests/test_paper.py tests/test_paper_number_ledger.py tests/test_zenodo_and_bib.py
 
-dataset: ## Run the tests of the publisher's own sharding (tests/test_dataset_shards.py, skipped whole by `make test` in the dev group), build dataset/ and dry-run the HF publish, which runs the tests (every one, in parallel shares; LACUNA_DATASET_TESTS_SHARDS sets how many) and validator itself. Uploads nothing.
+dataset: ## Run the tests of the publisher's own sharding (tests/test_dataset_shards.py, here in the dataset group; `make test` runs it too since D154), build dataset/ and dry-run the HF publish, which runs the tests (every one, in parallel shares; LACUNA_DATASET_TESTS_SHARDS sets how many) and validator itself. Uploads nothing.
 	uv run --group dataset pytest -q tests/test_dataset_shards.py
 	uv run --group dataset python scripts/build_dataset.py
 	uv run --group dataset python scripts/publish_dataset.py --dry-run
