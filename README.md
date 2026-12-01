@@ -253,8 +253,9 @@ The envelope does not hold everywhere. On GitHub's hosted runners, whose CPUs se
 SkylakeX kernel, the command exits 1: `ll_bic` under signature linkage at `fin_mid_rho100`
 leaves its bound in bias and RMSE, and H3's detail string differs while its verdict holds
 (`tests/fixtures/repro/hosted_runs.json`, D143). With `OPENBLAS_CORETYPE=Haswell` the same
-runners stay inside the envelope, which is what CI holds a pull request to; the unpinned
-run is reported beside it on every pull request and is not a gate.
+runners stayed inside the envelope, though not with the same cells each time, so a pin is
+not a fixed reference either (D144). CI reports both runs on every pull request and gates
+on neither.
 
 ```bash
 uv run python scripts/thin_episodes.py --run confirm --pool heldout --bootstrap-episodes

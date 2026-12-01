@@ -1,28 +1,24 @@
 name: repro-headline
 
-# Reruns the registered held-out replay and H1-H4 from the committed episodes and
+# INFORMATIONAL. NEITHER LEG IS A GATE. A green mark on this workflow does not say the
+# headline reproduced: read each job's summary, which carries the outcome and the cells.
+#
+# It reruns the registered held-out replay and H1-H4 from the committed episodes and
 # compares them with artifacts/thinning/confirm.json and artifacts/hypotheses.json
-# (scripts/repro_headline.py; docs/DECISIONS.md D121, D143). Two legs, and they are
-# not the same kind of check:
+# (scripts/repro_headline.py; docs/DECISIONS.md D121, D143, D144). Two legs:
 #
-#   Haswell  A GATE. OPENBLAS_CORETYPE=Haswell, with the interpreter and numpy that
-#            uv.lock and .python-version fix. That is one numerical stack, and it gave
-#            the same 28 differing cells, all inside D121's envelope, on two hosted jobs
-#            and on a machine with another CPU (tests/fixtures/repro/hosted_runs.json,
-#            D143). So a failure of this leg is the change's, not the runner's. It says
-#            the change did not move the headline on that stack. It does not say the
-#            headline reproduces on other hardware, and it is not an exact reproduction
-#            of the artifact: no kernel is known to give that (D121).
+#   runner   the kernel OpenBLAS picks for the CPU the job lands on. On SkylakeX it
+#            left D121's envelope four jobs of four (ll_bic at fin_mid_rho100/signature;
+#            H3's detail string).
+#   Haswell  OPENBLAS_CORETYPE=Haswell. Inside the envelope three jobs of three, but
+#            not the same cells each time (28, 28, 18), so the pin is not one fixed
+#            numerical stack and this leg is not a gate either (D144 withdraws D143's
+#            gate on it).
 #
-#   runner   INFORMATIONAL. NOT A GATE. The kernel OpenBLAS picks for whatever CPU the
-#            job lands on. On SkylakeX it has left the envelope three times of three
-#            (ll_bic at fin_mid_rho100/signature; H3's detail string). That is a
-#            limit of the frozen estimator on that hardware which no pull request
-#            causes or can fix, so a mismatch (exit 1) is a warning with the report in
-#            the job summary, and the job is green. A GREEN MARK ON THIS LEG DOES NOT
-#            SAY THE HEADLINE REPRODUCED: read its summary. A crash (any other status)
-#            still fails. It becomes a gate when the owner settles the estimator or
-#            the envelope (D143).
+# A mismatch (the script's exit 1) is a warning with the report in the job summary and
+# the job is green; a crash (any other status) fails. The result is the hardware's and
+# the frozen estimator's, which no pull request causes or can fix. A leg becomes a gate
+# when the owner settles the estimator or the envelope (tests/fixtures/repro/hosted_runs.json).
 on:
   pull_request:
   workflow_dispatch:
@@ -40,8 +36,8 @@ jobs:
       matrix:
         include:
           - kernel: Haswell
-            enforce: true
-            name: repro-headline, pinned kernel Haswell (gate)
+            enforce: false
+            name: repro-headline, pinned kernel Haswell (informational, not a gate)
           - kernel: runner
             enforce: false
             name: repro-headline, runner's kernel (informational, not a gate)
@@ -80,7 +76,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           if [ -f repro-report.json ]; then echo "--- report ---"; cat repro-report.json; echo; fi
           if [ "$status" -eq 1 ] && [ "$ENFORCE" != "true" ]; then
-            echo "::warning title=repro-headline did not reproduce on the runner's kernel::exit 1: cells outside D121's envelope or H1-H4 differ. Informational, see D143 and the job summary."
+            echo "::warning title=repro-headline did not reproduce (kernel leg $KERNEL)::exit 1: cells outside D121's envelope or H1-H4 differ. Informational, see D144 and the job summary."
             exit 0
           fi
           exit "$status"

@@ -47,8 +47,8 @@
 > made the artifact.
 >
 > **The envelope did not hold on hosted hardware (D143, 2026-12-01).** On GitHub's
-> runners (OpenBLAS kernel SkylakeX) `make repro-headline` exited 1, three jobs of
-> three: `ll_bic` under signature linkage at `fin_mid_rho100` gave bias 29.26 for
+> runners (OpenBLAS kernel SkylakeX) `make repro-headline` exited 1, four jobs of
+> four (D144 adds the fourth): `ll_bic` under signature linkage at `fin_mid_rho100` gave bias 29.26 for
 > the 1.53 below and RMSE 278.58 for the 19.53 below, outside the bound, and H3's
 > detail string read `+0.020` for `+0.010` with its verdict unchanged
 > (`tests/fixtures/repro/hosted_runs.json`). With the kernel pinned to Haswell the

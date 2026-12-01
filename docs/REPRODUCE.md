@@ -59,10 +59,11 @@ estimators that fit a W1:W2 term at `fin_mid_rho100` are held to a declared enve
 they are not identical to the artifact.
 
 It does not pass on every machine either. On GitHub's hosted runners (kernel SkylakeX) it
-exited 1 in three jobs of three, with `ll_bic` at `fin_mid_rho100` under signature linkage
-outside the envelope; with `OPENBLAS_CORETYPE=Haswell` the same runners gave `envelope`
-(`tests/fixtures/repro/hosted_runs.json`, D143). The `repro-headline` workflow gates on the
-pinned run and reports the unpinned one. `make repro-headline` itself pins nothing.
+exited 1 in four jobs of four, with `ll_bic` at `fin_mid_rho100` under signature linkage
+outside the envelope; with `OPENBLAS_CORETYPE=Haswell` the same runners gave `envelope` in
+three jobs of three, with 28, 28 and 18 differing cells
+(`tests/fixtures/repro/hosted_runs.json`, D143, D144). The `repro-headline` workflow reports
+both and gates on neither. `make repro-headline` itself pins nothing.
 
 ## Runs on record
 
