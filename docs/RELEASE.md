@@ -75,6 +75,35 @@ out is the merge. `scripts/release_manifest.py --tip` is the same check by hand,
 script refuses to write the manifest of a commit that is not HEAD's content to the
 committed path (`--out` elsewhere takes it).
 
+### What the content hash does not say
+
+Three things can be wrong while every file of HEAD is the release commit's. Each has a
+check, run by `make validate` (`tests/test_release_manifest.py`) and by `--tip` (D152).
+
+- **The release commit is not in the history.** A rebase, a squash merge or a cherry-pick
+  keeps the files and gives the commits other ids. The manifest then names a commit that
+  a reader of the branch cannot fetch, and the archives are named for it. The check
+  fails unless the named commit is an ancestor of HEAD. A shallow clone that does not
+  reach the commit cannot tell: it passes there, and `--tip` prints that the history was
+  not checked. The CI of this repository checks out one commit, so CI does not run this
+  half; a full clone does.
+- **The manifest on disk is not the one HEAD holds.** The checks read the file in the
+  working copy against HEAD's tree. A manifest regenerated and left uncommitted would
+  pass where it was made while the commit still holds the old one. The check fails
+  unless the two are the same bytes.
+- **A tag is at the holder.** The holder has the release commit's files under another id.
+  A tag there gives a source download that carries the records and a commit id that no
+  archive is named for. The check fails on any tag of the clone that is at a commit with
+  the release commit's content and is not the release commit. It reads the clone's tags,
+  not the remote's: a tag pushed from elsewhere is seen after a fetch.
+
+`scripts/release_manifest.py --bundle release` holds a built `release/` to the manifest's
+list of the bundle's files, by name and hash. `make release-bundle` packs HEAD, so run at
+the holder it names its archives for the holder, and this refuses them. It is not in the
+command lists below, which use `scripts/release_rehearsal.py --built` (D151) for
+`release/` and `dataset/` together; `--bundle` refuses any file the bundle does not list,
+so it is run before the holder's manifest is copied into `release/`, or not at all.
+
 No archive carries a manifest or a rehearsal (`NOT_PACKED` in `scripts/release_bundle.py`).
 The copies in the release commit's own tree describe an earlier commit, and unpacked beside
 archives named for this one they would read as theirs. The bundle's index lists the files
@@ -175,7 +204,9 @@ To move the manifest to a new tip: commit everything else, run `make release-man
 then `make release-rehearsal` (which reads the manifest and records its hash), and commit
 `artifacts/release/manifest.json` and `artifacts/release/rehearsal.json` with no other
 file. The release commit is the first of
-the two, and the tag goes there.
+the two, and the tag goes there. Do it last on a branch: a rebase or a squash after it
+leaves a manifest that names a commit the branch no longer has, and the history check
+fails until it is made again (D152).
 
 `make dataset` ends in `scripts/publish_dataset.py --dry-run`, which runs the dataset
 tests, the validator and the privacy scan itself, lists every file that would go up, and
@@ -226,5 +257,10 @@ not needed.
 - Which commit is the holder is not written in any file: it is the commit that adds the
   two records, and `git show <holder>:...` followed by the hash line fails if the wrong
   one is given.
+- The tags the tag check reads are the clone's. A tag on GitHub that the clone has not
+  fetched is not seen by it; the rehearsal lists the remote's tags at the release commit
+  at the time it records, and not those at a holder, which did not exist yet.
+- The history check does not run in a shallow clone that stops short of the release
+  commit, which is what this repository's CI checks out.
 - Byte equality was shown on one machine. Another zlib may give other `.tar.gz` bytes
   (D123).
