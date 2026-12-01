@@ -1,0 +1,995 @@
+{
+ "_": "trust_trace, union_count and union_bound on the draws of a battery that stored only its methods: the battery's own code over its own seeds, the methods replaced by a stand-in that fits nothing (scripts/floor_rows.py). Each cell matched every stored method block at that cell on `reps` and `hidden`. Post hoc.",
+ "decision": "D140",
+ "post_hoc": true,
+ "battery": "scripts/episode_dispersion.py",
+ "source": "artifacts/robustness/episode-dispersion.json",
+ "source_sha256": "372f9d0c59adaa69973e859746b1e2dd3459d2c6d824c3bdd79c915f42fd5bba",
+ "draw_check": {
+  "fields": [
+   "reps",
+   "hidden"
+  ],
+  "cells": 20,
+  "cells_in_source": 20,
+  "stored_method_blocks_matched": 80,
+  "mismatched": 0
+ },
+ "not_kept_because_it_depends_on_the_methods": [],
+ "numerics": {
+  "python": "3.15.2",
+  "numpy": "2.5.4",
+  "machine": "x86_64",
+  "system": "Linux",
+  "blas_kernel": "Haswell"
+ },
+ "rows": {
+  "seeds": [
+   60000,
+   60009
+  ],
+  "reps_per_seed": 100,
+  "cells": {
+   "perrecord/confirm/fin_mid/oracle": {
+    "trust_trace": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -414.85,
+     "mean_width": 0.0,
+     "hidden": 62.17
+    },
+    "union_count": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -62.17,
+     "mean_width": 0.0,
+     "hidden": 62.17
+    },
+    "union_bound": {
+     "reps": 1000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 1.0,
+     "n_finite": 0,
+     "coverage_among_finite": null,
+     "bias": -62.17,
+     "mean_width": null,
+     "hidden": 62.17
+    },
+    "draw": {
+     "reps": 1000,
+     "hidden": 62.17,
+     "stored_method_blocks_matched": [
+      "ll_bic",
+      "ll_bic_qp",
+      "ll_independence_qp",
+      "ll_qbic_hom"
+     ]
+    }
+   },
+   "perrecord/confirm/fin_mid/signature": {
+    "trust_trace": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -414.85,
+     "mean_width": 0.0,
+     "hidden": 62.54
+    },
+    "union_count": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -62.54,
+     "mean_width": 0.0,
+     "hidden": 62.54
+    },
+    "union_bound": {
+     "reps": 1000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 1.0,
+     "n_finite": 0,
+     "coverage_among_finite": null,
+     "bias": -62.54,
+     "mean_width": null,
+     "hidden": 62.54
+    },
+    "draw": {
+     "reps": 1000,
+     "hidden": 62.54,
+     "stored_method_blocks_matched": [
+      "ll_bic",
+      "ll_bic_qp",
+      "ll_independence_qp",
+      "ll_qbic_hom"
+     ]
+    }
+   },
+   "perrecord/transfer/transfer_mid/oracle": {
+    "trust_trace": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -519.05,
+     "mean_width": 0.0,
+     "hidden": 122.99
+    },
+    "union_count": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -122.99,
+     "mean_width": 0.0,
+     "hidden": 122.99
+    },
+    "union_bound": {
+     "reps": 1000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 1.0,
+     "n_finite": 0,
+     "coverage_among_finite": null,
+     "bias": -122.99,
+     "mean_width": null,
+     "hidden": 122.99
+    },
+    "draw": {
+     "reps": 1000,
+     "hidden": 122.99,
+     "stored_method_blocks_matched": [
+      "ll_bic",
+      "ll_bic_qp",
+      "ll_independence_qp",
+      "ll_qbic_hom"
+     ]
+    }
+   },
+   "perrecord/transfer/transfer_mid/signature": {
+    "trust_trace": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -519.05,
+     "mean_width": 0.0,
+     "hidden": 141.27
+    },
+    "union_count": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -141.27,
+     "mean_width": 0.0,
+     "hidden": 141.27
+    },
+    "union_bound": {
+     "reps": 1000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 1.0,
+     "n_finite": 0,
+     "coverage_among_finite": null,
+     "bias": -141.27,
+     "mean_width": null,
+     "hidden": 141.27
+    },
+    "draw": {
+     "reps": 1000,
+     "hidden": 141.27,
+     "stored_method_blocks_matched": [
+      "ll_bic",
+      "ll_bic_qp",
+      "ll_independence_qp",
+      "ll_qbic_hom"
+     ]
+    }
+   },
+   "coupled/confirm/fin_mid_rho50/oracle": {
+    "trust_trace": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -414.58,
+     "mean_width": 0.0,
+     "hidden": 93.61
+    },
+    "union_count": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -93.61,
+     "mean_width": 0.0,
+     "hidden": 93.61
+    },
+    "union_bound": {
+     "reps": 1000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 1.0,
+     "n_finite": 0,
+     "coverage_among_finite": null,
+     "bias": -93.61,
+     "mean_width": null,
+     "hidden": 93.61
+    },
+    "draw": {
+     "reps": 1000,
+     "hidden": 93.61,
+     "stored_method_blocks_matched": [
+      "ll_bic",
+      "ll_bic_qp",
+      "ll_independence_qp",
+      "ll_qbic_hom"
+     ]
+    }
+   },
+   "coupled/confirm/fin_mid_rho100/oracle": {
+    "trust_trace": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -414.68,
+     "mean_width": 0.0,
+     "hidden": 124.04
+    },
+    "union_count": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -124.04,
+     "mean_width": 0.0,
+     "hidden": 124.04
+    },
+    "union_bound": {
+     "reps": 1000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 1.0,
+     "n_finite": 0,
+     "coverage_among_finite": null,
+     "bias": -124.04,
+     "mean_width": null,
+     "hidden": 124.04
+    },
+    "draw": {
+     "reps": 1000,
+     "hidden": 124.04,
+     "stored_method_blocks_matched": [
+      "ll_bic",
+      "ll_bic_qp",
+      "ll_independence_qp",
+      "ll_qbic_hom"
+     ]
+    }
+   },
+   "coupled/transfer/transfer_mid_rho100/oracle": {
+    "trust_trace": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -518.88,
+     "mean_width": 0.0,
+     "hidden": 245.38
+    },
+    "union_count": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -245.38,
+     "mean_width": 0.0,
+     "hidden": 245.38
+    },
+    "union_bound": {
+     "reps": 1000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 1.0,
+     "n_finite": 0,
+     "coverage_among_finite": null,
+     "bias": -245.38,
+     "mean_width": null,
+     "hidden": 245.38
+    },
+    "draw": {
+     "reps": 1000,
+     "hidden": 245.38,
+     "stored_method_blocks_matched": [
+      "ll_bic",
+      "ll_bic_qp",
+      "ll_independence_qp",
+      "ll_qbic_hom"
+     ]
+    }
+   },
+   "mnar/confirm/op_x1.2/oracle": {
+    "trust_trace": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -439.52,
+     "mean_width": 0.0,
+     "hidden": 89.42
+    },
+    "union_count": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -89.42,
+     "mean_width": 0.0,
+     "hidden": 89.42
+    },
+    "union_bound": {
+     "reps": 1000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 1.0,
+     "n_finite": 0,
+     "coverage_among_finite": null,
+     "bias": -89.42,
+     "mean_width": null,
+     "hidden": 89.42
+    },
+    "draw": {
+     "reps": 1000,
+     "hidden": 89.42,
+     "stored_method_blocks_matched": [
+      "ll_bic",
+      "ll_bic_qp",
+      "ll_independence_qp",
+      "ll_qbic_hom"
+     ]
+    }
+   },
+   "burst/confirm/financial/indep/w3": {
+    "trust_trace": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -414.63,
+     "mean_width": 0.0,
+     "hidden": 62.13
+    },
+    "union_count": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -62.13,
+     "mean_width": 0.0,
+     "hidden": 62.13
+    },
+    "union_bound": {
+     "reps": 1000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 1.0,
+     "n_finite": 0,
+     "coverage_among_finite": null,
+     "bias": -62.13,
+     "mean_width": null,
+     "hidden": 62.13
+    },
+    "draw": {
+     "reps": 1000,
+     "hidden": 62.13,
+     "stored_method_blocks_matched": [
+      "ll_bic",
+      "ll_bic_qp",
+      "ll_independence_qp",
+      "ll_qbic_hom"
+     ]
+    }
+   },
+   "burst/confirm/financial/indep/w12": {
+    "trust_trace": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -413.98,
+     "mean_width": 0.0,
+     "hidden": 61.47
+    },
+    "union_count": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -61.47,
+     "mean_width": 0.0,
+     "hidden": 61.47
+    },
+    "union_bound": {
+     "reps": 1000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 1.0,
+     "n_finite": 0,
+     "coverage_among_finite": null,
+     "bias": -61.47,
+     "mean_width": null,
+     "hidden": 61.47
+    },
+    "draw": {
+     "reps": 1000,
+     "hidden": 61.47,
+     "stored_method_blocks_matched": [
+      "ll_bic",
+      "ll_bic_qp",
+      "ll_independence_qp",
+      "ll_qbic_hom"
+     ]
+    }
+   },
+   "burst/long-30/financial/indep/w3": {
+    "trust_trace": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -294.49,
+     "mean_width": 0.0,
+     "hidden": 45.8
+    },
+    "union_count": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -45.8,
+     "mean_width": 0.0,
+     "hidden": 45.8
+    },
+    "union_bound": {
+     "reps": 1000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 1.0,
+     "n_finite": 0,
+     "coverage_among_finite": null,
+     "bias": -45.8,
+     "mean_width": null,
+     "hidden": 45.8
+    },
+    "draw": {
+     "reps": 1000,
+     "hidden": 45.8,
+     "stored_method_blocks_matched": [
+      "ll_bic",
+      "ll_bic_qp",
+      "ll_independence_qp",
+      "ll_qbic_hom"
+     ]
+    }
+   },
+   "burst/long-30/financial/indep/w12": {
+    "trust_trace": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -292.19,
+     "mean_width": 0.0,
+     "hidden": 45.27
+    },
+    "union_count": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -45.27,
+     "mean_width": 0.0,
+     "hidden": 45.27
+    },
+    "union_bound": {
+     "reps": 1000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 1.0,
+     "n_finite": 0,
+     "coverage_among_finite": null,
+     "bias": -45.27,
+     "mean_width": null,
+     "hidden": 45.27
+    },
+    "draw": {
+     "reps": 1000,
+     "hidden": 45.27,
+     "stored_method_blocks_matched": [
+      "ll_bic",
+      "ll_bic_qp",
+      "ll_independence_qp",
+      "ll_qbic_hom"
+     ]
+    }
+   },
+   "burst/transfer/full/indep/w3": {
+    "trust_trace": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -518.16,
+     "mean_width": 0.0,
+     "hidden": 122.56
+    },
+    "union_count": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -122.56,
+     "mean_width": 0.0,
+     "hidden": 122.56
+    },
+    "union_bound": {
+     "reps": 1000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 1.0,
+     "n_finite": 0,
+     "coverage_among_finite": null,
+     "bias": -122.56,
+     "mean_width": null,
+     "hidden": 122.56
+    },
+    "draw": {
+     "reps": 1000,
+     "hidden": 122.56,
+     "stored_method_blocks_matched": [
+      "ll_bic",
+      "ll_bic_qp",
+      "ll_independence_qp",
+      "ll_qbic_hom"
+     ]
+    }
+   },
+   "burst/transfer/full/indep/w12": {
+    "trust_trace": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -514.65,
+     "mean_width": 0.0,
+     "hidden": 122.02
+    },
+    "union_count": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -122.02,
+     "mean_width": 0.0,
+     "hidden": 122.02
+    },
+    "union_bound": {
+     "reps": 1000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 1.0,
+     "n_finite": 0,
+     "coverage_among_finite": null,
+     "bias": -122.02,
+     "mean_width": null,
+     "hidden": 122.02
+    },
+    "draw": {
+     "reps": 1000,
+     "hidden": 122.02,
+     "stored_method_blocks_matched": [
+      "ll_bic",
+      "ll_bic_qp",
+      "ll_independence_qp",
+      "ll_qbic_hom"
+     ]
+    }
+   },
+   "burst/confirm/financial/joint/w12": {
+    "trust_trace": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -413.5,
+     "mean_width": 0.0,
+     "hidden": 123.48
+    },
+    "union_count": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -123.48,
+     "mean_width": 0.0,
+     "hidden": 123.48
+    },
+    "union_bound": {
+     "reps": 1000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 1.0,
+     "n_finite": 0,
+     "coverage_among_finite": null,
+     "bias": -123.48,
+     "mean_width": null,
+     "hidden": 123.48
+    },
+    "draw": {
+     "reps": 1000,
+     "hidden": 123.48,
+     "stored_method_blocks_matched": [
+      "ll_bic",
+      "ll_bic_qp",
+      "ll_independence_qp",
+      "ll_qbic_hom"
+     ]
+    }
+   },
+   "burst/transfer/full/indep/w12/signature": {
+    "trust_trace": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -514.65,
+     "mean_width": 0.0,
+     "hidden": 136.92
+    },
+    "union_count": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -136.92,
+     "mean_width": 0.0,
+     "hidden": 136.92
+    },
+    "union_bound": {
+     "reps": 1000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 1.0,
+     "n_finite": 0,
+     "coverage_among_finite": null,
+     "bias": -136.92,
+     "mean_width": null,
+     "hidden": 136.92
+    },
+    "draw": {
+     "reps": 1000,
+     "hidden": 136.92,
+     "stored_method_blocks_matched": [
+      "ll_bic",
+      "ll_bic_qp",
+      "ll_independence_qp",
+      "ll_qbic_hom"
+     ]
+    }
+   },
+   "small/confirm/fin_mid/k4": {
+    "trust_trace": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -78.98,
+     "mean_width": 0.0,
+     "hidden": 11.96
+    },
+    "union_count": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -11.96,
+     "mean_width": 0.0,
+     "hidden": 11.96
+    },
+    "union_bound": {
+     "reps": 1000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 1.0,
+     "n_finite": 0,
+     "coverage_among_finite": null,
+     "bias": -11.96,
+     "mean_width": null,
+     "hidden": 11.96
+    },
+    "draw": {
+     "reps": 1000,
+     "hidden": 11.96,
+     "stored_method_blocks_matched": [
+      "ll_bic",
+      "ll_bic_qp",
+      "ll_independence_qp",
+      "ll_qbic_hom"
+     ]
+    }
+   },
+   "small/confirm/burst_w12/k4": {
+    "trust_trace": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -78.31,
+     "mean_width": 0.0,
+     "hidden": 12.04
+    },
+    "union_count": {
+     "reps": 1000,
+     "coverage": 0.044,
+     "coverage_mcse": 0.0065,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.044,
+     "bias": -12.04,
+     "mean_width": 0.0,
+     "hidden": 12.04
+    },
+    "union_bound": {
+     "reps": 1000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 1.0,
+     "n_finite": 0,
+     "coverage_among_finite": null,
+     "bias": -12.04,
+     "mean_width": null,
+     "hidden": 12.04
+    },
+    "draw": {
+     "reps": 1000,
+     "hidden": 12.04,
+     "stored_method_blocks_matched": [
+      "ll_bic",
+      "ll_bic_qp",
+      "ll_independence_qp",
+      "ll_qbic_hom"
+     ]
+    }
+   },
+   "small/confirm/fin_mid/k8": {
+    "trust_trace": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -158.09,
+     "mean_width": 0.0,
+     "hidden": 23.87
+    },
+    "union_count": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -23.87,
+     "mean_width": 0.0,
+     "hidden": 23.87
+    },
+    "union_bound": {
+     "reps": 1000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 1.0,
+     "n_finite": 0,
+     "coverage_among_finite": null,
+     "bias": -23.87,
+     "mean_width": null,
+     "hidden": 23.87
+    },
+    "draw": {
+     "reps": 1000,
+     "hidden": 23.87,
+     "stored_method_blocks_matched": [
+      "ll_bic",
+      "ll_bic_qp",
+      "ll_independence_qp",
+      "ll_qbic_hom"
+     ]
+    }
+   },
+   "small/confirm/burst_w12/k8": {
+    "trust_trace": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -156.65,
+     "mean_width": 0.0,
+     "hidden": 23.71
+    },
+    "union_count": {
+     "reps": 1000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 0.0,
+     "n_finite": 1000,
+     "coverage_among_finite": 0.0,
+     "bias": -23.71,
+     "mean_width": 0.0,
+     "hidden": 23.71
+    },
+    "union_bound": {
+     "reps": 1000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "detects_gap": 0.0,
+     "unbounded_rate": 1.0,
+     "n_finite": 0,
+     "coverage_among_finite": null,
+     "bias": -23.71,
+     "mean_width": null,
+     "hidden": 23.71
+    },
+    "draw": {
+     "reps": 1000,
+     "hidden": 23.71,
+     "stored_method_blocks_matched": [
+      "ll_bic",
+      "ll_bic_qp",
+      "ll_independence_qp",
+      "ll_qbic_hom"
+     ]
+    }
+   }
+  }
+ }
+}
