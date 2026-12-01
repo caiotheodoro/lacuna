@@ -197,7 +197,7 @@ def test_the_status_report_says_what_it_compared_and_what_it_did_not():
 
 
 def test_the_records_of_the_two_integrated_tips_ran_one_set_of_containers():
-    # What D164 and D169 say of the two: the lock file is the only thing that moved.
+    # What D164 and D173 say of the two: the lock file is the only thing that moved.
     a, b = _load("rig_smoke_ef56b0e.json"), _load("rig_smoke_61f205b.json")
     for key in ("source_sha256", "driver_sha256", "configs", "images", "params", "headline"):
         assert a[key] == b[key], key
