@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The floor on the canary arm's own draw of the cheaper-checks battery (D162).
+"""The floor on the canary arm's own draw of the cheaper-checks battery (D167).
 
 `scripts/baselines_battery.py` thins each replicate twice or three times: once for the
 methods of the plain world, and once more for each canary variant, after the canaries are
@@ -66,7 +66,7 @@ from lacuna.histories import observed_total  # noqa: E402
 
 ART = ROOT / "artifacts"
 OUT = ART / "floor" / "canary"
-DECISION = "D162"
+DECISION = "D167"
 SOURCES = {"main": "robustness/baselines.json", "bypass": "robustness/baselines-bypass.json"}
 FLOOR_FN = {
     "trust_trace": baselines.trust_trace,

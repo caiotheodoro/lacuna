@@ -54,7 +54,7 @@ floor: ## Rewrite artifacts/floor/report.json and docs/FLOOR-REPORT.md: capture,
 floor-check: ## Fail if the floor report is stale. Also run by `make test`.
 	uv run python scripts/floor_report.py --check
 
-floor-rows: ## Draw the floor again on the replicates of the batteries and analyses that did not store it (D144, D158), and on the canary arm's own draws of the cheaper-checks battery (D162). Slow: every battery runs; nothing is fitted but the canary worlds' ll_bic, which is the check there.
+floor-rows: ## Draw the floor again on the replicates of the batteries and analyses that did not store it (D144, D158), and on the canary arm's own draws of the cheaper-checks battery (D167). Slow: every battery runs; nothing is fitted but the canary worlds' ll_bic, which is the check there.
 	uv run python scripts/floor_rows.py
 	uv run python scripts/floor_rows_bypass.py
 	uv run python scripts/floor_rows_summary.py

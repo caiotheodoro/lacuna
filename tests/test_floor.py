@@ -236,7 +236,7 @@ def test_the_debt_list_only_shrinks(report):
         if name not in tables or set(rows) != set(tables[name]["floor_not_shown"])
     }
     assert not stale, f"tests/floor_debt.json is stale for: {stale}"
-    # D162's count (D158: 2, D144: 18, D135: 32, D125: 40); it goes down, not up
+    # D167's count (D158: 2, D144: 18, D135: 32, D125: 40); it goes down, not up
     assert len(DEBT["paper_tables"]) <= 0
 
 
@@ -281,7 +281,7 @@ def test_a_floor_held_and_not_printed_needs_a_reason_in_words(report, report_mod
 
 def test_no_table_of_the_built_paper_leaves_the_floor_out(report, report_mod):
     """Every table paper/lacuna-v1.tex reads that reports a method prints the three rows
-    (D162). The table of registered predictions was the last without them: its block is
+    (D167). The table of registered predictions was the last without them: its block is
     the registered analysis's own floor cells on the runs its results are read on, the
     same figures as the rows of `study5_s1` in the same paper."""
     d = report["debt"]

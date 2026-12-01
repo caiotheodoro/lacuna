@@ -1,6 +1,6 @@
 {
  "_": "trust_trace, union_count and union_bound on the canary arm's own thinned draw of each replicate of scripts/baselines_battery.py, per canary variant: the battery's own one_rep over its own seeds (scripts/floor_rows_canary.py). The unfitted blocks of the plain world and both canary blocks of every variant equal the stored ones field for field. `ll_bic@canary_world` was fitted again on each variant's draw; where `stored` is false the artifact holds no such block (the battery kept one per cell, the last variant's). In the cells of `refit_differs_at_solver_sensitive_cells` the source does hold the block and the refit here differs from it (D121): both are kept and the draw is matched on the unfitted blocks alone. Post hoc.",
- "decision": "D162",
+ "decision": "D167",
  "post_hoc": true,
  "battery": "scripts/baselines_battery.py",
  "set": "main",

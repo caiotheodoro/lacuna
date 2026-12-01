@@ -413,7 +413,7 @@ Every file in `paper/tables/`. A table that reports a method and leaves a floor 
 
 ## 6. The debt: each table that leaves a floor row out, and why
 
-0 tables report a method without all three floor rows (`docs/DECISIONS.md` D135, D144, D158, D162). No row is invented to close one: a floor row is printed only where an artifact the table reads holds it for the same cells or runs, where the summary the table is drawn from was computed from such cells and they are read and held to the summary's figures (D158), or where it was drawn again on the replicates of those cells and matched to them (D144, D158; the canary arm's own draws, D162). The class is computed from the census of section 4, not typed.
+0 tables report a method without all three floor rows (`docs/DECISIONS.md` D135, D144, D158, D167). No row is invented to close one: a floor row is printed only where an artifact the table reads holds it for the same cells or runs, where the summary the table is drawn from was computed from such cells and they are read and held to the summary's figures (D158), or where it was drawn again on the replicates of those cells and matched to them (D144, D158; the canary arm's own draws, D167). The class is computed from the census of section 4, not typed.
 
 - **floor in a source artifact, not printed** (0): An artifact the table reads has all three rows. The omission needs a reason in words, held in tests/floor_debt.json, or the table is to print them.
 - **source artifacts hold part of the floor** (0): The analysis stored `union_count` beside the methods and neither `trust_trace` nor `union_bound`. The missing rows are in no artifact; they come only from running the analysis again over the recorded episodes.

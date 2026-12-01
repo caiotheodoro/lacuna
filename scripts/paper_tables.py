@@ -374,7 +374,7 @@ def table(
     if own_floor:
         # A block the table's own function made from the artifacts it reads. Unlike the two
         # above it may sit under a table the built paper reads: the change is that table's,
-        # made with a rebuild of the paper (D162).
+        # made with a rebuild of the paper (D167).
         assert not floor_lines and not stored_floor, name
         lines += own_floor[0]
         note = f"{note} {own_floor[1]}".strip()
@@ -1891,7 +1891,7 @@ CANARY_LL = "ll_bic@canary_world"
 
 def canary_floor(rel: str) -> dict | None:
     """The floor drawn on the canary arm's own draws of `rel` (scripts/floor_rows_canary.py,
-    D162), read only while `rel` is still the file those rows were matched against."""
+    D167), read only while `rel` is still the file those rows were matched against."""
     import hashlib
 
     p = ART / "floor" / "canary" / Path(rel).name
@@ -1966,7 +1966,7 @@ def cheaper_canary() -> None:
         "any replicate. The battery thins each replicate again for each kind of canary and "
         "stored the floor for none of those draws; the three rows were drawn again from its "
         "seeds and matched to the stored canary blocks "
-        "(\\texttt{scripts/floor\\_rows\\_canary.py}, D162). $^{*}$ The battery kept one "
+        "(\\texttt{scripts/floor\\_rows\\_canary.py}, D167). $^{*}$ The battery kept one "
         "\\texttt{ll\\_bic} block per loss, that of the kind of canary it ran last, and "
         "earlier versions of this table printed that block in both rows of the loss "
         f"({was}). The marked figures are \\texttt{{ll\\_bic}} fitted again on the row's own "

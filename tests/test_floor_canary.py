@@ -1,4 +1,4 @@
-"""The floor on the canary arm's own draws (docs/DECISIONS.md D162).
+"""The floor on the canary arm's own draws (docs/DECISIONS.md D167).
 
 `scripts/floor_rows_canary.py` runs the cheaper-checks battery's own `one_rep` and keeps
 `trust_trace`, `union_count` and `union_bound` of the table each canary variant's
@@ -57,7 +57,7 @@ def test_the_stored_files_are_whole_and_agree_with_their_sources(frc, docs):
     assert frc.check() == []
     for which, doc in docs.items():
         d = doc["draw_check"]
-        assert doc["post_hoc"] is True and doc["decision"] == "D162" and doc["refit"] is True
+        assert doc["post_hoc"] is True and doc["decision"] == "D167" and doc["refit"] is True
         assert doc["source"] == f"artifacts/{frc.SOURCES[which]}" and doc["only"] is None
         cells = frc.canary_cells(which)
         assert d["mismatched"] == 0 and d["cells"] == d["canary_cells_in_source"] == len(cells)
