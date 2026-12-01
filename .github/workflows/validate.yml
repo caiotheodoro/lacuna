@@ -10,9 +10,17 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The dataset mutation tests run inside `make validate` and may wait 30 minutes for
+    # their shares before the gate refuses them by name; the limit is twice that, so a
+    # slow run ends with the gate's line and not with a cancelled job (D169).
+    timeout-minutes: 60
     steps:
+      # Every commit and every tag: the dataset validator asks git where each
+      # pre-registration was last touched and where its tag points, and one commit
+      # cannot say (D169). tests/test_mutations_in_validate.py holds this.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: astral-sh/setup-uv@v6
         with:
@@ -20,7 +28,8 @@ jobs:
           enable-cache: true
 
       # The only step that touches the network. `make validate` runs offline,
-      # needs no API key, and skips what needs tectonic or docker.
+      # needs no API key, and skips what needs tectonic or docker. It does need the
+      # history and tags the checkout above fetched.
       - name: Install
         run: make install
 

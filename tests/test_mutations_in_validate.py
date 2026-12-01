@@ -16,6 +16,14 @@ A run of the folder leaves the file out of its own collection (`tests/conftest.p
 the tests are run once, in shares. The rest of this file holds that arrangement: what is
 left out is this one file and only when it is not named, nothing in the gate narrows what
 pytest is given, and no test file skips itself whole for want of a package.
+
+The mutation tests validate a clean build first, and the validator asks git where each
+pre-registration was last touched and where its tag points. A clone without that history
+(`git clone --depth 1`, which is what `actions/checkout` makes unless told otherwise)
+cannot answer, so every mutation test fails there, after minutes. `history_refusals` asks
+the same questions first, in under a second, and the gate fails on its answer with the
+remedy in the line; it never skips. The last tests hold the workflow to a checkout with
+the history and to a limit the gate's own wait fits in (D169).
 """
 
 from __future__ import annotations
@@ -52,6 +60,8 @@ def _load(name: str):
 
 
 publish = _load("publish_dataset")
+validator = _load("validate_dataset")
+WORKFLOW = ROOT / ".github" / "workflows" / "validate.yml"
 
 
 def defined_tests(path: Path) -> list[str]:
@@ -116,12 +126,46 @@ def run_in_shares(files: tuple[str, ...], monkeypatch) -> tuple[bool, str, dict]
     return ok, tail, dict(publish.LAST_TESTS)
 
 
-def _git(*args: str) -> str | None:
+def _git(*args: str, cwd: Path = ROOT) -> str | None:
     try:
-        done = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, timeout=60)
+        done = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, timeout=60)
     except (OSError, subprocess.TimeoutExpired):
         return None
     return done.stdout.strip() if done.returncode == 0 else None
+
+
+REMEDY = (
+    "this clone lacks history or tags the dataset validator reads: "
+    "`git fetch --unshallow --tags` here, `fetch-depth: 0` in a workflow"
+)
+
+
+def history_refusals(root: Path = ROOT) -> list[str]:
+    """What the validator will ask git about the frozen registrations and not be told.
+
+    The questions are the validator's own (`check_docs_and_environment` and the Study 5
+    check of `scripts/validate_dataset.py`): the commit that last touched each
+    registration is its freeze, each registration's tag is at that commit, and the tag of
+    the release that holds the raw runs exists. git absent or silent is a refusal. Empty
+    means the clean build can pass on this score; it says nothing else about the build.
+    """
+    out = []
+    for doc, commit in validator.FREEZES.items():
+        last = _git("log", "-1", "--format=%H", "--", f"docs/{doc}", cwd=root)
+        if not last or not last.startswith(commit):
+            out.append(f"docs/{doc} last touched at {(last or 'nothing')[:7]}, not {commit}")
+    tags = validator.PREREG_TAGS | {validator.STUDY5_PREREG: validator.STUDY5_PREREG_TAG}
+    for doc, tag in tags.items():
+        at = _git("rev-parse", f"{tag}^{{commit}}", cwd=root)
+        if not at or not at.startswith(validator.FREEZES[doc]):
+            out.append(f"tag {tag} at {(at or 'nothing')[:7]}, not {validator.FREEZES[doc]}")
+    release = validator.STUDY5_RELEASE
+    if not _git("rev-parse", "--verify", "--quiet", f"refs/tags/{release}", cwd=root):
+        out.append(f"no tag {release}")
+    if out:
+        shallow = _git("rev-parse", "--is-shallow-repository", cwd=root)
+        out.insert(0, f"{REMEDY} (shallow: {shallow or 'git did not say'})")
+    return out
 
 
 def record(ok: bool, tail: str, last: dict, found: list) -> dict:
@@ -159,6 +203,9 @@ def test_every_dataset_mutation_test_runs_once_and_passes_in_shares(monkeypatch,
     lengthen the wait on a busy machine; neither can skip a test.
     """
     files = (MUTATIONS,)
+    # Asked first: without the history every share fails on the clean build, minutes later
+    # and with a line that names no remedy. A failure either way, never a skip.
+    assert history_refusals() == []
     ok, tail, last = run_in_shares(files, monkeypatch)
     request.config.stash[conftest.SHARES_KEY] = {"line": tail}
     found = refusals(ok, tail, last, files, defined_tests(ROOT / MUTATIONS))
@@ -487,3 +534,121 @@ def test_no_test_file_skips_itself_whole_for_want_of_a_package():
         or "allow_module_" + "level" in p.read_text()
     ]
     assert whole == []
+
+
+# --- the history the mutation tests need, and the workflow that must fetch it (D169) --
+
+
+def test_this_clone_has_the_history_and_tags_the_validator_reads():
+    """Fast, and first to say why: in a shallow clone the long test fails on the same line."""
+    assert history_refusals() == []
+
+
+def test_the_history_check_asks_about_every_registration_the_validator_pins():
+    assert set(validator.FREEZES) == {*validator.PREREGISTRATIONS, validator.STUDY5_PREREG}
+    assert set(validator.PREREG_TAGS) <= set(validator.FREEZES)
+    text = (SCRIPTS / "validate_dataset.py").read_text()
+    # The validator's questions, by the words it asks them in. One added there is added here.
+    assert len(re.findall(r"last_commit\(f\"docs/", text)) == 2
+    # Three of a tag; the fourth `rev-parse` names HEAD for the report and needs no history.
+    asked = re.findall(r"_git\(\"rev-parse\", ([^)]*)\)", text)
+    assert len([a for a in asked if "HEAD" not in a]) == 3 and len(asked) == 4, asked
+    # Every way the validator asks git anything: a new verb is read before it is allowed.
+    verbs = set(re.findall(r"_git\(\"([a-z-]+)\"", text))
+    assert verbs == {"log", "ls-files", "rev-parse", "show", "status"}, verbs
+    assert validator.last_commit.__code__.co_names == ("_git", "strip")
+
+
+def _clone(tmp_path: Path, name: str, *options: str) -> Path:
+    """A clone of this repository's HEAD with no files checked out; git alone is asked."""
+    if _git("rev-parse", "HEAD") is None:
+        pytest.fail("git cannot read this repository, which the gate needs")
+    there = tmp_path / name
+    done = subprocess.run(
+        ["git", "clone", "--quiet", "--no-checkout", *options, ROOT.as_uri(), str(there)],
+        capture_output=True,
+        text=True,
+        timeout=600,
+    )
+    assert done.returncode == 0, done.stderr
+    return there
+
+
+def test_a_clone_of_one_commit_without_tags_is_refused_and_told_the_remedy(tmp_path):
+    """What `actions/checkout` gives by default, made here: the gate must fail on it."""
+    there = _clone(tmp_path, "shallow", "--depth", "1", "--no-tags")
+    assert _git("rev-parse", "--is-shallow-repository", cwd=there) == "true"
+    found = history_refusals(there)
+    assert found[0].startswith(REMEDY) and "shallow: true" in found[0], found
+    assert "fetch-depth: 0" in found[0] and "--unshallow --tags" in found[0]
+    # Every registration and every tag is named: none is found in one commit.
+    wanted = len(validator.FREEZES) + len(validator.PREREG_TAGS) + 2
+    assert len(found) == 1 + wanted, found
+
+
+def test_the_history_without_the_tags_is_refused(tmp_path):
+    there = _clone(tmp_path, "untagged", "--no-tags")
+    found = history_refusals(there)
+    assert found and all("tag" in line for line in found[1:]), found
+    assert "shallow: false" in found[0]
+    assert len(found) == 1 + len(validator.PREREG_TAGS) + 2, found
+
+
+def test_a_folder_that_is_no_repository_is_refused(tmp_path):
+    env_free = tmp_path / "plain"
+    env_free.mkdir()
+    # Under a parent that is a repository git would answer for the parent; tmp_path is not.
+    if _git("rev-parse", "--show-toplevel", cwd=env_free) is not None:
+        pytest.fail("the scratch folder is inside a repository; this test cannot ask its question")
+    found = history_refusals(env_free)
+    assert found and "git did not say" in found[0], found
+
+
+def _workflow() -> dict:
+    import yaml
+
+    return yaml.safe_load(WORKFLOW.read_text())
+
+
+def _steps() -> list[dict]:
+    jobs = _workflow()["jobs"]
+    assert list(jobs) == ["validate"], "a second job needs its own checkout held here"
+    return jobs["validate"]["steps"]
+
+
+def test_the_workflow_checks_out_the_whole_history_with_its_tags():
+    """`fetch-depth: 0` is every commit and every tag; the default is one commit, in which
+    the gate cannot pass (run 46612946496 of `61f205b`, D169)."""
+    checkouts = [s for s in _steps() if str(s.get("uses", "")).startswith("actions/checkout@")]
+    assert len(checkouts) == 1
+    given = checkouts[0].get("with") or {}
+    assert given.get("fetch-depth") == 0, given
+    # Nothing given narrows what depth 0 fetches.
+    assert set(given) <= {"fetch-depth"}, given
+
+
+def test_the_workflow_limit_is_twice_the_wait_of_the_shares():
+    """The shares may take `TESTS_TIMEOUT_S` before the gate refuses them by name. A job
+    cancelled sooner ends with no line from the gate, which is how D163's first run in CI
+    ended. Twice the wait leaves the rest of the gate as long again."""
+    job = _workflow()["jobs"]["validate"]
+    limit = job.get("timeout-minutes")
+    assert isinstance(limit, int) and limit * 60 >= 2 * publish.TESTS_TIMEOUT_S, limit
+    # The workflow sets nothing that changes how the shares are split or how long they wait.
+    text = WORKFLOW.read_text()
+    assert "LACUNA_" not in text and "PYTEST_ADDOPTS" not in text
+
+
+def test_no_step_of_the_workflow_may_fail_quietly_or_be_left_out():
+    job = _workflow()["jobs"]["validate"]
+    assert "continue-on-error" not in job and "if" not in job
+    for step in _steps():
+        assert "continue-on-error" not in step and "if" not in step, step
+        assert "timeout-minutes" not in step, step
+
+
+def test_the_subgroup_runs_this_file_whole_and_validate_does_not_lean_on_it():
+    """`make validate-mutations` is the gate's long part alone, for a person at work on the
+    dataset. `make validate` still reaches it through `make test`, not through this."""
+    assert _recipe("validate-mutations") == ["uv run pytest -q tests/test_mutations_in_validate.py"]
+    assert _recipe("validate") == ["$(MAKE) lint", "$(MAKE) test", "$(MAKE) privacy-gate"]
