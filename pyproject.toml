@@ -71,6 +71,9 @@ dev = [
     "mcp>=1.30,<2",
     "opentelemetry-sdk>=1.45,<2",
     "opentelemetry-exporter-otlp-proto-http>=1.45,<2",
+    # The dataset's validator reads the card's front matter with it, so
+    # tests/test_dataset_mutations.py runs in `make validate` and is not skipped (D162).
+    "pyyaml>=6",
 ]
 # Only for scripts/{build,validate,publish}_dataset.py: `datasets` loads every
 # config the card declares, as the Hub viewer would. `validate` never needs it.

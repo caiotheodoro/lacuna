@@ -1366,6 +1366,7 @@ dev = [
     { name = "opentelemetry-exporter-otlp-proto-http" },
     { name = "opentelemetry-sdk" },
     { name = "pytest" },
+    { name = "pyyaml" },
     { name = "ruff" },
     { name = "statsmodels" },
 ]
@@ -1395,6 +1396,7 @@ dev = [
     { name = "opentelemetry-exporter-otlp-proto-http", specifier = ">=1.45,<2" },
     { name = "opentelemetry-sdk", specifier = ">=1.45,<2" },
     { name = "pytest", specifier = ">=8" },
+    { name = "pyyaml", specifier = ">=6" },
     { name = "ruff", specifier = ">=0.5" },
     { name = "statsmodels", specifier = ">=0.14" },
 ]
