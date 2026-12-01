@@ -208,6 +208,49 @@ the two, and the tag goes there. Do it last on a branch: a rebase or a squash af
 leaves a manifest that names a commit the branch no longer has, and the history check
 fails until it is made again (D152).
 
+### The same, by one command
+
+`make release-holder` (`scripts/release_holder.py make`, D174) is those steps with the
+checks between them. It uploads nothing, pushes nothing and makes no tag; it makes one
+local commit, or none.
+
+- **Which commit.** A commit that differs from its one parent in the two records alone
+  releases nothing of its own. The script walks back from HEAD over such commits and
+  makes the records for the first that is not one, so run at a holder it names the commit
+  the holder names and never the holder. A merge is never walked over.
+- **Refused before anything is built:** a detached HEAD; a merge, rebase, cherry-pick,
+  revert or bisect in progress; any change or untracked file besides the two records;
+  a clone that does not reach the release commit; a credential for the Hub in the
+  environment; a tag at a commit that has the release commit's files and is not it;
+  another run of the script in the same clone.
+- **Refused before anything is committed:** records that name another commit, a
+  `content_sha256` that is not HEAD's, a rehearsal read against other bytes of the
+  manifest, a lookup that did not answer, a dry run that would not upload, and a HEAD,
+  branch or working copy that moved while the records were built. The records then stay
+  on disk, uncommitted, with the reasons printed.
+- **The commit** holds the two paths and nothing else, whatever else is staged. After it
+  the script checks that its parent is the HEAD it started from, runs every check of the
+  tip, and runs `tests/test_release_manifest.py` and `tests/test_release_rehearsal.py`
+  at it. If one fails and HEAD is still that commit, the commit is taken back and the
+  branch is where it was.
+- `make release-holder-status` says which commit HEAD releases, how many commits of
+  records are on it, and whether HEAD is a holder whose records check. It builds
+  nothing and exits 1 unless it is.
+- `scripts/release_holder.py make --keep-dry-run` keeps the dry run of a rehearsal on
+  disk when it is of the same commit, for a run that stopped at a lookup; the verdict is
+  worked out again against the new manifest. `--no-commit` stops after the checks.
+  `--again` makes the records again at a holder that already passes; a second commit of
+  records follows only if a byte of them moved.
+
+**Merging a branch that ends in a holder.** The records of two branches conflict in
+every line that carries a hash, and neither side's are the merge's. Merge the branch
+without them: `uv run python scripts/release_holder.py release-commit <branch>` prints
+the commit the branch releases, which is the branch with its commits of records left
+off. The records of the merged tip are made after the last merge, once.
+
+It does not run `make validate` or `make release-manifest-check`; they are the next
+steps at the holder.
+
 `make dataset` ends in `scripts/publish_dataset.py --dry-run`, which runs the dataset
 tests, the validator and the privacy scan itself, lists every file that would go up, and
 exits 1 if a real upload would refuse (a card not built from a clean HEAD).
@@ -254,6 +297,10 @@ not needed.
   `upload_folder` of `scripts/publish_dataset.py` were not exercised.
 - The `gh` and `hf` lines were not run, with or without a credential, and neither was
   `git tag` or `git push` of a tag.
+- `make release-holder` reads the working copy and HEAD before and after it builds, not
+  during: a change made and undone while it runs is not seen. Its lock is per clone; two
+  clones of one branch can each make a holder, and the second push is refused by the
+  host, not by the script.
 - Which commit is the holder is not written in any file: it is the commit that adds the
   two records, and `git show <holder>:...` followed by the hash line fails if the wrong
   one is given.
