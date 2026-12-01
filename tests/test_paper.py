@@ -2551,6 +2551,91 @@ def test_the_manifest_check_fires_on_a_changed_source(tmp_path):
     assert any("lacuna-v1.pdf" in why for why in tool.problems(tmp_path))
 
 
+# --- which SOURCE_DATE_EPOCH a build takes (D162) --------------------------------
+
+
+def _paper_copy(tmp_path, epoch=1700000000):
+    """A made-up paper directory with a manifest of its sources at `epoch`."""
+    tool = _manifest_tool()
+    for rel in ("lacuna-v1.tex", "refs.bib", "tables/a.tex", "tables/unread.tex"):
+        (tmp_path / rel).parent.mkdir(exist_ok=True)
+        (tmp_path / rel).write_text(f"\\input{{tables/a}} \\bibliography{{refs}} {rel}")
+    (tmp_path / "lacuna-v1.pdf").write_bytes(b"%PDF built")
+    tool.write(tmp_path, epoch=epoch)
+    return tool
+
+
+def test_the_epoch_of_a_build_is_the_manifests_while_the_sources_are_the_recorded_ones(
+    tmp_path, monkeypatch
+):
+    """The PDF's bytes depend on SOURCE_DATE_EPOCH. Taken from `git log`, it moved with
+    the history of the copy (a merge, a clone of one commit, an archive with no git) while
+    no source moved, and the committed manifest then named a PDF `make paper` did not
+    build: three times (docs/REPRODUCE.md). It is the manifest's while every source has
+    the hash recorded there, wherever the copy came from."""
+    tool = _paper_copy(tmp_path)
+    # No repository above the made-up directory answers for it.
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
+    assert tool.build_epoch(tmp_path, {}) == (1700000000, "manifest")
+    # A table the paper does not read is not a source: changing it changes nothing.
+    (tmp_path / "tables" / "unread.tex").write_text("0.950")
+    assert tool.build_epoch(tmp_path, {}) == (1700000000, "manifest")
+    # An epoch given by the caller wins, and the manifest of that build records it.
+    assert tool.build_epoch(tmp_path, {"SOURCE_DATE_EPOCH": "5"}) == (5, "environment")
+    # A changed source ends the pin: the recorded epoch belongs to another PDF. With no
+    # git the epoch is 0, said to be from nowhere.
+    (tmp_path / "tables" / "a.tex").write_text("0.951")
+    assert tool.recorded_epoch(tmp_path) is None
+    assert tool.build_epoch(tmp_path, {}) == (0, "none")
+    # The build is recorded, and the pin holds again at the epoch it used.
+    tool.write(tmp_path, epoch=0)
+    assert tool.build_epoch(tmp_path, {}) == (0, "manifest")
+
+
+def test_a_changed_source_takes_the_time_of_the_last_commit_that_touched_a_source(
+    tmp_path, monkeypatch
+):
+    import shutil
+    import subprocess
+
+    if not shutil.which("git"):
+        pytest.skip("git is not installed")
+    tool = _paper_copy(tmp_path)
+
+    def git(*args, when):
+        env = {
+            **os.environ,
+            "GIT_AUTHOR_DATE": f"{when} +0000",
+            "GIT_COMMITTER_DATE": f"{when} +0000",
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_CONFIG_SYSTEM": os.devnull,
+        }
+        ident = ["-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+        subprocess.run(
+            ["git", *ident, *args], cwd=tmp_path, env=env, check=True, capture_output=True
+        )
+
+    git("init", "-q", when=100)
+    git("add", "-A", when=100)
+    git("commit", "-q", "-m", "sources", when=1600000000)
+    (tmp_path / "tables" / "unread.tex").write_text("a table the paper does not read")
+    git("commit", "-q", "-am", "an unread table", when=1650000000)
+    assert tool.git_epoch(tmp_path) == 1600000000, "an unread table moved the epoch"
+    assert tool.build_epoch(tmp_path, {}) == (1700000000, "manifest")
+    (tmp_path / "tables" / "a.tex").write_text("0.951")
+    git("commit", "-q", "-am", "a source", when=1660000000)
+    assert tool.build_epoch(tmp_path, {}) == (1660000000, "git")
+
+
+def test_make_paper_asks_the_manifest_tool_for_its_epoch():
+    """The rule is in one place. The Makefile does not work an epoch out of git itself,
+    and every way a build is recorded in this tree goes through `make paper`."""
+    recipe = (ROOT / "Makefile").read_text().split("\npaper:", 1)[1].split("\n\n", 1)[0]
+    assert "build_manifest.py --epoch" in recipe
+    assert "git log" not in recipe
+    assert recipe.index("--epoch") < recipe.index("tectonic -X compile")
+
+
 def _built_text() -> str:
     import shutil
     import subprocess
