@@ -4,7 +4,7 @@
 
 Status: **draft. Not a registration, no decision answered, no option recommended, nothing run.**
 The decisions are those of `docs/DRAFT-PREREG-STUDY6.md` (D136) and each is the owner's. This page
-works out what follows from each option the draft words (D140). Where the draft has a 'Suggested',
+works out what follows from each option the draft words (D146). Where the draft has a 'Suggested',
 it is the drafter's and is not repeated here. Every figure is a function of committed files; none is a measurement of study 6 and none is a prediction. Every chance assumes independent runs and a true rate that is not known.
 
 Open answers: 14 of 14.

@@ -208,7 +208,7 @@ Until step 5's record exists and passes `registration_problems`, `--go` makes no
 
 ## What each option brings
 
-`docs/STUDY6-DECISION-MATRIX.md` (`scripts/study6_decisions.py`, D140) takes the
+`docs/STUDY6-DECISION-MATRIX.md` (`scripts/study6_decisions.py`, D146) takes the
 decisions below as they are worded and works out, for each option, what it leaves `r1`
 as against study 5's `s1`, which limits it leaves standing, what it adds to the tooling
 owed, and which options of other decisions it cannot stand beside; the order the

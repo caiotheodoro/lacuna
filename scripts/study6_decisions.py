@@ -73,7 +73,7 @@ DRAFT = ROOT / "artifacts" / "study6" / "registration-draft.json"
 STUDY5_REGISTERED = ROOT / "artifacts" / "study5" / "registered.json"
 NOTE = (
     "What each option of study 6's open owner decisions brings, for a study that is not "
-    "registered and has no run (docs/DRAFT-PREREG-STUDY6.md, docs/DECISIONS.md D136, D140). "
+    "registered and has no run (docs/DRAFT-PREREG-STUDY6.md, docs/DECISIONS.md D136, D146). "
     "No decision is answered here and no option is recommended. Every figure is a function "
     "of committed files; none is a measurement of study 6 and none is a prediction. Every "
     "chance assumes independent runs and a true rate that is not known."
@@ -1448,7 +1448,7 @@ def render(doc: dict) -> str:
         "recommended, nothing run.**",
         "The decisions are those of `docs/DRAFT-PREREG-STUDY6.md` (D136) and each is the "
         "owner's. This page",
-        "works out what follows from each option the draft words (D140). Where the draft "
+        "works out what follows from each option the draft words (D146). Where the draft "
         "has a 'Suggested',",
         "it is the drafter's and is not repeated here. " + doc["note"].split(". ", 2)[2],
         "",

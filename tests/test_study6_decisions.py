@@ -1,4 +1,4 @@
-"""Study 6's decision matrix (D140): it answers nothing, and it is what the tree gives.
+"""Study 6's decision matrix (D146): it answers nothing, and it is what the tree gives.
 
 `scripts/study6_decisions.py` works out what each option of the draft's open owner
 decisions brings. These tests hold it to four things: no decision is answered and no
@@ -316,4 +316,4 @@ def test_the_matrix_is_placed_as_not_shipped():
     name = "study6/decision-matrix.json"
     assert name in build.NOT_SHIPPED and name in gate.NOT_SHIPPED
     assert name not in build.SHIPPED_RESULTS and name not in gate.SHIPPED_RESULTS
-    assert "D140" in build.NOT_SHIPPED[name] and "not a result" in build.NOT_SHIPPED[name]
+    assert "D146" in build.NOT_SHIPPED[name] and "not a result" in build.NOT_SHIPPED[name]

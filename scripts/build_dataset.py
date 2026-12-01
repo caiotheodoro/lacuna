@@ -491,7 +491,7 @@ NOT_SHIPPED = {
     ),
     "study6/decision-matrix.json": (
         "what each option of the open owner decisions of study 6's draft registration brings "
-        "(D140): arithmetic for a study that is not registered and has no run, not a result; "
+        "(D146): arithmetic for a study that is not registered and has no run, not a result; "
         "in the code repository"
     ),
     "release/manifest.json": (
