@@ -570,6 +570,11 @@ NOT_SHIPPED = {
         "public when it ran (D149): a record about the release, not a result; "
         "in the code repository"
     ),
+    "release/walk.json": (
+        "what the checks a release's rehearsal lists returned when run at the commit that "
+        "holds the two records above (D162): a record about the release, not a result; "
+        "in the code repository"
+    ),
     "study5/confirm.json": (
         "study 5's analysis; one set-aside reason quotes a local path with the owner's handle "
         "and a socket URL, which the privacy gate refuses; its per-run records ship as the "

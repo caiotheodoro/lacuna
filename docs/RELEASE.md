@@ -7,6 +7,8 @@ typed by the person who decided to publish. Publishing is the owner's step.
 No hash, count or size is written in this file. They are in
 `artifacts/release/manifest.json` and `artifacts/release/rehearsal.json`, for the commit
 those files name, and in the index of a bundle (`release/RELEASE-INDEX.json`, not committed).
+What the checks below returned when they were typed is in `artifacts/release/walk.json`,
+for the holder that file names, when one is committed.
 
 ## What a commit builds
 
@@ -16,6 +18,7 @@ those files name, and in the index of a bundle (`release/RELEASE-INDEX.json`, no
 | `dataset/`: the Hugging Face dataset | `make dataset` | the working copy, which the publisher requires to be a clean HEAD | `caiotheodoro/lacuna-capture-histories` |
 | `artifacts/release/manifest.json` | `make release-manifest` | both of the above, each built twice in a clean worktree of the commit | this repository |
 | `artifacts/release/rehearsal.json` | `make release-rehearsal` | the publisher's dry run in a clean worktree of the manifest's commit, and what the Hub and GitHub serve to anyone | this repository |
+| `artifacts/release/walk.json` | `make release-walk` | the two lists of checks of the rehearsal, run in a fresh clone of GitHub at the commit that holds the two files above | this repository, in the commit after that one |
 
 ## The manifest
 
@@ -55,7 +58,9 @@ contains the file. So there are two commits, and the rule between them is checke
 `content_sha256` is the SHA-256 of the release commit's file listing (mode, blob id and
 path of every file, as `git ls-tree -r` gives them) without the manifest's own path and
 the path of the rehearsal read against it (`RECORD_PATHS`; D150): both are records about
-the release commit, so the holder may add either and nothing else.
+the release commit, so the holder may add either and nothing else. The walk of the
+holder (below; D162) is the third path left out: it names the holder, so it is added by
+the commit after the holder, alone, and the next holder removes it.
 `tests/test_release_manifest.py` computes the same hash of HEAD and fails if the two
 differ, so it runs in `make validate` and reads nothing older than HEAD: a shallow clone
 checks it. It fails when
@@ -104,7 +109,7 @@ command lists below, which use `scripts/release_rehearsal.py --built` (D151) for
 `release/` and `dataset/` together; `--bundle` refuses any file the bundle does not list,
 so it is run before the holder's manifest is copied into `release/`, or not at all.
 
-No archive carries a manifest or a rehearsal (`NOT_PACKED` in `scripts/release_bundle.py`).
+No archive carries a manifest, a rehearsal or a walk (`NOT_PACKED` in `scripts/release_bundle.py`).
 The copies in the release commit's own tree describe an earlier commit, and unpacked beside
 archives named for this one they would read as theirs. The bundle's index lists the files
 with no component. The manifest of a release is the one the holder commits, published beside the
@@ -155,6 +160,44 @@ build, and `tests/test_release_rehearsal.py` holds what this section says to the
 the dry run would upload, the Hub serves the build but for the card, no file is on one
 side only, no tag is at the commit and none of its archives is released.
 
+## The walk
+
+The manifest cannot name the commit that holds it, and the rehearsal cannot either, so
+the lines under Commands carry `<holder>` as a blank. `make release-walk` fills it in and
+types the lines (D162). Run at the holder, after the holder is pushed, it
+
+- clones the repository from GitHub into a temporary directory, without the machine's
+  git configuration (so with no rewritten address and no stored credential), with no
+  credential in the environment it gives to any line, and reads the holder's own manifest and
+  rehearsal from the clone;
+- refuses unless the commit is a holder (its manifest's commit is behind it and is its
+  content but for the records) and the rehearsal's commands are the ones
+  `scripts/release_rehearsal.py` writes for that manifest, so an edited line is not run;
+- runs `check_at_the_holder` and then `check_at_the_release_commit`, each line with
+  `bash -c` in the clone, in order, and stops at the first that fails;
+- runs no line of `login`, `dataset` or `github_release`. They are written into the file
+  as not run. For the tools they name it reads `--help` and records whether the words
+  the lines use are there; a tool that is not installed is recorded as not read.
+
+`artifacts/release/walk.json` holds the holder's id, the release commit, the hashes of the
+two records the holder holds, each line as written and as run, its exit status and the
+last line it printed (without the clone's path or a count of seconds), the names of the
+variables kept from the lines, and `all_passed`. A line after one that failed has no
+exit status. `--logs DIR` keeps the whole output of each line; it is not committed.
+
+The file is committed alone, in the commit after the holder. It is one of the three paths
+a commit may add to the release commit's content, so `make validate` passes there as at
+the holder. `make release-walk-check` and `tests/test_release_walk.py` hold a committed
+walk to the two records beside it and to the holder it names where the clone has that
+commit: every line of the two lists returned 0, the clone was of GitHub, and no line that
+uploads was among those run. A holder that was not walked has no such file, and nothing
+fails for its absence; `make release-manifest` removes the walk of an earlier holder, so
+a walk in the tree is never of another holder than the one its hashes name.
+
+What the walk is not: a second machine (it ran where the records were made, so the
+`.tar.gz` bytes it compared came from the same zlib, D123), a publish, or a reading of
+what the owner's login would be allowed to do.
+
 ## Commands
 
 The checks are in two places, because the records are committed after the commit they
@@ -200,10 +243,13 @@ names HEAD). An archive whose tar is the manifest's and whose gzip bytes are not
 reported as that and is still a failure: the hash the manifest carries would not be the
 hash of the file uploaded (D123).
 
-To move the manifest to a new tip: commit everything else, run `make release-manifest`,
+To move the manifest to a new tip: commit everything else, run `make release-manifest`
+(it removes the walk of the holder before, if one is there),
 then `make release-rehearsal` (which reads the manifest and records its hash), and commit
-`artifacts/release/manifest.json` and `artifacts/release/rehearsal.json` with no other
-file. The release commit is the first of
+`artifacts/release/manifest.json` and `artifacts/release/rehearsal.json`, and the removal
+of `artifacts/release/walk.json`, with no other
+file. Then push that commit, run `make release-walk`, and commit
+`artifacts/release/walk.json` alone. The release commit is the first of
 the two, and the tag goes there. Do it last on a branch: a rebase or a squash after it
 leaves a manifest that names a commit the branch no longer has, and the history check
 fails until it is made again (D152).
@@ -254,9 +300,11 @@ not needed.
   `upload_folder` of `scripts/publish_dataset.py` were not exercised.
 - The `gh` and `hf` lines were not run, with or without a credential, and neither was
   `git tag` or `git push` of a tag.
-- Which commit is the holder is not written in any file: it is the commit that adds the
-  two records, and `git show <holder>:...` followed by the hash line fails if the wrong
-  one is given.
+- Which commit is the holder is written in `artifacts/release/walk.json` when a walk is
+  committed and in no file otherwise: it is the commit that adds the two records, and
+  `git show <holder>:...` followed by the hash line fails if the wrong one is given.
+- The walk types the checks and none of the lines that publish. Of those it reads the
+  tools' `--help`, which shows that a word exists and not what the line would do.
 - The tags the tag check reads are the clone's. A tag on GitHub that the clone has not
   fetched is not seen by it; the rehearsal lists the remote's tags at the release commit
   at the time it records, and not those at a holder, which did not exist yet.

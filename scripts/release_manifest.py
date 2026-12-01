@@ -27,8 +27,10 @@ release commit C and is committed in the next commit, the holder. The rule that 
 "the manifest at the tip is the tip's" true is that the holder is C plus the records
 about C: its tree differs from C's in artifacts/release/manifest.json, in
 artifacts/release/rehearsal.json (scripts/release_rehearsal.py, which must name the
-manifest's commit and carry the manifest's hash) and in no other file.
-`content_sha256` is the hash of C's file listing (mode, blob id, path) without those two
+manifest's commit and carry the manifest's hash), in artifacts/release/walk.json
+(scripts/release_walk.py: the commands of the rehearsal run at a holder, which a commit
+after the holder adds, D162) and in no other file.
+`content_sha256` is the hash of C's file listing (mode, blob id, path) without those three
 paths (RECORD_PATHS). The same hash of HEAD must equal it, which `tip_problems` checks
 from HEAD alone,
 so a shallow clone can check it. A commit made on top of the holder that changes any
@@ -83,10 +85,13 @@ import release_bundle as rb  # noqa: E402
 OUT = ROOT / "artifacts" / "release" / "manifest.json"
 MANIFEST_PATH = "artifacts/release/manifest.json"
 # What a holder commit may add to the commit it describes: the manifest and the rehearsal
-# read against it. The same two paths are the ones no archive carries.
+# read against it, and after them the walk of the rehearsal's commands at the holder. The
+# same three paths are the ones no archive carries.
 RECORD_PATHS = rb.NOT_PACKED
-# /2 hashed the listing without the manifest alone; /3 leaves out both records (D150).
-SCHEMA = "lacuna-release-manifest/3"
+WALK_PATH = "artifacts/release/walk.json"
+# /2 hashed the listing without the manifest alone; /3 leaves out both records (D150); /4
+# leaves out the walk as well (D162).
+SCHEMA = "lacuna-release-manifest/4"
 REPO = "caiotheodoro/lacuna-capture-histories"
 HUB = "https://huggingface.co"
 HUB_REVISION = "v1.0.0"
@@ -127,7 +132,7 @@ def digest(files: dict[str, dict]) -> str:
 
 
 def content_digest(repo: Path | None = None, ref: str = "HEAD") -> str:
-    """One hash for every file of a commit but the two records about it: mode, blob id, path."""
+    """One hash for every file of a commit but the records about it: mode, blob id, path."""
     listing = rb._git(repo or ROOT, "ls-tree", "-r", "-z", "--full-tree", f"{ref}^{{commit}}")
     skip = {p.encode() for p in RECORD_PATHS}
     keep = [r for r in listing.split(b"\0") if r and r.split(b"\t", 1)[1] not in skip]
@@ -247,9 +252,9 @@ def plan(repo: Path = ROOT, ref: str = "HEAD") -> dict:
         "about": "Written by scripts/release_manifest.py from the commit below. Hashes are "
         "SHA-256 unless named git_blob. Each part was built twice and the two builds were "
         "equal byte for byte, on one machine. Nothing was uploaded by the script. The "
-        "commit that holds this file is a later one: it is the commit below plus "
-        f"{' and '.join(RECORD_PATHS)} and no other change, and content_sha256 is what "
-        "holds it to that.",
+        "commit that holds this file is a later one: it is the commit below plus the "
+        f"records about it ({', '.join(RECORD_PATHS)}) and no other change, and "
+        "content_sha256 is what holds it to that.",
         "commit": index["commit"],
         "content_sha256": content_digest(repo, index["commit"]),
         "tree": index["tree"],
@@ -293,7 +298,7 @@ def problems(path: Path = OUT, repo: Path = ROOT) -> list[str]:
 
 
 def _changed(repo: Path, commit: str, head: str) -> list[str] | None:
-    """The files other than the two records that differ between two commits, if both are here."""
+    """The files other than the records that differ between two commits, if both are here."""
     r = subprocess.run(
         ["git", "-C", str(repo), "diff", "--name-only", "-z", commit, head, "--"],
         capture_output=True,
@@ -334,7 +339,8 @@ def tip_problems(path: Path = OUT, repo: Path | None = None) -> list[str]:
     return [
         f"{path.name} names commit {commit[:12]}, and HEAD ({head[:12]}) is not that commit "
         f"plus the manifest: {what}. Run `make release-manifest` at the commit to release "
-        "and commit the manifest alone, or with the rehearsal read against it."
+        "and commit the manifest alone, or with the rehearsal read against it; the walk "
+        "of the holder goes in a commit after it."
     ]
 
 
@@ -541,6 +547,14 @@ def main(argv: list[str] | None = None) -> int:
         m["hub"] = hub_record(m["dataset"]["listing"], REPO, a.hub_revision)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_bytes(manifest_bytes(m))
+    stale_walk = ROOT / WALK_PATH
+    if a.out.resolve() == OUT.resolve() and stale_walk.is_file():
+        # It names the holder of another manifest, and a holder may remove it (RECORD_PATHS).
+        stale_walk.unlink()
+        print(
+            f"removed {WALK_PATH}: it is the walk of an earlier holder (commit the removal "
+            "with the manifest; `make release-walk` at the new holder writes the next)"
+        )
     print(f"commit {m['commit']}")
     for c in m["bundle"]["components"].values():
         print(f"{c['sha256']}  {c['archive']}")

@@ -95,8 +95,14 @@ FROZEN = (
 # commit. They are committed after the commit they describe, so the copies in a commit's
 # tree describe an earlier commit and never this one. No archive carries them: unpacked
 # beside archives named for this commit they would read as its manifest and its rehearsal
-# (D148, D149, D150). The index lists them under `files` with no component.
-NOT_PACKED = ("artifacts/release/manifest.json", "artifacts/release/rehearsal.json")
+# (D148, D149, D150). The index lists them under `files` with no component. The third is
+# the walk of the commands at a holder (scripts/release_walk.py, D162): it names the
+# holder, which exists only after the first two are committed.
+NOT_PACKED = (
+    "artifacts/release/manifest.json",
+    "artifacts/release/rehearsal.json",
+    "artifacts/release/walk.json",
+)
 
 # name -> (what it is, patterns, where it may go). `source` is the whole commit but for
 # NOT_PACKED; the others are parts of it for a reader who wants one thing.

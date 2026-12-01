@@ -61,6 +61,7 @@ FILES = {
     # The manifest of an earlier commit, which no archive of this one may carry.
     "artifacts/release/manifest.json": '{"commit": "an earlier one"}\n',
     "artifacts/release/rehearsal.json": '{"commit": "an earlier one"}\n',
+    "artifacts/release/walk.json": '{"commit": "an earlier one"}\n',
 }
 
 
@@ -212,6 +213,7 @@ def test_no_archive_carries_the_manifest_of_an_earlier_commit(toy: Path):
     assert rb.NOT_PACKED == (
         "artifacts/release/manifest.json",
         "artifacts/release/rehearsal.json",
+        "artifacts/release/walk.json",
     )
     for path in rb.NOT_PACKED:
         assert path in FILES and index["files"][path]["components"] == []

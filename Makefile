@@ -7,7 +7,7 @@ export COPYFILE_DISABLE := 1
 # What privacy-gate greps for. scripts/hygiene.py holds the same shapes, and
 # tests/test_hygiene.py holds both to one planted corpus.
 KEY_SHAPES := (sk-[A-Za-z0-9]{20,}|sk-(ant|proj|or-v1|svcacct|admin)-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{20,}|A[KS]IA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abposr]-[A-Za-z0-9-]{10,}|gsk_[A-Za-z0-9]{40,}|xai-[A-Za-z0-9]{40,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)
-.PHONY: help install lint test sim sim-resume sim-knife-edge sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile
+.PHONY: help install lint test sim sim-resume sim-knife-edge sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check release-walk release-walk-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -105,7 +105,7 @@ release-bundle: ## Pack HEAD into release/: one deterministic .tar.gz per compon
 	uv run python scripts/release_bundle.py
 	uv run python scripts/release_bundle.py --check release
 
-release-manifest: ## Build HEAD's release bundle and dataset twice each, in a clean worktree, and write their hashes and a comparison with the published dataset to artifacts/release/manifest.json. Reads the commit, not the working copy; reads the Hub's public listing with no key. Uploads nothing. Not part of validate, but `make test` fails unless HEAD is the commit the manifest names plus the manifest: run this at the tip and commit the file alone (docs/RELEASE.md).
+release-manifest: ## Build HEAD's release bundle and dataset twice each, in a clean worktree, and write their hashes and a comparison with the published dataset to artifacts/release/manifest.json. Reads the commit, not the working copy; reads the Hub's public listing with no key. Uploads nothing. Not part of validate, but `make test` fails unless HEAD is the commit the manifest names plus the manifest: run this at the tip and commit the file alone (docs/RELEASE.md). Removes artifacts/release/walk.json, the walk of an earlier holder, when it is there.
 	uv run --group dataset python scripts/release_manifest.py --hub
 
 release-manifest-check: ## Rebuild the commit artifacts/release/manifest.json names and fail if a hash differs. Needs that commit in the clone's history. No network. Not part of validate.
@@ -116,6 +116,12 @@ release-rehearsal: ## For the commit artifacts/release/manifest.json names: run 
 
 release-rehearsal-check: ## Fail if artifacts/release/rehearsal.json does not agree with the manifest beside it. No network, no build. `make test` holds the same (tests/test_release_rehearsal.py).
 	uv run python scripts/release_rehearsal.py --check
+
+release-walk: ## At the holder, after it is pushed: clone GitHub into a temp dir and run there, in order, the two lists of checks artifacts/release/rehearsal.json carries (docs/RELEASE.md, Commands), with <holder> filled in; write what each line returned to artifacts/release/walk.json. Runs no line that logs in, uploads, tags or releases. Needs the network; hours on a busy machine (it runs `make validate` and `make dataset` in the clone). WALK_ARGS takes --source and --logs. Not part of validate.
+	uv run python scripts/release_walk.py $(WALK_ARGS)
+
+release-walk-check: ## Fail if artifacts/release/walk.json is not the walk of the holder of the manifest and the rehearsal beside it. No network, no build. `make test` holds the same when the file is there (tests/test_release_walk.py).
+	uv run python scripts/release_walk.py --check
 
 paper-versions: ## Rewrite artifacts/paper_versions.json from the paper-v* tags (needs git and the tags), then fail if the tree's label names a tag with other sources. Moves no tag. Not part of validate.
 	uv run python scripts/paper_versions.py

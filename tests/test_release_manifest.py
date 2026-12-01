@@ -256,6 +256,12 @@ def test_the_content_hash_moves_with_any_file_but_the_manifest(toy: Path):
     # The same for the rehearsal read against it, the other record about a commit.
     _commit(toy, {REHEARSAL_PATH: "{}\n"})
     assert rm.content_digest(toy) == first
+    # And for the walk of the holder, added in a commit after it and removed by the next holder.
+    _commit(toy, {rm.WALK_PATH: "{}\n"})
+    assert rm.content_digest(toy) == first
+    _git(toy, "rm", "-q", rm.WALK_PATH)
+    _commit(toy, {})
+    assert rm.content_digest(toy) == first
     # A byte, a name, a mode and a file beside the manifest each change it.
     seen = {first}
     _commit(toy, {"a.txt": "A\n"})
@@ -282,6 +288,9 @@ def test_the_commit_that_holds_the_manifest_is_the_named_commit_plus_the_manifes
 
     # The rehearsal of c beside it, in the same commit or a later one, is no other change.
     _commit(toy, {REHEARSAL_PATH: "{}\n"}, "the rehearsal of c")
+    assert rm.tip_problems(path, toy) == []
+    # So is the walk of that holder, in a commit after it.
+    _commit(toy, {rm.WALK_PATH: "{}\n"}, "the walk of the holder of c")
     assert rm.tip_problems(path, toy) == []
 
     # A commit on top that changes another file: the manifest names a commit that is not the tip.
@@ -658,7 +667,8 @@ def test_the_committed_manifest_names_a_commit_of_this_history_and_is_the_file_h
 def test_no_archive_of_the_named_commit_carries_a_manifest():
     assert rm.MANIFEST_PATH == MANIFEST.relative_to(ROOT).as_posix()
     # The rehearsal read against the manifest is the other record of a commit (D149, D150).
-    assert rm.RECORD_PATHS == rm.rb.NOT_PACKED == (rm.MANIFEST_PATH, REHEARSAL_PATH)
+    # The walk of the rehearsal's checks at the holder is the third, added after it (D162).
+    assert rm.RECORD_PATHS == rm.rb.NOT_PACKED == (rm.MANIFEST_PATH, REHEARSAL_PATH, rm.WALK_PATH)
 
 
 @rebuilding

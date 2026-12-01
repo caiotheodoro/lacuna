@@ -352,6 +352,8 @@ NOT_SHIPPED = {
     "placement/refutation.json",
     # The rehearsal of a release beside that manifest (D149).
     "release/rehearsal.json",
+    # The walk of that rehearsal's checks at the holder (D162).
+    "release/walk.json",
     *STUDY4_RESULTS,
     *STUDY5_NOT_SHIPPED,
     "derived.json",

@@ -168,6 +168,7 @@ make repro-fresh # all of the above and more in a new clone of HEAD; fails if a 
 make release-bundle  # release/: deterministic archives of HEAD, SHA256SUMS, an index; uploads nothing
 make release-manifest  # artifacts/release/manifest.json: hashes of that bundle and of the dataset, compared with the published dataset; uploads nothing. Committed after the commit it names, alone or with the rehearsal (docs/RELEASE.md)
 make release-rehearsal  # artifacts/release/rehearsal.json: the publisher's dry run of that commit, the published dataset downloaded and hashed, GitHub's tags and releases, the commands that would publish; uploads nothing
+make release-walk  # artifacts/release/walk.json: the checks of that rehearsal typed in a fresh clone of GitHub at the commit that holds the two records, with what each returned; runs no line that uploads. Committed after that commit, alone
 ```
 
 What each needs, what `make repro-fresh` checks and the runs of it on record:
