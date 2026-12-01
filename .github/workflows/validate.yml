@@ -10,19 +10,13 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    # The gate was timed on this runner at 20 to 24 minutes (D169). The limit is there
-    # to stop a hung job, not to bound a healthy one.
+    # The tests alone ran past the old limit of 20 minutes once the dataset mutation
+    # tests joined them (D163). This is a ceiling on a hung job, not an estimate.
     timeout-minutes: 60
-    env:
-      # The records that tests regenerate and compare were made on this OpenBLAS kernel.
-      # A hosted runner's processor picks another, and one record then differs in the
-      # last digit of some permutation p-values (D169,
-      # tests/fixtures/repro/study5_dependence2_kernels.json).
-      OPENBLAS_CORETYPE: Haswell
     steps:
-      # The whole history and the tags: the dataset validator's freeze check reads the
-      # commits that last touched the registrations and the prereg-* tags, and the
-      # release records are checked against their commit (D163, D169).
+      # Whole history and every tag. The dataset validator, which the mutation tests
+      # run, holds each pre-registration to its freeze commit and its tag: a checkout
+      # of one commit with no tag has neither, and the gate fails there (D169).
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -33,7 +27,7 @@ jobs:
           python-version: "3.11"
           enable-cache: true
 
-      # The only step that touches the network. `make validate` runs offline,
+      # The last step that touches the network. `make validate` runs offline,
       # needs no API key, and skips what needs tectonic or docker.
       - name: Install
         run: make install

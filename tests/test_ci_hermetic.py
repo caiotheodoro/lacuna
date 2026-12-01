@@ -15,9 +15,15 @@ import subprocess
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "validate.yml"
+
+CHECKOUT = "actions/checkout@"
+# The hosted run of the tree before D163's gate took 16 minutes for the tests alone, and
+# the run with the gate was cancelled at 20 (D169): a limit under this is known not to fit.
+LEAST_MINUTES = 40
 
 # What the gate may run: its three sub-targets and the tools they call, nothing else.
 ALLOWED = re.compile(r"^(\S*/)?make (lint|test|privacy-gate)$|^uv run (ruff|pytest)\b|^files=")
@@ -65,28 +71,93 @@ def test_workflow_installs_then_validates():
     assert runs == ["make install", "make validate"], runs
 
 
-def test_the_checkout_has_the_history_and_the_tags_and_the_limit_is_not_the_gate():
-    """What the gate reads from git must be in the checkout CI makes (D169).
+def _job() -> dict:
+    return yaml.safe_load(WORKFLOW.read_text())["jobs"]["validate"]
 
-    The dataset validator's freeze check reads the commit that last touched each
-    registration and the `prereg-*` tags; `actions/checkout`'s default is one commit and no
-    tag, where that check fails and the mutation tests with it. The time limit is held
-    above what the gate was measured to take on the runner, so a healthy run is not
-    cancelled as the run of `61f205b` was; the pinned kernel is the one the regenerated
-    records were made on.
+
+def checkout_problems(job: dict) -> list[str]:
+    """Why a job's checkout or limit cannot carry `make validate`; empty if it can.
+
+    The dataset validator, which the mutation tests of the gate run on a clean build
+    (D163), reads each pre-registration's last commit and its tag from git. A checkout of
+    one commit (`actions/checkout`'s default, `fetch-depth: 1`) has neither, and the gate
+    fails there. Nothing absent is read as fine: no `with`, no depth and no limit are each
+    a problem.
     """
+    out = []
+    steps = [s for s in job.get("steps", []) if str(s.get("uses", "")).startswith(CHECKOUT)]
+    if len(steps) != 1:
+        out.append(f"{len(steps)} checkout steps, not one")
+    for s in steps:
+        w = s.get("with") or {}
+        if w.get("fetch-depth") != 0:
+            out.append(f"fetch-depth is {w.get('fetch-depth')!r}, not 0: no history to read")
+        if w.get("fetch-tags") is False:
+            out.append("fetch-tags is false: no tag to hold a registration to")
+        if any(k in w for k in ("sparse-checkout", "filter", "ref", "path")):
+            out.append(f"the checkout is narrowed or moved: {sorted(w)}")
+    limit = job.get("timeout-minutes")
+    if not isinstance(limit, int) or isinstance(limit, bool):
+        out.append(f"timeout-minutes is {limit!r}: the job needs a stated limit")
+    elif limit < LEAST_MINUTES:
+        out.append(f"timeout-minutes {limit} is under {LEAST_MINUTES}: the tests ran past 20")
+    elif limit > 360:
+        out.append(f"timeout-minutes {limit} is past what a hosted runner allows a job")
+    return out
+
+
+def test_the_checkout_has_the_history_and_tags_the_gate_reads_and_a_limit_it_fits():
+    job = _job()
+    assert checkout_problems(job) == []
+    # One job, started by one name: nothing here splits the tests or leaves a share out.
+    assert set(yaml.safe_load(WORKFLOW.read_text())["jobs"]) == {"validate"}
+    assert not any(k in job for k in ("strategy", "continue-on-error", "if"))
+    assert not any("continue-on-error" in s or "if" in s for s in job["steps"])
+    # Nothing in the workflow narrows the gate, lets a failure through or picks the
+    # arithmetic: a figure that differs between kernels is held by its own test, between
+    # ends that do not, and not by choosing the kernel the record was made on (D169).
     text = WORKFLOW.read_text()
-    checkout = re.search(r"(?m)^(\s*)- uses: actions/checkout@\S+\n((?:\1  \s*\S.*\n)+)", text)
-    assert checkout, "the checkout step has no `with:`, so it is one commit deep"
-    opts = dict(re.findall(r"(?m)^\s*([a-z-]+):\s*(\S+)\s*$", checkout.group(2)))
-    assert opts.get("fetch-depth") == "0", opts
-    assert opts.get("fetch-tags") == "true", opts
-    limits = [int(n) for n in re.findall(r"(?m)^\s*timeout-minutes:\s*(\d+)\s*$", text)]
-    assert len(limits) == 1 and 45 <= limits[0] <= 120, limits
-    assert re.findall(r"(?m)^\s*OPENBLAS_CORETYPE:\s*(\S+)\s*$", text) == ["Haswell"]
-    # Nothing in the workflow may narrow the gate or let a failure through.
-    for word in ("continue-on-error", "pytest", " -k ", "--deselect", "--ignore", "|| true"):
+    for word in ("pytest", " -k ", "--deselect", "--ignore", "|| true", "OPENBLAS_CORETYPE"):
         assert word not in text, word
+
+
+def _spoiled(change) -> dict:
+    job = _job()
+    change(job, next(s for s in job["steps"] if str(s.get("uses", "")).startswith(CHECKOUT)))
+    return job
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda job, step: step.pop("with"),
+        lambda job, step: step["with"].pop("fetch-depth"),
+        lambda job, step: step["with"].update({"fetch-depth": 1}),
+        lambda job, step: step["with"].update({"fetch-depth": 50}),
+        lambda job, step: step["with"].update({"fetch-depth": "0"}),
+        lambda job, step: step["with"].update({"fetch-tags": False}),
+        lambda job, step: step["with"].update({"filter": "blob:none"}),
+        lambda job, step: job["steps"].remove(step),
+        lambda job, step: job.pop("timeout-minutes"),
+        lambda job, step: job.update({"timeout-minutes": 20}),
+        lambda job, step: job.update({"timeout-minutes": 100000}),
+    ],
+    ids=[
+        "no-with",
+        "no-depth",
+        "depth-1",
+        "depth-50",
+        "depth-a-string",
+        "no-tags",
+        "partial-clone",
+        "no-checkout",
+        "no-limit",
+        "the-old-limit",
+        "no-real-limit",
+    ],
+)
+def test_a_checkout_or_a_limit_that_cannot_carry_the_gate_is_refused(change):
+    assert checkout_problems(_spoiled(change))
 
 
 def test_validate_target_stays_offline():
