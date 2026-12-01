@@ -1,6 +1,6 @@
 {
- "note": "Design arithmetic for an experiment that is not registered and has no run (docs/DESIGN-PLACEMENT.md, docs/DECISIONS.md D140). Every figure read from study 5 is post hoc, with no criterion, chosen knowing its results, on runs that share sessions: a planning value, not a finding. Every owner decision is open.",
- "decision": "D140",
+ "note": "Design arithmetic for an experiment that is not registered and has no run (docs/DESIGN-PLACEMENT.md, docs/DECISIONS.md D147). Every figure read from study 5 is post hoc, with no criterion, chosen knowing its results, on runs that share sessions: a planning value, not a finding. Every owner decision is open.",
+ "decision": "D147",
  "registered": false,
  "runs_of_the_experiment": 0,
  "inputs_sha256": {

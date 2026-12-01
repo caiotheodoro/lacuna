@@ -6,7 +6,7 @@ made for it, and `scripts/placement_design.py` has no driver. This file is not
 `docs/PREREG-PLACEMENT.md`: that file would be the frozen text, it does not exist, and
 it is created only by a freeze of the kind `docs/DRAFT-PREREG-STUDY6.md` describes.
 
-It was drafted by an AI assistant (D140). The owner has not read it. Every choice marked
+It was drafted by an AI assistant (D147). The owner has not read it. Every choice marked
 **PD** is the owner's and is open; the predictions are blank. AGENTS.md rule 1 applies
 from a freeze and not before.
 

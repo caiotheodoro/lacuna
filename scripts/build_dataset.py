@@ -491,7 +491,7 @@ NOT_SHIPPED = {
     ),
     "placement/design.json": (
         "design arithmetic for a test of interval placement that is not registered and has "
-        "no run (D140), not a result: its planning values are post hoc readings of study 5's "
+        "no run (D147), not a result: its planning values are post hoc readings of study 5's "
         "analysis, which is not shipped; in the code repository"
     ),
     "release/manifest.json": (

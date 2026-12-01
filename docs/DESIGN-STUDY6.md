@@ -123,7 +123,7 @@ Added 2026-11-30, after this design and without changing it. Still not a registr
 - `r2` and `r3` have no schedule. `r3` needs to know which part of a session the end state
   hides most, which is a measurement on runs this tree does not hold.
 
-## A criterion on where the interval sits (D140)
+## A criterion on where the interval sits (D147)
 
 Added 2026-11-30, after this design and without changing it. Study 5's coverage clause
 does not separate the registered interval from its width (D129, D132), and P1 on `r1`

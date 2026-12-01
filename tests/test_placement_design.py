@@ -1,4 +1,4 @@
-"""scripts/placement_design.py: the design of a test of placement, not a study (D140).
+"""scripts/placement_design.py: the design of a test of placement, not a study (D147).
 
 What is held: the committed arithmetic and the generated half of the design are what the
 committed inputs give; nothing is registered, answered or run; the candidate statistics
@@ -112,7 +112,7 @@ def test_the_planning_values_agree_with_the_placebo_of_d129(committed):
 def test_the_artifact_is_placed_as_not_shipped_in_both_scripts(committed):
     assert NAME in build.NOT_SHIPPED and NAME in gate.NOT_SHIPPED
     assert NAME not in build.SHIPPED_RESULTS and NAME not in gate.SHIPPED_RESULTS
-    assert "D140" in build.NOT_SHIPPED[NAME] and "in the code repository" in build.NOT_SHIPPED[NAME]
+    assert "D147" in build.NOT_SHIPPED[NAME] and "in the code repository" in build.NOT_SHIPPED[NAME]
     build.check_results_accounted(ROOT / "artifacts")
     assert "artifacts/study5/confirm.json" in committed["inputs_sha256"]
 
