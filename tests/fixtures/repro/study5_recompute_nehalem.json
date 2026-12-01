@@ -1,0 +1,1749 @@
+{
+ "note": "Post hoc (docs/DECISIONS.md D140): made after the verdicts of study 5 were read, with no registered criterion. No verdict depends on it and no sealed file was written. It is a recomputation of the sealed analysis from the deposited runs on one other machine, and of nothing else: the runs were not made again, and agreement here says nothing about another rig, another interpreter or another numpy than the ones named.",
+ "made_at": {
+  "commit": "35fe936de7d18c9a0e019a8b75691761b7383b27",
+  "dirty": false
+ },
+ "machine": {
+  "system": "Linux",
+  "machine": "x86_64",
+  "python": "3.15.2",
+  "numpy": "2.5.4",
+  "blas": [
+   {
+    "role": "blas",
+    "name": "scipy-openblas",
+    "version": "0.3.34.106.0"
+   },
+   {
+    "role": "lapack",
+    "name": "scipy-openblas",
+    "version": "0.3.34.106.0"
+   }
+  ],
+  "blas_kernel": "Nehalem",
+  "openblas_coretype_requested": "Nehalem",
+  "openblas_num_threads": "1"
+ },
+ "sealed": {
+  "analysis": {
+   "path": "artifacts/study5/confirm.json",
+   "sha256": "5c0b19b85143a4979556d062a8219c903cd248cec2113d4498ef5b7c67a7fdb5",
+   "summarised_at": {
+    "commit": "b38ab6dc3473923b17538d7ec60034ad4ce6a513",
+    "dirty": false
+   }
+  },
+  "verdicts": {
+   "path": "artifacts/robustness/study5-verdicts.json",
+   "sha256": "ec8018fc09c5fbf9829b0d41fc2edcc3320ae98807b021cba74e19ad8ff4067e",
+   "names_the_analysis": true
+  },
+  "seal": {
+   "path": "artifacts/study5/runs-sha256.json",
+   "sha256": "4ff9d909673a6afdb40b4179d56cb868c37b0f26cb55bb0109058039a17de660"
+  },
+  "registered": {
+   "path": "artifacts/study5/registered.json",
+   "sha256": "d3342f8f6346ff5695caaf28c9d289d297396363853bb5cb530f46b7f7cc6f8f"
+  }
+ },
+ "registered_code": {
+  "scripts/rig_run.py": {
+   "registered": "8d100abd3232f2e15dbd8d8fd40a0c9e72158a339fb71621f910b433eacf0715",
+   "this_tree": "8d100abd3232f2e15dbd8d8fd40a0c9e72158a339fb71621f910b433eacf0715",
+   "same": true
+  },
+  "scripts/study5_analysis.py": {
+   "registered": "c7848e95382af0d2dee6e9cd665741f6d2b757efea7526b5acba38e8e42d103c",
+   "this_tree": "c7848e95382af0d2dee6e9cd665741f6d2b757efea7526b5acba38e8e42d103c",
+   "same": true
+  },
+  "scripts/study5_lib.py": {
+   "registered": "d021b352cb5e8b71f97af9658f234fa81a22c259e425c04ac522802e93fa58dd",
+   "this_tree": "d021b352cb5e8b71f97af9658f234fa81a22c259e425c04ac522802e93fa58dd",
+   "same": true
+  },
+  "scripts/study5_runs.py": {
+   "registered": "eb6bb52b71ebb1c5567ae43c6440db62bbd34114b49c634561279412d8324541",
+   "this_tree": "eb6bb52b71ebb1c5567ae43c6440db62bbd34114b49c634561279412d8324541",
+   "same": true
+  },
+  "scripts/study5_verdicts.py": {
+   "registered": "047004e561941ac94eabb3a3f071906986c0e77e0bbad9644e08063624bfbab1",
+   "this_tree": "047004e561941ac94eabb3a3f071906986c0e77e0bbad9644e08063624bfbab1",
+   "same": true
+  },
+  "uv.lock": {
+   "registered": "d35c651f2eba17cd42697b158f78d990ea8e856a1af8edee19a53113e58ef336",
+   "this_tree": "dc0e705708470f4c3dfd43f7893c5fdcc80edb062190f4aae7db8b9a2e2d6bf4",
+   "same": false
+  }
+ },
+ "deposit": {
+  "archive": null,
+  "against_the_seal": {
+   "sealed_runs": 420,
+   "folders_missing": [],
+   "folders_not_in_the_seal": [
+    "reg-sample"
+   ],
+   "matching_as_extracted": 420,
+   "sidecars_in_sealed_folders": 0,
+   "other_dot_underscore_files": [],
+   "matching_without_sidecars": 420,
+   "not_matching_without_sidecars": []
+  },
+  "sidecars_removed_before_the_analysis": 0,
+  "after_removal_matching_as_extracted": 420
+ },
+ "analysis_again": {
+  "how": "study5_analysis.collect and by_condition, in process",
+  "jobs": 10,
+  "in_process_same_as_the_scripts_file": null,
+  "identical_but_for": [
+   "summarised_at",
+   "note"
+  ],
+  "identical": false,
+  "top_level_fields_differing": [],
+  "scored_runs": {
+   "sealed": 386,
+   "again": 386,
+   "same_names_in_the_same_order": true
+  },
+  "runs_set_aside": {
+   "sealed": 34,
+   "again": 34,
+   "identical": true
+  },
+  "run_fields_other_than_estimates": {
+   "fields": 25,
+   "runs_differing_by_field": {}
+  },
+  "estimates": {
+   "chapman_sa": {
+    "runs": 386,
+    "identical": 386,
+    "same_ends_and_flags": 386,
+    "covers_changed": [],
+    "bounded_changed": [],
+    "largest_difference": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "differing_runs": []
+   },
+   "chapman_te": {
+    "runs": 386,
+    "identical": 386,
+    "same_ends_and_flags": 386,
+    "covers_changed": [],
+    "bounded_changed": [],
+    "largest_difference": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "differing_runs": []
+   },
+   "ll_average": {
+    "runs": 386,
+    "identical": 344,
+    "same_ends_and_flags": 385,
+    "covers_changed": [],
+    "bounded_changed": [],
+    "largest_difference": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 2.0
+    },
+    "differing_runs": [
+     {
+      "run": "s5-s0-004",
+      "condition": "s0",
+      "actions": 329,
+      "sealed": {
+       "point": 329.0,
+       "lo": 329.0,
+       "hi": 329.0,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 329.0,
+       "lo": 329.0,
+       "hi": 331.0,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "unbounded_weight": 0.002872
+      },
+      "again_detail": {
+       "unbounded_weight": 0.0
+      }
+     }
+    ]
+   },
+   "ll_bic": {
+    "runs": 386,
+    "identical": 2,
+    "same_ends_and_flags": 386,
+    "covers_changed": [],
+    "bounded_changed": [],
+    "largest_difference": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "differing_runs": []
+   },
+   "ll_bic_boot": {
+    "runs": 386,
+    "identical": 105,
+    "same_ends_and_flags": 349,
+    "covers_changed": [
+     "s5-s2-023"
+    ],
+    "bounded_changed": [],
+    "largest_difference": {
+     "point": 0.0,
+     "lo": 7.314000000000021,
+     "hi": 6.795000000000016
+    },
+    "differing_runs": [
+     {
+      "run": "s5-s1-000",
+      "condition": "s1",
+      "actions": 343,
+      "sealed": {
+       "point": 351.691,
+       "lo": 333.773,
+       "hi": 366.441,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 351.691,
+       "lo": 336.978,
+       "hi": 364.314,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-004",
+      "condition": "s1",
+      "actions": 325,
+      "sealed": {
+       "point": 339.39,
+       "lo": 319.79,
+       "hi": 357.862,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 339.39,
+       "lo": 320.423,
+       "hi": 357.862,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 3,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 3,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-015",
+      "condition": "s1",
+      "actions": 330,
+      "sealed": {
+       "point": 327.273,
+       "lo": 312.512,
+       "hi": 342.273,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 327.273,
+       "lo": 312.512,
+       "hi": 341.743,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-017",
+      "condition": "s1",
+      "actions": 322,
+      "sealed": {
+       "point": 316.214,
+       "lo": 300.034,
+       "hi": 331.773,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 316.214,
+       "lo": 300.733,
+       "hi": 332.464,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 1,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-025",
+      "condition": "s1",
+      "actions": 338,
+      "sealed": {
+       "point": 338.014,
+       "lo": 307.95,
+       "hi": 363.559,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 338.014,
+       "lo": 307.95,
+       "hi": 367.076,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 1,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 1,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-033",
+      "condition": "s1",
+      "actions": 324,
+      "sealed": {
+       "point": 318.54,
+       "lo": 297.0,
+       "hi": 332.69,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 318.54,
+       "lo": 302.216,
+       "hi": 332.69,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-035",
+      "condition": "s1",
+      "actions": 332,
+      "sealed": {
+       "point": 338.89,
+       "lo": 309.556,
+       "hi": 375.956,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 338.89,
+       "lo": 309.556,
+       "hi": 374.478,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-050",
+      "condition": "s1",
+      "actions": 328,
+      "sealed": {
+       "point": 329.333,
+       "lo": 312.016,
+       "hi": 344.761,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 329.333,
+       "lo": 312.016,
+       "hi": 343.747,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 1,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 1,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-055",
+      "condition": "s1",
+      "actions": 328,
+      "sealed": {
+       "point": 330.271,
+       "lo": 305.922,
+       "hi": 350.136,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 330.271,
+       "lo": 306.343,
+       "hi": 350.136,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 1,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 1,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-071",
+      "condition": "s1",
+      "actions": 332,
+      "sealed": {
+       "point": 334.247,
+       "lo": 312.491,
+       "hi": 350.889,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 334.247,
+       "lo": 314.822,
+       "hi": 350.889,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 3,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 2,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-074",
+      "condition": "s1",
+      "actions": 336,
+      "sealed": {
+       "point": 346.667,
+       "lo": 324.553,
+       "hi": 365.199,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 346.667,
+       "lo": 317.239,
+       "hi": 362.758,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 1,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 1,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-077",
+      "condition": "s1",
+      "actions": 343,
+      "sealed": {
+       "point": 344.857,
+       "lo": 327.101,
+       "hi": 364.608,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 344.857,
+       "lo": 327.101,
+       "hi": 365.068,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-101",
+      "condition": "s1",
+      "actions": 328,
+      "sealed": {
+       "point": 329.412,
+       "lo": 313.955,
+       "hi": 340.525,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 329.412,
+       "lo": 316.099,
+       "hi": 340.305,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 1,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-103",
+      "condition": "s1",
+      "actions": 339,
+      "sealed": {
+       "point": 329.367,
+       "lo": 309.686,
+       "hi": 348.121,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 329.367,
+       "lo": 310.411,
+       "hi": 348.121,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 2,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 2,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-111",
+      "condition": "s1",
+      "actions": 333,
+      "sealed": {
+       "point": 341.149,
+       "lo": 322.533,
+       "hi": 361.451,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 341.149,
+       "lo": 321.708,
+       "hi": 361.451,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 1,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-123",
+      "condition": "s1",
+      "actions": 322,
+      "sealed": {
+       "point": 303.8,
+       "lo": 281.133,
+       "hi": 327.876,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 303.8,
+       "lo": 281.133,
+       "hi": 325.513,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 1,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 1,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-127",
+      "condition": "s1",
+      "actions": 329,
+      "sealed": {
+       "point": 328.53,
+       "lo": 309.697,
+       "hi": 344.244,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 328.53,
+       "lo": 309.697,
+       "hi": 345.269,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-129",
+      "condition": "s1",
+      "actions": 336,
+      "sealed": {
+       "point": 340.886,
+       "lo": 326.22,
+       "hi": 356.512,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 340.886,
+       "lo": 327.992,
+       "hi": 357.255,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-131",
+      "condition": "s1",
+      "actions": 334,
+      "sealed": {
+       "point": 328.75,
+       "lo": 316.09,
+       "hi": 347.517,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 328.75,
+       "lo": 316.09,
+       "hi": 347.283,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-133",
+      "condition": "s1",
+      "actions": 330,
+      "sealed": {
+       "point": 338.058,
+       "lo": 318.349,
+       "hi": 355.816,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 338.058,
+       "lo": 318.103,
+       "hi": 362.611,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 1,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 2,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-144",
+      "condition": "s1",
+      "actions": 334,
+      "sealed": {
+       "point": 331.598,
+       "lo": 314.0,
+       "hi": 345.039,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 331.598,
+       "lo": 316.28,
+       "hi": 342.973,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 5,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 3,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-149",
+      "condition": "s1",
+      "actions": 335,
+      "sealed": {
+       "point": 323.296,
+       "lo": 305.607,
+       "hi": 338.494,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 323.296,
+       "lo": 305.607,
+       "hi": 338.419,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 1,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 1,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-161",
+      "condition": "s1",
+      "actions": 325,
+      "sealed": {
+       "point": 316.669,
+       "lo": 301.414,
+       "hi": 329.456,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 316.669,
+       "lo": 301.414,
+       "hi": 329.055,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-168",
+      "condition": "s1",
+      "actions": 330,
+      "sealed": {
+       "point": 341.341,
+       "lo": 318.261,
+       "hi": 365.488,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 341.341,
+       "lo": 318.261,
+       "hi": 367.173,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-173",
+      "condition": "s1",
+      "actions": 353,
+      "sealed": {
+       "point": 348.22,
+       "lo": 328.402,
+       "hi": 365.035,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 348.22,
+       "lo": 328.402,
+       "hi": 364.134,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 2,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 2,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-177",
+      "condition": "s1",
+      "actions": 329,
+      "sealed": {
+       "point": 320.548,
+       "lo": 304.286,
+       "hi": 342.477,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 320.548,
+       "lo": 304.57,
+       "hi": 341.851,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-212",
+      "condition": "s1",
+      "actions": 336,
+      "sealed": {
+       "point": 325.57,
+       "lo": 306.298,
+       "hi": 341.798,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 325.57,
+       "lo": 303.42,
+       "hi": 341.798,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 1,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 1,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-213",
+      "condition": "s1",
+      "actions": 337,
+      "sealed": {
+       "point": 343.779,
+       "lo": 324.049,
+       "hi": 363.97,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 343.779,
+       "lo": 323.59,
+       "hi": 363.122,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 1,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 1,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-241",
+      "condition": "s1",
+      "actions": 335,
+      "sealed": {
+       "point": 333.333,
+       "lo": 311.855,
+       "hi": 355.275,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 333.333,
+       "lo": 314.953,
+       "hi": 355.275,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-250",
+      "condition": "s1",
+      "actions": 332,
+      "sealed": {
+       "point": 331.547,
+       "lo": 316.135,
+       "hi": 344.93,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 331.547,
+       "lo": 316.61,
+       "hi": 344.873,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-278",
+      "condition": "s1",
+      "actions": 325,
+      "sealed": {
+       "point": 335.234,
+       "lo": 314.382,
+       "hi": 355.796,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 335.234,
+       "lo": 314.382,
+       "hi": 355.707,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 2,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 2,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-281",
+      "condition": "s1",
+      "actions": 333,
+      "sealed": {
+       "point": 355.403,
+       "lo": 325.731,
+       "hi": 389.382,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 355.403,
+       "lo": 325.731,
+       "hi": 393.933,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 2,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 2,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-289",
+      "condition": "s1",
+      "actions": 339,
+      "sealed": {
+       "point": 340.8,
+       "lo": 327.606,
+       "hi": 351.303,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 340.8,
+       "lo": 327.892,
+       "hi": 351.065,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-295",
+      "condition": "s1",
+      "actions": 332,
+      "sealed": {
+       "point": 329.044,
+       "lo": 309.616,
+       "hi": 345.976,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 329.044,
+       "lo": 309.616,
+       "hi": 345.01,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 2,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 2,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-297",
+      "condition": "s1",
+      "actions": 339,
+      "sealed": {
+       "point": 318.6,
+       "lo": 308.0,
+       "hi": 330.629,
+       "covers": false,
+       "bounded": true
+      },
+      "again": {
+       "point": 318.6,
+       "lo": 308.0,
+       "hi": 330.021,
+       "covers": false,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 1,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 1,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s1-299",
+      "condition": "s1",
+      "actions": 330,
+      "sealed": {
+       "point": 326.553,
+       "lo": 300.773,
+       "hi": 349.886,
+       "covers": true,
+       "bounded": true
+      },
+      "again": {
+       "point": 326.553,
+       "lo": 300.273,
+       "hi": 349.886,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      }
+     },
+     {
+      "run": "s5-s2-023",
+      "condition": "s2",
+      "actions": 277,
+      "sealed": {
+       "point": 277.0,
+       "lo": 277.0,
+       "hi": 277.0,
+       "covers": false,
+       "bounded": true
+      },
+      "again": {
+       "point": 277.0,
+       "lo": 277.0,
+       "hi": 277.0,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      },
+      "again_detail": {
+       "reps": 200,
+       "unbounded_draws": 0,
+       "world": "selected",
+       "method": "basic"
+      }
+     }
+    ]
+   },
+   "ll_bic_hom": {
+    "runs": 386,
+    "identical": 2,
+    "same_ends_and_flags": 386,
+    "covers_changed": [],
+    "bounded_changed": [],
+    "largest_difference": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "differing_runs": []
+   },
+   "ll_sa_hom": {
+    "runs": 386,
+    "identical": 385,
+    "same_ends_and_flags": 385,
+    "covers_changed": [],
+    "bounded_changed": [
+     "s5-s0-021"
+    ],
+    "largest_difference": {
+     "point": "inf",
+     "lo": 0.0,
+     "hi": "inf"
+    },
+    "differing_runs": [
+     {
+      "run": "s5-s0-021",
+      "condition": "s0",
+      "actions": 325,
+      "sealed": {
+       "point": "inf",
+       "lo": 325.0,
+       "hi": "inf",
+       "covers": true,
+       "bounded": false
+      },
+      "again": {
+       "point": 325.0,
+       "lo": 325.0,
+       "hi": 326.0,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "phi": 1.1164593296938115,
+       "z0": 0.0,
+       "nonconverged": 1
+      },
+      "again_detail": {
+       "phi": 1.1164593296938115,
+       "z0": 0.0
+      }
+     }
+    ]
+   },
+   "ll_sa_hom_sig": {
+    "runs": 386,
+    "identical": 385,
+    "same_ends_and_flags": 385,
+    "covers_changed": [],
+    "bounded_changed": [
+     "s5-s0-021"
+    ],
+    "largest_difference": {
+     "point": "inf",
+     "lo": 0.0,
+     "hi": "inf"
+    },
+    "differing_runs": [
+     {
+      "run": "s5-s0-021",
+      "condition": "s0",
+      "actions": 325,
+      "sealed": {
+       "point": "inf",
+       "lo": 325.0,
+       "hi": "inf",
+       "covers": true,
+       "bounded": false
+      },
+      "again": {
+       "point": 325.0,
+       "lo": 325.0,
+       "hi": 326.0,
+       "covers": true,
+       "bounded": true
+      },
+      "sealed_detail": {
+       "phi": 1.1164593296938115,
+       "z0": 0.0,
+       "nonconverged": 1
+      },
+      "again_detail": {
+       "phi": 1.1164593296938115,
+       "z0": 0.0
+      }
+     }
+    ]
+   },
+   "seq_gap": {
+    "runs": 386,
+    "identical": 386,
+    "same_ends_and_flags": 386,
+    "covers_changed": [],
+    "bounded_changed": [],
+    "largest_difference": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "differing_runs": []
+   },
+   "seq_gap_tail": {
+    "runs": 386,
+    "identical": 386,
+    "same_ends_and_flags": 386,
+    "covers_changed": [],
+    "bounded_changed": [],
+    "largest_difference": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "differing_runs": []
+   },
+   "strat_bic": {
+    "runs": 386,
+    "identical": 386,
+    "same_ends_and_flags": 386,
+    "covers_changed": [],
+    "bounded_changed": [],
+    "largest_difference": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "differing_runs": []
+   },
+   "trust_trace": {
+    "runs": 386,
+    "identical": 386,
+    "same_ends_and_flags": 386,
+    "covers_changed": [],
+    "bounded_changed": [],
+    "largest_difference": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "differing_runs": []
+   },
+   "union_bound": {
+    "runs": 386,
+    "identical": 386,
+    "same_ends_and_flags": 386,
+    "covers_changed": [],
+    "bounded_changed": [],
+    "largest_difference": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "differing_runs": []
+   },
+   "union_count": {
+    "runs": 386,
+    "identical": 386,
+    "same_ends_and_flags": 386,
+    "covers_changed": [],
+    "bounded_changed": [],
+    "largest_difference": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "differing_runs": []
+   }
+  },
+  "by_condition": {
+   "s0": {
+    "identical": false,
+    "blocks_differing": [
+     "by_pool",
+     "estimators",
+     "paired"
+    ],
+    "coverage_counts_differing": [
+     "ll_sa_hom",
+     "ll_sa_hom_sig"
+    ]
+   },
+   "s1": {
+    "identical": false,
+    "blocks_differing": [
+     "exploratory"
+    ],
+    "coverage_counts_differing": []
+   },
+   "s2": {
+    "identical": false,
+    "blocks_differing": [
+     "by_pool",
+     "estimators",
+     "exploratory"
+    ],
+    "coverage_counts_differing": [
+     "ll_bic_boot"
+    ]
+   }
+  }
+ },
+ "verdicts_again": {
+  "identical_but_for": [
+   "analysis"
+  ],
+  "identical": false,
+  "fields_differing": [
+   "control"
+  ],
+  "sealed": {
+   "P1": "pass",
+   "P2": "pass",
+   "Q3_P1": "fail",
+   "Q3_P2": "fail",
+   "P1_coverage": {
+    "covered": 269,
+    "runs": 277,
+    "wilson_lo": 0.9441,
+    "wilson_hi": 0.9853,
+    "unbounded": 0
+   },
+   "P1_not_in_test_as_uncovered": {
+    "planned": 300,
+    "not_in_test": 23,
+    "runs": 300,
+    "covered": 269,
+    "wilson": [
+     0.8571,
+     0.9262
+    ]
+   },
+   "control": {
+    "covered": 58,
+    "runs": 58,
+    "unbounded": 1,
+    "runs_with_a_point": 57,
+    "interval_above_truth": 0
+   }
+  },
+  "again": {
+   "P1": "pass",
+   "P2": "pass",
+   "Q3_P1": "fail",
+   "Q3_P2": "fail",
+   "P1_coverage": {
+    "covered": 269,
+    "runs": 277,
+    "wilson_lo": 0.9441,
+    "wilson_hi": 0.9853,
+    "unbounded": 0
+   },
+   "P1_not_in_test_as_uncovered": {
+    "planned": 300,
+    "not_in_test": 23,
+    "runs": 300,
+    "covered": 269,
+    "wilson": [
+     0.8571,
+     0.9262
+    ]
+   },
+   "control": {
+    "covered": 58,
+    "runs": 58,
+    "unbounded": 0,
+    "runs_with_a_point": 58,
+    "interval_above_truth": 0
+   }
+  }
+ },
+ "library_estimator": {
+  "module": "lacuna.estimators.sa_hom",
+  "sources": {
+   "src/lacuna/estimators/sa_hom.py": "4937f562ef62dad421b00a2b46e6931faf6ce511682e95bfb9d40f30b82b37d2",
+   "src/lacuna/estimators/loglinear.py": "c6087f530ba36f26b736d844085657ae32b22fd0e1452ed1cf827d8f5955cc29"
+  },
+  "against": "the sealed ll_sa_hom",
+  "runs": 386,
+  "identical": 385,
+  "same_ends_and_flags": 385,
+  "covers_changed": [],
+  "bounded_changed": [
+   "s5-s0-021"
+  ],
+  "largest_difference": {
+   "point": "inf",
+   "lo": 0.0,
+   "hi": "inf"
+  },
+  "differing_runs": [
+   {
+    "run": "s5-s0-021",
+    "condition": "s0",
+    "actions": 325,
+    "sealed": {
+     "point": "inf",
+     "lo": 325.0,
+     "hi": "inf",
+     "covers": true,
+     "bounded": false
+    },
+    "again": {
+     "point": 325.0,
+     "lo": 325.0,
+     "hi": 326.0,
+     "covers": true,
+     "bounded": true
+    },
+    "sealed_detail": {
+     "phi": 1.1164593296938115,
+     "z0": 0.0,
+     "nonconverged": 1
+    },
+    "again_detail": {
+     "phi": 1.1164593296938115,
+     "z0": 0.0
+    }
+   }
+  ],
+  "closed_form_runs": [],
+  "coverage_by_condition": {
+   "s0": {
+    "registered": {
+     "runs": 58,
+     "covered": 58,
+     "wilson_lo": 0.9379,
+     "wilson_hi": 1.0,
+     "unbounded": 1
+    },
+    "library": {
+     "runs": 58,
+     "covered": 58,
+     "wilson_lo": 0.9379,
+     "wilson_hi": 1.0,
+     "unbounded": 0
+    }
+   },
+   "s1": {
+    "registered": {
+     "runs": 277,
+     "covered": 269,
+     "wilson_lo": 0.9441,
+     "wilson_hi": 0.9853,
+     "unbounded": 0
+    },
+    "library": {
+     "runs": 277,
+     "covered": 269,
+     "wilson_lo": 0.9441,
+     "wilson_hi": 0.9853,
+     "unbounded": 0
+    }
+   },
+   "s2": {
+    "registered": {
+     "runs": 51,
+     "covered": 49,
+     "wilson_lo": 0.8678,
+     "wilson_hi": 0.9892,
+     "unbounded": 0
+    },
+    "library": {
+     "runs": 51,
+     "covered": 49,
+     "wilson_lo": 0.8678,
+     "wilson_hi": 0.9892,
+     "unbounded": 0
+    }
+   }
+  }
+ }
+}

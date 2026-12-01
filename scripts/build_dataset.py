@@ -527,6 +527,11 @@ NOT_SHIPPED = {
         "(D133), written after the dataset revision that carries study 5; held for the next "
         f"revision; {_S5_REPO}"
     ),
+    "robustness/study5-recompute.json": (
+        "the sealed analysis of study 5 made again from the deposited raw runs on a second "
+        "machine, post hoc (D140), written after the dataset revision that carries study 5; "
+        f"held for the next revision; {_S5_REPO}"
+    ),
     "study5/host/pmset-2026-11-16.txt": (
         "the power log of the machine that made study 5's runs (D112): a record of the "
         f"owner's laptop, not a result; {_S5_REPO}"

@@ -97,6 +97,77 @@ Friction that is the machine's, not the repository's:
   `make paper` takes `SOURCE_DATE_EPOCH` from the merge commit, which does not exist
   while the merge is being made. The build is recorded in a commit after the merge.
 
+## Study 5's sealed analysis, made again from the deposit (D140, post hoc)
+
+`artifacts/study5/confirm.json` was written once, on the machine that made the runs.
+`scripts/study5_recompute.py` downloads nothing itself: given the release's raw-run
+archive it hashes it, checks each run folder against `artifacts/study5/runs-sha256.json`,
+runs the registered analysis and verdict code unedited, and compares what comes out with
+the sealed files, run by run. Its output is `artifacts/robustness/study5-recompute.json`;
+every figure below is read from it or from the second run named under the table.
+
+```bash
+curl -LO https://github.com/caiotheodoro/lacuna/releases/download/v1.0.0rc1/lacuna-study5-raw-runs.tar.gz
+PYTHONPATH=src uv run python scripts/study5_recompute.py \
+    --archive lacuna-study5-raw-runs.tar.gz --work /tmp/s5-recompute --jobs 4
+```
+
+One run on record: Linux x86_64, Python 3.15.2, numpy 2.5.4, OpenBLAS
+kernel Haswell, at commit `35fe936`.
+
+- **The deposit.** The archive's SHA-256 is the one D100 gives. 0 of the 420 sealed
+  folders match the seal as extracted and 420 match once the 840 AppleDouble
+  sidecars in them are left out (`._*` files the archiving machine added; `scripts/clean_sidecars.py`
+  tells them from any other file by their header). The registered `--verify` on the
+  archive as extracted therefore fails on every folder; the runs themselves are the
+  sealed ones. The archive also holds one folder the seal does not name, `reg-sample`.
+- **The verdicts.** P1, P2 and both Q3 readings are the sealed ones, and so are P1's
+  counts (269 of 277). The verdict file differs from the sealed one in its `control` block
+  only: the sealed analysis has 1 control run with no upper end (`s5-s0-021`), this one
+  has 0. The registered `ll_sa_hom` did not converge on that run on the first machine and
+  did here, giving a finite interval that covers.
+- **The analysis.** The same 386 runs are scored and the same 34 set aside, with
+  every field outside the estimates identical. 8 estimators' records are identical on every
+  run (`chapman_sa`, `chapman_te`, `seq_gap`, `seq_gap_tail`, `strat_bic`, `trust_trace`, `union_bound`, `union_count`). The others:
+
+| Estimator | records identical | same point, ends and flags | covers changed | bounded changed |
+|---|---|---|---|---|
+| `ll_average` | 351 | 384 | 0 | 1 |
+| `ll_bic` | 4 | 385 | 0 | 0 |
+| `ll_bic_boot` | 102 | 350 | 2 | 0 |
+| `ll_bic_hom` | 4 | 385 | 0 | 0 |
+| `ll_sa_hom` | 385 | 385 | 0 | 1 |
+| `ll_sa_hom_sig` | 385 | 385 | 0 | 1 |
+
+  A record counts as identical when its `detail` is too; the middle column is what a
+  table in the paper reads. `ll_bic_boot`, the bootstrap comparator, is the one that
+  moves: its largest change of an interval end is 6.7 actions below and 6.8 above.
+  Its sealed figures are one machine's.
+- **The library's estimator** (`lacuna.estimators.sa_hom`, D94) gives the sealed
+  `ll_sa_hom` point, ends and flags on 385 of 386 runs; the other is `s5-s0-021`. D94
+  said so with no artifact; this is the artifact.
+
+The same folders under another OpenBLAS kernel (`OPENBLAS_CORETYPE=Nehalem`, same
+machine and commit; `tests/fixtures/repro/study5_recompute_nehalem.json`, a fixture, not
+an artifact): the verdicts and `ll_sa_hom` come out as in the run above, and the fits
+that choose a model move again:
+
+| Estimator | records identical | same point, ends and flags | covers changed | bounded changed |
+|---|---|---|---|---|
+| `ll_average` | 344 | 385 | 0 | 0 |
+| `ll_bic` | 2 | 386 | 0 | 0 |
+| `ll_bic_boot` | 105 | 349 | 1 | 0 |
+| `ll_bic_hom` | 2 | 386 | 0 | 0 |
+| `ll_sa_hom` | 385 | 385 | 0 | 1 |
+| `ll_sa_hom_sig` | 385 | 385 | 0 | 1 |
+
+So the model-selecting fits of study 5 depend on the BLAS kernel, as D121 found for the
+earlier studies; the registered primary did not, except on the one control run.
+Not checked: a macOS or arm64 machine other than the first, another numpy, and the
+unedited `scripts/study5_analysis.py` run end to end in one process (the script calls its
+`collect` and `by_condition` in several processes, one run scored at a time).
+`tests/test_study5_recompute.py` holds these rows to the two files.
+
 ## What a clone cannot regenerate
 
 - The live episodes (`artifacts/episodes/`) and the study-5 rig runs came from models
