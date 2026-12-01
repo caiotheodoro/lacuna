@@ -1,16 +1,16 @@
-\begin{tabular}{lrr}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrrrr}
 \toprule
-canaries & canary estimate & \texttt{ll\_bic}, same draw \\
+canaries & canary estimate & \texttt{ll\_bic}, same draw & \texttt{trust\_trace} & \texttt{union\_count} & \texttt{union\_bound} & hidden \\
 \midrule
-per-record, $k = 1$ & 1.000 (225.5, 0.00) & 0.942 (39.0, 1.00) \\
-per-record, $k = 2$ & 0.980 (160.0, 0.02) & 0.946 (39.3, 1.00) \\
-per-record, $k = 5$ & 0.972 (106.0, 0.69) & 0.926 (38.9, 1.00) \\
-per-record, $k = 10$ & 0.954 (75.4, 1.00) & 0.930 (39.2, 1.00) \\
-per-record, $k = 20$ & 0.972 (57.2, 1.00) & 0.948 (39.3, 1.00) \\
-1.8 times, matched mix & 0.954 (197.8, 1.00) & 0.880 (1927.0, 0.93) \\
-1.8 times, uniform mix & 0.872 (267.7, 1.00) & 0.880 (1927.0, 0.93) \\
-third-action loss, canaries in the key & 0.922 (213.1, 1.00) & 0.708 (444.3, 1.00) \\
-third-action loss, canaries outside it & 0.000 (17.1, 0.00) & 0.708 (444.3, 1.00) \\
+per-record, $k = 1$ & 1.000 (225.5, 0.00) & 0.942 (39.0, 1.00) & 0.000 & 0.000 & 1.000 & 62.3 \\
+per-record, $k = 2$ & 0.980 (160.0, 0.02) & 0.946 (39.3, 1.00) & 0.000 & 0.000 & 1.000 & 62.1 \\
+per-record, $k = 5$ & 0.972 (106.0, 0.69) & 0.926 (38.9, 1.00) & 0.000 & 0.000 & 1.000 & 61.9 \\
+per-record, $k = 10$ & 0.954 (75.4, 1.00) & 0.930 (39.2, 1.00) & 0.000 & 0.000 & 1.000 & 61.7 \\
+per-record, $k = 20$ & 0.972 (57.2, 1.00) & 0.948 (39.3, 1.00) & 0.000 & 0.000 & 1.000 & 61.9 \\
+1.8 times, matched mix & 0.954 (197.8, 1.00) & 0.906 (1989.4, 0.92)$^{*}$ & 0.000 & 0.000 & 1.000 & 201.3 \\
+1.8 times, uniform mix & 0.872 (267.7, 1.00) & 0.880 (1927.0, 0.93) & 0.000 & 0.000 & 1.000 & 201.0 \\
+third-action loss, canaries in the key & 0.922 (213.1, 1.00) & 0.664 (370.2, 1.00)$^{*}$ & 0.000 & 0.000 & 1.000 & 232.9 \\
+third-action loss, canaries outside it & 0.000 (17.1, 0.00) & 0.708 (444.3, 1.00) & 0.000 & 0.000 & 1.000 & 233.0 \\
 \bottomrule
-\end{tabular}
-\par\smallskip{\footnotesize\raggedright Coverage (mean width, gap detection), exact matching, 500 replicates per row, $k$ canaries per episode. The matched mix draws canaries from the episode's own operations, the uniform mix draws each operation equally, and canaries outside the key sit on actions the loss rule does not touch. Post hoc. Source: \texttt{artifacts/robustness/baselines.json}.\par}
+\end{tabular}}
+\par\smallskip{\footnotesize\raggedright Coverage (mean width, gap detection), exact matching, 500 replicates per row, $k$ canaries per episode. The matched mix draws canaries from the episode's own operations, the uniform mix draws each operation equally, and canaries outside the key sit on actions the loss rule does not touch. The last four columns are the floor (AGENTS.md rule 5) on the same draw as the two columns before them, as coverage, and the mean count no witness saw: the trace's own count, the count of what any witness saw, and that count as a lower bound, which has no upper end in any replicate. The battery thins each replicate again for each kind of canary and stored the floor for none of those draws; the three rows were drawn again from its seeds and matched to the stored canary blocks (\texttt{scripts/floor\_rows\_canary.py}, D167). $^{*}$ The battery kept one \texttt{ll\_bic} block per loss, that of the kind of canary it ran last, and earlier versions of this table printed that block in both rows of the loss (1.8 times, matched mix: 0.880 (1927.0, 0.93); third-action loss, canaries in the key: 0.708 (444.3, 1.00)). The marked figures are \texttt{ll\_bic} fitted again on the row's own draw; the unmarked ones are the stored blocks, which the same refit reproduces. Post hoc. Sources: \texttt{artifacts/robustness/baselines.json}, \texttt{artifacts/floor/canary/baselines.json}.\par}

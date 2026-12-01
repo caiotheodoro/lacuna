@@ -519,6 +519,9 @@ TRANSFER_FLOOR_DRAWS = {
     "floor/rows/transfer-precision.json": "robustness/transfer-precision.json",
     "floor/summary/transfer-mechanism.json": "robustness/transfer-mechanism.json",
 }
+# The floor on the canary arm's own draws of the cheaper-checks battery
+# (scripts/floor_rows_canary.py, D167).
+FLOOR_CANARY = ("baselines", "baselines-bypass")
 NOT_SHIPPED = {
     **_POST_REVISION,
     **{
@@ -537,6 +540,15 @@ NOT_SHIPPED = {
             "the archived drafts' tables, which are not shipped; in the code repository"
         )
         for name, src in FLOOR_SUMMARY.items()
+    },
+    **{
+        f"floor/canary/{name}.json": (
+            "trust_trace, union_count and union_bound on the canary arm's own draws of "
+            f"robustness/{name}.json, drawn again, with ll_bic fitted again on each "
+            "(scripts/floor_rows_canary.py, D167), post hoc: read by an archived draft's "
+            "table, which is not shipped; in the code repository"
+        )
+        for name in FLOOR_CANARY
     },
     "paper_versions.json": (
         "git blob ids of the paper's build sources at each paper tag (D134): a record about "

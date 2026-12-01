@@ -236,8 +236,8 @@ def test_the_debt_list_only_shrinks(report):
         if name not in tables or set(rows) != set(tables[name]["floor_not_shown"])
     }
     assert not stale, f"tests/floor_debt.json is stale for: {stale}"
-    # D158's count (D144: 18, D135: 32, D125: 40); it goes down, not up
-    assert len(DEBT["paper_tables"]) <= 2
+    # D167's count (D158: 2, D144: 18, D135: 32, D125: 40); it goes down, not up
+    assert len(DEBT["paper_tables"]) <= 0
 
 
 def test_the_ledger_is_the_debt_list_and_every_row_has_a_computed_class(report, report_mod):
@@ -279,28 +279,38 @@ def test_a_floor_held_and_not_printed_needs_a_reason_in_words(report, report_mod
         assert f"- `{name}`: " in report_mod.OUT_MD.read_text()
 
 
-def test_the_built_papers_one_debt_table_has_its_floor_beside_it(report, report_mod):
-    """Of the tables paper/lacuna-v1.tex reads, one leaves floor rows out. The three rows
-    for its runs are printed in another table of the same paper, and the verdict artifact
-    it is drawn from holds the same floor cells as the analysis artifact."""
+def test_no_table_of_the_built_paper_leaves_the_floor_out(report, report_mod):
+    """Every table paper/lacuna-v1.tex reads that reports a method prints the three rows
+    (D167). The table of registered predictions was the last without them: its block is
+    the registered analysis's own floor cells on the runs its results are read on, the
+    same figures as the rows of `study5_s1` in the same paper."""
     d = report["debt"]
-    assert d["in_built_paper"] == ["study5_predictions"]
-    row = d["tables"]["study5_predictions"]
-    assert row["floor_printed_in"] == "study5_s1"
-    assert row["floor_printed_in_same_document"] is True
-    beside = report["paper_tables"]["study5_s1"]
-    assert beside["floor_shown"] == list(floor.FLOOR) and report_mod.BUILT in beside["read_by"]
+    assert d["in_built_paper"] == [] and d["tables"] == {}
+    built = {n: t for n, t in report["paper_tables"].items() if report_mod.BUILT in t["read_by"]}
+    assert "study5_predictions" in built and "study5_s1" in built
+    for name, t in built.items():
+        assert not t["reports_method"] or t["floor_shown"] == list(floor.FLOOR), name
     v = json.loads((ROOT / "artifacts/robustness/study5-verdicts.json").read_text())
     c = json.loads((ROOT / "artifacts/study5/confirm.json").read_text())
     est = c["by_condition"][v["condition"]]["estimators"]
+    ctl = c["by_condition"][v["control"]["condition"]]["estimators"]
     assert set(v["floors"]) == set(floor.FLOOR)
+    s1 = (ROOT / "paper/tables/study5_s1.tex").read_text().splitlines()
+    pred = (ROOT / "paper/tables/study5_predictions.tex").read_text().splitlines()
     for name, m in v["floors"].items():
         assert m == est[name], name
-    tex = (ROOT / "paper/tables/study5_s1.tex").read_text()
-    for name, m in v["floors"].items():
-        head = "\\texttt{" + report_mod.TEX_FLOOR[name] + "} & floor & "
-        line = next(x for x in tex.splitlines() if x.startswith(head))
-        assert line.startswith(f"{head}{m['covered']} & "), name
+        tex = "\\texttt{" + report_mod.TEX_FLOOR[name] + "}"
+        line = next(x for x in s1 if x.startswith(f"{tex} & floor & "))
+        assert line.startswith(f"{tex} & floor & {m['covered']} & "), name
+        # the predictions table: covered, Wilson interval, unbounded, covered in the control
+        wilson = f"{m['wilson_lo']:.3f} to {m['wilson_hi']:.3f}"
+        want = f"{tex} & {m['covered']} & {wilson} & {m['unbounded']} & {ctl[name]['covered']} \\\\"
+        assert want in pred, name
+        assert wilson in line  # and the two tables of the paper agree
+    runs = v["primary"]["coverage"]["runs"]
+    assert any(f"covered of {runs} in" in x for x in pred)
+    # the unflattering rows are printed as they are: the lower bound covers and says nothing
+    assert v["floors"]["union_bound"]["unbounded"] == runs == v["floors"]["union_bound"]["covered"]
 
 
 def test_a_configuration_name_is_not_read_as_a_method(report_mod):

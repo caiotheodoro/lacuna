@@ -364,7 +364,7 @@ Every file in `paper/tables/`. A table that reports a method and leaves a floor 
 | `bypass_posthoc` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `bypass_short` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `bypass_verdicts` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
-| `cheaper_canary` | yes | — | `trust_trace`, `union_count`, `union_bound` | floor rows left out; all three are in a source artifact |
+| `cheaper_canary` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `cheaper_checks` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `configs` | no | — | — | no method reported |
 | `confirm` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
@@ -398,7 +398,7 @@ Every file in `paper/tables/`. A table that reports a method and leaves a floor 
 | `study5_conditions` | no | — | — | no method reported |
 | `study5_host` | no | — | — | no method reported |
 | `study5_pools` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
-| `study5_predictions` | yes | `union_count` | `trust_trace`, `union_bound` | floor rows left out; all three are in a source artifact |
+| `study5_predictions` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `study5_s1` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `study5_set_aside` | no | — | — | no method reported |
 | `supplement` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
@@ -408,27 +408,15 @@ Every file in `paper/tables/`. A table that reports a method and leaves a floor 
 | `v1_earlier` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `worst` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 
-- floor rows left out; all three are in a source artifact: 2
-- floor shown: 41
+- floor shown: 43
 - no method reported: 8
 
 ## 6. The debt: each table that leaves a floor row out, and why
 
-2 tables report a method without all three floor rows (`docs/DECISIONS.md` D135, D144, D158). No row is invented to close one: a floor row is printed only where an artifact the table reads holds it for the same cells, where the summary the table is drawn from was computed from such cells and they are read and held to the summary's figures (D158), or where it was drawn again on the replicates of those cells and matched to them (D144, D158). The class is computed from the census of section 4, not typed.
+0 tables report a method without all three floor rows (`docs/DECISIONS.md` D135, D144, D158, D167). No row is invented to close one: a floor row is printed only where an artifact the table reads holds it for the same cells or runs, where the summary the table is drawn from was computed from such cells and they are read and held to the summary's figures (D158), or where it was drawn again on the replicates of those cells and matched to them (D144, D158; the canary arm's own draws, D167). The class is computed from the census of section 4, not typed.
 
-- **floor in a source artifact, not printed** (2): An artifact the table reads has all three rows. The omission needs a reason in words, held in tests/floor_debt.json, or the table is to print them.
+- **floor in a source artifact, not printed** (0): An artifact the table reads has all three rows. The omission needs a reason in words, held in tests/floor_debt.json, or the table is to print them.
 - **source artifacts hold part of the floor** (0): The analysis stored `union_count` beside the methods and neither `trust_trace` nor `union_bound`. The missing rows are in no artifact; they come only from running the analysis again over the recorded episodes.
 - **source artifacts hold estimator blocks and no floor row** (0): The battery stored the methods under test and not the floor. No floor row for these cells is in any artifact; they come only from running the battery again.
 - **drawn from a summary that holds no estimator block** (0): The table is drawn from a file of verdicts or derived figures with no per-estimator block, so there is no floor row to print from it.
 
-Read by the built paper (`paper/lacuna-v1.tex`): `study5_predictions`. Every other table below is read only by a draft in `paper/archive/`, which `make paper` does not build.
-
-| table | read by | left out | source artifacts (blocks with the floor / blocks) | class | printable without a rerun |
-|---|---|---|---|---|---|
-| `cheaper_canary` | `archive/lacuna.tex` | `trust_trace`, `union_count`, `union_bound` | `robustness/baselines.json` 70/70 | floor in a source artifact, not printed | `trust_trace`, `union_count`, `union_bound` |
-| `study5_predictions` | `lacuna-v1.tex` | `trust_trace`, `union_bound` | `study5/confirm.json` 12/12 | floor in a source artifact, not printed | `trust_trace`, `union_bound` |
-
-Reasons in words, from `tests/floor_debt.json`:
-
-- `cheaper_canary`: Both columns are scored on the canary arm's own thinned draw of each replicate (scripts/baselines_battery.py: `canary_joint@...` and `ll_bic@canary_world`). artifacts/robustness/baselines.json stores `trust_trace`, `union_count` and `union_bound` on the plain draw of the same replicate only, and no floor row keyed `@canary_world`. The stored rows are a different loss draw from the one these columns are paired on, so they are not printed as this table's floor; the floor on the canary draw comes only from running the battery again. `cheaper_checks` prints the plain-draw floor for three of this table's cells (per-record k = 5, 1.8 times, third-action).
-- `study5_predictions`: A table of the registered predictions and whether each was right, one row per prediction and none per estimator; `union_count` is named as P2's comparator. The coverage of the three floor rows on the same 277 runs is in `study5_s1`, from the same artifacts. The table is read by the built paper, whose sources are hashed in paper/lacuna-v1.build.json, so adding rows to it is a rebuild of the paper and is left to the owner. Floor printed in `study5_s1`, read by every document that reads this table: yes.

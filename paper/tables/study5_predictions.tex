@@ -12,4 +12,14 @@ control & no interval above the truth in \texttt{s0} & 0 of 58 & right \\
 \texttt{s2} & none made & described only & -- \\
 \bottomrule
 \end{tabular}}
-\par\smallskip{\footnotesize\raggedright Every result is on the runs left: 277 of the 300 planned \texttt{s1} runs (23 set aside on integrity) and 58 of the 60 planned \texttt{s0} runs. The registration marks the P1 prediction wrong if the coverage clause passes. Source: \texttt{artifacts/robustness/study5-verdicts.json}.\par}
+\par\medskip
+{\footnotesize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{@{}lrrrr@{}}
+\toprule
+floor, on the same runs & covered of 277 in \texttt{s1} & Wilson 95\% & unbounded & covered of 58 in \texttt{s0} \\
+\midrule
+\texttt{trust\_trace} & 0 & 0.000 to 0.014 & 0 & 58 \\
+\texttt{union\_count} & 2 & 0.002 to 0.026 & 0 & 58 \\
+\texttt{union\_bound} & 277 & 0.986 to 1.000 & 277 & 58 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize\raggedright Every result is on the runs left: 277 of the 300 planned \texttt{s1} runs (23 set aside on integrity) and 58 of the 60 planned \texttt{s0} runs. The registration marks the P1 prediction wrong if the coverage clause passes. Source: \texttt{artifacts/robustness/study5-verdicts.json}. Lower block: the floor (AGENTS.md rule 5) on the runs the results above are read on: the trace's own count, the count of what any witness saw, and that count as a lower bound, which has no upper end in any run. None carries a prediction. They are the registered analysis's own rows, as in Table~\ref{tab:s1}: \texttt{artifacts/study5/confirm.json}.\par}

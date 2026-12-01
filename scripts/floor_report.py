@@ -687,28 +687,31 @@ def markdown(r: dict) -> str:
     w("")
     w(
         f"{len(d['tables'])} tables report a method without all three floor rows "
-        "(`docs/DECISIONS.md` D135, D144, D158). No row is invented to close one: a floor "
-        "row is printed only where an artifact the table reads holds it for the same cells, "
-        "where the summary the table is drawn from was computed from such cells and they "
-        "are read and held to the summary's figures (D158), or where it was drawn again on "
-        "the replicates of those cells and matched to them (D144, D158). The class is "
-        "computed from the census of section 4, not typed."
+        "(`docs/DECISIONS.md` D135, D144, D158, D167). No row is invented to close one: a "
+        "floor row is printed only where an artifact the table reads holds it for the same "
+        "cells or runs, where the summary the table is drawn from was computed from such "
+        "cells and they are read and held to the summary's figures (D158), or where it was "
+        "drawn again on the replicates of those cells and matched to them (D144, D158; the "
+        "canary arm's own draws, D167). The class is computed from the census of section 4, "
+        "not typed."
     )
     w("")
     for k, v in d["classes"].items():
         w(f"- **{k}** ({d['tally'].get(k, 0)}): {v}")
     w("")
     built = ", ".join(f"`{n}`" for n in d["in_built_paper"]) or "none"
-    w(
-        f"Read by the built paper (`paper/{BUILT}`): {built}. Every other table below is read "
-        "only by a draft in `paper/archive/`, which `make paper` does not build."
-    )
-    w("")
-    w(
-        "| table | read by | left out | source artifacts (blocks with the floor / blocks) "
-        "| class | printable without a rerun |"
-    )
-    w("|---|---|---|---|---|---|")
+    if d["tables"]:
+        w(
+            f"Read by the built paper (`paper/{BUILT}`): {built}. Every other table below is "
+            "read only by a draft in `paper/archive/`, which `make paper` does not build."
+        )
+        w("")
+    if d["tables"]:
+        w(
+            "| table | read by | left out | source artifacts (blocks with the floor / blocks) "
+            "| class | printable without a rerun |"
+        )
+        w("|---|---|---|---|---|---|")
     for name, t in d["tables"].items():
         src = (
             "; ".join(
