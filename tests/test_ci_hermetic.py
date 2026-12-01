@@ -181,6 +181,8 @@ def test_the_shares_check_is_allowed_in_one_form_only(bad):
         "docker compose -f rig/compose.yaml up -d",
         "uv run python scripts/rig_run.py --run smoke",
         "make rig-smoke",
+        "make rig-smoke-record",
+        "make rig-status",
         "make dist-check",
         "make repro-fresh",
         "make release-bundle",

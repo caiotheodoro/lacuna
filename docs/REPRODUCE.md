@@ -12,6 +12,8 @@ record gave. The decision trail on reproduction is D60 and D119 to D121 in
 | `make paper` | [`tectonic`](https://tectonic-typesetting.github.io/) | Downloads its TeX bundle on the first build. |
 | `make paper-check` | `pdftotext` (poppler-utils) | It reads the built PDF; without it the target fails, it does not skip. |
 | `make rig-smoke` | `docker` | Not part of any target below. |
+| `make rig-smoke-record` | `docker`, GNU `time` at `/usr/bin/time` | Runs `make rig-smoke` and writes its record. Not part of any target below. |
+| `make rig-status` | nothing more | Reads the records and the tree; starts nothing. |
 
 No key and no GPU. `make validate` needs no network after `make install`.
 
@@ -138,6 +140,7 @@ What passed, what was fixed and what did not finish:
 |---|---|---|
 | `make rig-smoke` | passed, integrity ok, at commit `b9da59d` | `tests/fixtures/repro/rig_smoke.json` (`scripts/repro_record.py rig-smoke`) |
 | `make rig-smoke`, at the wave-4 tip (D164) | passed, integrity ok, exit 0, at commit `ef56b0e`, from a clean clone, on 2026-12-01 UTC. The files of `rig/`, the driver and the lock file are the ones the first record ran; the source the image is built from differs from that record's, and the counts printed are the same in both records. One unstressed run of scripted sessions with no model: a check that the rig starts, runs and passes its integrity check on this machine, not a measurement, and it says nothing about study 5's runs | `tests/fixtures/repro/rig_smoke_ef56b0e.json` (`scripts/repro_record.py rig-smoke --log`; the record carries the run's wall-clock time) |
+| `make rig-smoke`, at the wave-5 tip (D173) | passed, integrity ok, exit 0, at commit `61f205b`, from a new clone with nothing changed, on 2026-12-01 UTC, one run. `uv.lock` is not the one the record of `ef56b0e` ran (D163 changed it); the source, the files of `rig/`, the driver, the images and the counts printed are the same in both records. The lock file feeds the driver's interpreter on the host and is not copied into the image, so the containers are the ones the earlier record ran. One unstressed run of scripted sessions with no model: a check that the rig starts, runs and passes its integrity check on this machine, not a measurement, and it says nothing about study 5's runs | `tests/fixtures/repro/rig_smoke_61f205b.json` (`scripts/repro_record.py rig-smoke --log`; the record carries the run's wall-clock time) |
 | `make repro-headline` | passed as `envelope`, not exact: H1-H4, `fin_mid` and the estimators with no W1:W2 term match; cells at `fin_mid_rho100` differ inside D121's envelope | none committed: the run's report was not kept |
 | `make repro-fresh` at `265db20` | `paper` failed: the committed `paper/lacuna-v1.build.json` named an epoch earlier than the merge `b9da59d`, the last commit touching the paper's sources. Fixed in `d2bf463` by recording the build | none committed |
 | `make repro-fresh` at `d2bf463` | install, lint, test, privacy-gate, card, tables, figures, paper, paper-check and dist-check passed; `repro-headline` and `dataset` had not finished when the work was stopped | none committed: no report is written until the run ends |
@@ -156,11 +159,33 @@ Friction that is the machine's, not the repository's:
   `docker pull <image>@sha256:...` before the build). A pull by digest is
   content-addressed, so the images are the pinned ones; the record's image ids are
   checked against `rig/compose.yaml` by `tests/test_repro_record.py`.
-- A rig-smoke record is about the tree it ran. `uv run python scripts/repro_record.py
-  rig-status` says, for each record, whether the source the image is built from, the
-  driver, the lock file and the files of `rig/` are still the ones this tree holds, and
-  exits 1 if no record ran this tree's rig. It reads files and needs no docker. No test
-  demands a current record: `make validate` has no docker to make one with.
+- A rig-smoke record is about the tree it ran. `make rig-status` (`uv run python
+  scripts/repro_record.py rig-status`) compares, for each record, the four things a
+  run's manifest hashes with the files this tree holds, and says where each sits:
+  - in the containers: the source the image is built from (`src`) and the files of
+    `rig/` (compose file, Dockerfile, hashed requirements, `rig/config`);
+  - on the host: the driver `scripts/rig_run.py` and `uv.lock`, which the driver's
+    interpreter takes its packages from. `rig/Dockerfile` does not copy the lock file;
+    the image's packages are those of `rig/requirements.txt`.
+
+  `ran_this_tree` is true when all four are equal. It is about those hashes and not the
+  commit: a commit that changes none of them leaves a record current, and
+  `commit_is_head` says separately whether the record's commit is `HEAD`.
+  `same_in_the_containers` and `same_on_the_host` say on which side a difference is; a
+  record that differs in `lock_sha256` alone ran the containers this tree would run,
+  with a driver whose packages may differ. The command exits 1 if no record has all four
+  equal and 0 otherwise. Exit 0 says that a run of these inputs is on record and passed
+  when it was made. It does not say the rig runs now: the command starts nothing, does
+  not ask docker, and does not compare the docker version, the machine or whether the
+  working copy is clean. It needs no docker. No test demands a current record:
+  `make validate` has no docker to make one with, and any change under `src`, to the
+  driver or to `uv.lock` makes every record on file one of an earlier tree until the
+  target is run again.
+- `make rig-smoke-record` runs `make rig-smoke` under GNU `time -v` and writes the
+  record, named by `HEAD`, when the run exits 0 with the integrity check ok; a failed
+  run writes none. It refuses a working copy with an uncommitted change under `src`,
+  `rig`, `scripts` or to `uv.lock`, and does not write over a record on file. A new record is named in the table above and in
+  `tests/test_repro_record.py`, or `make test` fails (D173).
 - Until D162, after a merge that touched `paper/lacuna-v1.tex`, `refs.bib`, `tables` or
   `figures`, `make paper` took `SOURCE_DATE_EPOCH` from the merge commit, which does not
   exist while the merge is being made, and the build had to be recorded in a commit after
