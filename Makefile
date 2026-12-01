@@ -1,4 +1,6 @@
 # Targets are the table of contents. validate needs no key, no GPU, no network.
+# It does need the clone's whole history and its tags (the dataset validator's freeze check
+# reads both; D163, D169): `git clone --depth 1` is not enough, and CI fetches all of it.
 # PYTHONPATH: uv's editable .pth is flagged hidden on macOS and Python 3.13 skips it.
 export PYTHONPATH := $(CURDIR)/src
 # macOS tar and cp write a `._name` beside each file that has extended attributes unless

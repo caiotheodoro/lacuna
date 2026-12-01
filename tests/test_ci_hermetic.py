@@ -65,6 +65,30 @@ def test_workflow_installs_then_validates():
     assert runs == ["make install", "make validate"], runs
 
 
+def test_the_checkout_has_the_history_and_the_tags_and_the_limit_is_not_the_gate():
+    """What the gate reads from git must be in the checkout CI makes (D169).
+
+    The dataset validator's freeze check reads the commit that last touched each
+    registration and the `prereg-*` tags; `actions/checkout`'s default is one commit and no
+    tag, where that check fails and the mutation tests with it. The time limit is held
+    above what the gate was measured to take on the runner, so a healthy run is not
+    cancelled as the run of `61f205b` was; the pinned kernel is the one the regenerated
+    records were made on.
+    """
+    text = WORKFLOW.read_text()
+    checkout = re.search(r"(?m)^(\s*)- uses: actions/checkout@\S+\n((?:\1  \s*\S.*\n)+)", text)
+    assert checkout, "the checkout step has no `with:`, so it is one commit deep"
+    opts = dict(re.findall(r"(?m)^\s*([a-z-]+):\s*(\S+)\s*$", checkout.group(2)))
+    assert opts.get("fetch-depth") == "0", opts
+    assert opts.get("fetch-tags") == "true", opts
+    limits = [int(n) for n in re.findall(r"(?m)^\s*timeout-minutes:\s*(\d+)\s*$", text)]
+    assert len(limits) == 1 and 45 <= limits[0] <= 120, limits
+    assert re.findall(r"(?m)^\s*OPENBLAS_CORETYPE:\s*(\S+)\s*$", text) == ["Haswell"]
+    # Nothing in the workflow may narrow the gate or let a failure through.
+    for word in ("continue-on-error", "pytest", " -k ", "--deselect", "--ignore", "|| true"):
+        assert word not in text, word
+
+
 def test_validate_target_stays_offline():
     commands = _expanded_validate()
     joined = "\n".join(commands)
