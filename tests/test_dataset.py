@@ -530,8 +530,9 @@ def test_every_study5_artifact_is_placed_and_six_ship():
     # 52 until D129 added the placebo's; 53 until D133 added the one on separate outages;
     # 54 until D140 added the analysis made again from the deposit; 55 until D145 added the
     # one on what shared sessions do to posthoc6's p-values; 56 until D153 added the sealed
-    # intervals against the exact profile.
-    assert len(study5) == 57
+    # intervals against the exact profile; 57 until D159 added the one on the runs set
+    # aside, the order made and the session share.
+    assert len(study5) == 58
     assert {n for n in study5 if n in build.SHIPPED_RESULTS} == set(S5_SHIPPED)
     assert all(
         n in build.NOT_SHIPPED and build.NOT_SHIPPED[n].strip()

@@ -88,7 +88,12 @@ telemetry pipeline, in one rig, at those outage lengths. What goes with the row:
   independent runs; under D112's model of session terms the null is not widened at any
   share of variance given to sessions; and a bound over the worst arrangement of the
   overlap leaves the reading as it was. The limits are stated with the generated tables in
-  `docs/STUDY5-DEPENDENCE.md`. The coverage bound's own caveat on shared sessions is not
+  `docs/STUDY5-DEPENDENCE.md`. A second pass (D159, post hoc) puts the runs set aside back
+  with errors nobody measured, placed as adversely as they can be: the sign of the
+  correlation holds in both conditions, and in `s2` its size and the smallness of its
+  p-value do not hold as firmly as the runs kept suggest. It also finds the session model
+  not shown to fit that estimate's error in `s2`; tables and limits are in
+  `docs/STUDY5-DEPENDENCE-2.md`. The coverage bound's own caveat on shared sessions is not
   touched by this.
 - What the end state hides is by the author's design: the author wrote the task mix and
   its weights, and chose the estimator and the condition after a pilot on the same rig.
