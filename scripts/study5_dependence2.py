@@ -1,4 +1,4 @@
-"""Three things D145 left open about posthoc6's permutation p-values. Post hoc; D151.
+"""Three things D145 left open about posthoc6's permutation p-values. Post hoc; D159.
 
 Not registered, no criterion, chosen knowing the results, and no verdict depends on it.
 
@@ -66,7 +66,7 @@ BLOCKS = (2, 4, 8)
 SEED = 20261202
 ALPHA = 0.05
 NOTE = (
-    "Post hoc (docs/DECISIONS.md D151): computed after the verdicts of study 5 were read, "
+    "Post hoc (docs/DECISIONS.md D159): computed after the verdicts of study 5 were read, "
     "knowing the results, with no registered criterion. No verdict depends on it. It "
     "follows D145's sensitivity analysis of the permutation p-values of "
     "study5-posthoc6.json (D133), which were themselves post hoc, into three limits D145 "

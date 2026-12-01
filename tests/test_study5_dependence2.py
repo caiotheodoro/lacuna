@@ -1,4 +1,4 @@
-"""scripts/study5_dependence2.py: the runs set aside, the order made, the session share (D151)."""
+"""scripts/study5_dependence2.py: the runs set aside, the order made, the session share (D159)."""
 
 from __future__ import annotations
 
@@ -213,7 +213,7 @@ def test_the_sealed_files_and_the_earlier_artifacts_are_read_and_not_written():
 def test_the_decision_entry_quotes_the_artifact(made):
     out, _ = made
     text = (ROOT / "docs" / "DECISIONS.md").read_text()
-    entry = text[text.index("**D151. ") :]
+    entry = text[text.index("**D159. ") :]
     for b in out["by_condition"].values():
         w = b["did_being_set_aside_go_with_the_overlap_or_the_sessions"]
         figures = [

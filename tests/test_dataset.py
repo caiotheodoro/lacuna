@@ -529,7 +529,7 @@ def test_every_study5_artifact_is_placed_and_six_ship():
     # D118 added the post hoc artifact after that; 51 until D126 added the sensitivity checks;
     # 52 until D129 added the placebo's; 53 until D133 added the one on separate outages;
     # 54 until D140 added the analysis made again from the deposit; 55 until D145 added the
-    # one on what shared sessions do to posthoc6's p-values; 56 until D151 added the one on
+    # one on what shared sessions do to posthoc6's p-values; 56 until D159 added the one on
     # the runs set aside, the order made and the session share.
     assert len(study5) == 57
     assert {n for n in study5 if n in build.SHIPPED_RESULTS} == set(S5_SHIPPED)
