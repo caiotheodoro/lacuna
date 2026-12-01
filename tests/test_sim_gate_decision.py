@@ -1,6 +1,6 @@
 """`scripts/sim_gate_decision.py` and its record: what each way of settling the gate that
 compares a 0/0 (D165) would change, that none of them is adopted, and that the artifact
-and the estimator are the ones the record was made on (D169)."""
+and the estimator are the ones the record was made on (D175)."""
 
 from __future__ import annotations
 
