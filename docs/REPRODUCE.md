@@ -112,6 +112,7 @@ What passed, what was fixed and what did not finish:
 | Target | Outcome | Record |
 |---|---|---|
 | `make rig-smoke` | passed, integrity ok, at commit `b9da59d` | `tests/fixtures/repro/rig_smoke.json` (`scripts/repro_record.py rig-smoke`) |
+| `make rig-smoke`, at the wave-4 tip (D162) | passed, integrity ok, exit 0, at commit `ef56b0e`, from a clean clone, on 2026-12-01 UTC. The files of `rig/`, the driver and the lock file are the ones the first record ran; the source the image is built from differs from that record's, and the counts printed are the same in both records. One unstressed run of scripted sessions with no model: a check that the rig starts, runs and passes its integrity check on this machine, not a measurement, and it says nothing about study 5's runs | `tests/fixtures/repro/rig_smoke_ef56b0e.json` (`scripts/repro_record.py rig-smoke --log`; the record carries the run's wall-clock time) |
 | `make repro-headline` | passed as `envelope`, not exact: H1-H4, `fin_mid` and the estimators with no W1:W2 term match; cells at `fin_mid_rho100` differ inside D121's envelope | none committed: the run's report was not kept |
 | `make repro-fresh` at `265db20` | `paper` failed: the committed `paper/lacuna-v1.build.json` named an epoch earlier than the merge `b9da59d`, the last commit touching the paper's sources. Fixed in `d2bf463` by recording the build | none committed |
 | `make repro-fresh` at `d2bf463` | install, lint, test, privacy-gate, card, tables, figures, paper, paper-check and dist-check passed; `repro-headline` and `dataset` had not finished when the work was stopped | none committed: no report is written until the run ends |
@@ -129,6 +130,11 @@ Friction that is the machine's, not the repository's:
   `docker pull <image>@sha256:...` before the build). A pull by digest is
   content-addressed, so the images are the pinned ones; the record's image ids are
   checked against `rig/compose.yaml` by `tests/test_repro_record.py`.
+- A rig-smoke record is about the tree it ran. `uv run python scripts/repro_record.py
+  rig-status` says, for each record, whether the source the image is built from, the
+  driver, the lock file and the files of `rig/` are still the ones this tree holds, and
+  exits 1 if no record ran this tree's rig. It reads files and needs no docker. No test
+  demands a current record: `make validate` has no docker to make one with.
 - After a merge that touches `paper/lacuna-v1.tex`, `refs.bib`, `tables` or `figures`,
   `make paper` takes `SOURCE_DATE_EPOCH` from the merge commit, which does not exist
   while the merge is being made. The build is recorded in a commit after the merge.
