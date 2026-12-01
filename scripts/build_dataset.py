@@ -496,7 +496,7 @@ NOT_SHIPPED = {
     ),
     "dataset_tests/profile.json": (
         "how long this dataset's own tests took on one machine, and that they give the same "
-        "outcomes with and without the tests' memo (D140): a record about the checks, not a "
+        "outcomes with and without the tests' memo (D141): a record about the checks, not a "
         "result; in the code repository"
     ),
     "study5/confirm.json": (

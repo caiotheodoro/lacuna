@@ -294,7 +294,7 @@ NOT_SHIPPED = {
     "paper_versions.json",
     "study6/registration-draft.json",
     "release/manifest.json",
-    # Timings of the dataset tests (D140): a record about the checks, not a result.
+    # Timings of the dataset tests (D141): a record about the checks, not a result.
     "dataset_tests/profile.json",
     *STUDY4_RESULTS,
     *STUDY5_NOT_SHIPPED,
