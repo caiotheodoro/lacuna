@@ -92,8 +92,58 @@ def test_the_profile_names_every_estimator_the_sweep_scores():
     assert p["projected_cpu_seconds"] == round(per_rep * p["sweep_reps"], 1)
 
 
-def test_the_rig_smoke_record_ran_the_committed_rig_with_the_pinned_images():
-    rec = _load("rig_smoke.json")
+RIG_RECORDS = sorted(p.name for p in FIXTURES.glob("rig_smoke*.json"))
+
+
+def test_the_rig_records_on_file_are_the_two_the_documents_name():
+    # docs/REPRODUCE.md names each by its file; a record added or removed is named there.
+    assert RIG_RECORDS == ["rig_smoke.json", "rig_smoke_ef56b0e.json"]
+    text = (ROOT / "docs" / "REPRODUCE.md").read_text()
+    for name in RIG_RECORDS:
+        rec = _load(name)
+        row = next(ln for ln in text.splitlines() if f"`tests/fixtures/repro/{name}`" in ln)
+        assert "`make rig-smoke`" in row and f"`{rec['commit'][:7]}`" in row, name
+
+
+def test_the_time_of_a_rig_smoke_run_is_read_from_a_log_that_shows_it_passed():
+    ok = ' "integrity": "ok"\n}\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:50.00\n'
+    ok += "\tUser time (seconds): 2.5\n\tExit status: 0\n"
+    assert rr.rig_timing_from_log(ok) == {
+        "command": "make rig-smoke",
+        "exit_status": 0,
+        "gnu_time": {"elapsed_wall_clock": "0:50.00", "user_seconds": 2.5},
+    }
+    for broken in (
+        ok.replace('"ok"', '"failed"'),
+        ok.replace("Exit status: 0", "Exit status: 2"),
+        ok.replace("Elapsed (wall clock)", "Elapsed"),
+    ):
+        with pytest.raises(SystemExit):
+            rr.rig_timing_from_log(broken)
+
+
+def test_the_tree_hashes_of_the_status_are_the_ones_the_run_driver_takes():
+    spec = importlib.util.spec_from_file_location("rig_run_for_status", ROOT / "scripts/rig_run.py")
+    drv = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(drv)
+    tree = rr.rig_tree()
+    assert tree["source_sha256"] == drv.tree_hash(ROOT, drv.source_files())
+    assert tree["driver_sha256"] == drv.sha256_file(ROOT / "scripts" / "rig_run.py")
+    rig = ROOT / "rig"
+    files = [drv.COMPOSE, rig / "Dockerfile", rig / "requirements.txt", *rig.glob("config/*")]
+    assert tree["configs"] == drv.config_hashes(rig, files)
+    # A record that ran these is said to have run this tree; change one and it is not.
+    rec = {"commit": "c" * 40, **tree}
+    assert rr.rig_status(rec, tree) == {"commit": "c" * 40, "ran_this_tree": True, "differs": []}
+    for key in tree:
+        other = {**rec, key: "x"}
+        assert rr.rig_status(other, tree)["differs"] == [key]
+        assert rr.rig_status(other, tree)["ran_this_tree"] is False
+
+
+@pytest.mark.parametrize("name", RIG_RECORDS)
+def test_the_rig_smoke_record_ran_the_committed_rig_with_the_pinned_images(name):
+    rec = _load(name)
     rig = ROOT / "rig"
     paths = [rig / name for name in rec["configs"]]
     assert rec["configs"] == config_hashes(rig, paths)
@@ -108,3 +158,9 @@ def test_the_rig_smoke_record_ran_the_committed_rig_with_the_pinned_images():
     h = rec["headline"]
     assert h["actions_in_ledger"] == h["plane_a"]["actions"] + h["plane_b"]["actions"]
     assert h["union_count"] <= h["actions_in_ledger"]
+    # The three services built from this repository ran one image.
+    assert len({rec["images"][s] for s in ("kernel", "mcp-a", "mcp-b")}) == 1
+    took = rec.get("timing")
+    if took:
+        assert took["command"] == "make rig-smoke" and took["exit_status"] == 0
+        assert "elapsed_wall_clock" in took["gnu_time"]
