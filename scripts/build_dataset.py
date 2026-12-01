@@ -576,6 +576,11 @@ NOT_SHIPPED = {
         "machine, post hoc (D140), written after the dataset revision that carries study 5; "
         f"held for the next revision; {_S5_REPO}"
     ),
+    "robustness/study5-exact-profile.json": (
+        "the sealed intervals of study 5's registered estimator against the exact profile of "
+        "its model, post hoc (D151), written after the dataset revision that carries study 5; "
+        f"held for the next revision; {_S5_REPO}"
+    ),
     "robustness/study5-dependence-sensitivity.json": (
         "what shared sessions do to the permutation p-values of study5-posthoc6.json, post "
         "hoc (D145), written after the dataset revision that carries study 5; held for the "
