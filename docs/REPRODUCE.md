@@ -132,6 +132,10 @@ Friction that is the machine's, not the repository's:
 - After a merge that touches `paper/lacuna-v1.tex`, `refs.bib`, `tables` or `figures`,
   `make paper` takes `SOURCE_DATE_EPOCH` from the merge commit, which does not exist
   while the merge is being made. The build is recorded in a commit after the merge.
+  The same holds for a plain commit on those paths: the epoch is the commit's own time.
+  `tests/test_paper_build_epoch.py` (D162) fails in `make validate` at a full clone whose
+  build record names another epoch than the one `make paper` would use there; it builds
+  nothing and says nothing of the PDF's bytes, which only the `paper` step checks.
 
 ## Study 5's sealed analysis, made again from the deposit (D140, post hoc)
 
