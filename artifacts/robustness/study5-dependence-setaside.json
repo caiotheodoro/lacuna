@@ -1,0 +1,432 @@
+{
+ "note": "Post hoc (docs/DECISIONS.md D151): computed after the verdicts of study 5 were read, knowing the results, with no registered criterion. No verdict depends on it. It follows D145's sensitivity analysis of the permutation p-values of study5-posthoc6.json (D133), which were themselves post hoc, into three limits D145 named. Part D's interval is over errors nobody measured, for runs the registered integrity rule set aside: it is a bound on what those runs could have done to the rank correlation, not an estimate with them in, and it does not put them back into any registered figure. Nothing here is a test of a mechanism.",
+ "post_hoc": true,
+ "what_is_examined": "by_condition.*.*.overlap_against_error.p_two_sided of artifacts/robustness/study5-posthoc6.json",
+ "limits": [
+  "Part D places the errors of the runs set aside at values distinct from each other and from every kept run's error; a completion with new ties is not in the interval. It uses the overlap the plan gives a run set aside, and for some of those runs the containers' clock was far from the driver's, so the overlap as it happened is not known.",
+  "Part D bounds Spearman's rho and its permutation p-value. It bounds no interval's coverage and no mean error; scripts/study5_sensitivity.py (D126) has the tipping point for coverage.",
+  "Part D's two tests of whether being set aside went with the overlap or with the sessions have few runs set aside to work with; a p-value that is not small does not show that the set-aside was at random.",
+  "Part E takes the order of the plan (scripts/study5_runs.py makes runs one at a time in that order) as the order made; no clock time of a run is read. Blocks of consecutive runs take out a drift that is slow against a block and nothing faster.",
+  "Part F's estimate is D112's, under the additive session model, of the error as it is; where the error goes with the overlap that share of its variance is in the denominator too.",
+  "A session whose weight depends on the outage, and a term for a pair of sessions, are still not examined. The overlap was chosen as a variable after the results were seen, which no p-value repairs. One rig."
+ ],
+ "permutations": 10000,
+ "smallest_p_the_permutations_can_give": 0.0001,
+ "blocks": [
+  2,
+  4,
+  8
+ ],
+ "by_condition": {
+  "s1": {
+   "runs_planned": 300,
+   "runs_kept": 277,
+   "runs_set_aside": 23,
+   "runs_set_aside_by_pool": {
+    "ds": 8,
+    "glm": 6,
+    "mix": 9
+   },
+   "did_being_set_aside_go_with_the_overlap_or_the_sessions": {
+    "overlap_s_median_of_runs_kept": 30.459,
+    "overlap_s_median_of_runs_set_aside": 31.268,
+    "set_aside_by_quarter_of_overlap": [
+     6,
+     4,
+     6,
+     7
+    ],
+    "set_aside_against_overlap": {
+     "what": "rank correlation within pools of the overlap with being set aside, over all planned runs; being set aside permuted among the runs of a pool",
+     "rho_of_ranks_within_pools": 0.002,
+     "p_two_sided": 0.9799,
+     "permutations": 10000,
+     "seed": 20261202
+    },
+    "set_aside_against_sessions": {
+     "what": "D112's estimator (study5_posthoc3.dependence) with being set aside in place of an outcome, over all planned runs: the share of its variance that goes with which sessions a run drew",
+     "rho": 0.0098,
+     "p_one_sided": 0.4452,
+     "permutations": 10000,
+     "seed": 20261203
+    }
+   },
+   "order_made": {
+    "overlap_against_order_made": {
+     "rho": 0.0,
+     "p_two_sided": 0.9994,
+     "seed": 20261702
+    },
+    "by_estimator": {
+     "without_the_end_state": {
+      "estimator": "chapman_sa",
+      "error_against_order_made": {
+       "rho": -0.017,
+       "p_two_sided": 0.7761,
+       "seed": 20261802
+      },
+      "permuted_within_blocks_of_consecutive_runs": {
+       "2": {
+        "rho": -0.84,
+        "p_two_sided": 0.0001,
+        "seed": 20261804,
+        "smallest_block": 138
+       },
+       "4": {
+        "rho": -0.839,
+        "p_two_sided": 0.0001,
+        "seed": 20261806,
+        "smallest_block": 69
+       },
+       "8": {
+        "rho": -0.832,
+        "p_two_sided": 0.0001,
+        "seed": 20261810,
+        "smallest_block": 34
+       }
+      },
+      "permuted_within_pool_and_quarter_of_the_sequence": {
+       "rho": -0.819,
+       "p_two_sided": 0.0001,
+       "seed": 20261852,
+       "smallest_cell": 22
+      },
+      "largest_p_over_the_blockings": 0.0001
+     },
+     "registered": {
+      "estimator": "ll_sa_hom",
+      "error_against_order_made": {
+       "rho": -0.016,
+       "p_two_sided": 0.7848,
+       "seed": 20261902
+      },
+      "permuted_within_blocks_of_consecutive_runs": {
+       "2": {
+        "rho": 0.014,
+        "p_two_sided": 0.8149,
+        "seed": 20261904,
+        "smallest_block": 138
+       },
+       "4": {
+        "rho": 0.011,
+        "p_two_sided": 0.8606,
+        "seed": 20261906,
+        "smallest_block": 69
+       },
+       "8": {
+        "rho": 0.013,
+        "p_two_sided": 0.8451,
+        "seed": 20261910,
+        "smallest_block": 34
+       }
+      },
+      "permuted_within_pool_and_quarter_of_the_sequence": {
+       "rho": -0.002,
+       "p_two_sided": 0.9691,
+       "seed": 20261952,
+       "smallest_cell": 22
+      },
+      "largest_p_over_the_blockings": 0.9691
+     }
+    }
+   },
+   "by_estimator": {
+    "without_the_end_state": {
+     "estimator": "chapman_sa",
+     "runs_kept_only": {
+      "spearman_rho": -0.847,
+      "rho_of_ranks_within_pools": -0.838,
+      "tied_errors": 3
+     },
+     "set_aside_runs_put_back": {
+      "ranks_over_all_runs": {
+       "rho_lowest": -0.861,
+       "rho_highest": -0.608,
+       "p_two_sided_at_the_lowest": 0.0001,
+       "p_two_sided_at_the_highest": 0.0001,
+       "seed": 20262203,
+       "sign_fixed": true,
+       "largest_p_over_completions": 0.0001,
+       "reading": "below 0.05 whatever the runs set aside would have shown"
+      },
+      "ranks_within_pools": {
+       "rho_lowest": -0.854,
+       "rho_highest": -0.596,
+       "p_two_sided_at_the_lowest": 0.0001,
+       "p_two_sided_at_the_highest": 0.0001,
+       "seed": 20262204,
+       "sign_fixed": true,
+       "largest_p_over_completions": 0.0001,
+       "reading": "below 0.05 whatever the runs set aside would have shown"
+      },
+      "errors_placed_at_random": {
+       "placements": 2000,
+       "seed": 20262205,
+       "rho_median": -0.781,
+       "rho_2.5_percent": -0.813,
+       "rho_97.5_percent": -0.746
+      }
+     },
+     "session_share_of_the_error": {
+      "rho_s": -0.1497,
+      "rho_s_upper_95": 0.0335,
+      "p_one_sided": 0.9143,
+      "permutations": 10000,
+      "seed": 20262209,
+      "against_d145_s_grid": "the estimate and its upper limit are on D145's grid, or below it"
+     }
+    },
+    "registered": {
+     "estimator": "ll_sa_hom",
+     "runs_kept_only": {
+      "spearman_rho": 0.015,
+      "rho_of_ranks_within_pools": 0.013,
+      "tied_errors": 2
+     },
+     "set_aside_runs_put_back": {
+      "ranks_over_all_runs": {
+       "rho_lowest": -0.099,
+       "rho_highest": 0.13,
+       "p_two_sided_at_the_lowest": 0.0813,
+       "p_two_sided_at_the_highest": 0.0242,
+       "seed": 20263203,
+       "sign_fixed": false,
+       "largest_p_over_completions": null,
+       "reading": "the sign of rho is not fixed by the runs kept; no completion is ruled out"
+      },
+      "ranks_within_pools": {
+       "rho_lowest": -0.106,
+       "rho_highest": 0.133,
+       "p_two_sided_at_the_lowest": 0.0665,
+       "p_two_sided_at_the_highest": 0.0187,
+       "seed": 20263204,
+       "sign_fixed": false,
+       "largest_p_over_completions": null,
+       "reading": "the sign of rho is not fixed by the runs kept; no completion is ruled out"
+      },
+      "errors_placed_at_random": {
+       "placements": 2000,
+       "seed": 20263205,
+       "rho_median": 0.016,
+       "rho_2.5_percent": -0.018,
+       "rho_97.5_percent": 0.048
+      }
+     },
+     "session_share_of_the_error": {
+      "rho_s": 0.0559,
+      "rho_s_upper_95": 0.2347,
+      "p_one_sided": 0.299,
+      "permutations": 10000,
+      "seed": 20263209,
+      "against_d145_s_grid": "the estimate and its upper limit are on D145's grid, or below it"
+     }
+    }
+   }
+  },
+  "s2": {
+   "runs_planned": 60,
+   "runs_kept": 51,
+   "runs_set_aside": 9,
+   "runs_set_aside_by_pool": {
+    "ds": 3,
+    "glm": 3,
+    "mix": 3
+   },
+   "did_being_set_aside_go_with_the_overlap_or_the_sessions": {
+    "overlap_s_median_of_runs_kept": 11.452,
+    "overlap_s_median_of_runs_set_aside": 6.555,
+    "set_aside_by_quarter_of_overlap": [
+     2,
+     5,
+     0,
+     2
+    ],
+    "set_aside_against_overlap": {
+     "what": "rank correlation within pools of the overlap with being set aside, over all planned runs; being set aside permuted among the runs of a pool",
+     "rho_of_ranks_within_pools": -0.11,
+     "p_two_sided": 0.4235,
+     "permutations": 10000,
+     "seed": 20271202
+    },
+    "set_aside_against_sessions": {
+     "what": "D112's estimator (study5_posthoc3.dependence) with being set aside in place of an outcome, over all planned runs: the share of its variance that goes with which sessions a run drew",
+     "rho": 0.1569,
+     "p_one_sided": 0.3529,
+     "permutations": 10000,
+     "seed": 20271203
+    }
+   },
+   "order_made": {
+    "overlap_against_order_made": {
+     "rho": -0.043,
+     "p_two_sided": 0.7591,
+     "seed": 20271702
+    },
+    "by_estimator": {
+     "without_the_end_state": {
+      "estimator": "chapman_sa",
+      "error_against_order_made": {
+       "rho": -0.011,
+       "p_two_sided": 0.9396,
+       "seed": 20271802
+      },
+      "permuted_within_blocks_of_consecutive_runs": {
+       "2": {
+        "rho": -0.651,
+        "p_two_sided": 0.0001,
+        "seed": 20271804,
+        "smallest_block": 25
+       },
+       "4": {
+        "rho": -0.613,
+        "p_two_sided": 0.0001,
+        "seed": 20271806,
+        "smallest_block": 12
+       },
+       "8": {
+        "rho": -0.575,
+        "p_two_sided": 0.0003,
+        "seed": 20271810,
+        "smallest_block": 6
+       }
+      },
+      "permuted_within_pool_and_quarter_of_the_sequence": {
+       "rho": -0.51,
+       "p_two_sided": 0.0014,
+       "seed": 20271852,
+       "smallest_cell": 3
+      },
+      "largest_p_over_the_blockings": 0.0014
+     },
+     "registered": {
+      "estimator": "ll_sa_hom",
+      "error_against_order_made": {
+       "rho": -0.057,
+       "p_two_sided": 0.6908,
+       "seed": 20271902
+      },
+      "permuted_within_blocks_of_consecutive_runs": {
+       "2": {
+        "rho": -0.051,
+        "p_two_sided": 0.7222,
+        "seed": 20271904,
+        "smallest_block": 25
+       },
+       "4": {
+        "rho": -0.091,
+        "p_two_sided": 0.5412,
+        "seed": 20271906,
+        "smallest_block": 12
+       },
+       "8": {
+        "rho": -0.071,
+        "p_two_sided": 0.6578,
+        "seed": 20271910,
+        "smallest_block": 6
+       }
+      },
+      "permuted_within_pool_and_quarter_of_the_sequence": {
+       "rho": -0.168,
+       "p_two_sided": 0.3196,
+       "seed": 20271952,
+       "smallest_cell": 3
+      },
+      "largest_p_over_the_blockings": 0.7222
+     }
+    }
+   },
+   "by_estimator": {
+    "without_the_end_state": {
+     "estimator": "chapman_sa",
+     "runs_kept_only": {
+      "spearman_rho": -0.657,
+      "rho_of_ranks_within_pools": -0.641,
+      "tied_errors": 0
+     },
+     "set_aside_runs_put_back": {
+      "ranks_over_all_runs": {
+       "rho_lowest": -0.72,
+       "rho_highest": -0.31,
+       "p_two_sided_at_the_lowest": 0.0001,
+       "p_two_sided_at_the_highest": 0.0154,
+       "seed": 20272203,
+       "sign_fixed": true,
+       "largest_p_over_completions": 0.0154,
+       "reading": "below 0.05 whatever the runs set aside would have shown"
+      },
+      "ranks_within_pools": {
+       "rho_lowest": -0.688,
+       "rho_highest": -0.309,
+       "p_two_sided_at_the_lowest": 0.0001,
+       "p_two_sided_at_the_highest": 0.0191,
+       "seed": 20272204,
+       "sign_fixed": true,
+       "largest_p_over_completions": 0.0191,
+       "reading": "below 0.05 whatever the runs set aside would have shown"
+      },
+      "errors_placed_at_random": {
+       "placements": 2000,
+       "seed": 20272205,
+       "rho_median": -0.576,
+       "rho_2.5_percent": -0.656,
+       "rho_97.5_percent": -0.481
+      }
+     },
+     "session_share_of_the_error": {
+      "rho_s": 1.4665,
+      "rho_s_upper_95": 2.4334,
+      "p_one_sided": 0.0095,
+      "permutations": 10000,
+      "seed": 20272209,
+      "against_d145_s_grid": "the estimate is above 1, a share the model cannot hold: the estimator is not held to the model's range, and D145's grid ends at 1"
+     }
+    },
+    "registered": {
+     "estimator": "ll_sa_hom",
+     "runs_kept_only": {
+      "spearman_rho": -0.04,
+      "rho_of_ranks_within_pools": -0.052,
+      "tied_errors": 14
+     },
+     "set_aside_runs_put_back": {
+      "ranks_over_all_runs": {
+       "rho_lowest": -0.219,
+       "rho_highest": 0.15,
+       "p_two_sided_at_the_lowest": 0.0939,
+       "p_two_sided_at_the_highest": 0.2501,
+       "seed": 20273203,
+       "sign_fixed": false,
+       "largest_p_over_completions": null,
+       "reading": "the sign of rho is not fixed by the runs kept; no completion is ruled out"
+      },
+      "ranks_within_pools": {
+       "rho_lowest": -0.228,
+       "rho_highest": 0.146,
+       "p_two_sided_at_the_lowest": 0.0887,
+       "p_two_sided_at_the_highest": 0.2699,
+       "seed": 20273204,
+       "sign_fixed": false,
+       "largest_p_over_completions": null,
+       "reading": "the sign of rho is not fixed by the runs kept; no completion is ruled out"
+      },
+      "errors_placed_at_random": {
+       "placements": 2000,
+       "seed": 20273205,
+       "rho_median": -0.034,
+       "rho_2.5_percent": -0.127,
+       "rho_97.5_percent": 0.056
+      }
+     },
+     "session_share_of_the_error": {
+      "rho_s": 0.204,
+      "rho_s_upper_95": 1.0478,
+      "p_one_sided": 0.3447,
+      "permutations": 10000,
+      "seed": 20273209,
+      "against_d145_s_grid": "the estimate is on D145's grid and its upper limit is past the grid's end"
+     }
+    }
+   }
+  }
+ }
+}
