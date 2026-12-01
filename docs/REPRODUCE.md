@@ -129,9 +129,42 @@ Friction that is the machine's, not the repository's:
   `docker pull <image>@sha256:...` before the build). A pull by digest is
   content-addressed, so the images are the pinned ones; the record's image ids are
   checked against `rig/compose.yaml` by `tests/test_repro_record.py`.
-- After a merge that touches `paper/lacuna-v1.tex`, `refs.bib`, `tables` or `figures`,
-  `make paper` takes `SOURCE_DATE_EPOCH` from the merge commit, which does not exist
-  while the merge is being made. The build is recorded in a commit after the merge.
+- Until D162, after a merge that touched `paper/lacuna-v1.tex`, `refs.bib`, `tables` or
+  `figures`, `make paper` took `SOURCE_DATE_EPOCH` from the merge commit, which does not
+  exist while the merge is being made, and the build had to be recorded in a commit after
+  the merge. It was recorded again after the merges of three integrations (`d2bf463`,
+  `41c02e7`, `ffc1eb2`) and not after the fourth (D161), at whose tip `make paper` built
+  another PDF than the one recorded (the `full` copy of the record below). The epoch is
+  no longer read from the history: see the next section.
+
+## Which `SOURCE_DATE_EPOCH` `make paper` takes (D162)
+
+The PDF's bytes depend on `SOURCE_DATE_EPOCH`, and `paper/lacuna-v1.build.json` records
+the one its PDF was built with. `make paper` asks `paper/build_manifest.py --epoch`:
+
+- while every file the paper reads has the hash the manifest records, the epoch is the
+  manifest's. The PDF is then a function of the committed files: a merge that leaves
+  the sources alone, a clone of one commit and an unpacked archive with no git all build
+  the PDF the manifest names;
+- when a source has changed, it is the time of the last commit that touched a file the
+  paper reads (a table under `paper/tables` that the paper does not read is not one), or
+  0 where there is no git. The build writes the manifest, and from then on that epoch is
+  the recorded one;
+- a `SOURCE_DATE_EPOCH` in the environment wins over both.
+
+The tool prints which of the three it used. `tests/fixtures/repro/paper_epoch.json`
+(`uv run python scripts/paper_epoch_record.py`; needs `tectonic`) is the record of both
+rules in three copies of one commit, named in the file: a clone with the whole history,
+a clone of one commit, and `git archive` unpacked. Under the rule before D162 the three
+copies gave three epochs and none built the recorded PDF; under this one each gave the
+manifest's epoch and built it. `tests/test_paper_epoch_record.py` holds the file to
+those sentences, and `tests/test_paper.py` holds the rule on made-up directories.
+
+What the rule does not cover: the PDF is also a function of `tectonic` and the TeX
+bundle it downloads, and the manifest records neither. The record names the one
+`tectonic` it was made with. A source changed and the paper not rebuilt is still caught
+where it was, by the hash of each source (`make validate`); a rebuilt PDF that differs
+is caught by `make repro-fresh`, which is not part of `make validate`.
 
 ## Study 5's sealed analysis, made again from the deposit (D140, post hoc)
 

@@ -1,0 +1,90 @@
+{
+ "about": "Written by scripts/paper_epoch_record.py (D162). For three copies of one commit: the SOURCE_DATE_EPOCH `make paper` took before D162 (from git log) and takes since (from the build manifest while the sources have its hashes), and whether the PDF built at that epoch is the one paper/lacuna-v1.build.json records. Each epoch was built once, from the full clone's committed sources, by tectonic directly: the tables and figures were not regenerated here. One machine, one tectonic.",
+ "builds": {
+  "0": {
+   "bytes": 205832,
+   "sha256": "e5b8d41ece83281d815ba8e7945e302426db838314fea52da92d8e5973478ba1"
+  },
+  "1796092014": {
+   "bytes": 205858,
+   "sha256": "a8241d4fd5092656a831f24b7bd3e364149aba42349ba136a1c6ca5fec80722a"
+  },
+  "1796098448": {
+   "bytes": 205858,
+   "sha256": "4aac8e9f2e1e5d10d60249abcec53d24b0af0cc982c5c6f5c5e9434044323cf2"
+  },
+  "1796104945": {
+   "bytes": 205859,
+   "sha256": "5733a4f76f1f9c23c9d39243d4f0abe186e8515bcc68989d882c197be1673290"
+  }
+ },
+ "copies": {
+  "archive": {
+   "git_log_before_d162": {
+    "builds_the_recorded_pdf": false,
+    "epoch": 0,
+    "pdf_sha256": "e5b8d41ece83281d815ba8e7945e302426db838314fea52da92d8e5973478ba1"
+   },
+   "has_git": false,
+   "manifest_since_d162": {
+    "builds_the_recorded_pdf": true,
+    "epoch": 1796092014,
+    "from": "manifest",
+    "pdf_sha256": "a8241d4fd5092656a831f24b7bd3e364149aba42349ba136a1c6ca5fec80722a"
+   }
+  },
+  "full": {
+   "git_log_before_d162": {
+    "builds_the_recorded_pdf": false,
+    "epoch": 1796098448,
+    "pdf_sha256": "4aac8e9f2e1e5d10d60249abcec53d24b0af0cc982c5c6f5c5e9434044323cf2"
+   },
+   "has_git": true,
+   "manifest_since_d162": {
+    "builds_the_recorded_pdf": true,
+    "epoch": 1796092014,
+    "from": "manifest",
+    "pdf_sha256": "a8241d4fd5092656a831f24b7bd3e364149aba42349ba136a1c6ca5fec80722a"
+   }
+  },
+  "shallow": {
+   "git_log_before_d162": {
+    "builds_the_recorded_pdf": false,
+    "epoch": 1796104945,
+    "pdf_sha256": "5733a4f76f1f9c23c9d39243d4f0abe186e8515bcc68989d882c197be1673290"
+   },
+   "has_git": true,
+   "manifest_since_d162": {
+    "builds_the_recorded_pdf": true,
+    "epoch": 1796092014,
+    "from": "manifest",
+    "pdf_sha256": "a8241d4fd5092656a831f24b7bd3e364149aba42349ba136a1c6ca5fec80722a"
+   }
+  }
+ },
+ "made_at": {
+  "commit": "3fcf52fd6269ef939de653abb5c604be780fc651",
+  "commit_time": 1796104945,
+  "machine": "Linux x86_64",
+  "tectonic": "tectonic 0.15.0Tectonic 0.15.0"
+ },
+ "old_rule": "echo \"${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct -- lacuna-v1.tex refs.bib tables figures 2>/dev/null || echo 0)}\"",
+ "recorded": {
+  "file": "paper/lacuna-v1.build.json",
+  "pdf_sha256": "a8241d4fd5092656a831f24b7bd3e364149aba42349ba136a1c6ca5fec80722a",
+  "source_date_epoch": 1796092014,
+  "sources": {
+   "figures/fig_failure_map.pdf": "b0162e4a997753081e02ce4941e4e2e2d49d5ff33045594ec55ac1c24122f235",
+   "figures/fig_study5_results.pdf": "902912cb6e8d817eeb038c06bde19196046aeced6ad8306b69fdee6cd70c5dc6",
+   "lacuna-v1.tex": "97f6b10d0cf1182ca7ebeec9f79df277569382ca5eb60e633331acf496e824ae",
+   "refs.bib": "6428eb22fc5cb8a658e91a0f552c4552e8bfc7f225aa05e17110b8dbfa2c6606",
+   "tables/study5_conditions.tex": "be7439e69a9cfd9676f4f0e86bf896261982fbab80ecc34ca057200440d7fa78",
+   "tables/study5_host.tex": "9716d80aea81572595e3c0769d99eb724396e6a09827484745acd1bf77d2a6b1",
+   "tables/study5_pools.tex": "a2d138b61c7114ddaf804df6242d91c80b2b6aadf82d70c8209b76103ceb2b1e",
+   "tables/study5_predictions.tex": "3448f109d04ba78be2b4e4226a0263191aa9e37f9523a00da5d81da3e02ef472",
+   "tables/study5_s1.tex": "aee246ddc99136750c1c3280489f71ae36754501e83bdc03386f91a9f6de8737",
+   "tables/study5_set_aside.tex": "87000471d39d97abb5c0126ebc5ff11c0413d188e2bcef7b318d53b2e73c4bfc",
+   "tables/v1_earlier.tex": "ec3d91df757fb0849addb2112a2bd34944cfd784135220bfc5af02df861e4555"
+  }
+ }
+}
