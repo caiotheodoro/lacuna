@@ -80,7 +80,8 @@ GITHUB_TOKEN_VARS = ("GH_TOKEN", "GITHUB_TOKEN")
 # lengthen it. The rehearsal asks for this much, so a shared machine does not decide the
 # outcome; the tests are the same tests and none is skipped.
 TESTS_TIMEOUT_S = 14400
-_PYTEST_TIME = re.compile(r" in [0-9.]+s( \([0-9:]+\))?\)$")
+# pytest's own ending, and the publisher's since it runs the tests in shares (D141).
+_PYTEST_TIME = re.compile(r"( in [0-9.]+s( \([0-9:]+\))?|, [0-9.]+ s)\)$")
 _LISTED = re.compile(r"^\s+[0-9.]+(B|KB|MB|GB)\s+(\S.*)$")
 
 
