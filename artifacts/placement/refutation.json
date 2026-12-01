@@ -1,0 +1,1042 @@
+{
+ "note": "Design tooling: an attempt to break the placement design of D147 on made-up runs. Not registered, not a result, and no study is read: every row is drawn here from a seed. The figures are properties of the candidate tests on such rows and say nothing about any estimator, any run of the rig or any verdict. No run of the experiment exists and this script cannot make one.",
+ "decision": "D157",
+ "registered": false,
+ "runs_of_the_experiment": 0,
+ "studies_read": [],
+ "inputs_sha256": {
+  "scripts/placement_design.py": "f48b890bdd4bd971ee508d57f68b5b02aa7d2f2add022f48f5ff14f3e6e319fd"
+ },
+ "seeds": {
+  "asymmetric_null": 157001,
+  "dose_only": 157002,
+  "clusters": 157003
+ },
+ "asymmetric_null": {
+  "what": "A difference is +1 with chance 1 - q and -loss with chance q, run by run, independently. With loss = (1 - q) / q the expected difference is zero; with twice that it is below zero: the placebo is the better interval on average. The share of simulated studies in which the sign-flip test at one-sided 0.025 reads 'pass', that is, for the interval. A study with no loss in it has every difference at +1 and passes, so the share is at least the chance of no loss, which is arithmetic. The control row has +1 and -1 equally likely: the null the test is built for.",
+  "reps": 1000,
+  "draws_inside_a_study": 199,
+  "level": 0.025,
+  "monte_carlo_se_at_the_level": 0.0049,
+  "rows": [
+   {
+    "loss_one_run_in": 200,
+    "loss": 199,
+    "expected_difference_times_one_in": 0,
+    "runs": 100,
+    "reads_pass": {
+     "passes": 591,
+     "of": 1000,
+     "rate": 0.591
+    },
+    "reads_missed": {
+     "passes": 0,
+     "of": 1000,
+     "rate": 0.0
+    },
+    "studies_with_no_loss_in_them": 591,
+    "chance_of_no_loss_by_arithmetic": 0.6058
+   },
+   {
+    "loss_one_run_in": 200,
+    "loss": 199,
+    "expected_difference_times_one_in": 0,
+    "runs": 200,
+    "reads_pass": {
+     "passes": 361,
+     "of": 1000,
+     "rate": 0.361
+    },
+    "reads_missed": {
+     "passes": 1,
+     "of": 1000,
+     "rate": 0.001
+    },
+    "studies_with_no_loss_in_them": 361,
+    "chance_of_no_loss_by_arithmetic": 0.367
+   },
+   {
+    "loss_one_run_in": 200,
+    "loss": 199,
+    "expected_difference_times_one_in": 0,
+    "runs": 400,
+    "reads_pass": {
+     "passes": 137,
+     "of": 1000,
+     "rate": 0.137
+    },
+    "reads_missed": {
+     "passes": 0,
+     "of": 1000,
+     "rate": 0.0
+    },
+    "studies_with_no_loss_in_them": 137,
+    "chance_of_no_loss_by_arithmetic": 0.1347
+   },
+   {
+    "loss_one_run_in": 200,
+    "loss": 398,
+    "expected_difference_times_one_in": -199,
+    "runs": 100,
+    "reads_pass": {
+     "passes": 640,
+     "of": 1000,
+     "rate": 0.64
+    },
+    "reads_missed": {
+     "passes": 0,
+     "of": 1000,
+     "rate": 0.0
+    },
+    "studies_with_no_loss_in_them": 640,
+    "chance_of_no_loss_by_arithmetic": 0.6058
+   },
+   {
+    "loss_one_run_in": 200,
+    "loss": 398,
+    "expected_difference_times_one_in": -199,
+    "runs": 200,
+    "reads_pass": {
+     "passes": 372,
+     "of": 1000,
+     "rate": 0.372
+    },
+    "reads_missed": {
+     "passes": 1,
+     "of": 1000,
+     "rate": 0.001
+    },
+    "studies_with_no_loss_in_them": 372,
+    "chance_of_no_loss_by_arithmetic": 0.367
+   },
+   {
+    "loss_one_run_in": 200,
+    "loss": 398,
+    "expected_difference_times_one_in": -199,
+    "runs": 400,
+    "reads_pass": {
+     "passes": 138,
+     "of": 1000,
+     "rate": 0.138
+    },
+    "reads_missed": {
+     "passes": 20,
+     "of": 1000,
+     "rate": 0.02
+    },
+    "studies_with_no_loss_in_them": 138,
+    "chance_of_no_loss_by_arithmetic": 0.1347
+   },
+   {
+    "loss_one_run_in": 100,
+    "loss": 99,
+    "expected_difference_times_one_in": 0,
+    "runs": 100,
+    "reads_pass": {
+     "passes": 402,
+     "of": 1000,
+     "rate": 0.402
+    },
+    "reads_missed": {
+     "passes": 1,
+     "of": 1000,
+     "rate": 0.001
+    },
+    "studies_with_no_loss_in_them": 402,
+    "chance_of_no_loss_by_arithmetic": 0.366
+   },
+   {
+    "loss_one_run_in": 100,
+    "loss": 99,
+    "expected_difference_times_one_in": 0,
+    "runs": 200,
+    "reads_pass": {
+     "passes": 147,
+     "of": 1000,
+     "rate": 0.147
+    },
+    "reads_missed": {
+     "passes": 1,
+     "of": 1000,
+     "rate": 0.001
+    },
+    "studies_with_no_loss_in_them": 147,
+    "chance_of_no_loss_by_arithmetic": 0.134
+   },
+   {
+    "loss_one_run_in": 100,
+    "loss": 99,
+    "expected_difference_times_one_in": 0,
+    "runs": 400,
+    "reads_pass": {
+     "passes": 87,
+     "of": 1000,
+     "rate": 0.087
+    },
+    "reads_missed": {
+     "passes": 5,
+     "of": 1000,
+     "rate": 0.005
+    },
+    "studies_with_no_loss_in_them": 20,
+    "chance_of_no_loss_by_arithmetic": 0.018
+   },
+   {
+    "loss_one_run_in": 100,
+    "loss": 198,
+    "expected_difference_times_one_in": -99,
+    "runs": 100,
+    "reads_pass": {
+     "passes": 381,
+     "of": 1000,
+     "rate": 0.381
+    },
+    "reads_missed": {
+     "passes": 0,
+     "of": 1000,
+     "rate": 0.0
+    },
+    "studies_with_no_loss_in_them": 381,
+    "chance_of_no_loss_by_arithmetic": 0.366
+   },
+   {
+    "loss_one_run_in": 100,
+    "loss": 198,
+    "expected_difference_times_one_in": -99,
+    "runs": 200,
+    "reads_pass": {
+     "passes": 128,
+     "of": 1000,
+     "rate": 0.128
+    },
+    "reads_missed": {
+     "passes": 22,
+     "of": 1000,
+     "rate": 0.022
+    },
+    "studies_with_no_loss_in_them": 128,
+    "chance_of_no_loss_by_arithmetic": 0.134
+   },
+   {
+    "loss_one_run_in": 100,
+    "loss": 198,
+    "expected_difference_times_one_in": -99,
+    "runs": 400,
+    "reads_pass": {
+     "passes": 21,
+     "of": 1000,
+     "rate": 0.021
+    },
+    "reads_missed": {
+     "passes": 55,
+     "of": 1000,
+     "rate": 0.055
+    },
+    "studies_with_no_loss_in_them": 21,
+    "chance_of_no_loss_by_arithmetic": 0.018
+   },
+   {
+    "loss_one_run_in": 50,
+    "loss": 49,
+    "expected_difference_times_one_in": 0,
+    "runs": 100,
+    "reads_pass": {
+     "passes": 133,
+     "of": 1000,
+     "rate": 0.133
+    },
+    "reads_missed": {
+     "passes": 2,
+     "of": 1000,
+     "rate": 0.002
+    },
+    "studies_with_no_loss_in_them": 133,
+    "chance_of_no_loss_by_arithmetic": 0.1326
+   },
+   {
+    "loss_one_run_in": 50,
+    "loss": 49,
+    "expected_difference_times_one_in": 0,
+    "runs": 200,
+    "reads_pass": {
+     "passes": 96,
+     "of": 1000,
+     "rate": 0.096
+    },
+    "reads_missed": {
+     "passes": 6,
+     "of": 1000,
+     "rate": 0.006
+    },
+    "studies_with_no_loss_in_them": 24,
+    "chance_of_no_loss_by_arithmetic": 0.0176
+   },
+   {
+    "loss_one_run_in": 50,
+    "loss": 49,
+    "expected_difference_times_one_in": 0,
+    "runs": 400,
+    "reads_pass": {
+     "passes": 68,
+     "of": 1000,
+     "rate": 0.068
+    },
+    "reads_missed": {
+     "passes": 5,
+     "of": 1000,
+     "rate": 0.005
+    },
+    "studies_with_no_loss_in_them": 0,
+    "chance_of_no_loss_by_arithmetic": 0.0003
+   },
+   {
+    "loss_one_run_in": 50,
+    "loss": 98,
+    "expected_difference_times_one_in": -49,
+    "runs": 100,
+    "reads_pass": {
+     "passes": 152,
+     "of": 1000,
+     "rate": 0.152
+    },
+    "reads_missed": {
+     "passes": 24,
+     "of": 1000,
+     "rate": 0.024
+    },
+    "studies_with_no_loss_in_them": 152,
+    "chance_of_no_loss_by_arithmetic": 0.1326
+   },
+   {
+    "loss_one_run_in": 50,
+    "loss": 98,
+    "expected_difference_times_one_in": -49,
+    "runs": 200,
+    "reads_pass": {
+     "passes": 15,
+     "of": 1000,
+     "rate": 0.015
+    },
+    "reads_missed": {
+     "passes": 54,
+     "of": 1000,
+     "rate": 0.054
+    },
+    "studies_with_no_loss_in_them": 15,
+    "chance_of_no_loss_by_arithmetic": 0.0176
+   },
+   {
+    "loss_one_run_in": 50,
+    "loss": 98,
+    "expected_difference_times_one_in": -49,
+    "runs": 400,
+    "reads_pass": {
+     "passes": 5,
+     "of": 1000,
+     "rate": 0.005
+    },
+    "reads_missed": {
+     "passes": 184,
+     "of": 1000,
+     "rate": 0.184
+    },
+    "studies_with_no_loss_in_them": 0,
+    "chance_of_no_loss_by_arithmetic": 0.0003
+   },
+   {
+    "loss_one_run_in": 20,
+    "loss": 19,
+    "expected_difference_times_one_in": 0,
+    "runs": 100,
+    "reads_pass": {
+     "passes": 128,
+     "of": 1000,
+     "rate": 0.128
+    },
+    "reads_missed": {
+     "passes": 4,
+     "of": 1000,
+     "rate": 0.004
+    },
+    "studies_with_no_loss_in_them": 9,
+    "chance_of_no_loss_by_arithmetic": 0.0059
+   },
+   {
+    "loss_one_run_in": 20,
+    "loss": 19,
+    "expected_difference_times_one_in": 0,
+    "runs": 200,
+    "reads_pass": {
+     "passes": 66,
+     "of": 1000,
+     "rate": 0.066
+    },
+    "reads_missed": {
+     "passes": 10,
+     "of": 1000,
+     "rate": 0.01
+    },
+    "studies_with_no_loss_in_them": 0,
+    "chance_of_no_loss_by_arithmetic": 0.0
+   },
+   {
+    "loss_one_run_in": 20,
+    "loss": 19,
+    "expected_difference_times_one_in": 0,
+    "runs": 400,
+    "reads_pass": {
+     "passes": 58,
+     "of": 1000,
+     "rate": 0.058
+    },
+    "reads_missed": {
+     "passes": 14,
+     "of": 1000,
+     "rate": 0.014
+    },
+    "studies_with_no_loss_in_them": 0,
+    "chance_of_no_loss_by_arithmetic": 0.0
+   },
+   {
+    "loss_one_run_in": 20,
+    "loss": 38,
+    "expected_difference_times_one_in": -19,
+    "runs": 100,
+    "reads_pass": {
+     "passes": 48,
+     "of": 1000,
+     "rate": 0.048
+    },
+    "reads_missed": {
+     "passes": 75,
+     "of": 1000,
+     "rate": 0.075
+    },
+    "studies_with_no_loss_in_them": 6,
+    "chance_of_no_loss_by_arithmetic": 0.0059
+   },
+   {
+    "loss_one_run_in": 20,
+    "loss": 38,
+    "expected_difference_times_one_in": -19,
+    "runs": 200,
+    "reads_pass": {
+     "passes": 3,
+     "of": 1000,
+     "rate": 0.003
+    },
+    "reads_missed": {
+     "passes": 278,
+     "of": 1000,
+     "rate": 0.278
+    },
+    "studies_with_no_loss_in_them": 0,
+    "chance_of_no_loss_by_arithmetic": 0.0
+   },
+   {
+    "loss_one_run_in": 20,
+    "loss": 38,
+    "expected_difference_times_one_in": -19,
+    "runs": 400,
+    "reads_pass": {
+     "passes": 0,
+     "of": 1000,
+     "rate": 0.0
+    },
+    "reads_missed": {
+     "passes": 565,
+     "of": 1000,
+     "rate": 0.565
+    },
+    "studies_with_no_loss_in_them": 0,
+    "chance_of_no_loss_by_arithmetic": 0.0
+   }
+  ],
+  "control_symmetric": [
+   {
+    "runs": 100,
+    "reads_pass": {
+     "passes": 24,
+     "of": 1000,
+     "rate": 0.024
+    }
+   },
+   {
+    "runs": 200,
+    "reads_pass": {
+     "passes": 25,
+     "of": 1000,
+     "rate": 0.025
+    }
+   },
+   {
+    "runs": 400,
+    "reads_pass": {
+     "passes": 26,
+     "of": 1000,
+     "rate": 0.026
+    }
+   }
+  ]
+ },
+ "pl_b_floor": {
+  "what": "PL-B's difference is zero in every run where the interval and the placebo of its width both hold the count, and a zero does not move a sign-flip test. With k runs that differ, all for the interval, the exact one-sided p-value is 1 in 2^k whatever their sizes. Fewer than the first row's k and the clause cannot read 'pass' (nor 'missed', by the same count the other way), whatever the intervals are. The other rows take the differences to be of one size.",
+  "level": 0.025,
+  "fewest_differing_runs": [
+   {
+    "of_which_for_the_placebo": 0,
+    "fewest_runs_that_differ": 6,
+    "exact_p_there": 0.01562,
+    "exact_p_one_fewer": 0.03125
+   },
+   {
+    "of_which_for_the_placebo": 1,
+    "fewest_runs_that_differ": 9,
+    "exact_p_there": 0.01953,
+    "exact_p_one_fewer": 0.03516
+   },
+   {
+    "of_which_for_the_placebo": 2,
+    "fewest_runs_that_differ": 12,
+    "exact_p_there": 0.01929,
+    "exact_p_one_fewer": 0.03271
+   },
+   {
+    "of_which_for_the_placebo": 3,
+    "fewest_runs_that_differ": 15,
+    "exact_p_there": 0.01758,
+    "exact_p_one_fewer": 0.02869
+   }
+  ],
+  "least_p_a_study_can_report": {
+   "draws": 199,
+   "p": 0.005,
+   "note": "with the registered draws; the exact p-value is what the rows above use"
+  },
+  "runs_needed": {
+   "what": "The fewest runs at which the chance is at least 0.8 that 6 or more differ, if each run differs with the given chance independently and every one that differs is for the interval. A floor on the runs PL-B needs, not its power: a run that differs for the placebo raises it.",
+   "differing_runs_needed": 6,
+   "chance": 0.8,
+   "rows": [
+    {
+     "chance_a_run_differs": 0.01,
+     "fewest_runs": 790,
+     "chance_on_the_design_grid": {
+      "100": 0.001,
+      "150": 0.004,
+      "200": 0.016,
+      "300": 0.083,
+      "400": 0.214,
+      "600": 0.555
+     }
+    },
+    {
+     "chance_a_run_differs": 0.02,
+     "fewest_runs": 394,
+     "chance_on_the_design_grid": {
+      "100": 0.015,
+      "150": 0.082,
+      "200": 0.213,
+      "300": 0.556,
+      "400": 0.812,
+      "600": 0.981
+     }
+    },
+    {
+     "chance_a_run_differs": 0.05,
+     "fewest_runs": 157,
+     "chance_on_the_design_grid": {
+      "100": 0.384,
+      "150": 0.766,
+      "200": 0.938,
+      "300": 0.998,
+      "400": 1.0,
+      "600": 1.0
+     }
+    },
+    {
+     "chance_a_run_differs": 0.1,
+     "fewest_runs": 78,
+     "chance_on_the_design_grid": {
+      "100": 0.942,
+      "150": 0.998,
+      "200": 1.0,
+      "300": 1.0,
+      "400": 1.0,
+      "600": 1.0
+     }
+    },
+    {
+     "chance_a_run_differs": 0.2,
+     "fewest_runs": 39,
+     "chance_on_the_design_grid": {
+      "100": 1.0,
+      "150": 1.0,
+      "200": 1.0,
+      "300": 1.0,
+      "400": 1.0,
+      "600": 1.0
+     }
+    },
+    {
+     "chance_a_run_differs": 0.3,
+     "fewest_runs": 25,
+     "chance_on_the_design_grid": {
+      "100": 1.0,
+      "150": 1.0,
+      "200": 1.0,
+      "300": 1.0,
+      "400": 1.0,
+      "600": 1.0
+     }
+    }
+   ]
+  }
+ },
+ "dose_only": {
+  "what": "A made-up study: runs in three pools, each dealt a fold and one of four outage lengths by the design's `assign`; a run's hidden count is the outage length times a rate times the run's own factor, plus noise. Four made-up intervals. 'knows nothing' is one pair of ends for every run. 'knows the dose level' is one pair for each outage length: it reads the level the run was dealt and nothing the run produced. 'width follows the run, starts at the union' is D129's case. 'follows the run' knows the run's own factor. The first two take their ends from draws of the made-up world that no simulated study holds. The share of simulated studies in which each clause reads 'pass', and in which all three do.",
+  "reps": 200,
+  "runs": 600,
+  "pools": [
+   "p0",
+   "p1",
+   "p2"
+  ],
+  "dose_levels_s": [
+   15,
+   25,
+   35,
+   45
+  ],
+  "draws_inside_a_study": 199,
+  "level": 0.025,
+  "monte_carlo_se_at_most": 0.035,
+  "monte_carlo_se_at_the_level": 0.011,
+  "fewest_calibration_runs_in_a_dose_level": 48,
+  "clauses": {
+   "PL-A": "as designed: the constant placebo, sign flips over the test runs",
+   "PL-B": "as designed: the zero-offset placebo of the run's width, sign flips",
+   "PL-C": "as designed: intervals moved between runs of a pool",
+   "PL-A within level": "candidate: the constant placebo set inside each dose level (the design reports it with no criterion; PD5)",
+   "PL-C within level": "candidate: intervals moved between runs of a pool that were dealt the same dose level (PD12)"
+  },
+  "ends_that_know_no_run": {
+   "all": [
+    15.0,
+    180.0
+   ],
+   "by_level": {
+    "15": [
+     10.0,
+     71.0
+    ],
+    "25": [
+     17.0,
+     115.0
+    ],
+    "35": [
+     27.0,
+     156.0
+    ],
+    "45": [
+     36.0,
+     201.0
+    ]
+   }
+  },
+  "rows": [
+   {
+    "interval": "knows nothing",
+    "share_of_runs_covered": 0.9494,
+    "reads_pass": {
+     "PL-A": {
+      "passes": 25,
+      "of": 200,
+      "rate": 0.125
+     },
+     "PL-B": {
+      "passes": 196,
+      "of": 200,
+      "rate": 0.98
+     },
+     "PL-C": {
+      "passes": 0,
+      "of": 200,
+      "rate": 0.0
+     },
+     "PL-A within level": {
+      "passes": 0,
+      "of": 200,
+      "rate": 0.0
+     },
+     "PL-C within level": {
+      "passes": 0,
+      "of": 200,
+      "rate": 0.0
+     }
+    },
+    "placed_as_designed": {
+     "passes": 0,
+     "of": 200,
+     "rate": 0.0
+    },
+    "placed_with_the_two_clauses_within_level": {
+     "passes": 0,
+     "of": 200,
+     "rate": 0.0
+    }
+   },
+   {
+    "interval": "knows the dose level",
+    "share_of_runs_covered": 0.9571,
+    "reads_pass": {
+     "PL-A": {
+      "passes": 200,
+      "of": 200,
+      "rate": 1.0
+     },
+     "PL-B": {
+      "passes": 200,
+      "of": 200,
+      "rate": 1.0
+     },
+     "PL-C": {
+      "passes": 200,
+      "of": 200,
+      "rate": 1.0
+     },
+     "PL-A within level": {
+      "passes": 77,
+      "of": 200,
+      "rate": 0.385
+     },
+     "PL-C within level": {
+      "passes": 0,
+      "of": 200,
+      "rate": 0.0
+     }
+    },
+    "placed_as_designed": {
+     "passes": 200,
+     "of": 200,
+     "rate": 1.0
+    },
+    "placed_with_the_two_clauses_within_level": {
+     "passes": 0,
+     "of": 200,
+     "rate": 0.0
+    }
+   },
+   {
+    "interval": "width follows the run, starts at the union",
+    "share_of_runs_covered": 0.9596,
+    "reads_pass": {
+     "PL-A": {
+      "passes": 200,
+      "of": 200,
+      "rate": 1.0
+     },
+     "PL-B": {
+      "passes": 0,
+      "of": 200,
+      "rate": 0.0
+     },
+     "PL-C": {
+      "passes": 200,
+      "of": 200,
+      "rate": 1.0
+     },
+     "PL-A within level": {
+      "passes": 200,
+      "of": 200,
+      "rate": 1.0
+     },
+     "PL-C within level": {
+      "passes": 200,
+      "of": 200,
+      "rate": 1.0
+     }
+    },
+    "placed_as_designed": {
+     "passes": 0,
+     "of": 200,
+     "rate": 0.0
+    },
+    "placed_with_the_two_clauses_within_level": {
+     "passes": 0,
+     "of": 200,
+     "rate": 0.0
+    }
+   },
+   {
+    "interval": "follows the run",
+    "share_of_runs_covered": 0.9191,
+    "reads_pass": {
+     "PL-A": {
+      "passes": 200,
+      "of": 200,
+      "rate": 1.0
+     },
+     "PL-B": {
+      "passes": 200,
+      "of": 200,
+      "rate": 1.0
+     },
+     "PL-C": {
+      "passes": 200,
+      "of": 200,
+      "rate": 1.0
+     },
+     "PL-A within level": {
+      "passes": 200,
+      "of": 200,
+      "rate": 1.0
+     },
+     "PL-C within level": {
+      "passes": 200,
+      "of": 200,
+      "rate": 1.0
+     }
+    },
+    "placed_as_designed": {
+     "passes": 200,
+     "of": 200,
+     "rate": 1.0
+    },
+    "placed_with_the_two_clauses_within_level": {
+     "passes": 200,
+     "of": 200,
+     "rate": 1.0
+    }
+   }
+  ]
+ },
+ "clusters": {
+  "what": "Differences with no direction: a part every run of a cluster shares and a part of the run's own, each a whole number uniform about zero. The share of simulated studies in which the sign-flip test reads 'pass' when it flips runs, as the design does, and when it flips clusters. At one run a cluster the two are the same test on different draws.",
+  "reps": 1000,
+  "runs": 200,
+  "draws_inside_a_study": 199,
+  "level": 0.025,
+  "monte_carlo_se_at_the_level": 0.0049,
+  "rows": [
+   {
+    "runs_in_a_cluster": 1,
+    "clusters": 200,
+    "shared_spread": 0,
+    "own_spread": 10,
+    "share_of_variance_shared": 0.0,
+    "reads_pass_flipping_runs": {
+     "passes": 28,
+     "of": 1000,
+     "rate": 0.028
+    },
+    "reads_pass_flipping_clusters": {
+     "passes": 27,
+     "of": 1000,
+     "rate": 0.027
+    }
+   },
+   {
+    "runs_in_a_cluster": 1,
+    "clusters": 200,
+    "shared_spread": 5,
+    "own_spread": 10,
+    "share_of_variance_shared": 0.214,
+    "reads_pass_flipping_runs": {
+     "passes": 24,
+     "of": 1000,
+     "rate": 0.024
+    },
+    "reads_pass_flipping_clusters": {
+     "passes": 18,
+     "of": 1000,
+     "rate": 0.018
+    }
+   },
+   {
+    "runs_in_a_cluster": 1,
+    "clusters": 200,
+    "shared_spread": 10,
+    "own_spread": 10,
+    "share_of_variance_shared": 0.5,
+    "reads_pass_flipping_runs": {
+     "passes": 28,
+     "of": 1000,
+     "rate": 0.028
+    },
+    "reads_pass_flipping_clusters": {
+     "passes": 32,
+     "of": 1000,
+     "rate": 0.032
+    }
+   },
+   {
+    "runs_in_a_cluster": 1,
+    "clusters": 200,
+    "shared_spread": 20,
+    "own_spread": 10,
+    "share_of_variance_shared": 0.792,
+    "reads_pass_flipping_runs": {
+     "passes": 23,
+     "of": 1000,
+     "rate": 0.023
+    },
+    "reads_pass_flipping_clusters": {
+     "passes": 24,
+     "of": 1000,
+     "rate": 0.024
+    }
+   },
+   {
+    "runs_in_a_cluster": 2,
+    "clusters": 100,
+    "shared_spread": 0,
+    "own_spread": 10,
+    "share_of_variance_shared": 0.0,
+    "reads_pass_flipping_runs": {
+     "passes": 35,
+     "of": 1000,
+     "rate": 0.035
+    },
+    "reads_pass_flipping_clusters": {
+     "passes": 26,
+     "of": 1000,
+     "rate": 0.026
+    }
+   },
+   {
+    "runs_in_a_cluster": 2,
+    "clusters": 100,
+    "shared_spread": 5,
+    "own_spread": 10,
+    "share_of_variance_shared": 0.214,
+    "reads_pass_flipping_runs": {
+     "passes": 33,
+     "of": 1000,
+     "rate": 0.033
+    },
+    "reads_pass_flipping_clusters": {
+     "passes": 23,
+     "of": 1000,
+     "rate": 0.023
+    }
+   },
+   {
+    "runs_in_a_cluster": 2,
+    "clusters": 100,
+    "shared_spread": 10,
+    "own_spread": 10,
+    "share_of_variance_shared": 0.5,
+    "reads_pass_flipping_runs": {
+     "passes": 50,
+     "of": 1000,
+     "rate": 0.05
+    },
+    "reads_pass_flipping_clusters": {
+     "passes": 24,
+     "of": 1000,
+     "rate": 0.024
+    }
+   },
+   {
+    "runs_in_a_cluster": 2,
+    "clusters": 100,
+    "shared_spread": 20,
+    "own_spread": 10,
+    "share_of_variance_shared": 0.792,
+    "reads_pass_flipping_runs": {
+     "passes": 55,
+     "of": 1000,
+     "rate": 0.055
+    },
+    "reads_pass_flipping_clusters": {
+     "passes": 18,
+     "of": 1000,
+     "rate": 0.018
+    }
+   },
+   {
+    "runs_in_a_cluster": 5,
+    "clusters": 40,
+    "shared_spread": 0,
+    "own_spread": 10,
+    "share_of_variance_shared": 0.0,
+    "reads_pass_flipping_runs": {
+     "passes": 32,
+     "of": 1000,
+     "rate": 0.032
+    },
+    "reads_pass_flipping_clusters": {
+     "passes": 31,
+     "of": 1000,
+     "rate": 0.031
+    }
+   },
+   {
+    "runs_in_a_cluster": 5,
+    "clusters": 40,
+    "shared_spread": 5,
+    "own_spread": 10,
+    "share_of_variance_shared": 0.214,
+    "reads_pass_flipping_runs": {
+     "passes": 67,
+     "of": 1000,
+     "rate": 0.067
+    },
+    "reads_pass_flipping_clusters": {
+     "passes": 24,
+     "of": 1000,
+     "rate": 0.024
+    }
+   },
+   {
+    "runs_in_a_cluster": 5,
+    "clusters": 40,
+    "shared_spread": 10,
+    "own_spread": 10,
+    "share_of_variance_shared": 0.5,
+    "reads_pass_flipping_runs": {
+     "passes": 163,
+     "of": 1000,
+     "rate": 0.163
+    },
+    "reads_pass_flipping_clusters": {
+     "passes": 24,
+     "of": 1000,
+     "rate": 0.024
+    }
+   },
+   {
+    "runs_in_a_cluster": 5,
+    "clusters": 40,
+    "shared_spread": 20,
+    "own_spread": 10,
+    "share_of_variance_shared": 0.792,
+    "reads_pass_flipping_runs": {
+     "passes": 162,
+     "of": 1000,
+     "rate": 0.162
+    },
+    "reads_pass_flipping_clusters": {
+     "passes": 22,
+     "of": 1000,
+     "rate": 0.022
+    }
+   }
+  ]
+ },
+ "what_broke": {
+  "sign_flips_pass_above_the_level_with_expected_difference_zero": true,
+  "sign_flips_pass_above_the_level_with_expected_difference_below_zero": true,
+  "sign_flips_hold_the_level_on_the_symmetric_control": true,
+  "an_interval_that_knows_only_the_dose_level_is_placed_as_designed_in_most_studies": true,
+  "the_same_interval_passes_PL-C_within_level_above_the_level": false,
+  "the_same_interval_passes_PL-A_within_level_above_the_level": true,
+  "an_interval_that_knows_nothing_passes_PL-B_in_most_studies": true,
+  "an_interval_that_follows_the_run_is_placed_with_the_clauses_within_level_in_most": true,
+  "the_width_only_interval_never_passes_PL-B": true,
+  "flipping_runs_passes_above_the_level_when_runs_share_a_part": true,
+  "flipping_clusters_holds_the_level_everywhere": true,
+  "flipping_runs_holds_the_level_when_runs_share_nothing": true
+ }
+}

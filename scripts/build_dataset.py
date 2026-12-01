@@ -523,6 +523,11 @@ NOT_SHIPPED = {
         "no run (D147), not a result: its planning values are post hoc readings of study 5's "
         "analysis, which is not shipped; in the code repository"
     ),
+    "placement/refutation.json": (
+        "an attempt to break that placement design on made-up runs (D157): properties of "
+        "candidate tests on rows drawn from a seed, no study read and nothing run, not a "
+        "result; in the code repository"
+    ),
     "release/manifest.json": (
         "the hashes of a release bundle and of a build of this dataset at one commit, with "
         "a comparison against the published revision (D138): a record about the release, not "
