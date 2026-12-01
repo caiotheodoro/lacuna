@@ -95,6 +95,24 @@
    "answer": null,
    "decided_by": null,
    "decision_entry": null
+  },
+  "PD11": {
+   "question": "What a pass of PL-A or PL-B is worded as: the sign flips test that a difference is as likely to have either sign, not that its expected value is zero, and the two come apart where losses are rare and large (`docs/PLACEMENT-REFUTATION.md`).",
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  },
+  "PD12": {
+   "question": "Whether PL-C moves intervals only between runs dealt the same dose level, which needs the levels of PD4; moved across levels, an interval that reads the dose and nothing else passes.",
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
+  },
+  "PD13": {
+   "question": "The fewest runs in which the interval and the zero-offset placebo must differ for PL-B to be read at all, below which it reads 'not exercised'.",
+   "answer": null,
+   "decided_by": null,
+   "decision_entry": null
   }
  },
  "planning_values_from_study5": {
@@ -501,7 +519,7 @@
    "draws": "sign flips and permutations",
    "test_seed": "the seed of those draws",
    "stop": "the stop rules' thresholds",
-   "decisions": "PD1 to PD10, each with the owner's answer and its decision entry",
+   "decisions": "PD1 to PD13, each with the owner's answer and its decision entry",
    "predictions": "the owner's prediction for each clause that carries a verdict",
    "tag": "the signed tag on the registered commit"
   },

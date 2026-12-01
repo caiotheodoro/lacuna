@@ -169,6 +169,27 @@ reach 39, and a placebo that knows the dose needs 39 in every level.
     verdict rule are in the registration file and the analysis script is hashed in it.
 12. **One rig, one task mix, one provider.** A pass is about these sessions. Nothing
     here widens that.
+13. **The dose alone earns "placed".** On made-up runs, an interval that reads the
+    outage length a run was dealt and nothing the run produced passes PL-A, PL-B and
+    PL-C as worded above (`docs/PLACEMENT-REFUTATION.md`, D157). The outage is in the
+    logs, so an estimator can read it. Moving intervals only between runs dealt the
+    same level is a permutation test that such an interval cannot pass; it needs the
+    levels dealt (PD4) and is PD12. Setting the constant placebo inside a level (PD5)
+    does not do the same: a constant that is better tuned than the placebo's passes it.
+14. **A pass of PL-A or PL-B is not a statement about the mean.** The estimands are
+    expected differences; the sign flips test symmetry. Differences that are small and
+    for the interval often and large and against it rarely pass far above the level
+    with an expected difference of zero or below. PL-B's differences have that shape
+    by construction. What a pass is worded as is PD11; the largest single difference
+    against the interval is reported beside every reading.
+15. **PL-B has a floor before it has power.** It cannot read "pass" or "missed" with
+    fewer than a fixed number of runs in which the two intervals differ, whatever the
+    intervals are. A good interval that seldom misses makes few such runs. The count
+    and the runs it takes are in the refutation's generated half; the gate is PD13.
+16. **A constant passes PL-B.** Where most runs hide a good deal, one pair of ends for
+    every run beats the same width hung on the union count. PL-B says where an
+    interval starts is worth something, not that it follows the run; that is PL-C's
+    part, and it is why "placed" needs more than one clause (PD2).
 
 ## Stop rules
 
@@ -181,7 +202,7 @@ study 5.
 
 ## What a registration still needs
 
-- The owner's answers to PD1 to PD10, each with a decision entry, and the predictions.
+- The owner's answers to PD1 to PD13, each with a decision entry, and the predictions.
 - If PD4 deals dose levels: a schedule in the driver that takes the outage length from
   the assignment. `rig/` is not edited for it; the schedules are in `src/lacuna/rig/`.
 - The analysis script and the scorer that writes the rows, with tests, reviewed and
@@ -192,6 +213,13 @@ study 5.
 
 `registration_problems` lists what a file at that path lacks; the generated half prints
 it for the tree as it is.
+
+## The refutation
+
+`docs/PLACEMENT-REFUTATION.md` (D157) attacks these clauses on made-up runs: no study
+is read and nothing is run. What it found is failure modes 13 to 16 above and the
+decisions PD11 to PD13. It changes no clause; the clauses are candidates and the
+choices are the owner's.
 
 ## Not here
 
@@ -320,7 +348,7 @@ A run's row:
 | `draws` | sign flips and permutations |
 | `test_seed` | the seed of those draws |
 | `stop` | the stop rules' thresholds |
-| `decisions` | PD1 to PD10, each with the owner's answer and its decision entry |
+| `decisions` | PD1 to PD13, each with the owner's answer and its decision entry |
 | `predictions` | the owner's prediction for each clause that carries a verdict |
 | `tag` | the signed tag on the registered commit |
 
@@ -378,6 +406,9 @@ Candidate thresholds (PD9): the sequence may pause once 20 runs are made and mor
 | PD8 | The owner's predictions, one for each clause that carries a verdict. |  |
 | PD9 | The stop rules' thresholds: the spend cap, the deadline, the share of runs set aside at which the sequence pauses, the fewest test runs a verdict needs. |  |
 | PD10 | What an interval with no upper end scores. |  |
+| PD11 | What a pass of PL-A or PL-B is worded as: the sign flips test that a difference is as likely to have either sign, not that its expected value is zero, and the two come apart where losses are rare and large (`docs/PLACEMENT-REFUTATION.md`). |  |
+| PD12 | Whether PL-C moves intervals only between runs dealt the same dose level, which needs the levels of PD4; moved across levels, an interval that reads the dose and nothing else passes. |  |
+| PD13 | The fewest runs in which the interval and the zero-offset placebo must differ for PL-B to be read at all, below which it reads 'not exercised'. |  |
 
 ## What blocks a registration
 

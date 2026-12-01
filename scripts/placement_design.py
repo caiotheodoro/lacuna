@@ -129,6 +129,14 @@ OWNER_DECISIONS = {
     "PD9": "The stop rules' thresholds: the spend cap, the deadline, the share of runs set "
     "aside at which the sequence pauses, the fewest test runs a verdict needs.",
     "PD10": "What an interval with no upper end scores.",
+    "PD11": "What a pass of PL-A or PL-B is worded as: the sign flips test that a difference "
+    "is as likely to have either sign, not that its expected value is zero, and the two "
+    "come apart where losses are rare and large (`docs/PLACEMENT-REFUTATION.md`).",
+    "PD12": "Whether PL-C moves intervals only between runs dealt the same dose level, which "
+    "needs the levels of PD4; moved across levels, an interval that reads the dose and "
+    "nothing else passes.",
+    "PD13": "The fewest runs in which the interval and the zero-offset placebo must differ "
+    "for PL-B to be read at all, below which it reads 'not exercised'.",
 }
 
 
@@ -318,7 +326,7 @@ REGISTRATION_KEYS = {
     "draws": "sign flips and permutations",
     "test_seed": "the seed of those draws",
     "stop": "the stop rules' thresholds",
-    "decisions": "PD1 to PD10, each with the owner's answer and its decision entry",
+    "decisions": "PD1 to PD13, each with the owner's answer and its decision entry",
     "predictions": "the owner's prediction for each clause that carries a verdict",
     "tag": "the signed tag on the registered commit",
 }
