@@ -1,9 +1,12 @@
 """`make validate` is the CI gate, so it must run on a bare runner.
 
-The workflow installs once and then validates. Nothing `validate` runs may need
-the network, a key, `tectonic` (the paper build) or `docker`; a test that wants
+The workflow installs and then validates, with the test step dealt to several machines
+(D169): each runs `make test-share`, and the last job runs `make validate-shares`, which
+is `validate` with `test` replaced by the check that the shares are the whole of it
+(`tests/test_ci_shares.py` holds the split and the check). Nothing either target runs may
+need the network, a key, `tectonic` (the paper build) or `docker`; a test that wants
 one must skip when it is absent, not fail. The first is checked on the commands
-`make -n validate` expands to (sub-makes included), the second by reading the tests.
+`make -n` expands each target to (sub-makes included), the second by reading the tests.
 """
 
 from __future__ import annotations
@@ -32,13 +35,21 @@ FORBIDDEN = re.compile(
 )
 
 
-def _expanded_validate() -> list[str]:
+# The one script the last job of CI runs, in the one form it may take there: it reads the
+# shares' reports and collects, and starts no test (tests/test_ci_shares.py).
+SHARES_CHECK = re.compile(r"^uv run python scripts/test_shares\.py --check \S+ --shares \d+$")
+ALLOWED_IN_SHARES = re.compile(
+    r"^(\S*/)?make (lint|test-shares-check|privacy-gate)$|^uv run ruff\b|^files="
+)
+
+
+def _expanded_validate(*target: str) -> list[str]:
     """The commands `make validate` would run, sub-makes expanded (`make -n` runs those)."""
     make = shutil.which("make")
     if make is None:
         pytest.skip("no make on this machine")
     r = subprocess.run(
-        [make, "-n", "--no-print-directory", "validate"],
+        [make, "-n", "--no-print-directory", *(target or ("validate",))],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -62,7 +73,13 @@ def test_workflow_installs_then_validates():
     assert "ubuntu-latest" in text
     assert "astral-sh/setup-uv" in text and '"3.11"' in text
     runs = re.findall(r"(?m)^\s*run:\s*(.+)$", text)
-    assert runs == ["make install", "make validate"], runs
+    assert runs == [
+        "make install",
+        "make test-share SHARE=${{ matrix.share }}",
+        "make install",
+        "make validate-shares",
+        'test "${{ needs.tests.result }}" = success',
+    ], runs
 
 
 def test_validate_target_stays_offline():
@@ -76,6 +93,80 @@ def test_validate_target_stays_offline():
         # The privacy gate names token prefixes in its grep pattern; those are patterns, not uses.
         probe = c.split("xargs grep", 1)[0] if c.startswith("files=") else c
         assert not FORBIDDEN.search(probe), f"validate would reach out, build or run a script: {c}"
+
+
+def test_validate_in_shares_stays_offline_and_differs_from_validate_in_the_test_step_alone():
+    commands = _expanded_validate("validate-shares")
+    whole = _expanded_validate()
+    check = [c for c in commands if SHARES_CHECK.search(c)]
+    assert len(check) == 1, commands
+    # The same commands in the same order, but for the test step.
+    swap = {"uv run pytest -q": check[0]}
+    assert commands == [
+        re.sub(r"make test$", "make test-shares-check", swap.get(c, c)) for c in whole
+    ]
+    for c in commands:
+        if c in check:
+            continue
+        assert ALLOWED_IN_SHARES.search(c), f"validate-shares runs something not reviewed here: {c}"
+        probe = c.split("xargs grep", 1)[0] if c.startswith("files=") else c
+        assert not FORBIDDEN.search(probe), f"validate-shares would reach out or build: {c}"
+
+
+def test_one_share_is_the_test_step_with_the_split_and_nothing_narrowed():
+    commands = _expanded_validate("test-share", "SHARE=1", "SHARES=3", "SHARE_REPORTS=.r")
+    runs = [c for c in commands if "pytest" in c]
+    assert len(runs) == 1, commands
+    words = runs[0].split()
+    # Where the plugin is found, then `make test`'s own command, then the plugin's options.
+    assert words[0] == f"PYTHONPATH={ROOT}/src:{ROOT}/scripts"
+    assert words[1:5] == ["uv", "run", "pytest", "-q"]
+    assert words[5:] == [
+        "-p",
+        "pytest_shard",
+        "--shard",
+        "1/3",
+        "--shard-report",
+        ".r/share-1.json",
+    ]
+    for c in commands:
+        assert not FORBIDDEN.search(c.replace(words[0], "")), c
+
+
+@pytest.mark.parametrize("share", ["", "x", "1/4", "-1", "1 -k test_a"])
+def test_a_share_that_is_not_a_whole_number_starts_nothing(share):
+    make = shutil.which("make")
+    if make is None:
+        pytest.skip("no make on this machine")
+    env = {k: v for k, v in os.environ.items() if k not in ("MAKEFLAGS", "MFLAGS", "MAKELEVEL")}
+    r = subprocess.run(
+        [
+            make,
+            "--no-print-directory",
+            "test-share",
+            f"SHARE={share}",
+            "SHARE_REPORTS=/nonexistent",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=60,
+    )
+    assert r.returncode != 0 and "SHARE must be a whole number" in r.stderr, r.stderr
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "uv run python scripts/test_shares.py --check .test-shares --shares 4 --summary out.json",
+        "uv run python scripts/test_shares.py",
+        "uv run python scripts/test_shares.py --check a --shares 4; curl x",
+        "uv run python scripts/release_bundle.py --check release",
+    ],
+)
+def test_the_shares_check_is_allowed_in_one_form_only(bad):
+    assert not SHARES_CHECK.search(bad)
 
 
 @pytest.mark.parametrize(

@@ -33,3 +33,5 @@ rig/spikes/*/out-sweep/
 .study6-design-journal/
 # The resumable sweep's finished replicates (make sim-resume); the artifact is committed, not these.
 .sim-checkpoint/
+# Reports of `make test-share`, read by `make test-shares-check`; each run writes its own.
+.test-shares/
