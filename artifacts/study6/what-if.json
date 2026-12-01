@@ -26,7 +26,7 @@
   "scripts/study6_design.py": "9dce310ac00599aa82ea8924fde2a133472e6221b9d5a3730cc6ef8f41e58d1e",
   "scripts/study6_registration.py": "ced498072e1b3d718163c36231b3a19e6e1b796b12df5efaf640da340749c151",
   "scripts/study6_runs.py": "40e8336766eb6380212062da3db1d281caf77dc2e80df47019531681ab1d9a9c",
-  "scripts/study6_whatif.py": "5ecacf1b0a53a7e58478193d3e101d7745bb18de6df96e78c515f61505c47c4f"
+  "scripts/study6_whatif.py": "66b26c42cfd8c68802c9c24e61c96e9f23f452d377d85fc0a0909bb379596e9d"
  },
  "combinations": {
   "what": "Every set of one option per decision, counted by option letter (OD3 (c) once, whatever its count). 'Stand' means no option in the set excludes another (`conflicts` of scripts/study6_decisions.py). The groups are the sets of limits a set of answers can leave standing, in the order of their names; the work owed is counted in items of the matrix's 'adds to the work owed', which are not of one size, and the sessions are those of the draft's plans at the three sizes of run. A group whose every set holds an option `scenarios` does not price has more sessions than are counted here. Nothing here says which set is better.",
