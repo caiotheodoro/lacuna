@@ -106,7 +106,7 @@ telemetry pipeline, in one rig, at those outage lengths. What goes with the row:
   that run a finite interval: the defect followed the machine's arithmetic, not the run.
   Computed with no iteration from the model's closed form at every whole count
   (`artifacts/robustness/study5-exact-profile.json`, D151, post hoc), the interval is the
-  sealed one on 385 of the 386 runs scored, every stressed run among them, and on that
+  sealed one on every scored run but that one, every stressed run among them, and on that
   run it is the finite one the Linux machine gave.
   The verdicts and every `ll_sa_hom` interval of the stressed conditions came out as
   sealed; the fits beside it that choose a model did not all (`docs/REPRODUCE.md`).
