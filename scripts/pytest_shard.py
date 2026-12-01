@@ -19,7 +19,7 @@ A test's outcome is pytest's: `failed` if any phase failed,
 `--shard-by file` deals whole files and not single tests: the file at position f among the
 files of the collection, in the order pytest first comes to them, belongs to share
 f mod K, with every test of it. A fixture a file builds once is then built in one share
-and not in each (D169). It is what CI's `make test-share` asks for; the publisher does not
+and not in each (D170). It is what CI's `make test-share` asks for; the publisher does not
 pass it, and its split is by position as before. Either way the split is fixed by the
 collection alone.
 """

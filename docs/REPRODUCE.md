@@ -98,7 +98,7 @@ so the `test` step checks it there too. `fresh_clone_py311.json` was made before
 D154, D156 and D163: its `test` step skipped `tests/test_dataset_shards.py` and
 `tests/test_dataset_mutations.py`, and its `dataset` step ran the second.
 
-CI does not run `make validate` as one command (D169). Its `tests` jobs run
+CI does not run `make validate` as one command (D170). Its `tests` jobs run
 `make test-share SHARE=0` to `SHARE=3`, one machine each: every test of the files at
 positions I, I+4, ... among the files of pytest's collection of `tests/`. Its last job
 runs `make validate-shares`: lint, `make test-shares-check`, privacy-gate. The check

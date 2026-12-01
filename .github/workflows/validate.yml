@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 
-# `make validate`, with its test step dealt to several machines (D169). Each `tests` job
+# `make validate`, with its test step dealt to several machines (D170). Each `tests` job
 # runs one share of the collection of tests/ and uploads a report of what it collected and
 # ran. The `validate` job runs whatever the shares did, and is the one that decides: lint,
 # the check that the reports are every share of the collection as it is at this commit,

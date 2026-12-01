@@ -131,7 +131,7 @@ def shard_problems(
     and no other, passed or skipped each, and exited 0.
 
     `split(collected, i, count)`, if given, is another rule for the tests due to share i
-    (scripts/test_shares.py passes the split by file CI uses, D169). The publisher gives
+    (scripts/test_shares.py passes the split by file CI uses, D170). The publisher gives
     none and its rule is the one above.
     """
     count = len(reports)

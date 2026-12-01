@@ -22,7 +22,7 @@ lint: ## ruff check + format check.
 test: ## pytest, the whole of tests/. The dataset mutation tests (tests/test_dataset_mutations.py) are run by tests/test_mutations_in_validate.py in parallel shares, every one, none skipped (D163): minutes of processor time. LACUNA_DATASET_TESTS_SHARDS sets how many shares; LACUNA_DATASET_TESTS_TIMEOUT may lengthen their wait and cannot shorten it.
 	uv run pytest -q
 
-# How CI runs `make test` (D169): SHARES pytest processes on as many machines, then one
+# How CI runs `make test` (D170): SHARES pytest processes on as many machines, then one
 # check that they add up. The workflow's matrix is 0..SHARES-1 (tests/test_ci_shares.py).
 SHARES ?= 4
 SHARE_REPORTS ?= .test-shares
@@ -143,7 +143,7 @@ validate: ## Exit condition.
 	$(MAKE) test
 	$(MAKE) privacy-gate
 
-validate-shares: ## `make validate` with its test step already run elsewhere in shares (`make test-share`, once per share, on any machines): lint, the check that the shares are the whole of `make test` and green, privacy-gate. What CI's last job runs (D169).
+validate-shares: ## `make validate` with its test step already run elsewhere in shares (`make test-share`, once per share, on any machines): lint, the check that the shares are the whole of `make test` and green, privacy-gate. What CI's last job runs (D170).
 	$(MAKE) lint
 	$(MAKE) test-shares-check
 	$(MAKE) privacy-gate

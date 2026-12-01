@@ -1,7 +1,7 @@
 """`make validate` is the CI gate, so it must run on a bare runner.
 
 The workflow installs and then validates, with the test step dealt to several machines
-(D169): each runs `make test-share`, and the last job runs `make validate-shares`, which
+(D170): each runs `make test-share`, and the last job runs `make validate-shares`, which
 is `validate` with `test` replaced by the check that the shares are the whole of it
 (`tests/test_ci_shares.py` holds the split and the check). Nothing either target runs may
 need the network, a key, `tectonic` (the paper build) or `docker`; a test that wants

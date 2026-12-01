@@ -6,7 +6,7 @@ test of the files at positions I, I+K, ... among the files of pytest's collectio
 `tests/`, by the plugin the publisher uses (`scripts/pytest_shard.py --shard-by file`).
 The `validate` job runs `make validate-shares`, whose test step is
 `scripts/test_shares.py`: it collects again and passes only if the uploaded reports are
-every share of that collection, each test run once and none failed (D169).
+every share of that collection, each test run once and none failed (D170).
 
 Held here: what the check refuses, on made-up reports and end to end on a small project
 made on the spot; that the workflow's shares are the Makefile's, all of them; that the

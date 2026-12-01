@@ -1,5 +1,5 @@
 {
- "what": "Runs of the workflow .github/workflows/validate.yml on GitHub's ubuntu-latest machines, read on 2026-12-01 from GitHub's API (job start and end) and from the share reports each run uploaded (scripts/pytest_shard.py: per test outcome, wall and processor seconds). Made by a one-off script that is not in the tree; the uploaded reports are kept by GitHub for 14 days, so after that this file cannot be checked against them. Times are of one run each on machines shared with nothing this repository controls, and are not effort. A job's wall_s includes checkout and install; wall_s_in_tests does not. D169 reads this file; nothing decides anything by it.",
+ "what": "Runs of the workflow .github/workflows/validate.yml on GitHub's ubuntu-latest machines, read on 2026-12-01 from GitHub's API (job start and end) and from the share reports each run uploaded (scripts/pytest_shard.py: per test outcome, wall and processor seconds). Made by a one-off script that is not in the tree; the uploaded reports are kept by GitHub for 14 days, so after that this file cannot be checked against them. Times are of one run each on machines shared with nothing this repository controls, and are not effort. A job's wall_s includes checkout and install; wall_s_in_tests does not. D170 reads this file; nothing decides anything by it.",
  "runs": [
   {
    "run_id": 46630516146,
