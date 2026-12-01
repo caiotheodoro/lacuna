@@ -1,0 +1,242 @@
+{
+ "schema": "lacuna.study5_lock_envelope/1",
+ "about": "Written by scripts/study5_lock_envelope.py (D171, post hoc). uv.lock in this tree against uv.lock at the commit tagged prereg-study5, whose SHA-256 study 5 registered. Nothing here is measured: both files are read, and the registered one can be rebuilt from this tree's file and `lines.differ`. No commit, date or machine is recorded, so the record changes only when uv.lock, a registered script, the files under src/lacuna that import an added package, or this script's envelope changes.",
+ "registered": {
+  "tag": "prereg-study5",
+  "sha256": "d35c651f2eba17cd42697b158f78d990ea8e856a1af8edee19a53113e58ef336",
+  "in": [
+   "artifacts/study5/registered.json",
+   "docs/PREREG-STUDY5.md"
+  ],
+  "lines": 3600,
+  "packages_outside_the_project": 94,
+  "packages_sha256": "a070cb5dbeae789d9916bf54fb1e608ff870a0315a509eed7c396e9f32fc6cf1"
+ },
+ "current": {
+  "sha256": "6b41e9f3c05c8dd58da3457323eeb426e2f36f20a994c53a2f6d5dc029b668dd",
+  "same_as_registered": false,
+  "lines": 3602,
+  "packages_outside_the_project": 94,
+  "packages_sha256": "a070cb5dbeae789d9916bf54fb1e608ff870a0315a509eed7c396e9f32fc6cf1"
+ },
+ "lines": {
+  "registered_only": 2,
+  "current_only": 4,
+  "differ": [
+   {
+    "current_line": 1339,
+    "current": [
+     "name = \"lacuna-mse\"\n",
+     "version = \"1.0.0\"\n"
+    ],
+    "registered": [
+     "name = \"lacuna\"\n",
+     "version = \"0.0.0\"\n"
+    ]
+   },
+   {
+    "current_line": 1369,
+    "current": [
+     "    { name = \"pyyaml\" },\n"
+    ],
+    "registered": []
+   },
+   {
+    "current_line": 1399,
+    "current": [
+     "    { name = \"pyyaml\", specifier = \">=6\" },\n"
+    ],
+    "registered": []
+   }
+  ],
+  "registered_rebuilt_from_them": true
+ },
+ "header": {
+  "same": true,
+  "keys": [
+   "requires-python",
+   "resolution-markers",
+   "revision",
+   "version"
+  ]
+ },
+ "packages_outside_the_project": {
+  "same": true,
+  "added": [],
+  "removed": [],
+  "changed": []
+ },
+ "project": {
+  "differences": [
+   {
+    "path": "dev-dependencies.dev",
+    "added": [
+     {
+      "name": "pyyaml"
+     }
+    ],
+    "removed": [],
+    "same_order_otherwise": true,
+    "allowed_by": "D163"
+   },
+   {
+    "path": "metadata.requires-dev.dev",
+    "added": [
+     {
+      "name": "pyyaml",
+      "specifier": ">=6"
+     }
+    ],
+    "removed": [],
+    "same_order_otherwise": true,
+    "allowed_by": "D163"
+   },
+   {
+    "path": "name",
+    "registered": "lacuna",
+    "current": "lacuna-mse",
+    "allowed_by": "D95"
+   },
+   {
+    "path": "version",
+    "registered": "0.0.0",
+    "current": "1.0.0",
+    "allowed_by": "D95, D100"
+   }
+  ],
+  "added_to_a_group": [
+   {
+    "group": "dev",
+    "package": "pyyaml",
+    "locked_as": [
+     "pyyaml==6.0.3"
+    ],
+    "locked_the_same_at_registration": true,
+    "allowed_by": "D163",
+    "imports": {
+     "modules": [
+      "_yaml",
+      "yaml"
+     ],
+     "registered_scripts": {
+      "scripts/rig_run.py": {
+       "registered": "8d100abd3232f2e15dbd8d8fd40a0c9e72158a339fb71621f910b433eacf0715",
+       "this_tree": "8d100abd3232f2e15dbd8d8fd40a0c9e72158a339fb71621f910b433eacf0715",
+       "same": true
+      },
+      "scripts/study5_analysis.py": {
+       "registered": "c7848e95382af0d2dee6e9cd665741f6d2b757efea7526b5acba38e8e42d103c",
+       "this_tree": "c7848e95382af0d2dee6e9cd665741f6d2b757efea7526b5acba38e8e42d103c",
+       "same": true
+      },
+      "scripts/study5_lib.py": {
+       "registered": "d021b352cb5e8b71f97af9658f234fa81a22c259e425c04ac522802e93fa58dd",
+       "this_tree": "d021b352cb5e8b71f97af9658f234fa81a22c259e425c04ac522802e93fa58dd",
+       "same": true
+      },
+      "scripts/study5_runs.py": {
+       "registered": "eb6bb52b71ebb1c5567ae43c6440db62bbd34114b49c634561279412d8324541",
+       "this_tree": "eb6bb52b71ebb1c5567ae43c6440db62bbd34114b49c634561279412d8324541",
+       "same": true
+      },
+      "scripts/study5_verdicts.py": {
+       "registered": "047004e561941ac94eabb3a3f071906986c0e77e0bbad9644e08063624bfbab1",
+       "this_tree": "047004e561941ac94eabb3a3f071906986c0e77e0bbad9644e08063624bfbab1",
+       "same": true
+      }
+     },
+     "files_under_src_lacuna": 51,
+     "files_that_import_one": {}
+    }
+   }
+  ]
+ },
+ "installs": {
+  "base": {
+   "registered": {
+    "packages": 2,
+    "sha256": "513f59578917785b6318fd1ee72a67379d5e532cfaec432dbc6f1052103159e1"
+   },
+   "current": {
+    "packages": 2,
+    "sha256": "513f59578917785b6318fd1ee72a67379d5e532cfaec432dbc6f1052103159e1"
+   },
+   "same": true,
+   "gained": [],
+   "lost": []
+  },
+  "extra:agents": {
+   "registered": {
+    "packages": 9,
+    "sha256": "81b36f888870f8bd15517f99a73ecaa19e21dedc41e9008e5a325df7c8c7f922"
+   },
+   "current": {
+    "packages": 9,
+    "sha256": "81b36f888870f8bd15517f99a73ecaa19e21dedc41e9008e5a325df7c8c7f922"
+   },
+   "same": true,
+   "gained": [],
+   "lost": []
+  },
+  "extra:rig": {
+   "registered": {
+    "packages": 45,
+    "sha256": "f2022a0ac2ee342e6eb5d26a6801113e868cafeb68f2aac4137f5b4c45f66eae"
+   },
+   "current": {
+    "packages": 45,
+    "sha256": "f2022a0ac2ee342e6eb5d26a6801113e868cafeb68f2aac4137f5b4c45f66eae"
+   },
+   "same": true,
+   "gained": [],
+   "lost": []
+  },
+  "group:dataset": {
+   "registered": {
+    "packages": 36,
+    "sha256": "a058530899aa6cf94cb383efa75e96fb5d901fea76217b32a64f747ceb9eec80"
+   },
+   "current": {
+    "packages": 36,
+    "sha256": "a058530899aa6cf94cb383efa75e96fb5d901fea76217b32a64f747ceb9eec80"
+   },
+   "same": true,
+   "gained": [],
+   "lost": []
+  },
+  "group:dev": {
+   "registered": {
+    "packages": 64,
+    "sha256": "b8fba609c7aa95b4568dcfd5b66f194d4a386b95d3d875a5f8022dfab5f68ca4"
+   },
+   "current": {
+    "packages": 65,
+    "sha256": "bf95cd4df66c009b8dc66438400f756737f7e79f920f0c840829bb119812aa04"
+   },
+   "same": false,
+   "gained": [
+    "pyyaml==6.0.3"
+   ],
+   "lost": []
+  },
+  "group:paper": {
+   "registered": {
+    "packages": 13,
+    "sha256": "fab8e1aff3c4d5dc041595cb3d4abbef0b991c309dd06b7a593ee2e55eb19485"
+   },
+   "current": {
+    "packages": 13,
+    "sha256": "fab8e1aff3c4d5dc041595cb3d4abbef0b991c309dd06b7a593ee2e55eb19485"
+   },
+   "same": true,
+   "gained": [],
+   "lost": []
+  }
+ },
+ "installed_by_make_install": "group:dev",
+ "envelope": {
+  "inside": true,
+  "outside": [],
+  "allowed_and_not_seen": []
+ }
+}

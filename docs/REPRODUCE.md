@@ -333,6 +333,40 @@ does `tests/test_study5_dependence.py` for one figure of D145's artifact that ha
 single tie and that no kernel tried has moved. Not checked: an arm64 machine, macOS,
 another numpy, a BLAS that is not OpenBLAS, and CI.
 
+## `uv.lock` against the lock file study 5 registered (D171, post hoc)
+
+The registration gives a SHA-256 for `uv.lock`, and this tree's file has another: the
+project was renamed for packaging (D95), versioned (D100), and `pyyaml` joined the `dev`
+group (D163). The registered hash is left as it is. `scripts/study5_lock_envelope.py` reads
+the two files and writes what separates them to
+`tests/fixtures/repro/study5_lock_envelope.json`:
+
+```bash
+uv run python scripts/study5_lock_envelope.py --check
+```
+
+The record carries the lines that differ, so the registered file is rebuilt from this
+tree's file and the record, and its hash compared with the registered one; a clone with no
+tags runs the check the same way, and a clone with the tag `prereg-study5` also reads the
+file there. What the record holds (`tests/test_study5_lock_envelope.py` holds it to the
+script, in `make test`):
+
+- `packages_outside_the_project`: every locked package is the same on both sides, with
+  its version, source, archive hashes and dependencies; `header` likewise.
+- `project.differences`: what differs in the project's own table, each with the entry
+  that made it.
+- `project.added_to_a_group`: the package a group gained, that it was locked the same at
+  registration, and that no registered script or file under `src/lacuna` imports it.
+- `installs`: the packages the base, each extra and each group resolve from, on both
+  sides, every marker taken together.
+- `envelope`: whether all of that is inside what the script allows. A change of another
+  kind (a version, an archive hash, a runtime dependency, an extra) is outside and fails
+  the test until `docs/DECISIONS.md` has an entry for it.
+
+Not said by it: which interpreter, BLAS kernel or machine an install lands on (the
+sections above are about those), anything about the rig's images, which install from
+`rig/requirements.txt`, or what `uv sync` puts on one machine.
+
 ## What a clone cannot regenerate
 
 - The live episodes (`artifacts/episodes/`) and the study-5 rig runs came from models
