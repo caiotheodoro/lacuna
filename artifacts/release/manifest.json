@@ -4,47 +4,47 @@
  "bundle": {
   "components": {
    "artifacts": {
-    "archive": "lacuna-753b839ec41d-artifacts.tar.gz",
+    "archive": "lacuna-13d76866f02c-artifacts.tar.gz",
     "files": 206,
-    "sha256": "e532988ded35b7cb8e5eb7f9dcb56e4f28064be6957f7fd39dd875c8cbe92d87",
-    "tar_sha256": "f9f3eb32bb0025b0a48099893b376e035f8ffc7ad0a0ae900306aa516e28f8b7",
+    "sha256": "38793b33662988f77d518cc8f653a192ecb62a032aac26c4e1d821acb84a6ce9",
+    "tar_sha256": "ef214657ba6c0a8dbb5ab25b60b8a38dea9825fd94d3533affee5b04023b12ba",
     "targets": [
      "github-release"
     ]
    },
    "artifacts-open": {
-    "archive": "lacuna-753b839ec41d-artifacts-open.tar.gz",
+    "archive": "lacuna-13d76866f02c-artifacts-open.tar.gz",
     "files": 141,
-    "sha256": "d4f29704be089009ce1f09a074dc9e92c25b5694d1c4036ba2287b65170112b7",
-    "tar_sha256": "adfe31968eacd2df5027073f583605c74e50e32671a5d58d01e3f72e995a84b6",
+    "sha256": "fb8cb4855d02cd8eeed22958d64f6cfbf6daf86408cc40e56f30f341dea5ee22",
+    "tar_sha256": "30f0783b9b0468a6e445b2bd6b99410371028c9276240ff192bb110cf754e383",
     "targets": [
      "github-release",
      "huggingface"
     ]
    },
    "paper-source": {
-    "archive": "lacuna-753b839ec41d-paper-source.tar.gz",
+    "archive": "lacuna-13d76866f02c-paper-source.tar.gz",
     "files": 68,
-    "sha256": "08a985000f20105c349fcf9af2ab9c42352a4a245aa04a78ebf4df01222daf81",
-    "tar_sha256": "e83d707e0e93b069b603aba420bbe07effd72b7af08711936f7115d65300eed3",
+    "sha256": "671ea49b87197ebffd478aade3ea711a2d7c4cc6900fe8a84c4714b23246c1c0",
+    "tar_sha256": "b27c962cec9ad0f56f2e824714ad24dcd2e2d5710457606f7fa43acdd17e8e3d",
     "targets": [
      "github-release"
     ]
    },
    "registrations": {
-    "archive": "lacuna-753b839ec41d-registrations.tar.gz",
+    "archive": "lacuna-13d76866f02c-registrations.tar.gz",
     "files": 10,
-    "sha256": "3b43b45b75f74a2ff0a43b4348c1084a877d2bbfc50814caa80474b46c08db6b",
-    "tar_sha256": "f23318cb91ff587b1a2586f7c1ac7db7b2387f404c095d98628105d76760f32d",
+    "sha256": "e16a1aa205b19fd914e436e4a34a2791713483d856c0145530e43614bab12fbf",
+    "tar_sha256": "800f11a5e2c0aa43f50daa16db2048a4ddc49139900cfb01acb1d490f4155a66",
     "targets": [
      "github-release"
     ]
    },
    "source": {
-    "archive": "lacuna-753b839ec41d-source.tar.gz",
-    "files": 568,
-    "sha256": "a02e7954daca5a853b27cc2aa2e9626ca7197809a4d639bdea961828a1fb08b4",
-    "tar_sha256": "94656aa13589e4467041080948da2104e9246e013d2d5e5bf06a7cf6b92aac43",
+    "archive": "lacuna-13d76866f02c-source.tar.gz",
+    "files": 569,
+    "sha256": "85ba4f873b6c2c496b8b3bc714ec638ea341e055dcfcd731eac957cd2b743868",
+    "tar_sha256": "f8ac64b553991056753bc9247ddaea686e5604d3efaa733074032fba50e3d114",
     "targets": [
      "github-release"
     ]
@@ -52,36 +52,36 @@
   },
   "files": {
    "RELEASE-INDEX.json": {
-    "bytes": 210347,
-    "sha256": "0d7ffc3ea9eee9a4427c1e7fb8409b2b7b4675a064e576ce2f90fed3b679d46b"
+    "bytes": 210711,
+    "sha256": "f68265248ded09bb60c9b8851b683447584418775de311275702e93050425314"
    },
    "RELEASE-INDEX.md": {
     "bytes": 1196,
-    "sha256": "72cc0572d63f7ed82f3cdb003fadcf37eeec607907050758edc8dab8a991aeeb"
+    "sha256": "985d24afce42b2accae7a51f40ba34a4f39dbf8dd8e98b55b5c0d93a273a739a"
    },
    "SHA256SUMS": {
     "bytes": 692,
-    "sha256": "a4ebf7b3daff146be4dc060eb621ad275fbed05a17d73c5d9a3c251d49641911"
+    "sha256": "61a7dc702b998fb956f466a1af995639f2e46c06601cbb6094477c21353024ae"
    },
-   "lacuna-753b839ec41d-artifacts-open.tar.gz": {
-    "bytes": 499046,
-    "sha256": "d4f29704be089009ce1f09a074dc9e92c25b5694d1c4036ba2287b65170112b7"
+   "lacuna-13d76866f02c-artifacts-open.tar.gz": {
+    "bytes": 499036,
+    "sha256": "fb8cb4855d02cd8eeed22958d64f6cfbf6daf86408cc40e56f30f341dea5ee22"
    },
-   "lacuna-753b839ec41d-artifacts.tar.gz": {
-    "bytes": 5244790,
-    "sha256": "e532988ded35b7cb8e5eb7f9dcb56e4f28064be6957f7fd39dd875c8cbe92d87"
+   "lacuna-13d76866f02c-artifacts.tar.gz": {
+    "bytes": 5244804,
+    "sha256": "38793b33662988f77d518cc8f653a192ecb62a032aac26c4e1d821acb84a6ce9"
    },
-   "lacuna-753b839ec41d-paper-source.tar.gz": {
-    "bytes": 206071,
-    "sha256": "08a985000f20105c349fcf9af2ab9c42352a4a245aa04a78ebf4df01222daf81"
+   "lacuna-13d76866f02c-paper-source.tar.gz": {
+    "bytes": 206081,
+    "sha256": "671ea49b87197ebffd478aade3ea711a2d7c4cc6900fe8a84c4714b23246c1c0"
    },
-   "lacuna-753b839ec41d-registrations.tar.gz": {
-    "bytes": 200376,
-    "sha256": "3b43b45b75f74a2ff0a43b4348c1084a877d2bbfc50814caa80474b46c08db6b"
+   "lacuna-13d76866f02c-registrations.tar.gz": {
+    "bytes": 201153,
+    "sha256": "e16a1aa205b19fd914e436e4a34a2791713483d856c0145530e43614bab12fbf"
    },
-   "lacuna-753b839ec41d-source.tar.gz": {
-    "bytes": 7314621,
-    "sha256": "a02e7954daca5a853b27cc2aa2e9626ca7197809a4d639bdea961828a1fb08b4"
+   "lacuna-13d76866f02c-source.tar.gz": {
+    "bytes": 7316608,
+    "sha256": "85ba4f873b6c2c496b8b3bc714ec638ea341e055dcfcd731eac957cd2b743868"
    }
   },
   "frozen": {
@@ -112,11 +112,11 @@
    "scripts/study5_posthoc3.py": "91fee6ad0d4b7ad2affa4ed9ec140ffd6e48e6ae8245447426fc216e5fbdcadf"
   }
  },
- "commit": "753b839ec41d50ace16d9c1fac4d4336f7b43cdd",
- "content_sha256": "7624aee4ef1a78c9306a4c7017f4b2e58545024d8d6545e4813c8d41631e2d7c",
+ "commit": "13d76866f02c31f027eddbb3a41713f1b5787acb",
+ "content_sha256": "6dc32e236fc5d9694188a65e6d773eee610b1fc27e9b387ebfdd32ba0e0d558f",
  "dataset": {
   "bytes": 8490844,
-  "digest": "83b80736db7035f0f17cc9596ffd0a577dacc3e712a8b91210e12aa71634a057",
+  "digest": "b8680bd12e1e2830df7afa5abcd9745e5fc780616cee5a20ffbb92349d3d808d",
   "digest_without_card": "554ce490fd773719d63a6749bd953318c92b6a7ae5b855f2abdf306174f34eac",
   "files": 77,
   "listing": {
@@ -127,8 +127,8 @@
    },
    "README.md": {
     "bytes": 37620,
-    "git_blob": "2888db25ec38d3a6ab38160f261cc172ca38647e",
-    "sha256": "402fb717189ddca83d3fd0ca3b15dd0f9cec1ad63c039c36de7198ea20d7c5a6"
+    "git_blob": "a1668ae8bb6d579a6a48b90afedc4ab93284cdca",
+    "sha256": "62f0169bc51841af3cefc28ed5209a95ad3f5f3b11be63bbc69fc8c754b65958"
    },
    "docs/PRE-REGISTRATION.md": {
     "bytes": 5645,
@@ -512,7 +512,7 @@
   "changed": [
    "README.md"
   ],
-  "checked_utc": "2026-12-01T00:27:14Z",
+  "checked_utc": "2026-12-01T01:10:36Z",
   "counts": {
    "changed": 1,
    "identical": 76,
@@ -605,7 +605,7 @@
  },
  "hub_credentials_present": false,
  "schema": "lacuna-release-manifest/3",
- "source_date_epoch": 1796084793,
- "tree": "d047e6edf4e3a364c1429e81f19702d5b040996a",
+ "source_date_epoch": 1796087387,
+ "tree": "564d1e7583f0da18fae891533744dc4ac7c85f13",
  "uploaded": false
 }
