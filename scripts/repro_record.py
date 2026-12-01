@@ -16,10 +16,22 @@ rerun of each gave on the machine that made it, read from the rerun's own files:
                prints and the integrity check. With --log (the output of the target
                under GNU `time -v`) the record also says how long that run took:
                wall-clock on that machine, most of it waiting, not effort
-    rig-status for each rig-smoke record under tests/fixtures/repro, whether what it ran
-               (the source the image is built from, the driver, the lock file, the
-               files of rig/) is what this tree holds. Reads files only: no docker.
-               Exits 1 if no record ran this tree's rig
+    rig-status for each rig-smoke record under tests/fixtures/repro, whether the four
+               things the run's manifest hashes are the ones this tree holds, and where
+               each sits. Two go into the containers: the source the image is built
+               from (`src`) and the files of rig/ (compose file, Dockerfile, hashed
+               requirements, config). Two stay on the host: the driver
+               (`scripts/rig_run.py`) and `uv.lock`, which the driver's interpreter
+               takes its packages from and which rig/Dockerfile never copies. So a
+               record that differs in `lock_sha256` alone ran the containers this tree
+               would run, with a driver whose packages may differ. Also says whether a
+               record's commit is HEAD: a commit that changes none of the four leaves
+               a record current without being the commit it names. It compares files
+               with what a record says; it does not run the rig, ask docker, or look
+               at the docker version, the machine or the working copy's cleanliness.
+               Exits 1 if no record has all four equal, 0 otherwise. Exit 0 says a
+               record of these inputs is on file and passed when it was made, not that
+               the rig runs now
 
 The records are fixtures, not artifacts: no number in the paper, the README or the card
 is sourced from them. `tests/test_repro_record.py` holds each to the tree it describes.
@@ -183,11 +195,57 @@ def rig_tree() -> dict:
     }
 
 
-def rig_status(record: dict, tree: dict | None = None) -> dict:
-    """Which of the things a rig-smoke record ran are not the ones this tree holds."""
+# Where each thing a run's manifest hashes ends up. rig/Dockerfile copies
+# rig/requirements.txt and src and nothing else; compose mounts rig/config. The driver
+# and the lock file its interpreter's packages come from stay on the host. (The driver
+# imports `src` too, so a change there is on both sides; it is counted once, here.)
+RIG_INPUTS = {
+    "source_sha256": "containers",
+    "configs": "containers",
+    "driver_sha256": "host",
+    "lock_sha256": "host",
+}
+NOT_COMPARED = [
+    "whether the rig runs now: nothing is started and docker is not asked",
+    "the docker version and the machine of a record against this one",
+    "whether the working copy has uncommitted changes (the hashes are of the files as "
+    "they are on disk)",
+    "the images a record ran against rig/compose.yaml (tests/test_repro_record.py does)",
+    "files of rig/ the run does not hash: rig/map.toml, rig/spikes",
+]
+
+
+def rig_status(record: dict, tree: dict | None = None, at: str | None = None) -> dict:
+    """Which of the things a rig-smoke record ran are not the ones this tree holds, and
+    whether what differs is in the containers or on the host. `ran_this_tree` is about
+    those four hashes, not about the commit: `commit_is_head` says that, when `at` (the
+    commit of the tree) is given."""
     tree = tree or rig_tree()
     differs = sorted(k for k in tree if record.get(k) != tree[k])
-    return {"commit": record["commit"], "ran_this_tree": not differs, "differs": differs}
+    where = {RIG_INPUTS[k] for k in differs}
+    out = {
+        "commit": record["commit"],
+        "ran_this_tree": not differs,
+        "differs": differs,
+        "same_in_the_containers": "containers" not in where,
+        "same_on_the_host": "host" not in where,
+    }
+    if at is not None:
+        out["commit_is_head"] = record["commit"] == at
+    return out
+
+
+def rig_status_report(records: dict[str, dict], tree: dict, at: str) -> dict:
+    """What `rig-status` prints: the comparison, what it is of and what it is not."""
+    status = {name: rig_status(rec, tree, at) for name, rec in records.items()}
+    return {
+        "head": at,
+        "compared": RIG_INPUTS,
+        "not_compared": NOT_COMPARED,
+        "records": status,
+        "a_record_ran_this_tree": any(s["ran_this_tree"] for s in status.values()),
+        "a_record_ran_these_containers": any(s["same_in_the_containers"] for s in status.values()),
+    }
 
 
 def rig_records() -> dict[str, dict]:
@@ -242,10 +300,9 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("rig-status")
     args = ap.parse_args(argv)
     if args.what == "rig-status":
-        tree = rig_tree()
-        status = {name: rig_status(rec, tree) for name, rec in rig_records().items()}
-        print(json.dumps(status, indent=1))
-        return 0 if any(s["ran_this_tree"] for s in status.values()) else 1
+        report = rig_status_report(rig_records(), rig_tree(), head())
+        print(json.dumps(report, indent=1))
+        return 0 if report["a_record_ran_this_tree"] else 1
     if args.what == "sim":
         record = sim_record(args.rerun, args.timing, args.log, args.note)
     else:

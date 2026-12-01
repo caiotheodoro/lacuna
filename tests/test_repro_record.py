@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -95,9 +96,9 @@ def test_the_profile_names_every_estimator_the_sweep_scores():
 RIG_RECORDS = sorted(p.name for p in FIXTURES.glob("rig_smoke*.json"))
 
 
-def test_the_rig_records_on_file_are_the_two_the_documents_name():
+def test_the_rig_records_on_file_are_the_ones_the_documents_name():
     # docs/REPRODUCE.md names each by its file; a record added or removed is named there.
-    assert RIG_RECORDS == ["rig_smoke.json", "rig_smoke_ef56b0e.json"]
+    assert RIG_RECORDS == ["rig_smoke.json", "rig_smoke_61f205b.json", "rig_smoke_ef56b0e.json"]
     text = (ROOT / "docs" / "REPRODUCE.md").read_text()
     for name in RIG_RECORDS:
         rec = _load(name)
@@ -132,13 +133,85 @@ def test_the_tree_hashes_of_the_status_are_the_ones_the_run_driver_takes():
     rig = ROOT / "rig"
     files = [drv.COMPOSE, rig / "Dockerfile", rig / "requirements.txt", *rig.glob("config/*")]
     assert tree["configs"] == drv.config_hashes(rig, files)
-    # A record that ran these is said to have run this tree; change one and it is not.
+    # A record that ran these is said to have run this tree; change one and it is not,
+    # and the status says on which side the change is.
     rec = {"commit": "c" * 40, **tree}
-    assert rr.rig_status(rec, tree) == {"commit": "c" * 40, "ran_this_tree": True, "differs": []}
+    same = {
+        "commit": "c" * 40,
+        "ran_this_tree": True,
+        "differs": [],
+        "same_in_the_containers": True,
+        "same_on_the_host": True,
+    }
+    assert rr.rig_status(rec, tree) == same
+    assert set(rr.RIG_INPUTS) == set(tree)
     for key in tree:
-        other = {**rec, key: "x"}
-        assert rr.rig_status(other, tree)["differs"] == [key]
-        assert rr.rig_status(other, tree)["ran_this_tree"] is False
+        got = rr.rig_status({**rec, key: "x"}, tree)
+        assert got["differs"] == [key] and got["ran_this_tree"] is False
+        in_containers = rr.RIG_INPUTS[key] == "containers"
+        assert got["same_in_the_containers"] is not in_containers
+        assert got["same_on_the_host"] is in_containers
+    # Running this tree is about the four hashes, not the commit: both are said.
+    assert rr.rig_status(rec, tree, "c" * 40) == {**same, "commit_is_head": True}
+    assert rr.rig_status(rec, tree, "d" * 40) == {**same, "commit_is_head": False}
+
+
+def test_what_the_status_calls_host_side_never_enters_the_image():
+    # The status says a record differing in the driver or the lock file alone ran the
+    # containers this tree would. That holds while the image is built from the hashed
+    # requirements and `src` and nothing else, and compose mounts only rig/config and
+    # the run's own files.
+    rig = ROOT / "rig"
+    build = (rig / "Dockerfile").read_text()
+    copies = [ln.split()[1] for ln in build.splitlines() if ln.startswith(("COPY", "ADD"))]
+    assert copies == ["rig/requirements.txt", "src"]
+    assert "uv.lock" not in build and "scripts" not in build
+    lines = (rig / "compose.yaml").read_text().splitlines()
+    compose = "\n".join(ln for ln in lines if not ln.lstrip().startswith("#"))
+    assert "uv.lock" not in compose and "rig_run" not in compose
+    mounts = re.findall(r"^\s*(?:volumes: \[\"|- )(\S+?):/", compose, re.M)
+    assert mounts and all(m.startswith(("./config/", "${RUN_DIR:?}/")) for m in mounts), mounts
+    assert {"containers", "host"} == set(rr.RIG_INPUTS.values())
+
+
+def test_the_status_report_says_what_it_compared_and_what_it_did_not():
+    tree = rr.rig_tree()
+    records = rr.rig_records()
+    report = rr.rig_status_report(records, tree, "e" * 40)
+    assert set(report["records"]) == set(RIG_RECORDS)
+    assert report["compared"] == rr.RIG_INPUTS and report["not_compared"] == rr.NOT_COMPARED
+    assert "nothing is started" in report["not_compared"][0]
+    by = report["records"]
+    assert report["a_record_ran_this_tree"] is any(s["ran_this_tree"] for s in by.values())
+    assert not any(s["commit_is_head"] for s in by.values())
+    for s in by.values():
+        assert s["ran_this_tree"] is (s["same_in_the_containers"] and s["same_on_the_host"])
+    # With no record of these inputs the command exits 1, and with one it exits 0.
+    none = rr.rig_status_report({"r": {"commit": "c" * 40}}, tree, "e" * 40)
+    assert none["a_record_ran_this_tree"] is False
+    assert none["a_record_ran_these_containers"] is False
+    host_only = {"commit": "c" * 40, **tree, "lock_sha256": "x"}
+    part = rr.rig_status_report({"r": host_only}, tree, "e" * 40)
+    assert part["a_record_ran_this_tree"] is False
+    assert part["a_record_ran_these_containers"] is True
+
+
+def test_the_records_of_the_two_integrated_tips_ran_one_set_of_containers():
+    # What D164 and D169 say of the two: the lock file is the only thing that moved.
+    a, b = _load("rig_smoke_ef56b0e.json"), _load("rig_smoke_61f205b.json")
+    for key in ("source_sha256", "driver_sha256", "configs", "images", "params", "headline"):
+        assert a[key] == b[key], key
+    assert a["lock_sha256"] != b["lock_sha256"]
+
+
+def test_the_record_target_refuses_an_uncommitted_change_and_keeps_no_failed_run():
+    recipe = (ROOT / "Makefile").read_text().split("\nrig-smoke-record:", 1)[1].split("\n\n", 1)[0]
+    assert "git status --porcelain -- src rig scripts uv.lock" in recipe
+    assert "/usr/bin/time -v $(MAKE) --no-print-directory rig-smoke" in recipe
+    assert "test ! -e $(RIG_RECORD_OUT)" in recipe
+    assert "no record written" in recipe and "repro_record.py rig-smoke --log" in recipe
+    status = (ROOT / "Makefile").read_text().split("\nrig-status:", 1)[1].split("\n\n", 1)[0]
+    assert status.split("\n", 1)[1].strip() == "uv run python scripts/repro_record.py rig-status"
 
 
 @pytest.mark.parametrize("name", RIG_RECORDS)
