@@ -33,6 +33,16 @@ input has changed since it was made (`moved_inputs`): a changed input does not m
 record false, it makes it a record of another tree. `--check --allow-moved` holds the
 record to itself alone, which is what `tests/test_dataset_profile.py` does in
 `make validate`.
+
+The script refuses to start in a tree that is not a clean commit, and writes nothing if
+HEAD or an input moved while it ran: the clean build it validates is stamped with the
+commit, and a tree that changes under it fails the validator's own check of that stamp.
+So the record is made in a clone nobody is editing, and committed afterwards; the commit
+it names is an ancestor of the one that holds it. While a run goes, the machine's
+one-minute load average is read every LOAD_EVERY_S seconds and its least, median and
+greatest value kept (`load_average_1m_during`): the load before and after says nothing
+of a job that came and went in between. `--progress PATH` writes what has been measured
+so far after each stage, for a run that is stopped; it is not the record.
 """
 
 from __future__ import annotations
@@ -43,8 +53,10 @@ import hashlib
 import json
 import os
 import platform
+import statistics
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -66,6 +78,11 @@ INPUTS = (
     "scripts/pytest_shard.py",
     "scripts/validate_dataset.py",
 )
+
+
+# What of the environment changes what the publisher's run does.
+ENVIRONMENT = ("LACUNA_DATASET_TESTS_TIMEOUT", "LACUNA_DATASET_TESTS_SHARDS")
+LOAD_EVERY_S = 15.0
 
 
 def _load() -> list[float] | None:
@@ -115,6 +132,15 @@ def _run_problems(name: str, run: dict, default_timeout: int) -> list[str]:
     for key in ("load_average_before", "load_average_after"):
         if not (isinstance(run.get(key), list) and len(run[key]) == 3):
             found.append(f"{name}: {key} is not three load averages")
+    during = run.get("load_average_1m_during")
+    if not (
+        isinstance(during, dict)
+        and isinstance(during.get("samples"), int)
+        and during["samples"] >= 1
+        and all(isinstance(during.get(k), (int, float)) for k in ("min", "median", "max"))
+        and during["min"] <= during["median"] <= during["max"]
+    ):
+        found.append(f"{name}: the load during the run is not recorded")
     return found
 
 
@@ -126,6 +152,10 @@ def record_problems(body: dict) -> list[str]:
     commit = str(body.get("commit", ""))
     if not commit or commit == "unknown" or commit.endswith("-dirty"):
         found.append(f"made at {commit!r}, which is not a clean commit")
+    if body.get("commit_at_start") != body.get("commit"):
+        found.append("HEAD at the start is not the commit the record names")
+    if set(body.get("environment") or {}) != set(ENVIRONMENT):
+        found.append("environment does not name the variables this script names")
     if set(body.get("inputs") or {}) != set(INPUTS):
         found.append("inputs does not name the files this script names")
     if (body.get("validator") or {}).get("failed") != []:
@@ -203,14 +233,42 @@ def one_run(no_memo: bool) -> dict:
     else:
         os.environ.pop("LACUNA_DATASET_TESTS_NO_MEMO", None)
     before = _load()
+    samples: list[float] = []
+    stop = threading.Event()
+
+    def sample() -> None:
+        while True:
+            now = _load()
+            if now is not None:
+                samples.append(now[0])
+            if stop.wait(LOAD_EVERY_S):
+                return
+
+    watcher = threading.Thread(target=sample, daemon=True)
+    watcher.start()
     try:
         ok, tail = publish.run_tests()
     finally:
         os.environ.pop("LACUNA_DATASET_TESTS_NO_MEMO", None)
+        stop.set()
+        watcher.join()
     run = dict(publish.LAST_TESTS)
     run["ok"], run["tail"] = ok, tail
     # 1, 5 and 15 minute load averages of the whole machine, other jobs included.
     run["load_average_before"], run["load_average_after"] = before, _load()
+    # The 1 minute average again, read every LOAD_EVERY_S seconds while the run went. It
+    # counts this run's own processes: K shares on K idle processors read about K.
+    run["load_average_1m_during"] = (
+        {
+            "every_s": LOAD_EVERY_S,
+            "samples": len(samples),
+            "min": min(samples),
+            "median": round(statistics.median(samples), 2),
+            "max": max(samples),
+        }
+        if samples
+        else None
+    )
     run["finished_inside_default_timeout"] = bool(
         run.get("finished_inside_timeout") and run["wall_s"] <= publish.TESTS_TIMEOUT_S
     )
@@ -289,6 +347,12 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="with --check: name the inputs changed since the record, and do not fail on them",
     )
+    ap.add_argument(
+        "--progress",
+        type=Path,
+        help="write what has been measured so far to this file after each stage; it is "
+        "not the record, and belongs outside the tree, which must stay clean",
+    )
     args = ap.parse_args(argv)
     if args.check:
         body = json.loads(args.out.read_text())
@@ -304,12 +368,30 @@ def main(argv: list[str] | None = None) -> int:
             + ("" if moved else " and with the tree's inputs")
         )
         return 0
-    inputs = input_hashes()
+    inputs, commit = input_hashes(), build_dataset.git_commit()
+    if commit == "unknown" or commit.endswith("-dirty"):
+        print(
+            f"the tree is at {commit!r}, not a clean commit: the clean build would carry "
+            "that stamp and the record would be of no commit. Nothing was run."
+        )
+        return 2
+    environment = {name: os.environ.get(name) for name in ENVIRONMENT}
+
+    def progress(**stages: dict | None) -> None:
+        if args.progress:
+            args.progress.write_text(
+                json.dumps({"not_the_record": True, "commit": commit, **stages}, indent=1) + "\n"
+            )
 
     validator = validator_profile()
     print(f"validator: {validator['validate_cpu_s']} processor s for one validation", flush=True)
+    progress(validator=validator)
+    if validator["failed"]:
+        print(f"the validator failed on the clean build: {validator['failed']}. No test was run.")
+        return 1
     memo = one_run(no_memo=False)
     print(f"memo:    {memo['tail']}", flush=True)
+    progress(validator=validator, memo=memo)
     if args.memo_only:
         no_memo, comparison = None, None
         print(f"no memo: {NOT_RUN}", flush=True)
@@ -321,6 +403,8 @@ def main(argv: list[str] | None = None) -> int:
         "written_by": "scripts/dataset_tests_profile.py",
         "written_utc": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "commit": build_dataset.git_commit(),
+        "commit_at_start": commit,
+        "environment": environment,
         "python": platform.python_version(),
         "machine": {
             "system": platform.system(),
@@ -339,8 +423,11 @@ def main(argv: list[str] | None = None) -> int:
         "no_memo_not_run": NOT_RUN if args.memo_only else None,
         "comparison": comparison,
     }
-    if input_hashes() != inputs:
-        print("an input changed while the runs were going: no record is written")
+    if input_hashes() != inputs or body["commit"] != commit:
+        print(
+            f"an input or the tree changed while the runs were going (started at {commit}, "
+            f"ended at {body['commit']}): no record is written"
+        )
         return 1
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(body, indent=1) + "\n")
