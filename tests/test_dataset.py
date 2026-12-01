@@ -527,8 +527,9 @@ def test_every_study5_artifact_is_placed_and_six_ship():
     study5 = [n for n in names if n.startswith(("study5/", "rig/", "rig-spikes/")) or "study5" in n]
     # 48 until D112 added the later post hoc artifact and the machine's power log; 50 until
     # D118 added the post hoc artifact after that; 51 until D126 added the sensitivity checks;
-    # 52 until D129 added the placebo's; 53 until D133 added the one on separate outages.
-    assert len(study5) == 54
+    # 52 until D129 added the placebo's; 53 until D133 added the one on separate outages;
+    # 54 until D140 added the analysis made again from the deposit.
+    assert len(study5) == 55
     assert {n for n in study5 if n in build.SHIPPED_RESULTS} == set(S5_SHIPPED)
     assert all(
         n in build.NOT_SHIPPED and build.NOT_SHIPPED[n].strip()
