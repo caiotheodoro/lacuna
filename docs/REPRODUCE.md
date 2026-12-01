@@ -203,7 +203,7 @@ PYTHONPATH=src uv run python scripts/study5_recompute.py \
 ```
 
 One run on record: Linux x86_64, Python 3.15.2, numpy 2.5.4, OpenBLAS
-kernel Haswell, at commit `35fe936`.
+kernel Haswell, at commit `2ae62b0` (made again in the wave-5 integration, D168; the first was at `35fe936`).
 
 - **The deposit.** The archive's SHA-256 is the one D100 gives. 0 of the 420 sealed
   folders match the seal as extracted and 420 match once the 840 AppleDouble

@@ -1,7 +1,7 @@
 {
  "note": "Post hoc (docs/DECISIONS.md D140): made after the verdicts of study 5 were read, with no registered criterion. No verdict depends on it and no sealed file was written. It is a recomputation of the sealed analysis from the deposited runs on one other machine, and of nothing else: the runs were not made again, and agreement here says nothing about another rig, another interpreter or another numpy than the ones named.",
  "made_at": {
-  "commit": "35fe936de7d18c9a0e019a8b75691761b7383b27",
+  "commit": "2ae62b0f1c323f583ded38243f7ecf9d790a97c9",
   "dirty": false
  },
  "machine": {
@@ -76,7 +76,7 @@
   },
   "uv.lock": {
    "registered": "d35c651f2eba17cd42697b158f78d990ea8e856a1af8edee19a53113e58ef336",
-   "this_tree": "dc0e705708470f4c3dfd43f7893c5fdcc80edb062190f4aae7db8b9a2e2d6bf4",
+   "this_tree": "6b41e9f3c05c8dd58da3457323eeb426e2f36f20a994c53a2f6d5dc029b668dd",
    "same": false
   }
  },
