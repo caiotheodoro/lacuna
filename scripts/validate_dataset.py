@@ -319,6 +319,8 @@ NOT_SHIPPED = {
     "dataset_tests/profile.json",
     # Design arithmetic for a test of placement that is not registered and has no run (D147).
     "placement/design.json",
+    # The rehearsal of a release beside that manifest (D149).
+    "release/rehearsal.json",
     *STUDY4_RESULTS,
     *STUDY5_NOT_SHIPPED,
     "derived.json",
