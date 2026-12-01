@@ -1,6 +1,6 @@
 {
  "about": "Written by scripts/fresh_clone_repro.py. Seconds are wall-clock on this machine. `reproduced` covers the steps in `scope` and no others.",
- "commit": "21dc1ae65c7972f71241203ff30918583c9a1ba5",
+ "commit": "bc8a1a6c973c5de464a14cd320a9302a2757386e",
  "source_worktree_dirty": false,
  "verdict": "reproduced",
  "exit_status": 0,
@@ -15,11 +15,10 @@
   "paper",
   "paper-check",
   "dist-check",
-  "repro-headline"
- ],
- "not_requested": [
+  "repro-headline",
   "dataset"
  ],
+ "not_requested": [],
  "machine": {
   "system": "Linux",
   "machine": "x86_64",
@@ -42,7 +41,7 @@
   {
    "step": "install",
    "command": "make install",
-   "seconds": 1.8,
+   "seconds": 0.5,
    "exit_status": 0,
    "changed": [],
    "status": "passed"
@@ -57,11 +56,11 @@
   {
    "step": "test",
    "command": "make test",
-   "seconds": 1030.5,
+   "seconds": 1241.3,
    "exit_status": 0,
    "status": "passed",
    "output_tail": [
-    ".......................s.s.s                                             [100%]",
+    "..........................................s.s                            [100%]",
     "=============================== warnings summary ===============================",
     "tests/test_bypass_organism.py::test_scripted_runs_ignore_the_organism",
     "tests/test_organism_l2.py::test_summary_records_the_l2_hash_and_scripted_episodes_are_unchanged",
@@ -75,7 +74,7 @@
     "    eta_new = x @ b_new + off",
     "",
     "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
-    "1091 passed, 18 skipped, 8 warnings in 1029.27s (0:17:09)"
+    "1537 passed, 22 skipped, 8 warnings in 1239.20s (0:20:39)"
    ]
   },
   {
@@ -88,7 +87,7 @@
   {
    "step": "card",
    "command": "make card",
-   "seconds": 0.1,
+   "seconds": 0.2,
    "exit_status": 0,
    "changed": [],
    "status": "passed"
@@ -96,7 +95,7 @@
   {
    "step": "tables",
    "command": "uv run python scripts/paper_tables.py",
-   "seconds": 0.4,
+   "seconds": 0.7,
    "exit_status": 0,
    "changed": [],
    "status": "passed"
@@ -104,7 +103,7 @@
   {
    "step": "figures",
    "command": "uv run --group paper python scripts/paper_figures.py",
-   "seconds": 3.7,
+   "seconds": 5.1,
    "exit_status": 0,
    "changed": [],
    "status": "passed"
@@ -112,7 +111,7 @@
   {
    "step": "paper",
    "command": "make paper",
-   "seconds": 7.3,
+   "seconds": 11.2,
    "exit_status": 0,
    "changed": [],
    "status": "passed"
@@ -120,21 +119,21 @@
   {
    "step": "paper-check",
    "command": "make paper-check",
-   "seconds": 22.7,
+   "seconds": 34.3,
    "exit_status": 0,
    "status": "passed"
   },
   {
    "step": "dist-check",
    "command": "make dist-check",
-   "seconds": 1.9,
+   "seconds": 6.4,
    "exit_status": 0,
    "status": "passed"
   },
   {
    "step": "repro-headline",
    "command": "uv run python scripts/repro_headline.py --report <tmp>/headline.json",
-   "seconds": 839.0,
+   "seconds": 1114.8,
    "exit_status": 0,
    "status": "passed",
    "headline": {
@@ -206,6 +205,14 @@
      "error_rmse": 1.0
     }
    }
+  },
+  {
+   "step": "dataset",
+   "command": "make dataset",
+   "seconds": 140.7,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed"
   }
  ]
 }

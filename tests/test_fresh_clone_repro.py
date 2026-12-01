@@ -68,6 +68,29 @@ def test_every_make_step_names_a_target_the_makefile_has():
             assert (ROOT / script).exists(), step
 
 
+def test_a_test_file_the_dev_group_skips_whole_is_run_by_the_dataset_step():
+    """`make install` gives the `dev` group. A test file that skips itself whole for want
+    of a package of another group is not run by the `test` step, in a clone or in CI, so
+    another step has to run it by name: the `dataset` target's recipe, or the list the
+    publish dry-run runs under that target."""
+    whole = [
+        p
+        for p in sorted((ROOT / "tests").glob("test_*.py"))
+        if re.search(r"(?m)^(\w+ = )?pytest\.importorskip\(", p.read_text())
+    ]
+    assert whole, "no such file: this test and the sentence in docs/REPRODUCE.md go"
+    makefile = (ROOT / "Makefile").read_text()
+    recipe = re.search(r"(?m)^dataset:.*\n((?:\t.*\n)+)", makefile).group(1)
+    assert "scripts/publish_dataset.py --dry-run" in recipe
+    publisher = (ROOT / "scripts/publish_dataset.py").read_text()
+    listed = re.search(r"(?m)^TESTS = \((.*)\)$", publisher).group(1)
+    doc = (ROOT / "docs/REPRODUCE.md").read_text()
+    for path in whole:
+        name = f"tests/{path.name}"
+        assert name in recipe or f'"{name}"' in listed, f"{name} is run by no step"
+        assert f"`{name}`" in doc, f"docs/REPRODUCE.md does not say {name} is skipped"
+
+
 def test_the_steps_that_rewrite_committed_files_are_checked_for_a_difference():
     regenerating = {s.name for s in fc.STEPS if s.regenerates}
     assert {"install", "card", "tables", "figures", "paper"} <= regenerating
