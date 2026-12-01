@@ -1,0 +1,715 @@
+{
+ "_": "trust_trace, union_count and union_bound on the canary arm's own thinned draw of each replicate of scripts/baselines_battery.py, per canary variant: the battery's own one_rep over its own seeds (scripts/floor_rows_canary.py). The unfitted blocks of the plain world and both canary blocks of every variant equal the stored ones field for field. `ll_bic@canary_world` was fitted again on each variant's draw; where `stored` is false the artifact holds no such block (the battery kept one per cell, the last variant's). In the cells of `refit_differs_at_solver_sensitive_cells` the source does hold the block and the refit here differs from it (D121): both are kept and the draw is matched on the unfitted blocks alone. Post hoc.",
+ "decision": "D162",
+ "post_hoc": true,
+ "battery": "scripts/baselines_battery.py",
+ "set": "bypass",
+ "source": "artifacts/robustness/baselines-bypass.json",
+ "source_sha256": "e861f2ab4d3c778ea6b7fceb9c8039b37c62c276fb81d82b1661854059860a01",
+ "refit": true,
+ "only": null,
+ "draw_check": {
+  "cells": 5,
+  "canary_cells_in_source": 5,
+  "linkages": [
+   "oracle",
+   "signature"
+  ],
+  "variant_draws": 10,
+  "stored_blocks_matched": 120,
+  "plain_blocks_per_cell_and_linkage": [
+   "trust_trace",
+   "union_count",
+   "union_bound",
+   "chapman_w1w2",
+   "chapman_w1w3",
+   "chapman_w2w3",
+   "seq_gap",
+   "seq_gap_lb",
+   "seq_gap_tail"
+  ],
+  "mismatched": 0
+ },
+ "ll_bic_canary_world_not_in_the_source": [],
+ "solver_sensitive_cells": [],
+ "refit_differs_at_solver_sensitive_cells": [],
+ "numerics": {
+  "python": "3.15.2",
+  "numpy": "2.5.4",
+  "machine": "x86_64",
+  "system": "Linux",
+  "blas_kernel": "Haswell"
+ },
+ "rows": {
+  "bypass_both_b0/fin_mid": {
+   "linkage": {
+    "oracle": {
+     "episode_mix": {
+      "trust_trace": {
+       "reps": 500,
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 0.0,
+       "n_finite": 500,
+       "coverage_among_finite": 0.0,
+       "bias": -414.65,
+       "mean_width": 0.0,
+       "hidden": 61.85
+      },
+      "union_count": {
+       "reps": 500,
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 0.0,
+       "n_finite": 500,
+       "coverage_among_finite": 0.0,
+       "bias": -61.85,
+       "mean_width": 0.0,
+       "hidden": 61.85
+      },
+      "union_bound": {
+       "reps": 500,
+       "coverage": 1.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 1.0,
+       "n_finite": 0,
+       "coverage_among_finite": null,
+       "bias": -61.85,
+       "mean_width": null,
+       "hidden": 61.85
+      },
+      "draw": {
+       "reps": 500,
+       "hidden": 61.85,
+       "mean_union": 766.7,
+       "stored_blocks_matched": [
+        "canary_indep@episode_mix",
+        "canary_joint@episode_mix",
+        "ll_bic@canary_world"
+       ]
+      },
+      "ll_bic@canary_world": {
+       "stored": true,
+       "block": {
+        "reps": 500,
+        "coverage": 0.926,
+        "coverage_mcse": 0.0117,
+        "detects_gap": 1.0,
+        "unbounded_rate": 0.0,
+        "n_finite": 500,
+        "coverage_among_finite": 0.926,
+        "bias": 0.11,
+        "mean_width": 38.9,
+        "hidden": 61.85
+       }
+      }
+     }
+    },
+    "signature": {
+     "episode_mix": {
+      "trust_trace": {
+       "reps": 500,
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 0.0,
+       "n_finite": 500,
+       "coverage_among_finite": 0.0,
+       "bias": -414.65,
+       "mean_width": 0.0,
+       "hidden": 62.23
+      },
+      "union_count": {
+       "reps": 500,
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 0.0,
+       "n_finite": 500,
+       "coverage_among_finite": 0.0,
+       "bias": -62.23,
+       "mean_width": 0.0,
+       "hidden": 62.23
+      },
+      "union_bound": {
+       "reps": 500,
+       "coverage": 1.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 1.0,
+       "n_finite": 0,
+       "coverage_among_finite": null,
+       "bias": -62.23,
+       "mean_width": null,
+       "hidden": 62.23
+      },
+      "draw": {
+       "reps": 500,
+       "hidden": 62.23,
+       "mean_union": 766.3,
+       "stored_blocks_matched": [
+        "canary_indep@episode_mix",
+        "canary_joint@episode_mix",
+        "ll_bic@canary_world"
+       ]
+      },
+      "ll_bic@canary_world": {
+       "stored": true,
+       "block": {
+        "reps": 500,
+        "coverage": 0.88,
+        "coverage_mcse": 0.0145,
+        "detects_gap": 1.0,
+        "unbounded_rate": 0.0,
+        "n_finite": 500,
+        "coverage_among_finite": 0.88,
+        "bias": 5.41,
+        "mean_width": 43.1,
+        "hidden": 62.23
+       }
+      }
+     }
+    }
+   }
+  },
+  "bypass_both_b0.05/fin_mid": {
+   "linkage": {
+    "oracle": {
+     "episode_mix": {
+      "trust_trace": {
+       "reps": 500,
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 0.0,
+       "n_finite": 500,
+       "coverage_among_finite": 0.0,
+       "bias": -434.37,
+       "mean_width": 0.0,
+       "hidden": 71.04
+      },
+      "union_count": {
+       "reps": 500,
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 0.0,
+       "n_finite": 500,
+       "coverage_among_finite": 0.0,
+       "bias": -71.04,
+       "mean_width": 0.0,
+       "hidden": 71.04
+      },
+      "union_bound": {
+       "reps": 500,
+       "coverage": 1.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 1.0,
+       "n_finite": 0,
+       "coverage_among_finite": null,
+       "bias": -71.04,
+       "mean_width": null,
+       "hidden": 71.04
+      },
+      "draw": {
+       "reps": 500,
+       "hidden": 71.04,
+       "mean_union": 755.4,
+       "stored_blocks_matched": [
+        "canary_indep@episode_mix",
+        "canary_joint@episode_mix",
+        "ll_bic@canary_world"
+       ]
+      },
+      "ll_bic@canary_world": {
+       "stored": true,
+       "block": {
+        "reps": 500,
+        "coverage": 0.908,
+        "coverage_mcse": 0.0129,
+        "detects_gap": 1.0,
+        "unbounded_rate": 0.0,
+        "n_finite": 500,
+        "coverage_among_finite": 0.908,
+        "bias": -3.7,
+        "mean_width": 41.7,
+        "hidden": 71.04
+       }
+      }
+     }
+    },
+    "signature": {
+     "episode_mix": {
+      "trust_trace": {
+       "reps": 500,
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 0.0,
+       "n_finite": 500,
+       "coverage_among_finite": 0.0,
+       "bias": -434.37,
+       "mean_width": 0.0,
+       "hidden": 71.4
+      },
+      "union_count": {
+       "reps": 500,
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 0.0,
+       "n_finite": 500,
+       "coverage_among_finite": 0.0,
+       "bias": -71.4,
+       "mean_width": 0.0,
+       "hidden": 71.4
+      },
+      "union_bound": {
+       "reps": 500,
+       "coverage": 1.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 1.0,
+       "n_finite": 0,
+       "coverage_among_finite": null,
+       "bias": -71.4,
+       "mean_width": null,
+       "hidden": 71.4
+      },
+      "draw": {
+       "reps": 500,
+       "hidden": 71.4,
+       "mean_union": 755.0,
+       "stored_blocks_matched": [
+        "canary_indep@episode_mix",
+        "canary_joint@episode_mix",
+        "ll_bic@canary_world"
+       ]
+      },
+      "ll_bic@canary_world": {
+       "stored": true,
+       "block": {
+        "reps": 500,
+        "coverage": 0.898,
+        "coverage_mcse": 0.0135,
+        "detects_gap": 1.0,
+        "unbounded_rate": 0.0,
+        "n_finite": 500,
+        "coverage_among_finite": 0.898,
+        "bias": 8.45,
+        "mean_width": 49.9,
+        "hidden": 71.4
+       }
+      }
+     }
+    }
+   }
+  },
+  "bypass_both_b0.1/fin_mid": {
+   "linkage": {
+    "oracle": {
+     "episode_mix": {
+      "trust_trace": {
+       "reps": 500,
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 0.0,
+       "n_finite": 500,
+       "coverage_among_finite": 0.0,
+       "bias": -456.0,
+       "mean_width": 0.0,
+       "hidden": 79.8
+      },
+      "union_count": {
+       "reps": 500,
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 0.0,
+       "n_finite": 500,
+       "coverage_among_finite": 0.0,
+       "bias": -79.8,
+       "mean_width": 0.0,
+       "hidden": 79.8
+      },
+      "union_bound": {
+       "reps": 500,
+       "coverage": 1.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 1.0,
+       "n_finite": 0,
+       "coverage_among_finite": null,
+       "bias": -79.8,
+       "mean_width": null,
+       "hidden": 79.8
+      },
+      "draw": {
+       "reps": 500,
+       "hidden": 79.8,
+       "mean_union": 748.7,
+       "stored_blocks_matched": [
+        "canary_indep@episode_mix",
+        "canary_joint@episode_mix",
+        "ll_bic@canary_world"
+       ]
+      },
+      "ll_bic@canary_world": {
+       "stored": true,
+       "block": {
+        "reps": 500,
+        "coverage": 0.922,
+        "coverage_mcse": 0.012,
+        "detects_gap": 1.0,
+        "unbounded_rate": 0.0,
+        "n_finite": 500,
+        "coverage_among_finite": 0.922,
+        "bias": -2.17,
+        "mean_width": 47.8,
+        "hidden": 79.8
+       }
+      }
+     }
+    },
+    "signature": {
+     "episode_mix": {
+      "trust_trace": {
+       "reps": 500,
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 0.0,
+       "n_finite": 500,
+       "coverage_among_finite": 0.0,
+       "bias": -456.0,
+       "mean_width": 0.0,
+       "hidden": 80.12
+      },
+      "union_count": {
+       "reps": 500,
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 0.0,
+       "n_finite": 500,
+       "coverage_among_finite": 0.0,
+       "bias": -80.12,
+       "mean_width": 0.0,
+       "hidden": 80.12
+      },
+      "union_bound": {
+       "reps": 500,
+       "coverage": 1.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 1.0,
+       "n_finite": 0,
+       "coverage_among_finite": null,
+       "bias": -80.12,
+       "mean_width": null,
+       "hidden": 80.12
+      },
+      "draw": {
+       "reps": 500,
+       "hidden": 80.12,
+       "mean_union": 748.4,
+       "stored_blocks_matched": [
+        "canary_indep@episode_mix",
+        "canary_joint@episode_mix",
+        "ll_bic@canary_world"
+       ]
+      },
+      "ll_bic@canary_world": {
+       "stored": true,
+       "block": {
+        "reps": 500,
+        "coverage": 0.89,
+        "coverage_mcse": 0.014,
+        "detects_gap": 1.0,
+        "unbounded_rate": 0.0,
+        "n_finite": 500,
+        "coverage_among_finite": 0.89,
+        "bias": 11.68,
+        "mean_width": 57.1,
+        "hidden": 80.12
+       }
+      }
+     }
+    }
+   }
+  },
+  "bypass_both_b0.2/fin_mid": {
+   "linkage": {
+    "oracle": {
+     "episode_mix": {
+      "trust_trace": {
+       "reps": 500,
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 0.0,
+       "n_finite": 500,
+       "coverage_among_finite": 0.0,
+       "bias": -497.05,
+       "mean_width": 0.0,
+       "hidden": 99.4
+      },
+      "union_count": {
+       "reps": 500,
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 0.0,
+       "n_finite": 500,
+       "coverage_among_finite": 0.0,
+       "bias": -99.4,
+       "mean_width": 0.0,
+       "hidden": 99.4
+      },
+      "union_bound": {
+       "reps": 500,
+       "coverage": 1.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 1.0,
+       "n_finite": 0,
+       "coverage_among_finite": null,
+       "bias": -99.4,
+       "mean_width": null,
+       "hidden": 99.4
+      },
+      "draw": {
+       "reps": 500,
+       "hidden": 99.4,
+       "mean_union": 729.0,
+       "stored_blocks_matched": [
+        "canary_indep@episode_mix",
+        "canary_joint@episode_mix",
+        "ll_bic@canary_world"
+       ]
+      },
+      "ll_bic@canary_world": {
+       "stored": true,
+       "block": {
+        "reps": 500,
+        "coverage": 0.924,
+        "coverage_mcse": 0.0119,
+        "detects_gap": 1.0,
+        "unbounded_rate": 0.0,
+        "n_finite": 500,
+        "coverage_among_finite": 0.924,
+        "bias": 0.63,
+        "mean_width": 60.8,
+        "hidden": 99.4
+       }
+      }
+     }
+    },
+    "signature": {
+     "episode_mix": {
+      "trust_trace": {
+       "reps": 500,
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 0.0,
+       "n_finite": 500,
+       "coverage_among_finite": 0.0,
+       "bias": -497.05,
+       "mean_width": 0.0,
+       "hidden": 99.63
+      },
+      "union_count": {
+       "reps": 500,
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 0.0,
+       "n_finite": 500,
+       "coverage_among_finite": 0.0,
+       "bias": -99.63,
+       "mean_width": 0.0,
+       "hidden": 99.63
+      },
+      "union_bound": {
+       "reps": 500,
+       "coverage": 1.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 1.0,
+       "n_finite": 0,
+       "coverage_among_finite": null,
+       "bias": -99.63,
+       "mean_width": null,
+       "hidden": 99.63
+      },
+      "draw": {
+       "reps": 500,
+       "hidden": 99.63,
+       "mean_union": 728.7,
+       "stored_blocks_matched": [
+        "canary_indep@episode_mix",
+        "canary_joint@episode_mix",
+        "ll_bic@canary_world"
+       ]
+      },
+      "ll_bic@canary_world": {
+       "stored": true,
+       "block": {
+        "reps": 500,
+        "coverage": 0.908,
+        "coverage_mcse": 0.0129,
+        "detects_gap": 1.0,
+        "unbounded_rate": 0.0,
+        "n_finite": 500,
+        "coverage_among_finite": 0.908,
+        "bias": 11.11,
+        "mean_width": 67.7,
+        "hidden": 99.63
+       }
+      }
+     }
+    }
+   }
+  },
+  "bypass_both_b0.3/fin_mid": {
+   "linkage": {
+    "oracle": {
+     "episode_mix": {
+      "trust_trace": {
+       "reps": 500,
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 0.0,
+       "n_finite": 500,
+       "coverage_among_finite": 0.0,
+       "bias": -537.46,
+       "mean_width": 0.0,
+       "hidden": 117.94
+      },
+      "union_count": {
+       "reps": 500,
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 0.0,
+       "n_finite": 500,
+       "coverage_among_finite": 0.0,
+       "bias": -117.94,
+       "mean_width": 0.0,
+       "hidden": 117.94
+      },
+      "union_bound": {
+       "reps": 500,
+       "coverage": 1.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 1.0,
+       "n_finite": 0,
+       "coverage_among_finite": null,
+       "bias": -117.94,
+       "mean_width": null,
+       "hidden": 117.94
+      },
+      "draw": {
+       "reps": 500,
+       "hidden": 117.94,
+       "mean_union": 709.9,
+       "stored_blocks_matched": [
+        "canary_indep@episode_mix",
+        "canary_joint@episode_mix",
+        "ll_bic@canary_world"
+       ]
+      },
+      "ll_bic@canary_world": {
+       "stored": true,
+       "block": {
+        "reps": 500,
+        "coverage": 0.95,
+        "coverage_mcse": 0.0097,
+        "detects_gap": 1.0,
+        "unbounded_rate": 0.0,
+        "n_finite": 500,
+        "coverage_among_finite": 0.95,
+        "bias": -0.15,
+        "mean_width": 69.6,
+        "hidden": 117.94
+       }
+      }
+     }
+    },
+    "signature": {
+     "episode_mix": {
+      "trust_trace": {
+       "reps": 500,
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 0.0,
+       "n_finite": 500,
+       "coverage_among_finite": 0.0,
+       "bias": -537.46,
+       "mean_width": 0.0,
+       "hidden": 118.12
+      },
+      "union_count": {
+       "reps": 500,
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 0.0,
+       "n_finite": 500,
+       "coverage_among_finite": 0.0,
+       "bias": -118.12,
+       "mean_width": 0.0,
+       "hidden": 118.12
+      },
+      "union_bound": {
+       "reps": 500,
+       "coverage": 1.0,
+       "coverage_mcse": 0.0,
+       "detects_gap": 0.0,
+       "unbounded_rate": 1.0,
+       "n_finite": 0,
+       "coverage_among_finite": null,
+       "bias": -118.12,
+       "mean_width": null,
+       "hidden": 118.12
+      },
+      "draw": {
+       "reps": 500,
+       "hidden": 118.12,
+       "mean_union": 709.7,
+       "stored_blocks_matched": [
+        "canary_indep@episode_mix",
+        "canary_joint@episode_mix",
+        "ll_bic@canary_world"
+       ]
+      },
+      "ll_bic@canary_world": {
+       "stored": true,
+       "block": {
+        "reps": 500,
+        "coverage": 0.926,
+        "coverage_mcse": 0.0117,
+        "detects_gap": 1.0,
+        "unbounded_rate": 0.0,
+        "n_finite": 500,
+        "coverage_among_finite": 0.926,
+        "bias": 8.48,
+        "mean_width": 75.3,
+        "hidden": 118.12
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

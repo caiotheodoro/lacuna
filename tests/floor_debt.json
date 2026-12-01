@@ -1,25 +1,7 @@
 {
- "_": "Paper tables that report a method and leave floor rows out, as of D158 (D144 listed 18, D135 32, D125 40). tests/test_floor.py fails if a table not listed here leaves one out, or if a listed table leaves out a row not listed for it. Entries are removed when a table gains its floor; one is added only with a docs/DECISIONS.md entry. `why` holds the reason in words for a table whose source artifact does hold the floor; the test requires one for each such table and refuses one for any other.",
- "paper_tables": {
-  "cheaper_canary": [
-   "trust_trace",
-   "union_count",
-   "union_bound"
-  ],
-  "study5_predictions": [
-   "trust_trace",
-   "union_bound"
-  ]
- },
- "why": {
-  "cheaper_canary": {
-   "why": "Both columns are scored on the canary arm's own thinned draw of each replicate (scripts/baselines_battery.py: `canary_joint@...` and `ll_bic@canary_world`). artifacts/robustness/baselines.json stores `trust_trace`, `union_count` and `union_bound` on the plain draw of the same replicate only, and no floor row keyed `@canary_world`. The stored rows are a different loss draw from the one these columns are paired on, so they are not printed as this table's floor; the floor on the canary draw comes only from running the battery again. `cheaper_checks` prints the plain-draw floor for three of this table's cells (per-record k = 5, 1.8 times, third-action)."
-  },
-  "study5_predictions": {
-   "why": "A table of the registered predictions and whether each was right, one row per prediction and none per estimator; `union_count` is named as P2's comparator. The coverage of the three floor rows on the same 277 runs is in `study5_s1`, from the same artifacts. The table is read by the built paper, whose sources are hashed in paper/lacuna-v1.build.json, so adding rows to it is a rebuild of the paper and is left to the owner.",
-   "floor_printed_in": "study5_s1"
-  }
- },
+ "_": "Paper tables that report a method and leave floor rows out, as of D162: none (D158 listed 2, D144 18, D135 32, D125 40). tests/test_floor.py fails if a table not listed here leaves one out, or if a listed table leaves out a row not listed for it. Entries are removed when a table gains its floor; one is added only with a docs/DECISIONS.md entry. `why` holds the reason in words for a table whose source artifact does hold the floor; the test requires one for each such table and refuses one for any other.",
+ "paper_tables": {},
+ "why": {},
  "renderers": {
   "scripts/transfer_table.py falsepos": "prints no floor row; its output is pasted in docs/TRANSFER.md, which the dataset pins to its build commit",
   "scripts/mnar_tables.py": "prints `union_count` only; its output is pasted in docs/MNAR-ROBUSTNESS.md"

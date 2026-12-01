@@ -319,6 +319,9 @@ FLOOR_ROWS_NOT_SHIPPED = {
     "floor/rows/transfer-precision.json",
     "floor/summary/power-curve.json",
     "floor/summary/transfer-mechanism.json",
+    # the canary arm's own draws of the cheaper-checks battery (D162)
+    "floor/canary/baselines.json",
+    "floor/canary/baselines-bypass.json",
 }
 NOT_SHIPPED = {
     "floor/rows/burst-loss.json",

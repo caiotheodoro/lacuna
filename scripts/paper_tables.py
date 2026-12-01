@@ -342,6 +342,7 @@ def table(
     rule_before: tuple[int, ...] = (),
     compact: bool = False,
     stored_floor: tuple[list, str] | None = None,
+    own_floor: tuple[list, str] | None = None,
 ) -> None:
     # fit=True scales a wide table to the text width; the note stays outside
     # the box so it wraps normally. rule_before: row indexes that start a new block.
@@ -370,6 +371,13 @@ def table(
         assert name not in built_tables() and not floor_lines, name
         lines += stored_floor[0]
         note = f"{note} {stored_floor[1]}".strip()
+    if own_floor:
+        # A block the table's own function made from the artifacts it reads. Unlike the two
+        # above it may sit under a table the built paper reads: the change is that table's,
+        # made with a rebuild of the paper (D162).
+        assert not floor_lines and not stored_floor, name
+        lines += own_floor[0]
+        note = f"{note} {own_floor[1]}".strip()
     if note:
         lines.append(f"\\par\\smallskip{{\\footnotesize\\raggedright {note}\\par}}")
     (OUT / f"{name}.tex").write_text("\n".join(lines) + "\n")
@@ -1877,12 +1885,33 @@ def cheaper_checks() -> None:
     )
 
 
+CANARY_FLOOR = "floor/canary/baselines.json"
+CANARY_LL = "ll_bic@canary_world"
+
+
+def canary_floor(rel: str) -> dict | None:
+    """The floor drawn on the canary arm's own draws of `rel` (scripts/floor_rows_canary.py,
+    D162), read only while `rel` is still the file those rows were matched against."""
+    import hashlib
+
+    p = ART / "floor" / "canary" / Path(rel).name
+    if not p.exists():
+        return None
+    doc = json.loads(p.read_text())
+    assert doc["source"] == f"artifacts/{rel}" and doc["refit"] and not doc["only"], rel
+    assert doc["source_sha256"] == hashlib.sha256((ART / rel).read_bytes()).hexdigest(), (
+        f"artifacts/{rel} changed since {p.relative_to(ROOT)} was drawn"
+    )
+    return doc["rows"]
+
+
 def cheaper_canary() -> None:
     d = load("robustness/baselines.json")
-    if not d:
+    drawn = canary_floor("robustness/baselines.json")
+    if not (d and drawn):
         return placeholder("cheaper_canary", "robustness/baselines.json")
-    ref = "ll_bic@canary_world"
     rows = []
+    refitted = []
     for key, est, label in (
         ("per_record_k1", "canary_joint@episode_mix", "per-record, $k = 1$"),
         ("per_record_k2", "canary_joint@episode_mix", "per-record, $k = 2$"),
@@ -1895,21 +1924,56 @@ def cheaper_canary() -> None:
         ("hidden_key_x1.8", "canary_joint@outside_key", "third-action loss, canaries outside it"),
     ):
         cell = d["cells"][key]["linkage"]["oracle"]["estimators"]
-        row = [label]
-        for name in (est, ref):
-            m = cell[name]
-            row.append(f"{cov(m)} ({wid(m)}, {m['detects_gap']:.2f})")
-        rows.append(row)
+        # The floor and `ll_bic` of the draw this row's canaries were thinned on: the
+        # variant's own. The drawn row is held to the stored canary block it was matched on.
+        c = drawn[key]["linkage"]["oracle"][est.split("@")[1]]
+        assert est in c["draw"]["stored_blocks_matched"], (key, est)
+        assert c["draw"]["reps"] == cell[est]["reps"] and c["draw"]["hidden"] == cell[est]["hidden"]
+        ll = c[CANARY_LL]
+        if ll["stored"]:
+            assert ll["block"] == cell[CANARY_LL], (key, est)
+        else:
+            # The battery kept one `ll_bic@canary_world` per cell, the last variant's; this
+            # row's draw is an earlier variant's and its fit is in no stored artifact.
+            assert ll["block"] != cell[CANARY_LL] and ll["block"]["hidden"] == cell[est]["hidden"]
+            refitted.append((label, cell[CANARY_LL]))
+        m, b = cell[est], ll["block"]
+        rows.append(
+            [
+                label,
+                f"{cov(m)} ({wid(m)}, {m['detects_gap']:.2f})",
+                f"{cov(b)} ({wid(b)}, {b['detects_gap']:.2f})" + ("" if ll["stored"] else "$^{*}$"),
+                *floor_cols(c),
+            ]
+        )
+    assert len(refitted) == 2, refitted
+    was = "; ".join(
+        f"{label}: {cov(b)} ({wid(b)}, {b['detects_gap']:.2f})" for label, b in refitted
+    )
     table(
         "cheaper_canary",
-        "lrr",
-        ["canaries", "canary estimate", tt("ll_bic") + ", same draw"],
+        "lrrrrrr",
+        ["canaries", "canary estimate", tt("ll_bic") + ", same draw", *(tt(f) for f in FLOOR)]
+        + ["hidden"],
         rows,
         "Coverage (mean width, gap detection), exact matching, 500 replicates per row, $k$ "
         "canaries per episode. The matched mix draws canaries from the episode's own "
         "operations, the uniform mix draws each operation equally, and canaries outside the "
-        "key sit on actions the loss rule does not touch. Post hoc. "
-        "Source: \\texttt{artifacts/robustness/baselines.json}.",
+        "key sit on actions the loss rule does not touch. The last four columns are the "
+        "floor (AGENTS.md rule 5) on the same draw as the two columns before them, as "
+        "coverage, and the mean count no witness saw: the trace's own count, the count of "
+        "what any witness saw, and that count as a lower bound, which has no upper end in "
+        "any replicate. The battery thins each replicate again for each kind of canary and "
+        "stored the floor for none of those draws; the three rows were drawn again from its "
+        "seeds and matched to the stored canary blocks "
+        "(\\texttt{scripts/floor\\_rows\\_canary.py}, D162). $^{*}$ The battery kept one "
+        "\\texttt{ll\\_bic} block per loss, that of the kind of canary it ran last, and "
+        "earlier versions of this table printed that block in both rows of the loss "
+        f"({was}). The marked figures are \\texttt{{ll\\_bic}} fitted again on the row's own "
+        "draw; the unmarked ones are the stored blocks, which the same refit reproduces. "
+        "Post hoc. Sources: \\texttt{artifacts/robustness/baselines.json}, "
+        "\\texttt{artifacts/floor/canary/baselines.json}.",
+        fit=True,
     )
 
 
@@ -3510,6 +3574,51 @@ def study5_s1() -> None:
     )
 
 
+def _s5_floor_block(v: dict, c: dict) -> tuple[list, str]:
+    """The three floor rows on the runs the predictions were read on: the registered
+    analysis's own cells for `s1` and for the control condition, nothing drawn or fitted."""
+    cond, ctl = v["condition"], v["control"]["condition"]
+    est = c["by_condition"][cond]["estimators"]
+    other = c["by_condition"][ctl]["estimators"]
+    assert set(v["floors"]) == set(FLOOR)
+    runs, ctl_runs = v["primary"]["coverage"]["runs"], v["control"]["coverage"]["runs"]
+    lines = [
+        "\\par\\medskip",
+        "{" + COMPACT + "\\begin{tabular}{@{}lrrrr@{}}",
+        "\\toprule",
+        " & ".join(
+            [
+                "floor, on the same runs",
+                f"covered of {runs} in {tt(cond)}",
+                "Wilson 95\\%",
+                "unbounded",
+                f"covered of {ctl_runs} in {tt(ctl)}",
+            ]
+        )
+        + " \\\\",
+        "\\midrule",
+    ]
+    for f in FLOOR:
+        m = v["floors"][f]
+        assert m == est[f] and m["runs"] == runs and other[f]["runs"] == ctl_runs, f
+        lines.append(
+            " & ".join(
+                [tt(f), str(m["covered"]), _wil(m), str(m["unbounded"]), str(other[f]["covered"])]
+            )
+            + " \\\\"
+        )
+    assert v["floors"]["union_bound"]["unbounded"] == runs
+    lines += ["\\bottomrule", "\\end{tabular}}"]
+    note = (
+        "Lower block: the floor (AGENTS.md rule 5) on the runs the results above are read "
+        "on: the trace's own count, the count of what any witness saw, and that count as a "
+        "lower bound, which has no upper end in any run. None carries a prediction. They are "
+        "the registered analysis's own rows, as in Table~\\ref{tab:s1}: "
+        "\\texttt{artifacts/study5/confirm.json}."
+    )
+    return lines, note
+
+
 def study5_predictions() -> None:
     v, c = _s5_inputs()
     if not (v and c):
@@ -3595,6 +3704,7 @@ def study5_predictions() -> None:
         "registration marks the P1 prediction wrong if the coverage clause passes. Source: "
         "\\texttt{artifacts/robustness/study5-verdicts.json}.",
         compact=True,
+        own_floor=_s5_floor_block(v, c),
     )
 
 

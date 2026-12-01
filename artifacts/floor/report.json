@@ -108240,19 +108240,19 @@
     "archive/lacuna.tex"
    ],
    "reports_method": true,
-   "floor_shown": [],
-   "floor_not_shown": [
+   "floor_shown": [
     "trust_trace",
     "union_count",
     "union_bound"
    ],
+   "floor_not_shown": [],
    "sources": [
     "robustness/baselines.json"
    ],
    "sources_with_floor": [
     "robustness/baselines.json"
    ],
-   "status": "floor rows left out; all three are in a source artifact"
+   "status": "floor shown"
   },
   "cheaper_checks": {
    "read_by": [
@@ -108925,12 +108925,11 @@
    ],
    "reports_method": true,
    "floor_shown": [
-    "union_count"
-   ],
-   "floor_not_shown": [
     "trust_trace",
+    "union_count",
     "union_bound"
    ],
+   "floor_not_shown": [],
    "sources": [
     "robustness/study5-verdicts.json",
     "study5/confirm.json"
@@ -108938,7 +108937,7 @@
    "sources_with_floor": [
     "study5/confirm.json"
    ],
-   "status": "floor rows left out; all three are in a source artifact"
+   "status": "floor shown"
   },
   "study5_s1": {
    "read_by": [
@@ -109115,70 +109114,8 @@
    "source artifacts hold estimator blocks and no floor row": "The battery stored the methods under test and not the floor. No floor row for these cells is in any artifact; they come only from running the battery again.",
    "drawn from a summary that holds no estimator block": "The table is drawn from a file of verdicts or derived figures with no per-estimator block, so there is no floor row to print from it."
   },
-  "tally": {
-   "floor in a source artifact, not printed": 2
-  },
-  "in_built_paper": [
-   "study5_predictions"
-  ],
-  "tables": {
-   "cheaper_canary": {
-    "read_by": [
-     "archive/lacuna.tex"
-    ],
-    "in_built_paper": false,
-    "left_out": [
-     "trust_trace",
-     "union_count",
-     "union_bound"
-    ],
-    "sources": [
-     "robustness/baselines.json"
-    ],
-    "source_blocks": {
-     "robustness/baselines.json": {
-      "blocks": 70,
-      "with_floor": 70,
-      "part_present": []
-     }
-    },
-    "class": "floor in a source artifact, not printed",
-    "printable_without_a_rerun": [
-     "trust_trace",
-     "union_count",
-     "union_bound"
-    ],
-    "why": "Both columns are scored on the canary arm's own thinned draw of each replicate (scripts/baselines_battery.py: `canary_joint@...` and `ll_bic@canary_world`). artifacts/robustness/baselines.json stores `trust_trace`, `union_count` and `union_bound` on the plain draw of the same replicate only, and no floor row keyed `@canary_world`. The stored rows are a different loss draw from the one these columns are paired on, so they are not printed as this table's floor; the floor on the canary draw comes only from running the battery again. `cheaper_checks` prints the plain-draw floor for three of this table's cells (per-record k = 5, 1.8 times, third-action)."
-   },
-   "study5_predictions": {
-    "read_by": [
-     "lacuna-v1.tex"
-    ],
-    "in_built_paper": true,
-    "left_out": [
-     "trust_trace",
-     "union_bound"
-    ],
-    "sources": [
-     "robustness/study5-verdicts.json",
-     "study5/confirm.json"
-    ],
-    "source_blocks": {
-     "study5/confirm.json": {
-      "blocks": 12,
-      "with_floor": 12,
-      "part_present": []
-     }
-    },
-    "class": "floor in a source artifact, not printed",
-    "printable_without_a_rerun": [
-     "trust_trace",
-     "union_bound"
-    ],
-    "why": "A table of the registered predictions and whether each was right, one row per prediction and none per estimator; `union_count` is named as P2's comparator. The coverage of the three floor rows on the same 277 runs is in `study5_s1`, from the same artifacts. The table is read by the built paper, whose sources are hashed in paper/lacuna-v1.build.json, so adding rows to it is a rebuild of the paper and is left to the owner.",
-    "floor_printed_in": "study5_s1",
-    "floor_printed_in_same_document": true
-   }
-  }
+  "tally": {},
+  "in_built_paper": [],
+  "tables": {}
  }
 }
