@@ -1,22 +1,28 @@
 name: repro-headline
 
-# INFORMATIONAL. NOT A GATE. A green mark on this workflow does not say the headline
-# reproduced: read the job's summary, which carries the outcome and every differing cell.
-#
-# It reruns the registered held-out replay and H1-H4 from the committed episodes and
+# Reruns the registered held-out replay and H1-H4 from the committed episodes and
 # compares them with artifacts/thinning/confirm.json and artifacts/hypotheses.json
-# (scripts/repro_headline.py, docs/DECISIONS.md D121, D143). Its first hosted run
-# (46550598664, OpenBLAS kernel SkylakeX) left D121's envelope, so the command is not yet
-# something a pull request can be held to: the result is the CPU's, not the change's
-# (D143). Until the owner settles the estimator or the envelope, a mismatch (exit 1) is
-# a warning with the report in the summary. A crash (any other status) still fails.
+# (scripts/repro_headline.py; docs/DECISIONS.md D121, D143). Two legs, and they are
+# not the same kind of check:
 #
-# Two legs, to gather the evidence a later decision needs and nothing more:
-#   runner   the kernel OpenBLAS picks for whatever CPU the job lands on
-#   Haswell  OPENBLAS_CORETYPE=Haswell, which every AVX2 x86-64 runner can execute
-# The pinned leg is an experiment on whether a pin makes hosted runs agree with each
-# other. It is not a claim that the pinned result is the artifact's: D121 found no
-# kernel that gave the artifact under two numpy builds.
+#   Haswell  A GATE. OPENBLAS_CORETYPE=Haswell, with the interpreter and numpy that
+#            uv.lock and .python-version fix. That is one numerical stack, and it gave
+#            the same 28 differing cells, all inside D121's envelope, on two hosted jobs
+#            and on a machine with another CPU (tests/fixtures/repro/hosted_runs.json,
+#            D143). So a failure of this leg is the change's, not the runner's. It says
+#            the change did not move the headline on that stack. It does not say the
+#            headline reproduces on other hardware, and it is not an exact reproduction
+#            of the artifact: no kernel is known to give that (D121).
+#
+#   runner   INFORMATIONAL. NOT A GATE. The kernel OpenBLAS picks for whatever CPU the
+#            job lands on. On SkylakeX it has left the envelope three times of three
+#            (ll_bic at fin_mid_rho100/signature; H3's detail string). That is a
+#            limit of the frozen estimator on that hardware which no pull request
+#            causes or can fix, so a mismatch (exit 1) is a warning with the report in
+#            the job summary, and the job is green. A GREEN MARK ON THIS LEG DOES NOT
+#            SAY THE HEADLINE REPRODUCED: read its summary. A crash (any other status)
+#            still fails. It becomes a gate when the owner settles the estimator or
+#            the envelope (D143).
 on:
   pull_request:
   workflow_dispatch:
@@ -26,13 +32,19 @@ permissions:
 
 jobs:
   repro-headline:
-    name: repro-headline, informational, kernel ${{ matrix.kernel }}
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        kernel: [runner, Haswell]
+        include:
+          - kernel: Haswell
+            enforce: true
+            name: repro-headline, pinned kernel Haswell (gate)
+          - kernel: runner
+            enforce: false
+            name: repro-headline, runner's kernel (informational, not a gate)
     steps:
       - uses: actions/checkout@v4
 
@@ -46,10 +58,11 @@ jobs:
 
       # No key, no network. The script's own status: 0 exact or inside the envelope,
       # 1 a mismatch. The status and the report go to the summary whatever they are.
-      - name: Reproduce the headline (outcome is reported, not enforced)
+      - name: Reproduce the headline
         shell: bash
         env:
           KERNEL: ${{ matrix.kernel }}
+          ENFORCE: ${{ matrix.enforce }}
         run: |
           if [ "$KERNEL" != "runner" ]; then export OPENBLAS_CORETYPE="$KERNEL"; fi
           set +e
@@ -57,17 +70,17 @@ jobs:
           status=${PIPESTATUS[0]}
           set -e
           {
-            echo "### repro-headline, kernel leg \`$KERNEL\`: exit status $status"
+            echo "### repro-headline, kernel leg \`$KERNEL\`, enforced: $ENFORCE, exit status $status"
             echo
-            echo "Informational (docs/DECISIONS.md D143). 0 is exact or inside D121's envelope; 1 is a mismatch."
+            echo "0 is exact or inside D121's envelope; 1 is a mismatch (docs/DECISIONS.md D143)."
             echo
             echo '```'
             grep -E "repro-headline|NOT AN EXACT|!=|H[1-4] " repro.log | head -120
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           if [ -f repro-report.json ]; then echo "--- report ---"; cat repro-report.json; echo; fi
-          if [ "$status" -eq 1 ]; then
-            echo "::warning title=repro-headline did not reproduce (kernel leg $KERNEL)::exit 1: cells outside D121's envelope or H1-H4 differ. Informational, see D143 and the job summary."
+          if [ "$status" -eq 1 ] && [ "$ENFORCE" != "true" ]; then
+            echo "::warning title=repro-headline did not reproduce on the runner's kernel::exit 1: cells outside D121's envelope or H1-H4 differ. Informational, see D143 and the job summary."
             exit 0
           fi
           exit "$status"

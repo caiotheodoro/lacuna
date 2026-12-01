@@ -6,6 +6,7 @@ from __future__ import annotations
 import copy
 import importlib.util
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -240,3 +241,60 @@ def test_the_estimators_without_a_w1w2_term_never_moved_in_the_record():
             old = COMMITTED["configs"][key]["estimators"]
             for est in set(old) - rh.SENSITIVE_ESTIMATORS:
                 assert r["configs"][key]["estimators"][est] == old[est], (r["blas_kernel"], est)
+
+
+# --- The hosted runs of the workflow (D143) --------------------------------------------
+
+HOSTED = json.loads((ROOT / "tests" / "fixtures" / "repro" / "hosted_runs.json").read_text())
+WORKFLOW = (ROOT / ".github" / "workflows" / "repro-headline.yml").read_text()
+
+
+def _legs(leg: str) -> list[dict]:
+    return [r["report"] for r in HOSTED["runs"] if r["leg"] == leg]
+
+
+def test_on_the_runners_own_kernel_the_hosted_runs_left_the_envelope_the_same_way_each_time():
+    """What D143 records and the README no longer leaves out: three of three, SkylakeX."""
+    runs = _legs("runner")
+    assert len(runs) == 3
+    for r in runs:
+        assert r["numerics"]["blas_kernel"] == "SkylakeX"
+        assert (r["outcome"], r["exit_status"]) == ("failed", 1)
+        assert r["failures"] == runs[0]["failures"]
+        assert r["hypotheses_mismatches"] == runs[0]["hypotheses_mismatches"]
+        assert r["drift_within_envelope"] == runs[0]["drift_within_envelope"]
+    # Both failing cells are ll_bic, the registered primary, under signature linkage.
+    assert len(runs[0]["failures"]) == 2
+    assert all("/fin_mid_rho100/signature/estimators/ll_bic/" in f for f in runs[0]["failures"])
+    assert all("outside its envelope" in f for f in runs[0]["failures"])
+    # H3's verdict held; its detail string is what differed.
+    (h3,) = runs[0]["hypotheses_mismatches"]
+    assert h3.startswith("hypotheses/hypotheses/H3 dependence/detail:")
+
+
+def test_with_the_kernel_pinned_the_hosted_runs_agree_cell_for_cell_inside_the_envelope():
+    """The evidence the gate leg of the workflow stands on. Two jobs: it is not much."""
+    runs = _legs("Haswell")
+    assert len(runs) == 2
+    for r in runs:
+        assert r["numerics"]["blas_kernel"] == "Haswell"
+        assert (r["outcome"], r["exit_status"]) == ("envelope", 0)
+        assert r["failures"] == [] and r["hypotheses_mismatches"] == []
+        assert r["drift_within_envelope"] == runs[0]["drift_within_envelope"]
+    assert len(runs[0]["drift_within_envelope"]) == 28
+    # Pinned or not, it was not the artifact to the digit.
+    assert not any(r["report"]["outcome"] == "exact" for r in HOSTED["runs"])
+
+
+def test_the_workflow_gates_on_the_pinned_leg_only_and_says_which_leg_is_which():
+    assert "pull_request" in WORKFLOW and "workflow_dispatch" in WORKFLOW
+    legs = re.findall(r"- kernel: (\S+)\n\s+enforce: (\S+)\n\s+name: (.+)", WORKFLOW)
+    assert [(k, e) for k, e, _ in legs] == [("Haswell", "true"), ("runner", "false")]
+    names = {k: n for k, _, n in legs}
+    assert "gate" in names["Haswell"] and "not a gate" not in names["Haswell"]
+    assert "informational, not a gate" in names["runner"]
+    # The pin reaches the script only on the pinned leg, and only a mismatch (status 1)
+    # on the unenforced leg is turned into a warning; any other status is the job's.
+    assert 'if [ "$KERNEL" != "runner" ]; then export OPENBLAS_CORETYPE="$KERNEL"; fi' in WORKFLOW
+    assert 'if [ "$status" -eq 1 ] && [ "$ENFORCE" != "true" ]; then' in WORKFLOW
+    assert WORKFLOW.rstrip().endswith('exit "$status"')

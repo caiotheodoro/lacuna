@@ -249,6 +249,12 @@ held to a declared envelope, not to the digit: the command then exits 0 under th
 `NOT AN EXACT REPRODUCTION` and prints each cell that differs with its bound, and
 `--strict` fails on any difference (D119 to D121; the cause, the bounds and the reruns
 on record are in `docs/CONFIRMATORY.md` and `tests/fixtures/repro/kernel_sensitivity.json`).
+The envelope does not hold everywhere. On GitHub's hosted runners, whose CPUs select the
+SkylakeX kernel, the command exits 1: `ll_bic` under signature linkage at `fin_mid_rho100`
+leaves its bound in bias and RMSE, and H3's detail string differs while its verdict holds
+(`tests/fixtures/repro/hosted_runs.json`, D143). With `OPENBLAS_CORETYPE=Haswell` the same
+runners stay inside the envelope, which is what CI holds a pull request to; the unpinned
+run is reported beside it on every pull request and is not a gate.
 
 ```bash
 uv run python scripts/thin_episodes.py --run confirm --pool heldout --bootstrap-episodes
