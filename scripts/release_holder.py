@@ -105,7 +105,7 @@ RECORD_PATHS = rm.RECORD_PATHS
 MANIFEST_PATH, REHEARSAL_PATH = RECORD_PATHS
 LOCK_NAME = "lacuna-release-holder.lock"
 # The decision that holds the rule, and the one that holds this script.
-DECISIONS = "D148, D169"
+DECISIONS = "D148, D174"
 RECORD_TESTS = ("tests/test_release_manifest.py", "tests/test_release_rehearsal.py")
 # What git leaves in its directory while an operation that moves HEAD is unfinished.
 IN_PROGRESS = {

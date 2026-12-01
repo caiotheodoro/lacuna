@@ -210,7 +210,7 @@ fails until it is made again (D152).
 
 ### The same, by one command
 
-`make release-holder` (`scripts/release_holder.py make`, D169) is those steps with the
+`make release-holder` (`scripts/release_holder.py make`, D174) is those steps with the
 checks between them. It uploads nothing, pushes nothing and makes no tag; it makes one
 local commit, or none.
 

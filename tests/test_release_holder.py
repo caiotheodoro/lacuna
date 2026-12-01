@@ -1,6 +1,6 @@
 """The holder of a release commit is made by one command, and only when every step holds.
 
-`scripts/release_holder.py` (D169) is the steps of D148's rule with the checks between
+`scripts/release_holder.py` (D174) is the steps of D148's rule with the checks between
 them: which commit is released, what is refused before anything is built, what is refused
 before anything is committed, the commit of the two records and of nothing else, and the
 commit taken back if it does not pass. These tests run every step on a toy repository with
@@ -596,7 +596,7 @@ def test_the_makefile_and_the_page_name_the_command():
     phony = next(ln for ln in makefile.splitlines() if ln.startswith(".PHONY:")).split()
     assert "release-holder" in phony and "release-holder-status" in phony
     page = (ROOT / "docs" / "RELEASE.md").read_text()
-    for word in ("make release-holder", "release-commit", "--keep-dry-run", "D169"):
+    for word in ("make release-holder", "release-commit", "--keep-dry-run", "D174"):
         assert word in page, word
 
 

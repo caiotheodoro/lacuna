@@ -122,7 +122,7 @@ release-rehearsal: ## For the commit artifacts/release/manifest.json names: run 
 release-rehearsal-check: ## Fail if artifacts/release/rehearsal.json does not agree with the manifest beside it. No network, no build. `make test` holds the same (tests/test_release_rehearsal.py).
 	uv run python scripts/release_rehearsal.py --check
 
-release-holder: ## The whole of the holder (D148, D169): refuse a working copy that is not a clean commit on a branch, write the manifest and the rehearsal of the commit HEAD releases (as the two targets above do; most of an hour, the network, no Hub key), check them, commit the two files alone, check the commit and run the two records' tests at it; a commit that fails is taken back. Uploads, pushes and tags nothing. Not part of validate.
+release-holder: ## The whole of the holder (D148, D174): refuse a working copy that is not a clean commit on a branch, write the manifest and the rehearsal of the commit HEAD releases (as the two targets above do; most of an hour, the network, no Hub key), check them, commit the two files alone, check the commit and run the two records' tests at it; a commit that fails is taken back. Uploads, pushes and tags nothing. Not part of validate.
 	uv run --group dataset python scripts/release_holder.py make
 
 release-holder-status: ## Which commit HEAD releases, the commits of records after it, and whether HEAD is a holder whose records check. No build, no network, writes nothing. Exit 1 unless it is.
