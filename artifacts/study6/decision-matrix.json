@@ -1,0 +1,2810 @@
+{
+ "note": "What each option of study 6's open owner decisions brings, for a study that is not registered and has no run (docs/DRAFT-PREREG-STUDY6.md, docs/DECISIONS.md D136, D146). No decision is answered here and no option is recommended. Every figure is a function of committed files; none is a measurement of study 6 and none is a prediction. Every chance assumes independent runs and a true rate that is not known.",
+ "status": "draft",
+ "registered": false,
+ "answers": {
+  "OD1-run-size-and-spend": null,
+  "OD2-machine": null,
+  "OD3-conditions-and-counts": null,
+  "OD4-r2-schedule": null,
+  "OD5-r3-definition": null,
+  "OD6-second-layout": null,
+  "OD7-adversary": null,
+  "OD8-earlier-episodes": null,
+  "OD9-head-to-head": null,
+  "OD10-gates-and-set-aside-rules": null,
+  "OD11-models-and-provider": null,
+  "OD12-predictions": null,
+  "OD13-deposit": null,
+  "OD14-freeze": null
+ },
+ "inputs_sha256": {
+  "artifacts/study5/confirm.json": "5c0b19b85143a4979556d062a8219c903cd248cec2113d4498ef5b7c67a7fdb5",
+  "artifacts/study5/pools/ds/pool.json": "ac1282eff1808698ee9cbca054fdfd59dc90d8d49adf7ab0f4928135814c29c6",
+  "artifacts/study5/pools/ds/sessions.json": "db47647f75ceab0c2d1c6bf38d18476bc64db5d11725185bb449d437020bf045",
+  "artifacts/study5/pools/glm/pool.json": "d5c73915b9b2ef0183c9b02ae8bac2433807362433943c47309a66bb3a2d3414",
+  "artifacts/study5/pools/glm/sessions.json": "5da1bfb8d0d4ecac7bd80c4e248d308dc37252be9444a979179fc525d884695b",
+  "artifacts/study5/pools/mix/pool.json": "1c1fb469a8b455ae0b8e63541e3eab1094b5773b10fe082750ea6ff252f3f164",
+  "artifacts/study5/pools/mix/sessions.json": "97dd4e9182338d43d920f43b295acfdfa13a24fa8f064e2d7d72bb6600d45948",
+  "artifacts/study5/registered.json": "d3342f8f6346ff5695caaf28c9d289d297396363853bb5cb530f46b7f7cc6f8f",
+  "artifacts/study6/design.json": "3dcf4394fde532c9f8ab85b96187a2096fe9c3fd758826d7d8d89bf06268baa6",
+  "artifacts/study6/registration-draft.json": "d56c147811b310350fc63f209a52644accf287cb4ae034caef94ec3d926579bb",
+  "scripts/hygiene.py": "a497d5ac71f69b4d4e44f2dfafbf95fce917959aa91487c16b15dfd1ec67d52f",
+  "scripts/rig_run.py": "8d100abd3232f2e15dbd8d8fd40a0c9e72158a339fb71621f910b433eacf0715",
+  "scripts/study5_lib.py": "d021b352cb5e8b71f97af9658f234fa81a22c259e425c04ac522802e93fa58dd",
+  "scripts/study5_runs.py": "eb6bb52b71ebb1c5567ae43c6440db62bbd34114b49c634561279412d8324541",
+  "scripts/study6_decisions.py": "234aa3cd3e5aef4bab0e7e596ccdbf28040bee271c07cabaa57a2bca48e8e286",
+  "scripts/study6_design.py": "9dce310ac00599aa82ea8924fde2a133472e6221b9d5a3730cc6ef8f41e58d1e",
+  "scripts/study6_registration.py": "ced498072e1b3d718163c36231b3a19e6e1b796b12df5efaf640da340749c151",
+  "scripts/study6_runs.py": "40e8336766eb6380212062da3db1d281caf77dc2e80df47019531681ab1d9a9c",
+  "src/lacuna/rig/sessions.py": "17a02e4cefb4661f3e64615fd20bed0c40a46fe66017bbfa5363bb665e872be3",
+  "src/lacuna/rig/stress.py": "07b2c3b02f56e95ae98c5efa58f5ec03f01875e56068315bf4e3959c3777fa08",
+  "tests/fixtures/frozen-sha256.json": "5c20f43c2b050fd78cc84ec00868663d0843649c3209982dfe9fe84242c5332a"
+ },
+ "limits": {
+  "L1": "runs share sessions",
+  "L2": "runs set aside, bunched in time, explained only after the fact",
+  "L3": "the relays fail together",
+  "L4": "the assumption is not tested within a run",
+  "L5a": "one layout",
+  "L5b": "no adversary told the witnesses",
+  "L5c": "studies 1 to 4 scored under simulated loss only"
+ },
+ "order": {
+  "what": "Which answers an answer rests on. The layers are an order in which no answer waits for a later one; the owner may answer in any order, and an answer changed later reopens the decisions listed for it.",
+  "needs": {
+   "OD1": {
+    "OD7": "an adversary arm has its own sessions and spend, and the cap either covers them or says it does not",
+    "OD11": "the price of a session is the price of these models at this provider"
+   },
+   "OD3": {
+    "OD6": "a second layout comes with its own condition",
+    "OD8": "the earlier episodes replayed under `r1` are runs the plan must count"
+   },
+   "OD9": {
+    "OD3": "the number of `r1` runs fixes what the head-to-head can show"
+   },
+   "OD10": {
+    "OD2": "the machine fixes whether a battery or a sleep can set a run aside, and the slack",
+    "OD3": "the gates are applied per condition kept",
+    "OD4": "`r2`'s outages need not overlap, so 'not exercised' reads differently on it"
+   },
+   "OD12": {
+    "OD3": "a prediction is written for each condition and criterion kept",
+    "OD4": "a prediction is written for each condition and criterion kept",
+    "OD5": "a prediction is written for each condition and criterion kept",
+    "OD6": "a prediction is written for each condition and criterion kept",
+    "OD7": "a prediction is written for each condition and criterion kept",
+    "OD8": "a prediction is written for each condition and criterion kept",
+    "OD9": "a prediction is written for each condition and criterion kept",
+    "OD10": "a prediction is written for each condition and criterion kept"
+   },
+   "OD13": {
+    "OD11": "the deposit comes before the first paid call, and OD11 fixes when that is"
+   },
+   "OD14": {
+    "OD1": "the final text holds every answer",
+    "OD2": "the final text holds every answer",
+    "OD3": "the final text holds every answer",
+    "OD4": "the final text holds every answer",
+    "OD5": "the final text holds every answer",
+    "OD6": "the final text holds every answer",
+    "OD7": "the final text holds every answer",
+    "OD8": "the final text holds every answer",
+    "OD9": "the final text holds every answer",
+    "OD10": "the final text holds every answer",
+    "OD11": "the final text holds every answer",
+    "OD12": "the final text holds every answer",
+    "OD13": "the final text holds every answer"
+   }
+  },
+  "together": [
+   {
+    "decisions": [
+     "OD1",
+     "OD3",
+     "OD4",
+     "OD5"
+    ],
+    "why": "the cap of OD1 is on the sessions OD3's counts need at OD1's size of run; OD3 keeps `r2` and `r3` only as OD4 and OD5 define them, and OD4 and OD5 define a condition only if OD3 keeps it"
+   }
+  ],
+  "layers": [
+   [
+    [
+     "OD2"
+    ],
+    [
+     "OD6"
+    ],
+    [
+     "OD7"
+    ],
+    [
+     "OD8"
+    ],
+    [
+     "OD11"
+    ]
+   ],
+   [
+    [
+     "OD1",
+     "OD3",
+     "OD4",
+     "OD5"
+    ],
+    [
+     "OD13"
+    ]
+   ],
+   [
+    [
+     "OD9"
+    ],
+    [
+     "OD10"
+    ]
+   ],
+   [
+    [
+     "OD12"
+    ]
+   ],
+   [
+    [
+     "OD14"
+    ]
+   ]
+  ],
+  "a_change_reopens": {
+   "OD1": [
+    "OD3",
+    "OD4",
+    "OD5",
+    "OD9",
+    "OD10",
+    "OD12",
+    "OD14"
+   ],
+   "OD2": [
+    "OD10",
+    "OD12",
+    "OD14"
+   ],
+   "OD3": [
+    "OD1",
+    "OD4",
+    "OD5",
+    "OD9",
+    "OD10",
+    "OD12",
+    "OD14"
+   ],
+   "OD4": [
+    "OD1",
+    "OD3",
+    "OD5",
+    "OD9",
+    "OD10",
+    "OD12",
+    "OD14"
+   ],
+   "OD5": [
+    "OD1",
+    "OD3",
+    "OD4",
+    "OD9",
+    "OD10",
+    "OD12",
+    "OD14"
+   ],
+   "OD6": [
+    "OD1",
+    "OD3",
+    "OD4",
+    "OD5",
+    "OD9",
+    "OD10",
+    "OD12",
+    "OD14"
+   ],
+   "OD7": [
+    "OD1",
+    "OD3",
+    "OD4",
+    "OD5",
+    "OD9",
+    "OD10",
+    "OD12",
+    "OD14"
+   ],
+   "OD8": [
+    "OD1",
+    "OD3",
+    "OD4",
+    "OD5",
+    "OD9",
+    "OD10",
+    "OD12",
+    "OD14"
+   ],
+   "OD9": [
+    "OD12",
+    "OD14"
+   ],
+   "OD10": [
+    "OD12",
+    "OD14"
+   ],
+   "OD11": [
+    "OD1",
+    "OD3",
+    "OD4",
+    "OD5",
+    "OD9",
+    "OD10",
+    "OD12",
+    "OD13",
+    "OD14"
+   ],
+   "OD12": [
+    "OD14"
+   ],
+   "OD13": [
+    "OD14"
+   ],
+   "OD14": []
+  }
+ },
+ "consequences": [
+  {
+   "id": "OD1-run-size-and-spend",
+   "question": "How many sessions is a run, and what is the most that may be spent recording them?",
+   "answer": null,
+   "options": {
+    "a": {
+     "as_drafted": "24 sessions a run, as in study 5. `r1` is then study 5's `s1` with only the sharing removed.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [],
+     "cannot_stand_beside": {},
+     "what_follows": "The dearest size in sessions (`scenarios`). `r1` differs from study 5's `s1` in the sharing alone, if OD2 and OD11 change nothing else. The cap and the rule for a price over it are still to write."
+    },
+    "b": {
+     "as_drafted": "12 sessions a run. Half the sessions; a run holds about half the actions (`run_size`), so `r1` is no longer study 5's condition.",
+     "r1_differs_from_s1_in": [
+      "the size of a run"
+     ],
+     "limits_left_standing": [],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [
+      "a scripted pilot at this size of run: what the gates and the interval do on a table of half the actions is not known"
+     ],
+     "cannot_stand_beside": {},
+     "what_follows": "Half the sessions for the same runs. A run's last call falls earlier, so `s1`'s restart can be drawn for after it and the run is then refused (`pilot_only`, V3). 'Not exercised' and 'underpowered' were set for runs of 24 sessions."
+    },
+    "c": {
+     "as_drafted": "8 sessions a run. A third of the sessions; the same caveat, more so.",
+     "r1_differs_from_s1_in": [
+      "the size of a run"
+     ],
+     "limits_left_standing": [],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [
+      "a scripted pilot at this size of run: what the gates and the interval do on a table of a third of the actions is not known"
+     ],
+     "cannot_stand_beside": {},
+     "what_follows": "A third of the sessions for the same runs. As (b), more so: more runs whose restart falls after their last call (V3), and fewer actions for both logs to lose in a run (`run_size` in the draft)."
+    }
+   }
+  },
+  {
+   "id": "OD2-machine",
+   "question": "Which machine makes the runs?",
+   "answer": null,
+   "options": {
+    "a": {
+     "as_drafted": "Study 5's laptop, on external power with sleep disabled, doing nothing else. The same hardware as study 5; the rule sets aside a run on battery or across a sleep.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [],
+     "cannot_stand_beside": {},
+     "what_follows": "The hardware of study 5, where runs were set aside for late calls (`set_aside`). A run on battery or across a sleep is set aside and never made again, so the machine's state can cost runs the plan does not get back. The slack and any rule on load are still to write."
+    },
+    "b": {
+     "as_drafted": "A rented Linux machine with no battery. No sleep to set a run aside for; another machine than study 5's, so a difference from `s1` has one more explanation. `scripts/study6_runs.py` refuses to start where no mains supply can be read, so this option needs that rule rewritten in the registration.",
+     "r1_differs_from_s1_in": [
+      "the machine"
+     ],
+     "limits_left_standing": [],
+     "files_it_would_change": [
+      "scripts/study6_runs.py"
+     ],
+     "adds_to_the_work_owed": [
+      "the machine's rule rewritten for a machine with no power source to read, with its tests, and a scripted pilot on that machine"
+     ],
+     "cannot_stand_beside": {},
+     "what_follows": "`start_problems` refuses a machine whose power source cannot be read (V5), so `--go` starts nothing there until the rule is rewritten. Whether late calls bunch on such a machine is not known: study 5's were read against a laptop's power log."
+    }
+   }
+  },
+  {
+   "id": "OD3-conditions-and-counts",
+   "question": "Which of `r0`, `r1`, `r2`, `r3` are in the study, with how many runs each?",
+   "answer": null,
+   "options": {
+    "a": {
+     "as_drafted": "`r1` with 300 runs and `r0` with 60: the replication and its control only.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [
+      "L3",
+      "L4"
+     ],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [],
+     "cannot_stand_beside": {
+      "OD4-r2-schedule": [
+       "a",
+       "b"
+      ],
+      "OD5-r3-definition": [
+       "a",
+       "b"
+      ]
+     },
+     "what_follows": "Q4 and Q5 are not asked. Nothing is owed for `r2` or `r3`. The fewest sessions of any option (`scenarios`)."
+    },
+    "b": {
+     "as_drafted": "a, with `r2` and `r3` at 60 each (the script's placeholders): cheap, and at 60 runs a coverage criterion passes only if at least 59 are covered (`readings`).",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [
+      "a schedule, tests and a scripted pilot for each of `r2` and `r3`"
+     ],
+     "cannot_stand_beside": {
+      "OD4-r2-schedule": [
+       "c"
+      ],
+      "OD5-r3-definition": [
+       "c",
+       "d"
+      ]
+     },
+     "what_follows": "At 60 runs a coverage criterion passes at 59 covered or more (`scenarios`), and study 5's rule calls a condition underpowered under nine tenths of its runs. Each condition carries a criterion or the words 'no criterion'."
+    },
+    "c": {
+     "as_drafted": "a, with `r2` and `r3` at 150 or 300 each, so that each can carry a criterion of its own.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [
+      "a schedule, tests and a scripted pilot for each of `r2` and `r3`"
+     ],
+     "cannot_stand_beside": {
+      "OD4-r2-schedule": [
+       "c"
+      ],
+      "OD5-r3-definition": [
+       "c",
+       "d"
+      ]
+     },
+     "what_follows": "The most sessions (`scenarios`). What a criterion can show at 150 and at 300 runs is in `frontier`; how a condition expected to fail reads is in `failure`."
+    }
+   }
+  },
+  {
+   "id": "OD4-r2-schedule",
+   "question": "What is `r2`, the relays failing independently?",
+   "answer": null,
+   "options": {
+    "a": {
+     "as_drafted": "The driver's `relays` schedule as it is: each relay its own outage, starting 8 to 40 s in. It exists, so no file study 5 registered changes.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [
+      "scripts/study6_runs.py"
+     ],
+     "adds_to_the_work_owed": [
+      "`DRIVER['r2']` set, and a gate for runs whose outages do not overlap"
+     ],
+     "cannot_stand_beside": {
+      "OD3-conditions-and-counts": [
+       "a"
+      ]
+     },
+     "what_follows": "The schedule exists in the driver, so no file under `src/` changes. The outages start 8 to 40 s in; how often they miss each other under `r2`'s seeds is in `r2_overlap`."
+    },
+    "b": {
+     "as_drafted": "Study 5's `s2` without the originator killed: each relay its own outage, starting 8 to 70 s in. This is a new schedule in `src/lacuna/rig/stress.py`, a change to a file study 5's registration holds, made under a decision entry before the freeze.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [
+      "src/lacuna/rig/stress.py",
+      "scripts/study6_runs.py"
+     ],
+     "adds_to_the_work_owed": [
+      "a new schedule in the driver with tests, `DRIVER['r2']` set, and a gate for runs whose outages do not overlap"
+     ],
+     "cannot_stand_beside": {
+      "OD3-conditions-and-counts": [
+       "a"
+      ]
+     },
+     "what_follows": "A new schedule changes the source every run's manifest hashes (`files`). The outages start 8 to 70 s in and miss each other more often (`r2_overlap`)."
+    },
+    "c": {
+     "as_drafted": "No `r2` in this study.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [
+      "L3"
+     ],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [],
+     "cannot_stand_beside": {
+      "OD3-conditions-and-counts": [
+       "b",
+       "c"
+      ]
+     },
+     "what_follows": "Q4 is not asked and the limit stays in the paper."
+    }
+   }
+  },
+  {
+   "id": "OD5-r3-definition",
+   "question": "What is `r3`, the condition that makes the estimate's assumption false on purpose?",
+   "answer": null,
+   "options": {
+    "a": {
+     "as_drafted": "Sessions all start together (no stagger) and both relays are down from the run's first seconds, for less than a session lasts. It changes what a run is and what an outage is: neither is study 5's.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [
+      "src/lacuna/rig/stress.py",
+      "scripts/study6_runs.py"
+     ],
+     "adds_to_the_work_owed": [
+      "a schedule for an outage from the run's start, a stagger per condition in the sequence, tests, and what a pass would mean"
+     ],
+     "cannot_stand_beside": {
+      "OD3-conditions-and-counts": [
+       "a"
+      ]
+     },
+     "what_follows": "`r3`'s runs are not `r1`'s with another outage: the stagger is gone, so sessions overlap fully and a run is over in a third of the time (`r3_aim`). A difference from `r1` then has two causes."
+    },
+    "b": {
+     "as_drafted": "The stagger of study 5 and an outage from the run's start. Staggered starts spread every part of a session over the run, so only a run's first seconds hold mostly early actions.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [
+      "src/lacuna/rig/stress.py",
+      "scripts/study6_runs.py"
+     ],
+     "adds_to_the_work_owed": [
+      "a schedule for an outage from the run's start, tests, and what a pass would mean"
+     ],
+     "cannot_stand_beside": {
+      "OD3-conditions-and-counts": [
+       "a"
+      ]
+     },
+     "what_follows": "The run is `r1`'s. The aim is weaker: under the stagger only a run's first seconds hold mostly early actions (`r3_aim`)."
+    },
+    "c": {
+     "as_drafted": "No `r3` in this study. The assumption stays untested within a run, as in study 5, and the limitation stays in the paper.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [
+      "L4"
+     ],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [],
+     "cannot_stand_beside": {
+      "OD3-conditions-and-counts": [
+       "b",
+       "c"
+      ]
+     },
+     "what_follows": "Q5 is not asked and the limit stays in the paper."
+    },
+    "d": {
+     "as_drafted": "A targeted loss per session. This needs the rig changed (`rig/` is study 5's and is not edited), so it is a new rig and a later study.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [
+      "L4"
+     ],
+     "files_it_would_change": [
+      "rig/compose.yaml"
+     ],
+     "adds_to_the_work_owed": [],
+     "cannot_stand_beside": {
+      "OD3-conditions-and-counts": [
+       "b",
+       "c"
+      ]
+     },
+     "what_follows": "Not in this study: `rig/` is frozen (`files`), so a loss aimed at a session is a new rig under a new registration."
+    }
+   }
+  },
+  {
+   "id": "OD6-second-layout",
+   "question": "Is a second layout (design, D) in this study?",
+   "answer": null,
+   "options": {
+    "a": {
+     "as_drafted": "No: one layout, as study 5, and the limitation stays.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [
+      "L5a"
+     ],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [],
+     "cannot_stand_beside": {},
+     "what_follows": "One layout; the planes are summed as in study 5."
+    },
+    "b": {
+     "as_drafted": "Yes: a second compose file beside `rig/compose.yaml`, piloted on scripted sessions before the freeze, with its own condition and criterion.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [
+      "rig/compose-second.yaml"
+     ],
+     "adds_to_the_work_owed": [
+      "a second compose file, its pilot, a condition, a criterion and a prediction; a place for the file that the frozen check accepts"
+     ],
+     "cannot_stand_beside": {},
+     "what_follows": "A file added under `rig/` is a finding of the frozen check as it stands (`files`): the second layout needs another directory or a decision entry that records the addition."
+    }
+   }
+  },
+  {
+   "id": "OD7-adversary",
+   "question": "Is an adversary told the witnesses (design, E) in this study?",
+   "answer": null,
+   "options": {
+    "a": {
+     "as_drafted": "No.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [
+      "L5b"
+     ],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [],
+     "cannot_stand_beside": {},
+     "what_follows": "No adversary; the limit stays in the paper."
+    },
+    "b": {
+     "as_drafted": "Yes, as a separate arm with live agents and its own sessions, spend and criterion.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [
+      "an arm with live agents: its sessions, cap, criterion, prediction and pilot"
+     ],
+     "cannot_stand_beside": {},
+     "what_follows": "Live agents are paid by the run and not by the recorded session, so nothing in `scenarios` prices it and no figure in this tree does. The ledger and the disjoint sessions are for replay and do not carry over."
+    }
+   }
+  },
+  {
+   "id": "OD8-earlier-episodes",
+   "question": "Are the back-office episodes of studies 1 to 4 replayed through the rig under `r1` (design, F)?",
+   "answer": null,
+   "options": {
+    "a": {
+     "as_drafted": "No.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [
+      "L5c"
+     ],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [],
+     "cannot_stand_beside": {},
+     "what_follows": "Studies 1 to 4 keep simulated loss only."
+    },
+    "b": {
+     "as_drafted": "Yes, reported with no criterion.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [
+      "a rehearsal showing that one earlier episode replays through the rig"
+     ],
+     "cannot_stand_beside": {},
+     "what_follows": "Whether those episodes replay at all is not checked: another format, another environment. Reported with no criterion."
+    },
+    "c": {
+     "as_drafted": "Yes, with a criterion written now.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [
+      "a rehearsal showing that one earlier episode replays through the rig; a criterion and a prediction"
+     ],
+     "cannot_stand_beside": {},
+     "what_follows": "As (b), with a criterion written before anything is known about whether the episodes replay."
+    }
+   }
+  },
+  {
+   "id": "OD9-head-to-head",
+   "question": "What is the criterion for `ll_sa_hom` against `chapman_te` on `r1` (design, G)?",
+   "answer": null,
+   "options": {
+    "a": {
+     "as_drafted": "Coverage, paired: over the runs where exactly one of the two intervals holds the true count, `ll_sa_hom` is the one more often, by an exact one-sided test at 0.025 (`head_to_head`).",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [
+      "the head-to-head in the analysis script, with tests"
+     ],
+     "cannot_stand_beside": {},
+     "what_follows": "One test on the runs only one interval covers. What it can show at 150 and 300 runs is `head_to_head` in the draft. A wider interval can win it by being wider."
+    },
+    "b": {
+     "as_drafted": "a, and a second clause on width, so that a wider interval is not credited for covering more.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [
+      "the head-to-head in the analysis script, with tests; a definition of width that holds for an unbounded interval"
+     ],
+     "cannot_stand_beside": {},
+     "what_follows": "Two clauses, so two ways to read 'not shown'. An unbounded interval has no finite width, and the clause must say what it counts as."
+    },
+    "c": {
+     "as_drafted": "No criterion; the two are reported side by side as in study 5.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [],
+     "cannot_stand_beside": {},
+     "what_follows": "Q3 stays a description, as in study 5; nothing is owed."
+    }
+   }
+  },
+  {
+   "id": "OD10-gates-and-set-aside-rules",
+   "question": "Which gates and which rules for a run set aside are registered?",
+   "answer": null,
+   "options": {
+    "a": {
+     "as_drafted": "Study 5's, unchanged: integrity as the driver applies it; 'underpowered' under nine tenths of a condition's planned runs (`set_aside`); 'not exercised' at study 5's two thresholds; and beside P1 its coverage with every planned run not in the test counted as not covered. Added: a run on battery, across a sleep or interrupted is set aside and never made again.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [],
+     "cannot_stand_beside": {},
+     "what_follows": "The thresholds are the constants of `scripts/study5_lib.py` (`gates`). How often 'underpowered' is reached if runs are set aside at a given rate is in `set_aside`."
+    },
+    "b": {
+     "as_drafted": "a with other thresholds, each written by the owner.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [
+      "each threshold as a number in the text, and the analysis script reading those and not study 5's defaults"
+     ],
+     "cannot_stand_beside": {},
+     "what_follows": "A threshold that is not study 5's is one more difference between `r1` and `s1` in how the result is read."
+    }
+   }
+  },
+  {
+   "id": "OD11-models-and-provider",
+   "question": "Are the two models and the provider study 5's, and are sessions recorded before or after the text is frozen?",
+   "answer": null,
+   "options": {
+    "a": {
+     "as_drafted": "Study 5's models and provider. The text is frozen first, at a signed tag pushed before any paid call; the pools are then recorded, and their hashes and the runs' are committed in `registered.json` before the first run. Two steps, the second adding only hashes.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [],
+     "cannot_stand_beside": {},
+     "what_follows": "Two steps: the tag before any paid call, then the pools, their hashes and the sample run in `registered.json`. The second step adds hashes and no text. What the provider serves under the same model strings cannot be checked."
+    },
+    "b": {
+     "as_drafted": "Study 5's models and provider, the pools recorded before the freeze as in study 5, so one tag holds text and hashes. Paid calls then precede the freeze, against D74.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [],
+     "cannot_stand_beside": {},
+     "what_follows": "One tag for text and hashes. Paid calls precede the freeze, which D74 asks not to happen; the text would say so as a departure."
+    },
+    "c": {
+     "as_drafted": "Other models or another provider, named by the owner.",
+     "r1_differs_from_s1_in": [
+      "the models or the provider"
+     ],
+     "limits_left_standing": [],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [
+      "a paid pilot pool at the new price; a scripted pilot does not show what other models record"
+     ],
+     "cannot_stand_beside": {},
+     "what_follows": "Study 5's assumed price says nothing about the spend, and `scenarios` does not apply as priced."
+    }
+   }
+  },
+  {
+   "id": "OD12-predictions",
+   "question": "What does the owner predict, in the owner's words, for each condition and criterion kept?",
+   "answer": null,
+   "options": {
+    "a": {
+     "as_drafted": "Written by the owner into the text before the freeze: the gates, P1 and its unbounded clause on `r1`, P2 against each baseline, the head-to-head, `r2`, `r3`, and the control.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [],
+     "cannot_stand_beside": {},
+     "what_follows": "The text needs one prediction for each slot the other answers open (`scenarios`, 'predictions'). The owner has seen study 5's verdict, and the text says so."
+    }
+   }
+  },
+  {
+   "id": "OD13-deposit",
+   "question": "Where is the frozen text deposited outside GitHub, before the first paid call?",
+   "answer": null,
+   "options": {
+    "a": {
+     "as_drafted": "OSF.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [],
+     "cannot_stand_beside": {},
+     "what_follows": "A timestamp outside GitHub, from the owner's account."
+    },
+    "b": {
+     "as_drafted": "Zenodo.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [],
+     "cannot_stand_beside": {},
+     "what_follows": "A timestamp and a DOI outside GitHub, from the owner's account."
+    },
+    "c": {
+     "as_drafted": "Nowhere, said in the text as a departure from D74, as study 5 did (D90).",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [],
+     "cannot_stand_beside": {},
+     "what_follows": "A departure from D74, said in the text, as in study 5 (D90)."
+    }
+   }
+  },
+  {
+   "id": "OD14-freeze",
+   "question": "Who freezes, and has the owner read the final text?",
+   "answer": null,
+   "options": {
+    "a": {
+     "as_drafted": "The owner reads the final text and makes the signed tag.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [],
+     "cannot_stand_beside": {},
+     "what_follows": "The signature is the owner's act."
+    },
+    "b": {
+     "as_drafted": "The owner reads the final text and tells the assistant to tag with the owner's key, as for study 5.",
+     "r1_differs_from_s1_in": [],
+     "limits_left_standing": [],
+     "files_it_would_change": [],
+     "adds_to_the_work_owed": [],
+     "cannot_stand_beside": {},
+     "what_follows": "The gate reads that a tag is signed, not by whom (D136): the decision entry is then the only record that the owner read the text."
+    }
+   }
+  }
+ ],
+ "files": {
+  "what": "The files some option would change. 'Frozen path': the frozen check (`scripts/hygiene.py`) fails on a change to it, or on a file added beside it. 'In a hash study 5 registered': every run's manifest hashes it; study 6 registers its own hashes, so a change is not a breach, and study 5's runs are held to the commit they were made at. A path that does not exist is a name made up here for a file the option would add.",
+  "by_path": {
+   "rig/compose-second.yaml": {
+    "exists": false,
+    "frozen_path": true,
+    "in_a_hash_study5_registered": false
+   },
+   "rig/compose.yaml": {
+    "exists": true,
+    "frozen_path": true,
+    "in_a_hash_study5_registered": false
+   },
+   "scripts/study6_runs.py": {
+    "exists": true,
+    "frozen_path": false,
+    "in_a_hash_study5_registered": false
+   },
+   "src/lacuna/rig/stress.py": {
+    "exists": true,
+    "frozen_path": false,
+    "in_a_hash_study5_registered": true
+   }
+  },
+  "study5_registered_hashes_in_this_tree": {
+   "source_sha256": "not the same",
+   "driver_sha256": "the same",
+   "lock_sha256": "not the same"
+  }
+ },
+ "gates": {
+  "source": "scripts/study5_lib.py, and LEFT_SHARE of scripts/study6_registration.py",
+  "coverage_floor": 0.9,
+  "unbounded_max": 0.05,
+  "win_rate_floor": 0.5,
+  "exercised_min": 0.02,
+  "telemetry_loss_min": 0.01,
+  "left_share": 0.9,
+  "sleep_slack_s_placeholder": 2.0
+ },
+ "scenarios": {
+  "what": "OD1's size of run crossed with OD3's conditions as the draft words them. The price is study 5's assumed one (D89: not one the provider charged), so the spend is given at multiples of it. Every option of OD3 as drafted has 300 runs of `r1` and 60 of `r0`; other counts are in `frontier`.",
+  "usd_a_session_assumed": 0.0204,
+  "prediction_slots": {
+   "with every condition and a head-to-head": [
+    "r1: the gates",
+    "r1: P1, coverage",
+    "r1: P1, unbounded intervals",
+    "r1: P2 against seq_gap_tail",
+    "r1: P2 against union_count",
+    "r1: the head-to-head",
+    "r2: its criterion, or what is expected with none",
+    "r3: its criterion, or what is expected with none",
+    "r0: the control"
+   ],
+   "source": "OD12 as drafted: the gates, P1 and its unbounded clause on r1, P2 against each baseline, the head-to-head, r2, r3, and the control"
+  },
+  "rows": [
+   {
+    "OD1": "a",
+    "OD3": "a",
+    "sessions_a_run": 24,
+    "runs_by_condition": {
+     "r0": 60,
+     "r1": 300
+    },
+    "runs": 360,
+    "sessions": 8640,
+    "sessions_a_pool": 2880,
+    "usd_at_multiples_of_the_assumed_price": {
+     "1": 176.28,
+     "2": 352.56,
+     "3": 528.84,
+     "5": 881.4
+    },
+    "coverage_passes_at_or_above": {
+     "r1": 281
+    },
+    "underpowered_below": {
+     "r0": 54,
+     "r1": 270
+    },
+    "r1_differs_from_s1_in": [],
+    "predictions_with_a_head_to_head": 7,
+    "predictions_without": 6
+   },
+   {
+    "OD1": "b",
+    "OD3": "a",
+    "sessions_a_run": 12,
+    "runs_by_condition": {
+     "r0": 60,
+     "r1": 300
+    },
+    "runs": 360,
+    "sessions": 4320,
+    "sessions_a_pool": 1440,
+    "usd_at_multiples_of_the_assumed_price": {
+     "1": 88.14,
+     "2": 176.28,
+     "3": 264.42,
+     "5": 440.7
+    },
+    "coverage_passes_at_or_above": {
+     "r1": 281
+    },
+    "underpowered_below": {
+     "r0": 54,
+     "r1": 270
+    },
+    "r1_differs_from_s1_in": [
+     "the size of a run"
+    ],
+    "predictions_with_a_head_to_head": 7,
+    "predictions_without": 6
+   },
+   {
+    "OD1": "c",
+    "OD3": "a",
+    "sessions_a_run": 8,
+    "runs_by_condition": {
+     "r0": 60,
+     "r1": 300
+    },
+    "runs": 360,
+    "sessions": 2880,
+    "sessions_a_pool": 960,
+    "usd_at_multiples_of_the_assumed_price": {
+     "1": 58.76,
+     "2": 117.52,
+     "3": 176.28,
+     "5": 293.8
+    },
+    "coverage_passes_at_or_above": {
+     "r1": 281
+    },
+    "underpowered_below": {
+     "r0": 54,
+     "r1": 270
+    },
+    "r1_differs_from_s1_in": [
+     "the size of a run"
+    ],
+    "predictions_with_a_head_to_head": 7,
+    "predictions_without": 6
+   },
+   {
+    "OD1": "a",
+    "OD3": "b",
+    "sessions_a_run": 24,
+    "runs_by_condition": {
+     "r0": 60,
+     "r1": 300,
+     "r2": 60,
+     "r3": 60
+    },
+    "runs": 480,
+    "sessions": 11520,
+    "sessions_a_pool": 3840,
+    "usd_at_multiples_of_the_assumed_price": {
+     "1": 235.04,
+     "2": 470.08,
+     "3": 705.12,
+     "5": 1175.2
+    },
+    "coverage_passes_at_or_above": {
+     "r1": 281,
+     "r2": 59,
+     "r3": 59
+    },
+    "underpowered_below": {
+     "r0": 54,
+     "r1": 270,
+     "r2": 54,
+     "r3": 54
+    },
+    "r1_differs_from_s1_in": [],
+    "predictions_with_a_head_to_head": 9,
+    "predictions_without": 8
+   },
+   {
+    "OD1": "b",
+    "OD3": "b",
+    "sessions_a_run": 12,
+    "runs_by_condition": {
+     "r0": 60,
+     "r1": 300,
+     "r2": 60,
+     "r3": 60
+    },
+    "runs": 480,
+    "sessions": 5760,
+    "sessions_a_pool": 1920,
+    "usd_at_multiples_of_the_assumed_price": {
+     "1": 117.52,
+     "2": 235.04,
+     "3": 352.56,
+     "5": 587.6
+    },
+    "coverage_passes_at_or_above": {
+     "r1": 281,
+     "r2": 59,
+     "r3": 59
+    },
+    "underpowered_below": {
+     "r0": 54,
+     "r1": 270,
+     "r2": 54,
+     "r3": 54
+    },
+    "r1_differs_from_s1_in": [
+     "the size of a run"
+    ],
+    "predictions_with_a_head_to_head": 9,
+    "predictions_without": 8
+   },
+   {
+    "OD1": "c",
+    "OD3": "b",
+    "sessions_a_run": 8,
+    "runs_by_condition": {
+     "r0": 60,
+     "r1": 300,
+     "r2": 60,
+     "r3": 60
+    },
+    "runs": 480,
+    "sessions": 3840,
+    "sessions_a_pool": 1280,
+    "usd_at_multiples_of_the_assumed_price": {
+     "1": 78.35,
+     "2": 156.69,
+     "3": 235.04,
+     "5": 391.73
+    },
+    "coverage_passes_at_or_above": {
+     "r1": 281,
+     "r2": 59,
+     "r3": 59
+    },
+    "underpowered_below": {
+     "r0": 54,
+     "r1": 270,
+     "r2": 54,
+     "r3": 54
+    },
+    "r1_differs_from_s1_in": [
+     "the size of a run"
+    ],
+    "predictions_with_a_head_to_head": 9,
+    "predictions_without": 8
+   },
+   {
+    "OD1": "a",
+    "OD3": "c at 150",
+    "sessions_a_run": 24,
+    "runs_by_condition": {
+     "r0": 60,
+     "r1": 300,
+     "r2": 150,
+     "r3": 150
+    },
+    "runs": 660,
+    "sessions": 15840,
+    "sessions_a_pool": 5280,
+    "usd_at_multiples_of_the_assumed_price": {
+     "1": 323.18,
+     "2": 646.36,
+     "3": 969.54,
+     "5": 1615.9
+    },
+    "coverage_passes_at_or_above": {
+     "r1": 281,
+     "r2": 143,
+     "r3": 143
+    },
+    "underpowered_below": {
+     "r0": 54,
+     "r1": 270,
+     "r2": 135,
+     "r3": 135
+    },
+    "r1_differs_from_s1_in": [],
+    "predictions_with_a_head_to_head": 9,
+    "predictions_without": 8
+   },
+   {
+    "OD1": "b",
+    "OD3": "c at 150",
+    "sessions_a_run": 12,
+    "runs_by_condition": {
+     "r0": 60,
+     "r1": 300,
+     "r2": 150,
+     "r3": 150
+    },
+    "runs": 660,
+    "sessions": 7920,
+    "sessions_a_pool": 2640,
+    "usd_at_multiples_of_the_assumed_price": {
+     "1": 161.59,
+     "2": 323.18,
+     "3": 484.77,
+     "5": 807.95
+    },
+    "coverage_passes_at_or_above": {
+     "r1": 281,
+     "r2": 143,
+     "r3": 143
+    },
+    "underpowered_below": {
+     "r0": 54,
+     "r1": 270,
+     "r2": 135,
+     "r3": 135
+    },
+    "r1_differs_from_s1_in": [
+     "the size of a run"
+    ],
+    "predictions_with_a_head_to_head": 9,
+    "predictions_without": 8
+   },
+   {
+    "OD1": "c",
+    "OD3": "c at 150",
+    "sessions_a_run": 8,
+    "runs_by_condition": {
+     "r0": 60,
+     "r1": 300,
+     "r2": 150,
+     "r3": 150
+    },
+    "runs": 660,
+    "sessions": 5280,
+    "sessions_a_pool": 1760,
+    "usd_at_multiples_of_the_assumed_price": {
+     "1": 107.73,
+     "2": 215.45,
+     "3": 323.18,
+     "5": 538.63
+    },
+    "coverage_passes_at_or_above": {
+     "r1": 281,
+     "r2": 143,
+     "r3": 143
+    },
+    "underpowered_below": {
+     "r0": 54,
+     "r1": 270,
+     "r2": 135,
+     "r3": 135
+    },
+    "r1_differs_from_s1_in": [
+     "the size of a run"
+    ],
+    "predictions_with_a_head_to_head": 9,
+    "predictions_without": 8
+   },
+   {
+    "OD1": "a",
+    "OD3": "c at 300",
+    "sessions_a_run": 24,
+    "runs_by_condition": {
+     "r0": 60,
+     "r1": 300,
+     "r2": 300,
+     "r3": 300
+    },
+    "runs": 960,
+    "sessions": 23040,
+    "sessions_a_pool": 7680,
+    "usd_at_multiples_of_the_assumed_price": {
+     "1": 470.08,
+     "2": 940.16,
+     "3": 1410.24,
+     "5": 2350.4
+    },
+    "coverage_passes_at_or_above": {
+     "r1": 281,
+     "r2": 281,
+     "r3": 281
+    },
+    "underpowered_below": {
+     "r0": 54,
+     "r1": 270,
+     "r2": 270,
+     "r3": 270
+    },
+    "r1_differs_from_s1_in": [],
+    "predictions_with_a_head_to_head": 9,
+    "predictions_without": 8
+   },
+   {
+    "OD1": "b",
+    "OD3": "c at 300",
+    "sessions_a_run": 12,
+    "runs_by_condition": {
+     "r0": 60,
+     "r1": 300,
+     "r2": 300,
+     "r3": 300
+    },
+    "runs": 960,
+    "sessions": 11520,
+    "sessions_a_pool": 3840,
+    "usd_at_multiples_of_the_assumed_price": {
+     "1": 235.04,
+     "2": 470.08,
+     "3": 705.12,
+     "5": 1175.2
+    },
+    "coverage_passes_at_or_above": {
+     "r1": 281,
+     "r2": 281,
+     "r3": 281
+    },
+    "underpowered_below": {
+     "r0": 54,
+     "r1": 270,
+     "r2": 270,
+     "r3": 270
+    },
+    "r1_differs_from_s1_in": [
+     "the size of a run"
+    ],
+    "predictions_with_a_head_to_head": 9,
+    "predictions_without": 8
+   },
+   {
+    "OD1": "c",
+    "OD3": "c at 300",
+    "sessions_a_run": 8,
+    "runs_by_condition": {
+     "r0": 60,
+     "r1": 300,
+     "r2": 300,
+     "r3": 300
+    },
+    "runs": 960,
+    "sessions": 7680,
+    "sessions_a_pool": 2560,
+    "usd_at_multiples_of_the_assumed_price": {
+     "1": 156.69,
+     "2": 313.39,
+     "3": 470.08,
+     "5": 783.47
+    },
+    "coverage_passes_at_or_above": {
+     "r1": 281,
+     "r2": 281,
+     "r3": 281
+    },
+    "underpowered_below": {
+     "r0": 54,
+     "r1": 270,
+     "r2": 270,
+     "r3": 270
+    },
+    "r1_differs_from_s1_in": [
+     "the size of a run"
+    ],
+    "predictions_with_a_head_to_head": 9,
+    "predictions_without": 8
+   }
+  ]
+ },
+ "tradeoffs": {
+  "frontier": {
+   "what": "For one condition of n runs: the count P1's coverage clause needs, the true coverage at which that count is reached with a given chance if runs are independent, and what the runs cost in sessions. The chance at a true coverage equal to the bar is the clause's false-pass rate. The size of a run is not in the chance: whether an interval covers as often on a smaller run is not known.",
+   "bar": 0.9,
+   "rows": [
+    {
+     "runs": 60,
+     "pass_at_or_above": 59,
+     "may_miss": 1,
+     "true_coverage_for_a_chance_of_pass_of": {
+      "0.5": 0.9722,
+      "0.8": 0.9863,
+      "0.9": 0.9912
+     },
+     "chance_of_pass_at_the_bar": 0.0138,
+     "sessions_by_size_of_run": {
+      "24": 1440,
+      "12": 720,
+      "8": 480
+     },
+     "usd_by_size_of_run_assumed_price": {
+      "24": 29.38,
+      "12": 14.69,
+      "8": 9.79
+     }
+    },
+    {
+     "runs": 100,
+     "pass_at_or_above": 96,
+     "may_miss": 4,
+     "true_coverage_for_a_chance_of_pass_of": {
+      "0.5": 0.9535,
+      "0.8": 0.969,
+      "0.9": 0.9755
+     },
+     "chance_of_pass_at_the_bar": 0.0237,
+     "sessions_by_size_of_run": {
+      "24": 2400,
+      "12": 1200,
+      "8": 800
+     },
+     "usd_by_size_of_run_assumed_price": {
+      "24": 48.97,
+      "12": 24.48,
+      "8": 16.32
+     }
+    },
+    {
+     "runs": 150,
+     "pass_at_or_above": 143,
+     "may_miss": 7,
+     "true_coverage_for_a_chance_of_pass_of": {
+      "0.5": 0.949,
+      "0.8": 0.9627,
+      "0.9": 0.9688
+     },
+     "chance_of_pass_at_the_bar": 0.014,
+     "sessions_by_size_of_run": {
+      "24": 3600,
+      "12": 1800,
+      "8": 1200
+     },
+     "usd_by_size_of_run_assumed_price": {
+      "24": 73.45,
+      "12": 36.73,
+      "8": 24.48
+     }
+    },
+    {
+     "runs": 200,
+     "pass_at_or_above": 189,
+     "may_miss": 11,
+     "true_coverage_for_a_chance_of_pass_of": {
+      "0.5": 0.9418,
+      "0.8": 0.9547,
+      "0.9": 0.9606
+     },
+     "chance_of_pass_at_the_bar": 0.0168,
+     "sessions_by_size_of_run": {
+      "24": 4800,
+      "12": 2400,
+      "8": 1600
+     },
+     "usd_by_size_of_run_assumed_price": {
+      "24": 97.93,
+      "12": 48.97,
+      "8": 32.64
+     }
+    },
+    {
+     "runs": 300,
+     "pass_at_or_above": 281,
+     "may_miss": 19,
+     "true_coverage_for_a_chance_of_pass_of": {
+      "0.5": 0.9346,
+      "0.8": 0.9459,
+      "0.9": 0.9513
+     },
+     "chance_of_pass_at_the_bar": 0.0171,
+     "sessions_by_size_of_run": {
+      "24": 7200,
+      "12": 3600,
+      "8": 2400
+     },
+     "usd_by_size_of_run_assumed_price": {
+      "24": 146.9,
+      "12": 73.45,
+      "8": 48.97
+     }
+    },
+    {
+     "runs": 400,
+     "pass_at_or_above": 372,
+     "may_miss": 28,
+     "true_coverage_for_a_chance_of_pass_of": {
+      "0.5": 0.9284,
+      "0.8": 0.9388,
+      "0.9": 0.9438
+     },
+     "chance_of_pass_at_the_bar": 0.0235,
+     "sessions_by_size_of_run": {
+      "24": 9600,
+      "12": 4800,
+      "8": 3200
+     },
+     "usd_by_size_of_run_assumed_price": {
+      "24": 195.87,
+      "12": 97.93,
+      "8": 65.29
+     }
+    },
+    {
+     "runs": 500,
+     "pass_at_or_above": 464,
+     "may_miss": 36,
+     "true_coverage_for_a_chance_of_pass_of": {
+      "0.5": 0.9268,
+      "0.8": 0.9362,
+      "0.9": 0.9408
+     },
+     "chance_of_pass_at_the_bar": 0.0186,
+     "sessions_by_size_of_run": {
+      "24": 12000,
+      "12": 6000,
+      "8": 4000
+     },
+     "usd_by_size_of_run_assumed_price": {
+      "24": 244.83,
+      "12": 122.42,
+      "8": 81.61
+     }
+    }
+   ]
+  },
+  "cap": {
+   "what": "What a cap buys: sessions, and runs of each size over every condition together. The caps are a grid, not proposals; the pilot pool that measures the price is paid from the same cap and is not taken off here.",
+   "rows": [
+    {
+     "cap_usd": 50,
+     "multiple_of_the_assumed_price": 1,
+     "sessions": 2450,
+     "runs_by_size_of_run": {
+      "24": 102,
+      "12": 204,
+      "8": 306
+     }
+    },
+    {
+     "cap_usd": 50,
+     "multiple_of_the_assumed_price": 2,
+     "sessions": 1225,
+     "runs_by_size_of_run": {
+      "24": 51,
+      "12": 102,
+      "8": 153
+     }
+    },
+    {
+     "cap_usd": 50,
+     "multiple_of_the_assumed_price": 3,
+     "sessions": 816,
+     "runs_by_size_of_run": {
+      "24": 34,
+      "12": 68,
+      "8": 102
+     }
+    },
+    {
+     "cap_usd": 100,
+     "multiple_of_the_assumed_price": 1,
+     "sessions": 4901,
+     "runs_by_size_of_run": {
+      "24": 204,
+      "12": 408,
+      "8": 612
+     }
+    },
+    {
+     "cap_usd": 100,
+     "multiple_of_the_assumed_price": 2,
+     "sessions": 2450,
+     "runs_by_size_of_run": {
+      "24": 102,
+      "12": 204,
+      "8": 306
+     }
+    },
+    {
+     "cap_usd": 100,
+     "multiple_of_the_assumed_price": 3,
+     "sessions": 1633,
+     "runs_by_size_of_run": {
+      "24": 68,
+      "12": 136,
+      "8": 204
+     }
+    },
+    {
+     "cap_usd": 150,
+     "multiple_of_the_assumed_price": 1,
+     "sessions": 7351,
+     "runs_by_size_of_run": {
+      "24": 306,
+      "12": 612,
+      "8": 918
+     }
+    },
+    {
+     "cap_usd": 150,
+     "multiple_of_the_assumed_price": 2,
+     "sessions": 3675,
+     "runs_by_size_of_run": {
+      "24": 153,
+      "12": 306,
+      "8": 459
+     }
+    },
+    {
+     "cap_usd": 150,
+     "multiple_of_the_assumed_price": 3,
+     "sessions": 2450,
+     "runs_by_size_of_run": {
+      "24": 102,
+      "12": 204,
+      "8": 306
+     }
+    },
+    {
+     "cap_usd": 200,
+     "multiple_of_the_assumed_price": 1,
+     "sessions": 9802,
+     "runs_by_size_of_run": {
+      "24": 408,
+      "12": 816,
+      "8": 1225
+     }
+    },
+    {
+     "cap_usd": 200,
+     "multiple_of_the_assumed_price": 2,
+     "sessions": 4901,
+     "runs_by_size_of_run": {
+      "24": 204,
+      "12": 408,
+      "8": 612
+     }
+    },
+    {
+     "cap_usd": 200,
+     "multiple_of_the_assumed_price": 3,
+     "sessions": 3267,
+     "runs_by_size_of_run": {
+      "24": 136,
+      "12": 272,
+      "8": 408
+     }
+    },
+    {
+     "cap_usd": 300,
+     "multiple_of_the_assumed_price": 1,
+     "sessions": 14703,
+     "runs_by_size_of_run": {
+      "24": 612,
+      "12": 1225,
+      "8": 1837
+     }
+    },
+    {
+     "cap_usd": 300,
+     "multiple_of_the_assumed_price": 2,
+     "sessions": 7351,
+     "runs_by_size_of_run": {
+      "24": 306,
+      "12": 612,
+      "8": 918
+     }
+    },
+    {
+     "cap_usd": 300,
+     "multiple_of_the_assumed_price": 3,
+     "sessions": 4901,
+     "runs_by_size_of_run": {
+      "24": 204,
+      "12": 408,
+      "8": 612
+     }
+    },
+    {
+     "cap_usd": 500,
+     "multiple_of_the_assumed_price": 1,
+     "sessions": 24506,
+     "runs_by_size_of_run": {
+      "24": 1021,
+      "12": 2042,
+      "8": 3063
+     }
+    },
+    {
+     "cap_usd": 500,
+     "multiple_of_the_assumed_price": 2,
+     "sessions": 12253,
+     "runs_by_size_of_run": {
+      "24": 510,
+      "12": 1021,
+      "8": 1531
+     }
+    },
+    {
+     "cap_usd": 500,
+     "multiple_of_the_assumed_price": 3,
+     "sessions": 8168,
+     "runs_by_size_of_run": {
+      "24": 340,
+      "12": 680,
+      "8": 1021
+     }
+    }
+   ]
+  },
+  "set_aside": {
+   "what": "Each planned run set aside with the same chance, independently, and never replaced. 'Underpowered' is study 5's gate at nine tenths of the planned runs; a pass needs the gate not reached and the coverage clause met on the runs left. Study 5's set-aside runs were bunched in time, which independence does not describe: bunched losses reach the gate more often than this says.",
+   "study5_seen": {
+    "s0": {
+     "planned": 60,
+     "passing_integrity": 58,
+     "set_aside": 2
+    },
+    "s1": {
+     "planned": 300,
+     "passing_integrity": 277,
+     "set_aside": 23
+    },
+    "s2": {
+     "planned": 60,
+     "passing_integrity": 51,
+     "set_aside": 9
+    }
+   },
+   "study5_source": "artifacts/study5/confirm.json: planned_by_condition and by_condition.*.gates.runs_passing_integrity",
+   "rows": [
+    {
+     "planned": 150,
+     "rate_set_aside": 0.02,
+     "is_study5_s1_rate": false,
+     "expected_set_aside": 3.0,
+     "may_be_set_aside": 15,
+     "chance_underpowered": 0.0,
+     "chance_of_pass_by_true_coverage": {
+      "0.95": 0.5454,
+      "0.97": 0.9236
+     }
+    },
+    {
+     "planned": 150,
+     "rate_set_aside": 0.05,
+     "is_study5_s1_rate": false,
+     "expected_set_aside": 7.5,
+     "may_be_set_aside": 15,
+     "chance_underpowered": 0.0036,
+     "chance_of_pass_by_true_coverage": {
+      "0.95": 0.5577,
+      "0.97": 0.9218
+     }
+    },
+    {
+     "planned": 150,
+     "rate_set_aside": 0.0767,
+     "is_study5_s1_rate": true,
+     "expected_set_aside": 11.5,
+     "may_be_set_aside": 15,
+     "chance_underpowered": 0.1129,
+     "chance_of_pass_by_true_coverage": {
+      "0.95": 0.4612,
+      "0.97": 0.8024
+     }
+    },
+    {
+     "planned": 150,
+     "rate_set_aside": 0.1,
+     "is_study5_s1_rate": false,
+     "expected_set_aside": 15.0,
+     "may_be_set_aside": 15,
+     "chance_underpowered": 0.4318,
+     "chance_of_pass_by_true_coverage": {
+      "0.95": 0.2802,
+      "0.97": 0.5067
+     }
+    },
+    {
+     "planned": 150,
+     "rate_set_aside": 0.15,
+     "is_study5_s1_rate": false,
+     "expected_set_aside": 22.5,
+     "may_be_set_aside": 15,
+     "chance_underpowered": 0.9507,
+     "chance_of_pass_by_true_coverage": {
+      "0.95": 0.0237,
+      "0.97": 0.0437
+     }
+    },
+    {
+     "planned": 200,
+     "rate_set_aside": 0.02,
+     "is_study5_s1_rate": false,
+     "expected_set_aside": 4.0,
+     "may_be_set_aside": 20,
+     "chance_underpowered": 0.0,
+     "chance_of_pass_by_true_coverage": {
+      "0.95": 0.7205,
+      "0.97": 0.9837
+     }
+    },
+    {
+     "planned": 200,
+     "rate_set_aside": 0.05,
+     "is_study5_s1_rate": false,
+     "expected_set_aside": 10.0,
+     "may_be_set_aside": 20,
+     "chance_underpowered": 0.0012,
+     "chance_of_pass_by_true_coverage": {
+      "0.95": 0.6827,
+      "0.97": 0.9754
+     }
+    },
+    {
+     "planned": 200,
+     "rate_set_aside": 0.0767,
+     "is_study5_s1_rate": true,
+     "expected_set_aside": 15.3,
+     "may_be_set_aside": 20,
+     "chance_underpowered": 0.0891,
+     "chance_of_pass_by_true_coverage": {
+      "0.95": 0.6187,
+      "0.97": 0.8885
+     }
+    },
+    {
+     "planned": 200,
+     "rate_set_aside": 0.1,
+     "is_study5_s1_rate": false,
+     "expected_set_aside": 20.0,
+     "may_be_set_aside": 20,
+     "chance_underpowered": 0.4408,
+     "chance_of_pass_by_true_coverage": {
+      "0.95": 0.3863,
+      "0.97": 0.5463
+     }
+    },
+    {
+     "planned": 200,
+     "rate_set_aside": 0.15,
+     "is_study5_s1_rate": false,
+     "expected_set_aside": 30.0,
+     "may_be_set_aside": 20,
+     "chance_underpowered": 0.9745,
+     "chance_of_pass_by_true_coverage": {
+      "0.95": 0.0179,
+      "0.97": 0.0249
+     }
+    },
+    {
+     "planned": 300,
+     "rate_set_aside": 0.02,
+     "is_study5_s1_rate": false,
+     "expected_set_aside": 6.0,
+     "may_be_set_aside": 30,
+     "chance_underpowered": 0.0,
+     "chance_of_pass_by_true_coverage": {
+      "0.95": 0.8929,
+      "0.97": 0.9993
+     }
+    },
+    {
+     "planned": 300,
+     "rate_set_aside": 0.05,
+     "is_study5_s1_rate": false,
+     "expected_set_aside": 15.0,
+     "may_be_set_aside": 30,
+     "chance_underpowered": 0.0001,
+     "chance_of_pass_by_true_coverage": {
+      "0.95": 0.8743,
+      "0.97": 0.9987
+     }
+    },
+    {
+     "planned": 300,
+     "rate_set_aside": 0.0767,
+     "is_study5_s1_rate": true,
+     "expected_set_aside": 23.0,
+     "may_be_set_aside": 30,
+     "chance_underpowered": 0.0565,
+     "chance_of_pass_by_true_coverage": {
+      "0.95": 0.8153,
+      "0.97": 0.9421
+     }
+    },
+    {
+     "planned": 300,
+     "rate_set_aside": 0.1,
+     "is_study5_s1_rate": false,
+     "expected_set_aside": 30.0,
+     "may_be_set_aside": 30,
+     "chance_underpowered": 0.4516,
+     "chance_of_pass_by_true_coverage": {
+      "0.95": 0.471,
+      "0.97": 0.5475
+     }
+    },
+    {
+     "planned": 300,
+     "rate_set_aside": 0.15,
+     "is_study5_s1_rate": false,
+     "expected_set_aside": 45.0,
+     "may_be_set_aside": 30,
+     "chance_underpowered": 0.9928,
+     "chance_of_pass_by_true_coverage": {
+      "0.95": 0.0062,
+      "0.97": 0.0072
+     }
+    }
+   ]
+  },
+  "unbounded": {
+   "what": "P1's second clause: under 0.05 of a condition's intervals unbounded. The chance it passes at a true rate of unbounded intervals, if runs are independent.",
+   "max": 0.05,
+   "study5_seen": {
+    "s0": {
+     "runs": 58,
+     "unbounded": 1
+    },
+    "s1": {
+     "runs": 277,
+     "unbounded": 0
+    },
+    "s2": {
+     "runs": 51,
+     "unbounded": 0
+    }
+   },
+   "study5_source": "artifacts/study5/confirm.json: by_condition.*.estimators.ll_sa_hom",
+   "rows": [
+    {
+     "runs": 60,
+     "most_unbounded_for_a_pass": 2,
+     "chance_the_clause_passes_by_true_rate": {
+      "0.01": 0.9776,
+      "0.02": 0.8813,
+      "0.03": 0.7315,
+      "0.04": 0.5676
+     }
+    },
+    {
+     "runs": 150,
+     "most_unbounded_for_a_pass": 7,
+     "chance_the_clause_passes_by_true_rate": {
+      "0.01": 0.9999,
+      "0.02": 0.989,
+      "0.03": 0.9166,
+      "0.04": 0.7468
+     }
+    },
+    {
+     "runs": 300,
+     "most_unbounded_for_a_pass": 14,
+     "chance_the_clause_passes_by_true_rate": {
+      "0.01": 1.0,
+      "0.02": 0.9988,
+      "0.03": 0.961,
+      "0.04": 0.7758
+     }
+    }
+   ]
+  },
+  "failure": {
+   "what": "A condition expected to fail (`r3` in the design) read by P1's coverage clause: the chance of each reading at a true coverage under the bar, if runs are independent. 'Missed' is the reading that says the interval failed; 'not shown' says neither.",
+   "bar": 0.9,
+   "rows": [
+    {
+     "runs": 60,
+     "missed_at_or_below": 49,
+     "pass_at_or_above": 59,
+     "chance_by_true_coverage": {
+      "0.50": {
+       "missed": 1.0,
+       "not_shown": 0.0,
+       "pass": 0.0
+      },
+      "0.60": {
+       "missed": 0.9999,
+       "not_shown": 0.0001,
+       "pass": 0.0
+      },
+      "0.70": {
+       "missed": 0.9861,
+       "not_shown": 0.0139,
+       "pass": 0.0
+      },
+      "0.80": {
+       "missed": 0.6766,
+       "not_shown": 0.3234,
+       "pass": 0.0
+      },
+      "0.85": {
+       "missed": 0.2837,
+       "not_shown": 0.7156,
+       "pass": 0.0007
+      },
+      "0.90": {
+       "missed": 0.0342,
+       "not_shown": 0.952,
+       "pass": 0.0138
+      }
+     }
+    },
+    {
+     "runs": 150,
+     "missed_at_or_below": 127,
+     "pass_at_or_above": 143,
+     "chance_by_true_coverage": {
+      "0.50": {
+       "missed": 1.0,
+       "not_shown": 0.0,
+       "pass": 0.0
+      },
+      "0.60": {
+       "missed": 1.0,
+       "not_shown": 0.0,
+       "pass": 0.0
+      },
+      "0.70": {
+       "missed": 1.0,
+       "not_shown": 0.0,
+       "pass": 0.0
+      },
+      "0.80": {
+       "missed": 0.941,
+       "not_shown": 0.059,
+       "pass": 0.0
+      },
+      "0.85": {
+       "missed": 0.4893,
+       "not_shown": 0.5107,
+       "pass": 0.0001
+      },
+      "0.90": {
+       "missed": 0.0256,
+       "not_shown": 0.9603,
+       "pass": 0.014
+      }
+     }
+    },
+    {
+     "runs": 300,
+     "missed_at_or_below": 259,
+     "pass_at_or_above": 281,
+     "chance_by_true_coverage": {
+      "0.50": {
+       "missed": 1.0,
+       "not_shown": 0.0,
+       "pass": 0.0
+      },
+      "0.60": {
+       "missed": 1.0,
+       "not_shown": 0.0,
+       "pass": 0.0
+      },
+      "0.70": {
+       "missed": 1.0,
+       "not_shown": 0.0,
+       "pass": 0.0
+      },
+      "0.80": {
+       "missed": 0.9983,
+       "not_shown": 0.0017,
+       "pass": 0.0
+      },
+      "0.85": {
+       "missed": 0.7638,
+       "not_shown": 0.2362,
+       "pass": 0.0
+      },
+      "0.90": {
+       "missed": 0.0254,
+       "not_shown": 0.9575,
+       "pass": 0.0171
+      }
+     }
+    }
+   ]
+  },
+  "r2_overlap": {
+   "what": "OD4's two schedules under the seeds `r2`'s runs would have (from 82000): in how many runs the two relays are never down together, and in how many for less than `s1`'s shortest outage. An action is in no telemetry log only while both are down. For (b) the two relay items of study 5's `s2` are read; the schedule without the originator killed does not exist, and its draws need not be these.",
+   "s1_shortest_outage_s": 15.0,
+   "by_option_of_OD4": {
+    "a": {
+     "schedule_read": "relays",
+     "by_runs": [
+      {
+       "runs": 60,
+       "no_overlap": 3,
+       "overlap_under_s1s_shortest_outage": 29,
+       "median_overlap_s": 15.5
+      },
+      {
+       "runs": 150,
+       "no_overlap": 10,
+       "overlap_under_s1s_shortest_outage": 69,
+       "median_overlap_s": 15.8
+      },
+      {
+       "runs": 300,
+       "no_overlap": 19,
+       "overlap_under_s1s_shortest_outage": 127,
+       "median_overlap_s": 16.9
+      }
+     ]
+    },
+    "b": {
+     "schedule_read": "s2",
+     "by_runs": [
+      {
+       "runs": 60,
+       "no_overlap": 16,
+       "overlap_under_s1s_shortest_outage": 39,
+       "median_overlap_s": 9.5
+      },
+      {
+       "runs": 150,
+       "no_overlap": 40,
+       "overlap_under_s1s_shortest_outage": 93,
+       "median_overlap_s": 11.4
+      },
+      {
+       "runs": 300,
+       "no_overlap": 86,
+       "overlap_under_s1s_shortest_outage": 193,
+       "median_overlap_s": 10.5
+      }
+     ]
+    }
+   }
+  },
+  "r3_aim": {
+   "what": "From the draft's `r3_timing` and `position`: for each stagger and length of outage, the start at which the largest share of the actions due in the outage are from the first fifth of their session, and how much of a run that outage holds. A sharper aim holds fewer actions. Stagger 0 is OD5 (a); study 5's stagger is OD5 (b). Beside it, what study 5's end state showed by place in the session, post hoc.",
+   "source": "artifacts/study6/registration-draft.json: r3_timing, position",
+   "with_no_aim": 0.2,
+   "best_start_by_stagger_and_outage": {
+    "stagger 100 s, outage 30 s": {
+     "outage_starts_s": 0.0,
+     "share_from_the_first_fifth": 0.4092,
+     "share_of_all_actions": 0.1306,
+     "actions_due_in_it": 391
+    },
+    "stagger 100 s, outage 8 s": {
+     "outage_starts_s": 0.0,
+     "share_from_the_first_fifth": 1.0,
+     "share_of_all_actions": 0.0057,
+     "actions_due_in_it": 17
+    },
+    "stagger 0 s, outage 30 s": {
+     "outage_starts_s": 0.0,
+     "share_from_the_first_fifth": 0.234,
+     "share_of_all_actions": 0.9633,
+     "actions_due_in_it": 2884
+    },
+    "stagger 0 s, outage 8 s": {
+     "outage_starts_s": 0.0,
+     "share_from_the_first_fifth": 0.9035,
+     "share_of_all_actions": 0.2285,
+     "actions_due_in_it": 684
+    }
+   },
+   "study5_end_state_post_hoc": {
+    "s1": {
+     "first_fifth_shown": 0.4414,
+     "last_fifth_shown": 0.8072,
+     "lost_by_both_logs_shown": 0.596,
+     "the_rest_shown": 0.6042
+    },
+    "s2": {
+     "first_fifth_shown": 0.5863,
+     "last_fifth_shown": 0.8369,
+     "lost_by_both_logs_shown": 0.6809,
+     "the_rest_shown": 0.6747
+    }
+   },
+   "caveat": "Only the schedule and the recording are read. What both logs lose in an outage is less than what is due in it (study 5's pilot: the early part of an outage), and what the end state shows of it is a measurement no run here made."
+  },
+  "rig_time": {
+   "what": "Hours the rig is busy making a plan's runs, at the median length of study 5's runs. The time between runs, the recording of sessions and every stop are not in it. It is the least time the machine of OD2 must stay on mains, awake and idle.",
+   "source": "artifacts/study5/confirm.json: runs[].duration_s",
+   "study5_runs_read": 386,
+   "median_run_s": 126.9,
+   "hours_by_option_of_OD3": {
+    "a": 12.7,
+    "b": 16.9,
+    "c at 150": 23.3,
+    "c at 300": 33.8
+   },
+   "caveat": "Study 5's runs had 24 sessions under a stagger of 100 s. A run with no stagger (OD5 a) is shorter."
+  }
+ },
+ "freeze_checklist": {
+  "what": "The draft's five steps of a freeze as items, each with what it waits for, how it is seen, and its state read from this tree. 'Not readable from the tree' means only a record says so; it is not 'done'.",
+  "items": [
+   {
+    "id": "F01",
+    "step": "1 answers",
+    "what": "OD1-run-size-and-spend answered by the owner in a dated decision entry",
+    "waits_for": [
+     "OD7",
+     "OD11"
+    ],
+    "how_it_is_seen": "`answer`, `decided_by` and `decision_entry` of the decision in artifacts/study6/registration-draft.json",
+    "state": "open"
+   },
+   {
+    "id": "F02",
+    "step": "1 answers",
+    "what": "OD2-machine answered by the owner in a dated decision entry",
+    "waits_for": [],
+    "how_it_is_seen": "`answer`, `decided_by` and `decision_entry` of the decision in artifacts/study6/registration-draft.json",
+    "state": "open"
+   },
+   {
+    "id": "F03",
+    "step": "1 answers",
+    "what": "OD3-conditions-and-counts answered by the owner in a dated decision entry",
+    "waits_for": [
+     "OD6",
+     "OD8"
+    ],
+    "how_it_is_seen": "`answer`, `decided_by` and `decision_entry` of the decision in artifacts/study6/registration-draft.json",
+    "state": "open"
+   },
+   {
+    "id": "F04",
+    "step": "1 answers",
+    "what": "OD4-r2-schedule answered by the owner in a dated decision entry",
+    "waits_for": [],
+    "how_it_is_seen": "`answer`, `decided_by` and `decision_entry` of the decision in artifacts/study6/registration-draft.json",
+    "state": "open"
+   },
+   {
+    "id": "F05",
+    "step": "1 answers",
+    "what": "OD5-r3-definition answered by the owner in a dated decision entry",
+    "waits_for": [],
+    "how_it_is_seen": "`answer`, `decided_by` and `decision_entry` of the decision in artifacts/study6/registration-draft.json",
+    "state": "open"
+   },
+   {
+    "id": "F06",
+    "step": "1 answers",
+    "what": "OD6-second-layout answered by the owner in a dated decision entry",
+    "waits_for": [],
+    "how_it_is_seen": "`answer`, `decided_by` and `decision_entry` of the decision in artifacts/study6/registration-draft.json",
+    "state": "open"
+   },
+   {
+    "id": "F07",
+    "step": "1 answers",
+    "what": "OD7-adversary answered by the owner in a dated decision entry",
+    "waits_for": [],
+    "how_it_is_seen": "`answer`, `decided_by` and `decision_entry` of the decision in artifacts/study6/registration-draft.json",
+    "state": "open"
+   },
+   {
+    "id": "F08",
+    "step": "1 answers",
+    "what": "OD8-earlier-episodes answered by the owner in a dated decision entry",
+    "waits_for": [],
+    "how_it_is_seen": "`answer`, `decided_by` and `decision_entry` of the decision in artifacts/study6/registration-draft.json",
+    "state": "open"
+   },
+   {
+    "id": "F09",
+    "step": "1 answers",
+    "what": "OD9-head-to-head answered by the owner in a dated decision entry",
+    "waits_for": [
+     "OD3"
+    ],
+    "how_it_is_seen": "`answer`, `decided_by` and `decision_entry` of the decision in artifacts/study6/registration-draft.json",
+    "state": "open"
+   },
+   {
+    "id": "F10",
+    "step": "1 answers",
+    "what": "OD10-gates-and-set-aside-rules answered by the owner in a dated decision entry",
+    "waits_for": [
+     "OD2",
+     "OD3",
+     "OD4"
+    ],
+    "how_it_is_seen": "`answer`, `decided_by` and `decision_entry` of the decision in artifacts/study6/registration-draft.json",
+    "state": "open"
+   },
+   {
+    "id": "F11",
+    "step": "1 answers",
+    "what": "OD11-models-and-provider answered by the owner in a dated decision entry",
+    "waits_for": [],
+    "how_it_is_seen": "`answer`, `decided_by` and `decision_entry` of the decision in artifacts/study6/registration-draft.json",
+    "state": "open"
+   },
+   {
+    "id": "F12",
+    "step": "1 answers",
+    "what": "OD12-predictions answered by the owner in a dated decision entry",
+    "waits_for": [
+     "OD3",
+     "OD4",
+     "OD5",
+     "OD6",
+     "OD7",
+     "OD8",
+     "OD9",
+     "OD10"
+    ],
+    "how_it_is_seen": "`answer`, `decided_by` and `decision_entry` of the decision in artifacts/study6/registration-draft.json",
+    "state": "open"
+   },
+   {
+    "id": "F13",
+    "step": "1 answers",
+    "what": "OD13-deposit answered by the owner in a dated decision entry",
+    "waits_for": [
+     "OD11"
+    ],
+    "how_it_is_seen": "`answer`, `decided_by` and `decision_entry` of the decision in artifacts/study6/registration-draft.json",
+    "state": "open"
+   },
+   {
+    "id": "F14",
+    "step": "1 answers",
+    "what": "OD14-freeze answered by the owner in a dated decision entry",
+    "waits_for": [
+     "OD1",
+     "OD2",
+     "OD3",
+     "OD4",
+     "OD5",
+     "OD6",
+     "OD7",
+     "OD8",
+     "OD9",
+     "OD10",
+     "OD11",
+     "OD12",
+     "OD13"
+    ],
+    "how_it_is_seen": "`answer`, `decided_by` and `decision_entry` of the decision in artifacts/study6/registration-draft.json",
+    "state": "open"
+   },
+   {
+    "id": "F15",
+    "step": "1 answers",
+    "what": "no two answers exclude each other (`conflicts`)",
+    "waits_for": [
+     "OD3",
+     "OD4",
+     "OD5"
+    ],
+    "how_it_is_seen": "scripts/study6_decisions.py, `conflicts`, on the answers",
+    "state": "open"
+   },
+   {
+    "id": "F16",
+    "step": "2 tooling",
+    "what": "`r2`, if kept, has a schedule in the driver with tests",
+    "waits_for": [
+     "OD3",
+     "OD4"
+    ],
+    "how_it_is_seen": "`DRIVER['r2']` in scripts/study6_runs.py; `--check` lists no run of it as not runnable",
+    "state": "open"
+   },
+   {
+    "id": "F17",
+    "step": "2 tooling",
+    "what": "`r3`, if kept, has a schedule in the driver with tests",
+    "waits_for": [
+     "OD3",
+     "OD5"
+    ],
+    "how_it_is_seen": "`DRIVER['r3']` in scripts/study6_runs.py; `--check` lists no run of it as not runnable",
+    "state": "open"
+   },
+   {
+    "id": "F18",
+    "step": "2 tooling",
+    "what": "a `--register` step writes artifacts/study6/registered.json from a sample run",
+    "waits_for": [
+     "OD1",
+     "OD3"
+    ],
+    "how_it_is_seen": "the flag in scripts/study6_runs.py",
+    "state": "open"
+   },
+   {
+    "id": "F19",
+    "step": "2 tooling",
+    "what": "scripts/study6_analysis.py exists, with tests on synthetic records",
+    "waits_for": [
+     "OD3",
+     "OD9",
+     "OD10"
+    ],
+    "how_it_is_seen": "the script and its test file",
+    "state": "open"
+   },
+   {
+    "id": "F20",
+    "step": "2 tooling",
+    "what": "scripts/study6_verdicts.py exists, with tests on synthetic records",
+    "waits_for": [
+     "OD3",
+     "OD9",
+     "OD10"
+    ],
+    "how_it_is_seen": "the script and its test file",
+    "state": "open"
+   },
+   {
+    "id": "F21",
+    "step": "2 tooling",
+    "what": "the size of run chosen leaves no `r1` run refused, or the text says what is done with one (`pilot_only`, V3)",
+    "waits_for": [
+     "OD1"
+    ],
+    "how_it_is_seen": "`scripts/study6_runs.py --check --pools` on the recorded pools",
+    "state": "open"
+   },
+   {
+    "id": "F22",
+    "step": "2 tooling",
+    "what": "the code-only checks of `pilot_only` hold",
+    "waits_for": [],
+    "how_it_is_seen": "`scripts/study6_decisions.py --check`",
+    "state": "done"
+   },
+   {
+    "id": "F23",
+    "step": "2 tooling",
+    "what": "a pilot on scripted sessions of every condition kept (N1, N3)",
+    "waits_for": [
+     "OD1",
+     "OD3",
+     "OD4",
+     "OD5"
+    ],
+    "how_it_is_seen": "a decision entry that names the rehearsal's ledger",
+    "state": "not readable from the tree"
+   },
+   {
+    "id": "F24",
+    "step": "2 tooling",
+    "what": "two reviews of the code and a refutation of the text by a reader who did not write them (N7)",
+    "waits_for": [],
+    "how_it_is_seen": "a decision entry, as study 5's reviews were recorded",
+    "state": "not readable from the tree"
+   },
+   {
+    "id": "F25",
+    "step": "3 text",
+    "what": "the draft packet is what the committed inputs give",
+    "waits_for": [],
+    "how_it_is_seen": "`scripts/study6_registration.py --check`",
+    "state": "done"
+   },
+   {
+    "id": "F26",
+    "step": "3 text",
+    "what": "the owner's predictions are in the text, one for each slot kept",
+    "waits_for": [
+     "OD12"
+    ],
+    "how_it_is_seen": "`predictions` of the registration",
+    "state": "open"
+   },
+   {
+    "id": "F27",
+    "step": "3 text",
+    "what": "docs/PREREG-STUDY6.md exists, read by the owner, and the draft is deleted or marked superseded",
+    "waits_for": [
+     "OD14"
+    ],
+    "how_it_is_seen": "the file; the owner's reading is a decision entry",
+    "state": "open"
+   },
+   {
+    "id": "F28",
+    "step": "3 text",
+    "what": "docs/PREREG-STUDY6.md is in the frozen manifest",
+    "waits_for": [
+     "OD14"
+    ],
+    "how_it_is_seen": "tests/fixtures/frozen-sha256.json (`scripts/hygiene.py --write-frozen`)",
+    "state": "open"
+   },
+   {
+    "id": "F29",
+    "step": "4 tag",
+    "what": "a signed tag on that commit, pushed, with a release",
+    "waits_for": [
+     "OD14"
+    ],
+    "how_it_is_seen": "`git tag -v`, and the remote; the gate reads only that a signature is there",
+    "state": "not readable from the tree"
+   },
+   {
+    "id": "F30",
+    "step": "4 tag",
+    "what": "the deposit of OD13, or the departure said in the text",
+    "waits_for": [
+     "OD13"
+    ],
+    "how_it_is_seen": "the deposit's own record",
+    "state": "not readable from the tree"
+   },
+   {
+    "id": "F31",
+    "step": "5 sessions and runs",
+    "what": "the pools recorded, each at most twice, under the cap",
+    "waits_for": [
+     "OD1",
+     "OD11"
+    ],
+    "how_it_is_seen": "artifacts/study6/pools/*/sessions.json and pool.json",
+    "state": "open"
+   },
+   {
+    "id": "F32",
+    "step": "5 sessions and runs",
+    "what": "`--check --pools` finds every run runnable",
+    "waits_for": [
+     "OD1",
+     "OD3"
+    ],
+    "how_it_is_seen": "`scripts/study6_runs.py --check --pools artifacts/study6/pools`",
+    "state": "open"
+   },
+   {
+    "id": "F33",
+    "step": "5 sessions and runs",
+    "what": "artifacts/study6/registered.json committed and passing `registration_problems`",
+    "waits_for": [],
+    "how_it_is_seen": "the gate of `--go`",
+    "state": "open"
+   },
+   {
+    "id": "F34",
+    "step": "5 sessions and runs",
+    "what": "`--go`",
+    "waits_for": [],
+    "how_it_is_seen": "the ledger",
+    "state": "open"
+   }
+  ],
+  "by_state": {
+   "done": 2,
+   "not readable from the tree": 4,
+   "open": 28
+  },
+  "may_freeze": false,
+  "must_stay_as_they_are": {
+   "what": "The frozen files (tests/fixtures/frozen-sha256.json). A freeze of study 6 adds one file to them and changes none.",
+   "files": 70,
+   "changed_in_this_tree": []
+  }
+ },
+ "pilot_only": {
+  "what": "Checks that need no paid call and make no run of study 6. Those under `run_here` are code alone and were run to write this file; `--check` runs them again. Those under `not_run` are listed with what they need and what they must never be read as. None sets a threshold and none is evidence about a verdict.",
+  "run_here": [
+   {
+    "id": "V1",
+    "what": "Every plan of `scenarios` dealt from pools of exactly the size it needs: no session in two runs, and a pool one session short refused.",
+    "informs": [
+     "OD1",
+     "OD3"
+    ],
+    "reads": "names made up here; no session",
+    "cases": [
+     {
+      "OD3": "a",
+      "sessions_a_run": 24,
+      "runs": 360,
+      "problems": 0,
+      "one_session_short_is_refused": true
+     },
+     {
+      "OD3": "a",
+      "sessions_a_run": 12,
+      "runs": 360,
+      "problems": 0,
+      "one_session_short_is_refused": true
+     },
+     {
+      "OD3": "a",
+      "sessions_a_run": 8,
+      "runs": 360,
+      "problems": 0,
+      "one_session_short_is_refused": true
+     },
+     {
+      "OD3": "b",
+      "sessions_a_run": 24,
+      "runs": 480,
+      "problems": 0,
+      "one_session_short_is_refused": true
+     },
+     {
+      "OD3": "b",
+      "sessions_a_run": 12,
+      "runs": 480,
+      "problems": 0,
+      "one_session_short_is_refused": true
+     },
+     {
+      "OD3": "b",
+      "sessions_a_run": 8,
+      "runs": 480,
+      "problems": 0,
+      "one_session_short_is_refused": true
+     },
+     {
+      "OD3": "c at 150",
+      "sessions_a_run": 24,
+      "runs": 660,
+      "problems": 0,
+      "one_session_short_is_refused": true
+     },
+     {
+      "OD3": "c at 150",
+      "sessions_a_run": 12,
+      "runs": 660,
+      "problems": 0,
+      "one_session_short_is_refused": true
+     },
+     {
+      "OD3": "c at 150",
+      "sessions_a_run": 8,
+      "runs": 660,
+      "problems": 0,
+      "one_session_short_is_refused": true
+     },
+     {
+      "OD3": "c at 300",
+      "sessions_a_run": 24,
+      "runs": 960,
+      "problems": 0,
+      "one_session_short_is_refused": true
+     },
+     {
+      "OD3": "c at 300",
+      "sessions_a_run": 12,
+      "runs": 960,
+      "problems": 0,
+      "one_session_short_is_refused": true
+     },
+     {
+      "OD3": "c at 300",
+      "sessions_a_run": 8,
+      "runs": 960,
+      "problems": 0,
+      "one_session_short_is_refused": true
+     }
+    ],
+    "holds": true
+   },
+   {
+    "id": "V2",
+    "what": "The plan is a function of the counts; no stress seed is used by two runs or by a run of study 5. The first seeds of two conditions are a fixed distance apart, so a condition with more runs than that would take another's seeds.",
+    "informs": [
+     "OD3"
+    ],
+    "reads": "the plan",
+    "most_runs_a_condition_before_seeds_collide": 1000,
+    "cases": [
+     {
+      "OD3": "a",
+      "runs": 360,
+      "seeds_used_twice": 0,
+      "seeds_of_study5": 0,
+      "same_plan_twice": true
+     },
+     {
+      "OD3": "b",
+      "runs": 480,
+      "seeds_used_twice": 0,
+      "seeds_of_study5": 0,
+      "same_plan_twice": true
+     },
+     {
+      "OD3": "c at 150",
+      "runs": 660,
+      "seeds_used_twice": 0,
+      "seeds_of_study5": 0,
+      "same_plan_twice": true
+     },
+     {
+      "OD3": "c at 300",
+      "runs": 960,
+      "seeds_used_twice": 0,
+      "seeds_of_study5": 0,
+      "same_plan_twice": true
+     }
+    ],
+    "holds": true
+   },
+   {
+    "id": "V3",
+    "what": "`--check` refuses a run whose restart is drawn for when its last call is already due, and `--go` stops at a refused run. With fewer sessions under the same stagger of 100 s a run's last call falls earlier, while `s1`'s restart is drawn up to 90 s in. Counted two ways: 300 runs of `r1` on scripted sessions (4 tickets, 0.5 s apart: shorter than recorded ones), and as many disjoint runs as study 5's pools give on recorded ones.",
+    "informs": [
+     "OD1",
+     "OD5"
+    ],
+    "reads": "scripted sessions, and study 5's recorded sessions and schedule; no run",
+    "latest_restart_s": 90.0,
+    "scripted_sessions": [
+     {
+      "sessions_a_run": 24,
+      "runs": 300,
+      "refused": 0,
+      "other_problems": [],
+      "last_call_due_before_the_latest_restart": 5,
+      "last_call_due_s": {
+       "least": 83.5,
+       "median": 101.6
+      }
+     },
+     {
+      "sessions_a_run": 12,
+      "runs": 300,
+      "refused": 1,
+      "other_problems": [],
+      "last_call_due_before_the_latest_restart": 34,
+      "last_call_due_s": {
+       "least": 68.4,
+       "median": 99.3
+      }
+     },
+     {
+      "sessions_a_run": 8,
+      "runs": 300,
+      "refused": 5,
+      "other_problems": [],
+      "last_call_due_before_the_latest_restart": 80,
+      "last_call_due_s": {
+       "least": 59.8,
+       "median": 97.5
+      }
+     }
+    ],
+    "study5_recorded_sessions": [
+     {
+      "sessions_a_run": 24,
+      "runs": 9,
+      "refused": 0,
+      "last_call_due_before_the_latest_restart": 0,
+      "last_call_due_s": {
+       "least": 119.8,
+       "median": 126.2
+      }
+     },
+     {
+      "sessions_a_run": 12,
+      "runs": 18,
+      "refused": 0,
+      "last_call_due_before_the_latest_restart": 0,
+      "last_call_due_s": {
+       "least": 108.7,
+       "median": 120.3
+      }
+     },
+     {
+      "sessions_a_run": 8,
+      "runs": 27,
+      "refused": 0,
+      "last_call_due_before_the_latest_restart": 1,
+      "last_call_due_s": {
+       "least": 89.8,
+       "median": 119.0
+      }
+     }
+    ],
+    "holds": null,
+    "reading": "A count, not a pass or a fail. A refused run is a stop of the sequence and not a run set aside: a size of run under which some are refused needs the stagger, the schedule or the rule written for it before the freeze. Recorded sessions of study 6 are not these, and only `--check` on its own pools says which of its runs fit."
+   },
+   {
+    "id": "V4",
+    "what": "The gate of `--go` refuses the draft packet, an empty file and no file.",
+    "informs": [
+     "OD14"
+    ],
+    "reads": "artifacts/study6/registration-draft.json",
+    "problems_with_the_draft_as_a_registration": 10,
+    "problems_with_no_file": 1,
+    "problems_with_an_empty_file": 12,
+    "registered_file_exists": false,
+    "holds": true
+   },
+   {
+    "id": "V5",
+    "what": "The machine's rule on made-up states. The third case is what OD2 (b) meets on a machine with no power source to read.",
+    "informs": [
+     "OD2",
+     "OD10"
+    ],
+    "reads": "states made up here; this machine is not read",
+    "cases": {
+     "starts on mains": true,
+     "does not start on battery": true,
+     "does not start where the power source cannot be read": true,
+     "a run on mains with clocks in step is kept": true,
+     "a run that ends on battery is set aside": true,
+     "a run across a sleep longer than the slack is set aside": true
+    },
+    "holds": true
+   }
+  ],
+  "not_run": [
+   {
+    "id": "N1",
+    "what": "A rehearsal of the sequence and its ledger on scripted sessions, for every condition kept and at the size of run chosen (`scripts/study6_runs.py --rehearse`).",
+    "needs": "docker; no key, no paid call",
+    "informs": [
+     "OD1",
+     "OD3",
+     "OD4",
+     "OD5",
+     "OD10"
+    ],
+    "never_read_as": "a run of study 6: its runs are named `reh-*`, no estimate is read from them, and no threshold is set by what they show",
+    "why_not_here": "The rig was not started where this was written: the machine was shared, and a rehearsal on a loaded machine says nothing about late calls.",
+    "state": "not run"
+   },
+   {
+    "id": "N2",
+    "what": "The same rehearsal on the machine of OD2, on mains and then with the supply pulled or the lid closed once, to see the rule set a run aside.",
+    "needs": "the owner's machine",
+    "informs": [
+     "OD2",
+     "OD10"
+    ],
+    "never_read_as": "a rate of runs set aside",
+    "why_not_here": "It needs the machine the owner names.",
+    "state": "not run"
+   },
+   {
+    "id": "N3",
+    "what": "For `r2` and `r3` if kept: scripted runs under each schedule, read only for whether the schedule fires as drawn and the 'not exercised' gate can be computed.",
+    "needs": "OD4, OD5, a schedule in the driver, docker",
+    "informs": [
+     "OD4",
+     "OD5"
+    ],
+    "never_read_as": "evidence of what `r3` does to the interval: whether the end state hides what the outage lost is `r3`'s own check, read after the estimates",
+    "why_not_here": "Neither schedule exists.",
+    "state": "not run"
+   },
+   {
+    "id": "N4",
+    "what": "One earlier episode replayed through the rig.",
+    "needs": "a converter from the episodes' format; docker",
+    "informs": [
+     "OD8"
+    ],
+    "never_read_as": "a cell of studies 1 to 4 scored under real loss",
+    "why_not_here": "No converter exists, and writing one is the work OD8 decides on.",
+    "state": "not run"
+   },
+   {
+    "id": "N5",
+    "what": "A paid pilot pool that is never replayed in a run of study 6, to measure the price of a session against the cap of OD1.",
+    "needs": "OD1's cap, OD11, the owner's key; paid",
+    "informs": [
+     "OD1",
+     "OD11"
+    ],
+    "never_read_as": "sessions of study 6; whether it comes before or after the freeze is OD11",
+    "why_not_here": "A paid call, and the owner's to make.",
+    "state": "not run"
+   },
+   {
+    "id": "N6",
+    "what": "The analysis and verdict scripts run on synthetic records, with the reading of every clause checked against records built to pass, to miss and to show neither.",
+    "needs": "the scripts, which do not exist",
+    "informs": [
+     "OD9",
+     "OD10",
+     "OD12"
+    ],
+    "never_read_as": "an analysis: the registered one runs once, after the seal",
+    "why_not_here": "The scripts are owed and depend on OD3, OD9 and OD10.",
+    "state": "not run"
+   },
+   {
+    "id": "N7",
+    "what": "Two reviews of the code and a refutation of the text by a reader who did not write them.",
+    "needs": "a second reader",
+    "informs": [
+     "OD14"
+    ],
+    "never_read_as": "the owner's reading of the final text",
+    "why_not_here": "Whoever wrote this cannot be that reader.",
+    "state": "not run"
+   }
+  ]
+ }
+}

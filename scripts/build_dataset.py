@@ -513,6 +513,11 @@ NOT_SHIPPED = {
         "the open owner decisions of a draft registration for a study that is not registered "
         "and has no run (D136), not a result; in the code repository"
     ),
+    "study6/decision-matrix.json": (
+        "what each option of the open owner decisions of study 6's draft registration brings "
+        "(D146): arithmetic for a study that is not registered and has no run, not a result; "
+        "in the code repository"
+    ),
     "release/manifest.json": (
         "the hashes of a release bundle and of a build of this dataset at one commit, with "
         "a comparison against the published revision (D138): a record about the release, not "
