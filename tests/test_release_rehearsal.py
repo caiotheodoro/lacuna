@@ -304,3 +304,55 @@ def test_what_docs_release_md_says_of_the_rehearsal_is_what_the_file_holds():
     assert "error" not in g and "releases_error" not in g and g["public"] is True
     assert g["tags_at_commit"] == [] and g["archives_already_released"] == []
     assert r["commands"]["dataset_files_to_delete_by_hand"] == []
+
+
+def test_the_commands_say_which_commit_each_list_is_run_from():
+    """`make validate` passes at the holder only, and the dataset is the release commit's (D151)."""
+    c = _committed()["commands"]
+    commit = _manifest()["commit"]
+    assert "check" not in c  # the one list that was to be run at the release commit
+    assert c["run_from"] == {
+        "check_at_holder": rr.HOLDER,
+        "github_release": rr.HOLDER,
+        "check_at_release_commit": commit,
+        "dataset": commit,
+    }
+    at_holder, at_commit = c["check_at_holder"], c["check_at_release_commit"]
+    assert at_holder[0] == f"git checkout --detach {rr.HOLDER}"
+    assert at_commit[0] == f"git checkout --detach {commit}"
+    # What fails at the release commit by D148's rule is asked of the holder and not of it.
+    for line in ("make validate", "make release-manifest-check", "make release-rehearsal-check"):
+        assert line in at_holder and line not in at_commit
+    # The tip is checked before anything is built on it.
+    assert at_holder[1] == "uv run python scripts/release_manifest.py --tip"
+    # The archives are the release commit's by --ref, never HEAD's at the holder, and the
+    # folder is held to the manifest before it is attached.
+    assert f"uv run python scripts/release_bundle.py --ref {commit}" in at_holder
+    assert "make release-bundle" not in at_holder
+    assert at_holder[-1] == "uv run python scripts/release_manifest.py --bundle release"
+    # The card names the commit it is built at: the dataset is the release commit's.
+    assert "make dataset" in at_commit and "make dataset" not in at_holder
+    tag, _, create = c["github_release"]
+    assert tag == f"git tag -s <tag> {commit}"
+    assert f" {rm.MANIFEST_PATH} " in create
+
+
+def test_docs_release_md_gives_the_commands_the_rehearsal_gives():
+    """Every command line of the rehearsal is a line of docs/RELEASE.md, commit left open."""
+    c = _committed()["commands"]
+    commit = _manifest()["commit"]
+    doc = [
+        ln.split("  #")[0].strip() for ln in (ROOT / "docs" / "RELEASE.md").read_text().splitlines()
+    ]
+    joined = " ".join(" ".join(doc).replace(" \\ ", " ").split())
+    for key in ("check_at_holder", "check_at_release_commit", "login", "dataset"):
+        for line in c[key]:
+            assert line.replace(commit, "<release-commit>") in doc, (key, line)
+    tag, push, create = c["github_release"]
+    assert tag.replace(commit, "<release-commit>") in doc and push in doc
+    # The archives are named in the file and are a glob in the document.
+    assert create.startswith("gh release create <tag> release/lacuna-")
+    assert (
+        "gh release create <tag> release/*.tar.gz release/SHA256SUMS release/RELEASE-INDEX.json "
+        f"{rm.MANIFEST_PATH} --notes-file release/RELEASE-INDEX.md --verify-tag" in joined
+    )

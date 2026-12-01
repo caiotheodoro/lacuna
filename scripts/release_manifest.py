@@ -7,6 +7,8 @@
                                                            # build what the manifest says, or
                                                            # HEAD is not that commit's content
   uv run python scripts/release_manifest.py --tip          # the second half alone: no rebuild
+  uv run python scripts/release_manifest.py --bundle release   # exit 1 if a built release/ is
+                                                           # not the one the manifest lists
 
 Uploads nothing and has no code that could. It reads the Hub's public file listing when
 `--hub` is given, with no key, and writes what came back with the time of the lookup; a
@@ -35,7 +37,25 @@ manifest is then of a commit that is not the tip, and is regenerated. Archives a
 for C, a release is tagged at C, and no archive carries a manifest (scripts/
 release_bundle.py, NOT_PACKED): the one in C's own tree describes an earlier commit.
 
+What the content hash does not say, and three checks that do (D151). Each reads only what
+the clone has, and says so when it has too little.
+- The history. A branch that is rebased or squashed keeps every file and loses C: the
+  manifest then names a commit no reader of the branch can fetch, the archives are named
+  for it, and the content hash still agrees. `history_problems` fails unless C is an
+  ancestor of HEAD. In a shallow clone that does not reach C it cannot tell and passes;
+  `--tip` prints that it was not checked.
+- The working copy. The checks read the manifest on disk and compare it with HEAD's
+  tree, so a regenerated manifest that was never committed would pass in the directory
+  it was made in while HEAD still holds the old one. `worktree_problems` fails unless
+  the file on disk is the one HEAD holds.
+- The tag. A release is tagged at C, and a holder has C's content under another id: a tag
+  there gives a source archive that carries the records and a commit id no archive is
+  named for. `tag_problems` fails on a tag of this clone that is at a commit with C's
+  content and is not C. It reads the clone's tags, not the remote's.
+
 `--check` rebuilds C, which must be in the clone's history, and then checks the tip.
+`--bundle DIR` holds a built release folder to the manifest's list of the bundle's files,
+by name and hash: a folder built at the holder is named for the holder and is refused.
 
 Whether a credential for the Hub was present is recorded as a yes or no from the
 environment's variable names and the token file's existence. No value is read.
@@ -318,6 +338,155 @@ def tip_problems(path: Path = OUT, repo: Path | None = None) -> list[str]:
     ]
 
 
+def _has_commit(repo: Path, commit: str) -> bool:
+    r = subprocess.run(
+        ["git", "-C", str(repo), "cat-file", "-e", f"{commit}^{{commit}}"], capture_output=True
+    )
+    return r.returncode == 0
+
+
+def _named(path: Path, repo: Path) -> tuple[dict, str]:
+    """The manifest and HEAD's id, for the checks that follow `tip_problems`."""
+    recorded = json.loads(path.read_text())
+    if not isinstance(recorded.get("commit"), str):
+        raise ValueError("no commit")
+    head = rb._git(repo, "rev-parse", "--verify", "HEAD^{commit}").decode().strip()
+    return recorded, head
+
+
+def history_state(path: Path = OUT, repo: Path | None = None) -> str:
+    """Where the commit the manifest names is: `ancestor`, `not-ancestor`, `absent`, `shallow`.
+
+    `shallow` is a clone cut off before the commit: its absence there says nothing.
+    """
+    repo = repo or ROOT
+    recorded, head = _named(path, repo)
+    commit = recorded["commit"]
+    if not _has_commit(repo, commit):
+        shallow = rb._git(repo, "rev-parse", "--is-shallow-repository").decode().strip()
+        return "shallow" if shallow == "true" else "absent"
+    r = subprocess.run(
+        ["git", "-C", str(repo), "merge-base", "--is-ancestor", commit, head], capture_output=True
+    )
+    return "ancestor" if r.returncode == 0 else "not-ancestor"
+
+
+def history_problems(path: Path = OUT, repo: Path | None = None) -> list[str]:
+    """Why the commit the manifest names is not one a reader of HEAD's history can fetch."""
+    try:
+        state = history_state(path, repo)
+        commit = json.loads(path.read_text())["commit"]
+    except (OSError, ValueError, rb.BundleError) as e:
+        return [f"{path.name}: {e}"]
+    if state in ("ancestor", "shallow"):
+        return []
+    what = (
+        "is in this clone and is not an ancestor of HEAD"
+        if state == "not-ancestor"
+        else "is not in this clone, which is not a shallow one"
+    )
+    return [
+        f"{path.name} names commit {commit[:12]}, which {what}: the history was rewritten "
+        "after the manifest was made (a rebase, a squash, a cherry-pick), or the manifest "
+        "came from another branch. The files may be the same; the commit the archives are "
+        "named for is not in this history. Run `make release-manifest` again and commit it "
+        "alone."
+    ]
+
+
+def worktree_problems(path: Path = OUT, repo: Path | None = None) -> list[str]:
+    """Why the manifest on disk is not the one HEAD holds, for a path inside the repository."""
+    repo = repo or ROOT
+    try:
+        rel = path.resolve().relative_to(repo.resolve()).as_posix()
+    except ValueError:
+        return [f"{path} is not in {repo}"]
+    r = subprocess.run(
+        ["git", "-C", str(repo), "cat-file", "blob", f"HEAD:{rel}"], capture_output=True
+    )
+    if r.returncode != 0:
+        return [f"HEAD holds no {rel}: the manifest on disk was not committed"]
+    try:
+        on_disk = path.read_bytes()
+    except OSError as e:
+        return [f"{path.name}: {e}"]
+    if on_disk != r.stdout:
+        return [
+            f"{rel} on disk is not the file HEAD holds: it was written and not committed, "
+            "and what is checked here is not what a clone of HEAD would check"
+        ]
+    return []
+
+
+def tag_problems(path: Path = OUT, repo: Path | None = None) -> list[str]:
+    """The tags of this clone that sit on a holder: the release commit's content, another id."""
+    repo = repo or ROOT
+    try:
+        recorded, _ = _named(path, repo)
+        commit, want = recorded["commit"], recorded.get("content_sha256")
+        refs = rb._git(
+            repo, "for-each-ref", "--format=%(refname:short) %(objectname)", "refs/tags"
+        ).decode()
+        why = []
+        for line in refs.splitlines():
+            name, _, obj = line.rpartition(" ")
+            r = subprocess.run(
+                ["git", "-C", str(repo), "rev-parse", "--verify", "--quiet", f"{obj}^{{commit}}"],
+                capture_output=True,
+                text=True,
+            )
+            at = r.stdout.strip()
+            if r.returncode != 0 or at == commit:
+                continue  # a tag of a tree or a blob, or the tag of the release commit
+            if content_digest(repo, at) == want:
+                why.append(
+                    f"tag {name} is at {at[:12]}, which holds the manifest of {commit[:12]} "
+                    f"and is not that commit: a release is tagged at {commit[:12]}, the "
+                    "commit the archives are named for"
+                )
+        return why
+    except (OSError, ValueError, rb.BundleError) as e:
+        return [f"{path.name}: {e}"]
+
+
+def bundle_problems(folder: Path, path: Path = OUT) -> list[str]:
+    """What differs between a built release folder and the manifest's list of the bundle's files.
+
+    Reads no commit: the folder is held to the hashes the manifest carries, so archives
+    built at the holder, which are named for the holder, are refused by name.
+    """
+    try:
+        recorded = json.loads(path.read_text())
+        want = recorded["bundle"]["files"]
+        commit = recorded["commit"]
+        have = {p.name: p for p in folder.iterdir()}
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        return [f"{path.name} or {folder}: {type(e).__name__}: {e}"]
+    why = []
+    for name in sorted(set(want) | set(have)):
+        if name not in want:
+            why.append(f"{name} is not a file of the bundle of commit {commit[:12]}")
+        elif name not in have or not have[name].is_file():
+            why.append(f"{name} is missing")
+        elif _sha256(have[name].read_bytes()) != want[name]["sha256"]:
+            why.append(f"{name} is not the file the manifest lists for commit {commit[:12]}")
+    return why
+
+
+def all_tip_problems(path: Path = OUT, repo: Path | None = None) -> list[str]:
+    """Every check of the tip that needs no rebuild: content, history, working copy, tags."""
+    repo = repo or ROOT
+    why = tip_problems(path, repo)
+    if why:
+        return why  # the others read a manifest this one has refused
+    inside = path.resolve().is_relative_to(repo.resolve())
+    return [
+        *history_problems(path, repo),
+        *(worktree_problems(path, repo) if inside else []),
+        *tag_problems(path, repo),
+    ]
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--ref", default="HEAD", help="the commit to describe (default HEAD)")
@@ -328,14 +497,33 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument(
         "--tip", action="store_true", help="verify that --out is HEAD's; no rebuild, no write"
     )
+    p.add_argument(
+        "--bundle", type=Path, metavar="DIR", help="verify a built release folder against --out"
+    )
     a = p.parse_args(argv)
     try:
-        if a.tip:
-            why = tip_problems(a.out)
-            print("\n".join(why) if why else f"{a.out.name} names the content of HEAD")
+        if a.bundle:
+            why = bundle_problems(a.bundle, a.out)
+            print("\n".join(why) if why else f"{a.bundle} is the bundle {a.out.name} lists")
             return 1 if why else 0
+        if a.tip:
+            why = all_tip_problems(a.out)
+            if why:
+                print("\n".join(why))
+                return 1
+            named = json.loads(a.out.read_text())["commit"]
+            print(f"{a.out.name} names the content of HEAD")
+            print(f"release commit (tag it, archives are named for it): {named}")
+            if history_state(a.out) == "shallow":
+                print(
+                    "this clone is shallow and does not reach that commit: its place in "
+                    "the history was not checked"
+                )
+            else:
+                print("it is an ancestor of HEAD; HEAD adds only the records about it")
+            return 0
         if a.check:
-            why = problems(a.out) + tip_problems(a.out)
+            why = problems(a.out) + all_tip_problems(a.out)
             print("\n".join(why) if why else f"{a.out.name} is what its commit builds, at HEAD")
             return 1 if why else 0
         if a.out.resolve() == OUT.resolve() and content_digest(ref=a.ref) != content_digest():

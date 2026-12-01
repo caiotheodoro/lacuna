@@ -385,6 +385,180 @@ def test_the_committed_path_takes_only_the_manifest_of_the_tip(
     assert rm.main(["--tip", "--out", str(toy / rm.MANIFEST_PATH)]) == 1
 
 
+# What the content hash does not say (D151) --------------------------------------------
+
+
+@git_only
+def test_a_manifest_whose_commit_was_rebased_away_is_refused_though_every_file_agrees(
+    toy: Path, tmp_path
+):
+    """The same files under another commit id: the content check passes, the history's does not."""
+    path = toy / rm.MANIFEST_PATH
+    _commit(toy, {"a.txt": "work\n"})
+    c = _git(toy, "rev-parse", "HEAD")
+    _commit(toy, {rm.MANIFEST_PATH: _manifest_of(toy, c)}, "the manifest of c")
+    assert rm.history_state(path, toy) == "ancestor"
+    assert rm.all_tip_problems(path, toy) == []
+
+    # The branch squashed into one commit, as a squash merge or a rebase leaves it.
+    tree = _git(toy, "rev-parse", "HEAD^{tree}")
+    squashed = _git(toy, "commit-tree", tree, "-m", "squashed")
+    _git(toy, "checkout", "-q", "-b", "squashed", squashed)
+    assert rm.tip_problems(path, toy) == []  # every file is still c's
+    assert rm.history_state(path, toy) == "not-ancestor"
+    (why,) = rm.history_problems(path, toy)
+    assert c[:12] in why and "not an ancestor of HEAD" in why and "make release-manifest" in why
+    assert rm.all_tip_problems(path, toy) == [why]
+
+    # A whole clone of the squashed branch alone does not have c at all: the same answer.
+    alone = tmp_path / "alone"
+    _git(tmp_path, "clone", "-q", "--single-branch", "-b", "squashed", toy.as_uri(), str(alone))
+    assert _git(alone, "rev-parse", "--is-shallow-repository") == "false"
+    assert rm.history_state(alone / rm.MANIFEST_PATH, alone) == "absent"
+    (why,) = rm.all_tip_problems(alone / rm.MANIFEST_PATH, alone)
+    assert "is not in this clone, which is not a shallow one" in why
+
+    # A shallow clone cannot tell, and says so by its state and not by a failure.
+    cut = tmp_path / "cut"
+    _git(tmp_path, "clone", "-q", "--depth", "1", "-b", "squashed", toy.as_uri(), str(cut))
+    assert rm.history_state(cut / rm.MANIFEST_PATH, cut) == "shallow"
+    assert rm.all_tip_problems(cut / rm.MANIFEST_PATH, cut) == []
+
+    # Regenerated on the squashed branch, the manifest names a commit of that history.
+    _commit(toy, {rm.MANIFEST_PATH: _manifest_of(toy, squashed)})
+    assert rm.all_tip_problems(path, toy) == []
+
+
+@git_only
+def test_a_manifest_taken_from_another_branch_with_the_same_files_is_refused(toy: Path):
+    path = toy / rm.MANIFEST_PATH
+    base = _git(toy, "rev-parse", "HEAD")
+    _commit(toy, {"a.txt": "one way\n"})
+    c = _git(toy, "rev-parse", "HEAD")
+    manifest = _manifest_of(toy, c)
+    # A second branch reaches the same files by its own commits and copies the manifest in.
+    _git(toy, "checkout", "-q", "-b", "other", base)
+    _commit(toy, {"a.txt": "one way\n"}, "the same change, another commit")
+    _commit(toy, {rm.MANIFEST_PATH: manifest})
+    assert rm.tip_problems(path, toy) == []
+    (why,) = rm.all_tip_problems(path, toy)
+    assert c[:12] in why and "not an ancestor" in why
+
+
+@git_only
+def test_a_manifest_written_and_not_committed_is_not_the_one_head_holds(toy: Path, tmp_path):
+    path = toy / rm.MANIFEST_PATH
+    c = _git(toy, "rev-parse", "HEAD")
+    # Written, never committed: HEAD holds none.
+    path.parent.mkdir(parents=True)
+    path.write_text(_manifest_of(toy, c))
+    assert rm.tip_problems(path, toy) == []  # the file on disk does describe HEAD's files
+    (why,) = rm.worktree_problems(path, toy)
+    assert "HEAD holds no" in why
+    assert rm.all_tip_problems(path, toy) == [why]
+    _commit(toy, {})
+    assert rm.all_tip_problems(path, toy) == []
+
+    # Work on top, the manifest regenerated on disk and left uncommitted: HEAD's is stale
+    # and the working copy would pass without this check.
+    d = _commit(toy, {"a.txt": "later\n"})
+    assert rm.tip_problems(path, toy)
+    path.write_text(_manifest_of(toy, d))
+    assert rm.tip_problems(path, toy) == []
+    (why,) = rm.all_tip_problems(path, toy)
+    assert "on disk is not the file HEAD holds" in why
+    _commit(toy, {})
+    assert rm.all_tip_problems(path, toy) == []
+    # A manifest outside the repository is not asked this (`--out` elsewhere).
+    out = tmp_path / "elsewhere.json"
+    out.write_text(_manifest_of(toy, d))
+    assert rm.all_tip_problems(out, toy) == []
+    assert "is not in" in rm.worktree_problems(out, toy)[0]
+
+
+@git_only
+def test_a_tag_at_the_holder_is_refused_and_a_tag_at_the_release_commit_is_not(toy: Path):
+    path = toy / rm.MANIFEST_PATH
+    old = _git(toy, "rev-parse", "HEAD")
+    _commit(toy, {"a.txt": "work\n"})
+    c = _git(toy, "rev-parse", "HEAD")
+    h = _commit(toy, {rm.MANIFEST_PATH: _manifest_of(toy, c)})
+    _git(toy, "tag", "earlier", old)
+    _git(toy, "tag", "v1", c)
+    _git(toy, "tag", "-a", "v1-signed-like", "-m", "annotated", c)
+    assert rm.tag_problems(path, toy) == []
+    # The holder has the release commit's files and another id.
+    _git(toy, "tag", "v1-wrong", h)
+    (why,) = rm.tag_problems(path, toy)
+    assert "tag v1-wrong" in why and h[:12] in why and c[:12] in why
+    assert rm.all_tip_problems(path, toy) == [why]
+    # An annotated tag is read through to its commit; a second holder is a holder too.
+    h2 = _commit(toy, {REHEARSAL_PATH: "{}\n"})
+    _git(toy, "tag", "-a", "v1-wrong-too", "-m", "annotated", h2)
+    assert len(rm.tag_problems(path, toy)) == 2
+    _git(toy, "tag", "-d", "v1-wrong")
+    _git(toy, "tag", "-d", "v1-wrong-too")
+    # A tag of a blob is no commit and is passed over.
+    _git(toy, "tag", "a-blob", _git(toy, "rev-parse", "HEAD:a.txt"))
+    assert rm.all_tip_problems(path, toy) == []
+
+
+def test_a_release_folder_is_held_to_the_manifests_list_by_name_and_hash(tmp_path):
+    files = {"lacuna-cccccccccccc-source.tar.gz": b"archive\n", "SHA256SUMS": b"sums\n"}
+    m = _toy()
+    m["bundle"]["files"] = {
+        n: {"sha256": hashlib.sha256(b).hexdigest(), "bytes": len(b)} for n, b in files.items()
+    }
+    path = tmp_path / "manifest.json"
+    path.write_bytes(rm.manifest_bytes(m))
+    folder = tmp_path / "release"
+    folder.mkdir()
+    for n, b in files.items():
+        (folder / n).write_bytes(b)
+    assert rm.bundle_problems(folder, path) == []
+    assert rm.main(["--bundle", str(folder), "--out", str(path)]) == 0
+
+    # The same bytes packed at the holder are named for the holder: refused by name.
+    (folder / "lacuna-cccccccccccc-source.tar.gz").rename(
+        folder / "lacuna-dddddddddddd-source.tar.gz"
+    )
+    assert rm.bundle_problems(folder, path) == [
+        "lacuna-cccccccccccc-source.tar.gz is missing",
+        f"lacuna-dddddddddddd-source.tar.gz is not a file of the bundle of commit {'c' * 12}",
+    ]
+    assert rm.main(["--bundle", str(folder), "--out", str(path)]) == 1
+    (folder / "lacuna-dddddddddddd-source.tar.gz").rename(
+        folder / "lacuna-cccccccccccc-source.tar.gz"
+    )
+    (folder / "SHA256SUMS").write_bytes(b"other\n")
+    assert rm.bundle_problems(folder, path) == [
+        f"SHA256SUMS is not the file the manifest lists for commit {'c' * 12}"
+    ]
+    # No folder, no manifest: a problem, never a pass.
+    assert rm.bundle_problems(tmp_path / "absent", path)
+    assert rm.bundle_problems(folder, tmp_path / "absent.json")
+
+
+@git_only
+def test_the_tip_flag_runs_every_check_of_the_tip(toy: Path, monkeypatch, capsys):
+    path = toy / rm.MANIFEST_PATH
+    monkeypatch.setattr(rm, "ROOT", toy)
+    monkeypatch.setattr(rm, "OUT", path)
+    c = _git(toy, "rev-parse", "HEAD")
+    h = _commit(toy, {rm.MANIFEST_PATH: _manifest_of(toy, c)})
+    assert rm.main(["--tip", "--out", str(path)]) == 0
+    out = capsys.readouterr().out
+    assert f"release commit (tag it, archives are named for it): {c}" in out
+    assert "it is an ancestor of HEAD" in out
+    _git(toy, "tag", "v-wrong", h)
+    assert rm.main(["--tip", "--out", str(path)]) == 1
+    assert "tag v-wrong" in capsys.readouterr().out
+    _git(toy, "tag", "-d", "v-wrong")
+    path.write_text(path.read_text() + " ")
+    assert rm.main(["--tip", "--out", str(path)]) == 1
+    assert "on disk is not the file HEAD holds" in capsys.readouterr().out
+
+
 # The committed manifest ---------------------------------------------------------------
 
 MANIFEST = ROOT / "artifacts" / "release" / "manifest.json"
@@ -458,6 +632,27 @@ def test_the_committed_manifest_is_the_tips():
     m = _committed()
     assert m["commit"] != r.stdout.strip(), "a commit cannot hold its own manifest"
     assert m["content_sha256"] == rm.content_digest(ROOT, "HEAD")
+
+
+def test_the_committed_manifest_names_a_commit_of_this_history_and_is_the_file_head_holds():
+    """The three things the content hash does not say (D151).
+
+    The named commit is an ancestor of HEAD wherever the clone reaches it (a shallow clone
+    that does not is passed, and `--tip` says it was not checked), the manifest on disk is
+    the one HEAD holds, and no tag of this clone is at a holder.
+    """
+    r = subprocess.run(
+        ["git", "-C", str(ROOT), "rev-parse", "--verify", "HEAD^{commit}"],
+        capture_output=True,
+        text=True,
+    )
+    if shutil.which("git") is None or r.returncode != 0:
+        pytest.skip("this copy is not a git checkout")
+    assert rm.history_problems(MANIFEST) == []
+    assert rm.history_state(MANIFEST) in ("ancestor", "shallow")
+    assert rm.worktree_problems(MANIFEST) == []
+    assert rm.tag_problems(MANIFEST) == []
+    assert rm.all_tip_problems(MANIFEST) == []
 
 
 def test_no_archive_of_the_named_commit_carries_a_manifest():

@@ -75,6 +75,32 @@ out is the merge. `scripts/release_manifest.py --tip` is the same check by hand,
 script refuses to write the manifest of a commit that is not HEAD's content to the
 committed path (`--out` elsewhere takes it).
 
+### What the content hash does not say
+
+Three things can be wrong while every file of HEAD is the release commit's. Each has a
+check, run by `make validate` (`tests/test_release_manifest.py`) and by `--tip` (D151).
+
+- **The release commit is not in the history.** A rebase, a squash merge or a cherry-pick
+  keeps the files and gives the commits other ids. The manifest then names a commit that
+  a reader of the branch cannot fetch, and the archives are named for it. The check
+  fails unless the named commit is an ancestor of HEAD. A shallow clone that does not
+  reach the commit cannot tell: it passes there, and `--tip` prints that the history was
+  not checked. The CI of this repository checks out one commit, so CI does not run this
+  half; a full clone does.
+- **The manifest on disk is not the one HEAD holds.** The checks read the file in the
+  working copy against HEAD's tree. A manifest regenerated and left uncommitted would
+  pass where it was made while the commit still holds the old one. The check fails
+  unless the two are the same bytes.
+- **A tag is at the holder.** The holder has the release commit's files under another id.
+  A tag there gives a source download that carries the records and a commit id that no
+  archive is named for. The check fails on any tag of the clone that is at a commit with
+  the release commit's content and is not the release commit. It reads the clone's tags,
+  not the remote's: a tag pushed from elsewhere is seen after a fetch.
+
+`scripts/release_manifest.py --bundle release` holds a built `release/` to the manifest's
+list of the bundle's files, by name and hash. `make release-bundle` packs HEAD, so run at
+the holder it names its archives for the holder, and this refuses them.
+
 No archive carries a manifest or a rehearsal (`NOT_PACKED` in `scripts/release_bundle.py`).
 The copies in the release commit's own tree describe an earlier commit, and unpacked beside
 archives named for this one they would read as theirs. The bundle's index lists the files
@@ -112,7 +138,10 @@ manifest names (D149). It has four parts, and none of them uploads.
   limit, and `releases_read_with_a_token` records it. The repository is public.
 - `commands`: the lines of the next section with this commit's hash and archive names
   in them, and the SHA-256 of each archive, of `SHA256SUMS` and the dataset's digest,
-  copied from the manifest. `<tag>` stays the owner's to choose.
+  copied from the manifest. `run_from` says which commit each list needs checked out.
+  `<tag>` stays the owner's to choose, and `<holder>` is the commit that holds the file,
+  whose id the file cannot carry. `tests/test_release_rehearsal.py` holds the lines of the
+  next section to the file's.
 
 Every lookup has its time, and a lookup that fails is an `error`. `credentials_present`
 is a yes or no from variable names, the Hub's token file and whether `gh` is installed;
@@ -127,44 +156,77 @@ side only, no tag is at the commit and none of its archives is released.
 
 ## Commands
 
-Check, on a clean checkout of the commit to release. None of these uploads.
+There are two commits (above), and each command belongs to one of them. `<release-commit>`
+is the one the manifest names; `<holder>` is the commit that adds the manifest and the
+rehearsal to it, which `git log -1 --format=%H -- artifacts/release` gives at the tip.
+`make validate` passes at the holder. At the release commit it fails, by the rule above:
+the manifest in that commit's own tree names an earlier commit. None of these uploads.
+
+At the holder, on a clean checkout:
 
 ```sh
+git checkout --detach <holder>
+uv run python scripts/release_manifest.py --tip   # the manifest is this commit's; prints the release commit
 make validate
-make release-bundle                     # release/, then rebuilt and compared
-(cd release && sha256sum -c SHA256SUMS)
-make dataset                            # dataset/, then the publisher's dry run
 make release-manifest-check             # the committed manifest against a rebuild
 make release-rehearsal-check            # the committed rehearsal against the manifest
+uv run python scripts/release_bundle.py --ref <release-commit>   # release/, read from that commit
+uv run python scripts/release_bundle.py --check release   # rebuilt and compared
+(cd release && sha256sum -c SHA256SUMS)
+uv run python scripts/release_manifest.py --bundle release   # release/ is the bundle the manifest lists
+```
+
+`make release-bundle` is not in the list: it packs HEAD, and at the holder the archives
+would be named for the holder. The bundle is read from the commit and not from the
+working copy, so `--ref` builds the release commit's without checking it out.
+
+At the release commit, on a clean checkout. The dataset's card names the commit it is
+built at, so the dataset the manifest lists is built here and not at the holder:
+
+```sh
+git checkout --detach <release-commit>
+make dataset                            # dataset/, then the publisher's dry run
 ```
 
 To move the manifest to a new tip: commit everything else, run `make release-manifest`,
 then `make release-rehearsal` (which reads the manifest and records its hash), and commit
 `artifacts/release/manifest.json` and `artifacts/release/rehearsal.json` with no other
 file. The release commit is the first of
-the two, and the tag goes there.
+the two, and the tag goes there. Do it last on a branch: a rebase or a squash after it
+leaves a manifest that names a commit the branch no longer has, and the history check
+fails until it is made again.
 
 `make dataset` ends in `scripts/publish_dataset.py --dry-run`, which runs the dataset
 tests, the validator and the privacy scan itself, lists every file that would go up, and
 exits 1 if a real upload would refuse (a card not built from a clean HEAD).
 
 Publish. Not run here: no Hub credential was present (the manifest records it), and the
-release is the owner's decision. Each needs a login first (`uv run --group dataset hf auth login`, `gh auth login`).
+release is the owner's decision. Each needs a login first:
 
 ```sh
-# The dataset. Tag the published state first, as D106 did, then upload.
+uv run --group dataset hf auth login
+gh auth login
+```
+
+```sh
+# The dataset, from the checkout of <release-commit>. Tag the published state first, as
+# D106 did, then upload.
 uv run --group dataset hf repos tag create caiotheodoro/lacuna-capture-histories <tag-of-current-state> --repo-type dataset
 uv run --group dataset python scripts/publish_dataset.py --yes-upload --public
 # The publisher does not remove files. If the manifest's hub.only_on_hub is not empty,
 # those files are deleted on the Hub by hand, in a commit of their own (D106).
 
-# The archives, to a GitHub release of the tagged commit.
+# The archives, from the checkout of <holder>, to a GitHub release tagged at the
+# release commit. The manifest attached is the holder's copy, which names that commit;
+# the copy in a checkout of the release commit names an earlier one.
+git tag -s <tag> <release-commit>
+git push origin <tag>
 gh release create <tag> release/*.tar.gz release/SHA256SUMS release/RELEASE-INDEX.json \
   artifacts/release/manifest.json \
   --notes-file release/RELEASE-INDEX.md --verify-tag
 ```
 
-None of the three was run. The `hf` line was read against `--help` of the `hf` that
+None of these was run. The `hf` line was read against `--help` of the `hf` that
 `uv.lock` pins; the `gh` line is written from that tool's documented form; the
 `scripts/publish_dataset.py` line was run with `--dry-run` in place of
 `--yes-upload --public`, and the rehearsal holds what it printed. The same lines, with
@@ -184,5 +246,10 @@ not needed.
 - The dry run stops before the upload: `create_repo`, the visibility check and
   `upload_folder` of `scripts/publish_dataset.py` were not exercised.
 - The `gh` and `hf` lines were not run, with or without a credential.
+- The tags the tag check reads are the clone's. A tag on GitHub that the clone has not
+  fetched is not seen by it; the rehearsal lists the remote's tags at the release commit
+  at the time it records, and not those at a holder, which did not exist yet.
+- The history check does not run in a shallow clone that stops short of the release
+  commit, which is what this repository's CI checks out.
 - Byte equality was shown on one machine. Another zlib may give other `.tar.gz` bytes
   (D123).

@@ -59,7 +59,11 @@ import release_manifest as rm  # noqa: E402
 
 OUT = ROOT / "artifacts" / "release" / "rehearsal.json"
 MANIFEST = rm.OUT
-SCHEMA = "lacuna-release-rehearsal/1"
+# /1 gave one list of checks to run "from a clean checkout of the commit", where
+# `make validate` cannot pass; /2 says which checkout each list is run from (D151).
+SCHEMA = "lacuna-release-rehearsal/2"
+# The commit that holds this file cannot be named in it. The commands say it like this.
+HOLDER = "<holder>"
 GITHUB_REPO = "caiotheodoro/lacuna"
 GITHUB_URL = f"https://github.com/{GITHUB_REPO}.git"
 GITHUB_API = "https://api.github.com"
@@ -370,15 +374,36 @@ def commands(manifest: dict, hub: dict | None) -> dict:
     open_archive = manifest["bundle"]["components"]["artifacts-open"]["archive"]
     delete = (hub or {}).get("against_build", {}).get("only_on_hub")
     return {
-        "note": "Not run. <tag> is the owner's choice of name for the release; every other "
-        "word is this commit's. Run from a clean checkout of the commit.",
-        "check": [
-            f"git checkout --detach {commit}",
+        "note": "Not run. <tag> is the owner's choice of name for the release. "
+        f"{HOLDER} is the commit that holds this file and the manifest: the release commit "
+        "below plus those two records and no other change. Its id cannot be written in a "
+        "file it contains; `git log -1 --format=%H -- artifacts/release` at the tip gives "
+        "it. Every other word is the release commit's. `run_from` says which of the two "
+        "each list needs checked out, clean: `make validate` passes at the holder and not "
+        "at the release commit, whose own copy of the manifest names an earlier commit; "
+        "the dataset's card names the commit it was built at, so the dataset is built and "
+        "published at the release commit. The archives are read from the commit and not "
+        "from the working copy, so they are built at the holder with --ref.",
+        "run_from": {
+            "check_at_holder": HOLDER,
+            "github_release": HOLDER,
+            "check_at_release_commit": commit,
+            "dataset": commit,
+        },
+        "check_at_holder": [
+            f"git checkout --detach {HOLDER}",
+            "uv run python scripts/release_manifest.py --tip",
             "make validate",
-            "make release-bundle",
-            "(cd release && sha256sum -c SHA256SUMS)",
-            "make dataset",
             "make release-manifest-check",
+            "make release-rehearsal-check",
+            f"uv run python scripts/release_bundle.py --ref {commit}",
+            "uv run python scripts/release_bundle.py --check release",
+            "(cd release && sha256sum -c SHA256SUMS)",
+            "uv run python scripts/release_manifest.py --bundle release",
+        ],
+        "check_at_release_commit": [
+            f"git checkout --detach {commit}",
+            "make dataset",
         ],
         "login": ["uv run --group dataset hf auth login", "gh auth login"],
         "dataset": [
@@ -398,6 +423,7 @@ def commands(manifest: dict, hub: dict | None) -> dict:
             "gh release create <tag> "
             + " ".join(f"release/{a}" for a in archives)
             + " release/SHA256SUMS release/RELEASE-INDEX.json"
+            + f" {rm.MANIFEST_PATH}"
             + " --notes-file release/RELEASE-INDEX.md --verify-tag",
         ],
         "open_archive_to_hub": f"release/{open_archive}",
