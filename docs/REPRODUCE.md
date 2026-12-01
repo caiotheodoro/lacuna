@@ -193,10 +193,38 @@ manifest's epoch and built it. `tests/test_paper_epoch_record.py` holds the file
 those sentences, and `tests/test_paper.py` holds the rule on made-up directories.
 
 What the rule does not cover: the PDF is also a function of `tectonic` and the TeX
-bundle it downloads, and the manifest records neither. The record names the one
-`tectonic` it was made with. A source changed and the paper not rebuilt is still caught
-where it was, by the hash of each source (`make validate`); a rebuilt PDF that differs
-is caught by `make repro-fresh`, which is not part of `make validate`.
+bundle it downloads. A source changed and the paper not rebuilt is still caught where it
+was, by the hash of each source (`make validate`); a rebuilt PDF that differs is caught
+by `make repro-fresh`, which is not part of `make validate`.
+
+## Which `tectonic` built the recorded PDF (D172)
+
+`paper/lacuna-v1.build.json` has a `toolchain` block, written by
+`paper/build_manifest.py` with the rest of the manifest: the version `tectonic` prints,
+the SHA-256 of its executable, the platform, and each bundle in `tectonic`'s cache (the
+address asked for, the digest `tectonic` keeps for it, the address it was sent on to).
+`make paper` names no bundle, so with one bundle in the cache it is the one the build
+read. The place of the cache is not written down.
+
+It is a record and not a condition. The test of a build is the PDF's hash:
+
+- a PDF with the recorded hash is the recorded PDF, whatever built it. `--check` and the
+  tests of the built paper do not look at the toolchain, and a rebuild that makes the
+  recorded PDF from the recorded sources at the recorded epoch leaves the recorded block
+  as it is, so `make paper` leaves no difference on another machine either (it prints
+  how the toolchain there differs);
+- when the PDF differs, `python paper/build_manifest.py --check` adds how the toolchain
+  here differs from the recorded one to its line, the first thing to look at;
+- a manifest written before D172 has no block. It is still the record of its PDF, and
+  the first build that makes that PDF again adds the block and changes nothing else;
+- `python paper/build_manifest.py --toolchain` prints the toolchain here beside the
+  recorded one and exits 0.
+
+`tests/test_paper_toolchain.py` holds each of these on made-up directories with a
+stand-in for the tool; no test runs `tectonic`. Not recorded: the format file `tectonic`
+generates from the bundle (the fonts and packages are in the bundle, the libraries in the
+executable). Not known: whether another `tectonic` version or bundle builds the same
+bytes; none was tried.
 
 ## Study 5's sealed analysis, made again from the deposit (D140, post hoc)
 
