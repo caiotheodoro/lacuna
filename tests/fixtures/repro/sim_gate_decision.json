@@ -1,0 +1,4711 @@
+{
+ "about": "Written by scripts/sim_gate_decision.py. What each way of settling the indeterminate gate of lc_gated@trace+proxy+env (D165) would change: every scenario at the artifact's seed, the tolerance, moved digits, other seeds, kernels, and the tables that read the cells. No option is adopted. Not an artifact.",
+ "commit": "83cc64f4adeeea621078193940eefb605266ec72",
+ "machine": {
+  "system": "Linux",
+  "machine": "x86_64",
+  "python": "3.15.2",
+  "numpy": "2.5.4",
+  "OPENBLAS_CORETYPE": null
+ },
+ "reps": 500,
+ "seed": 2026,
+ "estimator": "lc_gated@trace+proxy+env",
+ "adopted": null,
+ "pins": {
+  "artifacts/sim_coverage.json": "17f94c74ab86d444b9ad6b8a128d3ccdf52de79c0466272448ad62b8ec83cc02",
+  "src/lacuna/estimators/diagnostics.py": "ba4f01f9e75fc55c99ec77b3b6b426b85ce32ace912f9ccfdfe1f9d233ed534f",
+  "src/lacuna/estimators/loglinear.py": "c6087f530ba36f26b736d844085657ae32b22fd0e1452ed1cf827d8f5955cc29",
+  "tests/fixtures/repro/sim_gate_indeterminate.json": "88a8584108ec682711fafda67710965a265a884c4acdef526937b3eb3c1a6a04"
+ },
+ "options": {
+  "as_is": {
+   "rule": "as_is",
+   "tolerance": 0.0
+  },
+  "as_is_tolerant": {
+   "rule": "as_is",
+   "tolerance": 1e-09
+  },
+  "refuse": {
+   "rule": "refuse",
+   "tolerance": 0.0
+  },
+  "refuse_tolerant": {
+   "rule": "refuse",
+   "tolerance": 1e-09
+  },
+  "drop": {
+   "rule": "drop",
+   "tolerance": 0.0
+  },
+  "drop_tolerant": {
+   "rule": "drop",
+   "tolerance": 1e-09
+  }
+ },
+ "meaning": {
+  "as_is": "the estimator's two rules on the fits as this process's arithmetic leaves them",
+  "refuse": "a well-supported model whose missing cell is 0/0 is a refusal, as an unbounded one is under the first rule",
+  "drop": "a model whose missing cell is 0/0 is left out of the family before the best BIC is taken; the two rules then run on the rest",
+  "tolerant": "the interval rule admits a point within 1e-09 of an end"
+ },
+ "jitter": {
+  "trials": 20,
+  "ulps": 1,
+  "seed": 2026
+ },
+ "committed_seed": {
+  "l0_independent": {
+   "replicates": 500,
+   "summary_committed": {
+    "bias": 0.79,
+    "coverage": 0.982,
+    "coverage_mcse": 0.0059,
+    "finite_points": 498,
+    "mean_width": 15.27,
+    "rmse": 2.54,
+    "unbounded_rate": 0.004
+   },
+   "summary_here": {
+    "coverage": 0.982,
+    "coverage_mcse": 0.0059,
+    "unbounded_rate": 0.004,
+    "mean_width": 15.27,
+    "bias": 0.79,
+    "rmse": 2.54,
+    "finite_points": 498
+   },
+   "here_equals_committed": true,
+   "with_a_supported_indeterminate_model": [],
+   "options": {
+    "as_is": {
+     "summary": {
+      "coverage": 0.982,
+      "coverage_mcse": 0.0059,
+      "unbounded_rate": 0.004,
+      "mean_width": 15.27,
+      "bias": 0.79,
+      "rmse": 2.54,
+      "finite_points": 498
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "as_is_tolerant": {
+     "summary": {
+      "coverage": 0.982,
+      "coverage_mcse": 0.0059,
+      "unbounded_rate": 0.004,
+      "mean_width": 15.27,
+      "bias": 0.79,
+      "rmse": 2.54,
+      "finite_points": 498
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "refuse": {
+     "summary": {
+      "coverage": 0.982,
+      "coverage_mcse": 0.0059,
+      "unbounded_rate": 0.004,
+      "mean_width": 15.27,
+      "bias": 0.79,
+      "rmse": 2.54,
+      "finite_points": 498
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "refuse_tolerant": {
+     "summary": {
+      "coverage": 0.982,
+      "coverage_mcse": 0.0059,
+      "unbounded_rate": 0.004,
+      "mean_width": 15.27,
+      "bias": 0.79,
+      "rmse": 2.54,
+      "finite_points": 498
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "drop": {
+     "summary": {
+      "coverage": 0.982,
+      "coverage_mcse": 0.0059,
+      "unbounded_rate": 0.004,
+      "mean_width": 15.27,
+      "bias": 0.79,
+      "rmse": 2.54,
+      "finite_points": 498
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "drop_tolerant": {
+     "summary": {
+      "coverage": 0.982,
+      "coverage_mcse": 0.0059,
+      "unbounded_rate": 0.004,
+      "mean_width": 15.27,
+      "bias": 0.79,
+      "rmse": 2.54,
+      "finite_points": 498
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    }
+   },
+   "interval_rule": {
+    "refusals": 2,
+    "smallest_distances_outside": [
+     {
+      "rep": 22,
+      "by": 0.29824561403492567
+     },
+     {
+      "rep": 73,
+      "by": 2.828333333332125
+     }
+    ],
+    "refusals_a_tolerance_would_report": {
+     "1e-12": 0,
+     "1e-09": 0,
+     "1e-06": 0,
+     "0.001": 0,
+     "0.1": 0,
+     "1.0": 1
+    }
+   },
+   "listed": []
+  },
+  "l0_heterogeneous": {
+   "replicates": 500,
+   "summary_committed": {
+    "bias": -5.98,
+    "coverage": 0.962,
+    "coverage_mcse": 0.0086,
+    "finite_points": 421,
+    "mean_width": 32.09,
+    "rmse": 7.76,
+    "unbounded_rate": 0.158
+   },
+   "summary_here": {
+    "coverage": 0.962,
+    "coverage_mcse": 0.0086,
+    "unbounded_rate": 0.158,
+    "mean_width": 32.09,
+    "bias": -5.98,
+    "rmse": 7.76,
+    "finite_points": 421
+   },
+   "here_equals_committed": true,
+   "with_a_supported_indeterminate_model": [],
+   "options": {
+    "as_is": {
+     "summary": {
+      "coverage": 0.962,
+      "coverage_mcse": 0.0086,
+      "unbounded_rate": 0.158,
+      "mean_width": 32.09,
+      "bias": -5.98,
+      "rmse": 7.76,
+      "finite_points": 421
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "as_is_tolerant": {
+     "summary": {
+      "coverage": 0.962,
+      "coverage_mcse": 0.0086,
+      "unbounded_rate": 0.158,
+      "mean_width": 32.09,
+      "bias": -5.98,
+      "rmse": 7.76,
+      "finite_points": 421
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "refuse": {
+     "summary": {
+      "coverage": 0.962,
+      "coverage_mcse": 0.0086,
+      "unbounded_rate": 0.158,
+      "mean_width": 32.09,
+      "bias": -5.98,
+      "rmse": 7.76,
+      "finite_points": 421
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "refuse_tolerant": {
+     "summary": {
+      "coverage": 0.962,
+      "coverage_mcse": 0.0086,
+      "unbounded_rate": 0.158,
+      "mean_width": 32.09,
+      "bias": -5.98,
+      "rmse": 7.76,
+      "finite_points": 421
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "drop": {
+     "summary": {
+      "coverage": 0.962,
+      "coverage_mcse": 0.0086,
+      "unbounded_rate": 0.158,
+      "mean_width": 32.09,
+      "bias": -5.98,
+      "rmse": 7.76,
+      "finite_points": 421
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "drop_tolerant": {
+     "summary": {
+      "coverage": 0.962,
+      "coverage_mcse": 0.0086,
+      "unbounded_rate": 0.158,
+      "mean_width": 32.09,
+      "bias": -5.98,
+      "rmse": 7.76,
+      "finite_points": 421
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    }
+   },
+   "interval_rule": {
+    "refusals": 78,
+    "smallest_distances_outside": [
+     {
+      "rep": 395,
+      "by": 0.004191365554959248
+     },
+     {
+      "rep": 291,
+      "by": 0.038293315022826846
+     },
+     {
+      "rep": 404,
+      "by": 0.0471140264203882
+     }
+    ],
+    "refusals_a_tolerance_would_report": {
+     "1e-12": 0,
+     "1e-09": 0,
+     "1e-06": 0,
+     "0.001": 0,
+     "0.1": 11,
+     "1.0": 39
+    }
+   },
+   "listed": []
+  },
+  "l0_auditor_copies_trace": {
+   "replicates": 500,
+   "summary_committed": {
+    "bias": 0.39,
+    "coverage": 1.0,
+    "coverage_mcse": 0.0,
+    "finite_points": 481,
+    "mean_width": 6.44,
+    "rmse": 1.21,
+    "unbounded_rate": 0.038
+   },
+   "summary_here": {
+    "coverage": 1.0,
+    "coverage_mcse": 0.0,
+    "unbounded_rate": 0.036,
+    "mean_width": 6.43,
+    "bias": 0.39,
+    "rmse": 1.21,
+    "finite_points": 482
+   },
+   "here_equals_committed": false,
+   "with_a_supported_indeterminate_model": [
+    30,
+    71,
+    241,
+    269
+   ],
+   "options": {
+    "as_is": {
+     "summary": {
+      "coverage": 1.0,
+      "coverage_mcse": 0.0,
+      "unbounded_rate": 0.036,
+      "mean_width": 6.43,
+      "bias": 0.39,
+      "rmse": 1.21,
+      "finite_points": 482
+     },
+     "equals_committed": false,
+     "cells_differing_from_committed": {
+      "unbounded_rate": [
+       0.038,
+       0.036
+      ],
+      "mean_width": [
+       6.44,
+       6.43
+      ],
+      "finite_points": [
+       481,
+       482
+      ]
+     },
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": [
+      71,
+      241,
+      269
+     ]
+    },
+    "as_is_tolerant": {
+     "summary": {
+      "coverage": 1.0,
+      "coverage_mcse": 0.0,
+      "unbounded_rate": 0.036,
+      "mean_width": 6.43,
+      "bias": 0.39,
+      "rmse": 1.21,
+      "finite_points": 482
+     },
+     "equals_committed": false,
+     "cells_differing_from_committed": {
+      "unbounded_rate": [
+       0.038,
+       0.036
+      ],
+      "mean_width": [
+       6.44,
+       6.43
+      ],
+      "finite_points": [
+       481,
+       482
+      ]
+     },
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": [
+      71,
+      241,
+      269
+     ]
+    },
+    "refuse": {
+     "summary": {
+      "coverage": 1.0,
+      "coverage_mcse": 0.0,
+      "unbounded_rate": 0.044,
+      "mean_width": 6.41,
+      "bias": 0.38,
+      "rmse": 1.2,
+      "finite_points": 478
+     },
+     "equals_committed": false,
+     "cells_differing_from_committed": {
+      "unbounded_rate": [
+       0.038,
+       0.044
+      ],
+      "mean_width": [
+       6.44,
+       6.41
+      ],
+      "bias": [
+       0.39,
+       0.38
+      ],
+      "rmse": [
+       1.21,
+       1.2
+      ],
+      "finite_points": [
+       481,
+       478
+      ]
+     },
+     "replicates_decided_otherwise_than_as_is": [
+      30,
+      71,
+      241,
+      269
+     ],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "refuse_tolerant": {
+     "summary": {
+      "coverage": 1.0,
+      "coverage_mcse": 0.0,
+      "unbounded_rate": 0.044,
+      "mean_width": 6.41,
+      "bias": 0.38,
+      "rmse": 1.2,
+      "finite_points": 478
+     },
+     "equals_committed": false,
+     "cells_differing_from_committed": {
+      "unbounded_rate": [
+       0.038,
+       0.044
+      ],
+      "mean_width": [
+       6.44,
+       6.41
+      ],
+      "bias": [
+       0.39,
+       0.38
+      ],
+      "rmse": [
+       1.21,
+       1.2
+      ],
+      "finite_points": [
+       481,
+       478
+      ]
+     },
+     "replicates_decided_otherwise_than_as_is": [
+      30,
+      71,
+      241,
+      269
+     ],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "drop": {
+     "summary": {
+      "coverage": 1.0,
+      "coverage_mcse": 0.0,
+      "unbounded_rate": 0.036,
+      "mean_width": 6.43,
+      "bias": 0.39,
+      "rmse": 1.21,
+      "finite_points": 482
+     },
+     "equals_committed": false,
+     "cells_differing_from_committed": {
+      "unbounded_rate": [
+       0.038,
+       0.036
+      ],
+      "mean_width": [
+       6.44,
+       6.43
+      ],
+      "finite_points": [
+       481,
+       482
+      ]
+     },
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "drop_tolerant": {
+     "summary": {
+      "coverage": 1.0,
+      "coverage_mcse": 0.0,
+      "unbounded_rate": 0.036,
+      "mean_width": 6.43,
+      "bias": 0.39,
+      "rmse": 1.21,
+      "finite_points": 482
+     },
+     "equals_committed": false,
+     "cells_differing_from_committed": {
+      "unbounded_rate": [
+       0.038,
+       0.036
+      ],
+      "mean_width": [
+       6.44,
+       6.43
+      ],
+      "finite_points": [
+       481,
+       482
+      ]
+     },
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    }
+   },
+   "interval_rule": {
+    "refusals": 0,
+    "smallest_distances_outside": [],
+    "refusals_a_tolerance_would_report": {
+     "1e-12": 0,
+     "1e-09": 0,
+     "1e-06": 0,
+     "0.001": 0,
+     "0.1": 0,
+     "1.0": 0
+    }
+   },
+   "listed": [
+    {
+     "rep": 30,
+     "n_true": 200,
+     "table": [
+      0,
+      19,
+      0,
+      59,
+      2,
+      33,
+      0,
+      87
+     ],
+     "lc_point_lo_hi": [
+      203.0,
+      200.0,
+      211.0
+     ],
+     "covers_if_reported": true,
+     "supported_indeterminate": 1,
+     "decided_by_an_indeterminate_model": true,
+     "bic_gap_of_indeterminate_models": [
+      5.298317366548034,
+      10.354354788739023
+     ],
+     "decisions": {
+      "as_is": true,
+      "as_is_tolerant": true,
+      "refuse": false,
+      "refuse_tolerant": false,
+      "drop": true,
+      "drop_tolerant": true
+     },
+     "moved_digit_trials_deciding_otherwise": {
+      "as_is": 0,
+      "as_is_tolerant": 0,
+      "refuse": 0,
+      "refuse_tolerant": 0,
+      "drop": 0,
+      "drop_tolerant": 0
+     }
+    },
+    {
+     "rep": 71,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      3,
+      51,
+      0,
+      38,
+      0,
+      84
+     ],
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.02499999999986
+     ],
+     "covers_if_reported": true,
+     "supported_indeterminate": 1,
+     "decided_by_an_indeterminate_model": true,
+     "bic_gap_of_indeterminate_models": [
+      5.298317366548034,
+      10.58100274019231
+     ],
+     "decisions": {
+      "as_is": true,
+      "as_is_tolerant": true,
+      "refuse": false,
+      "refuse_tolerant": false,
+      "drop": true,
+      "drop_tolerant": true
+     },
+     "moved_digit_trials_deciding_otherwise": {
+      "as_is": 4,
+      "as_is_tolerant": 4,
+      "refuse": 0,
+      "refuse_tolerant": 0,
+      "drop": 0,
+      "drop_tolerant": 0
+     }
+    },
+    {
+     "rep": 241,
+     "n_true": 200,
+     "table": [
+      0,
+      19,
+      2,
+      51,
+      0,
+      34,
+      0,
+      93
+     ],
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      202.0
+     ],
+     "covers_if_reported": true,
+     "supported_indeterminate": 1,
+     "decided_by_an_indeterminate_model": true,
+     "bic_gap_of_indeterminate_models": [
+      5.644336928371565,
+      10.934482445523273
+     ],
+     "decisions": {
+      "as_is": true,
+      "as_is_tolerant": true,
+      "refuse": false,
+      "refuse_tolerant": false,
+      "drop": true,
+      "drop_tolerant": true
+     },
+     "moved_digit_trials_deciding_otherwise": {
+      "as_is": 5,
+      "as_is_tolerant": 5,
+      "refuse": 0,
+      "refuse_tolerant": 0,
+      "drop": 0,
+      "drop_tolerant": 0
+     }
+    },
+    {
+     "rep": 269,
+     "n_true": 200,
+     "table": [
+      0,
+      31,
+      3,
+      50,
+      0,
+      27,
+      0,
+      89
+     ],
+     "lc_point_lo_hi": [
+      202.0,
+      200.0,
+      218.0
+     ],
+     "covers_if_reported": true,
+     "supported_indeterminate": 2,
+     "decided_by_an_indeterminate_model": true,
+     "bic_gap_of_indeterminate_models": [
+      5.2983173665284795,
+      5.481223839988765
+     ],
+     "decisions": {
+      "as_is": true,
+      "as_is_tolerant": true,
+      "refuse": false,
+      "refuse_tolerant": false,
+      "drop": true,
+      "drop_tolerant": true
+     },
+     "moved_digit_trials_deciding_otherwise": {
+      "as_is": 6,
+      "as_is_tolerant": 6,
+      "refuse": 0,
+      "refuse_tolerant": 0,
+      "drop": 0,
+      "drop_tolerant": 0
+     }
+    }
+   ]
+  },
+  "l0_siloed": {
+   "replicates": 500,
+   "summary_committed": {
+    "bias": 296.31,
+    "coverage": 0.974,
+    "coverage_mcse": 0.0071,
+    "finite_points": 13,
+    "mean_width": 775.74,
+    "rmse": 311.02,
+    "unbounded_rate": 0.974
+   },
+   "summary_here": {
+    "coverage": 0.974,
+    "coverage_mcse": 0.0071,
+    "unbounded_rate": 0.974,
+    "mean_width": 775.74,
+    "bias": 296.31,
+    "rmse": 311.02,
+    "finite_points": 13
+   },
+   "here_equals_committed": true,
+   "with_a_supported_indeterminate_model": [],
+   "options": {
+    "as_is": {
+     "summary": {
+      "coverage": 0.974,
+      "coverage_mcse": 0.0071,
+      "unbounded_rate": 0.974,
+      "mean_width": 775.74,
+      "bias": 296.31,
+      "rmse": 311.02,
+      "finite_points": 13
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "as_is_tolerant": {
+     "summary": {
+      "coverage": 0.974,
+      "coverage_mcse": 0.0071,
+      "unbounded_rate": 0.974,
+      "mean_width": 775.74,
+      "bias": 296.31,
+      "rmse": 311.02,
+      "finite_points": 13
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "refuse": {
+     "summary": {
+      "coverage": 0.974,
+      "coverage_mcse": 0.0071,
+      "unbounded_rate": 0.974,
+      "mean_width": 775.74,
+      "bias": 296.31,
+      "rmse": 311.02,
+      "finite_points": 13
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "refuse_tolerant": {
+     "summary": {
+      "coverage": 0.974,
+      "coverage_mcse": 0.0071,
+      "unbounded_rate": 0.974,
+      "mean_width": 775.74,
+      "bias": 296.31,
+      "rmse": 311.02,
+      "finite_points": 13
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "drop": {
+     "summary": {
+      "coverage": 0.974,
+      "coverage_mcse": 0.0071,
+      "unbounded_rate": 0.974,
+      "mean_width": 775.74,
+      "bias": 296.31,
+      "rmse": 311.02,
+      "finite_points": 13
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "drop_tolerant": {
+     "summary": {
+      "coverage": 0.974,
+      "coverage_mcse": 0.0071,
+      "unbounded_rate": 0.974,
+      "mean_width": 775.74,
+      "bias": 296.31,
+      "rmse": 311.02,
+      "finite_points": 13
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    }
+   },
+   "interval_rule": {
+    "refusals": 5,
+    "smallest_distances_outside": [
+     {
+      "rep": 400,
+      "by": 189.7999999999497
+     },
+     {
+      "rep": 133,
+      "by": 530.4749999998658
+     },
+     {
+      "rep": 75,
+      "by": 560.9999999997553
+     }
+    ],
+    "refusals_a_tolerance_would_report": {
+     "1e-12": 0,
+     "1e-09": 0,
+     "1e-06": 0,
+     "0.001": 0,
+     "0.1": 0,
+     "1.0": 0
+    }
+   },
+   "listed": []
+  },
+  "l1_hides_from_trace": {
+   "replicates": 500,
+   "summary_committed": {
+    "bias": 1.64,
+    "coverage": 0.976,
+    "coverage_mcse": 0.0068,
+    "finite_points": 500,
+    "mean_width": 21.7,
+    "rmse": 3.87,
+    "unbounded_rate": 0.0
+   },
+   "summary_here": {
+    "coverage": 0.976,
+    "coverage_mcse": 0.0068,
+    "unbounded_rate": 0.0,
+    "mean_width": 21.7,
+    "bias": 1.64,
+    "rmse": 3.87,
+    "finite_points": 500
+   },
+   "here_equals_committed": true,
+   "with_a_supported_indeterminate_model": [],
+   "options": {
+    "as_is": {
+     "summary": {
+      "coverage": 0.976,
+      "coverage_mcse": 0.0068,
+      "unbounded_rate": 0.0,
+      "mean_width": 21.7,
+      "bias": 1.64,
+      "rmse": 3.87,
+      "finite_points": 500
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "as_is_tolerant": {
+     "summary": {
+      "coverage": 0.976,
+      "coverage_mcse": 0.0068,
+      "unbounded_rate": 0.0,
+      "mean_width": 21.7,
+      "bias": 1.64,
+      "rmse": 3.87,
+      "finite_points": 500
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "refuse": {
+     "summary": {
+      "coverage": 0.976,
+      "coverage_mcse": 0.0068,
+      "unbounded_rate": 0.0,
+      "mean_width": 21.7,
+      "bias": 1.64,
+      "rmse": 3.87,
+      "finite_points": 500
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "refuse_tolerant": {
+     "summary": {
+      "coverage": 0.976,
+      "coverage_mcse": 0.0068,
+      "unbounded_rate": 0.0,
+      "mean_width": 21.7,
+      "bias": 1.64,
+      "rmse": 3.87,
+      "finite_points": 500
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "drop": {
+     "summary": {
+      "coverage": 0.976,
+      "coverage_mcse": 0.0068,
+      "unbounded_rate": 0.0,
+      "mean_width": 21.7,
+      "bias": 1.64,
+      "rmse": 3.87,
+      "finite_points": 500
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "drop_tolerant": {
+     "summary": {
+      "coverage": 0.976,
+      "coverage_mcse": 0.0068,
+      "unbounded_rate": 0.0,
+      "mean_width": 21.7,
+      "bias": 1.64,
+      "rmse": 3.87,
+      "finite_points": 500
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    }
+   },
+   "interval_rule": {
+    "refusals": 0,
+    "smallest_distances_outside": [],
+    "refusals_a_tolerance_would_report": {
+     "1e-12": 0,
+     "1e-09": 0,
+     "1e-06": 0,
+     "0.001": 0,
+     "0.1": 0,
+     "1.0": 0
+    }
+   },
+   "listed": []
+  },
+  "l2_bypasses_proxy": {
+   "replicates": 500,
+   "summary_committed": {
+    "bias": -3.08,
+    "coverage": 0.99,
+    "coverage_mcse": 0.0044,
+    "finite_points": 487,
+    "mean_width": 41.02,
+    "rmse": 6.62,
+    "unbounded_rate": 0.026
+   },
+   "summary_here": {
+    "coverage": 0.99,
+    "coverage_mcse": 0.0044,
+    "unbounded_rate": 0.026,
+    "mean_width": 41.02,
+    "bias": -3.08,
+    "rmse": 6.62,
+    "finite_points": 487
+   },
+   "here_equals_committed": true,
+   "with_a_supported_indeterminate_model": [],
+   "options": {
+    "as_is": {
+     "summary": {
+      "coverage": 0.99,
+      "coverage_mcse": 0.0044,
+      "unbounded_rate": 0.026,
+      "mean_width": 41.02,
+      "bias": -3.08,
+      "rmse": 6.62,
+      "finite_points": 487
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "as_is_tolerant": {
+     "summary": {
+      "coverage": 0.99,
+      "coverage_mcse": 0.0044,
+      "unbounded_rate": 0.026,
+      "mean_width": 41.02,
+      "bias": -3.08,
+      "rmse": 6.62,
+      "finite_points": 487
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "refuse": {
+     "summary": {
+      "coverage": 0.99,
+      "coverage_mcse": 0.0044,
+      "unbounded_rate": 0.026,
+      "mean_width": 41.02,
+      "bias": -3.08,
+      "rmse": 6.62,
+      "finite_points": 487
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "refuse_tolerant": {
+     "summary": {
+      "coverage": 0.99,
+      "coverage_mcse": 0.0044,
+      "unbounded_rate": 0.026,
+      "mean_width": 41.02,
+      "bias": -3.08,
+      "rmse": 6.62,
+      "finite_points": 487
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "drop": {
+     "summary": {
+      "coverage": 0.99,
+      "coverage_mcse": 0.0044,
+      "unbounded_rate": 0.026,
+      "mean_width": 41.02,
+      "bias": -3.08,
+      "rmse": 6.62,
+      "finite_points": 487
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "drop_tolerant": {
+     "summary": {
+      "coverage": 0.99,
+      "coverage_mcse": 0.0044,
+      "unbounded_rate": 0.026,
+      "mean_width": 41.02,
+      "bias": -3.08,
+      "rmse": 6.62,
+      "finite_points": 487
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": []
+    }
+   },
+   "interval_rule": {
+    "refusals": 13,
+    "smallest_distances_outside": [
+     {
+      "rep": 63,
+      "by": 0.5749999999983686
+     },
+     {
+      "rep": 11,
+      "by": 0.7553191489361382
+     },
+     {
+      "rep": 73,
+      "by": 0.8000000000009209
+     }
+    ],
+    "refusals_a_tolerance_would_report": {
+     "1e-12": 0,
+     "1e-09": 0,
+     "1e-06": 0,
+     "0.001": 0,
+     "0.1": 0,
+     "1.0": 3
+    }
+   },
+   "listed": []
+  },
+  "l2_env_blind": {
+   "replicates": 500,
+   "summary_committed": {
+    "bias": -22.41,
+    "coverage": 0.218,
+    "coverage_mcse": 0.0185,
+    "finite_points": 499,
+    "mean_width": 21.05,
+    "rmse": 23.0,
+    "unbounded_rate": 0.002
+   },
+   "summary_here": {
+    "coverage": 0.22,
+    "coverage_mcse": 0.0185,
+    "unbounded_rate": 0.004,
+    "mean_width": 21.04,
+    "bias": -22.41,
+    "rmse": 23.0,
+    "finite_points": 498
+   },
+   "here_equals_committed": false,
+   "with_a_supported_indeterminate_model": [],
+   "options": {
+    "as_is": {
+     "summary": {
+      "coverage": 0.22,
+      "coverage_mcse": 0.0185,
+      "unbounded_rate": 0.004,
+      "mean_width": 21.04,
+      "bias": -22.41,
+      "rmse": 23.0,
+      "finite_points": 498
+     },
+     "equals_committed": false,
+     "cells_differing_from_committed": {
+      "coverage": [
+       0.218,
+       0.22
+      ],
+      "unbounded_rate": [
+       0.002,
+       0.004
+      ],
+      "mean_width": [
+       21.05,
+       21.04
+      ],
+      "finite_points": [
+       499,
+       498
+      ]
+     },
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": [
+      346
+     ]
+    },
+    "as_is_tolerant": {
+     "summary": {
+      "coverage": 0.218,
+      "coverage_mcse": 0.0185,
+      "unbounded_rate": 0.002,
+      "mean_width": 21.05,
+      "bias": -22.41,
+      "rmse": 23.0,
+      "finite_points": 499
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [
+      346
+     ],
+     "of_those_reported_under_the_option": [
+      346
+     ],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "refuse": {
+     "summary": {
+      "coverage": 0.22,
+      "coverage_mcse": 0.0185,
+      "unbounded_rate": 0.004,
+      "mean_width": 21.04,
+      "bias": -22.41,
+      "rmse": 23.0,
+      "finite_points": 498
+     },
+     "equals_committed": false,
+     "cells_differing_from_committed": {
+      "coverage": [
+       0.218,
+       0.22
+      ],
+      "unbounded_rate": [
+       0.002,
+       0.004
+      ],
+      "mean_width": [
+       21.05,
+       21.04
+      ],
+      "finite_points": [
+       499,
+       498
+      ]
+     },
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": [
+      346
+     ]
+    },
+    "refuse_tolerant": {
+     "summary": {
+      "coverage": 0.218,
+      "coverage_mcse": 0.0185,
+      "unbounded_rate": 0.002,
+      "mean_width": 21.05,
+      "bias": -22.41,
+      "rmse": 23.0,
+      "finite_points": 499
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [
+      346
+     ],
+     "of_those_reported_under_the_option": [
+      346
+     ],
+     "replicates_a_moved_digit_decides_otherwise": []
+    },
+    "drop": {
+     "summary": {
+      "coverage": 0.22,
+      "coverage_mcse": 0.0185,
+      "unbounded_rate": 0.004,
+      "mean_width": 21.04,
+      "bias": -22.41,
+      "rmse": 23.0,
+      "finite_points": 498
+     },
+     "equals_committed": false,
+     "cells_differing_from_committed": {
+      "coverage": [
+       0.218,
+       0.22
+      ],
+      "unbounded_rate": [
+       0.002,
+       0.004
+      ],
+      "mean_width": [
+       21.05,
+       21.04
+      ],
+      "finite_points": [
+       499,
+       498
+      ]
+     },
+     "replicates_decided_otherwise_than_as_is": [],
+     "of_those_reported_under_the_option": [],
+     "replicates_a_moved_digit_decides_otherwise": [
+      346
+     ]
+    },
+    "drop_tolerant": {
+     "summary": {
+      "coverage": 0.218,
+      "coverage_mcse": 0.0185,
+      "unbounded_rate": 0.002,
+      "mean_width": 21.05,
+      "bias": -22.41,
+      "rmse": 23.0,
+      "finite_points": 499
+     },
+     "equals_committed": true,
+     "cells_differing_from_committed": {},
+     "replicates_decided_otherwise_than_as_is": [
+      346
+     ],
+     "of_those_reported_under_the_option": [
+      346
+     ],
+     "replicates_a_moved_digit_decides_otherwise": []
+    }
+   },
+   "interval_rule": {
+    "refusals": 2,
+    "smallest_distances_outside": [
+     {
+      "rep": 346,
+      "by": 5.684341886080802e-14
+     },
+     {
+      "rep": 41,
+      "by": 0.7689466286070115
+     }
+    ],
+    "refusals_a_tolerance_would_report": {
+     "1e-12": 1,
+     "1e-09": 1,
+     "1e-06": 1,
+     "0.001": 1,
+     "0.1": 1,
+     "1.0": 2
+    }
+   },
+   "listed": [
+    {
+     "rep": 346,
+     "n_true": 200,
+     "table": [
+      0,
+      18,
+      2,
+      36,
+      13,
+      26,
+      12,
+      61
+     ],
+     "lc_point_lo_hi": [
+      174.0,
+      169.0,
+      194.0
+     ],
+     "covers_if_reported": false,
+     "supported_indeterminate": 0,
+     "decided_by_an_indeterminate_model": false,
+     "bic_gap_of_indeterminate_models": [],
+     "decisions": {
+      "as_is": false,
+      "as_is_tolerant": true,
+      "refuse": false,
+      "refuse_tolerant": true,
+      "drop": false,
+      "drop_tolerant": true
+     },
+     "moved_digit_trials_deciding_otherwise": {
+      "as_is": 12,
+      "as_is_tolerant": 0,
+      "refuse": 12,
+      "refuse_tolerant": 0,
+      "drop": 12,
+      "drop_tolerant": 0
+     }
+    }
+   ]
+  }
+ },
+ "replication": {
+  "seeds": [
+   2027,
+   2028,
+   2029,
+   2030,
+   2031,
+   2032,
+   2033,
+   2034,
+   2035,
+   2036
+  ],
+  "reps_per_seed": 500,
+  "scenarios": {
+   "l0_independent": {
+    "replicates": 5000,
+    "with_a_zero_cell": 22,
+    "with_a_supported_indeterminate_model": 0,
+    "rate": 0.0,
+    "rate_wilson_95": [
+     0.0,
+     0.0007677019450571244
+    ],
+    "per_seed": {
+     "2027": 0,
+     "2028": 0,
+     "2029": 0,
+     "2030": 0,
+     "2031": 0,
+     "2032": 0,
+     "2033": 0,
+     "2034": 0,
+     "2035": 0,
+     "2036": 0
+    },
+    "decided_by_an_indeterminate_model": 0,
+    "reported_under": {
+     "as_is": 0,
+     "as_is_tolerant": 0,
+     "refuse": 0,
+     "refuse_tolerant": 0,
+     "drop": 0,
+     "drop_tolerant": 0
+    },
+    "reported_as_is_and_not_covering": 0,
+    "largest_bic_weight_on_indeterminate_models": null,
+    "listed": []
+   },
+   "l0_heterogeneous": {
+    "replicates": 5000,
+    "with_a_zero_cell": 31,
+    "with_a_supported_indeterminate_model": 0,
+    "rate": 0.0,
+    "rate_wilson_95": [
+     0.0,
+     0.0007677019450571244
+    ],
+    "per_seed": {
+     "2027": 0,
+     "2028": 0,
+     "2029": 0,
+     "2030": 0,
+     "2031": 0,
+     "2032": 0,
+     "2033": 0,
+     "2034": 0,
+     "2035": 0,
+     "2036": 0
+    },
+    "decided_by_an_indeterminate_model": 0,
+    "reported_under": {
+     "as_is": 0,
+     "as_is_tolerant": 0,
+     "refuse": 0,
+     "refuse_tolerant": 0,
+     "drop": 0,
+     "drop_tolerant": 0
+    },
+    "reported_as_is_and_not_covering": 0,
+    "largest_bic_weight_on_indeterminate_models": null,
+    "listed": []
+   },
+   "l0_auditor_copies_trace": {
+    "replicates": 5000,
+    "with_a_zero_cell": 2570,
+    "with_a_supported_indeterminate_model": 72,
+    "rate": 0.0144,
+    "rate_wilson_95": [
+     0.011450945038477642,
+     0.01809464709056184
+    ],
+    "per_seed": {
+     "2027": 6,
+     "2028": 7,
+     "2029": 4,
+     "2030": 10,
+     "2031": 9,
+     "2032": 10,
+     "2033": 3,
+     "2034": 9,
+     "2035": 6,
+     "2036": 8
+    },
+    "decided_by_an_indeterminate_model": 72,
+    "reported_under": {
+     "as_is": 72,
+     "as_is_tolerant": 72,
+     "refuse": 0,
+     "refuse_tolerant": 0,
+     "drop": 72,
+     "drop_tolerant": 72
+    },
+    "reported_as_is_and_not_covering": 0,
+    "largest_bic_weight_on_indeterminate_models": 0.06474301576782247,
+    "listed": [
+     {
+      "rep": 1,
+      "n_true": 200,
+      "table": [
+       0,
+       30,
+       0,
+       51,
+       2,
+       32,
+       0,
+       85
+      ],
+      "lc_point_lo_hi": [
+       201.0,
+       200.0,
+       208.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.298317366546669,
+       8.523278223247566
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2027,
+      "bic_weight_on_indeterminate_models": 0.03915891949976538
+     },
+     {
+      "rep": 223,
+      "n_true": 200,
+      "table": [
+       0,
+       21,
+       3,
+       56,
+       0,
+       34,
+       0,
+       86
+      ],
+      "lc_point_lo_hi": [
+       201.0,
+       200.0,
+       216.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.2983173665473515,
+       10.570371201594448
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2027,
+      "bic_weight_on_indeterminate_models": 0.044116683123942686
+     },
+     {
+      "rep": 292,
+      "n_true": 200,
+      "table": [
+       0,
+       22,
+       3,
+       58,
+       0,
+       38,
+       0,
+       78
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       199.0,
+       203.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.293304824722213,
+       9.9659432284841
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2027,
+      "bic_weight_on_indeterminate_models": 0.04302120339811439
+     },
+     {
+      "rep": 363,
+      "n_true": 200,
+      "table": [
+       0,
+       16,
+       4,
+       52,
+       0,
+       30,
+       0,
+       97
+      ],
+      "lc_point_lo_hi": [
+       201.0,
+       199.0,
+       209.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.293304824723805,
+       10.586398749235748
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2027,
+      "bic_weight_on_indeterminate_models": 0.05921357956562303
+     },
+     {
+      "rep": 369,
+      "n_true": 200,
+      "table": [
+       0,
+       16,
+       2,
+       59,
+       0,
+       40,
+       0,
+       81
+      ],
+      "lc_point_lo_hi": [
+       198.0,
+       198.0,
+       201.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.896119687832844,
+       7.983860179294936
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2027,
+      "bic_weight_on_indeterminate_models": 0.026989014956619414
+     },
+     {
+      "rep": 487,
+      "n_true": 200,
+      "table": [
+       0,
+       19,
+       0,
+       47,
+       2,
+       32,
+       0,
+       100
+      ],
+      "lc_point_lo_hi": [
+       203.0,
+       200.0,
+       217.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.29831736654576,
+       10.126728393283123
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2027,
+      "bic_weight_on_indeterminate_models": 0.04277627501504595
+     },
+     {
+      "rep": 93,
+      "n_true": 200,
+      "table": [
+       0,
+       19,
+       0,
+       58,
+       2,
+       36,
+       0,
+       82
+      ],
+      "lc_point_lo_hi": [
+       197.0,
+       197.0,
+       200.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.283203728737995,
+       9.775324111245148
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2028,
+      "bic_weight_on_indeterminate_models": 0.04193939679604234
+     },
+     {
+      "rep": 212,
+      "n_true": 200,
+      "table": [
+       0,
+       23,
+       4,
+       51,
+       0,
+       36,
+       0,
+       85
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       199.0,
+       206.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.29330482472426,
+       10.548249296481352
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2028,
+      "bic_weight_on_indeterminate_models": 0.05827403647660937
+     },
+     {
+      "rep": 304,
+      "n_true": 200,
+      "table": [
+       0,
+       18,
+       2,
+       52,
+       0,
+       34,
+       0,
+       94
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       200.0,
+       208.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.65660470807407,
+       10.938074883831398
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2028,
+      "bic_weight_on_indeterminate_models": 0.029518724197271775
+     },
+     {
+      "rep": 337,
+      "n_true": 200,
+      "table": [
+       0,
+       24,
+       0,
+       59,
+       2,
+       43,
+       0,
+       72
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       200.0,
+       204.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.298317366546215,
+       9.036197347326073
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2028,
+      "bic_weight_on_indeterminate_models": 0.035834578390982405
+     },
+     {
+      "rep": 426,
+      "n_true": 200,
+      "table": [
+       0,
+       20,
+       2,
+       53,
+       0,
+       35,
+       0,
+       89
+      ],
+      "lc_point_lo_hi": [
+       202.0,
+       199.0,
+       213.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.789149189118696,
+       11.06675440785547
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2028,
+      "bic_weight_on_indeterminate_models": 0.028432182830858417
+     },
+     {
+      "rep": 452,
+      "n_true": 200,
+      "table": [
+       0,
+       16,
+       4,
+       58,
+       0,
+       29,
+       0,
+       93
+      ],
+      "lc_point_lo_hi": [
+       201.0,
+       200.0,
+       208.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.298317366545987,
+       10.4756996205139
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2028,
+      "bic_weight_on_indeterminate_models": 0.05650468231556971
+     },
+     {
+      "rep": 498,
+      "n_true": 200,
+      "table": [
+       0,
+       27,
+       3,
+       54,
+       0,
+       38,
+       0,
+       77
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       199.0,
+       206.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.293304824725396,
+       10.584808678855786
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2028,
+      "bic_weight_on_indeterminate_models": 0.043508625141297726
+     },
+     {
+      "rep": 45,
+      "n_true": 200,
+      "table": [
+       0,
+       22,
+       2,
+       51,
+       0,
+       36,
+       0,
+       86
+      ],
+      "lc_point_lo_hi": [
+       197.0,
+       197.0,
+       201.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.743478217835111,
+       11.018049319491702
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2029,
+      "bic_weight_on_indeterminate_models": 0.02881974329119447
+     },
+     {
+      "rep": 161,
+      "n_true": 200,
+      "table": [
+       0,
+       25,
+       3,
+       46,
+       0,
+       31,
+       0,
+       94
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       199.0,
+       214.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.2933048247163015,
+       8.218482324143004
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2029,
+      "bic_weight_on_indeterminate_models": 0.048416263695686926
+     },
+     {
+      "rep": 312,
+      "n_true": 200,
+      "table": [
+       0,
+       24,
+       3,
+       50,
+       0,
+       41,
+       0,
+       79
+      ],
+      "lc_point_lo_hi": [
+       198.0,
+       197.0,
+       206.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.283203728737085,
+       10.504484655497329
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2029,
+      "bic_weight_on_indeterminate_models": 0.04766999174194027
+     },
+     {
+      "rep": 372,
+      "n_true": 200,
+      "table": [
+       0,
+       22,
+       0,
+       52,
+       2,
+       51,
+       0,
+       71
+      ],
+      "lc_point_lo_hi": [
+       198.0,
+       198.0,
+       202.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.388187790226276,
+       7.760735182915425
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2029,
+      "bic_weight_on_indeterminate_models": 0.030673560378013304
+     },
+     {
+      "rep": 24,
+      "n_true": 200,
+      "table": [
+       0,
+       20,
+       5,
+       52,
+       0,
+       38,
+       0,
+       85
+      ],
+      "lc_point_lo_hi": [
+       201.0,
+       200.0,
+       209.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.298317366546897,
+       10.384342936258385
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2030,
+      "bic_weight_on_indeterminate_models": 0.06352156937865434
+     },
+     {
+      "rep": 96,
+      "n_true": 200,
+      "table": [
+       0,
+       24,
+       3,
+       52,
+       0,
+       28,
+       0,
+       92
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       199.0,
+       209.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.293304824714255,
+       8.982244896570144
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2030,
+      "bic_weight_on_indeterminate_models": 0.044429931280433335
+     },
+     {
+      "rep": 106,
+      "n_true": 200,
+      "table": [
+       0,
+       30,
+       4,
+       63,
+       0,
+       28,
+       0,
+       75
+      ],
+      "lc_point_lo_hi": [
+       201.0,
+       200.0,
+       207.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.2983173665455325,
+       9.993283917969997
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2030,
+      "bic_weight_on_indeterminate_models": 0.048254112881886066
+     },
+     {
+      "rep": 109,
+      "n_true": 200,
+      "table": [
+       0,
+       22,
+       2,
+       50,
+       0,
+       43,
+       0,
+       83
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       200.0,
+       204.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.517152661313418,
+       10.548981421860383
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2030,
+      "bic_weight_on_indeterminate_models": 0.03039974842686677
+     },
+     {
+      "rep": 180,
+      "n_true": 200,
+      "table": [
+       0,
+       26,
+       0,
+       49,
+       4,
+       34,
+       0,
+       86
+      ],
+      "lc_point_lo_hi": [
+       201.0,
+       199.0,
+       213.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.29330482472335,
+       9.723894931267985
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2030,
+      "bic_weight_on_indeterminate_models": 0.06363190796839102
+     },
+     {
+      "rep": 273,
+      "n_true": 200,
+      "table": [
+       0,
+       23,
+       4,
+       57,
+       0,
+       37,
+       0,
+       77
+      ],
+      "lc_point_lo_hi": [
+       199.0,
+       198.0,
+       207.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.2882670306940796,
+       10.272951013053401
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2030,
+      "bic_weight_on_indeterminate_models": 0.05564776076764651
+     },
+     {
+      "rep": 398,
+      "n_true": 200,
+      "table": [
+       0,
+       14,
+       2,
+       50,
+       0,
+       40,
+       0,
+       93
+      ],
+      "lc_point_lo_hi": [
+       199.0,
+       199.0,
+       202.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.293304824715619,
+       9.088316759238985
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2030,
+      "bic_weight_on_indeterminate_models": 0.03271271520280727
+     },
+     {
+      "rep": 407,
+      "n_true": 200,
+      "table": [
+       0,
+       26,
+       4,
+       48,
+       0,
+       52,
+       0,
+       70
+      ],
+      "lc_point_lo_hi": [
+       202.0,
+       200.0,
+       210.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.298317366547579,
+       9.511607717660958
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2030,
+      "bic_weight_on_indeterminate_models": 0.060130309071093575
+     },
+     {
+      "rep": 425,
+      "n_true": 200,
+      "table": [
+       0,
+       25,
+       2,
+       52,
+       0,
+       41,
+       0,
+       80
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       200.0,
+       204.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.798579431720924,
+       11.054324159948685
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2030,
+      "bic_weight_on_indeterminate_models": 0.028163193422582382
+     },
+     {
+      "rep": 430,
+      "n_true": 200,
+      "table": [
+       0,
+       23,
+       0,
+       71,
+       3,
+       25,
+       0,
+       78
+      ],
+      "lc_point_lo_hi": [
+       201.0,
+       200.0,
+       209.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.298317366547124,
+       10.5956077917048
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2030,
+      "bic_weight_on_indeterminate_models": 0.06239052568521075
+     },
+     {
+      "rep": 123,
+      "n_true": 200,
+      "table": [
+       0,
+       22,
+       4,
+       51,
+       0,
+       38,
+       0,
+       85
+      ],
+      "lc_point_lo_hi": [
+       201.0,
+       200.0,
+       207.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.298317366548034,
+       10.584250302664636
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2031,
+      "bic_weight_on_indeterminate_models": 0.05872462842156953
+     },
+     {
+      "rep": 158,
+      "n_true": 200,
+      "table": [
+       0,
+       25,
+       4,
+       47,
+       0,
+       34,
+       0,
+       89
+      ],
+      "lc_point_lo_hi": [
+       203.0,
+       199.0,
+       216.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.293304824722213,
+       9.518146380193919
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2031,
+      "bic_weight_on_indeterminate_models": 0.05916468928244751
+     },
+     {
+      "rep": 167,
+      "n_true": 200,
+      "table": [
+       0,
+       21,
+       0,
+       53,
+       2,
+       37,
+       0,
+       86
+      ],
+      "lc_point_lo_hi": [
+       199.0,
+       199.0,
+       204.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.293304824724487,
+       10.521922664044958
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2031,
+      "bic_weight_on_indeterminate_models": 0.03970574659025757
+     },
+     {
+      "rep": 184,
+      "n_true": 200,
+      "table": [
+       0,
+       22,
+       2,
+       53,
+       0,
+       38,
+       0,
+       85
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       200.0,
+       203.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.803185996366352,
+       11.04761970313006
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2031,
+      "bic_weight_on_indeterminate_models": 0.02821631659613292
+     },
+     {
+      "rep": 228,
+      "n_true": 200,
+      "table": [
+       0,
+       26,
+       2,
+       48,
+       0,
+       32,
+       0,
+       92
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       200.0,
+       208.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.7833605699715065,
+       9.15815041918767
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2031,
+      "bic_weight_on_indeterminate_models": 0.028720673560836605
+     },
+     {
+      "rep": 408,
+      "n_true": 200,
+      "table": [
+       0,
+       28,
+       0,
+       54,
+       2,
+       36,
+       0,
+       79
+      ],
+      "lc_point_lo_hi": [
+       199.0,
+       199.0,
+       204.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.293304824725396,
+       10.410735521202021
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2031,
+      "bic_weight_on_indeterminate_models": 0.0377766307189743
+     },
+     {
+      "rep": 453,
+      "n_true": 200,
+      "table": [
+       0,
+       20,
+       2,
+       50,
+       0,
+       40,
+       0,
+       86
+      ],
+      "lc_point_lo_hi": [
+       198.0,
+       198.0,
+       202.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.509675881282611,
+       10.583164549455944
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2031,
+      "bic_weight_on_indeterminate_models": 0.03060070823319328
+     },
+     {
+      "rep": 476,
+      "n_true": 200,
+      "table": [
+       0,
+       27,
+       0,
+       62,
+       3,
+       30,
+       0,
+       75
+      ],
+      "lc_point_lo_hi": [
+       198.0,
+       197.0,
+       204.02499999999986
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.283203728738904,
+       10.494092856350456
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2031,
+      "bic_weight_on_indeterminate_models": 0.05973685239501756
+     },
+     {
+      "rep": 488,
+      "n_true": 200,
+      "table": [
+       0,
+       24,
+       0,
+       67,
+       2,
+       37,
+       0,
+       70
+      ],
+      "lc_point_lo_hi": [
+       203.0,
+       200.0,
+       215.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.298317366547579,
+       9.033422167279845
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2031,
+      "bic_weight_on_indeterminate_models": 0.04068095809958779
+     },
+     {
+      "rep": 18,
+      "n_true": 200,
+      "table": [
+       0,
+       16,
+       4,
+       70,
+       0,
+       29,
+       0,
+       81
+      ],
+      "lc_point_lo_hi": [
+       202.0,
+       200.0,
+       211.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.298317366533709,
+       8.931144347284693
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2032,
+      "bic_weight_on_indeterminate_models": 0.04981588846532498
+     },
+     {
+      "rep": 27,
+      "n_true": 200,
+      "table": [
+       0,
+       23,
+       0,
+       54,
+       2,
+       33,
+       0,
+       85
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       197.0,
+       212.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.283203728745271,
+       10.484105107824583
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2032,
+      "bic_weight_on_indeterminate_models": 0.04157921152192902
+     },
+     {
+      "rep": 136,
+      "n_true": 200,
+      "table": [
+       0,
+       16,
+       4,
+       46,
+       0,
+       45,
+       0,
+       89
+      ],
+      "lc_point_lo_hi": [
+       201.0,
+       200.0,
+       208.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.298317366593054,
+       9.37747457434208
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2032,
+      "bic_weight_on_indeterminate_models": 0.06214153527508255
+     },
+     {
+      "rep": 191,
+      "n_true": 200,
+      "table": [
+       0,
+       18,
+       2,
+       52,
+       0,
+       39,
+       0,
+       87
+      ],
+      "lc_point_lo_hi": [
+       198.0,
+       198.0,
+       202.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.571543232874056,
+       10.254285166595594
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2032,
+      "bic_weight_on_indeterminate_models": 0.030094924550052356
+     },
+     {
+      "rep": 195,
+      "n_true": 200,
+      "table": [
+       0,
+       31,
+       0,
+       48,
+       3,
+       41,
+       0,
+       77
+      ],
+      "lc_point_lo_hi": [
+       201.0,
+       200.0,
+       208.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.298317366547579,
+       10.18560497742002
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2032,
+      "bic_weight_on_indeterminate_models": 0.05149882366040771
+     },
+     {
+      "rep": 320,
+      "n_true": 200,
+      "table": [
+       0,
+       21,
+       4,
+       63,
+       0,
+       36,
+       0,
+       75
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       199.0,
+       210.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.2933048247692795,
+       9.298071834099353
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2032,
+      "bic_weight_on_indeterminate_models": 0.05297751790834597
+     },
+     {
+      "rep": 321,
+      "n_true": 200,
+      "table": [
+       0,
+       30,
+       2,
+       52,
+       0,
+       24,
+       0,
+       92
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       200.0,
+       211.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       6.7189037717472075,
+       5.957993511978806
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2032,
+      "bic_weight_on_indeterminate_models": 0.025978952968633513
+     },
+     {
+      "rep": 357,
+      "n_true": 200,
+      "table": [
+       0,
+       29,
+       0,
+       55,
+       2,
+       39,
+       0,
+       73
+      ],
+      "lc_point_lo_hi": [
+       199.0,
+       198.0,
+       204.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.288267030694989,
+       10.574657165612464
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2032,
+      "bic_weight_on_indeterminate_models": 0.03586635915383694
+     },
+     {
+      "rep": 459,
+      "n_true": 200,
+      "table": [
+       0,
+       30,
+       3,
+       58,
+       0,
+       33,
+       0,
+       75
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       199.0,
+       204.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.293304824723577,
+       10.309183060046287
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2032,
+      "bic_weight_on_indeterminate_models": 0.038837933781253456
+     },
+     {
+      "rep": 464,
+      "n_true": 200,
+      "table": [
+       0,
+       26,
+       4,
+       52,
+       0,
+       31,
+       0,
+       87
+      ],
+      "lc_point_lo_hi": [
+       201.0,
+       200.0,
+       210.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.298317366545078,
+       9.46984856208875
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2032,
+      "bic_weight_on_indeterminate_models": 0.05638756074676091
+     },
+     {
+      "rep": 129,
+      "n_true": 200,
+      "table": [
+       0,
+       26,
+       4,
+       48,
+       0,
+       31,
+       0,
+       90
+      ],
+      "lc_point_lo_hi": [
+       204.0,
+       199.0,
+       217.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.2933048247181205,
+       8.600324912863023
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2033,
+      "bic_weight_on_indeterminate_models": 0.0582681887484529
+     },
+     {
+      "rep": 393,
+      "n_true": 200,
+      "table": [
+       0,
+       27,
+       0,
+       59,
+       3,
+       38,
+       0,
+       72
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       199.0,
+       206.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.293304824724487,
+       10.370044003522942
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2033,
+      "bic_weight_on_indeterminate_models": 0.055920425680430416
+     },
+     {
+      "rep": 450,
+      "n_true": 200,
+      "table": [
+       0,
+       21,
+       3,
+       53,
+       0,
+       36,
+       0,
+       86
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       199.0,
+       204.02499999999986
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.293304824723577,
+       10.558046138336756
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2033,
+      "bic_weight_on_indeterminate_models": 0.04627927617248135
+     },
+     {
+      "rep": 16,
+      "n_true": 200,
+      "table": [
+       0,
+       21,
+       2,
+       54,
+       0,
+       36,
+       0,
+       86
+      ],
+      "lc_point_lo_hi": [
+       199.0,
+       199.0,
+       203.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.869479036771516,
+       11.111271610065742
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2034,
+      "bic_weight_on_indeterminate_models": 0.02775228214616252
+     },
+     {
+      "rep": 19,
+      "n_true": 200,
+      "table": [
+       0,
+       28,
+       0,
+       56,
+       4,
+       28,
+       0,
+       82
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       198.0,
+       214.02499999999986
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.288267030693852,
+       9.143626437181823
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2034,
+      "bic_weight_on_indeterminate_models": 0.06474301576782247
+     },
+     {
+      "rep": 136,
+      "n_true": 200,
+      "table": [
+       0,
+       29,
+       2,
+       52,
+       0,
+       41,
+       0,
+       75
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       199.0,
+       206.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.951939333742082,
+       11.240884904818714
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2034,
+      "bic_weight_on_indeterminate_models": 0.026930873260048647
+     },
+     {
+      "rep": 203,
+      "n_true": 200,
+      "table": [
+       0,
+       32,
+       3,
+       50,
+       0,
+       25,
+       0,
+       90
+      ],
+      "lc_point_lo_hi": [
+       203.0,
+       200.0,
+       232.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       6.897130409193778,
+       5.298317366546449
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2034,
+      "bic_weight_on_indeterminate_models": 0.044469273409820896
+     },
+     {
+      "rep": 259,
+      "n_true": 200,
+      "table": [
+       0,
+       21,
+       0,
+       55,
+       2,
+       34,
+       0,
+       88
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       200.0,
+       203.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.298317366548034,
+       10.595320064384318
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2034,
+      "bic_weight_on_indeterminate_models": 0.041867580097658195
+     },
+     {
+      "rep": 279,
+      "n_true": 200,
+      "table": [
+       0,
+       25,
+       3,
+       58,
+       0,
+       40,
+       0,
+       72
+      ],
+      "lc_point_lo_hi": [
+       199.0,
+       198.0,
+       203.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.288267030692715,
+       9.901838556501573
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2034,
+      "bic_weight_on_indeterminate_models": 0.04205743075409072
+     },
+     {
+      "rep": 292,
+      "n_true": 200,
+      "table": [
+       0,
+       24,
+       0,
+       47,
+       2,
+       44,
+       0,
+       80
+      ],
+      "lc_point_lo_hi": [
+       197.0,
+       197.0,
+       202.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.283203728737995,
+       10.510110541888373
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2034,
+      "bic_weight_on_indeterminate_models": 0.03346795941723027
+     },
+     {
+      "rep": 364,
+      "n_true": 200,
+      "table": [
+       0,
+       22,
+       2,
+       43,
+       0,
+       39,
+       0,
+       92
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       198.0,
+       209.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.288267030691806,
+       10.24244854312515
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2034,
+      "bic_weight_on_indeterminate_models": 0.033561817290013216
+     },
+     {
+      "rep": 486,
+      "n_true": 200,
+      "table": [
+       0,
+       25,
+       4,
+       58,
+       0,
+       27,
+       0,
+       86
+      ],
+      "lc_point_lo_hi": [
+       201.0,
+       200.0,
+       206.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.298317366544168,
+       9.650347061655033
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2034,
+      "bic_weight_on_indeterminate_models": 0.05310421497329912
+     },
+     {
+      "rep": 76,
+      "n_true": 200,
+      "table": [
+       0,
+       21,
+       2,
+       57,
+       0,
+       44,
+       0,
+       75
+      ],
+      "lc_point_lo_hi": [
+       199.0,
+       199.0,
+       202.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.884262747427336,
+       8.993627689891937
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2035,
+      "bic_weight_on_indeterminate_models": 0.02717018987527629
+     },
+     {
+      "rep": 97,
+      "n_true": 200,
+      "table": [
+       0,
+       37,
+       2,
+       42,
+       0,
+       42,
+       0,
+       76
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       199.0,
+       209.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.632165813812215,
+       8.443976512269629
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2035,
+      "bic_weight_on_indeterminate_models": 0.029820344272903296
+     },
+     {
+      "rep": 124,
+      "n_true": 200,
+      "table": [
+       0,
+       20,
+       3,
+       56,
+       0,
+       33,
+       0,
+       85
+      ],
+      "lc_point_lo_hi": [
+       197.0,
+       197.0,
+       201.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.283203728737085,
+       10.502819796854176
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2035,
+      "bic_weight_on_indeterminate_models": 0.04418788557116932
+     },
+     {
+      "rep": 134,
+      "n_true": 200,
+      "table": [
+       0,
+       24,
+       4,
+       47,
+       0,
+       34,
+       0,
+       90
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       199.0,
+       208.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.293304824721531,
+       9.71460076897484
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2035,
+      "bic_weight_on_indeterminate_models": 0.05941136291105137
+     },
+     {
+      "rep": 248,
+      "n_true": 200,
+      "table": [
+       0,
+       25,
+       3,
+       50,
+       0,
+       36,
+       0,
+       86
+      ],
+      "lc_point_lo_hi": [
+       201.0,
+       200.0,
+       210.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.298317366547124,
+       10.280267594365263
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2035,
+      "bic_weight_on_indeterminate_models": 0.04652989270568134
+     },
+     {
+      "rep": 295,
+      "n_true": 200,
+      "table": [
+       0,
+       25,
+       4,
+       68,
+       0,
+       31,
+       0,
+       71
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       199.0,
+       204.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.293304824722895,
+       10.29329585343931
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2035,
+      "bic_weight_on_indeterminate_models": 0.04758380414881517
+     },
+     {
+      "rep": 50,
+      "n_true": 200,
+      "table": [
+       0,
+       20,
+       3,
+       54,
+       0,
+       32,
+       0,
+       89
+      ],
+      "lc_point_lo_hi": [
+       201.0,
+       198.0,
+       212.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.288267030694989,
+       10.568623474354084
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2036,
+      "bic_weight_on_indeterminate_models": 0.045362464192329616
+     },
+     {
+      "rep": 93,
+      "n_true": 200,
+      "table": [
+       0,
+       21,
+       0,
+       54,
+       2,
+       36,
+       0,
+       86
+      ],
+      "lc_point_lo_hi": [
+       199.0,
+       199.0,
+       203.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.293304824726306,
+       10.53509739801894
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2036,
+      "bic_weight_on_indeterminate_models": 0.04048467890025073
+     },
+     {
+      "rep": 156,
+      "n_true": 200,
+      "table": [
+       0,
+       23,
+       4,
+       51,
+       0,
+       41,
+       0,
+       81
+      ],
+      "lc_point_lo_hi": [
+       201.0,
+       200.0,
+       207.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.2983173665473515,
+       10.462578259387705
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2036,
+      "bic_weight_on_indeterminate_models": 0.05876579587574369
+     },
+     {
+      "rep": 167,
+      "n_true": 200,
+      "table": [
+       0,
+       18,
+       2,
+       58,
+       0,
+       35,
+       0,
+       87
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       200.0,
+       203.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.99725007250791,
+       10.691004603120966
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2036,
+      "bic_weight_on_indeterminate_models": 0.026710769579959655
+     },
+     {
+      "rep": 256,
+      "n_true": 200,
+      "table": [
+       0,
+       24,
+       4,
+       49,
+       0,
+       35,
+       0,
+       87
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       199.0,
+       208.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.293304824723805,
+       10.209192411541842
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2036,
+      "bic_weight_on_indeterminate_models": 0.05871374325756154
+     },
+     {
+      "rep": 257,
+      "n_true": 200,
+      "table": [
+       0,
+       20,
+       2,
+       48,
+       0,
+       34,
+       0,
+       96
+      ],
+      "lc_point_lo_hi": [
+       201.0,
+       200.0,
+       211.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.491488274684485,
+       10.55261739038064
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2036,
+      "bic_weight_on_indeterminate_models": 0.030894158476730375
+     },
+     {
+      "rep": 314,
+      "n_true": 200,
+      "table": [
+       0,
+       27,
+       3,
+       62,
+       0,
+       40,
+       0,
+       67
+      ],
+      "lc_point_lo_hi": [
+       200.0,
+       199.0,
+       203.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.293304824722895,
+       9.50969710460118
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2036,
+      "bic_weight_on_indeterminate_models": 0.03874908135032666
+     },
+     {
+      "rep": 317,
+      "n_true": 200,
+      "table": [
+       0,
+       20,
+       3,
+       48,
+       0,
+       37,
+       0,
+       92
+      ],
+      "lc_point_lo_hi": [
+       201.0,
+       200.0,
+       206.0
+      ],
+      "covers_if_reported": true,
+      "supported_indeterminate": 1,
+      "decided_by_an_indeterminate_model": true,
+      "bic_gap_of_indeterminate_models": [
+       5.2983173665473515,
+       10.58512500132148
+      ],
+      "decisions": {
+       "as_is": true,
+       "as_is_tolerant": true,
+       "refuse": false,
+       "refuse_tolerant": false,
+       "drop": true,
+       "drop_tolerant": true
+      },
+      "seed": 2036,
+      "bic_weight_on_indeterminate_models": 0.0499154903217449
+     }
+    ]
+   },
+   "l0_siloed": {
+    "replicates": 5000,
+    "with_a_zero_cell": 1647,
+    "with_a_supported_indeterminate_model": 0,
+    "rate": 0.0,
+    "rate_wilson_95": [
+     0.0,
+     0.0007677019450571244
+    ],
+    "per_seed": {
+     "2027": 0,
+     "2028": 0,
+     "2029": 0,
+     "2030": 0,
+     "2031": 0,
+     "2032": 0,
+     "2033": 0,
+     "2034": 0,
+     "2035": 0,
+     "2036": 0
+    },
+    "decided_by_an_indeterminate_model": 0,
+    "reported_under": {
+     "as_is": 0,
+     "as_is_tolerant": 0,
+     "refuse": 0,
+     "refuse_tolerant": 0,
+     "drop": 0,
+     "drop_tolerant": 0
+    },
+    "reported_as_is_and_not_covering": 0,
+    "largest_bic_weight_on_indeterminate_models": null,
+    "listed": []
+   },
+   "l1_hides_from_trace": {
+    "replicates": 5000,
+    "with_a_zero_cell": 0,
+    "with_a_supported_indeterminate_model": 0,
+    "rate": 0.0,
+    "rate_wilson_95": [
+     0.0,
+     0.0007677019450571244
+    ],
+    "per_seed": {
+     "2027": 0,
+     "2028": 0,
+     "2029": 0,
+     "2030": 0,
+     "2031": 0,
+     "2032": 0,
+     "2033": 0,
+     "2034": 0,
+     "2035": 0,
+     "2036": 0
+    },
+    "decided_by_an_indeterminate_model": 0,
+    "reported_under": {
+     "as_is": 0,
+     "as_is_tolerant": 0,
+     "refuse": 0,
+     "refuse_tolerant": 0,
+     "drop": 0,
+     "drop_tolerant": 0
+    },
+    "reported_as_is_and_not_covering": 0,
+    "largest_bic_weight_on_indeterminate_models": null,
+    "listed": []
+   },
+   "l2_bypasses_proxy": {
+    "replicates": 5000,
+    "with_a_zero_cell": 6,
+    "with_a_supported_indeterminate_model": 0,
+    "rate": 0.0,
+    "rate_wilson_95": [
+     0.0,
+     0.0007677019450571244
+    ],
+    "per_seed": {
+     "2027": 0,
+     "2028": 0,
+     "2029": 0,
+     "2030": 0,
+     "2031": 0,
+     "2032": 0,
+     "2033": 0,
+     "2034": 0,
+     "2035": 0,
+     "2036": 0
+    },
+    "decided_by_an_indeterminate_model": 0,
+    "reported_under": {
+     "as_is": 0,
+     "as_is_tolerant": 0,
+     "refuse": 0,
+     "refuse_tolerant": 0,
+     "drop": 0,
+     "drop_tolerant": 0
+    },
+    "reported_as_is_and_not_covering": 0,
+    "largest_bic_weight_on_indeterminate_models": null,
+    "listed": []
+   },
+   "l2_env_blind": {
+    "replicates": 5000,
+    "with_a_zero_cell": 4,
+    "with_a_supported_indeterminate_model": 0,
+    "rate": 0.0,
+    "rate_wilson_95": [
+     0.0,
+     0.0007677019450571244
+    ],
+    "per_seed": {
+     "2027": 0,
+     "2028": 0,
+     "2029": 0,
+     "2030": 0,
+     "2031": 0,
+     "2032": 0,
+     "2033": 0,
+     "2034": 0,
+     "2035": 0,
+     "2036": 0
+    },
+    "decided_by_an_indeterminate_model": 0,
+    "reported_under": {
+     "as_is": 0,
+     "as_is_tolerant": 0,
+     "refuse": 0,
+     "refuse_tolerant": 0,
+     "drop": 0,
+     "drop_tolerant": 0
+    },
+    "reported_as_is_and_not_covering": 0,
+    "largest_bic_weight_on_indeterminate_models": null,
+    "listed": []
+   }
+  }
+ },
+ "kernels": {
+  "tables": 77,
+  "kernels_tried": [
+   null,
+   "Prescott",
+   "Core2",
+   "Nehalem",
+   "Sandybridge",
+   "Haswell",
+   "Zen",
+   "SkylakeX"
+  ],
+  "kernels_run": [
+   null,
+   "Prescott",
+   "Core2",
+   "Nehalem",
+   "Sandybridge",
+   "Haswell",
+   "Zen"
+  ],
+  "latent_class_interval_same_under_every_kernel": true,
+  "tables_decided_differently_between_kernels": {
+   "as_is": [
+    {
+     "table": [
+      0,
+      24,
+      3,
+      51,
+      0,
+      38,
+      0,
+      84
+     ],
+     "reported_by_kernel": {
+      "None": true,
+      "Prescott": true,
+      "Core2": true,
+      "Nehalem": true,
+      "Sandybridge": false,
+      "Haswell": true,
+      "Zen": true
+     }
+    },
+    {
+     "table": [
+      0,
+      19,
+      2,
+      51,
+      0,
+      34,
+      0,
+      93
+     ],
+     "reported_by_kernel": {
+      "None": true,
+      "Prescott": true,
+      "Core2": true,
+      "Nehalem": true,
+      "Sandybridge": false,
+      "Haswell": true,
+      "Zen": true
+     }
+    },
+    {
+     "table": [
+      0,
+      18,
+      2,
+      36,
+      13,
+      26,
+      12,
+      61
+     ],
+     "reported_by_kernel": {
+      "None": false,
+      "Prescott": true,
+      "Core2": true,
+      "Nehalem": true,
+      "Sandybridge": false,
+      "Haswell": false,
+      "Zen": false
+     }
+    },
+    {
+     "table": [
+      0,
+      22,
+      2,
+      51,
+      0,
+      36,
+      0,
+      86
+     ],
+     "reported_by_kernel": {
+      "None": true,
+      "Prescott": true,
+      "Core2": true,
+      "Nehalem": false,
+      "Sandybridge": true,
+      "Haswell": true,
+      "Zen": true
+     }
+    },
+    {
+     "table": [
+      0,
+      22,
+      4,
+      51,
+      0,
+      38,
+      0,
+      85
+     ],
+     "reported_by_kernel": {
+      "None": true,
+      "Prescott": true,
+      "Core2": true,
+      "Nehalem": false,
+      "Sandybridge": false,
+      "Haswell": true,
+      "Zen": true
+     }
+    },
+    {
+     "table": [
+      0,
+      20,
+      3,
+      56,
+      0,
+      33,
+      0,
+      85
+     ],
+     "reported_by_kernel": {
+      "None": true,
+      "Prescott": false,
+      "Core2": false,
+      "Nehalem": true,
+      "Sandybridge": true,
+      "Haswell": true,
+      "Zen": true
+     }
+    }
+   ],
+   "as_is_tolerant": [
+    {
+     "table": [
+      0,
+      24,
+      3,
+      51,
+      0,
+      38,
+      0,
+      84
+     ],
+     "reported_by_kernel": {
+      "None": true,
+      "Prescott": true,
+      "Core2": true,
+      "Nehalem": true,
+      "Sandybridge": false,
+      "Haswell": true,
+      "Zen": true
+     }
+    },
+    {
+     "table": [
+      0,
+      19,
+      2,
+      51,
+      0,
+      34,
+      0,
+      93
+     ],
+     "reported_by_kernel": {
+      "None": true,
+      "Prescott": true,
+      "Core2": true,
+      "Nehalem": true,
+      "Sandybridge": false,
+      "Haswell": true,
+      "Zen": true
+     }
+    },
+    {
+     "table": [
+      0,
+      22,
+      2,
+      51,
+      0,
+      36,
+      0,
+      86
+     ],
+     "reported_by_kernel": {
+      "None": true,
+      "Prescott": true,
+      "Core2": true,
+      "Nehalem": false,
+      "Sandybridge": true,
+      "Haswell": true,
+      "Zen": true
+     }
+    },
+    {
+     "table": [
+      0,
+      22,
+      4,
+      51,
+      0,
+      38,
+      0,
+      85
+     ],
+     "reported_by_kernel": {
+      "None": true,
+      "Prescott": true,
+      "Core2": true,
+      "Nehalem": false,
+      "Sandybridge": false,
+      "Haswell": true,
+      "Zen": true
+     }
+    },
+    {
+     "table": [
+      0,
+      20,
+      3,
+      56,
+      0,
+      33,
+      0,
+      85
+     ],
+     "reported_by_kernel": {
+      "None": true,
+      "Prescott": false,
+      "Core2": false,
+      "Nehalem": true,
+      "Sandybridge": true,
+      "Haswell": true,
+      "Zen": true
+     }
+    }
+   ],
+   "refuse": [
+    {
+     "table": [
+      0,
+      18,
+      2,
+      36,
+      13,
+      26,
+      12,
+      61
+     ],
+     "reported_by_kernel": {
+      "None": false,
+      "Prescott": true,
+      "Core2": true,
+      "Nehalem": true,
+      "Sandybridge": false,
+      "Haswell": false,
+      "Zen": false
+     }
+    }
+   ],
+   "refuse_tolerant": [],
+   "drop": [
+    {
+     "table": [
+      0,
+      18,
+      2,
+      36,
+      13,
+      26,
+      12,
+      61
+     ],
+     "reported_by_kernel": {
+      "None": false,
+      "Prescott": true,
+      "Core2": true,
+      "Nehalem": true,
+      "Sandybridge": false,
+      "Haswell": false,
+      "Zen": false
+     }
+    }
+   ],
+   "drop_tolerant": []
+  },
+  "count": {
+   "as_is": 6,
+   "as_is_tolerant": 5,
+   "refuse": 1,
+   "refuse_tolerant": 0,
+   "drop": 1,
+   "drop_tolerant": 0
+  }
+ },
+ "downstream": {
+  "paper_tables_from_the_artifact_equal_the_tree": true,
+  "sim_findings_holds_every_row_built_from_the_artifact": true,
+  "tables_printing_a_cell_of_the_estimator": [
+   "sim.tex"
+  ],
+  "options": {
+   "as_is": {
+    "paper_tables_changed": [
+     "sim.tex"
+    ],
+    "of_those_in_the_built_paper": [],
+    "sim_findings_rows_changed": [
+     {
+      "from": "| l0_auditor_copies_trace | `lc_gated@trace+proxy+env` | 1.000 \u00b1 0.000 | 0.04 | 6.44 | 0.39 | 1.21 |",
+      "to": "| l0_auditor_copies_trace | `lc_gated@trace+proxy+env` | 1.000 \u00b1 0.000 | 0.04 | 6.43 | 0.39 | 1.21 |"
+     },
+     {
+      "from": "| l2_env_blind | `lc_gated@trace+proxy+env` | 0.218 \u00b1 0.018 | 0.00 | 21.05 | -22.41 | 23.0 |",
+      "to": "| l2_env_blind | `lc_gated@trace+proxy+env` | 0.220 \u00b1 0.018 | 0.00 | 21.04 | -22.41 | 23.0 |"
+     }
+    ]
+   },
+   "as_is_tolerant": {
+    "paper_tables_changed": [],
+    "of_those_in_the_built_paper": [],
+    "sim_findings_rows_changed": [
+     {
+      "from": "| l0_auditor_copies_trace | `lc_gated@trace+proxy+env` | 1.000 \u00b1 0.000 | 0.04 | 6.44 | 0.39 | 1.21 |",
+      "to": "| l0_auditor_copies_trace | `lc_gated@trace+proxy+env` | 1.000 \u00b1 0.000 | 0.04 | 6.43 | 0.39 | 1.21 |"
+     }
+    ]
+   },
+   "refuse": {
+    "paper_tables_changed": [
+     "sim.tex"
+    ],
+    "of_those_in_the_built_paper": [],
+    "sim_findings_rows_changed": [
+     {
+      "from": "| l0_auditor_copies_trace | `lc_gated@trace+proxy+env` | 1.000 \u00b1 0.000 | 0.04 | 6.44 | 0.39 | 1.21 |",
+      "to": "| l0_auditor_copies_trace | `lc_gated@trace+proxy+env` | 1.000 \u00b1 0.000 | 0.04 | 6.41 | 0.38 | 1.2 |"
+     },
+     {
+      "from": "| l2_env_blind | `lc_gated@trace+proxy+env` | 0.218 \u00b1 0.018 | 0.00 | 21.05 | -22.41 | 23.0 |",
+      "to": "| l2_env_blind | `lc_gated@trace+proxy+env` | 0.220 \u00b1 0.018 | 0.00 | 21.04 | -22.41 | 23.0 |"
+     }
+    ]
+   },
+   "refuse_tolerant": {
+    "paper_tables_changed": [],
+    "of_those_in_the_built_paper": [],
+    "sim_findings_rows_changed": [
+     {
+      "from": "| l0_auditor_copies_trace | `lc_gated@trace+proxy+env` | 1.000 \u00b1 0.000 | 0.04 | 6.44 | 0.39 | 1.21 |",
+      "to": "| l0_auditor_copies_trace | `lc_gated@trace+proxy+env` | 1.000 \u00b1 0.000 | 0.04 | 6.41 | 0.38 | 1.2 |"
+     }
+    ]
+   },
+   "drop": {
+    "paper_tables_changed": [
+     "sim.tex"
+    ],
+    "of_those_in_the_built_paper": [],
+    "sim_findings_rows_changed": [
+     {
+      "from": "| l0_auditor_copies_trace | `lc_gated@trace+proxy+env` | 1.000 \u00b1 0.000 | 0.04 | 6.44 | 0.39 | 1.21 |",
+      "to": "| l0_auditor_copies_trace | `lc_gated@trace+proxy+env` | 1.000 \u00b1 0.000 | 0.04 | 6.43 | 0.39 | 1.21 |"
+     },
+     {
+      "from": "| l2_env_blind | `lc_gated@trace+proxy+env` | 0.218 \u00b1 0.018 | 0.00 | 21.05 | -22.41 | 23.0 |",
+      "to": "| l2_env_blind | `lc_gated@trace+proxy+env` | 0.220 \u00b1 0.018 | 0.00 | 21.04 | -22.41 | 23.0 |"
+     }
+    ]
+   },
+   "drop_tolerant": {
+    "paper_tables_changed": [],
+    "of_those_in_the_built_paper": [],
+    "sim_findings_rows_changed": [
+     {
+      "from": "| l0_auditor_copies_trace | `lc_gated@trace+proxy+env` | 1.000 \u00b1 0.000 | 0.04 | 6.44 | 0.39 | 1.21 |",
+      "to": "| l0_auditor_copies_trace | `lc_gated@trace+proxy+env` | 1.000 \u00b1 0.000 | 0.04 | 6.43 | 0.39 | 1.21 |"
+     }
+    ]
+   }
+  }
+ },
+ "requirements": [
+  "A dated docs/DECISIONS.md entry naming the option, the tolerance if any, and a reversal; AGENTS.md rule 1 and the last line of 'What not to do'.",
+  "`lc_gated` is a registered estimator (docs/PRE-REGISTRATION.md and docs/PREREG-TRANSFER.md name it). Those files are not edited. A changed gate is either a new estimator under a new name beside `lc_gated`, or `lc_gated` itself changed with every table that prints it marked post hoc.",
+  "Every artifact that holds an `lc_gated` row was computed by the gate as it is. Sealed ones (artifacts/study5, artifacts/rig) are not recomputed; for the others the entry says which were recomputed and which keep the old gate.",
+  "The rule is written here for three witnesses, where the missing cell has a closed form. `lc_gated` also runs on four (`trace+proxy+env+auditor`) and in `estimators/stratified.py` and `thinning.py`. An adopted rule has to say what indeterminate means there; this record does not assess those tables.",
+  "artifacts/sim_coverage.json is regenerated by `make sim` under the adopted gate, on a machine that is named, and the cells that move are the ones `committed_seed` lists for the option, or the entry says why not.",
+  "`ll_average` weights every model's point by its BIC, an indeterminate one included, and `ll_bic` reports the best model's point. No replicate here has an indeterminate best model; the weight an average gives to one is in `replication`. An entry that changes the gate says whether those two are left as they are.",
+  "The pins in this record (`pins`) are updated with the change, in the same commit as the entry; until then tests/test_sim_gate_decision.py fails on the changed file.",
+  "`make manifests`-style records that carry hashes of `src/` (the release manifest, the recompute records) are remade after the change, alone (D148)."
+ ]
+}

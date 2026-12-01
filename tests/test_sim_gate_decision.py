@@ -149,7 +149,10 @@ def test_wilson():
 def test_the_record_is_about_the_committed_sweep_and_every_scenario(rec):
     committed = json.loads(SIM.read_text())
     assert (rec["reps"], rec["seed"]) == (committed["reps"], committed["seed"])
-    assert list(rec["committed_seed"]) == list(committed["scenarios"])
+    # Every scenario of the artifact and no other. Not their order: the artifact's keys
+    # are sorted and the record's are in the order the sweep runs them (D176).
+    assert sorted(rec["committed_seed"]) == sorted(committed["scenarios"])
+    assert len(rec["committed_seed"]) == len(committed["scenarios"])
     assert rec["estimator"] == gd.KEY
     assert rec["options"] == {
         name: {"rule": rule, "tolerance": tol} for name, (rule, tol) in gd.OPTIONS.items()
