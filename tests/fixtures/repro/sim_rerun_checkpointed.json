@@ -1,0 +1,70 @@
+{
+ "about": "Written by scripts/repro_record.py sim. A rerun of the simulator sweep compared with artifacts/sim_coverage.json. Not an artifact.",
+ "commit": "852a9189e435359fc98200a81fc905e00e3a6fbf",
+ "machine": {
+  "system": "Linux",
+  "machine": "x86_64",
+  "python": "3.15.2",
+  "numpy": "2.5.4"
+ },
+ "reps": 500,
+ "seed": 2026,
+ "committed_sha256": "17f94c74ab86d444b9ad6b8a128d3ccdf52de79c0466272448ad62b8ec83cc02",
+ "rerun_sha256": "e14da8eae9794ad68ac5fdc15cdf1bf7eebf8af50a104d333ba058aa632bd344",
+ "byte_identical": false,
+ "difference": {
+  "leaves": 668,
+  "only_in_committed": 0,
+  "only_in_rerun": 0,
+  "differing": 7,
+  "max_abs_difference": 1,
+  "first_differing": [
+   "/scenarios/l0_auditor_copies_trace/estimators/lc_gated@trace+proxy+env/finite_points",
+   "/scenarios/l0_auditor_copies_trace/estimators/lc_gated@trace+proxy+env/mean_width",
+   "/scenarios/l0_auditor_copies_trace/estimators/lc_gated@trace+proxy+env/unbounded_rate",
+   "/scenarios/l2_env_blind/estimators/lc_gated@trace+proxy+env/coverage",
+   "/scenarios/l2_env_blind/estimators/lc_gated@trace+proxy+env/finite_points",
+   "/scenarios/l2_env_blind/estimators/lc_gated@trace+proxy+env/mean_width",
+   "/scenarios/l2_env_blind/estimators/lc_gated@trace+proxy+env/unbounded_rate"
+  ]
+ },
+ "note": null,
+ "timing": {
+  "reps": 500,
+  "seed": 2026,
+  "mode": "checkpointed",
+  "jobs": 3,
+  "replicates": 3500,
+  "resumed_from_checkpoint": 0,
+  "computed_this_session": 3500,
+  "sessions": [
+   {
+    "jobs": 3,
+    "replicates": 3500,
+    "seconds_to_last_replicate": 1162.174
+   }
+  ],
+  "seconds_to_last_replicate_all_sessions": 1162.174,
+  "replicate_seconds_by_scenario": {
+   "l0_independent": 379.94,
+   "l0_heterogeneous": 432.412,
+   "l0_auditor_copies_trace": 1280.992,
+   "l0_siloed": 299.055,
+   "l1_hides_from_trace": 350.395,
+   "l2_bypasses_proxy": 366.223,
+   "l2_env_blind": 374.126
+  },
+  "replicate_seconds_total": 3483.143,
+  "replicate_cpu_seconds_by_scenario": {
+   "l0_independent": 326.142,
+   "l0_heterogeneous": 425.098,
+   "l0_auditor_copies_trace": 1263.915,
+   "l0_siloed": 298.388,
+   "l1_hides_from_trace": 324.216,
+   "l2_bypasses_proxy": 364.519,
+   "l2_env_blind": 354.622
+  },
+  "replicate_cpu_seconds_total": 3356.9,
+  "wall_seconds_this_session": 1162.3
+ }
+}

@@ -116,9 +116,9 @@ manifest names (D149). It has four parts, and none of them uploads.
 
 Every lookup has its time, and a lookup that fails is an `error`. `credentials_present`
 is a yes or no from variable names, the Hub's token file and whether `gh` is installed;
-no value is read. A credential for GitHub was present where the committed file was made,
-the one this branch is pushed with; no release, tag or branch other than this branch
-was created with it. No credential for the Hub was present.
+no value is read. A credential for GitHub was present where the committed file was made
+and was sent only to read the list of releases; no release, tag or branch was created
+with it. No credential for the Hub was present.
 
 `make release-rehearsal-check` holds the file to the manifest with no network and no
 build, and `tests/test_release_rehearsal.py` holds what this section says to the file:

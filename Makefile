@@ -108,7 +108,7 @@ release-manifest-check: ## Rebuild the commit artifacts/release/manifest.json na
 release-rehearsal: ## For the commit artifacts/release/manifest.json names: run the publisher's dry run in a clean worktree (it runs the dataset tests itself; most of an hour), download the published dataset and hash it, read GitHub's refs and releases, and write artifacts/release/rehearsal.json with the commands that would publish. Needs the network; no Hub key. Uploads nothing. Not part of validate.
 	uv run --group dataset python scripts/release_rehearsal.py
 
-release-rehearsal-check: ## Fail if artifacts/release/rehearsal.json does not agree with the manifest beside it. No network, no build. Also run by `make test`.
+release-rehearsal-check: ## Fail if artifacts/release/rehearsal.json does not agree with the manifest beside it. No network, no build. `make test` holds the same (tests/test_release_rehearsal.py).
 	uv run python scripts/release_rehearsal.py --check
 
 paper-versions: ## Rewrite artifacts/paper_versions.json from the paper-v* tags (needs git and the tags), then fail if the tree's label names a tag with other sources. Moves no tag. Not part of validate.
