@@ -2,7 +2,10 @@
 
 `scripts/release_manifest.py` builds the release bundle and the dataset of one commit twice
 each and writes their hashes, with a comparison against the dataset's published revision.
-The first tests hold its parts to small inputs made here and run in `make validate`. The
+The first tests hold its parts to small inputs made here and run in `make validate`. So do
+the ones that hold the committed manifest to the tip: HEAD must be the commit the manifest
+names plus the manifest and no other change, or the manifest is of a commit that is not the
+one checked out and the suite fails until it is regenerated. The
 last rebuilds the commit the committed manifest names (about two minutes, and it needs that
 commit in the clone's history), so it runs only under `make release-manifest-check`, which
 sets `LACUNA_RELEASE_CHECK=1`.
@@ -153,10 +156,11 @@ def _toy() -> dict:
         "schema": rm.SCHEMA,
         "commit": "c" * 40,
         "tree": "t" * 40,
+        "content_sha256": "5" * 64,
         "source_date_epoch": 1,
         "uploaded": False,
         "bundle": {"files": {}, "components": {}, "frozen": {}},
-        "dataset": {"files": 2, "digest": rm.digest(files), "listing": files},
+        "dataset": {"files": 2, "bytes": 8, "digest": rm.digest(files), "listing": files},
     }
 
 
@@ -192,6 +196,185 @@ def test_the_script_has_no_code_that_uploads():
     for word in ("huggingface_hub", "upload_folder", "create_repo", "Authorization", "POST"):
         assert word not in src, word
     assert "urllib.request.Request(url, headers=" in src and "data=" not in src
+
+
+# The manifest is the tip's ------------------------------------------------------------
+
+git_only = pytest.mark.skipif(shutil.which("git") is None, reason="no git on this machine")
+
+
+def _git(repo: Path, *args: str) -> str:
+    env = {
+        **os.environ,
+        "GIT_AUTHOR_NAME": "t",
+        "GIT_AUTHOR_EMAIL": "t@example.invalid",
+        "GIT_COMMITTER_NAME": "t",
+        "GIT_COMMITTER_EMAIL": "t@example.invalid",
+        "GIT_CONFIG_GLOBAL": os.devnull,
+        "GIT_CONFIG_SYSTEM": os.devnull,
+    }
+    r = subprocess.run(
+        ["git", "-C", str(repo), *args], env=env, capture_output=True, text=True, check=True
+    )
+    return r.stdout.strip()
+
+
+def _commit(repo: Path, files: dict[str, str], message: str = "c") -> str:
+    for rel, text in files.items():
+        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+        (repo / rel).write_text(text)
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", message)
+    return _git(repo, "rev-parse", "HEAD")
+
+
+def _manifest_of(repo: Path, commit: str) -> str:
+    """As much of a manifest as the tip check reads, for one commit of a toy repository."""
+    m = {"schema": rm.SCHEMA, "commit": commit, "content_sha256": rm.content_digest(repo, commit)}
+    return rm.manifest_bytes(m).decode()
+
+
+@pytest.fixture()
+def toy(tmp_path: Path) -> Path:
+    repo = tmp_path / "toy"
+    repo.mkdir()
+    _git(repo, "init", "-q", "-b", "main")
+    _commit(repo, {"a.txt": "a\n", "src/b.py": "b = 1\n"})
+    return repo
+
+
+@git_only
+def test_the_content_hash_moves_with_any_file_but_the_manifest(toy: Path):
+    first = rm.content_digest(toy)
+    assert first == rm.content_digest(toy, _git(toy, "rev-parse", "HEAD"))
+    # The manifest's own bytes, and its arrival, change nothing.
+    _commit(toy, {rm.MANIFEST_PATH: "{}\n"})
+    assert rm.content_digest(toy) == first
+    _commit(toy, {rm.MANIFEST_PATH: '{"other": 1}\n'})
+    assert rm.content_digest(toy) == first
+    # A byte, a name, a mode and a file beside the manifest each change it.
+    seen = {first}
+    _commit(toy, {"a.txt": "A\n"})
+    seen.add(rm.content_digest(toy))
+    _git(toy, "mv", "a.txt", "c.txt")
+    _commit(toy, {})
+    seen.add(rm.content_digest(toy))
+    _git(toy, "update-index", "--chmod=+x", "src/b.py")
+    _git(toy, "commit", "-q", "-m", "mode")
+    seen.add(rm.content_digest(toy))
+    _commit(toy, {"artifacts/release/other.json": "{}\n"})
+    seen.add(rm.content_digest(toy))
+    assert len(seen) == 5
+
+
+@git_only
+def test_the_commit_that_holds_the_manifest_is_the_named_commit_plus_the_manifest(toy: Path):
+    path = toy / rm.MANIFEST_PATH
+    c = _git(toy, "rev-parse", "HEAD")
+    # The named commit itself holds no manifest of its own.
+    assert rm.tip_problems(path, toy)
+    _commit(toy, {rm.MANIFEST_PATH: _manifest_of(toy, c)}, "the manifest of c")
+    assert rm.tip_problems(path, toy) == []
+
+    # A commit on top that changes another file: the manifest names a commit that is not the tip.
+    d = _commit(toy, {"a.txt": "changed\n", "new.txt": "n\n"})
+    (why,) = rm.tip_problems(path, toy)
+    assert c[:12] in why and d[:12] in why
+    assert "2 other file(s) differ: a.txt, new.txt" in why and "make release-manifest" in why
+
+    # Regenerated for d and committed alone, it is the tip's again.
+    _commit(toy, {rm.MANIFEST_PATH: _manifest_of(toy, d)})
+    assert rm.tip_problems(path, toy) == []
+
+    # A manifest that names the tip's parent but was committed with another change.
+    e = _git(toy, "rev-parse", "HEAD")
+    _commit(toy, {rm.MANIFEST_PATH: _manifest_of(toy, e), "src/b.py": "b = 2\n"})
+    (why,) = rm.tip_problems(path, toy)
+    assert "1 other file(s) differ: src/b.py" in why
+
+    # Reverting the other change makes the tip's content e's again.
+    _commit(toy, {"src/b.py": "b = 1\n"})
+    assert rm.tip_problems(path, toy) == []
+
+
+@git_only
+def test_a_manifest_that_names_an_ancestor_or_a_wrong_hash_is_refused(toy: Path):
+    path = toy / rm.MANIFEST_PATH
+    old = _git(toy, "rev-parse", "HEAD")
+    for i in range(7):
+        _commit(toy, {f"f{i}.txt": "x\n"})
+    # The grandparent's manifest, as an integration that forgot to regenerate would leave it.
+    _commit(toy, {rm.MANIFEST_PATH: _manifest_of(toy, old)})
+    (why,) = rm.tip_problems(path, toy)
+    assert "7 other file(s) differ" in why and "and 2 more" in why
+
+    # The tip's parent named, with a content hash that is not that commit's.
+    parent = _git(toy, "rev-parse", "HEAD")
+    forged = {"schema": rm.SCHEMA, "commit": parent, "content_sha256": "0" * 64}
+    _commit(toy, {rm.MANIFEST_PATH: rm.manifest_bytes(forged).decode()})
+    (why,) = rm.tip_problems(path, toy)
+    assert "no other file differs" in why
+
+    # The schema before the content hash, a field missing, no file: each is a problem.
+    v1 = {"schema": "lacuna-release-manifest/1", "commit": parent}
+    path.write_bytes(rm.manifest_bytes(v1))
+    assert "schema" in rm.tip_problems(path, toy)[0]
+    path.write_bytes(rm.manifest_bytes({"schema": rm.SCHEMA, "commit": parent}))
+    assert "content_sha256" in rm.tip_problems(path, toy)[0]
+    path.unlink()
+    assert rm.tip_problems(path, toy)
+
+
+@git_only
+def test_the_tip_is_checked_from_head_alone_so_a_shallow_clone_can_check_it(toy: Path, tmp_path):
+    c = _git(toy, "rev-parse", "HEAD")
+    _commit(toy, {rm.MANIFEST_PATH: _manifest_of(toy, c)})
+    good = tmp_path / "good"
+    _git(tmp_path, "clone", "-q", "--depth", "1", toy.as_uri(), str(good))
+    assert _git(good, "rev-list", "--count", "HEAD") == "1"
+    assert rm.tip_problems(good / rm.MANIFEST_PATH, good) == []
+
+    _commit(toy, {"a.txt": "later\n"})
+    stale = tmp_path / "stale"
+    _git(tmp_path, "clone", "-q", "--depth", "1", toy.as_uri(), str(stale))
+    (why,) = rm.tip_problems(stale / rm.MANIFEST_PATH, stale)
+    assert "is not in this clone" in why and c[:12] in why
+
+    # Not a repository at all: a problem, never a pass.
+    bare = tmp_path / "copy"
+    shutil.copytree(good, bare, ignore=shutil.ignore_patterns(".git"))
+    assert rm.tip_problems(bare / rm.MANIFEST_PATH, bare)
+
+
+@git_only
+def test_the_committed_path_takes_only_the_manifest_of_the_tip(
+    toy: Path, tmp_path, monkeypatch, capsys
+):
+    """`--ref` of a commit that is not HEAD's content cannot overwrite the committed manifest."""
+    old = _git(toy, "rev-parse", "HEAD")
+    _commit(toy, {"a.txt": "later\n"})
+    built = []
+
+    def plan(repo=toy, ref="HEAD"):
+        built.append(ref)
+        commit = _git(toy, "rev-parse", ref)
+        return {**_toy(), "commit": commit, "content_sha256": rm.content_digest(toy, commit)}
+
+    monkeypatch.setattr(rm, "ROOT", toy)
+    monkeypatch.setattr(rm, "OUT", toy / rm.MANIFEST_PATH)
+    monkeypatch.setattr(rm, "plan", plan)
+    assert rm.main(["--ref", old, "--out", str(toy / rm.MANIFEST_PATH)]) == 1
+    assert "is not HEAD's content" in capsys.readouterr().err
+    assert built == [] and not (toy / rm.MANIFEST_PATH).exists()
+    # Elsewhere it may be written, and the tip's own goes to the committed path.
+    assert rm.main(["--ref", old, "--out", str(tmp_path / "elsewhere.json")]) == 0
+    assert rm.main(["--out", str(toy / rm.MANIFEST_PATH)]) == 0
+    assert "commit it alone" in capsys.readouterr().out
+    _commit(toy, {})
+    assert rm.tip_problems(toy / rm.MANIFEST_PATH, toy) == []
+    assert rm.main(["--tip", "--out", str(toy / rm.MANIFEST_PATH)]) == 0
+    _commit(toy, {"a.txt": "after the manifest\n"})
+    assert rm.main(["--tip", "--out", str(toy / rm.MANIFEST_PATH)]) == 1
 
 
 # The committed manifest ---------------------------------------------------------------
@@ -247,6 +430,31 @@ def test_what_docs_release_md_says_of_the_comparison_is_what_the_manifest_holds(
     assert h["only_in_build"] == [] and h["only_on_hub"] == []
     assert h["counts"] == {k: len(h[k]) for k in h["counts"]}
     assert len(h["identical"]) + 1 == _committed()["dataset"]["files"]
+
+
+def test_the_committed_manifest_is_the_tips():
+    """HEAD is the commit the manifest names plus the manifest, and nothing else.
+
+    A commit made since the manifest was written, or a manifest written for an earlier
+    commit, fails here: the remedy is `make release-manifest` at the tip, committed alone.
+    Skipped only where there is no HEAD to compare with (an unpacked archive).
+    """
+    r = subprocess.run(
+        ["git", "-C", str(ROOT), "rev-parse", "--verify", "HEAD^{commit}"],
+        capture_output=True,
+        text=True,
+    )
+    if shutil.which("git") is None or r.returncode != 0:
+        pytest.skip("this copy is not a git checkout")
+    assert rm.tip_problems(MANIFEST) == []
+    m = _committed()
+    assert m["commit"] != r.stdout.strip(), "a commit cannot hold its own manifest"
+    assert m["content_sha256"] == rm.content_digest(ROOT, "HEAD")
+
+
+def test_no_archive_of_the_named_commit_carries_a_manifest():
+    assert rm.MANIFEST_PATH == MANIFEST.relative_to(ROOT).as_posix()
+    assert rm.rb.NOT_PACKED == (rm.MANIFEST_PATH,)
 
 
 @rebuilding

@@ -58,6 +58,8 @@ FILES = {
     "artifacts/study5/pools/p1/pool.json": '{"base_url": "api.mistral.ai"}\n',
     # Split so this file holds no home path of its own (scripts/hygiene.py refuses one).
     "artifacts/study5/confirm.json": '{"cwd": "/Users' + '/someone/lacuna"}\n',
+    # The manifest of an earlier commit, which no archive of this one may carry.
+    "artifacts/release/manifest.json": '{"commit": "an earlier one"}\n',
 }
 
 
@@ -187,7 +189,7 @@ def test_every_archive_holds_what_its_component_names(toy: Path):
         # An open archive has none of the four: the dataset's gate refuses a URL.
         assert not set(rb.COMMON) & inside if name == "artifacts-open" else set(rb.COMMON) <= inside
     by = {n: {p for p, f in index["files"].items() if n in f["components"]} for n in rb.COMPONENTS}
-    assert by["source"] == set(FILES)
+    assert by["source"] == set(FILES) - set(rb.NOT_PACKED)
     assert by["artifacts-open"] == {
         "MEASUREMENT_CARD.json",
         "artifacts/derived.json",
@@ -201,6 +203,18 @@ def test_every_archive_holds_what_its_component_names(toy: Path):
     }
     assert "paper/lacuna-v1.tex" in by["paper-source"] and "docs/GUIDE.md" not in by["paper-source"]
     assert "artifacts/study5/verdicts.json" in by["artifacts-open"]
+
+
+def test_no_archive_carries_the_manifest_of_an_earlier_commit(toy: Path):
+    """A commit's tree holds the manifest of a commit before it. It is listed and not packed."""
+    index, archives = rb.plan(toy)
+    assert rb.NOT_PACKED == ("artifacts/release/manifest.json",)
+    for path in rb.NOT_PACKED:
+        assert path in FILES and index["files"][path]["components"] == []
+        for c in index["components"].values():
+            assert not [n for n in _names(archives[c["archive"]]) if n.endswith("/" + path)]
+    # Nothing else is left out of the whole-commit archive.
+    assert index["components"]["source"]["files"] == len(FILES) - len(rb.NOT_PACKED)
 
 
 def test_no_file_under_a_notice_exception_is_marked_for_hugging_face(toy: Path):
@@ -383,4 +397,4 @@ def test_the_bundle_of_this_repository(tmp_path: Path):
     _, ok, detail = rb.gate.check_privacy(tmp_path / "x")
     assert ok, detail
     assert index["components"]["artifacts"]["license_exception_files"] > 0
-    assert index["components"]["source"]["files"] == len(files)
+    assert index["components"]["source"]["files"] == len(set(files) - set(rb.NOT_PACKED))

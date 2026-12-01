@@ -99,7 +99,7 @@ release-bundle: ## Pack HEAD into release/: one deterministic .tar.gz per compon
 	uv run python scripts/release_bundle.py
 	uv run python scripts/release_bundle.py --check release
 
-release-manifest: ## Build HEAD's release bundle and dataset twice each, in a clean worktree, and write their hashes and a comparison with the published dataset to artifacts/release/manifest.json. Reads the commit, not the working copy; reads the Hub's public listing with no key. Uploads nothing. Not part of validate.
+release-manifest: ## Build HEAD's release bundle and dataset twice each, in a clean worktree, and write their hashes and a comparison with the published dataset to artifacts/release/manifest.json. Reads the commit, not the working copy; reads the Hub's public listing with no key. Uploads nothing. Not part of validate, but `make test` fails unless HEAD is the commit the manifest names plus the manifest: run this at the tip and commit the file alone (docs/RELEASE.md).
 	uv run --group dataset python scripts/release_manifest.py --hub
 
 release-manifest-check: ## Rebuild the commit artifacts/release/manifest.json names and fail if a hash differs. Needs that commit in the clone's history. No network. Not part of validate.
