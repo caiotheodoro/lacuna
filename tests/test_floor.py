@@ -187,7 +187,11 @@ def test_census_names_every_artifact_block_without_the_floor(report, report_mod)
     c = report["census"]
     assert c["sim_coverage.json"]["with_floor"] == c["sim_coverage.json"]["blocks"]
     assert c["thinning/confirm.json"]["without_floor"] == 0
-    assert c["robustness/new-loss.json"]["with_floor"] == 0
+    # the artifact stores no floor row: what it has was drawn again (D151) and is counted so
+    new_loss = c["robustness/new-loss.json"]
+    assert new_loss["floor_drawn_again"] == new_loss["with_floor"] == new_loss["blocks"]
+    # one that is still without it is listed as without it
+    assert c["robustness/selection-coverage.json"]["with_floor"] == 0
     md = report_mod.OUT_MD.read_text()
     for rel, row in c.items():
         if row["with_floor"] != row["blocks"]:
