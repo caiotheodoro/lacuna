@@ -547,7 +547,13 @@ def test_each_environment_ships_its_own_prompt_and_tools(clean, env):
 def test_every_transfer_artifact_is_placed():
     names = build.result_artifacts(ROOT / "artifacts")
     transfer = [n for n in names if "transfer" in n]
-    assert transfer and all(n in build.SHIPPED_RESULTS for n in transfer)
+    # D158 drew the floor of two transfer tables under artifacts/floor/. Those are draws the
+    # builder names as not shipped, with its reason, like every file there (D144); they are not
+    # the transfer results this test was written for and are held to that list instead (D161).
+    drawn = [n for n in transfer if n.startswith("floor/")]
+    results = [n for n in transfer if n not in drawn]
+    assert results and all(n in build.SHIPPED_RESULTS for n in results)
+    assert all(n in build.NOT_SHIPPED and build.NOT_SHIPPED[n] for n in drawn)
 
 
 @pytest.mark.parametrize(
