@@ -18,5 +18,20 @@
   "tables/study5_s1.tex": "aee246ddc99136750c1c3280489f71ae36754501e83bdc03386f91a9f6de8737",
   "tables/study5_set_aside.tex": "87000471d39d97abb5c0126ebc5ff11c0413d188e2bcef7b318d53b2e73c4bfc",
   "tables/v1_earlier.tex": "ec3d91df757fb0849addb2112a2bd34944cfd784135220bfc5af02df861e4555"
+ },
+ "toolchain": {
+  "about": "The tectonic on the machine that built the recorded PDF, and the bundles in its cache then (`make paper` names no bundle, so with one entry it is the one the build read). A record, not a condition: a PDF with the recorded hash is the recorded PDF.",
+  "tectonic": {
+   "version": "0.15.0",
+   "sha256": "4df19452c202c5bef9f7c7e4a01a3f2b9d5199f0a1f73b70b4fe1bffbc9837f6",
+   "platform": "Linux x86_64"
+  },
+  "bundles": [
+   {
+    "url": "https://relay.fullyjustified.net/default_bundle_v33.tar",
+    "digest": "6ffe055852f8faf66c0acbe1a7fb27f87b869a90bad1204f3bf4d9683f597c7c",
+    "resolved": "https://data1b.fullyjustified.net/tlextras-2022.0r0.tar"
+   }
+  ]
  }
 }
