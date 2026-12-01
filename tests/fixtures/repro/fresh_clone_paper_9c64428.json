@@ -1,0 +1,104 @@
+{
+ "about": "Written by scripts/fresh_clone_repro.py. Seconds are wall-clock on this machine. `reproduced` covers the steps in `scope` and no others.",
+ "commit": "9c64428033473927a8357ce0b975901ab56e7a3f",
+ "source_worktree_dirty": false,
+ "verdict": "reproduced",
+ "exit_status": 0,
+ "scope": [
+  "install",
+  "lint",
+  "privacy-gate",
+  "card",
+  "tables",
+  "figures",
+  "paper",
+  "paper-check"
+ ],
+ "not_requested": [
+  "test",
+  "dist-check",
+  "repro-headline",
+  "dataset"
+ ],
+ "machine": {
+  "system": "Linux",
+  "machine": "x86_64",
+  "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35"
+ },
+ "python_requested": null,
+ "environment": {
+  "python": "3.15.2",
+  "implementation": "CPython",
+  "numpy": "2.5.4"
+ },
+ "tools": {
+  "git": "git version 2.56.0",
+  "make": "GNU Make 4.3",
+  "uv": "uv 0.13.10 (x86_64-unknown-linux-gnu)",
+  "tectonic": "tectonic 0.15.0Tectonic 0.15.0",
+  "pdftotext": "pdftotext version 22.02.0"
+ },
+ "steps": [
+  {
+   "step": "install",
+   "command": "make install",
+   "seconds": 4.8,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed"
+  },
+  {
+   "step": "lint",
+   "command": "make lint",
+   "seconds": 2.2,
+   "exit_status": 0,
+   "status": "passed"
+  },
+  {
+   "step": "privacy-gate",
+   "command": "make privacy-gate",
+   "seconds": 1.2,
+   "exit_status": 0,
+   "status": "passed"
+  },
+  {
+   "step": "card",
+   "command": "make card",
+   "seconds": 1.3,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed"
+  },
+  {
+   "step": "tables",
+   "command": "uv run python scripts/paper_tables.py",
+   "seconds": 8.5,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed"
+  },
+  {
+   "step": "figures",
+   "command": "uv run --group paper python scripts/paper_figures.py",
+   "seconds": 43.3,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed"
+  },
+  {
+   "step": "paper",
+   "command": "make paper",
+   "seconds": 78.5,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed"
+  },
+  {
+   "step": "paper-check",
+   "command": "make paper-check",
+   "seconds": 206.6,
+   "exit_status": 0,
+   "status": "passed"
+  }
+ ]
+}

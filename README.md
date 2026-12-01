@@ -295,7 +295,7 @@ runs of study 5 as they were made (one laptop; their records are sealed in
 Study 5's reads the raw runs, which are a release asset and not in a clone; what came out
 the same on a second machine and what did not is in `docs/REPRODUCE.md` (D140). The PDF is
 not committed; `paper/lacuna-v1.build.json` holds the SHA-256 of the last build and of
-each source it read.
+each source it read, and the `SOURCE_DATE_EPOCH` a rebuild of those sources takes (D162).
 
 ## Data and license
 

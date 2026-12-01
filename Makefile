@@ -70,7 +70,7 @@ card: ## Rewrite MEASUREMENT_CARD.json from the artifacts on disk.
 paper: ## Regenerate the tables and figures from artifacts, build paper/lacuna-v1.pdf, the one paper (tectonic), and record the build in paper/lacuna-v1.build.json. Drafts in paper/archive are not built.
 	uv run python scripts/paper_tables.py
 	uv run --group paper python scripts/paper_figures.py
-	cd paper && export SOURCE_DATE_EPOCH="$${SOURCE_DATE_EPOCH:-$$(git log -1 --format=%ct -- lacuna-v1.tex refs.bib tables figures 2>/dev/null || echo 0)}" \
+	cd paper && SOURCE_DATE_EPOCH="$$(uv run python build_manifest.py --epoch)" && export SOURCE_DATE_EPOCH \
 	  && tectonic -X compile --keep-logs lacuna-v1.tex \
 	  && uv run python build_manifest.py
 

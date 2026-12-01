@@ -10,9 +10,19 @@ when a PDF that is there is not the one recorded.
 
     python paper/build_manifest.py            # after `make paper`: write the manifest
     python paper/build_manifest.py --check    # exit 1 if the PDF or a source differs
+    python paper/build_manifest.py --epoch    # print the SOURCE_DATE_EPOCH of the build
 
 The time of the build is not recorded: the manifest of an unchanged build is the same
 file. SOURCE_DATE_EPOCH is, because the PDF's bytes depend on it.
+
+Which epoch a build takes (`--epoch`, read by `make paper`; D162). While every source
+has the hash the manifest records, the epoch is the one the manifest records: the PDF is
+then a function of the committed files alone, the same in a clone, a shallow clone, a
+merge of branches that left the sources alone, and an unpacked archive with no git.
+When a source has changed, the epoch is the time of the last commit that touched a file
+the build reads (not any file of paper/tables: most tables there are not read by the
+paper), or 0 where git cannot say; the build then records it. A SOURCE_DATE_EPOCH already
+in the environment wins over both, and the manifest records what was used.
 """
 
 from __future__ import annotations
@@ -22,6 +32,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -86,10 +97,63 @@ def problems(paper: Path = HERE) -> list[str]:
     return why
 
 
+def recorded_epoch(paper: Path = HERE) -> int | None:
+    """The manifest's epoch, if every source still has the hash the manifest records."""
+    out = paper / f"{NAME}.build.json"
+    if not out.exists():
+        return None
+    recorded = json.loads(out.read_text())
+    epoch = recorded.get("source_date_epoch")
+    if not isinstance(epoch, int) or isinstance(epoch, bool):
+        return None
+    try:
+        now = source_hashes(paper)
+    except OSError:
+        return None
+    return epoch if now == recorded.get("sources") else None
+
+
+def git_epoch(paper: Path = HERE) -> int | None:
+    """Time of the last commit that touched a file the build reads; None with no git."""
+    try:
+        done = subprocess.run(
+            ["git", "log", "-1", "--format=%ct", "--", *sources(paper)],
+            cwd=paper,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return None
+    text = done.stdout.strip()
+    return int(text) if done.returncode == 0 and text.isdigit() else None
+
+
+def build_epoch(paper: Path = HERE, environ: dict[str, str] | None = None) -> tuple[int, str]:
+    """The SOURCE_DATE_EPOCH a build of these sources takes, and where it came from."""
+    env = os.environ if environ is None else environ
+    given = env.get("SOURCE_DATE_EPOCH", "").strip()
+    if given:
+        return int(given), "environment"
+    pinned = recorded_epoch(paper)
+    if pinned is not None:
+        return pinned, "manifest"
+    from_git = git_epoch(paper)
+    if from_git is not None:
+        return from_git, "git"
+    return 0, "none"
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--check", action="store_true")
+    p.add_argument("--epoch", action="store_true", help="print the epoch a build takes")
     a = p.parse_args(argv)
+    if a.epoch:
+        epoch, origin = build_epoch()
+        print(f"paper: SOURCE_DATE_EPOCH={epoch} (from: {origin})", file=sys.stderr)
+        print(epoch)
+        return 0
     if a.check:
         why = problems()
         print("\n".join(why) if why else "paper/lacuna-v1.pdf is the build of the sources")
