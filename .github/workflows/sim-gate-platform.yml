@@ -1,0 +1,95 @@
+name: sim-gate-platform
+
+# D169. The simulator's gate on machines this project does not otherwise run on, to ask
+# which replicate of `l0_auditor_copies_trace` a macOS machine refuses. It runs only when
+# asked, or on a push to the one branch that wrote it and only when its own files change:
+# it is not a gate, it fails on nothing but a crash, and it writes no artifact of the
+# project. The records it uploads are committed by hand under tests/fixtures/repro/.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hillclimb/w6/lacuna-sim-value-trace-close
+    paths:
+      - .github/workflows/sim-gate-platform.yml
+      - scripts/sim_gate_platform.py
+
+permissions:
+  contents: read
+
+# uv's editable .pth can be skipped by Python 3.13 on macOS (pyproject.toml); the scripts
+# then do not find the package.
+env:
+  PYTHONPATH: src
+
+jobs:
+  decisions:
+    name: decisions ${{ matrix.os }} ${{ matrix.blas }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-14, blas: default }
+          - { os: macos-15, blas: default }
+          - { os: macos-14, blas: openblas }
+          - { os: macos-15-intel, blas: default }
+          - { os: ubuntu-24.04-arm, blas: default }
+          - { os: ubuntu-24.04, blas: default }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - name: Install (the locked numpy, no dev group)
+        run: uv sync --frozen --no-default-groups
+      - name: The numpy wheel built for macOS 11, which carries OpenBLAS and not Accelerate
+        if: matrix.blas == 'openblas'
+        run: |
+          v=$(uv run --no-sync python -c 'import numpy; print(numpy.__version__)')
+          uv pip install --reinstall --python-platform aarch64-apple-darwin "numpy==$v"
+      - name: Record
+        run: |
+          uv run --no-sync python scripts/sim_gate_platform.py --jobs 3 \
+            --label "${{ matrix.os }}-${{ matrix.blas }}" \
+            --out "sim_gate_platform_${{ matrix.os }}_${{ matrix.blas }}.json"
+          cat "sim_gate_platform_${{ matrix.os }}_${{ matrix.blas }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: decisions-${{ matrix.os }}-${{ matrix.blas }}
+          path: sim_gate_platform_*.json
+
+  sweep:
+    name: whole sweep ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, macos-15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - name: Install (the locked numpy, no dev group)
+        run: uv sync --frozen --no-default-groups
+      - name: The sweep of `make sim-resume`, to a scratch file
+        run: |
+          uv run --no-sync python scripts/sim_coverage.py --reps 500 --seed 2026 \
+            --checkpoint .sim-checkpoint/sim_coverage.jsonl --jobs 3 \
+            --out sim_coverage_rerun.json --timing sim_timing.json
+      - name: Compared with artifacts/sim_coverage.json
+        run: |
+          uv run --no-sync python scripts/repro_record.py sim --rerun sim_coverage_rerun.json \
+            --timing sim_timing.json --note "hosted runner ${{ matrix.os }}" \
+            --out "sim_rerun_${{ matrix.os }}.json"
+          cat "sim_rerun_${{ matrix.os }}.json"
+          cp sim_coverage_rerun.json "sim_coverage_rerun_${{ matrix.os }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sweep-${{ matrix.os }}
+          path: |
+            sim_rerun_*.json
+            sim_coverage_rerun_*.json
