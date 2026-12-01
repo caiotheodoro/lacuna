@@ -245,3 +245,64 @@ def test_quasi_bic_is_minus_2loglik_over_phi_plus_p_log_n():
 
     want = min(fits, key=qbic).pairs
     assert [tuple(x) for x in quasi_bic_episodes(ts).detail["pairs"]] == [tuple(x) for x in want]
+
+
+# --- a choice that turns on whether a boundary fit converged (D121, D142) -----------
+
+# A replicate of the thinning replay: W1 and W2 never both miss W3's actions, four cells
+# are empty, and the fit with the W1:W2 term alone needs 86 IRLS steps of the 100 allowed
+# on the stack CI runs. On another numerical stack it needs more than 100 (D121).
+BOUNDARY = np.array([0, 0, 0, 130, 279, 0, 0, 289])
+W1W2 = ((0, 1),)
+
+
+_IRLS = ll._irls
+
+
+def _capped(monkeypatch, cap: int) -> None:
+    monkeypatch.setattr(ll, "_irls", lambda x, y, off, beta, max_iter: _IRLS(x, y, off, beta, cap))
+
+
+def test_best_bic_names_the_models_it_could_not_fit():
+    est = ll.best_bic(np.array([0, 50, 30, 45, 20, 35, 15, 60]))
+    assert est.detail["nonconverged_models"] == []  # no empty cell, every fit converges
+    est = ll.best_bic(BOUNDARY)
+    dropped = est.detail["nonconverged_models"]
+    fits = {m: ll.fit_conditional(BOUNDARY, m) for m in ll.model_space(3)}
+    assert dropped == [[list(p) for p in m] for m, f in fits.items() if not f.converged]
+    assert [list(p) for p in est.detail["pairs"]] not in dropped  # the chosen one was fitted
+    assert all(math.isinf(fits[tuple(tuple(p) for p in m)].bic) for m in dropped)
+
+
+def test_on_the_boundary_table_the_choice_turns_on_one_fit_converging(monkeypatch):
+    """The estimate is finite when W1:W2 converges and is no estimate when it does not.
+
+    Nothing here repairs that (D121 leaves the repair to the owner). The test holds what
+    the table gives under each outcome and that the outcome is named in the detail, so the
+    flip is never silent: if a change to the fit moves either number, this fails.
+    """
+    _capped(monkeypatch, 100)
+    with_it = ll.best_bic(BOUNDARY)
+    if ll.fit_conditional(BOUNDARY, W1W2).converged:
+        assert tuple(map(tuple, with_it.detail["pairs"])) == W1W2
+        assert with_it.point == pytest.approx(823.50, abs=0.01)
+        assert math.isfinite(with_it.hi)
+        assert [[0, 1]] not in with_it.detail["nonconverged_models"]
+    else:  # the other stack: the same table, and the detail says which fit was lost
+        assert [[0, 1]] in with_it.detail["nonconverged_models"]
+        assert math.isinf(with_it.hi)
+
+    _capped(monkeypatch, 85)  # one step short of what W1:W2 needs on the stack CI runs
+    without = ll.best_bic(BOUNDARY)
+    assert [[0, 1]] in without.detail["nonconverged_models"]
+    assert len(without.detail["pairs"]) == 3  # all three pairs: not identified on this table
+    assert math.isinf(without.point) and math.isinf(without.hi)
+    assert without.lo == float(BOUNDARY.sum())
+
+
+def test_a_longer_run_does_not_settle_the_boundary_table(monkeypatch):
+    """Why the cap is not simply raised: at 400 steps a model is still unfitted."""
+    _capped(monkeypatch, 400)
+    est = ll.best_bic(BOUNDARY)
+    assert est.detail["nonconverged_models"] == [[[0, 1], [0, 2]]]
+    assert est.point == pytest.approx(823.50, abs=0.01)

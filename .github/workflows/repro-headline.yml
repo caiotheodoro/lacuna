@@ -1,0 +1,35 @@
+name: repro-headline
+
+# The registered held-out replay and H1-H4, rerun from the committed episodes and
+# compared with artifacts/thinning/confirm.json and artifacts/hypotheses.json
+# (scripts/repro_headline.py, docs/DECISIONS.md D121, D142). Apart from `validate`
+# because it takes several times as long and so that a failure here is read as "the
+# headline did not reproduce on this stack" and not as a failed unit test.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repro-headline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+          enable-cache: true
+
+      - name: Install
+        run: make install
+
+      # Exit 0 on an exact reproduction, and on one inside the declared envelope (the
+      # output then says NOT AN EXACT REPRODUCTION and lists the cells). No key, no network.
+      - name: Reproduce the headline
+        run: make repro-headline

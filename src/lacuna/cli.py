@@ -63,7 +63,15 @@ one there from a closed form added after the study, and an estimate made that wa
 marked (`closed_form`). No criterion was registered for another layout, another kind
 of loss, or an agent that forges ids.
 
-Exit status: 0 done, 1 `lint` found an error, 2 the map or an input cannot be read.
+An input that gives a block no record stops `estimate` (exit 2) and prints no estimate.
+A witness with nothing in it does not say that nothing happened: an empty or misformatted
+file leaves the other witnesses with nothing to be compared against, and the estimate
+would be the union with an interval of no width, which reads as certainty. `--allow-empty`
+makes the estimate anyway, for a witness that is known to have recorded nothing. `table`
+prints its counts either way, with the warning.
+
+Exit status: 0 done, 1 `lint` found an error, 2 the map or an input cannot be read, or
+an input gave `estimate` no record and `--allow-empty` was not passed.
 """
 
 from __future__ import annotations
@@ -384,6 +392,9 @@ def main(argv: list[str] | None = None) -> int:
         if name != "lint":
             s.add_argument("--in", dest="inputs", action="append", default=[], metavar="NAME=PATH",
                            help="a log file, under the source name the map uses")  # fmt: skip
+        if name == "estimate":
+            s.add_argument("--allow-empty", action="store_true",
+                           help="estimate even where an input gave a block no record")  # fmt: skip
     a = p.parse_args(argv)
 
     try:
@@ -400,6 +411,25 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     for private in ("_built", "_obs"):
         out.pop(private)
+    if a.command == "estimate" and not a.allow_empty:
+        empty = [b for b in out["blocks"] if not b["read"]]
+        if empty:
+            for b in empty:
+                cut = f", {b['unreadable_lines']} lines not JSON objects" * bool(
+                    b["unreadable_lines"]
+                )
+                print(
+                    f"lacuna: {b['witness']} (block {b['block']}, {b['source']}) read no "
+                    f"record{cut}; is the file in the format the map says?",
+                    file=sys.stderr,
+                )
+            print(
+                "lacuna: no estimate is made from a witness that read nothing: it would be "
+                "the union with an interval of no width. `lacuna table` prints the counts; "
+                "--allow-empty estimates anyway.",
+                file=sys.stderr,
+            )
+            return 2
     if a.json:
         print(json.dumps(out, indent=1))
     else:

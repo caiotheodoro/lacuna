@@ -56,6 +56,12 @@ telemetry pipeline, in one rig, at those outage lengths. What goes with the row:
   other intervals on the share covered, the runs set aside as a tipping point,
   resampling, paired comparisons and the intervals' slack, as generated tables in
   `docs/STUDY5-SENSITIVITY.md`.
+- Two floors that know the rig, post hoc (D141; no criterion): the median hidden count of
+  the other pools' runs, and a line of the hidden count on the outage length fitted on
+  the other pools' runs. Neither is a method an auditor could run. On `s1` the
+  registered point is not shown to be more accurate than that line's, and the line's
+  interval covers less often; the tables, with the floors beside them, are in
+  `docs/STUDY5-OUTAGE-FLOOR.md` (`artifacts/robustness/study5-outage-floor.json`).
 - Two descriptions made after the verdicts were read (`artifacts/study5/posthoc.json`,
   D98; no criterion). The lower end of coverage stays at the bar up to a design effect
   of 4.05 from the shared sessions. Estimated later under a model (D112), the design
