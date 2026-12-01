@@ -1,0 +1,138 @@
+{
+ "about": "Written by scripts/study5_dependence2.py --kernels. The script run whole once per OpenBLAS kernel, each in its own process with one interpreter and numpy on one machine, and set against the artifact named by artifact_sha256. p_one_sided is set_aside_against_sessions.p_one_sided of the condition, the sealed study5_posthoc3.dependence's; the ends are the artifact's. Post hoc, as the artifact is. Not an artifact; no document reads a number from it.",
+ "artifact": "artifacts/robustness/study5-dependence-setaside.json",
+ "artifact_sha256": "27faf97c3ab607d6a2449763e77bfb749521c64c7bfbb49a8a1a7ae0ef4dc967",
+ "script_sha256": "86a316991aed0470eccae2ddc3e5fc0a5eb8cd74fd56d67610d102c5e7aac525",
+ "artifact_p_one_sided": {
+  "s1": 0.4452,
+  "s2": 0.3529
+ },
+ "ends": {
+  "s1": [
+   0.4449,
+   0.4455
+  ],
+  "s2": [
+   0.3506,
+   0.354
+  ]
+ },
+ "runs": [
+  {
+   "OPENBLAS_CORETYPE": null,
+   "ran": true,
+   "numerics": {
+    "python": "3.11.18",
+    "numpy": "2.4.6",
+    "machine": "x86_64",
+    "system": "Linux",
+    "blas_kernel": "Haswell"
+   },
+   "every_other_cell_is_the_artifact_s": true,
+   "p_one_sided": {
+    "s1": 0.4452,
+    "s2": 0.3529
+   }
+  },
+  {
+   "OPENBLAS_CORETYPE": "Prescott",
+   "ran": true,
+   "numerics": {
+    "python": "3.11.18",
+    "numpy": "2.4.6",
+    "machine": "x86_64",
+    "system": "Linux",
+    "blas_kernel": "Katmai"
+   },
+   "every_other_cell_is_the_artifact_s": true,
+   "p_one_sided": {
+    "s1": 0.4454,
+    "s2": 0.3522
+   }
+  },
+  {
+   "OPENBLAS_CORETYPE": "Core2",
+   "ran": true,
+   "numerics": {
+    "python": "3.11.18",
+    "numpy": "2.4.6",
+    "machine": "x86_64",
+    "system": "Linux",
+    "blas_kernel": "Katmai"
+   },
+   "every_other_cell_is_the_artifact_s": true,
+   "p_one_sided": {
+    "s1": 0.4454,
+    "s2": 0.3522
+   }
+  },
+  {
+   "OPENBLAS_CORETYPE": "Nehalem",
+   "ran": true,
+   "numerics": {
+    "python": "3.11.18",
+    "numpy": "2.4.6",
+    "machine": "x86_64",
+    "system": "Linux",
+    "blas_kernel": "Nehalem"
+   },
+   "every_other_cell_is_the_artifact_s": true,
+   "p_one_sided": {
+    "s1": 0.4454,
+    "s2": 0.3527
+   }
+  },
+  {
+   "OPENBLAS_CORETYPE": "Sandybridge",
+   "ran": true,
+   "numerics": {
+    "python": "3.11.18",
+    "numpy": "2.4.6",
+    "machine": "x86_64",
+    "system": "Linux",
+    "blas_kernel": "Sandybridge"
+   },
+   "every_other_cell_is_the_artifact_s": true,
+   "p_one_sided": {
+    "s1": 0.4452,
+    "s2": 0.3523
+   }
+  },
+  {
+   "OPENBLAS_CORETYPE": "Haswell",
+   "ran": true,
+   "numerics": {
+    "python": "3.11.18",
+    "numpy": "2.4.6",
+    "machine": "x86_64",
+    "system": "Linux",
+    "blas_kernel": "Haswell"
+   },
+   "every_other_cell_is_the_artifact_s": true,
+   "p_one_sided": {
+    "s1": 0.4452,
+    "s2": 0.3529
+   }
+  },
+  {
+   "OPENBLAS_CORETYPE": "Zen",
+   "ran": true,
+   "numerics": {
+    "python": "3.11.18",
+    "numpy": "2.4.6",
+    "machine": "x86_64",
+    "system": "Linux",
+    "blas_kernel": "Haswell"
+   },
+   "every_other_cell_is_the_artifact_s": true,
+   "p_one_sided": {
+    "s1": 0.4452,
+    "s2": 0.3529
+   }
+  },
+  {
+   "OPENBLAS_CORETYPE": "SkylakeX",
+   "ran": false
+  }
+ ]
+}

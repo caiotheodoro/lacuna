@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import itertools
 import json
@@ -24,6 +25,7 @@ POST6 = ROOT / "artifacts" / "robustness" / "study5-posthoc6.json"
 CONFIRM = ROOT / "artifacts" / "study5" / "confirm.json"
 DOC = ROOT / "docs" / "STUDY5-DEPENDENCE-2.md"
 FROZEN = ROOT / "tests" / "fixtures" / "frozen-sha256.json"
+KERNELS = ROOT / "tests" / "fixtures" / "repro"
 
 
 @pytest.fixture(scope="module")
@@ -33,10 +35,117 @@ def made(tmp_path_factory) -> tuple[dict, str]:
     return json.loads((d / "a.json").read_text()), (d / "a.md").read_text()
 
 
+_sessions = dep2.sessions_p
+_without_the_tied_p = dep2.without_the_tied_p
+
+
+def _inside_its_ties(s: dict) -> bool:
+    t = s["p_one_sided_over_its_ties"]
+    return t["p_one_sided_no_tie_counted"] <= s["p_one_sided"] <= t["p_one_sided_every_tie_counted"]
+
+
 def test_the_artifact_and_the_document_are_what_the_script_writes(made):
+    """Cell for cell, but for one p-value per condition, which must lie between its ends.
+
+    `set_aside_against_sessions.p_one_sided` is the sealed `study5_posthoc3.dependence`'s
+    and is decided by how a BLAS kernel rounds a sum where a permuted slope ties the
+    observed one: reruns of the committed script on one machine under other kernels, and
+    the project's CI, each gave another fourth decimal. The two ends the script
+    writes beside it do not move, and both the committed figure and this run's must be
+    inside them. Everything else, the ends included, is compared exactly.
+    """
     out, doc = made
-    assert json.loads(ARTIFACT.read_text()) == out
-    assert DOC.read_text() == doc == dep2.render(out)
+    committed = json.loads(ARTIFACT.read_text())
+    assert _without_the_tied_p(committed) == _without_the_tied_p(out)
+    for c in dep2.CONDITIONS:
+        for o in (committed, out):
+            assert _inside_its_ties(_sessions(o, c)), (c, _sessions(o, c))
+    assert doc == dep2.render(out)
+    assert DOC.read_text() == dep2.render(committed)
+
+
+def test_the_ties_of_the_sealed_test_are_counted_apart(made):
+    out, doc = made
+    n = out["permutations"]
+    for c in dep2.CONDITIONS:
+        s = _sessions(out, c)
+        t = s["p_one_sided_over_its_ties"]
+        lo, hi = t["p_one_sided_no_tie_counted"], t["p_one_sided_every_tie_counted"]
+        tied = t["permutations_tied_with_the_observed"]
+        assert s["permutations"] == n and t["tie_tolerance"] == dep2.TIE
+        # The observed arrangement is one of the permutations in spirit, and a binary
+        # outcome repeats it: there are ties, and the two ends differ by exactly them.
+        assert tied > 0 and lo < hi
+        assert abs((hi - lo) - tied / (n + 1)) < 1e-4
+        # Wide or narrow, neither end is a finding: both are far above any level.
+        assert lo > dep2.ALPHA
+        assert f"{dep2._p(lo)} to {dep2._p(hi)} ({tied} tied)" in doc
+    assert any("with no tolerance" in x for x in out["limits"])
+
+
+def test_a_tie_is_counted_or_not_and_the_ends_hold_it():
+    """On a small case made here: a 0/1 outcome, two pools, weights that repeat."""
+    rng = np.random.default_rng(5)
+    pool = np.array(["a"] * 8 + ["b"] * 8)
+    y = np.array([1.0, 0, 0, 0, 1, 0, 0, 0] * 2)
+    k = np.zeros((16, 16))
+    for lo in (0, 8):
+        m = rng.integers(0, 3, (8, 8)).astype(float)
+        k[lo : lo + 8, lo : lo + 8] = np.triu(m, 1) + np.triu(m, 1).T
+    sealed = dep2.post3.dependence(y, pool, k, seed=11)
+    t = dep2.p_over_ties(y, pool, k, 11)
+    assert t["permutations_tied_with_the_observed"] > 0
+    assert t["p_one_sided_no_tie_counted"] <= sealed["p_one_sided"]
+    assert sealed["p_one_sided"] <= t["p_one_sided_every_tie_counted"]
+    # An outcome with no variance within pools has nothing to permute and is refused.
+    with pytest.raises(SystemExit):
+        dep2.p_over_ties(np.ones(16), pool, k, 11)
+
+
+def test_the_reruns_under_other_kernels_are_inside_the_ends_and_equal_elsewhere():
+    """The records behind "one machine's figure": every kernel that ran, on each numpy."""
+    committed = json.loads(ARTIFACT.read_text())
+    records = sorted(KERNELS.glob("study5_dependence2_kernels*.json"))
+    assert len(records) >= 2
+    seen, builds = {c: set() for c in dep2.CONDITIONS}, set()
+    for path in records:
+        rec = json.loads(path.read_text())
+        assert "Post hoc" in rec["about"] and "Not an artifact" in rec["about"]
+        ran = [r for r in rec["runs"] if r["ran"]]
+        assert [r["OPENBLAS_CORETYPE"] for r in rec["runs"]] == list(dep2.CORETYPES)
+        assert len(ran) >= 5 and ran[0]["OPENBLAS_CORETYPE"] is None
+        builds |= {(r["numerics"]["python"], r["numerics"]["numpy"]) for r in ran}
+        for c in dep2.CONDITIONS:
+            t = _sessions(committed, c)["p_one_sided_over_its_ties"]
+            ends = [t["p_one_sided_no_tie_counted"], t["p_one_sided_every_tie_counted"]]
+            assert rec["ends"][c] == ends
+            assert rec["artifact_p_one_sided"][c] == _sessions(committed, c)["p_one_sided"]
+            for r in ran:
+                assert r["every_other_cell_is_the_artifact_s"] is True
+                assert ends[0] <= r["p_one_sided"][c] <= ends[1]
+                seen[c].add(r["p_one_sided"][c])
+    # More than one build, and the figure did move: the ends are not there for nothing.
+    assert len(builds) >= 2
+    assert all(len(v) > 1 for v in seen.values()), seen
+
+
+def test_a_p_outside_its_ends_or_another_cell_changed_is_refused(made):
+    out, _ = made
+    for c in dep2.CONDITIONS:
+        t = _sessions(out, c)["p_one_sided_over_its_ties"]
+        for bad in (
+            t["p_one_sided_no_tie_counted"] - 0.0001,
+            t["p_one_sided_every_tie_counted"] + 0.0001,
+        ):
+            moved = copy.deepcopy(out)
+            _sessions(moved, c)["p_one_sided"] = bad
+            assert not _inside_its_ties(_sessions(moved, c))
+        other = copy.deepcopy(out)
+        _sessions(other, c)["rho"] += 0.0001
+        assert _without_the_tied_p(other) != _without_the_tied_p(out)
+        ends = copy.deepcopy(out)
+        _sessions(ends, c)["p_one_sided_over_its_ties"]["p_one_sided_every_tie_counted"] += 0.01
+        assert _without_the_tied_p(ends) != _without_the_tied_p(out)
 
 
 def test_it_says_it_is_post_hoc_and_what_it_is_not(made):
@@ -204,14 +313,20 @@ def test_the_sealed_files_and_the_earlier_artifacts_are_read_and_not_written():
     for name in ("artifacts/study5/confirm.json", "artifacts/study5/posthoc3.json"):
         assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == frozen[name]
     source = (ROOT / "scripts" / "study5_dependence2.py").read_text()
-    assert source.count("write_text") == 2  # the artifact and the document, nothing else
+    # The artifact and the document; and, each only where its option names a path, the
+    # record of --kernels and what the arithmetic ran on. Nothing else.
+    assert source.count("write_text") == 4
+    assert source.count("a.out.write_text") == source.count("a.doc.write_text") == 1
+    assert source.count("a.kernels.write_text") == source.count("a.numerics.write_text") == 1
     out = str(dep2.OUT.relative_to(ROOT))
     assert "artifacts/study5/" not in out and dep2.OUT not in (D145, POST6)
     assert dep2.DOC.name != "STUDY5-DEPENDENCE.md"
 
 
-def test_the_decision_entry_quotes_the_artifact(made):
-    out, _ = made
+def test_the_decision_entry_quotes_the_artifact():
+    # The committed artifact, which the first test holds to a rerun: the entry quotes the
+    # p-value of the machine that made it, and a rerun's may differ inside its ties.
+    out = json.loads(ARTIFACT.read_text())
     text = (ROOT / "docs" / "DECISIONS.md").read_text()
     entry = text[text.index("**D159. ") :]
     for b in out["by_condition"].values():

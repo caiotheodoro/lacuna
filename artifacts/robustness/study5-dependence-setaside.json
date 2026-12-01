@@ -6,6 +6,7 @@
   "Part D places the errors of the runs set aside at values distinct from each other and from every kept run's error; a completion with new ties is not in the interval. It uses the overlap the plan gives a run set aside, and for some of those runs the containers' clock was far from the driver's, so the overlap as it happened is not known.",
   "Part D bounds Spearman's rho and its permutation p-value. It bounds no interval's coverage and no mean error; scripts/study5_sensitivity.py (D126) has the tipping point for coverage.",
   "Part D's two tests of whether being set aside went with the overlap or with the sessions have few runs set aside to work with; a p-value that is not small does not show that the set-aside was at random.",
+  "Part D's p-value of being set aside against the sessions is the sealed study5_posthoc3.dependence's, which counts a permuted slope equal to the observed one by a comparison of floating-point sums with no tolerance. Being set aside is 0 or 1, so some permutations give the observed slope again, and whether each is counted depends on the last bits of a sum, which change with the numpy build and the OpenBLAS kernel. The figure printed is one machine's; the two ends beside it, none of those permutations counted and all of them, do not move.",
   "Part E takes the order of the plan (scripts/study5_runs.py makes runs one at a time in that order) as the order made; no clock time of a run is read. Blocks of consecutive runs take out a drift that is slow against a block and nothing faster.",
   "Part F's estimate is D112's, under the additive session model, of the error as it is; where the error goes with the overlap that share of its variance is in the denominator too.",
   "A session whose weight depends on the outage, and a term for a pair of sessions, are still not examined. The overlap was chosen as a variable after the results were seen, which no p-value repairs. One rig."
@@ -48,7 +49,14 @@
      "rho": 0.0098,
      "p_one_sided": 0.4452,
      "permutations": 10000,
-     "seed": 20261203
+     "seed": 20261203,
+     "p_one_sided_over_its_ties": {
+      "what": "the sealed test's permutations made again and its ties counted apart: a permuted slope within tie_tolerance of the observed one is a tie, and the sealed comparison counts each tie or not by the last bits of a sum",
+      "tie_tolerance": 1e-09,
+      "permutations_tied_with_the_observed": 6,
+      "p_one_sided_no_tie_counted": 0.4449,
+      "p_one_sided_every_tie_counted": 0.4455
+     }
     }
    },
    "order_made": {
@@ -253,7 +261,14 @@
      "rho": 0.1569,
      "p_one_sided": 0.3529,
      "permutations": 10000,
-     "seed": 20271203
+     "seed": 20271203,
+     "p_one_sided_over_its_ties": {
+      "what": "the sealed test's permutations made again and its ties counted apart: a permuted slope within tie_tolerance of the observed one is a tie, and the sealed comparison counts each tie or not by the last bits of a sum",
+      "tie_tolerance": 1e-09,
+      "permutations_tied_with_the_observed": 34,
+      "p_one_sided_no_tie_counted": 0.3506,
+      "p_one_sided_every_tie_counted": 0.354
+     }
     }
    },
    "order_made": {

@@ -34,6 +34,11 @@ F. rho_s for these outcomes. D145 ran the share of variance carried by session t
    (`study5_posthoc3.dependence`, imported and not edited) is applied to each error.
 
     PYTHONPATH=src uv run python scripts/study5_dependence2.py
+
+One figure per condition is not one number over machines: the sealed test's p-value of
+being set aside against the sessions, where permutations tie the observed slope
+(`p_over_ties`). `--kernels FILE` runs the script under each OpenBLAS kernel and records
+what each gave (`tests/fixtures/repro/study5_dependence2_kernels*.json`).
 """
 
 from __future__ import annotations
@@ -65,6 +70,9 @@ PLACEMENTS = 2_000
 BLOCKS = (2, 4, 8)
 SEED = 20261202
 ALPHA = 0.05
+# Two permuted slopes nearer than this are one value: the same pairs of runs, summed in
+# another order. The nearest unequal slopes of this record are far apart against it.
+TIE = 1e-9
 NOTE = (
     "Post hoc (docs/DECISIONS.md D159): computed after the verdicts of study 5 were read, "
     "knowing the results, with no registered criterion. No verdict depends on it. It "
@@ -87,6 +95,13 @@ LIMITS = (
     "Part D's two tests of whether being set aside went with the overlap or with the "
     "sessions have few runs set aside to work with; a p-value that is not small does not "
     "show that the set-aside was at random.",
+    "Part D's p-value of being set aside against the sessions is the sealed "
+    "study5_posthoc3.dependence's, which counts a permuted slope equal to the observed one "
+    "by a comparison of floating-point sums with no tolerance. Being set aside is 0 or 1, "
+    "so some permutations give the observed slope again, and whether each is counted "
+    "depends on the last bits of a sum, which change with the numpy build and the "
+    "OpenBLAS kernel. The figure printed is one machine's; the two ends beside it, none "
+    "of those permutations counted and all of them, do not move.",
     "Part E takes the order of the plan (scripts/study5_runs.py makes runs one at a time "
     "in that order) as the order made; no clock time of a run is read. Blocks of "
     "consecutive runs take out a drift that is slow against a block and nothing faster.",
@@ -304,6 +319,51 @@ def placed_at_random(rows: list[dict], errors: list[float], seed: int) -> dict:
     }
 
 
+def p_over_ties(y: np.ndarray, pool: np.ndarray, k: np.ndarray, seed: int) -> dict:
+    """What `post3.dependence`'s one-sided p can be, over how its ties are counted.
+
+    The sealed function counts `permuted >= rho` on floating-point sums. Where a permuted
+    slope is the observed one (an outcome of 0 and 1 gives many), the comparison is decided
+    by the last bits of `c @ x @ c`, which differ between BLAS kernels, so the p-value it
+    returns is not one number over machines. This makes its permutations again, with its
+    own functions, seed and order of draws, and counts the ties apart: the p-value with
+    none of them counted and with all of them. Neither end depends on the last bits.
+    """
+    c = post3._centred(np.asarray(y, dtype=float), pool)
+    x, ss = post3._design(k, pool, study5_runs.SESSIONS)
+    names = np.unique(pool)
+    variance = float((c**2).sum() / sum((pool == p).sum() - 1 for p in names))
+    if variance <= 0:
+        raise SystemExit("no variance within pools: the sealed test compares nothing")
+    rho = post3.slope(c, x, ss) / variance
+    rng = np.random.default_rng(seed)
+    idx = [np.flatnonzero(pool == p) for p in names]
+    permuted = np.empty(post3.PERMUTATIONS)
+    for b in range(post3.PERMUTATIONS):
+        d = c.copy()
+        for i in idx:
+            d[i] = c[rng.permutation(i)]
+        permuted[b] = post3.slope(d, x, ss) / variance
+    gap = np.abs(permuted - rho)
+    tied = int((gap <= TIE).sum())
+    above = int((permuted > rho + TIE).sum())
+    apart = gap[gap > TIE]
+    if apart.size and float(apart.min()) < 1000 * TIE:
+        raise SystemExit("a permuted slope is too near the observed one to call tied or not")
+    n = post3.PERMUTATIONS
+    return {
+        "what": (
+            "the sealed test's permutations made again and its ties counted apart: a "
+            "permuted slope within tie_tolerance of the observed one is a tie, and the "
+            "sealed comparison counts each tie or not by the last bits of a sum"
+        ),
+        "tie_tolerance": TIE,
+        "permutations_tied_with_the_observed": tied,
+        "p_one_sided_no_tie_counted": _r((1 + above) / (n + 1)),
+        "p_one_sided_every_tie_counted": _r((1 + above + tied) / (n + 1)),
+    }
+
+
 def went_with(rows: list[dict], pools: dict[str, list], seed: int) -> dict:
     """Was being set aside related to the planned overlap, or to the sessions drawn?"""
     x = np.array([r["overlap"] for r in rows])
@@ -340,6 +400,7 @@ def went_with(rows: list[dict], pools: dict[str, list], seed: int) -> dict:
             "p_one_sided": s["p_one_sided"],
             "permutations": s["permutations"],
             "seed": s["seed"],
+            "p_one_sided_over_its_ties": p_over_ties(aside, pool, k, seed + 1),
         },
     }
 
@@ -513,6 +574,28 @@ def render(out: dict) -> str:
         )
     L += [
         "",
+        "The one-sided p against sessions is the sealed `study5_posthoc3.dependence`'s and "
+        "is one machine's figure: being set aside is 0 or 1, some permutations give the "
+        "observed slope again, and the sealed comparison counts each of those or not by "
+        "the last bits of a sum, which change with the numpy build and the OpenBLAS "
+        "kernel. With none of them counted and with all of them the p-value is: "
+        + "; ".join(
+            f"`{c}` {_p(t['p_one_sided_no_tie_counted'])} to "
+            f"{_p(t['p_one_sided_every_tie_counted'])} "
+            f"({t['permutations_tied_with_the_observed']} tied)"
+            for c, t in (
+                (
+                    c,
+                    b["did_being_set_aside_go_with_the_overlap_or_the_sessions"][
+                        "set_aside_against_sessions"
+                    ]["p_one_sided_over_its_ties"],
+                )
+                for c, b in out["by_condition"].items()
+            )
+        )
+        + ". Those ends are the same on every machine tried, and a rerun's figure lies "
+        "between them.",
+        "",
         "Those two tests have few runs set aside to work with, and a p-value that is not "
         "small does not show a set-aside at random. The bound below does not need one. "
         "Each run set aside is put back with its planned overlap and an error placed "
@@ -624,13 +707,110 @@ def render(out: dict) -> str:
     return "\n".join(L)
 
 
+# --- the same script under each arithmetic kernel -----------------------------------------
+
+# The kernels OpenBLAS can be told to use on x86_64; None is the one it picks for the
+# processor. One the library does not know, or the processor cannot run, is recorded as
+# not run.
+CORETYPES = (None, "Prescott", "Core2", "Nehalem", "Sandybridge", "Haswell", "Zen", "SkylakeX")
+
+
+def sessions_p(out: dict, c: str) -> dict:
+    w = out["by_condition"][c]["did_being_set_aside_go_with_the_overlap_or_the_sessions"]
+    return w["set_aside_against_sessions"]
+
+
+def without_the_tied_p(out: dict) -> dict:
+    """`out` with the one figure per condition that the sealed test's ties decide left out."""
+    less = json.loads(json.dumps(out))
+    for c in less["by_condition"]:
+        del sessions_p(less, c)["p_one_sided"]
+    return less
+
+
+def kernels(artifact: Path) -> dict:
+    """This script once per OpenBLAS kernel, each in its own process, set against `artifact`."""
+    import hashlib
+    import os
+    import subprocess
+    import tempfile
+
+    committed = json.loads(artifact.read_text())
+    with tempfile.TemporaryDirectory() as tmp:
+        started = []
+        for core in CORETYPES:
+            env = {k: v for k, v in os.environ.items() if k != "OPENBLAS_CORETYPE"}
+            if core:
+                env["OPENBLAS_CORETYPE"] = core
+            d = Path(tmp) / str(core)
+            d.mkdir()
+            cmd = [sys.executable, __file__, "--out", str(d / "a.json"), "--doc", str(d / "a.md")]
+            cmd += ["--numerics", str(d / "n.json")]
+            started.append((core, d, subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL)))
+        runs = []
+        for core, d, proc in started:
+            if proc.wait() != 0:
+                runs.append({"OPENBLAS_CORETYPE": core, "ran": False})
+                continue
+            out = json.loads((d / "a.json").read_text())
+            runs.append(
+                {
+                    "OPENBLAS_CORETYPE": core,
+                    "ran": True,
+                    "numerics": json.loads((d / "n.json").read_text()),
+                    "every_other_cell_is_the_artifact_s": without_the_tied_p(out)
+                    == without_the_tied_p(committed),
+                    "p_one_sided": {c: sessions_p(out, c)["p_one_sided"] for c in CONDITIONS},
+                }
+            )
+    return {
+        "about": (
+            "Written by scripts/study5_dependence2.py --kernels. The script run whole once "
+            "per OpenBLAS kernel, each in its own process with one interpreter and numpy "
+            "on one machine, and set against the artifact named by artifact_sha256. "
+            "p_one_sided is set_aside_against_sessions.p_one_sided of the condition, the "
+            "sealed study5_posthoc3.dependence's; the ends are the artifact's. Post hoc, "
+            "as the artifact is. Not an artifact; no document reads a number from it."
+        ),
+        "artifact": str(artifact.relative_to(ROOT)) if artifact.is_relative_to(ROOT) else None,
+        "artifact_sha256": hashlib.sha256(artifact.read_bytes()).hexdigest(),
+        "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "artifact_p_one_sided": {c: sessions_p(committed, c)["p_one_sided"] for c in CONDITIONS},
+        "ends": {
+            c: [
+                sessions_p(committed, c)["p_one_sided_over_its_ties"][key]
+                for key in ("p_one_sided_no_tie_counted", "p_one_sided_every_tie_counted")
+            ]
+            for c in CONDITIONS
+        },
+        "runs": runs,
+    }
+
+
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--analysis", type=Path, default=CONFIRM)
     p.add_argument("--pools", type=Path, default=study5_runs.POOLS_DIR)
     p.add_argument("--out", type=Path, default=OUT)
     p.add_argument("--doc", type=Path, default=DOC)
+    p.add_argument("--numerics", type=Path, help="also write what the arithmetic ran on, here")
+    p.add_argument(
+        "--kernels",
+        type=Path,
+        help="run the script under each OpenBLAS kernel, compare each with --out as it is "
+        "committed, write the record here; --out and --doc are read and not written",
+    )
     a = p.parse_args(argv)
+    if a.kernels:
+        record = kernels(a.out)
+        a.kernels.write_text(json.dumps(record, indent=1) + "\n")
+        for r in record["runs"]:
+            print(r["OPENBLAS_CORETYPE"], r.get("p_one_sided", "did not run"))
+        return
+    if a.numerics:
+        import thin_episodes
+
+        a.numerics.write_text(json.dumps(thin_episodes.numerics(), indent=1) + "\n")
     out = summarise(json.loads(a.analysis.read_text()), study5_runs.load_pools(a.pools))
     a.out.write_text(json.dumps(out, indent=1) + "\n")
     a.doc.write_text(render(out))
