@@ -368,6 +368,35 @@ def exact_part(confirm: dict, pools: dict[str, list], artifact: dict) -> tuple[d
     return {"cells": cells, "same_function_elsewhere": others}, here
 
 
+# --- for the tests of the two artifacts ----------------------------------------------------
+
+
+def pinned(out: dict, file: str, record: dict | None = None) -> dict:
+    """A copy of what a script gave on this machine, with each figure a kernel can move
+    set to the committed one, once the figure given is inside the cell's envelope.
+
+    `file` is the artifact's path from the root. A figure outside its envelope is a
+    ValueError, and no other cell is touched: a test that then compares the copy with the
+    committed artifact still fails on any other difference, on any kernel.
+    """
+    record = json.loads(OUT.read_text()) if record is None else record
+    rows = [{"file": str(ARTIFACT.relative_to(ROOT)), **c} for c in record["cells"]]
+    rows += record["same_function_elsewhere"]
+    out = json.loads(json.dumps(out))
+    for row in rows:
+        if row["file"] != file or not row["kernel_can_move_the_figure"]:
+            continue
+        *path, last = row["cell"].split("/")
+        at = _at(out, path)
+        e = row["envelope"]
+        if not e["lowest"] <= at[last] <= e["highest"]:
+            raise ValueError(
+                f"{row['cell']}: {at[last]} is outside {e['lowest']} to {e['highest']}"
+            )
+        at[last] = e["committed"]
+    return out
+
+
 # --- one process per kernel ---------------------------------------------------------------
 
 

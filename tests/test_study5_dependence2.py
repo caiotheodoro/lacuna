@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import study5_dependence2 as dep2  # noqa: E402
+import study5_dependence2_kernels as kern  # noqa: E402
 import study5_posthoc6 as post6  # noqa: E402
 import study5_runs  # noqa: E402
 
@@ -27,16 +28,39 @@ FROZEN = ROOT / "tests" / "fixtures" / "frozen-sha256.json"
 
 
 @pytest.fixture(scope="module")
-def made(tmp_path_factory) -> tuple[dict, str]:
+def wrote(tmp_path_factory) -> tuple[dict, str]:
+    """What the script writes on this machine, as it writes it."""
     d = tmp_path_factory.mktemp("dependence2")
     dep2.main(["--out", str(d / "a.json"), "--doc", str(d / "a.md")])
     return json.loads((d / "a.json").read_text()), (d / "a.md").read_text()
 
 
-def test_the_artifact_and_the_document_are_what_the_script_writes(made):
-    out, doc = made
+@pytest.fixture(scope="module")
+def made(wrote) -> tuple[dict, str]:
+    """The same with the two figures a BLAS kernel can move set to the committed ones,
+    once each is inside the envelope its ties allow (D169): the sealed function they come
+    from counts a tied permutation by the kernel's last bit. A figure outside its envelope
+    fails here, and no other cell is touched."""
+    out, _ = wrote
+    out = kern.pinned(out, str(ARTIFACT.relative_to(ROOT)))
+    return out, dep2.render(out)
+
+
+def test_the_artifact_and_the_document_are_what_the_script_writes(wrote, made):
+    """Cell for cell, on any kernel, but for the two figures of D169, which are held to
+    their envelopes; on a kernel that gives the committed two, byte for byte."""
+    (raw, raw_doc), (out, doc) = wrote, made
+    assert raw_doc == dep2.render(raw)
     assert json.loads(ARTIFACT.read_text()) == out
-    assert DOC.read_text() == doc == dep2.render(out)
+    assert DOC.read_text() == doc
+    moved = [p for p in kern._differing(raw, out)]
+    assert {"/".join(p) for p in moved} <= {
+        f"by_condition/{c}/did_being_set_aside_go_with_the_overlap_or_the_sessions/"
+        "set_aside_against_sessions/p_one_sided"
+        for c in dep2.CONDITIONS
+    }
+    if not moved:
+        assert raw_doc == DOC.read_text()
 
 
 def test_it_says_it_is_post_hoc_and_what_it_is_not(made):
