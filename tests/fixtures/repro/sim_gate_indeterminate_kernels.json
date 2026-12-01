@@ -1,0 +1,909 @@
+{
+ "about": "Written by scripts/sim_gate_indeterminate.py --kernels. --recheck of the record named by record_sha256, once per OpenBLAS kernel, each in its own process on the machine described. Not an artifact.",
+ "commit": "ef56b0ea43bbd514c3b6acb8387d100be7d8100e",
+ "machine": {
+  "system": "Linux",
+  "machine": "x86_64",
+  "python": "3.15.2",
+  "numpy": "2.5.4"
+ },
+ "record_sha256": "88a8584108ec682711fafda67710965a265a884c4acdef526937b3eb3c1a6a04",
+ "runs": [
+  {
+   "OPENBLAS_CORETYPE": null,
+   "ran": true,
+   "tables": {
+    "l0_auditor_copies_trace": {
+     "tables": {
+      "71": {
+       "bounded_in_record": true,
+       "bounded_now": true,
+       "lc_interval_now": [
+        200.0,
+        205.02499999999986
+       ],
+       "points_now": [
+        200.4162866479013,
+        200.00000000008907,
+        201.37777777777782,
+        200.41618497109826,
+        202.54322323682686,
+        200.00000000008765,
+        201.41176470588246,
+        202.22389232807924
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+       ]
+      },
+      "241": {
+       "bounded_in_record": true,
+       "bounded_now": true,
+       "lc_interval_now": [
+        199.0,
+        202.0
+       ],
+       "points_now": [
+        199.214423529227,
+        199.00000000002942,
+        199.7361111111112,
+        199.21348314606743,
+        200.97366590559722,
+        199.00000000002876,
+        199.74509803921572,
+        201.3228815100402
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+       ]
+      },
+      "269": {
+       "bounded_in_record": true,
+       "bounded_now": true,
+       "lc_interval_now": [
+        200.0,
+        218.0
+       ],
+       "points_now": [
+        200.41989053786452,
+        200.00000000010107,
+        201.25179856115082,
+        200.56024096385542,
+        203.0223138462262,
+        200.00000000016,
+        201.8599999999998,
+        206.37789656051584
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+       ]
+      }
+     },
+     "decisions_changed": 0,
+     "gives_the_committed_summary_if_the_rest_is_as_in_the_record": false
+    },
+    "l2_env_blind": {
+     "tables": {
+      "346": {
+       "bounded_in_record": false,
+       "bounded_now": false,
+       "lc_interval_now": null,
+       "points_now": [
+        171.7925843063862,
+        175.35353535353534,
+        169.045871559633,
+        171.9512195121951,
+        170.1666666666665,
+        176.99999999999997,
+        168.99999999999994,
+        170.54166666666654
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ]
+      }
+     },
+     "decisions_changed": 0,
+     "gives_the_committed_summary_if_the_rest_is_as_in_the_record": false
+    }
+   }
+  },
+  {
+   "OPENBLAS_CORETYPE": "Prescott",
+   "ran": true,
+   "tables": {
+    "l0_auditor_copies_trace": {
+     "tables": {
+      "71": {
+       "bounded_in_record": true,
+       "bounded_now": true,
+       "lc_interval_now": [
+        200.0,
+        205.02499999999986
+       ],
+       "points_now": [
+        200.41628664790127,
+        200.00000000008924,
+        201.37777777777757,
+        200.41618497109826,
+        202.1723582128157,
+        200.0000000000885,
+        201.41176470588255,
+        201.57311733941708
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+       ]
+      },
+      "241": {
+       "bounded_in_record": true,
+       "bounded_now": true,
+       "lc_interval_now": [
+        199.0,
+        202.0
+       ],
+       "points_now": [
+        199.214423529227,
+        199.0000000000295,
+        199.73611111111123,
+        199.2134831460674,
+        200.4550811511379,
+        199.00000000002908,
+        199.74509803921538,
+        202.32351957642751
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+       ]
+      },
+      "269": {
+       "bounded_in_record": true,
+       "bounded_now": true,
+       "lc_interval_now": [
+        200.0,
+        218.0
+       ],
+       "points_now": [
+        200.41989053786452,
+        200.00000000010115,
+        201.25179856115093,
+        200.5602409638554,
+        203.02850513339024,
+        200.00000000016036,
+        201.86000000000013,
+        203.4257720729186
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+       ]
+      }
+     },
+     "decisions_changed": 0,
+     "gives_the_committed_summary_if_the_rest_is_as_in_the_record": false
+    },
+    "l2_env_blind": {
+     "tables": {
+      "346": {
+       "bounded_in_record": false,
+       "bounded_now": true,
+       "lc_interval_now": [
+        169.0,
+        194.0
+       ],
+       "points_now": [
+        171.7925843063862,
+        175.3535353535354,
+        169.04587155963304,
+        171.9512195121951,
+        170.16666666666663,
+        177.0,
+        169.0000000000001,
+        170.54166666666686
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ]
+      }
+     },
+     "decisions_changed": 1,
+     "gives_the_committed_summary_if_the_rest_is_as_in_the_record": false
+    }
+   }
+  },
+  {
+   "OPENBLAS_CORETYPE": "Core2",
+   "ran": true,
+   "tables": {
+    "l0_auditor_copies_trace": {
+     "tables": {
+      "71": {
+       "bounded_in_record": true,
+       "bounded_now": true,
+       "lc_interval_now": [
+        200.0,
+        205.02499999999986
+       ],
+       "points_now": [
+        200.41628664790127,
+        200.00000000008924,
+        201.37777777777757,
+        200.41618497109826,
+        202.1723582128157,
+        200.0000000000885,
+        201.41176470588255,
+        201.57311733941708
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+       ]
+      },
+      "241": {
+       "bounded_in_record": true,
+       "bounded_now": true,
+       "lc_interval_now": [
+        199.0,
+        202.0
+       ],
+       "points_now": [
+        199.214423529227,
+        199.0000000000295,
+        199.73611111111123,
+        199.2134831460674,
+        200.4550811511379,
+        199.00000000002908,
+        199.74509803921538,
+        202.32351957642751
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+       ]
+      },
+      "269": {
+       "bounded_in_record": true,
+       "bounded_now": true,
+       "lc_interval_now": [
+        200.0,
+        218.0
+       ],
+       "points_now": [
+        200.41989053786452,
+        200.00000000010115,
+        201.25179856115093,
+        200.5602409638554,
+        203.02850513339024,
+        200.00000000016036,
+        201.86000000000013,
+        203.4257720729186
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+       ]
+      }
+     },
+     "decisions_changed": 0,
+     "gives_the_committed_summary_if_the_rest_is_as_in_the_record": false
+    },
+    "l2_env_blind": {
+     "tables": {
+      "346": {
+       "bounded_in_record": false,
+       "bounded_now": true,
+       "lc_interval_now": [
+        169.0,
+        194.0
+       ],
+       "points_now": [
+        171.7925843063862,
+        175.3535353535354,
+        169.04587155963304,
+        171.9512195121951,
+        170.16666666666663,
+        177.0,
+        169.0000000000001,
+        170.54166666666686
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ]
+      }
+     },
+     "decisions_changed": 1,
+     "gives_the_committed_summary_if_the_rest_is_as_in_the_record": false
+    }
+   }
+  },
+  {
+   "OPENBLAS_CORETYPE": "Nehalem",
+   "ran": true,
+   "tables": {
+    "l0_auditor_copies_trace": {
+     "tables": {
+      "71": {
+       "bounded_in_record": true,
+       "bounded_now": true,
+       "lc_interval_now": [
+        200.0,
+        205.02499999999986
+       ],
+       "points_now": [
+        200.41628664790127,
+        200.00000000008924,
+        201.37777777777757,
+        200.41618497109826,
+        204.46735995239655,
+        200.00000000008842,
+        201.41176470588235,
+        204.1566079308625
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+       ]
+      },
+      "241": {
+       "bounded_in_record": true,
+       "bounded_now": true,
+       "lc_interval_now": [
+        199.0,
+        202.0
+       ],
+       "points_now": [
+        199.214423529227,
+        199.0000000000295,
+        199.73611111111123,
+        199.2134831460674,
+        201.48051454438502,
+        199.00000000002876,
+        199.7450980392155,
+        201.7757701661904
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+       ]
+      },
+      "269": {
+       "bounded_in_record": true,
+       "bounded_now": true,
+       "lc_interval_now": [
+        200.0,
+        218.0
+       ],
+       "points_now": [
+        200.41989053786452,
+        200.00000000010115,
+        201.25179856115093,
+        200.5602409638554,
+        203.01848134476185,
+        200.00000000015976,
+        201.86000000000058,
+        204.14190581441434
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+       ]
+      }
+     },
+     "decisions_changed": 0,
+     "gives_the_committed_summary_if_the_rest_is_as_in_the_record": false
+    },
+    "l2_env_blind": {
+     "tables": {
+      "346": {
+       "bounded_in_record": false,
+       "bounded_now": true,
+       "lc_interval_now": [
+        169.0,
+        194.0
+       ],
+       "points_now": [
+        171.7925843063862,
+        175.3535353535354,
+        169.04587155963304,
+        171.9512195121951,
+        170.16666666666652,
+        177.00000000000014,
+        169.0,
+        170.5416666666667
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ]
+      }
+     },
+     "decisions_changed": 1,
+     "gives_the_committed_summary_if_the_rest_is_as_in_the_record": false
+    }
+   }
+  },
+  {
+   "OPENBLAS_CORETYPE": "Sandybridge",
+   "ran": true,
+   "tables": {
+    "l0_auditor_copies_trace": {
+     "tables": {
+      "71": {
+       "bounded_in_record": true,
+       "bounded_now": false,
+       "lc_interval_now": null,
+       "points_now": [
+        200.4162866479013,
+        200.00000000008905,
+        201.3777777777777,
+        200.41618497109826,
+        208.1555530863855,
+        200.00000000008788,
+        201.4117647058821,
+        202.7001506903671
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+       ]
+      },
+      "241": {
+       "bounded_in_record": true,
+       "bounded_now": false,
+       "lc_interval_now": null,
+       "points_now": [
+        199.214423529227,
+        199.00000000002908,
+        199.73611111111111,
+        199.2134831460674,
+        202.04046838207444,
+        199.0000000000286,
+        199.74509803921566,
+        200.46431286256745
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+       ]
+      },
+      "269": {
+       "bounded_in_record": true,
+       "bounded_now": true,
+       "lc_interval_now": [
+        200.0,
+        218.0
+       ],
+       "points_now": [
+        200.41989053786452,
+        200.0000000001013,
+        201.25179856115108,
+        200.56024096385542,
+        203.02186253046966,
+        200.0000000001601,
+        201.8600000000008,
+        203.4818898136731
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+       ]
+      }
+     },
+     "decisions_changed": 2,
+     "gives_the_committed_summary_if_the_rest_is_as_in_the_record": false
+    },
+    "l2_env_blind": {
+     "tables": {
+      "346": {
+       "bounded_in_record": false,
+       "bounded_now": false,
+       "lc_interval_now": null,
+       "points_now": [
+        171.7925843063862,
+        175.35353535353534,
+        169.04587155963307,
+        171.95121951219517,
+        170.16666666666652,
+        176.99999999999994,
+        168.99999999999997,
+        170.54166666666669
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ]
+      }
+     },
+     "decisions_changed": 0,
+     "gives_the_committed_summary_if_the_rest_is_as_in_the_record": false
+    }
+   }
+  },
+  {
+   "OPENBLAS_CORETYPE": "Haswell",
+   "ran": true,
+   "tables": {
+    "l0_auditor_copies_trace": {
+     "tables": {
+      "71": {
+       "bounded_in_record": true,
+       "bounded_now": true,
+       "lc_interval_now": [
+        200.0,
+        205.02499999999986
+       ],
+       "points_now": [
+        200.4162866479013,
+        200.00000000008907,
+        201.37777777777782,
+        200.41618497109826,
+        202.54322323682686,
+        200.00000000008765,
+        201.41176470588246,
+        202.22389232807924
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+       ]
+      },
+      "241": {
+       "bounded_in_record": true,
+       "bounded_now": true,
+       "lc_interval_now": [
+        199.0,
+        202.0
+       ],
+       "points_now": [
+        199.214423529227,
+        199.00000000002942,
+        199.7361111111112,
+        199.21348314606743,
+        200.97366590559722,
+        199.00000000002876,
+        199.74509803921572,
+        201.3228815100402
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+       ]
+      },
+      "269": {
+       "bounded_in_record": true,
+       "bounded_now": true,
+       "lc_interval_now": [
+        200.0,
+        218.0
+       ],
+       "points_now": [
+        200.41989053786452,
+        200.00000000010107,
+        201.25179856115082,
+        200.56024096385542,
+        203.0223138462262,
+        200.00000000016,
+        201.8599999999998,
+        206.37789656051584
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+       ]
+      }
+     },
+     "decisions_changed": 0,
+     "gives_the_committed_summary_if_the_rest_is_as_in_the_record": false
+    },
+    "l2_env_blind": {
+     "tables": {
+      "346": {
+       "bounded_in_record": false,
+       "bounded_now": false,
+       "lc_interval_now": null,
+       "points_now": [
+        171.7925843063862,
+        175.35353535353534,
+        169.045871559633,
+        171.9512195121951,
+        170.1666666666665,
+        176.99999999999997,
+        168.99999999999994,
+        170.54166666666654
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ]
+      }
+     },
+     "decisions_changed": 0,
+     "gives_the_committed_summary_if_the_rest_is_as_in_the_record": false
+    }
+   }
+  },
+  {
+   "OPENBLAS_CORETYPE": "Zen",
+   "ran": true,
+   "tables": {
+    "l0_auditor_copies_trace": {
+     "tables": {
+      "71": {
+       "bounded_in_record": true,
+       "bounded_now": true,
+       "lc_interval_now": [
+        200.0,
+        205.02499999999986
+       ],
+       "points_now": [
+        200.4162866479013,
+        200.00000000008907,
+        201.37777777777782,
+        200.41618497109826,
+        202.54322323682686,
+        200.00000000008765,
+        201.41176470588246,
+        202.22389232807924
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+       ]
+      },
+      "241": {
+       "bounded_in_record": true,
+       "bounded_now": true,
+       "lc_interval_now": [
+        199.0,
+        202.0
+       ],
+       "points_now": [
+        199.214423529227,
+        199.00000000002942,
+        199.7361111111112,
+        199.21348314606743,
+        200.97366590559722,
+        199.00000000002876,
+        199.74509803921572,
+        201.3228815100402
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+       ]
+      },
+      "269": {
+       "bounded_in_record": true,
+       "bounded_now": true,
+       "lc_interval_now": [
+        200.0,
+        218.0
+       ],
+       "points_now": [
+        200.41989053786452,
+        200.00000000010107,
+        201.25179856115082,
+        200.56024096385542,
+        203.0223138462262,
+        200.00000000016,
+        201.8599999999998,
+        206.37789656051584
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+       ]
+      }
+     },
+     "decisions_changed": 0,
+     "gives_the_committed_summary_if_the_rest_is_as_in_the_record": false
+    },
+    "l2_env_blind": {
+     "tables": {
+      "346": {
+       "bounded_in_record": false,
+       "bounded_now": false,
+       "lc_interval_now": null,
+       "points_now": [
+        171.7925843063862,
+        175.35353535353534,
+        169.045871559633,
+        171.9512195121951,
+        170.1666666666665,
+        176.99999999999997,
+        168.99999999999994,
+        170.54166666666654
+       ],
+       "indeterminate": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+       ]
+      }
+     },
+     "decisions_changed": 0,
+     "gives_the_committed_summary_if_the_rest_is_as_in_the_record": false
+    }
+   }
+  },
+  {
+   "OPENBLAS_CORETYPE": "SkylakeX",
+   "ran": false
+  }
+ ]
+}
