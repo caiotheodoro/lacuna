@@ -298,6 +298,30 @@ Not checked by it: `ll_sa_hom_sig` (the record does not hold its tables), the
 dispersion, and the estimators that choose a model, which have no closed form here and
 which the section above found to move.
 
+## Two figures of D159's artifact that a BLAS kernel moves (D169, post hoc)
+
+`artifacts/robustness/study5-dependence-setaside.json` (D159) is the file one OpenBLAS
+kernel gives. Two of its cells, `set_aside_against_sessions.p_one_sided` in `s1` and in
+`s2`, come from a sealed function that counts a permutation tied with the observed
+statistic by the last bit of two matrix products, and another kernel counts another
+number of the ties. `scripts/study5_dependence2_kernels.py` makes the count in whole
+numbers, which no kernel changes, and gives for each cell the p-value with every tie
+counted and with none. The record is
+`tests/fixtures/repro/study5_dependence2_kernels.json`: its `cells` hold the ties and
+the envelopes, its `kernels` what each kernel of one machine gave on the date it names.
+A clone checks the exact part with
+
+```bash
+PYTHONPATH=src uv run python scripts/study5_dependence2_kernels.py --check
+```
+
+and `--kernels` makes the kernel runs again on the machine at hand.
+`tests/test_study5_dependence2.py` compares every cell of the artifact with what the
+script writes on the machine that runs it, and holds those two to their envelopes; so
+does `tests/test_study5_dependence.py` for one figure of D145's artifact that has a
+single tie and that no kernel tried has moved. Not checked: an arm64 machine, macOS,
+another numpy, a BLAS that is not OpenBLAS, and CI.
+
 ## What a clone cannot regenerate
 
 - The live episodes (`artifacts/episodes/`) and the study-5 rig runs came from models
