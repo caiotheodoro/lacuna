@@ -179,7 +179,7 @@ def test_a_recorded_report_claims_no_more_than_its_steps(path):
     assert "/home/" not in path.read_text() and "/Users/" not in path.read_text()
 
 
-# --lanes, the state a stopped run leaves, and the declared environment (D169).
+# --lanes, the state a stopped run leaves, and the declared environment (D176).
 
 
 def _toy(name: str, code: str = "pass", regenerates: bool = False):

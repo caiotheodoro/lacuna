@@ -55,7 +55,7 @@ against the built `dataset/` under a time limit of its own
 `--lanes`.
 
 `--lanes` runs the same steps in up to four clones of the commit at once instead of
-one after another in one (D169). The steps that regenerate and build (`install`, `lint`,
+one after another in one (D176). The steps that regenerate and build (`install`, `lint`,
 `privacy-gate`, `card`, `tables`, `figures`, `paper`, `paper-check`, `dist-check`) stay
 together in one clone, in that order; `test`, `repro-headline` and `dataset` get a clone
 each, and each of those clones is given its own `make install`, held to the rule of the
