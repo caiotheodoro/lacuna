@@ -6,7 +6,11 @@ rerun of each gave on the machine that made it, read from the rerun's own files:
 
     sim        a sweep written elsewhere (`scripts/sim_coverage.py --out FILE`), compared
                with artifacts/sim_coverage.json: byte-identical or not, and if not, how
-               many leaves differ and the largest absolute difference
+               many leaves differ and the largest absolute difference. With --timing
+               (the file `scripts/sim_coverage.py --timing` wrote) or --log (the run's
+               captured output, whose last line carries the seconds) the record also
+               says how long the rerun took on that machine: wall-clock and CPU seconds
+               of the command, not effort
     rig-smoke  a run of `make rig-smoke` (artifacts/rig/runs/smoke): the commit, the
                config hashes, the image digests, the parameters, the counts the target
                prints and the integrity check
@@ -14,7 +18,8 @@ rerun of each gave on the machine that made it, read from the rerun's own files:
 The records are fixtures, not artifacts: no number in the paper, the README or the card
 is sourced from them. `tests/test_repro_record.py` holds each to the tree it describes.
 
-Usage: uv run python scripts/repro_record.py sim --rerun FILE [--out FILE]
+Usage: uv run python scripts/repro_record.py sim --rerun FILE [--timing FILE | --log FILE]
+                                                   [--note TEXT] [--out FILE]
        uv run python scripts/repro_record.py rig-smoke [--run DIR] [--note TEXT] [--out FILE]
 """
 
@@ -24,6 +29,7 @@ import argparse
 import hashlib
 import json
 import platform
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -84,8 +90,37 @@ def head() -> str:
     ).stdout.strip()
 
 
-def sim_record(rerun: Path) -> dict:
+WROTE_IN = re.compile(r"^wrote \S+ in ([0-9]+(?:\.[0-9]+)?)s$", re.M)
+GNU_TIME = {
+    "elapsed_wall_clock": re.compile(r"Elapsed \(wall clock\) time.*: ([0-9:.]+)$", re.M),
+    "user_seconds": re.compile(r"User time \(seconds\): ([0-9.]+)$", re.M),
+    "system_seconds": re.compile(r"System time \(seconds\): ([0-9.]+)$", re.M),
+    "percent_of_cpu": re.compile(r"Percent of CPU this job got: ([0-9]+)%$", re.M),
+}
+
+
+def timing_from_log(text: str) -> dict:
+    """What the plain sweep's own output says it took: the seconds on its last line and,
+    if the run was under GNU `time -v`, that report's lines. No path is kept."""
+    wrote = WROTE_IN.findall(text)
+    if len(wrote) != 1:
+        raise SystemExit("the log does not hold exactly one 'wrote FILE in Ns' line")
+    out: dict = {"mode": "serial", "jobs": 1, "wall_seconds_this_session": float(wrote[0])}
+    gnu = {k: m.group(1) for k, rx in GNU_TIME.items() if (m := rx.search(text))}
+    if gnu:
+        out["gnu_time"] = {k: v if k == "elapsed_wall_clock" else float(v) for k, v in gnu.items()}
+    return out
+
+
+def sim_record(
+    rerun: Path, timing: Path | None = None, log: Path | None = None, note: str | None = None
+) -> dict:
     committed, again = json.loads(SIM.read_text()), json.loads(rerun.read_text())
+    took = None
+    if timing:
+        took = json.loads(timing.read_text())
+    elif log:
+        took = timing_from_log(log.read_text())
     return {
         "about": "Written by scripts/repro_record.py sim. A rerun of the simulator sweep "
         "compared with artifacts/sim_coverage.json. Not an artifact.",
@@ -97,6 +132,8 @@ def sim_record(rerun: Path) -> dict:
         "rerun_sha256": sha256(rerun),
         "byte_identical": SIM.read_bytes() == rerun.read_bytes(),
         "difference": compare(committed, again),
+        "note": note,
+        "timing": took,
     }
 
 
@@ -133,13 +170,20 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="what", required=True)
     s = sub.add_parser("sim")
     s.add_argument("--rerun", type=Path, required=True)
+    how = s.add_mutually_exclusive_group()
+    how.add_argument("--timing", type=Path, help="written by sim_coverage.py --timing")
+    how.add_argument("--log", type=Path, help="the plain sweep's captured output")
+    s.add_argument("--note")
     s.add_argument("--out", type=Path, default=FIXTURES / "sim_rerun.json")
     r = sub.add_parser("rig-smoke")
     r.add_argument("--run", type=Path, default=ROOT / "artifacts" / "rig" / "runs" / "smoke")
     r.add_argument("--note")
     r.add_argument("--out", type=Path, default=FIXTURES / "rig_smoke.json")
     args = ap.parse_args(argv)
-    record = sim_record(args.rerun) if args.what == "sim" else rig_record(args.run, args.note)
+    if args.what == "sim":
+        record = sim_record(args.rerun, args.timing, args.log, args.note)
+    else:
+        record = rig_record(args.run, args.note)
     args.out.write_text(json.dumps(record, indent=1) + "\n")
     print(f"wrote {args.out}")
     return 0

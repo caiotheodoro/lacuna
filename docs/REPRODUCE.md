@@ -84,6 +84,7 @@ What passed, what was fixed and what did not finish:
 | `make repro-fresh` at `d2bf463` | install, lint, test, privacy-gate, card, tables, figures, paper, paper-check and dist-check passed; `repro-headline` and `dataset` had not finished when the work was stopped | none committed: no report is written until the run ends |
 | `make dataset` | the build stopped at three unplaced wave-1 artifacts; fixed in `265db20`. After the fix the build and the release check pass; the publish dry-run's own run of the dataset tests hit its 1800 s limit (`scripts/publish_dataset.py`) with three other jobs on the machine. Not passed | none |
 | `make sim` | a rerun at 500 reps, seed 2026 had not finished after about an hour on one core and was not compared with `artifacts/sim_coverage.json`. Not reproduced, not refuted | none |
+| `make sim`, again (D142) | not finished a second time, on a machine shared with many other jobs: the plain run was stopped after about an hour, and a resumable run (`make sim-resume`, new in D142) was stopped by a limit on the work with its checkpoint partly filled. No whole sweep was compared with `artifacts/sim_coverage.json`. Not reproduced, not refuted | `tests/fixtures/repro/sim_profile.json` (where the time goes, CPU seconds; a profile, not a rerun) |
 
 Friction that is the machine's, not the repository's:
 
