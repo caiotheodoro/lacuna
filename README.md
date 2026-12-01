@@ -243,7 +243,7 @@ trail is in `docs/DECISIONS.md` (D44–D54, D61–D73, D92–D95).
 
 ## Run
 
-Needs `uv` and `Python >= 3.11`. `make sim` is a 500-rep coverage sweep (~6 min).
+Needs `uv` and `Python >= 3.11`. `make sim` is a 500-rep coverage sweep. The one whole run on record took about an hour of processor time (`replicate_cpu_seconds_total` in `tests/fixtures/repro/sim_rerun_checkpointed.json`); `make sim-resume` is the same sweep on several processes and can be stopped and restarted.
 
 The registered confirmatory analysis needs `--bootstrap-episodes`; without it `ll_bic` at
 `fin_mid` covers 0.90, not 0.94 (`artifacts/thinning/confirm-heldout-fixed-episodes.json`).
