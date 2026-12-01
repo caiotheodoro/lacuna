@@ -2,10 +2,10 @@
  "about": "Written by paper/build_manifest.py after a build. Hashes are SHA-256.",
  "pdf": {
   "file": "lacuna-v1.pdf",
-  "sha256": "a8241d4fd5092656a831f24b7bd3e364149aba42349ba136a1c6ca5fec80722a",
+  "sha256": "4aac8e9f2e1e5d10d60249abcec53d24b0af0cc982c5c6f5c5e9434044323cf2",
   "bytes": 205858
  },
- "source_date_epoch": 1796092014,
+ "source_date_epoch": 1796098448,
  "sources": {
   "figures/fig_failure_map.pdf": "b0162e4a997753081e02ce4941e4e2e2d49d5ff33045594ec55ac1c24122f235",
   "figures/fig_study5_results.pdf": "902912cb6e8d817eeb038c06bde19196046aeced6ad8306b69fdee6cd70c5dc6",
