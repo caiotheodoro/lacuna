@@ -1,0 +1,135 @@
+{
+ "about": "Written by scripts/fresh_clone_repro.py. Seconds are wall-clock on this machine. `reproduced` covers the steps in `scope` and no others.",
+ "commit": "61f205b952e98275d3e014ac4d4a7bf44b54a31b",
+ "source_worktree_dirty": false,
+ "verdict": "unfinished",
+ "exit_status": 3,
+ "scope": [
+  "install",
+  "lint",
+  "privacy-gate",
+  "card",
+  "tables",
+  "figures",
+  "paper",
+  "paper-check",
+  "dist-check",
+  "dataset"
+ ],
+ "not_requested": [],
+ "pending": [
+  "test",
+  "repro-headline"
+ ],
+ "lanes": true,
+ "lane_installs": [],
+ "declared_environment": {
+  "LACUNA_DATASET_TESTS_TIMEOUT": "10800",
+  "LACUNA_DATASET_TESTS_SHARDS": "4"
+ },
+ "steps": [
+  {
+   "step": "install",
+   "command": "make install",
+   "seconds": 1.2,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "lint",
+   "command": "make lint",
+   "seconds": 0.8,
+   "exit_status": 0,
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "privacy-gate",
+   "command": "make privacy-gate",
+   "seconds": 0.5,
+   "exit_status": 0,
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "card",
+   "command": "make card",
+   "seconds": 0.3,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "tables",
+   "command": "uv run python scripts/paper_tables.py",
+   "seconds": 3.5,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "figures",
+   "command": "uv run --group paper python scripts/paper_figures.py",
+   "seconds": 22.8,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "paper",
+   "command": "make paper",
+   "seconds": 33.1,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "paper-check",
+   "command": "make paper-check",
+   "seconds": 156.0,
+   "exit_status": 0,
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "dist-check",
+   "command": "make dist-check",
+   "seconds": 29.0,
+   "exit_status": 0,
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "dataset",
+   "command": "make dataset",
+   "seconds": 1900.4,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "output_tail": [
+    "    34.3KB  results/thinning/long-30.bootstrap.json",
+    "    30.4KB  results/thinning/long-30.json",
+    "    19.5KB  results/thinning/transfer-falsepos.json",
+    "    17.8KB  results/thinning/transfer-scripted-24.json",
+    "    17.4KB  results/thinning/transfer-scripted.json",
+    "    17.8KB  results/thinning/transfer.json",
+    "      619B  results/transfer_hypotheses.json",
+    "    22.9KB  runs.jsonl",
+    "   966.7KB  s5-runs.jsonl",
+    "     3.6KB  scripts/loss_sim.py",
+    "",
+    "pre-upload re-scan: [PASS] 77 files clean; 208 scripted redo addresses (example.*x) tolerated",
+    "upload gate: card matches a clean HEAD",
+    "",
+    "Dry run. Nothing uploaded, no repo created on the Hub. Target: caiotheodoro/lacuna-capture-histories."
+   ],
+   "lane": "dataset"
+  }
+ ]
+}
