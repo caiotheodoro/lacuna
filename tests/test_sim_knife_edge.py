@@ -1,6 +1,6 @@
 """`scripts/sim_knife_edge.py` and its records: which replicate of the sweep two machines
 decide differently, and that the decision there sits at rounding distance from the gate's
-threshold while every other decision does not (D151)."""
+threshold while every other decision does not (D155)."""
 
 from __future__ import annotations
 
