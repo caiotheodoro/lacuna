@@ -1,0 +1,1351 @@
+{
+ "about": "Written by scripts/sim_gate_indeterminate.py. Which decisions of lc_gated@trace+proxy+env rest on a fitted missing cell that is 0/0 in exact arithmetic, which decisions change when the fit's last digits are moved, and the summary under gates that do not compare an undefined number. Not an artifact.",
+ "commit": "ef56b0ea43bbd514c3b6acb8387d100be7d8100e",
+ "machine": {
+  "system": "Linux",
+  "machine": "x86_64",
+  "python": "3.15.2",
+  "numpy": "2.5.4",
+  "OPENBLAS_CORETYPE": null
+ },
+ "reps": 500,
+ "seed": 2026,
+ "estimator": "lc_gated@trace+proxy+env",
+ "jitter": {
+  "trials": 40,
+  "ulps": 1,
+  "seed": 2026,
+  "perturbed": "exp, log and linalg.solve (inputs and result) inside estimators/loglinear.py, and math.exp of the intercept; the latent-class interval is this machine's and is not perturbed"
+ },
+ "tolerance_of_the_tolerant_what_ifs": 1e-09,
+ "scenarios": {
+  "l0_auditor_copies_trace": {
+   "summary_here": {
+    "coverage": 1.0,
+    "coverage_mcse": 0.0,
+    "unbounded_rate": 0.036,
+    "mean_width": 6.43,
+    "bias": 0.39,
+    "rmse": 1.21,
+    "finite_points": 482
+   },
+   "summary_committed": {
+    "bias": 0.39,
+    "coverage": 1.0,
+    "coverage_mcse": 0.0,
+    "finite_points": 481,
+    "mean_width": 6.44,
+    "rmse": 1.21,
+    "unbounded_rate": 0.038
+   },
+   "equal": false,
+   "exact": {
+    "replicates": 500,
+    "with_a_supported_indeterminate_model": 4,
+    "decided_by_an_indeterminate_model": {
+     "bounded_here": [
+      30,
+      71,
+      241,
+      269
+     ],
+     "refused_here": []
+    },
+    "best_bic_is_indeterminate": 0
+   },
+   "suspects": [
+    {
+     "rep": 71,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      3,
+      51,
+      0,
+      38,
+      0,
+      84
+     ],
+     "bounded_here": true,
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.02499999999986
+     ],
+     "decided_by_an_indeterminate_model": true,
+     "models": [
+      {
+       "pairs": [],
+       "converged": true,
+       "bic_gap": 1.8934653180594267,
+       "point": 200.4162866479013,
+       "closed_form_missing_cell": null,
+       "indeterminate": false
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 5.721317563592038,
+       "point": 200.00000000008907,
+       "closed_form_missing_cell": "0/1",
+       "indeterminate": false
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 0.0,
+       "point": 201.37777777777782,
+       "closed_form_missing_cell": "62/45",
+       "indeterminate": false
+      },
+      {
+       "pairs": [
+        [
+         1,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 7.191780073229893,
+       "point": 200.41618497109826,
+       "closed_form_missing_cell": "72/173",
+       "indeterminate": false
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 5.298317366548034,
+       "point": 202.54322323682686,
+       "closed_form_missing_cell": "0/0",
+       "indeterminate": true
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 11.016449807870075,
+       "point": 200.00000000008765,
+       "closed_form_missing_cell": "0/1",
+       "indeterminate": false
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 5.282685373644497,
+       "point": 201.41176470588246,
+       "closed_form_missing_cell": "24/17",
+       "indeterminate": false
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 10.58100274019231,
+       "point": 202.22389232807924,
+       "closed_form_missing_cell": "0/0",
+       "indeterminate": true
+      }
+     ]
+    },
+    {
+     "rep": 241,
+     "n_true": 200,
+     "table": [
+      0,
+      19,
+      2,
+      51,
+      0,
+      34,
+      0,
+      93
+     ],
+     "bounded_here": true,
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      202.0
+     ],
+     "decided_by_an_indeterminate_model": true,
+     "models": [
+      {
+       "pairs": [],
+       "converged": true,
+       "bic_gap": 0.0,
+       "point": 199.214423529227,
+       "closed_form_missing_cell": null,
+       "indeterminate": false
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 4.453495969925946,
+       "point": 199.00000000002942,
+       "closed_form_missing_cell": "0/1",
+       "indeterminate": false
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 0.35103210364753323,
+       "point": 199.7361111111112,
+       "closed_form_missing_cell": "53/72",
+       "indeterminate": false
+      },
+      {
+       "pairs": [
+        [
+         1,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 5.29266691392025,
+       "point": 199.21348314606743,
+       "closed_form_missing_cell": "19/89",
+       "indeterminate": false
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 5.644336928371565,
+       "point": 200.97366590559722,
+       "closed_form_missing_cell": "0/0",
+       "indeterminate": true
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 9.74335258320071,
+       "point": 199.00000000002876,
+       "closed_form_missing_cell": "0/1",
+       "indeterminate": false
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 5.641177620799006,
+       "point": 199.74509803921572,
+       "closed_form_missing_cell": "38/51",
+       "indeterminate": false
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 10.934482445523273,
+       "point": 201.3228815100402,
+       "closed_form_missing_cell": "0/0",
+       "indeterminate": true
+      }
+     ]
+    }
+   ],
+   "jitter_fragile": [
+    {
+     "rep": 71,
+     "n_true": 200,
+     "table": [
+      0,
+      24,
+      3,
+      51,
+      0,
+      38,
+      0,
+      84
+     ],
+     "bounded_here": true,
+     "lc_point_lo_hi": [
+      201.0,
+      200.0,
+      205.02499999999986
+     ],
+     "decided_by_an_indeterminate_model": true,
+     "models": [
+      {
+       "pairs": [],
+       "converged": true,
+       "bic_gap": 1.8934653180594267,
+       "point": 200.4162866479013,
+       "closed_form_missing_cell": null,
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        200.41628664790122,
+        200.41628664790133
+       ]
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 5.721317563592038,
+       "point": 200.00000000008907,
+       "closed_form_missing_cell": "0/1",
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        200.00000000008828,
+        200.00000000009027
+       ]
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 0.0,
+       "point": 201.37777777777782,
+       "closed_form_missing_cell": "62/45",
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        201.37777777777697,
+        201.37777777777873
+       ]
+      },
+      {
+       "pairs": [
+        [
+         1,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 7.191780073229893,
+       "point": 200.41618497109826,
+       "closed_form_missing_cell": "72/173",
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        200.4161849710982,
+        200.41618497109832
+       ]
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 5.298317366548034,
+       "point": 202.54322323682686,
+       "closed_form_missing_cell": "0/0",
+       "indeterminate": true,
+       "point_range_under_jitter": [
+        200.7803596327651,
+        237.71586954240664
+       ]
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 11.016449807870075,
+       "point": 200.00000000008765,
+       "closed_form_missing_cell": "0/1",
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        200.00000000008663,
+        200.00000000008976
+       ]
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 5.282685373644497,
+       "point": 201.41176470588246,
+       "closed_form_missing_cell": "24/17",
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        201.41176470588084,
+        201.4117647058834
+       ]
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 10.58100274019231,
+       "point": 202.22389232807924,
+       "closed_form_missing_cell": "0/0",
+       "indeterminate": true,
+       "point_range_under_jitter": [
+        200.57335794137867,
+        224.2885226663793
+       ]
+      }
+     ],
+     "trials_deciding_the_other_way": 10,
+     "why": {
+      "outside": 10
+     },
+     "class": "indeterminate",
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 8.907363735488616e-11,
+      "model_point": 200.00000000008907
+     },
+     "flip_gives_the_committed_summary": true
+    },
+    {
+     "rep": 241,
+     "n_true": 200,
+     "table": [
+      0,
+      19,
+      2,
+      51,
+      0,
+      34,
+      0,
+      93
+     ],
+     "bounded_here": true,
+     "lc_point_lo_hi": [
+      199.0,
+      199.0,
+      202.0
+     ],
+     "decided_by_an_indeterminate_model": true,
+     "models": [
+      {
+       "pairs": [],
+       "converged": true,
+       "bic_gap": 0.0,
+       "point": 199.214423529227,
+       "closed_form_missing_cell": null,
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        199.21442352922693,
+        199.21442352922702
+       ]
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 4.453495969925946,
+       "point": 199.00000000002942,
+       "closed_form_missing_cell": "0/1",
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        199.00000000002794,
+        199.00000000003027
+       ]
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 0.35103210364753323,
+       "point": 199.7361111111112,
+       "closed_form_missing_cell": "53/72",
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        199.73611111111043,
+        199.7361111111118
+       ]
+      },
+      {
+       "pairs": [
+        [
+         1,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 5.29266691392025,
+       "point": 199.21348314606743,
+       "closed_form_missing_cell": "19/89",
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        199.21348314606735,
+        199.21348314606746
+       ]
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 5.644336928371565,
+       "point": 200.97366590559722,
+       "closed_form_missing_cell": "0/0",
+       "indeterminate": true,
+       "point_range_under_jitter": [
+        199.09590085966127,
+        213.7517703037512
+       ]
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 9.74335258320071,
+       "point": 199.00000000002876,
+       "closed_form_missing_cell": "0/1",
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        199.0000000000276,
+        199.0000000000301
+       ]
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 5.641177620799006,
+       "point": 199.74509803921572,
+       "closed_form_missing_cell": "38/51",
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        199.74509803921464,
+        199.7450980392164
+       ]
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 10.934482445523273,
+       "point": 201.3228815100402,
+       "closed_form_missing_cell": "0/0",
+       "indeterminate": true,
+       "point_range_under_jitter": [
+        199.22518450189733,
+        214.8927280933175
+       ]
+      }
+     ],
+     "trials_deciding_the_other_way": 10,
+     "why": {
+      "outside": 10
+     },
+     "class": "indeterminate",
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 2.941646926046815e-11,
+      "model_point": 199.00000000002942
+     },
+     "flip_gives_the_committed_summary": true
+    },
+    {
+     "rep": 269,
+     "n_true": 200,
+     "table": [
+      0,
+      31,
+      3,
+      50,
+      0,
+      27,
+      0,
+      89
+     ],
+     "bounded_here": true,
+     "lc_point_lo_hi": [
+      202.0,
+      200.0,
+      218.0
+     ],
+     "decided_by_an_indeterminate_model": true,
+     "models": [
+      {
+       "pairs": [],
+       "converged": true,
+       "bic_gap": 1.2608265191083063,
+       "point": 200.41989053786452,
+       "closed_form_missing_cell": null,
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        200.41989053786443,
+        200.41989053786455
+       ]
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 5.268218347760239,
+       "point": 200.00000000010107,
+       "closed_form_missing_cell": "0/1",
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        200.00000000009933,
+        200.00000000010314
+       ]
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 0.0,
+       "point": 201.25179856115082,
+       "closed_form_missing_cell": "174/139",
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        201.25179856114994,
+        201.251798561152
+       ]
+      },
+      {
+       "pairs": [
+        [
+         1,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 1.961766722804441,
+       "point": 200.56024096385542,
+       "closed_form_missing_cell": "93/166",
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        200.56024096385534,
+        200.5602409638555
+       ]
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 5.2983173665284795,
+       "point": 203.0223138462262,
+       "closed_form_missing_cell": "0/0",
+       "indeterminate": true,
+       "point_range_under_jitter": [
+        202.89984066734257,
+        203.07774315889495
+       ]
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 6.2053951284306805,
+       "point": 200.00000000016,
+       "closed_form_missing_cell": "0/1",
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        200.0000000001583,
+        200.00000000016232
+       ]
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 0.18290647344117872,
+       "point": 201.8599999999998,
+       "closed_form_missing_cell": "93/50",
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        201.8599999999987,
+        201.86000000000175
+       ]
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 5.481223839988765,
+       "point": 206.37789656051584,
+       "closed_form_missing_cell": "0/0",
+       "indeterminate": true,
+       "point_range_under_jitter": [
+        200.77847643228506,
+        270.78988054748015
+       ]
+      }
+     ],
+     "trials_deciding_the_other_way": 6,
+     "why": {
+      "outside": 6
+     },
+     "class": "indeterminate",
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        1
+       ]
+      ],
+      "value": 1.0106759873451665e-10,
+      "model_point": 200.00000000010107
+     },
+     "flip_gives_the_committed_summary": false
+    }
+   ],
+   "what_if": {
+    "as_is": {
+     "summary": {
+      "coverage": 1.0,
+      "coverage_mcse": 0.0,
+      "unbounded_rate": 0.036,
+      "mean_width": 6.43,
+      "bias": 0.39,
+      "rmse": 1.21,
+      "finite_points": 482
+     },
+     "equals_committed": false,
+     "equals_here": true
+    },
+    "as_is_tolerant": {
+     "summary": {
+      "coverage": 1.0,
+      "coverage_mcse": 0.0,
+      "unbounded_rate": 0.036,
+      "mean_width": 6.43,
+      "bias": 0.39,
+      "rmse": 1.21,
+      "finite_points": 482
+     },
+     "equals_committed": false,
+     "equals_here": true
+    },
+    "refuse": {
+     "summary": {
+      "coverage": 1.0,
+      "coverage_mcse": 0.0,
+      "unbounded_rate": 0.044,
+      "mean_width": 6.41,
+      "bias": 0.38,
+      "rmse": 1.2,
+      "finite_points": 478
+     },
+     "equals_committed": false,
+     "equals_here": false
+    },
+    "refuse_tolerant": {
+     "summary": {
+      "coverage": 1.0,
+      "coverage_mcse": 0.0,
+      "unbounded_rate": 0.044,
+      "mean_width": 6.41,
+      "bias": 0.38,
+      "rmse": 1.2,
+      "finite_points": 478
+     },
+     "equals_committed": false,
+     "equals_here": false
+    },
+    "drop": {
+     "summary": {
+      "coverage": 1.0,
+      "coverage_mcse": 0.0,
+      "unbounded_rate": 0.036,
+      "mean_width": 6.43,
+      "bias": 0.39,
+      "rmse": 1.21,
+      "finite_points": 482
+     },
+     "equals_committed": false,
+     "equals_here": true
+    },
+    "drop_tolerant": {
+     "summary": {
+      "coverage": 1.0,
+      "coverage_mcse": 0.0,
+      "unbounded_rate": 0.036,
+      "mean_width": 6.43,
+      "bias": 0.39,
+      "rmse": 1.21,
+      "finite_points": 482
+     },
+     "equals_committed": false,
+     "equals_here": true
+    }
+   }
+  },
+  "l2_env_blind": {
+   "summary_here": {
+    "coverage": 0.22,
+    "coverage_mcse": 0.0185,
+    "unbounded_rate": 0.004,
+    "mean_width": 21.04,
+    "bias": -22.41,
+    "rmse": 23.0,
+    "finite_points": 498
+   },
+   "summary_committed": {
+    "bias": -22.41,
+    "coverage": 0.218,
+    "coverage_mcse": 0.0185,
+    "finite_points": 499,
+    "mean_width": 21.05,
+    "rmse": 23.0,
+    "unbounded_rate": 0.002
+   },
+   "equal": false,
+   "exact": {
+    "replicates": 500,
+    "with_a_supported_indeterminate_model": 0,
+    "decided_by_an_indeterminate_model": {
+     "bounded_here": [],
+     "refused_here": []
+    },
+    "best_bic_is_indeterminate": 0
+   },
+   "suspects": [],
+   "jitter_fragile": [
+    {
+     "rep": 346,
+     "n_true": 200,
+     "table": [
+      0,
+      18,
+      2,
+      36,
+      13,
+      26,
+      12,
+      61
+     ],
+     "bounded_here": false,
+     "lc_point_lo_hi": [
+      174.0,
+      169.0,
+      194.0
+     ],
+     "decided_by_an_indeterminate_model": false,
+     "models": [
+      {
+       "pairs": [],
+       "converged": true,
+       "bic_gap": 1.9651007113162535,
+       "point": 171.7925843063862,
+       "closed_form_missing_cell": null,
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        171.79258430638612,
+        171.79258430638623
+       ]
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 0.0,
+       "point": 175.35353535353534,
+       "closed_form_missing_cell": "728/99",
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        175.35353535353505,
+        175.35353535353562
+       ]
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 0.2598328165008752,
+       "point": 169.045871559633,
+       "closed_form_missing_cell": "114/109",
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        169.0458715596327,
+        169.04587155963327
+       ]
+      },
+      {
+       "pairs": [
+        [
+         1,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 7.039467395493041,
+       "point": 171.9512195121951,
+       "closed_form_missing_cell": "162/41",
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        171.95121951219502,
+        171.95121951219522
+       ]
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 1.490553747302009,
+       "point": 170.1666666666665,
+       "closed_form_missing_cell": "13/6",
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        170.16666666666592,
+        170.16666666666723
+       ]
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 4.521660091318061,
+       "point": 176.99999999999997,
+       "closed_form_missing_cell": "9/1",
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        176.99999999999946,
+        177.00000000000043
+       ]
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 5.347924460787134,
+       "point": 168.99999999999994,
+       "closed_form_missing_cell": "1/1",
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        168.9999999999998,
+        169.0000000000003
+       ]
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "converged": true,
+       "bic_gap": 6.430757670001448,
+       "point": 170.54166666666654,
+       "closed_form_missing_cell": "61/24",
+       "indeterminate": false,
+       "point_range_under_jitter": [
+        170.54166666666595,
+        170.54166666666734
+       ]
+      }
+     ],
+     "trials_deciding_the_other_way": 29,
+     "why": {
+      "reports": 29
+     },
+     "class": "tie",
+     "closest_margin": {
+      "what": "lc_lo",
+      "pairs": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "value": -5.684341886080802e-14,
+      "model_point": 168.99999999999994
+     },
+     "flip_gives_the_committed_summary": true
+    }
+   ],
+   "what_if": {
+    "as_is": {
+     "summary": {
+      "coverage": 0.22,
+      "coverage_mcse": 0.0185,
+      "unbounded_rate": 0.004,
+      "mean_width": 21.04,
+      "bias": -22.41,
+      "rmse": 23.0,
+      "finite_points": 498
+     },
+     "equals_committed": false,
+     "equals_here": true
+    },
+    "as_is_tolerant": {
+     "summary": {
+      "coverage": 0.218,
+      "coverage_mcse": 0.0185,
+      "unbounded_rate": 0.002,
+      "mean_width": 21.05,
+      "bias": -22.41,
+      "rmse": 23.0,
+      "finite_points": 499
+     },
+     "equals_committed": true,
+     "equals_here": false
+    },
+    "refuse": {
+     "summary": {
+      "coverage": 0.22,
+      "coverage_mcse": 0.0185,
+      "unbounded_rate": 0.004,
+      "mean_width": 21.04,
+      "bias": -22.41,
+      "rmse": 23.0,
+      "finite_points": 498
+     },
+     "equals_committed": false,
+     "equals_here": true
+    },
+    "refuse_tolerant": {
+     "summary": {
+      "coverage": 0.218,
+      "coverage_mcse": 0.0185,
+      "unbounded_rate": 0.002,
+      "mean_width": 21.05,
+      "bias": -22.41,
+      "rmse": 23.0,
+      "finite_points": 499
+     },
+     "equals_committed": true,
+     "equals_here": false
+    },
+    "drop": {
+     "summary": {
+      "coverage": 0.22,
+      "coverage_mcse": 0.0185,
+      "unbounded_rate": 0.004,
+      "mean_width": 21.04,
+      "bias": -22.41,
+      "rmse": 23.0,
+      "finite_points": 498
+     },
+     "equals_committed": false,
+     "equals_here": true
+    },
+    "drop_tolerant": {
+     "summary": {
+      "coverage": 0.218,
+      "coverage_mcse": 0.0185,
+      "unbounded_rate": 0.002,
+      "mean_width": 21.05,
+      "bias": -22.41,
+      "rmse": 23.0,
+      "finite_points": 499
+     },
+     "equals_committed": true,
+     "equals_here": false
+    }
+   }
+  }
+ },
+ "exposure_all_scenarios": {
+  "l0_independent": {
+   "replicates": 500,
+   "with_a_zero_cell": 3,
+   "with_a_supported_indeterminate_model": 0,
+   "best_bic_is_indeterminate": 0
+  },
+  "l0_heterogeneous": {
+   "replicates": 500,
+   "with_a_zero_cell": 4,
+   "with_a_supported_indeterminate_model": 0,
+   "best_bic_is_indeterminate": 0
+  },
+  "l0_auditor_copies_trace": {
+   "replicates": 500,
+   "with_a_zero_cell": 253,
+   "with_a_supported_indeterminate_model": 4,
+   "best_bic_is_indeterminate": 0
+  },
+  "l0_siloed": {
+   "replicates": 500,
+   "with_a_zero_cell": 170,
+   "with_a_supported_indeterminate_model": 0,
+   "best_bic_is_indeterminate": 0
+  },
+  "l1_hides_from_trace": {
+   "replicates": 500,
+   "with_a_zero_cell": 0,
+   "with_a_supported_indeterminate_model": 0,
+   "best_bic_is_indeterminate": 0
+  },
+  "l2_bypasses_proxy": {
+   "replicates": 500,
+   "with_a_zero_cell": 0,
+   "with_a_supported_indeterminate_model": 0,
+   "best_bic_is_indeterminate": 0
+  },
+  "l2_env_blind": {
+   "replicates": 500,
+   "with_a_zero_cell": 0,
+   "with_a_supported_indeterminate_model": 0,
+   "best_bic_is_indeterminate": 0
+  }
+ }
+}
