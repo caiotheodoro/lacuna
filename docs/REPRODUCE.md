@@ -14,6 +14,12 @@ record gave. The decision trail on reproduction is D60 and D119 to D121 in
 | `make rig-smoke` | `docker` | Not part of any target below. |
 
 No key and no GPU. `make validate` needs no network after `make install`.
+It does need the repository's history and tags: the dataset mutation tests, which
+`make validate` runs since D163, validate a clean build, and the validator asks git where
+each pre-registration was last touched and where its tag points. In a clone of one commit
+(`git clone --depth 1`, the default of `actions/checkout`) `make validate` fails, and
+`tests/test_mutations_in_validate.py` says so in under a second with the remedy:
+`git fetch --unshallow --tags` (D169). `make validate-mutations` runs that file alone.
 
 The repository does not pin an interpreter: `uv` takes the newest one it finds or can
 download that satisfies `requires-python`. CI runs 3.11. To choose, set `UV_PYTHON`
