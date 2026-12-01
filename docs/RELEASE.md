@@ -111,8 +111,9 @@ manifest names (D149). It has four parts, and none of them uploads.
   come from GitHub's API; a token is sent when the environment has one, for the rate
   limit, and `releases_read_with_a_token` records it. The repository is public.
 - `commands`: the lines of the next section with this commit's hash and archive names
-  in them, and the SHA-256 of each archive, of `SHA256SUMS` and the dataset's digest,
-  copied from the manifest. `<tag>` stays the owner's to choose.
+  in them, and the SHA-256 of each archive, of `SHA256SUMS`, of the manifest and the
+  dataset's digest, copied from the manifest. `<tag>` stays the owner's to choose, and
+  `<holder>` is the commit that holds the file, which the file cannot name (D151).
 
 Every lookup has its time, and a lookup that fails is an `error`. `credentials_present`
 is a yes or no from variable names, the Hub's token file and whether `gh` is installed;
@@ -127,16 +128,48 @@ side only, no tag is at the commit and none of its archives is released.
 
 ## Commands
 
-Check, on a clean checkout of the commit to release. None of these uploads.
+The checks are in two places, because the records are committed after the commit they
+describe (D151). None of these uploads. `<commit>` is the release commit, `<holder>` the
+commit that adds its manifest and rehearsal; the rehearsal's `commands` carry the same
+lines with the hashes written out.
+
+At the holder, the committed records are checked. `make validate` belongs here: at the
+release commit its tree holds the manifest of an earlier commit, and the tip test fails
+there by the rule above.
 
 ```sh
+git checkout --detach <holder>
 make validate
-make release-bundle                     # release/, then rebuilt and compared
-(cd release && sha256sum -c SHA256SUMS)
-make dataset                            # dataset/, then the publisher's dry run
-make release-manifest-check             # the committed manifest against a rebuild
-make release-rehearsal-check            # the committed rehearsal against the manifest
+make release-manifest-check
+make release-rehearsal-check
 ```
+
+`make release-manifest-check` rebuilds the release commit and compares it with the
+manifest; `make release-rehearsal-check` holds the rehearsal to the manifest.
+
+At the release commit, what would go up is built and held to the holder's manifest. The
+copy of the manifest goes into `release/`, which git ignores, so the working copy stays
+the clean HEAD the publisher asks for; it is the copy a release publishes beside the
+archives.
+
+```sh
+git checkout --detach <commit>
+make release-bundle
+(cd release && sha256sum -c SHA256SUMS)
+echo "<sha256 of SHA256SUMS>  release/SHA256SUMS" | sha256sum -c
+make dataset
+git show <holder>:artifacts/release/manifest.json > release/manifest.json
+echo "<sha256 of the manifest>  release/manifest.json" | sha256sum -c
+uv run python scripts/release_rehearsal.py --built release/manifest.json
+```
+
+`make release-bundle` writes `release/` and rebuilds it to compare; `make dataset` writes
+`dataset/` and ends in the publisher's dry run. The last line builds nothing: it hashes
+`release/` and `dataset/` as they lie and fails if a file is not the one the manifest
+names, or if HEAD is not the commit the manifest names (the card the publisher uploads
+names HEAD). An archive whose tar is the manifest's and whose gzip bytes are not is
+reported as that and is still a failure: the hash the manifest carries would not be the
+hash of the file uploaded (D123).
 
 To move the manifest to a new tip: commit everything else, run `make release-manifest`,
 then `make release-rehearsal` (which reads the manifest and records its hash), and commit
@@ -159,13 +192,18 @@ uv run --group dataset python scripts/publish_dataset.py --yes-upload --public
 # those files are deleted on the Hub by hand, in a commit of their own (D106).
 
 # The archives, to a GitHub release of the tagged commit.
+git tag -s <tag> <commit>
+git push origin <tag>
 gh release create <tag> release/*.tar.gz release/SHA256SUMS release/RELEASE-INDEX.json \
-  artifacts/release/manifest.json \
+  release/manifest.json \
   --notes-file release/RELEASE-INDEX.md --verify-tag
 ```
 
-None of the three was run. The `hf` line was read against `--help` of the `hf` that
-`uv.lock` pins; the `gh` line is written from that tool's documented form; the
+None of these was run. The `hf` line was read against `--help` of the `hf` that
+`uv.lock` pins; the `gh` line is written from that tool's documented form, and the
+manifest it attaches is the holder's copy made above, not `artifacts/release/manifest.json`
+of the release commit's checkout, which is an earlier commit's; the two `git` lines
+create and send a tag and were not run; the
 `scripts/publish_dataset.py` line was run with `--dry-run` in place of
 `--yes-upload --public`, and the rehearsal holds what it printed. The same lines, with
 the commit's hash and archive names filled in, are under `commands` in
@@ -183,6 +221,10 @@ not needed.
   serves after that was not seen.
 - The dry run stops before the upload: `create_repo`, the visibility check and
   `upload_folder` of `scripts/publish_dataset.py` were not exercised.
-- The `gh` and `hf` lines were not run, with or without a credential.
+- The `gh` and `hf` lines were not run, with or without a credential, and neither was
+  `git tag` or `git push` of a tag.
+- Which commit is the holder is not written in any file: it is the commit that adds the
+  two records, and `git show <holder>:...` followed by the hash line fails if the wrong
+  one is given.
 - Byte equality was shown on one machine. Another zlib may give other `.tar.gz` bytes
   (D123).

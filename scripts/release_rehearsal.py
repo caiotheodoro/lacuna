@@ -4,6 +4,7 @@
   uv run --group dataset python scripts/release_rehearsal.py            # both parts, HEAD
   uv run --group dataset python scripts/release_rehearsal.py --no-dry-run   # the public state only
   uv run --group dataset python scripts/release_rehearsal.py --check    # the file, no network
+  uv run python scripts/release_rehearsal.py --built release/manifest.json   # what is built
 
 Uploads nothing and has no code that could. It writes artifacts/release/rehearsal.json,
 beside the manifest (scripts/release_manifest.py), which must name the same commit: the
@@ -31,12 +32,18 @@ A lookup that fails is written as an `error` and never as an answer. Every looku
 its time. What is public can change after it.
 
 The commands that would publish are written into the file with the commit's own hashes
-and names in them. None is run.
+and names in them. None is run. They are in two places, because the records about a
+commit are committed after it (the holder, docs/RELEASE.md): the checks that read the
+committed records run at the holder, the build and the upload at the commit itself, where
+the records in the tree are an earlier commit's. `--built` is the step between: it hashes
+release/ and dataset/ as they lie in the working copy and holds them to a manifest given
+by path, so what would go up is what the holder's manifest names. It builds nothing.
 """
 
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import os
@@ -59,7 +66,12 @@ import release_manifest as rm  # noqa: E402
 
 OUT = ROOT / "artifacts" / "release" / "rehearsal.json"
 MANIFEST = rm.OUT
-SCHEMA = "lacuna-release-rehearsal/1"
+# /1 told the owner to run `make validate` at the release commit, where the tip test of
+# the manifest fails by its own rule, and attached no manifest to the release (D151).
+SCHEMA = "lacuna-release-rehearsal/2"
+# The holder's manifest, copied beside the archives it describes: release/ is ignored by
+# git, so the working copy stays the clean HEAD the publisher asks for.
+MANIFEST_COPY = "release/manifest.json"
 GITHUB_REPO = "caiotheodoro/lacuna"
 GITHUB_URL = f"https://github.com/{GITHUB_REPO}.git"
 GITHUB_API = "https://api.github.com"
@@ -362,23 +374,36 @@ def github_state(
 # The commands --------------------------------------------------------------------------
 
 
-def commands(manifest: dict, hub: dict | None) -> dict:
+def commands(manifest: dict, hub: dict | None, manifest_sha256: str) -> dict:
     """The commands that would publish this commit's build. None is run by anything here."""
     commit = manifest["commit"]
     c12 = commit[:12]
     archives = sorted(c["archive"] for c in manifest["bundle"]["components"].values())
     open_archive = manifest["bundle"]["components"]["artifacts-open"]["archive"]
+    sums = manifest["bundle"]["files"]["SHA256SUMS"]["sha256"]
     delete = (hub or {}).get("against_build", {}).get("only_on_hub")
     return {
-        "note": "Not run. <tag> is the owner's choice of name for the release; every other "
-        "word is this commit's. Run from a clean checkout of the commit.",
-        "check": [
-            f"git checkout --detach {commit}",
+        "note": "Not run. <tag> is the owner's choice of name for the release and <holder> "
+        "is the commit that holds this file, which the file cannot name; every other word "
+        "is the release commit's. The records are checked at the holder; the build, the "
+        "dataset and the upload are the release commit's, from a clean checkout of it.",
+        # `make validate` passes at the holder and not at the release commit, whose tree
+        # holds the manifest of an earlier commit (the tip test, D148).
+        "check_at_the_holder": [
+            "git checkout --detach <holder>",
             "make validate",
+            "make release-manifest-check",
+            "make release-rehearsal-check",
+        ],
+        "check_at_the_release_commit": [
+            f"git checkout --detach {commit}",
             "make release-bundle",
             "(cd release && sha256sum -c SHA256SUMS)",
+            f'echo "{sums}  release/SHA256SUMS" | sha256sum -c',
             "make dataset",
-            "make release-manifest-check",
+            f"git show <holder>:{rm.MANIFEST_PATH} > {MANIFEST_COPY}",
+            f'echo "{manifest_sha256}  {MANIFEST_COPY}" | sha256sum -c',
+            f"uv run python scripts/release_rehearsal.py --built {MANIFEST_COPY}",
         ],
         "login": ["uv run --group dataset hf auth login", "gh auth login"],
         "dataset": [
@@ -397,15 +422,100 @@ def commands(manifest: dict, hub: dict | None) -> dict:
             "git push origin <tag>",
             "gh release create <tag> "
             + " ".join(f"release/{a}" for a in archives)
-            + " release/SHA256SUMS release/RELEASE-INDEX.json"
+            + f" release/SHA256SUMS release/RELEASE-INDEX.json {MANIFEST_COPY}"
             + " --notes-file release/RELEASE-INDEX.md --verify-tag",
         ],
         "open_archive_to_hub": f"release/{open_archive}",
         "archives": {a: manifest["bundle"]["files"][a]["sha256"] for a in archives},
-        "sha256sums": manifest["bundle"]["files"]["SHA256SUMS"]["sha256"],
+        "sha256sums": sums,
+        "manifest_sha256": manifest_sha256,
         "dataset_digest": manifest["dataset"]["digest"],
         "commit12": c12,
     }
+
+
+# What lies built in a working copy -----------------------------------------------------
+
+
+def built_problems(manifest: dict, release: Path, dataset: Path) -> list[str]:
+    """What differs between release/ and dataset/ as built and what a manifest names.
+
+    Hashes files and builds nothing. The manifest is any file of that schema, so it can be
+    the holder's, read at the release commit. A copy of the manifest inside release/ is
+    not a file of the bundle and is not counted against it.
+    """
+    why = []
+    want = manifest["bundle"]["files"]
+    tars = {c["archive"]: c["tar_sha256"] for c in manifest["bundle"]["components"].values()}
+    have = (
+        {p.name: p for p in release.iterdir() if p.is_file() and p.name != Path(MANIFEST_COPY).name}
+        if release.is_dir()
+        else {}
+    )
+    if not have:
+        why.append(f"{release.name}/ holds no bundle: run `make release-bundle`")
+    else:
+        for name in sorted(set(want) | set(have)):
+            if name not in have:
+                why.append(f"{release.name}/{name} is missing")
+            elif name not in want:
+                why.append(f"{release.name}/{name} is not a file of the manifest's bundle")
+            elif _sha256(data := have[name].read_bytes()) != want[name]["sha256"]:
+                same_tar = False
+                if name in tars:
+                    try:
+                        same_tar = _sha256(gzip.decompress(data)) == tars[name]
+                    except (OSError, EOFError):
+                        pass
+                why.append(
+                    f"{release.name}/{name}: the tar inside is the manifest's, the gzip bytes "
+                    "are not (another zlib; the manifest's archive hash is not this file's)"
+                    if same_tar
+                    else f"{release.name}/{name} is not the file the manifest names"
+                )
+    listing = manifest["dataset"]["listing"]
+    built = rm.folder_files(dataset) if dataset.is_dir() else {}
+    if not built:
+        why.append(f"{dataset.name}/ holds no dataset: run `make dataset`")
+    else:
+        for path in sorted(set(listing) | set(built)):
+            if path not in built:
+                why.append(f"{dataset.name}/{path} is missing")
+            elif path not in listing:
+                why.append(f"{dataset.name}/{path} is not a file of the manifest's dataset")
+            elif built[path]["sha256"] != listing[path]["sha256"]:
+                why.append(f"{dataset.name}/{path} is not the file the manifest names")
+        if not why and rm.digest(built) != manifest["dataset"]["digest"]:
+            why.append(f"{dataset.name}/ does not hash to the manifest's digest")
+    return why
+
+
+def built_report(manifest_path: Path, release: Path, dataset: Path, repo: Path = ROOT) -> int:
+    """Print the hashes of what is built, and what is wrong with it against the manifest."""
+    try:
+        manifest = json.loads(manifest_path.read_text())
+        if not str(manifest.get("schema", "")).startswith("lacuna-release-manifest/"):
+            raise ValueError(f"schema is {manifest.get('schema')!r}, not a release manifest")
+        why = built_problems(manifest, release, dataset)
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print(f"release-rehearsal: {manifest_path}: {type(e).__name__}: {e}", file=sys.stderr)
+        return 1
+    try:
+        head = rb._git(repo, "rev-parse", "HEAD").decode().strip()
+    except (rb.BundleError, OSError, subprocess.SubprocessError):
+        head = None
+    if head is not None and head != manifest["commit"]:
+        why.append(
+            f"HEAD is {head[:12]} and the manifest names {manifest['commit'][:12]}: the "
+            "publisher uploads a card that names HEAD"
+        )
+    print(f"manifest {_sha256(manifest_path.read_bytes())}  commit {manifest['commit']}")
+    for name, f in manifest["bundle"]["files"].items():
+        print(f"{f['sha256']}  {release.name}/{name}")
+    d = manifest["dataset"]
+    print(f"{d['digest']}  {dataset.name}/ ({d['files']} files, {d['bytes']} bytes)")
+    print("\n".join(why) if why else "what is built is what the manifest names; nothing uploaded")
+    return 1 if why else 0
 
 
 # The file ------------------------------------------------------------------------------
@@ -448,7 +558,7 @@ def problems(path: Path = OUT, manifest_path: Path = MANIFEST) -> list[str]:
         again = compare_bytes(listing, d["listing"], ignore=(".gitattributes",))
         if {k: hub["against_build"][k] for k in again} != again:
             why.append("the comparison with the Hub is not what the two listings give")
-    if r.get("commands") != commands(m, hub or None):
+    if r.get("commands") != commands(m, hub or None, _sha256(manifest_path.read_bytes())):
         why.append("the commands are not the ones the manifest and the Hub's state give")
     return why
 
@@ -463,7 +573,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument(
         "--check", action="store_true", help="verify --out against the manifest; write nothing"
     )
+    p.add_argument(
+        "--built",
+        type=Path,
+        metavar="MANIFEST",
+        help="hold release/ and dataset/ of the working copy to this manifest; build nothing",
+    )
     a = p.parse_args(argv)
+    if a.built:
+        return built_report(a.built, rb.OUT, ROOT / "dataset")
     if a.check:
         why = problems(a.out)
         print("\n".join(why) if why else f"{a.out.name} agrees with the manifest")
@@ -503,7 +621,7 @@ def main(argv: list[str] | None = None) -> int:
             rec["hub"] = hub_state(listing, rm.REPO, rm.HUB_REVISION)
             archives = [c["archive"] for c in manifest["bundle"]["components"].values()]
             rec["github"] = github_state(manifest["commit"], archives)
-        rec["commands"] = commands(manifest, rec.get("hub"))
+        rec["commands"] = commands(manifest, rec.get("hub"), rec["manifest_sha256"])
     except (RehearsalError, rm.ManifestError, rb.BundleError, OSError, ValueError, KeyError) as e:
         print(f"release-rehearsal: {type(e).__name__}: {e}", file=sys.stderr)
         return 1
