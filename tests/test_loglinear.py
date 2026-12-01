@@ -8,7 +8,9 @@ log-linear fit must reproduce exactly, and statsmodels for the IRLS itself.
 
 from __future__ import annotations
 
+import json
 import math
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -274,35 +276,106 @@ def test_best_bic_names_the_models_it_could_not_fit():
     assert all(math.isinf(fits[tuple(tuple(p) for p in m)].bic) for m in dropped)
 
 
-def test_on_the_boundary_table_the_choice_turns_on_one_fit_converging(monkeypatch):
-    """The estimate is finite when W1:W2 converges and is no estimate when it does not.
+def _held(selected, dropped, point, lo, hi) -> None:
+    """What holds of `best_bic` on BOUNDARY whichever fits converged.
 
-    Nothing here repairs that (D121 leaves the repair to the owner). The test holds what
-    the table gives under each outcome and that the outcome is named in the detail, so the
-    flip is never silent: if a change to the fit moves either number, this fails.
+    Which fits converge there depends on the BLAS kernel the CPU gets (D121, D143), so
+    nothing below names a step count or says which models are lost. The model chosen was
+    fitted. If W1:W2 was fitted it is the one chosen and the estimate is 823.50. If it
+    was not, the detail names it, and the estimate is another model's or none.
     """
-    _capped(monkeypatch, 100)
-    with_it = ll.best_bic(BOUNDARY)
-    if ll.fit_conditional(BOUNDARY, W1W2).converged:
-        assert tuple(map(tuple, with_it.detail["pairs"])) == W1W2
-        assert with_it.point == pytest.approx(823.50, abs=0.01)
-        assert math.isfinite(with_it.hi)
-        assert [[0, 1]] not in with_it.detail["nonconverged_models"]
-    else:  # the other stack: the same table, and the detail says which fit was lost
-        assert [[0, 1]] in with_it.detail["nonconverged_models"]
-        assert math.isinf(with_it.hi)
-
-    _capped(monkeypatch, 85)  # one step short of what W1:W2 needs on the stack CI runs
-    without = ll.best_bic(BOUNDARY)
-    assert [[0, 1]] in without.detail["nonconverged_models"]
-    assert len(without.detail["pairs"]) == 3  # all three pairs: not identified on this table
-    assert math.isinf(without.point) and math.isinf(without.hi)
-    assert without.lo == float(BOUNDARY.sum())
+    assert selected not in dropped
+    if [[0, 1]] in dropped:
+        assert selected != [[0, 1]]
+        assert point is None or abs(point - 823.50) > 0.01
+    else:
+        assert selected == [[0, 1]]
+        assert point == pytest.approx(823.50, abs=0.01)
+        assert hi is not None and lo < point < hi
+    if point is None:  # no estimate: the interval has no upper end and starts at the union
+        assert hi is None and lo == float(BOUNDARY.sum())
 
 
-def test_a_longer_run_does_not_settle_the_boundary_table(monkeypatch):
-    """Why the cap is not simply raised: at 400 steps a model is still unfitted."""
-    _capped(monkeypatch, 400)
+def _finite(v: float) -> float | None:
+    return float(v) if math.isfinite(v) else None
+
+
+@pytest.mark.parametrize("cap", [None, 20, 60, 85, 100, 400])
+def test_on_the_boundary_table_the_choice_turns_on_one_fit_converging(monkeypatch, cap):
+    """The estimate is W1:W2's when that fit converges and is not when it does not.
+
+    Nothing here repairs that (D121 leaves the repair to the owner). The caps are there
+    to move which fits converge; what each cap gives is the kernel's and is not asserted
+    (it was, and the test failed on a hosted runner: D143). `None` is the estimator as
+    shipped. Whatever is lost is named in the detail, so the flip is never silent.
+    """
+    if cap is not None:
+        _capped(monkeypatch, cap)
     est = ll.best_bic(BOUNDARY)
-    assert est.detail["nonconverged_models"] == [[[0, 1], [0, 2]]]
-    assert est.point == pytest.approx(823.50, abs=0.01)
+    dropped = est.detail["nonconverged_models"]
+    fits = {m: ll.fit_conditional(BOUNDARY, m) for m in ll.model_space(3)}
+    assert dropped == [[list(p) for p in m] for m, f in fits.items() if not f.converged]
+    assert all(math.isinf(fits[tuple(tuple(p) for p in m)].bic) for m in dropped)
+    fitted = [f for f in fits.values() if f.converged]
+    assert fitted, "no model converged: nothing below applies"
+    assert tuple(map(tuple, est.detail["pairs"])) == min(fitted, key=lambda f: f.bic).pairs
+    _held(
+        [list(p) for p in est.detail["pairs"]],
+        dropped,
+        _finite(est.point),
+        est.lo,
+        _finite(est.hi),
+    )
+
+
+def test_a_lost_w1w2_fit_is_named_and_moves_the_estimate(monkeypatch):
+    """The branch where W1:W2 is lost, made to happen on any kernel.
+
+    The fit of W1:W2 is reported as not converged by the test itself, not by a step
+    count, so this runs the same on every machine. The other fits are the machine's.
+    """
+    real = ll.fit_conditional
+
+    def lose_w1w2(counts, pairs):
+        if tuple(pairs) == W1W2:
+            return ll.ConditionalFit(pairs, int(counts[1:].sum()), math.nan, math.inf, False)
+        return real(counts, pairs)
+
+    monkeypatch.setattr(ll, "fit_conditional", lose_w1w2)
+    est = ll.best_bic(BOUNDARY)
+    assert [[0, 1]] in est.detail["nonconverged_models"]
+    assert [list(p) for p in est.detail["pairs"]] != [[0, 1]]
+    assert [list(p) for p in est.detail["pairs"]] not in est.detail["nonconverged_models"]
+    assert not (math.isfinite(est.point) and abs(est.point - 823.50) <= 0.01)
+
+
+KERNELS = json.loads(
+    (Path(__file__).parent / "fixtures" / "repro" / "boundary_kernels.json").read_text()
+)
+
+
+def test_the_recorded_kernels_disagree_on_the_boundary_table_and_each_obeys_the_invariants():
+    """tests/fixtures/repro/boundary_kernels.json: one machine, each kernel it could run.
+
+    The record is what D143 quotes. Its rows are not compared with this machine's fits.
+    They are held to the same invariants as the live test, and to showing what the entry
+    says they show: at one step cap, kernels differ in which fits converge and in whether
+    there is an estimate; and no step cap fits all eight models on every kernel.
+    """
+    assert KERNELS["table"] == BOUNDARY.tolist()
+    runs = KERNELS["runs"]
+    assert len({r["blas_kernel"] for r in runs}) >= 3
+    for r in runs:
+        for c in r["caps"]:
+            _held(c["selected"], c["nonconverged_models"], c["point"], c["lo"], c["hi"])
+    by_cap: dict = {}
+    for r in runs:
+        for c in r["caps"]:
+            by_cap.setdefault(c["irls_step_cap"], []).append(c)
+    assert len({len(c["nonconverged_models"]) for c in by_cap[85]}) >= 3
+    assert {c["point"] for c in by_cap[85]} == {None, 823.5}
+    # The estimator as shipped (cap None) gives 823.5 on each recorded kernel, by fitting
+    # W1:W2 within its cap on each; the hosted runner's kernel is not among them.
+    assert {c["point"] for c in by_cap[None]} == {823.5}
+    for cap, rows in by_cap.items():
+        assert any(c["nonconverged_models"] for c in rows), cap

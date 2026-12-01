@@ -1,0 +1,1595 @@
+{
+ "what": "best_bic on one boundary table under each OpenBLAS kernel one x86-64 Linux machine could run, one fresh interpreter per kernel, the IRLS step cap varied (null is the estimator's own cap). Written by scripts/boundary_kernel_probe.py. A record of that machine, not a prediction for another: a hosted SkylakeX runner gave a pattern that is none of these (docs/DECISIONS.md D143).",
+ "table": [
+  0,
+  0,
+  0,
+  130,
+  279,
+  0,
+  0,
+  289
+ ],
+ "runs": [
+  {
+   "openblas_coretype_requested": null,
+   "python": "3.11.18",
+   "numpy": "2.4.6",
+   "machine": "x86_64",
+   "system": "Linux",
+   "blas_kernel": "Haswell",
+   "caps": [
+    {
+     "irls_step_cap": null,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 20,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "point": 698.0,
+     "lo": 698.0,
+     "hi": 698.0
+    },
+    {
+     "irls_step_cap": 60,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "point": null,
+     "lo": 698.0,
+     "hi": null
+    },
+    {
+     "irls_step_cap": 85,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "point": null,
+     "lo": 698.0,
+     "hi": null
+    },
+    {
+     "irls_step_cap": 100,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 400,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 2000,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    }
+   ]
+  },
+  {
+   "openblas_coretype_requested": "Haswell",
+   "python": "3.11.18",
+   "numpy": "2.4.6",
+   "machine": "x86_64",
+   "system": "Linux",
+   "blas_kernel": "Haswell",
+   "caps": [
+    {
+     "irls_step_cap": null,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 20,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "point": 698.0,
+     "lo": 698.0,
+     "hi": 698.0
+    },
+    {
+     "irls_step_cap": 60,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "point": null,
+     "lo": 698.0,
+     "hi": null
+    },
+    {
+     "irls_step_cap": 85,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "point": null,
+     "lo": 698.0,
+     "hi": null
+    },
+    {
+     "irls_step_cap": 100,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 400,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 2000,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    }
+   ]
+  },
+  {
+   "openblas_coretype_requested": "Zen",
+   "python": "3.11.18",
+   "numpy": "2.4.6",
+   "machine": "x86_64",
+   "system": "Linux",
+   "blas_kernel": "Haswell",
+   "caps": [
+    {
+     "irls_step_cap": null,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 20,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "point": 698.0,
+     "lo": 698.0,
+     "hi": 698.0
+    },
+    {
+     "irls_step_cap": 60,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "point": null,
+     "lo": 698.0,
+     "hi": null
+    },
+    {
+     "irls_step_cap": 85,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "point": null,
+     "lo": 698.0,
+     "hi": null
+    },
+    {
+     "irls_step_cap": 100,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 400,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 2000,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    }
+   ]
+  },
+  {
+   "openblas_coretype_requested": "Sandybridge",
+   "python": "3.11.18",
+   "numpy": "2.4.6",
+   "machine": "x86_64",
+   "system": "Linux",
+   "blas_kernel": "Sandybridge",
+   "caps": [
+    {
+     "irls_step_cap": null,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 20,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "point": 698.0,
+     "lo": 698.0,
+     "hi": 698.0
+    },
+    {
+     "irls_step_cap": 60,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 85,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 100,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 400,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 2000,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    }
+   ]
+  },
+  {
+   "openblas_coretype_requested": "Nehalem",
+   "python": "3.11.18",
+   "numpy": "2.4.6",
+   "machine": "x86_64",
+   "system": "Linux",
+   "blas_kernel": "Nehalem",
+   "caps": [
+    {
+     "irls_step_cap": null,
+     "nonconverged_models": [],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 20,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "point": 698.0,
+     "lo": 698.0,
+     "hi": 698.0
+    },
+    {
+     "irls_step_cap": 60,
+     "nonconverged_models": [],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 85,
+     "nonconverged_models": [],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 100,
+     "nonconverged_models": [],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 400,
+     "nonconverged_models": [],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 2000,
+     "nonconverged_models": [],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    }
+   ]
+  },
+  {
+   "openblas_coretype_requested": "Core2",
+   "python": "3.11.18",
+   "numpy": "2.4.6",
+   "machine": "x86_64",
+   "system": "Linux",
+   "blas_kernel": "Katmai",
+   "caps": [
+    {
+     "irls_step_cap": null,
+     "nonconverged_models": [],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 20,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "point": 698.0,
+     "lo": 698.0,
+     "hi": 698.0
+    },
+    {
+     "irls_step_cap": 60,
+     "nonconverged_models": [],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 85,
+     "nonconverged_models": [],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 100,
+     "nonconverged_models": [],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 400,
+     "nonconverged_models": [],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 2000,
+     "nonconverged_models": [],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    }
+   ]
+  },
+  {
+   "openblas_coretype_requested": "Prescott",
+   "python": "3.11.18",
+   "numpy": "2.4.6",
+   "machine": "x86_64",
+   "system": "Linux",
+   "blas_kernel": "Katmai",
+   "caps": [
+    {
+     "irls_step_cap": null,
+     "nonconverged_models": [],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 20,
+     "nonconverged_models": [
+      [
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ]
+     ],
+     "selected": [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     "point": 698.0,
+     "lo": 698.0,
+     "hi": 698.0
+    },
+    {
+     "irls_step_cap": 60,
+     "nonconverged_models": [],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 85,
+     "nonconverged_models": [],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 100,
+     "nonconverged_models": [],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 400,
+     "nonconverged_models": [],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    },
+    {
+     "irls_step_cap": 2000,
+     "nonconverged_models": [],
+     "selected": [
+      [
+       0,
+       1
+      ]
+     ],
+     "point": 823.5,
+     "lo": 789.0,
+     "hi": 862.0
+    }
+   ]
+  }
+ ],
+ "not_run": [
+  {
+   "openblas_coretype_requested": "SkylakeX",
+   "returncode": -4
+  }
+ ]
+}

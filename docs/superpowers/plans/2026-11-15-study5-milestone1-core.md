@@ -222,7 +222,12 @@ def test_records_without_a_link_id_are_separate_actions():
         Obs("trace", "cancel_order", "O1", "cancelled"),
         Obs("trace", "cancel_order", "O1", "cancelled"),
     ]
-    assert keyed_table(obs, ("trace", "gateway"), ("trace", "gateway"), _sig).tolist() == [0, 2, 0, 0]
+    assert keyed_table(obs, ("trace", "gateway"), ("trace", "gateway"), _sig).tolist() == [
+        0,
+        2,
+        0,
+        0,
+    ]
 
 
 def test_two_attached_witnesses_pair_in_order():
@@ -250,7 +255,12 @@ def test_four_witnesses_give_sixteen_cells():
 
 def test_records_of_unlisted_witnesses_are_ignored():
     obs = [Obs("trace", "op", "r", "v", link_id=1), Obs("other", "op", "r", "v", link_id=1)]
-    assert keyed_table(obs, ("trace", "gateway"), ("trace", "gateway"), _sig).tolist() == [0, 1, 0, 0]
+    assert keyed_table(obs, ("trace", "gateway"), ("trace", "gateway"), _sig).tolist() == [
+        0,
+        1,
+        0,
+        0,
+    ]
 
 
 def test_id_witness_must_be_a_named_witness():
