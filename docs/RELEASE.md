@@ -85,8 +85,8 @@ check, run by `make validate` (`tests/test_release_manifest.py`) and by `--tip` 
   a reader of the branch cannot fetch, and the archives are named for it. The check
   fails unless the named commit is an ancestor of HEAD. A shallow clone that does not
   reach the commit cannot tell: it passes there, and `--tip` prints that the history was
-  not checked. The CI of this repository checks out one commit, so CI does not run this
-  half; a full clone does.
+  not checked. Until D169 the CI of this repository checked out one commit and did not
+  run this half; since D169 it checks out the history and the tags, as a full clone does.
 - **The manifest on disk is not the one HEAD holds.** The checks read the file in the
   working copy against HEAD's tree. A manifest regenerated and left uncommitted would
   pass where it was made while the commit still holds the old one. The check fails
@@ -261,6 +261,6 @@ not needed.
   fetched is not seen by it; the rehearsal lists the remote's tags at the release commit
   at the time it records, and not those at a holder, which did not exist yet.
 - The history check does not run in a shallow clone that stops short of the release
-  commit, which is what this repository's CI checks out.
+  commit, which is what this repository's CI checked out until D169.
 - Byte equality was shown on one machine. Another zlib may give other `.tar.gz` bytes
   (D123).

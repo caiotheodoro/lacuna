@@ -1,12 +1,12 @@
 """CI deals `make test` to several machines. The last job must refuse anything short of
 the whole of it, green.
 
-Each `tests` job of `.github/workflows/validate.yml` runs `make test-share SHARE=I`: the
-tests at positions I, I+K, ... of pytest's collection of `tests/`, by the plugin the
-publisher uses (`scripts/pytest_shard.py`). The `validate` job runs
-`make validate-shares`, whose test step is `scripts/test_shares.py`: it collects again and
-passes only if the uploaded reports are every share of that collection, each test run
-once and none failed (D169).
+Each `tests` job of `.github/workflows/validate.yml` runs `make test-share SHARE=I`: every
+test of the files at positions I, I+K, ... among the files of pytest's collection of
+`tests/`, by the plugin the publisher uses (`scripts/pytest_shard.py --shard-by file`).
+The `validate` job runs `make validate-shares`, whose test step is
+`scripts/test_shares.py`: it collects again and passes only if the uploaded reports are
+every share of that collection, each test run once and none failed (D169).
 
 Held here: what the check refuses, on made-up reports and end to end on a small project
 made on the spot; that the workflow's shares are the Makefile's, all of them; that the
@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import copy
 import importlib.util
+import inspect
 import json
 import os
 import re
@@ -45,8 +46,11 @@ def _load(name: str):
 
 
 shares = _load("test_shares")
+shard = _load("pytest_shard")
 
-IDS = [f"tests/t.py::test_{i}" for i in range(11)]
+# Eleven tests in six files of 3, 1, 2, 1, 3 and 1: in four shares, by file, share 0 has
+# IDS[0:3] and IDS[7:10], share 1 has IDS[3] and IDS[10], share 2 IDS[4:6], share 3 IDS[6].
+IDS = [f"tests/t{f}.py::test_{i}" for f, n in enumerate([3, 1, 2, 1, 3, 1]) for i in range(n)]
 GATE = (IDS[4],)
 
 
@@ -55,13 +59,15 @@ def _reports(collected: list[str], count: int) -> list[dict]:
         {
             "version": 1,
             "shard": {"index": i, "count": count},
+            "by": "file",
             "finished": True,
             "exitstatus": 0,
             "collect_only": False,
             "collected": list(collected),
-            "selected": collected[i::count],
+            "selected": shard.share_by_file(collected, i, count),
             "results": {
-                n: {"outcome": "passed", "cpu_s": 0.5, "wall_s": 1.0} for n in collected[i::count]
+                n: {"outcome": "passed", "cpu_s": 0.5, "wall_s": 1.0}
+                for n in shard.share_by_file(collected, i, count)
             },
         }
         for i in range(count)
@@ -76,29 +82,53 @@ def _write(folder: Path, reports: list[dict | None]) -> Path:
     return folder
 
 
+# --- the split by file -------------------------------------------------------------
+
+
+def test_the_split_by_file_is_a_partition_that_keeps_every_file_whole():
+    assert shard.files_of(IDS) == [f"tests/t{f}.py" for f in range(6)]
+    assert shard.share_by_file(IDS, 0, 4) == IDS[0:3] + IDS[7:10]
+    assert shard.share_by_file(IDS, 1, 4) == [IDS[3], IDS[10]]
+    assert shard.share_by_file(IDS, 2, 4) == IDS[4:6]
+    assert shard.share_by_file(IDS, 3, 4) == [IDS[6]]
+    # A file pytest comes back to after another (it does not, but nothing here assumes so)
+    # is still one file, in the share of its first test.
+    mixed = [IDS[0], IDS[3], IDS[1], IDS[4], IDS[2]]
+    for ids in (IDS, mixed):
+        for count in range(1, 9):
+            dealt = [shard.share_by_file(ids, i, count) for i in range(count)]
+            assert sorted(n for part in dealt for n in part) == sorted(ids)
+            owner = {}
+            for i, part in enumerate(dealt):
+                assert part == [n for n in ids if n in set(part)]
+                for n in part:
+                    assert owner.setdefault(n.split("::")[0], i) == i
+    assert shard.share_by_file([], 0, 3) == []
+    assert shard.SPLITS == {"position": shard.share, "file": shard.share_by_file}
+
+
 # --- what the check refuses, on made-up reports ----------------------------------
 
 
-@pytest.mark.parametrize("count", [1, 2, 4, 11])
+@pytest.mark.parametrize("count", [1, 2, 4, 6])
 def test_every_share_green_is_not_refused(tmp_path, count):
     folder = _write(tmp_path / "r", _reports(IDS, count))
     problems, found = shares.check(folder, count, IDS, GATE)
     assert problems == [] and found["problems"] == []
     assert found["passed"] == found["collected"] == found["with_an_outcome"] == len(IDS)
-    assert [row["tests"] for row in found["per_share"]] == [
-        len(IDS[i::count]) for i in range(count)
-    ]
+    dealt = [len(shard.share_by_file(IDS, i, count)) for i in range(count)]
+    assert [row["tests"] for row in found["per_share"]] == dealt
 
 
 def test_a_skipped_test_is_listed_and_is_not_a_refusal_unless_it_must_pass(tmp_path):
     reports = _reports(IDS, 4)
-    reports[1]["results"][IDS[1]]["outcome"] = "skipped"
+    reports[1]["results"][IDS[3]]["outcome"] = "skipped"
     folder = _write(tmp_path / "r", reports)
     problems, found = shares.check(folder, 4, IDS, GATE)
-    assert problems == [] and found["skipped"] == [IDS[1]] and found["passed"] == len(IDS) - 1
+    assert problems == [] and found["skipped"] == [IDS[3]] and found["passed"] == len(IDS) - 1
     # The same skip on a test that runs other tests is a refusal.
-    problems, _ = shares.check(folder, 4, IDS, (IDS[1],))
-    assert problems == [f"{IDS[1]}: skipped, and it must pass"]
+    problems, _ = shares.check(folder, 4, IDS, (IDS[3],))
+    assert problems == [f"{IDS[3]}: skipped, and it must pass"]
 
 
 def _lose_a_report(reports):
@@ -107,7 +137,7 @@ def _lose_a_report(reports):
 
 def _stop_a_share_early(reports):
     reports[1]["finished"], reports[1]["exitstatus"] = False, None
-    del reports[1]["results"][IDS[9]]
+    del reports[1]["results"][IDS[10]]
 
 
 def _finish_with_no_exit_status(reports):
@@ -123,12 +153,12 @@ def _exit_nonzero(reports):
 
 
 def _fail_a_test(reports):
-    reports[3]["results"][IDS[7]]["outcome"] = "failed"
+    reports[3]["results"][IDS[6]]["outcome"] = "failed"
     reports[3]["exitstatus"] = 1
 
 
 def _fail_a_test_and_exit_zero(reports):
-    reports[3]["results"][IDS[7]]["outcome"] = "failed"
+    reports[3]["results"][IDS[6]]["outcome"] = "failed"
 
 
 def _leave_a_test_not_run(reports):
@@ -145,7 +175,29 @@ def _deselect_a_test(reports):
 
 
 def _run_a_test_twice(reports):
-    reports[0]["results"][IDS[1]] = {"outcome": "passed"}
+    reports[0]["results"][IDS[3]] = {"outcome": "passed"}
+
+
+def _split_by_position(reports):
+    for i, rep in enumerate(reports):
+        rep["by"] = "position"
+        rep["selected"] = IDS[i::4]
+        rep["results"] = {n: {"outcome": "passed"} for n in IDS[i::4]}
+
+
+def _say_by_position_and_run_by_file(reports):
+    reports[2]["by"] = "position"
+
+
+def _no_word_on_the_split(reports):
+    del reports[2]["by"]
+
+
+def _split_one_file_over_two_shares(reports):
+    moved = reports[0]["results"].pop(IDS[9])
+    reports[0]["selected"].remove(IDS[9])
+    reports[3]["results"][IDS[9]] = moved
+    reports[3]["selected"].append(IDS[9])
 
 
 def _send_the_same_share_twice(reports):
@@ -170,7 +222,7 @@ def _collect_only(reports):
 
 
 def _skip_the_gate(reports):
-    reports[0]["results"][IDS[4]]["outcome"] = "skipped"
+    reports[2]["results"][IDS[4]]["outcome"] = "skipped"
 
 
 def _empty_results(reports):
@@ -192,6 +244,10 @@ def _empty_results(reports):
         _drop_a_test,
         _deselect_a_test,
         _run_a_test_twice,
+        _split_by_position,
+        _say_by_position_and_run_by_file,
+        _no_word_on_the_split,
+        _split_one_file_over_two_shares,
         _send_the_same_share_twice,
         _shares_of_another_count,
         _collect_fewer,
@@ -246,6 +302,9 @@ def test_exit_codes_read_nothing_absent_as_zero():
 # --- end to end, on a project made here ------------------------------------------
 
 SEVEN = "\n".join(f"def test_{c}():\n    assert True\n" for c in "abcdefg")
+# Three more files, so that a share of up to four has a file of its own: of the four,
+# in pytest's order, test_more_0, test_more_1, test_more_2, test_small.
+MORE = "def test_x():\n    assert True\n\n\ndef test_y():\n    assert True\n"
 
 
 @pytest.fixture
@@ -258,12 +317,14 @@ def project(tmp_path):
     env["PYTHONPATH"] = os.pathsep.join([str(tmp_path / "src"), str(SCRIPTS)])
     folder = tmp_path / ".test-shares"
     folder.mkdir()
+    for i in range(3):
+        (tmp_path / "tests" / f"test_more_{i}.py").write_text(MORE)
 
     def run(body: str, count: int, only: tuple[int, ...] | None = None, extra: tuple = ()) -> Path:
         (tmp_path / "tests" / "test_small.py").write_text(body)
         for i in range(count) if only is None else only:
             cmd = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"]
-            cmd += ["-p", "pytest_shard", "--shard", f"{i}/{count}"]
+            cmd += ["-p", "pytest_shard", "--shard", f"{i}/{count}", "--shard-by", "file"]
             cmd += ["--shard-report", str(folder / f"share-{i}.json"), *extra]
             subprocess.run(cmd, cwd=tmp_path, env=env, capture_output=True, text=True, timeout=300)
         return folder
@@ -281,11 +342,16 @@ def _checked(project, folder: Path, count: int, must_pass: tuple[str, ...] = ())
 def test_real_shares_of_a_small_green_file_pass(project):
     folder = project(SEVEN, 3)
     collected, why = shares.collect(project.root)
-    assert why == "" and collected == [f"tests/test_small.py::test_{c}" for c in "abcdefg"]
+    small = [f"tests/test_small.py::test_{c}" for c in "abcdefg"]
+    more = [f"tests/test_more_{i}.py::test_{c}" for i in range(3) for c in "xy"]
+    assert why == "" and collected == more + small
     problems, found = shares.check(folder, 3, collected, (collected[0],))
     assert problems == []
-    assert [row["tests"] for row in found["per_share"]] == [3, 2, 2]
+    # Share 0 has the first file and the fourth, whole; the others one file each.
+    assert [row["tests"] for row in found["per_share"]] == [9, 2, 2]
     assert [row["exit"] for row in found["per_share"]] == [0, 0, 0]
+    ran = json.loads((folder / "share-0.json").read_text())["results"]
+    assert list(ran) == more[:2] + small
 
 
 def test_a_share_that_never_ran_is_refused(project):
@@ -303,12 +369,25 @@ def test_a_failing_test_in_one_share_is_refused_and_named(project):
 
 def test_a_share_narrowed_by_an_option_is_refused(project):
     project(SEVEN, 3)
-    folder = project(SEVEN, 3, only=(1,), extra=("-k", "not test_b"))
-    assert any("share 1/3: did not run its own tests" in p for p in _checked(project, folder, 3))
+    folder = project(SEVEN, 3, only=(0,), extra=("-k", "not test_b"))
+    assert any("share 0/3: did not run its own tests" in p for p in _checked(project, folder, 3))
+
+
+def test_a_share_dealt_by_position_is_refused(project):
+    project(SEVEN, 3)
+    folder = project(SEVEN, 3, only=(1,), extra=("--shard-by", "position"))
+    found = _checked(project, folder, 3)
+    assert any("share 1/3: split by 'position', not by file" in p for p in found), found
+    assert any("share 1/3: did not run its own tests" in p for p in found), found
+
+
+def test_more_shares_than_files_is_refused_and_not_read_as_an_empty_pass(project):
+    folder = project(SEVEN, 5)
+    found = _checked(project, folder, 5)
+    assert any("share 4/5: pytest exited 5" in p for p in found), found
 
 
 def test_a_share_given_a_narrower_path_is_refused(project):
-    (project.root / "tests" / "test_other.py").write_text("def test_z():\n    assert True\n")
     project(SEVEN, 2)
     folder = project(SEVEN, 2, only=(0,), extra=("tests/test_small.py",))
     found = _checked(project, folder, 2)
@@ -374,11 +453,19 @@ def test_the_tests_that_must_pass_exist_and_are_the_ones_that_run_other_tests():
 
 def test_the_check_is_the_publishers_and_starts_no_test():
     publish = _load("publish_dataset")
-    assert shares.shard_problems is publish.shard_problems
+    # The same function of the same file (the module may have been loaded twice, once by
+    # name and once by path, so the two objects need not be one).
+    assert shares.shard_problems.__module__ == "publish_dataset"
+    assert inspect.getsource(shares.shard_problems) == inspect.getsource(publish.shard_problems)
+    assert inspect.getsource(shares.share_by_file) == inspect.getsource(shard.share_by_file)
+    assert (
+        "shard_problems(collected, reports, exit_codes(reports), split=share_by_file)"
+        in (SCRIPTS / "test_shares.py").read_text()
+    )
     text = (SCRIPTS / "test_shares.py").read_text()
     # One pytest is started, and it collects.
     assert text.count('"pytest"') == 1 and text.count("subprocess.run(") == 1
-    assert '"--collect-only", "--shard", "0/1"' in text
+    assert '"--collect-only", "--shard", "0/1", "--shard-by", "file"' in text
     for word in ("-k", "--deselect", "-m ", "--ignore", 'PYTEST_ADDOPTS"]'):
         assert word not in text.replace('-m", "pytest', ""), word
 

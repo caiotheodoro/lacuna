@@ -126,6 +126,8 @@ def test_one_share_is_the_test_step_with_the_split_and_nothing_narrowed():
         "pytest_shard",
         "--shard",
         "1/3",
+        "--shard-by",
+        "file",
         "--shard-report",
         ".r/share-1.json",
     ]

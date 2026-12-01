@@ -4,13 +4,15 @@
   uv run python scripts/test_shares.py --check .test-shares --shares 4
 
 The workflow runs the folder `tests/` as K pytest processes on K machines, each started by
-`make test-share SHARE=I`: the test at position p of pytest's collection runs in share
-p mod K (`scripts/pytest_shard.py`, the plugin the publisher uses), and each share writes
-`share-I.json`, what it collected and what it ran. No share knows what the others did. This
+`make test-share SHARE=I`: the file at position f among the files of pytest's collection
+runs in share f mod K, every test of it (`scripts/pytest_shard.py --shard-by file`, the
+plugin the publisher uses), and each share writes `share-I.json`, what it collected and
+what it ran. No share knows what the others did. This
 script is the step that does: it collects the folder again, here and now, and passes only
 if the reports are those of K shares of that collection, every test of it run once, by its
 own share, none failed, every share finished and exited 0 (`shard_problems` of
-`scripts/publish_dataset.py`, the publisher's check, unchanged), and the tests named in
+`scripts/publish_dataset.py`, the publisher's check, given the split by file, which is
+recomputed here from the collection and not taken from a report), and the tests named in
 `MUST_PASS` passed and were not skipped.
 
 Nothing absent is read as fine. A report that is missing or unreadable, one of another K,
@@ -32,6 +34,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from publish_dataset import SHARDS_MAX, shard_problems  # noqa: E402
+from pytest_shard import share_by_file  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 # A skip of one of these is a refusal: each runs other tests itself, so skipped it would
@@ -60,7 +63,8 @@ def collect(root: Path = ROOT) -> tuple[list[str], str]:
     with tempfile.TemporaryDirectory(prefix="lacuna-test-shares-") as scratch:
         report = Path(scratch) / "collect.json"
         cmd = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-p", "pytest_shard"]
-        cmd += ["--collect-only", "--shard", "0/1", "--shard-report", str(report)]
+        cmd += ["--collect-only", "--shard", "0/1", "--shard-by", "file"]
+        cmd += ["--shard-report", str(report)]
         done = subprocess.run(cmd, cwd=root, env=env, capture_output=True, text=True)
         try:
             collected = json.loads(report.read_text()).get("collected") or []
@@ -86,6 +90,9 @@ def read_reports(folder: Path, count: int) -> tuple[list[dict | None], list[str]
     present = sorted(p.name for p in folder.iterdir()) if folder.is_dir() else []
     if not folder.is_dir():
         problems.append(f"{folder} is not a folder of reports")
+    for i, body in enumerate(reports):
+        if body is not None and body.get("by") != "file":
+            problems.append(f"share {i}/{count}: split by {body.get('by')!r}, not by file")
     for name in present:
         m = _NAME.fullmatch(name)
         if m is None or int(m.group(1)) >= count:
@@ -119,7 +126,7 @@ def check(
     """Why the reports in `folder` are not `collected` run whole and green in `count`
     shares (empty if they are), and what they say, for the last line and --summary."""
     reports, problems = read_reports(folder, count)
-    problems += shard_problems(collected, reports, exit_codes(reports))
+    problems += shard_problems(collected, reports, exit_codes(reports), split=share_by_file)
     problems += must_pass_problems(reports, MUST_PASS if must_pass is None else must_pass)
     results = {k: v for rep in reports if rep for k, v in (rep.get("results") or {}).items()}
     outcomes = [row.get("outcome") for row in results.values()]

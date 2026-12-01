@@ -26,10 +26,10 @@ test: ## pytest, the whole of tests/. The dataset mutation tests (tests/test_dat
 # check that they add up. The workflow's matrix is 0..SHARES-1 (tests/test_ci_shares.py).
 SHARES ?= 4
 SHARE_REPORTS ?= .test-shares
-test-share: ## One share of `make test`, SHARE=I with I from 0 to SHARES-1: the tests at positions I, I+SHARES, ... of pytest's collection of tests/, and a report of what was collected and run in $(SHARE_REPORTS)/share-I.json. One share alone is not a pass: `make test-shares-check` decides.
+test-share: ## One share of `make test`, SHARE=I with I from 0 to SHARES-1: every test of the files at positions I, I+SHARES, ... among the files of pytest's collection of tests/, and a report of what was collected and run in $(SHARE_REPORTS)/share-I.json. One share alone is not a pass: `make test-shares-check` decides.
 	@case "$(SHARE)" in ''|*[!0-9]*) echo "test-share: SHARE must be a whole number from 0 to SHARES-1, got '$(SHARE)'" >&2; exit 2;; esac
 	@mkdir -p $(SHARE_REPORTS) && rm -f $(SHARE_REPORTS)/share-$(SHARE).json
-	PYTHONPATH=$(CURDIR)/src:$(CURDIR)/scripts uv run pytest -q -p pytest_shard --shard $(SHARE)/$(SHARES) --shard-report $(SHARE_REPORTS)/share-$(SHARE).json
+	PYTHONPATH=$(CURDIR)/src:$(CURDIR)/scripts uv run pytest -q -p pytest_shard --shard $(SHARE)/$(SHARES) --shard-by file --shard-report $(SHARE_REPORTS)/share-$(SHARE).json
 
 test-shares-check: ## Fail unless the reports in $(SHARE_REPORTS) are SHARES shares of the collection of tests/ as it is now, every test run once by its own share, none failed, every share finished, and the mutation gate passed and was not skipped. Runs no test.
 	uv run python scripts/test_shares.py --check $(SHARE_REPORTS) --shares $(SHARES)

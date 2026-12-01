@@ -121,12 +121,18 @@ def tests_shards() -> int:
     return int(text)
 
 
-def shard_problems(collected: list[str], reports: list[dict | None], codes: list[int]) -> list[str]:
+def shard_problems(
+    collected: list[str], reports: list[dict | None], codes: list[int], split=None
+) -> list[str]:
     """Why the shares do not add up to one green run of `collected`; empty if they do.
 
     The split is recomputed here (position p belongs to share p mod K) and not taken from
     the plugin: each share must have seen the same collection, run exactly its own tests
     and no other, passed or skipped each, and exited 0.
+
+    `split(collected, i, count)`, if given, is another rule for the tests due to share i
+    (scripts/test_shares.py passes the split by file CI uses, D169). The publisher gives
+    none and its rule is the one above.
     """
     count = len(reports)
     problems = []
@@ -150,7 +156,7 @@ def shard_problems(collected: list[str], reports: list[dict | None], codes: list
             problems.append(f"{name}: stopped before its session ended")
         if rep.get("collected") != collected:
             problems.append(f"{name}: collected other tests than the first collection")
-        due = collected[i::count]
+        due = collected[i::count] if split is None else split(collected, i, count)
         results = rep.get("results", {})
         if rep.get("selected") != due or sorted(results) != sorted(due):
             missing = sorted(set(due) - set(results))
