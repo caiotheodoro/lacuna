@@ -322,6 +322,8 @@ FLOOR_ROWS_NOT_SHIPPED = {
     # the canary arm's own draws of the cheaper-checks battery (D167)
     "floor/canary/baselines.json",
     "floor/canary/baselines-bypass.json",
+    # that draw under other OpenBLAS kernels (D169)
+    "floor/canary/kernels.json",
 }
 # The only files with "transfer" in their name that do not ship (D166), each with the shipped
 # transfer result it was drawn on. Pinned here apart from the builder: `check_results` fails

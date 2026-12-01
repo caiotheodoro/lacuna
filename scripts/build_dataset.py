@@ -550,6 +550,11 @@ NOT_SHIPPED = {
         )
         for name in FLOOR_CANARY
     },
+    "floor/canary/kernels.json": (
+        "the canary arm's floor draw run again under other OpenBLAS kernels and compared "
+        "with floor/canary/*.json (scripts/floor_rows_canary_kernels.py, D169), post hoc: a "
+        "record about files that are not shipped; in the code repository"
+    ),
     "paper_versions.json": (
         "git blob ids of the paper's build sources at each paper tag (D134): a record about "
         "the release, not a result; in the code repository"

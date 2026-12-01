@@ -211,7 +211,12 @@ def build(raw: Path) -> dict:
             if not cells:
                 continue
             assert len(numerics) == 1, f"{kdir.name}/{mode}: cells of more than one runtime"
-            sums = ("variant_draws", "floor_rows", "draw_blocks", *(("refits",) * (mode == "refit")))
+            sums = (
+                "variant_draws",
+                "floor_rows",
+                "draw_blocks",
+                *(("refits",) * (mode == "refit")),
+            )
             k[mode] = {
                 "numerics": numerics[0],
                 "cells_run": len(cells),

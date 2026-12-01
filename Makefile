@@ -68,6 +68,7 @@ floor-rows-check: ## Fail if a stored floor-rows file no longer agrees with the 
 	uv run python scripts/floor_rows_bypass.py --check
 	uv run python scripts/floor_rows_summary.py --check
 	uv run python scripts/floor_rows_canary.py --check
+	uv run python scripts/floor_rows_canary_kernels.py --check
 
 card: ## Rewrite MEASUREMENT_CARD.json from the artifacts on disk.
 	uv run python scripts/make_card.py
