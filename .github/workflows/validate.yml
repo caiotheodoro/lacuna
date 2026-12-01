@@ -17,7 +17,7 @@ jobs:
   tests:
     name: tests (share ${{ matrix.share }})
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
     strategy:
       # Every share runs to its end, so one run shows every failure.
       fail-fast: false
@@ -57,7 +57,7 @@ jobs:
     needs: tests
     if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
