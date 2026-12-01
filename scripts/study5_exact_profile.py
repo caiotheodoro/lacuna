@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Study 5's registered intervals against the model's exact profile. Post hoc; D151.
+"""Study 5's registered intervals against the model's exact profile. Post hoc; D153.
 
 Not registered, no criterion, and no verdict depends on it. Nothing registered, sealed or
 frozen is edited: `artifacts/study5/confirm.json` is read, `scripts/study5_lib.py` is
@@ -85,7 +85,7 @@ LIBRARY_SOURCES = (
     "src/lacuna/estimators/loglinear.py",
 )
 NOTE = (
-    "Post hoc (docs/DECISIONS.md D151): made after the verdicts of study 5 were read, with "
+    "Post hoc (docs/DECISIONS.md D153): made after the verdicts of study 5 were read, with "
     "no registered criterion. No verdict depends on it and no sealed file was written. The "
     "tables, the dispersion and the true counts are the sealed record's and are not "
     "checked here; what is checked is that the sealed interval of the registered "

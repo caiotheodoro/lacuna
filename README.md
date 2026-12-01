@@ -105,7 +105,7 @@ telemetry pipeline, in one rig, at those outage lengths. What goes with the row:
   (`artifacts/robustness/study5-recompute.json`, D140, post hoc), the registered code gave
   that run a finite interval: the defect followed the machine's arithmetic, not the run.
   Computed with no iteration from the model's closed form at every whole count
-  (`artifacts/robustness/study5-exact-profile.json`, D151, post hoc), the interval is the
+  (`artifacts/robustness/study5-exact-profile.json`, D153, post hoc), the interval is the
   sealed one on every scored run but that one, every stressed run among them, and on that
   run it is the finite one the Linux machine gave.
   The verdicts and every `ll_sa_hom` interval of the stressed conditions came out as
@@ -281,7 +281,7 @@ What can be rerun from a clone, and what it needs:
 | `make dataset` | the dataset build and a dry run of its publication; uploads nothing | the `dataset` dependency group |
 | `uv run python scripts/check_availability.py` | the registry lookups behind the availability table below, into `artifacts/availability.json` | network; no key |
 | `make rig-smoke` | one unstressed run of the study-5 rig | docker |
-| `uv run python scripts/study5_exact_profile.py --check` | the registered estimator's interval on every scored run of study 5, from the sealed tables and the model's closed form, compared with the sealed one (D151) | `uv`; no key, no network, no archive |
+| `uv run python scripts/study5_exact_profile.py --check` | the registered estimator's interval on every scored run of study 5, from the sealed tables and the model's closed form, compared with the sealed one (D153) | `uv`; no key, no network, no archive |
 | `scripts/study5_recompute.py --archive ...` | study 5's registered analysis and verdicts from the deposited raw runs, compared with the sealed ones (D140) | the release's raw-run archive, not in a clone; no key |
 
 Not rerunnable from a clone: the live agent episodes (a paid model API) and the 420 rig

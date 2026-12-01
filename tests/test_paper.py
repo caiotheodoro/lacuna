@@ -1694,7 +1694,7 @@ BODY_CLAIMS: dict[str, list[dict]] = {
             "s2",
         ),
         # Control and the heavy condition.
-        # The run with no point, against the exact profile and the second machine (D151, D140).
+        # The run with no point, against the exact profile and the second machine (D153, D140).
         cell("all [[58]] control tables", EXACT5, "s0_runs_by_empty_cells", "5", "runs"),
         cell(
             "gave a point on [[57]] of them",

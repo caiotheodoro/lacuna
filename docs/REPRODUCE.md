@@ -189,7 +189,7 @@ unedited `scripts/study5_analysis.py` run end to end in one process (the script 
 `collect` and `by_condition` in several processes, one run scored at a time).
 `tests/test_study5_recompute.py` holds these rows to the two files.
 
-## Study 5's registered intervals against the exact profile (D151, post hoc)
+## Study 5's registered intervals against the exact profile (D153, post hoc)
 
 The section above compares two machines' runs of an iterated fit. That does not say
 which of them, if either, returned the model's interval, and it says nothing of a third

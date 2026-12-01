@@ -578,7 +578,7 @@ NOT_SHIPPED = {
     ),
     "robustness/study5-exact-profile.json": (
         "the sealed intervals of study 5's registered estimator against the exact profile of "
-        "its model, post hoc (D151), written after the dataset revision that carries study 5; "
+        "its model, post hoc (D153), written after the dataset revision that carries study 5; "
         f"held for the next revision; {_S5_REPO}"
     ),
     "robustness/study5-dependence-sensitivity.json": (

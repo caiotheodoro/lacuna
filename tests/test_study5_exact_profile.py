@@ -1,4 +1,4 @@
-"""scripts/study5_exact_profile.py: the sealed intervals against the exact profile (D151)."""
+"""scripts/study5_exact_profile.py: the sealed intervals against the exact profile (D153)."""
 
 from __future__ import annotations
 
@@ -91,7 +91,7 @@ def test_the_artifact_is_what_the_script_builds_from_the_sealed_record(built):
 
 def test_the_artifact_says_it_is_post_hoc_and_what_it_does_not_check():
     note = json.loads(ARTIFACT.read_text())["note"]
-    for words in ("Post hoc", "D151", "no registered criterion", "not checked here"):
+    for words in ("Post hoc", "D153", "no registered criterion", "not checked here"):
         assert words in note
     assert ARTIFACT.parent.name == "robustness"  # not in the sealed directory (D131)
 
