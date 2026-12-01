@@ -31,3 +31,5 @@ rig/spikes/*/out-sweep/
 .release-build-*/
 # Kept parts of scripts/study6_design.py; the file it writes is committed, not these.
 .study6-design-journal/
+# The resumable sweep's finished replicates (make sim-resume); the artifact is committed, not these.
+.sim-checkpoint/

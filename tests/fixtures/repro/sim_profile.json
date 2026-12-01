@@ -1,0 +1,164 @@
+{
+ "about": "Written by scripts/sim_profile.py. CPU seconds of each estimator call of the simulator sweep, on the sweep's first replicates. Not an artifact.",
+ "machine": {
+  "system": "Linux",
+  "machine": "x86_64",
+  "python": "3.15.2",
+  "numpy": "2.5.4"
+ },
+ "seed": 2026,
+ "replicates_timed_per_scenario": 5,
+ "cpu_seconds_per_replicate_all_scenarios": 9.1875,
+ "share_by_estimator_family": {
+  "lc": 0.339,
+  "ll_average": 0.3288,
+  "lc_gated": 0.2994,
+  "anchor": 0.0222,
+  "ll_bic": 0.008,
+  "ll_independence": 0.0025,
+  "trust_trace": 0.0,
+  "union_bound": 0.0,
+  "union_count": 0.0,
+  "auditor_count": 0.0
+ },
+ "projection": {
+  "sweep_reps": 500,
+  "projected_cpu_seconds": 4593.8
+ },
+ "scenarios": {
+  "l0_independent": {
+   "witnesses": 3,
+   "cpu_seconds_per_replicate": 1.1401,
+   "by_estimator": {
+    "lc@trace+proxy+env": 0.4798,
+    "lc_gated@trace+proxy+env": 0.4735,
+    "ll_average@trace+proxy+env": 0.1473,
+    "anchor_g8@trace+proxy+env": 0.0095,
+    "anchor_g4@trace+proxy+env": 0.0087,
+    "anchor_g2@trace+proxy+env": 0.0069,
+    "anchor_g1@trace+proxy+env": 0.006,
+    "ll_bic@trace+proxy+env": 0.0053,
+    "ll_independence@trace+proxy+env": 0.0031,
+    "trust_trace": 0.0,
+    "union_bound@trace+proxy+env": 0.0,
+    "union_count@trace+proxy+env": 0.0
+   }
+  },
+  "l0_heterogeneous": {
+   "witnesses": 3,
+   "cpu_seconds_per_replicate": 1.5054,
+   "by_estimator": {
+    "ll_average@trace+proxy+env": 0.5286,
+    "lc_gated@trace+proxy+env": 0.4717,
+    "lc@trace+proxy+env": 0.4701,
+    "anchor_g8@trace+proxy+env": 0.0079,
+    "ll_bic@trace+proxy+env": 0.0073,
+    "anchor_g4@trace+proxy+env": 0.0061,
+    "anchor_g2@trace+proxy+env": 0.0054,
+    "anchor_g1@trace+proxy+env": 0.0053,
+    "ll_independence@trace+proxy+env": 0.0028,
+    "trust_trace": 0.0,
+    "union_bound@trace+proxy+env": 0.0,
+    "union_count@trace+proxy+env": 0.0
+   }
+  },
+  "l0_auditor_copies_trace": {
+   "witnesses": 4,
+   "cpu_seconds_per_replicate": 3.1148,
+   "by_estimator": {
+    "ll_average@trace+proxy+env+auditor": 1.03,
+    "lc_gated@trace+proxy+env+auditor": 0.4332,
+    "lc@trace+proxy+env+auditor": 0.4189,
+    "ll_average@trace+proxy+env": 0.416,
+    "lc@trace+proxy+env": 0.3924,
+    "lc_gated@trace+proxy+env": 0.3618,
+    "ll_bic@trace+proxy+env+auditor": 0.037,
+    "anchor_g8@trace+proxy+env": 0.0051,
+    "ll_bic@trace+proxy+env": 0.0047,
+    "anchor_g4@trace+proxy+env": 0.0046,
+    "anchor_g2@trace+proxy+env": 0.0044,
+    "anchor_g1@trace+proxy+env": 0.0039,
+    "ll_independence@trace+proxy+env": 0.0015,
+    "ll_independence@trace+proxy+env+auditor": 0.0012,
+    "trust_trace": 0.0,
+    "auditor_count": 0.0,
+    "union_bound@trace+proxy+env": 0.0,
+    "union_count@trace+proxy+env": 0.0,
+    "union_bound@trace+proxy+env+auditor": 0.0,
+    "union_count@trace+proxy+env+auditor": 0.0
+   }
+  },
+  "l0_siloed": {
+   "witnesses": 3,
+   "cpu_seconds_per_replicate": 0.7595,
+   "by_estimator": {
+    "lc@trace+proxy+env": 0.3506,
+    "ll_average@trace+proxy+env": 0.3379,
+    "anchor_g1@trace+proxy+env": 0.0147,
+    "anchor_g2@trace+proxy+env": 0.0146,
+    "anchor_g4@trace+proxy+env": 0.0143,
+    "anchor_g8@trace+proxy+env": 0.0109,
+    "ll_independence@trace+proxy+env": 0.0074,
+    "ll_bic@trace+proxy+env": 0.0049,
+    "lc_gated@trace+proxy+env": 0.0041,
+    "trust_trace": 0.0,
+    "union_bound@trace+proxy+env": 0.0,
+    "union_count@trace+proxy+env": 0.0
+   }
+  },
+  "l1_hides_from_trace": {
+   "witnesses": 3,
+   "cpu_seconds_per_replicate": 0.7967,
+   "by_estimator": {
+    "lc@trace+proxy+env": 0.3189,
+    "lc_gated@trace+proxy+env": 0.3015,
+    "ll_average@trace+proxy+env": 0.1464,
+    "anchor_g4@trace+proxy+env": 0.0066,
+    "anchor_g8@trace+proxy+env": 0.0059,
+    "anchor_g2@trace+proxy+env": 0.0058,
+    "anchor_g1@trace+proxy+env": 0.0051,
+    "ll_bic@trace+proxy+env": 0.0041,
+    "ll_independence@trace+proxy+env": 0.0022,
+    "trust_trace": 0.0,
+    "union_bound@trace+proxy+env": 0.0,
+    "union_count@trace+proxy+env": 0.0
+   }
+  },
+  "l2_bypasses_proxy": {
+   "witnesses": 3,
+   "cpu_seconds_per_replicate": 0.859,
+   "by_estimator": {
+    "lc_gated@trace+proxy+env": 0.3365,
+    "lc@trace+proxy+env": 0.314,
+    "ll_average@trace+proxy+env": 0.1745,
+    "anchor_g8@trace+proxy+env": 0.0076,
+    "anchor_g4@trace+proxy+env": 0.0068,
+    "anchor_g1@trace+proxy+env": 0.0063,
+    "anchor_g2@trace+proxy+env": 0.0062,
+    "ll_bic@trace+proxy+env": 0.0049,
+    "ll_independence@trace+proxy+env": 0.0022,
+    "trust_trace": 0.0,
+    "union_bound@trace+proxy+env": 0.0,
+    "union_count@trace+proxy+env": 0.0
+   }
+  },
+  "l2_env_blind": {
+   "witnesses": 3,
+   "cpu_seconds_per_replicate": 1.012,
+   "by_estimator": {
+    "lc@trace+proxy+env": 0.3695,
+    "lc_gated@trace+proxy+env": 0.3685,
+    "ll_average@trace+proxy+env": 0.2406,
+    "anchor_g8@trace+proxy+env": 0.0078,
+    "anchor_g4@trace+proxy+env": 0.0066,
+    "anchor_g2@trace+proxy+env": 0.0059,
+    "anchor_g1@trace+proxy+env": 0.0053,
+    "ll_bic@trace+proxy+env": 0.005,
+    "ll_independence@trace+proxy+env": 0.0028,
+    "trust_trace": 0.0,
+    "union_bound@trace+proxy+env": 0.0,
+    "union_count@trace+proxy+env": 0.0
+   }
+  }
+ }
+}
