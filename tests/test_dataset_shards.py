@@ -7,7 +7,7 @@ this file's pytest processes again inside each of theirs.
 Nothing here needs the `dataset` dependency group: the publisher imports no optional
 package until it validates or uploads, and the project these tests run is made on the
 spot. So `make install` and `make validate` run this file, and the split and its refusals
-are held by the gate every commit passes, not only by `make dataset` (D151).
+are held by the gate every commit passes, not only by `make dataset` (D154).
 """
 
 from __future__ import annotations
@@ -385,7 +385,7 @@ def test_the_publisher_still_runs_both_dataset_test_files_whole():
 
 
 def test_this_file_runs_without_the_dataset_group():
-    """It was skipped whole where `yaml` was absent, which is every `make install` (D151)."""
+    """It was skipped whole where `yaml` was absent, which is every `make install` (D154)."""
     src = Path(__file__).read_text()
     assert "import" + "orskip" not in src
     for name in ("yaml", "datasets", "huggingface_hub"):
