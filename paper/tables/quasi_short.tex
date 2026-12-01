@@ -10,4 +10,17 @@ bursts, infra & 0.795 (65.3) & 0.994 (161.3) & 0.990 (147.3) & 1.00 \\
 shared session quality & 0.432 (140.2) & 0.495 (258.0) & 0.009 (67.0) & 1.00 \\
 \bottomrule
 \end{tabular}
-\par\smallskip{\footnotesize\raggedright Coverage (mean width) of the plain interval and of two quasi-likelihood corrections: widening BIC's interval, and also using the dispersion to select the model. Last column: gap detection of the interval-only version. ``both pooled'' fits back-office and infra together under the full view; under shared session quality each episode draws one loss rate, uniform on 0.1--0.9, shared by all three logs. Exact matching, 1000 replicates per cell, loss seeds differ from Table~\ref{tab:controls}. Post hoc. Source: \texttt{artifacts/robustness/interval-comparison.json}.\par}
+\par\medskip
+{\footnotesize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{lrrrrr}
+\toprule
+cells read above & cells & \texttt{trust\_trace} & \texttt{union\_count} & \texttt{union\_bound} & hidden \\
+\midrule
+\texttt{perrecord/confirm} & 1 & 0.000 & 0.000 & 1.000 & 62.2 \\
+\texttt{perrecord/backoffice+infra/full} & 1 & 0.000 & 0.000 & 1.000 & 129.8 \\
+\texttt{burst/confirm/w12} & 1 & 0.000 & 0.000 & 1.000 & 61.7 \\
+\texttt{burst/long-60/w12} & 1 & 0.000 & 0.000 & 1.000 & 48.6 \\
+\texttt{burst/transfer/w12} & 1 & 0.000 & 0.000 & 1.000 & 122.7 \\
+\texttt{session/shared/confirm/full} & 1 & 0.000 & 0.000 & 1.000 & 174.5 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize\raggedright Coverage (mean width) of the plain interval and of two quasi-likelihood corrections: widening BIC's interval, and also using the dispersion to select the model. Last column: gap detection of the interval-only version. ``both pooled'' fits back-office and infra together under the full view; under shared session quality each episode draws one loss rate, uniform on 0.1--0.9, shared by all three logs. Exact matching, 1000 replicates per cell, loss seeds differ from Table~\ref{tab:controls}. Post hoc. Source: \texttt{artifacts/robustness/interval-comparison.json}. Lower block: the floor (AGENTS.md rule 5) on the replicates of the cells read above, as coverage (a range where a row stands for several cells): the trace's own count, the count of what any witness saw, and that count as a lower bound, which has no upper end in any replicate. None of the three ever puts its lower end above the union. ``hidden'' is the mean count no witness saw. The battery did not store these rows; they were drawn again from its seeds and matched to its stored cells (\texttt{scripts/floor\_rows.py}, D144), post hoc. Source: \texttt{artifacts/floor/rows/interval-comparison.json}.\par}

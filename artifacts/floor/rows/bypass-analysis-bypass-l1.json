@@ -1,0 +1,510 @@
+{
+ "_": "trust_trace, union_count and union_bound on the draws of an analysis that stored union_count and neither of the others: the analysis's own run_seed over the seeds it records, estimate_all replaced by one that fits nothing (scripts/floor_rows_bypass.py). Each cell's union_count summary equals the stored block in every field, and its replicates, mean_n_true, mean_union and mean_hidden equal the stored cell's. Post hoc.",
+ "decision": "D144",
+ "post_hoc": true,
+ "battery": "scripts/bypass_analysis.py",
+ "source": "artifacts/robustness/bypass-analysis-bypass-l1.json",
+ "source_sha256": "c753d6c4bde53fb9ae91321de70d71f73ffe235a768ed2230df381b428f28340",
+ "draw_check": {
+  "fields": [
+   "replicates",
+   "mean_n_true",
+   "mean_union",
+   "mean_hidden",
+   "estimators.union_count (whole block)"
+  ],
+  "cells": 9,
+  "cells_in_source": 9,
+  "stored_method_blocks_matched": 9,
+  "mismatched": 0
+ },
+ "not_drawn": "blocks of the source outside the cells named in `rows` (control worlds and leave-one-out pools of study 4, where present)",
+ "numerics": {
+  "python": "3.15.2",
+  "numpy": "2.5.4",
+  "machine": "x86_64",
+  "system": "Linux",
+  "blas_kernel": "Haswell"
+ },
+ "rows": {
+  "cells": {
+   "fin_mid/callid": {
+    "trust_trace": {
+     "reps": 3000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.0,
+      0.0013
+     ],
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -599.47,
+     "rmse": 599.69,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "reps": 3000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.0,
+      0.0013
+     ],
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -153.41,
+     "rmse": 153.66,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "reps": 3000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.9987,
+      1.0
+     ],
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -153.41,
+     "rmse": 153.66,
+     "detects_gap": 0.0
+    },
+    "draw": {
+     "replicates": 3000,
+     "mean_n_true": 602.46,
+     "mean_union": 449.06,
+     "mean_hidden": 153.41,
+     "reps": 3000,
+     "hidden": 153.41,
+     "stored_union_count_block_equal": true
+    }
+   },
+   "fin_mid/signature": {
+    "trust_trace": {
+     "reps": 3000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.0,
+      0.0013
+     ],
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -599.47,
+     "rmse": 599.69,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "reps": 3000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.0,
+      0.0013
+     ],
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -153.41,
+     "rmse": 153.66,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "reps": 3000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.9987,
+      1.0
+     ],
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -153.41,
+     "rmse": 153.66,
+     "detects_gap": 0.0
+    },
+    "draw": {
+     "replicates": 3000,
+     "mean_n_true": 602.46,
+     "mean_union": 449.06,
+     "mean_hidden": 153.41,
+     "reps": 3000,
+     "hidden": 153.41,
+     "stored_union_count_block_equal": true
+    }
+   },
+   "fin_mid/oracle": {
+    "trust_trace": {
+     "reps": 3000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.0,
+      0.0013
+     ],
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -599.47,
+     "rmse": 599.69,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "reps": 3000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.0,
+      0.0013
+     ],
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -153.41,
+     "rmse": 153.66,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "reps": 3000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.9987,
+      1.0
+     ],
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -153.41,
+     "rmse": 153.66,
+     "detects_gap": 0.0
+    },
+    "draw": {
+     "replicates": 3000,
+     "mean_n_true": 602.46,
+     "mean_union": 449.06,
+     "mean_hidden": 153.41,
+     "reps": 3000,
+     "hidden": 153.41,
+     "stored_union_count_block_equal": true
+    }
+   },
+   "full_mid/callid": {
+    "trust_trace": {
+     "reps": 3000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.0,
+      0.0013
+     ],
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -599.47,
+     "rmse": 599.69,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "reps": 3000,
+     "coverage": 0.01,
+     "coverage_mcse": 0.0018,
+     "coverage_wilson95": [
+      0.007,
+      0.0142
+     ],
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -5.97,
+     "rmse": 6.68,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "reps": 3000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.9987,
+      1.0
+     ],
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -5.97,
+     "rmse": 6.68,
+     "detects_gap": 0.0
+    },
+    "draw": {
+     "replicates": 3000,
+     "mean_n_true": 602.46,
+     "mean_union": 596.5,
+     "mean_hidden": 5.97,
+     "reps": 3000,
+     "hidden": 5.97,
+     "stored_union_count_block_equal": true
+    }
+   },
+   "full_mid/signature": {
+    "trust_trace": {
+     "reps": 3000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.0,
+      0.0013
+     ],
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -599.47,
+     "rmse": 599.69,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "reps": 3000,
+     "coverage": 0.01,
+     "coverage_mcse": 0.0018,
+     "coverage_wilson95": [
+      0.007,
+      0.0142
+     ],
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -5.97,
+     "rmse": 6.68,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "reps": 3000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.9987,
+      1.0
+     ],
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -5.97,
+     "rmse": 6.68,
+     "detects_gap": 0.0
+    },
+    "draw": {
+     "replicates": 3000,
+     "mean_n_true": 602.46,
+     "mean_union": 596.5,
+     "mean_hidden": 5.97,
+     "reps": 3000,
+     "hidden": 5.97,
+     "stored_union_count_block_equal": true
+    }
+   },
+   "full_mid/oracle": {
+    "trust_trace": {
+     "reps": 3000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.0,
+      0.0013
+     ],
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -599.47,
+     "rmse": 599.69,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "reps": 3000,
+     "coverage": 0.01,
+     "coverage_mcse": 0.0018,
+     "coverage_wilson95": [
+      0.007,
+      0.0142
+     ],
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -5.97,
+     "rmse": 6.68,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "reps": 3000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.9987,
+      1.0
+     ],
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -5.97,
+     "rmse": 6.68,
+     "detects_gap": 0.0
+    },
+    "draw": {
+     "replicates": 3000,
+     "mean_n_true": 602.46,
+     "mean_union": 596.5,
+     "mean_hidden": 5.97,
+     "reps": 3000,
+     "hidden": 5.97,
+     "stored_union_count_block_equal": true
+    }
+   },
+   "fin_mid_rho100/callid": {
+    "trust_trace": {
+     "reps": 3000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.0,
+      0.0013
+     ],
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -599.47,
+     "rmse": 599.69,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "reps": 3000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.0,
+      0.0013
+     ],
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -154.89,
+     "rmse": 155.15,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "reps": 3000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.9987,
+      1.0
+     ],
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -154.89,
+     "rmse": 155.15,
+     "detects_gap": 0.0
+    },
+    "draw": {
+     "replicates": 3000,
+     "mean_n_true": 602.46,
+     "mean_union": 447.58,
+     "mean_hidden": 154.89,
+     "reps": 3000,
+     "hidden": 154.89,
+     "stored_union_count_block_equal": true
+    }
+   },
+   "fin_mid_rho100/signature": {
+    "trust_trace": {
+     "reps": 3000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.0,
+      0.0013
+     ],
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -599.47,
+     "rmse": 599.69,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "reps": 3000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.0,
+      0.0013
+     ],
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -154.89,
+     "rmse": 155.15,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "reps": 3000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.9987,
+      1.0
+     ],
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -154.89,
+     "rmse": 155.15,
+     "detects_gap": 0.0
+    },
+    "draw": {
+     "replicates": 3000,
+     "mean_n_true": 602.46,
+     "mean_union": 447.58,
+     "mean_hidden": 154.89,
+     "reps": 3000,
+     "hidden": 154.89,
+     "stored_union_count_block_equal": true
+    }
+   },
+   "fin_mid_rho100/oracle": {
+    "trust_trace": {
+     "reps": 3000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.0,
+      0.0013
+     ],
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -599.47,
+     "rmse": 599.69,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "reps": 3000,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.0,
+      0.0013
+     ],
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -154.89,
+     "rmse": 155.15,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "reps": 3000,
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "coverage_wilson95": [
+      0.9987,
+      1.0
+     ],
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -154.89,
+     "rmse": 155.15,
+     "detects_gap": 0.0
+    },
+    "draw": {
+     "replicates": 3000,
+     "mean_n_true": 602.46,
+     "mean_union": 447.58,
+     "mean_hidden": 154.89,
+     "reps": 3000,
+     "hidden": 154.89,
+     "stored_union_count_block_equal": true
+    }
+   }
+  }
+ }
+}

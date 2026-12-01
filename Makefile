@@ -7,7 +7,7 @@ export COPYFILE_DISABLE := 1
 # What privacy-gate greps for. scripts/hygiene.py holds the same shapes, and
 # tests/test_hygiene.py holds both to one planted corpus.
 KEY_SHAPES := (sk-[A-Za-z0-9]{20,}|sk-(ant|proj|or-v1|svcacct|admin)-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{20,}|A[KS]IA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abposr]-[A-Za-z0-9-]{10,}|gsk_[A-Za-z0-9]{40,}|xai-[A-Za-z0-9]{40,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)
-.PHONY: help install lint test sim sim-resume sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check floor floor-check paper-versions dataset-tests-profile
+.PHONY: help install lint test sim sim-resume sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -50,6 +50,14 @@ floor: ## Rewrite artifacts/floor/report.json and docs/FLOOR-REPORT.md: capture,
 
 floor-check: ## Fail if the floor report is stale. Also run by `make test`.
 	uv run python scripts/floor_report.py --check
+
+floor-rows: ## Draw the floor again on the replicates of the batteries and analyses that did not store it (D144). Slow: every battery runs, nothing is fitted.
+	uv run python scripts/floor_rows.py
+	uv run python scripts/floor_rows_bypass.py
+
+floor-rows-check: ## Fail if a stored floor-rows file no longer agrees with the artifact it shadows. Runs nothing. Also run by `make test`.
+	uv run python scripts/floor_rows.py --check
+	uv run python scripts/floor_rows_bypass.py --check
 
 card: ## Rewrite MEASUREMENT_CARD.json from the artifacts on disk.
 	uv run python scripts/make_card.py

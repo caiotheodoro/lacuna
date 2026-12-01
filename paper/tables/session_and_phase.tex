@@ -13,4 +13,20 @@ session quality shared by all three & 170.3 & 0.403 (145.8, 1.00) & 0.500 (266.3
 same, infra & 256.0 & 0.125 (106.3, 1.00) & 0.177 (170.8, 1.00) & 0.685 (241.5, 0.90) & 0.907 (263.1, 1.00) \\
 \bottomrule
 \end{tabular}}
-\par\smallskip{\footnotesize\raggedright Coverage (mean width, gap detection). Bursts are blocks of 12; ``shuffled'' permutes the order of actions inside each episode before the blocks fall. A whole-session outage drops a log for a whole episode with probability one half. \texttt{tier\_bic} ranks episodes by how many actions the logs saw and stratifies on six tiers. Exact matching; 1000 replicates per row, 400 for the last two. Post hoc. Source: \texttt{artifacts/robustness/session-and-phase.json}.\par}
+\par\medskip
+{\footnotesize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{lrrrrr}
+\toprule
+cells read above & cells & \texttt{trust\_trace} & \texttt{union\_count} & \texttt{union\_bound} & hidden \\
+\midrule
+\texttt{phase/long-60/actual} & 1 & 0.000 & 0.000 & 1.000 & 49.2 \\
+\texttt{phase/long-60/shuffled} & 1 & 0.000 & 0.000 & 1.000 & 48.3 \\
+\texttt{phase/long-120/actual} & 1 & 0.000 & 0.021 & 1.000 & 28.3 \\
+\texttt{phase/long-120/shuffled} & 1 & 0.000 & 0.000 & 1.000 & 27.8 \\
+\texttt{outage/confirm/indep} & 1 & 0.000 & 0.004 & 1.000 & 62.8 \\
+\texttt{outage/long-60/indep} & 1 & 0.001 & 0.062 & 1.000 & 49.5 \\
+\texttt{outage/transfer/joint} & 1 & 0.000 & 0.000 & 1.000 & 246.4 \\
+\texttt{shared/confirm} & 1 & 0.000 & 0.000 & 1.000 & 170.3 \\
+\texttt{shared/transfer} & 1 & 0.000 & 0.000 & 1.000 & 256.0 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize\raggedright Coverage (mean width, gap detection). Bursts are blocks of 12; ``shuffled'' permutes the order of actions inside each episode before the blocks fall. A whole-session outage drops a log for a whole episode with probability one half. \texttt{tier\_bic} ranks episodes by how many actions the logs saw and stratifies on six tiers. Exact matching; 1000 replicates per row, 400 for the last two. Post hoc. Source: \texttt{artifacts/robustness/session-and-phase.json}. Lower block: the floor (AGENTS.md rule 5) on the replicates of the cells read above, as coverage (a range where a row stands for several cells): the trace's own count, the count of what any witness saw, and that count as a lower bound, which has no upper end in any replicate. None of the three ever puts its lower end above the union. ``hidden'' is the mean count no witness saw. The battery did not store these rows; they were drawn again from its seeds and matched to its stored cells (\texttt{scripts/floor\_rows.py}, D144), post hoc. Source: \texttt{artifacts/floor/rows/session-and-phase.json}.\par}

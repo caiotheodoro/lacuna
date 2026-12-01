@@ -9,4 +9,16 @@ sees & 1.2$\times$ & 10.3 & 0.907 & 0.943 & 0.00 \\
 sees & 1.8$\times$ & 16.1 & 0.767 & 0.840 & 0.00 \\
 \bottomrule
 \end{tabular}
-\par\smallskip{\footnotesize\raggedright Every third ledger id is keyed; full env view, base drop 0.5, signature linkage, 300 replicates. Exploratory. Source: \texttt{artifacts/robustness/mnar-dose.json}.\par}
+\par\medskip
+{\footnotesize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{lrrrrr}
+\toprule
+cells read above & cells & \texttt{trust\_trace} & \texttt{union\_count} & \texttt{union\_bound} & hidden \\
+\midrule
+\texttt{1/w3\_blind} & 1 & 0.000 & 0.000 & 1.000 & 96.4 \\
+\texttt{1.2/w3\_blind} & 1 & 0.000 & 0.000 & 1.000 & 124.3 \\
+\texttt{1.8/w3\_blind} & 1 & 0.000 & 0.000 & 1.000 & 239.8 \\
+\texttt{1.2/w3\_sees} & 1 & 0.000 & 0.000 & 1.000 & 10.3 \\
+\texttt{1.8/w3\_sees} & 1 & 0.000 & 0.000 & 1.000 & 16.1 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize\raggedright Every third ledger id is keyed; full env view, base drop 0.5, signature linkage, 300 replicates. Exploratory. Source: \texttt{artifacts/robustness/mnar-dose.json}. Lower block: the floor (AGENTS.md rule 5) on the replicates of the cells read above, as coverage (a range where a row stands for several cells): the trace's own count, the count of what any witness saw, and that count as a lower bound, which has no upper end in any replicate. None of the three ever puts its lower end above the union. ``hidden'' is the mean count no witness saw. The battery did not store these rows; they were drawn again from its seeds and matched to its stored cells (\texttt{scripts/floor\_rows.py}, D144), post hoc. Source: \texttt{artifacts/floor/rows/mnar-dose.json}.\par}

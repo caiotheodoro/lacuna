@@ -7,4 +7,14 @@ neutral prompt & 24 & 0.856 & 0.759 & 0.005 & 333.6 & 0.995 \\
 L1 prompt, pilot & 12 & 0.990 & 0.996 & 0.996 & 7.0 & 0.000 \\
 \bottomrule
 \end{tabular}}
-\par\smallskip{\footnotesize\raggedright \texttt{ll\_bic} at \texttt{fin\_mid}, call-id linkage, 3000 replicates. Width is over bounded intervals. The L1 coverage is its share of unbounded intervals, not calibration. Source: \texttt{artifacts/robustness/bypass-analysis-*.json}.\par}
+\par\medskip
+{\footnotesize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{lrrrrr}
+\toprule
+cells read above & cells & \texttt{trust\_trace} & \texttt{union\_count} & \texttt{union\_bound} & hidden \\
+\midrule
+\texttt{bypass-analysis-confirm/fin\_mid/callid} & 1 & 0.000 & 0.000 & 1.000 & 61.9 \\
+\texttt{bypass-analysis-bypass-llm/fin\_mid/callid} & 1 & 0.000 & 0.000 & 1.000 & 330.3 \\
+\texttt{bypass-analysis-bypass-l1/fin\_mid/callid} & 1 & 0.000 & 0.000 & 1.000 & 153.4 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize\raggedright \texttt{ll\_bic} at \texttt{fin\_mid}, call-id linkage, 3000 replicates. Width is over bounded intervals. The L1 coverage is its share of unbounded intervals, not calibration. Source: \texttt{artifacts/robustness/bypass-analysis-*.json}. Lower block: the floor (AGENTS.md rule 5) on the replicates of the cells read above, as coverage (a range where a row stands for several cells): the trace's own count, the count of what any witness saw, and that count as a lower bound, which has no upper end in any replicate. None of the three ever puts its lower end above the union. ``hidden'' is the mean count no witness saw. The battery did not store these rows; they were drawn again from its seeds and matched to its stored cells (\texttt{scripts/floor\_rows.py}, D144), post hoc. Source: \texttt{artifacts/floor/rows/bypass-analysis-confirm.json}, \texttt{artifacts/floor/rows/bypass-analysis-bypass-llm.json}, \texttt{artifacts/floor/rows/bypass-analysis-bypass-l1.json}.\par}

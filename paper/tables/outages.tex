@@ -10,4 +10,23 @@ cascade, gateway to trace to diff & 0.349 / 0.403 & 0.404 / 0.476 \\
 all three together & 0.000 / 0.000 & 0.003 / 0.003 \\
 \bottomrule
 \end{tabular}
-\par\smallskip{\footnotesize\raggedright Coverage of \texttt{ll\_bic} / \texttt{ll\_bic\_hom} when logs are down for whole sessions. Exact matching, 800 replicates per cell. Post hoc. Source: \texttt{artifacts/robustness/final-controls.json}.\par}
+\par\medskip
+{\footnotesize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{lrrrrr}
+\toprule
+cells read above & cells & \texttt{trust\_trace} & \texttt{union\_count} & \texttt{union\_bound} & hidden \\
+\midrule
+\texttt{outage/confirm/gateway\_trace} & 1 & 0.000 & 0.005 & 1.000 & 59.7 \\
+\texttt{outage/transfer/gateway\_trace} & 1 & 0.000 & 0.000 & 1.000 & 118.9 \\
+\texttt{outage/confirm/all\_three\_independent} & 1 & 0.000 & 0.001 & 1.000 & 131.8 \\
+\texttt{outage/transfer/all\_three\_independent} & 1 & 0.000 & 0.001 & 1.000 & 188.7 \\
+\texttt{outage/confirm/gateway\_with\_diff} & 1 & 0.000 & 0.005 & 1.000 & 199.5 \\
+\texttt{outage/transfer/gateway\_with\_diff} & 1 & 0.000 & 0.000 & 1.000 & 251.2 \\
+\texttt{outage/confirm/bad\_session} & 1 & 0.000 & 0.000 & 1.000 & 232.3 \\
+\texttt{outage/transfer/bad\_session} & 1 & 0.000 & 0.000 & 1.000 & 306.2 \\
+\texttt{outage/confirm/cascade} & 1 & 0.000 & 0.000 & 1.000 & 343.6 \\
+\texttt{outage/transfer/cascade} & 1 & 0.000 & 0.000 & 1.000 & 438.5 \\
+\texttt{outage/confirm/all\_three\_together} & 1 & 0.000 & 0.000 & 1.000 & 406.9 \\
+\texttt{outage/transfer/all\_three\_together} & 1 & 0.000 & 0.000 & 1.000 & 515.0 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize\raggedright Coverage of \texttt{ll\_bic} / \texttt{ll\_bic\_hom} when logs are down for whole sessions. Exact matching, 800 replicates per cell. Post hoc. Source: \texttt{artifacts/robustness/final-controls.json}. Lower block: the floor (AGENTS.md rule 5) on the replicates of the cells read above, as coverage (a range where a row stands for several cells): the trace's own count, the count of what any witness saw, and that count as a lower bound, which has no upper end in any replicate. None of the three ever puts its lower end above the union. ``hidden'' is the mean count no witness saw. The battery did not store these rows; they were drawn again from its seeds and matched to its stored cells (\texttt{scripts/floor\_rows.py}, D144), post hoc. Source: \texttt{artifacts/floor/rows/final-controls.json}.\par}
