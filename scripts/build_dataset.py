@@ -508,7 +508,7 @@ FLOOR_SUMMARY = {
     "power-curve": "derived.json (`power_curve`)",
     "transfer-mechanism": "robustness/transfer-mechanism.json",
 }
-# A file with "transfer" in its name ships, with two exceptions held by name (D162): the floor
+# A file with "transfer" in its name ships, with two exceptions held by name (D166): the floor
 # drawn again on the replicates of a transfer result that does ship. Each is post hoc, records
 # the path and the sha256 of the shipped result it was drawn on, and stays in the code
 # repository like every file under artifacts/floor/. `transfer_placement_problems` holds this
@@ -1445,7 +1445,7 @@ def result_artifacts(artifacts: Path) -> list[str]:
 
 
 def transfer_placement_problems(artifacts: Path, names: list[str] | set[str]) -> list[str]:
-    """What is wrong with where the transfer study's files are placed (D162); empty if nothing.
+    """What is wrong with where the transfer study's files are placed (D166); empty if nothing.
 
     A file with "transfer" in its name ships, unless it is one of TRANSFER_FLOOR_DRAWS. A draw
     is not shipped, has a reason, is marked post hoc, and names a shipped transfer result as
@@ -1492,7 +1492,7 @@ def check_results_accounted(artifacts: Path) -> None:
         )
     misplaced = transfer_placement_problems(artifacts, found)
     if misplaced:
-        raise BuildError(f"transfer placement (D162): {'; '.join(misplaced)}")
+        raise BuildError(f"transfer placement (D166): {'; '.join(misplaced)}")
     missing = set(SHIPPED_RESULTS) - found
     if missing:
         raise BuildError(f"SHIPPED_RESULTS names missing artifacts {sorted(missing)}")

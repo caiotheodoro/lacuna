@@ -545,10 +545,10 @@ def test_each_environment_ships_its_own_prompt_and_tools(clean, env):
 
 
 def test_every_transfer_artifact_is_placed():
-    """Every transfer file ships, but for two floor draws held by name (D161, D162).
+    """Every transfer file ships, but for two floor draws held by name (D161, D166).
 
     D161 let any transfer file under `floor/` stay out if the builder listed it with a reason.
-    D162 keeps the two files out and drops the prefix: the exemption is the two names of
+    D166 keeps the two files out and drops the prefix: the exemption is the two names of
     `TRANSFER_FLOOR_DRAWS`, each a post hoc draw on a shipped transfer result whose sha256 it
     records. `tests/test_dataset.py` holds the same in `make validate`, with its mutations.
     """
@@ -571,7 +571,7 @@ def test_every_transfer_artifact_is_placed():
 
 
 def test_a_transfer_file_under_floor_with_a_reason_alone_is_not_placed(monkeypatch):
-    """The reading D161 allowed and D162 withdraws: a prefix and a reason are not enough."""
+    """The reading D161 allowed and D166 withdraws: a prefix and a reason are not enough."""
     names = [*build.result_artifacts(ROOT / "artifacts"), "floor/rows/transfer-falsegap.json"]
     monkeypatch.setattr(
         build, "NOT_SHIPPED", {**build.NOT_SHIPPED, "floor/rows/transfer-falsegap.json": "why"}

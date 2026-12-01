@@ -89,7 +89,7 @@ read from the report. It is there because a passed step does not say how much ra
 the second by name, first (D156), and the first inside the publish dry-run with
 `tests/test_dataset.py`. A report with `dataset` under "Not requested" is a report in
 which the mutation tests did not run. Where the transfer study's files are placed, which
-only that file held until D162, is also in `tests/test_dataset.py`, so the `test` step
+only that file held until D166, is also in `tests/test_dataset.py`, so the `test` step
 checks it. The report below was made before D154 and D156:
 its `test` step skipped `tests/test_dataset_shards.py` and no other step ran that file.
 

@@ -320,7 +320,7 @@ FLOOR_ROWS_NOT_SHIPPED = {
     "floor/summary/power-curve.json",
     "floor/summary/transfer-mechanism.json",
 }
-# The only files with "transfer" in their name that do not ship (D162), each with the shipped
+# The only files with "transfer" in their name that do not ship (D166), each with the shipped
 # transfer result it was drawn on. Pinned here apart from the builder: `check_results` fails
 # on any other transfer file that is not shipped, and on a draw whose recorded source is not
 # that shipped file byte for byte.
@@ -1417,7 +1417,7 @@ def _sha(p: Path) -> str:
 
 
 def transfer_placement_problems(sources: dict[str, Path]) -> list[str]:
-    """Where the transfer study's artifacts are placed (D162); empty when nothing is wrong.
+    """Where the transfer study's artifacts are placed (D166); empty when nothing is wrong.
 
     `sources` maps each artifact's name to its file. A name with "transfer" in it is shipped
     or is one of TRANSFER_FLOOR_DRAWS; a draw is not shipped, is marked post hoc and records

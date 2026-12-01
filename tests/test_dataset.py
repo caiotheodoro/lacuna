@@ -911,7 +911,7 @@ def test_the_publish_tests_timeout_can_be_lengthened_and_never_shortened(monkeyp
     assert publish.TESTS == ("tests/test_dataset.py", "tests/test_dataset_mutations.py")
 
 
-# --- the transfer study's files: what ships, and the two floor draws that do not (D162) ---
+# --- the transfer study's files: what ships, and the two floor draws that do not (D166) ---
 
 # Pinned here, apart from both scripts: a transfer file moved from one list to the other in the
 # builder and the validator alike would otherwise pass every check that compares the two.
@@ -989,7 +989,7 @@ def test_each_transfer_floor_draw_is_what_its_placement_says(name):
 def test_a_new_transfer_file_under_floor_is_refused_even_with_a_not_shipped_reason(
     transfer_tree, monkeypatch
 ):
-    """The prefix `floor/` is not an exemption: only the two names are (D162)."""
+    """The prefix `floor/` is not an exemption: only the two names are (D166)."""
     new = "floor/rows/transfer-density.json"
     draw = "floor/rows/transfer-precision.json"
     (transfer_tree / new).write_bytes((transfer_tree / draw).read_bytes())
@@ -1068,5 +1068,5 @@ def test_the_build_and_the_validator_stop_on_a_misplaced_transfer_file(tmp_path,
     label, ok, detail = gate.check_results(tmp_path / "dataset", ARTIFACTS)
     assert not ok and one in detail and "neither shipped nor a pinned draw" in detail
     monkeypatch.setattr(build, "TRANSFER_FLOOR_DRAWS", rest)
-    with pytest.raises(build.BuildError, match=r"transfer placement \(D162\).*transfer-mechanism"):
+    with pytest.raises(build.BuildError, match=r"transfer placement \(D166\).*transfer-mechanism"):
         build.check_results_accounted(ARTIFACTS)
