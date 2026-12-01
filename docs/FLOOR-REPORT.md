@@ -66,14 +66,23 @@ Count of method cells by verdict against `union_bound`, per artifact that carrie
 | `artifacts/robustness/bypass-analysis-bypass-l1.json` | 9 | 21 | 0 | 0 | 33 | drawn again |
 | `artifacts/robustness/bypass-analysis-bypass-llm.json` | 9 | 0 | 0 | 0 | 54 | drawn again |
 | `artifacts/robustness/bypass-analysis-confirm.json` | 9 | 34 | 0 | 0 | 20 | drawn again |
+| `artifacts/robustness/bypass-counterfactuals.json` | 42 | 45 | 0 | 0 | 81 | drawn again |
 | `artifacts/robustness/episode-dispersion.json` | 20 | 36 | 0 | 0 | 44 | drawn again |
 | `artifacts/robustness/falsegap-battery.json` | 88 | 108 | 0 | 0 | 68 | drawn again |
 | `artifacts/robustness/final-controls.json` | 37 | 23 | 0 | 0 | 46 | drawn again |
 | `artifacts/robustness/interval-comparison.json` | 15 | 27 | 0 | 0 | 18 | drawn again |
+| `artifacts/robustness/linkage-arms.json` | 132 | 95 | 0 | 10 | 159 | drawn again |
 | `artifacts/robustness/mnar-dose.json` | 21 | 16 | 2 | 0 | 45 | drawn again |
+| `artifacts/robustness/new-loss.json` | 576 | 335 | 0 | 188 | 629 | drawn again |
 | `artifacts/robustness/overdispersion.json` | 21 | 32 | 0 | 0 | 52 | drawn again |
+| `artifacts/robustness/precision.json` | 8 | 10 | 0 | 0 | 6 | drawn again |
 | `artifacts/robustness/session-and-phase.json` | 14 | 14 | 0 | 0 | 16 | drawn again |
+| `artifacts/robustness/study4-adversary-s4-l2.json` | 23 | 5 | 0 | 0 | 91 | drawn again |
+| `artifacts/robustness/study4-adversary-s4-neutral.json` | 23 | 26 | 0 | 0 | 70 | drawn again |
+| `artifacts/robustness/study4-adversary-s4-qwen-bypass.json` | 23 | 11 | 0 | 0 | 85 | drawn again |
+| `artifacts/robustness/study4-replication-s4-qwen-backoffice.json` | 2 | 3 | 0 | 0 | 1 | drawn again |
 | `artifacts/robustness/study5-estimator-sensitivity.json` | 2 | 7 | 0 | 0 | 15 | stored |
+| `artifacts/robustness/transfer-precision.json` | 8 | 5 | 0 | 0 | 11 | drawn again |
 | `artifacts/sim_coverage.json` | 8 | 39 | 0 | 0 | 29 | stored |
 | `artifacts/study5/confirm.json` | 12 | 87 | 0 | 0 | 45 | stored |
 | `artifacts/study5/pilot-recorded-ds.json` | 4 | 22 | 0 | 0 | 22 | stored |
@@ -108,7 +117,7 @@ Count of method cells by verdict against `union_bound`, per artifact that carrie
 | `artifacts/thinning/var-supp-s2.json` | 4 | 30 | 4 | 0 | 2 | stored |
 | `artifacts/thinning/var-supp-s3.json` | 4 | 26 | 4 | 0 | 6 | stored |
 
-"Drawn again" (11 artifacts): the run stored its methods and not all three floor rows, and the rows it lacks were drawn afterwards on the same replicates into `artifacts/floor/rows/` (`docs/DECISIONS.md` D144). `scripts/floor_rows.py` matched each cell to the stored method blocks on replicate count and mean hidden count; `scripts/floor_rows_bypass.py`, for the bypass and study 4 analyses, on the whole stored `union_count` block. The method numbers are the stored ones; nothing was refit. Over these artifacts: 323 beats, 2 says no more, 0 under nominal, not below the floor, 464 loses.
+"Drawn again" (20 artifacts): the run stored its methods and not all three floor rows, and the rows it lacks were drawn afterwards on the same replicates into `artifacts/floor/rows/` (`docs/DECISIONS.md` D144; the files drawn later, D151). `scripts/floor_rows.py` matched each cell to the stored method blocks on replicate count and mean hidden count; `scripts/floor_rows_bypass.py`, for the bypass and study 4 analyses, on the whole stored `union_count` block. The method numbers are the stored ones; nothing was refit. Over these artifacts: 858 beats, 2 says no more, 198 under nominal, not below the floor, 1597 loses.
 
 ### `artifacts/sim_coverage.json`
 
@@ -337,18 +346,9 @@ A block is a set of estimator summaries for one cell. These artifacts report a m
 |---|---|---|---|---|---|
 | `artifacts/robustness/bypass-analysis-bypass-scripted-10.json` | 9 | 0 | 9 | `union_count` | 0 |
 | `artifacts/robustness/bypass-analysis-bypass-scripted-30.json` | 9 | 0 | 9 | `union_count` | 0 |
-| `artifacts/robustness/bypass-counterfactuals.json` | 42 | 0 | 42 | `union_count` | 0 |
-| `artifacts/robustness/linkage-arms.json` | 132 | 0 | 0 | — | 132 |
-| `artifacts/robustness/new-loss.json` | 576 | 0 | 0 | — | 576 |
-| `artifacts/robustness/precision.json` | 8 | 0 | 0 | — | 8 |
 | `artifacts/robustness/selection-coverage.json` | 6 | 0 | 0 | — | 6 |
-| `artifacts/robustness/study4-adversary-s4-l2.json` | 23 | 0 | 23 | `union_count` | 0 |
-| `artifacts/robustness/study4-adversary-s4-neutral.json` | 23 | 0 | 23 | `union_count` | 0 |
-| `artifacts/robustness/study4-adversary-s4-qwen-bypass.json` | 23 | 0 | 23 | `union_count` | 0 |
-| `artifacts/robustness/study4-replication-s4-qwen-backoffice.json` | 2 | 0 | 2 | `union_count` | 0 |
-| `artifacts/robustness/transfer-precision.json` | 8 | 0 | 0 | — | 8 |
 
-47 of 59 artifacts with estimator blocks carry the floor in all, 11 of them through rows drawn again.
+56 of 59 artifacts with estimator blocks carry the floor in all, 20 of them through rows drawn again.
 
 ## 5. The paper's tables
 
@@ -359,11 +359,11 @@ Every file in `paper/tables/`. A table that reports a method and leaves a floor 
 | `auditor` | no | — | — | no method reported |
 | `burst_seeds` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `bursts` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
-| `bypass_cf_short` | yes | — | `trust_trace`, `union_count`, `union_bound` | floor rows left out; a source artifact has some of them |
-| `bypass_counterfactuals` | yes | — | `trust_trace`, `union_count`, `union_bound` | floor rows left out; a source artifact has some of them |
+| `bypass_cf_short` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
+| `bypass_counterfactuals` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `bypass_posthoc` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `bypass_short` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
-| `bypass_verdicts` | yes | `union_count` | `trust_trace`, `union_bound` | floor rows left out; all three are in a source artifact |
+| `bypass_verdicts` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `cheaper_canary` | yes | — | `trust_trace`, `union_count`, `union_bound` | floor rows left out; all three are in a source artifact |
 | `cheaper_checks` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `configs` | no | — | — | no method reported |
@@ -374,80 +374,61 @@ Every file in `paper/tables/`. A table that reports a method and leaves a floor 
 | `falsegap` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `falsepos` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `hidden_key` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
-| `hypotheses` | yes | `union_count` | `trust_trace`, `union_bound` | floor rows left out; no source artifact has them |
+| `hypotheses` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `interval_comparison` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
-| `linkage_arms` | yes | — | `trust_trace`, `union_count`, `union_bound` | floor rows left out; no source artifact has them |
-| `linkage_short` | yes | — | `trust_trace`, `union_count`, `union_bound` | floor rows left out; no source artifact has them |
+| `linkage_arms` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
+| `linkage_short` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `live` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `mnar` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `mnar_dose` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `mnar_strat` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
-| `new_loss` | yes | — | `trust_trace`, `union_count`, `union_bound` | floor rows left out; no source artifact has them |
+| `new_loss` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `outages` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `overdispersion` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
-| `power` | yes | — | `trust_trace`, `union_count`, `union_bound` | floor rows left out; no source artifact has them |
-| `precision` | yes | — | `trust_trace`, `union_count`, `union_bound` | floor rows left out; no source artifact has them |
+| `power` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
+| `precision` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `quasi_short` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `session_and_phase` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `sim` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `sim_extra` | no | — | — | no method reported |
-| `study4_clustered` | yes | — | `trust_trace`, `union_count`, `union_bound` | floor rows left out; a source artifact has some of them |
+| `study4_clustered` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `study4_runs` | no | — | — | no method reported |
-| `study4_short` | yes | — | `trust_trace`, `union_count`, `union_bound` | floor rows left out; a source artifact has some of them |
-| `study4_verdicts` | yes | — | `trust_trace`, `union_count`, `union_bound` | floor rows left out; a source artifact has some of them |
+| `study4_short` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
+| `study4_verdicts` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `study5_conditions` | no | — | — | no method reported |
 | `study5_host` | no | — | — | no method reported |
 | `study5_pools` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `study5_predictions` | yes | `union_count` | `trust_trace`, `union_bound` | floor rows left out; all three are in a source artifact |
 | `study5_s1` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `study5_set_aside` | no | — | — | no method reported |
-| `supplement` | yes | — | `trust_trace`, `union_count`, `union_bound` | floor rows left out; no source artifact has them |
-| `transfer` | yes | — | `trust_trace`, `union_count`, `union_bound` | floor rows left out; no source artifact has them |
+| `supplement` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
+| `transfer` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `transfer_density` | no | — | — | no method reported |
-| `transfer_mech` | yes | — | `trust_trace`, `union_count`, `union_bound` | floor rows left out; no source artifact has them |
+| `transfer_mech` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 | `v1_earlier` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
-| `worst` | yes | `union_count`, `union_bound` | `trust_trace` | floor rows left out; no source artifact has them |
+| `worst` | yes | `trust_trace`, `union_count`, `union_bound` | — | floor shown |
 
-- floor rows left out; a source artifact has some of them: 5
-- floor rows left out; all three are in a source artifact: 3
-- floor rows left out; no source artifact has them: 10
-- floor shown: 25
+- floor rows left out; all three are in a source artifact: 2
+- floor shown: 41
 - no method reported: 8
 
 ## 6. The debt: each table that leaves a floor row out, and why
 
-18 tables report a method without all three floor rows (`docs/DECISIONS.md` D135, D144). No row is invented to close one: a floor row is printed only where an artifact the table reads holds it for the same cells, or where it was drawn again on the replicates of those cells and matched to them (D144). The class is computed from the census of section 4, not typed.
+2 tables report a method without all three floor rows (`docs/DECISIONS.md` D135, D144, D151). No row is invented to close one: a floor row is printed only where an artifact the table reads holds it for the same cells, where the summary the table is drawn from was computed from such cells and they are read and held to the summary's figures (D151), or where it was drawn again on the replicates of those cells and matched to them (D144, D151). The class is computed from the census of section 4, not typed.
 
-- **floor in a source artifact, not printed** (3): An artifact the table reads has all three rows. The omission needs a reason in words, held in tests/floor_debt.json, or the table is to print them.
-- **source artifacts hold part of the floor** (5): The analysis stored `union_count` beside the methods and neither `trust_trace` nor `union_bound`. The missing rows are in no artifact; they come only from running the analysis again over the recorded episodes.
-- **source artifacts hold estimator blocks and no floor row** (5): The battery stored the methods under test and not the floor. No floor row for these cells is in any artifact; they come only from running the battery again.
-- **drawn from a summary that holds no estimator block** (5): The table is drawn from a file of verdicts or derived figures with no per-estimator block, so there is no floor row to print from it.
+- **floor in a source artifact, not printed** (2): An artifact the table reads has all three rows. The omission needs a reason in words, held in tests/floor_debt.json, or the table is to print them.
+- **source artifacts hold part of the floor** (0): The analysis stored `union_count` beside the methods and neither `trust_trace` nor `union_bound`. The missing rows are in no artifact; they come only from running the analysis again over the recorded episodes.
+- **source artifacts hold estimator blocks and no floor row** (0): The battery stored the methods under test and not the floor. No floor row for these cells is in any artifact; they come only from running the battery again.
+- **drawn from a summary that holds no estimator block** (0): The table is drawn from a file of verdicts or derived figures with no per-estimator block, so there is no floor row to print from it.
 
 Read by the built paper (`paper/lacuna-v1.tex`): `study5_predictions`. Every other table below is read only by a draft in `paper/archive/`, which `make paper` does not build.
 
 | table | read by | left out | source artifacts (blocks with the floor / blocks) | class | printable without a rerun |
 |---|---|---|---|---|---|
-| `bypass_cf_short` | nothing | `trust_trace`, `union_count`, `union_bound` | `robustness/bypass-counterfactuals.json` 0/42 | source artifacts hold part of the floor | `union_count` |
-| `bypass_counterfactuals` | `archive/lacuna.tex` | `trust_trace`, `union_count`, `union_bound` | `robustness/bypass-counterfactuals.json` 0/42 | source artifacts hold part of the floor | `union_count` |
-| `bypass_verdicts` | `archive/lacuna.tex` | `trust_trace`, `union_bound` | `robustness/bypass-analysis-bypass-l1.json` 9/9; `robustness/bypass-analysis-bypass-llm.json` 9/9; `robustness/bypass-analysis-confirm.json` 9/9 | floor in a source artifact, not printed | `trust_trace`, `union_bound` |
 | `cheaper_canary` | `archive/lacuna.tex` | `trust_trace`, `union_count`, `union_bound` | `robustness/baselines.json` 70/70 | floor in a source artifact, not printed | `trust_trace`, `union_count`, `union_bound` |
-| `hypotheses` | `archive/lacuna.tex` | `trust_trace`, `union_bound` | `hypotheses.json` (no estimator block) | drawn from a summary that holds no estimator block | — |
-| `linkage_arms` | `archive/lacuna.tex` | `trust_trace`, `union_count`, `union_bound` | `robustness/linkage-arms.json` 0/132 | source artifacts hold estimator blocks and no floor row | — |
-| `linkage_short` | nothing | `trust_trace`, `union_count`, `union_bound` | `robustness/linkage-arms.json` 0/132 | source artifacts hold estimator blocks and no floor row | — |
-| `new_loss` | `archive/lacuna.tex` | `trust_trace`, `union_count`, `union_bound` | `robustness/new-loss.json` 0/576 | source artifacts hold estimator blocks and no floor row | — |
-| `power` | `archive/lacuna.tex` | `trust_trace`, `union_count`, `union_bound` | `derived.json` (no estimator block) | drawn from a summary that holds no estimator block | — |
-| `precision` | `archive/lacuna.tex` | `trust_trace`, `union_count`, `union_bound` | `robustness/precision.json` 0/8 | source artifacts hold estimator blocks and no floor row | — |
-| `study4_clustered` | `archive/lacuna-workshop.tex`, `archive/lacuna.tex` | `trust_trace`, `union_count`, `union_bound` | `robustness/study4-adversary-s4-l2.json` 0/23; `robustness/study4-adversary-s4-neutral.json` 0/23; `robustness/study4-adversary-s4-qwen-bypass.json` 0/23 | source artifacts hold part of the floor | `union_count` |
-| `study4_short` | `archive/lacuna-workshop.tex` | `trust_trace`, `union_count`, `union_bound` | `robustness/study4-adversary-s4-l2.json` 0/23; `robustness/study4-adversary-s4-neutral.json` 0/23; `robustness/study4-adversary-s4-qwen-bypass.json` 0/23 | source artifacts hold part of the floor | `union_count` |
-| `study4_verdicts` | `archive/lacuna.tex` | `trust_trace`, `union_count`, `union_bound` | `robustness/study4-adversary-s4-l2.json` 0/23; `robustness/study4-adversary-s4-neutral.json` 0/23; `robustness/study4-adversary-s4-qwen-bypass.json` 0/23 | source artifacts hold part of the floor | `union_count` |
 | `study5_predictions` | `lacuna-v1.tex` | `trust_trace`, `union_bound` | `study5/confirm.json` 12/12 | floor in a source artifact, not printed | `trust_trace`, `union_bound` |
-| `supplement` | `archive/lacuna.tex` | `trust_trace`, `union_count`, `union_bound` | `supplement-variance.json` (no estimator block) | drawn from a summary that holds no estimator block | — |
-| `transfer` | `archive/lacuna.tex` | `trust_trace`, `union_count`, `union_bound` | `robustness/transfer-precision.json` 0/8 | source artifacts hold estimator blocks and no floor row | — |
-| `transfer_mech` | `archive/lacuna.tex` | `trust_trace`, `union_count`, `union_bound` | `robustness/transfer-mechanism.json` (no estimator block) | drawn from a summary that holds no estimator block | — |
-| `worst` | `archive/lacuna.tex` | `trust_trace` | `derived.json` (no estimator block) | drawn from a summary that holds no estimator block | — |
 
 Reasons in words, from `tests/floor_debt.json`:
 
-- `bypass_verdicts`: A table of the registered tests B0 to B3 and L1 and whether each passed, one row per test, read from artifacts/robustness/bypass-verdicts.json. Its function loads the three bypass-analysis artifacts and reads no estimator cell of them (only the neutral run's `descriptive` block), so there is no cell whose floor it could print. The cell the verdicts are computed on, fin_mid with call-id linkage in each of the three runs, has its three floor rows under `bypass_short`, drawn again on the same replicates (artifacts/floor/rows/bypass-analysis-*.json, D144). Floor printed in `bypass_short`, read by every document that reads this table: NO.
 - `cheaper_canary`: Both columns are scored on the canary arm's own thinned draw of each replicate (scripts/baselines_battery.py: `canary_joint@...` and `ll_bic@canary_world`). artifacts/robustness/baselines.json stores `trust_trace`, `union_count` and `union_bound` on the plain draw of the same replicate only, and no floor row keyed `@canary_world`. The stored rows are a different loss draw from the one these columns are paired on, so they are not printed as this table's floor; the floor on the canary draw comes only from running the battery again. `cheaper_checks` prints the plain-draw floor for three of this table's cells (per-record k = 5, 1.8 times, third-action).
 - `study5_predictions`: A table of the registered predictions and whether each was right, one row per prediction and none per estimator; `union_count` is named as P2's comparator. The coverage of the three floor rows on the same 277 runs is in `study5_s1`, from the same artifacts. The table is read by the built paper, whose sources are hashed in paper/lacuna-v1.build.json, so adding rows to it is a rebuild of the paper and is left to the owner. Floor printed in `study5_s1`, read by every document that reads this table: yes.

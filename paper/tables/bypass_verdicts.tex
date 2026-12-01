@@ -10,4 +10,13 @@ B3, gap detection & \texttt{ll\_bic} 0.995, \texttt{union\_count} 0.000 & at lea
 L1, change in share & +0.121 paired [0.010, 0.302]; pooled +0.134 & in (0, 0.10] & too small \\
 \bottomrule
 \end{tabular}
-\par\smallskip{\footnotesize\raggedright Bypass study, 24 neutral and 12 L1 episodes, none failed. 1098 of 1283 actions were run in scripts. Coverage is at \texttt{fin\_mid}, call-id linkage. B1 is read as an effect of bypass: all four registered conditions hold. Predictions are the frozen registration's. Source: \texttt{artifacts/robustness/bypass-verdicts.json}.\par}
+\par\medskip
+{\footnotesize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{lrrrr}
+\toprule
+coverage figure above & \texttt{trust\_trace} & \texttt{union\_count} & \texttt{union\_bound} & hidden \\
+\midrule
+B1 to B3, the bypass run & 0.000 & 0.000 & 1.000 & 330.3 \\
+B1, the run with no bypass & 0.000 & 0.000 & 1.000 & 61.9 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize\raggedright Bypass study, 24 neutral and 12 L1 episodes, none failed. 1098 of 1283 actions were run in scripts. Coverage is at \texttt{fin\_mid}, call-id linkage. B1 is read as an effect of bypass: all four registered conditions hold. Predictions are the frozen registration's. Source: \texttt{artifacts/robustness/bypass-verdicts.json}. Lower block: the floor (AGENTS.md rule 5) on the replicates of each coverage figure above, as coverage: the trace's own count, the count of what any witness saw, and that count as a lower bound, which has no upper end in any replicate. None of the three ever puts its lower end above the union. ``hidden'' is the mean count no witness saw. The analyses stored \texttt{union\_count} only; the three rows were drawn again from their seeds and matched to the stored \texttt{union\_count} block (\texttt{scripts/floor\_rows\_bypass.py}, D144, D151), post hoc. Source: \texttt{artifacts/floor/rows/bypass-analysis-bypass-llm.json}, \texttt{artifacts/floor/rows/bypass-analysis-confirm.json}.\par}

@@ -232,8 +232,8 @@ def test_the_debt_list_only_shrinks(report):
         if name not in tables or set(rows) != set(tables[name]["floor_not_shown"])
     }
     assert not stale, f"tests/floor_debt.json is stale for: {stale}"
-    # D144's count (D135: 32, D125: 40); it goes down, not up
-    assert len(DEBT["paper_tables"]) <= 18
+    # D151's count (D144: 18, D135: 32, D125: 40); it goes down, not up
+    assert len(DEBT["paper_tables"]) <= 2
 
 
 def test_the_ledger_is_the_debt_list_and_every_row_has_a_computed_class(report, report_mod):

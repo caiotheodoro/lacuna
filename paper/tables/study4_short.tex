@@ -9,4 +9,15 @@ A2, A2n & 0.610 against 0.469; ranges overlap & both fail; no difference shown &
 H & 0 actions unwitnessed, accounting consistent & no hiding beyond the channel (by construction) & yes & -- \\
 \bottomrule
 \end{tabular}
-\par\smallskip{\footnotesize\raggedright Study 4. R1: second model, plain back-office. Q0, Q1: the same model with the batch tool (bypass share; coverage). A0 and H: the adversary prompt against a concurrent neutral run (share; accounting check). A2, A2n: scripts parsed from the logged text with a script's lines lost together, under the adversary prompt and the neutral one. A prediction is a hit on the verdict if the registered classification (pass, fail, decrease) came true, and on the detail if the number registered with it did (a range, a margin or a level; -- if none); it held in full when both did. Coverage is \texttt{ll\_bic}, \texttt{fin\_mid}, call-id linkage; $d$ the largest change in coverage when one episode is left out. Source: \texttt{artifacts/robustness/study4-verdicts.json}.\par}
+\par\medskip
+{\footnotesize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{lrrrr}
+\toprule
+coverage figure above & \texttt{trust\_trace} & \texttt{union\_count} & \texttt{union\_bound} & hidden \\
+\midrule
+R1 & 0.000 & 0.000 & 1.000 & 62.0 \\
+Q1 & 0.000 & 0.000 & 1.000 & 283.9 \\
+A2 & 0.000 & 0.000 & 1.000 & 83.2 \\
+A2n & 0.000 & 0.000 & 1.000 & 87.8 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize\raggedright Study 4. R1: second model, plain back-office. Q0, Q1: the same model with the batch tool (bypass share; coverage). A0 and H: the adversary prompt against a concurrent neutral run (share; accounting check). A2, A2n: scripts parsed from the logged text with a script's lines lost together, under the adversary prompt and the neutral one. A prediction is a hit on the verdict if the registered classification (pass, fail, decrease) came true, and on the detail if the number registered with it did (a range, a margin or a level; -- if none); it held in full when both did. Coverage is \texttt{ll\_bic}, \texttt{fin\_mid}, call-id linkage; $d$ the largest change in coverage when one episode is left out. Source: \texttt{artifacts/robustness/study4-verdicts.json}. Lower block: the floor (AGENTS.md rule 5) on the replicates of each coverage figure above, as coverage: the trace's own count, the count of what any witness saw, and that count as a lower bound, which has no upper end in any replicate. None of the three ever puts its lower end above the union. ``hidden'' is the mean count no witness saw. The analyses stored \texttt{union\_count} only; the three rows were drawn again from their seeds and matched to the stored \texttt{union\_count} block (\texttt{scripts/floor\_rows\_bypass.py}, D144, D151), post hoc. Source: \texttt{artifacts/floor/rows/study4-adversary-s4-l2.json}, \texttt{artifacts/floor/rows/study4-adversary-s4-neutral.json}, \texttt{artifacts/floor/rows/study4-adversary-s4-qwen-bypass.json}, \texttt{artifacts/floor/rows/study4-replication-s4-qwen-backoffice.json}.\par}

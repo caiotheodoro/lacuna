@@ -1,11 +1,11 @@
-\begin{tabular}{rrrrr}
+{\footnotesize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{rrrrrrrrr}
 \toprule
-episodes & N & width & width / N & coverage \\
+episodes & N & width & width / N & coverage & \texttt{trust\_trace} & \texttt{union\_count} & \texttt{union\_bound} & hidden \\
 \midrule
-4 & 157 & 18.08 & 0.116 & 0.967 $\pm$ 0.023 \\
-8 & 314 & 28.48 & 0.091 & 0.950 $\pm$ 0.028 \\
-15 & 589 & 36.90 & 0.063 & 0.983 $\pm$ 0.017 \\
-30 & 1179 & 53.00 & 0.045 & 0.967 $\pm$ 0.023 \\
+4 & 157 & 18.08 & 0.116 & 0.967 $\pm$ 0.023 & 0.000 & 0.000 & 1.000 & 12.8 \\
+8 & 314 & 28.48 & 0.091 & 0.950 $\pm$ 0.028 & 0.000 & 0.000 & 1.000 & 25.3 \\
+15 & 589 & 36.90 & 0.063 & 0.983 $\pm$ 0.017 & 0.000 & 0.000 & 1.000 & 48.5 \\
+30 & 1179 & 53.00 & 0.045 & 0.967 $\pm$ 0.023 & 0.000 & 0.000 & 1.000 & 97.0 \\
 \bottomrule
-\end{tabular}
-\par\smallskip{\footnotesize\raggedright \texttt{ll\_bic} at \texttt{fin\_sampled}, 60 replicates per size, seed 7. Source: \texttt{artifacts/derived.json}.\par}
+\end{tabular}}
+\par\smallskip{\footnotesize\raggedright \texttt{ll\_bic} at \texttt{fin\_sampled}, 60 replicates per size, seed 7. Source: \texttt{artifacts/derived.json}. The last four columns are the floor (AGENTS.md rule 5) on the replicates of the row, as coverage, and the mean count no witness saw: the trace's own count, the count of what any witness saw, and that count as a lower bound, which has no upper end in any replicate. None of the three ever puts its lower end above the union. The run did not store them; they were drawn again from its seeds and matched to its stored figures (\texttt{scripts/floor\_rows\_summary.py}, D151), post hoc: \texttt{artifacts/floor/summary/power-curve.json}.\par}
