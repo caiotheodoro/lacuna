@@ -75,6 +75,16 @@ def test_the_publishers_lines_are_kept_and_the_seconds_are_not():
     assert d["target"] == "o/r  (dataset, private)  2 files, 1.0KB"
     assert d["upload_gate"] == "upload gate: card matches a clean HEAD"
     assert d["last_line"].startswith("Dry run. Nothing uploaded")
+    # The publisher runs the tests in shares and ends the line with the seconds they took.
+    shared = GREEN.replace(
+        "12 passed in 345.67s (0:05:45)",
+        "12 passed, 0 skipped, all 12 collected, in 8 shares, 189 s",
+    )
+    assert shared != GREEN
+    assert (
+        rr.parse_dry_run(shared)["tests"]
+        == "TESTS: PASS (12 passed, 0 skipped, all 12 collected, in 8 shares)"
+    )
 
 
 def test_a_green_dry_run_of_the_manifests_build_would_upload_and_nothing_less_would():
