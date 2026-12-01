@@ -234,3 +234,73 @@ def test_the_script_has_no_code_that_uploads_or_writes_to_a_remote():
         )
     )
     assert '"--dry-run"]' in src
+
+
+# The committed file --------------------------------------------------------------------
+
+
+def _committed() -> dict:
+    return json.loads(rr.OUT.read_text())
+
+
+def _manifest() -> dict:
+    return json.loads(rm.OUT.read_text())
+
+
+def test_the_committed_rehearsal_agrees_with_the_manifest_beside_it():
+    assert rr.problems() == []
+    r = _committed()
+    assert r["commit"] == _manifest()["commit"]
+    assert r["uploaded"] is False and r["credentials_present"]["hub"] is False
+
+
+def test_check_names_what_is_wrong_with_a_rehearsal(tmp_path):
+    path = tmp_path / "rehearsal.json"
+
+    def problems_of(change) -> list[str]:
+        r = _committed()
+        change(r)
+        path.write_bytes(rm.manifest_bytes(r))
+        return rr.problems(path)
+
+    assert problems_of(lambda r: None) == []
+    assert any("uploaded" in w for w in problems_of(lambda r: r.update(uploaded=True)))
+    assert any("different commits" in w for w in problems_of(lambda r: r.update(commit="0" * 40)))
+    assert any("manifest" in w for w in problems_of(lambda r: r.update(manifest_sha256="0")))
+    assert any(
+        "would_upload" in w
+        for w in problems_of(lambda r: r["dry_run"].update(tests="TESTS: FAIL (1 failed)"))
+    )
+    assert any(
+        "comparison" in w
+        for w in problems_of(lambda r: r["hub"]["against_build"].update(changed=[]))
+    )
+    assert any(
+        "commands" in w
+        for w in problems_of(lambda r: r["commands"]["github_release"].append("gh release delete"))
+    )
+    assert any("schema" in w for w in problems_of(lambda r: r.update(schema="other/1")))
+    path.write_text(json.dumps(_committed()))
+    assert any("form" in w for w in rr.problems(path))
+    assert rr.problems(tmp_path / "absent.json")
+
+
+def test_what_docs_release_md_says_of_the_rehearsal_is_what_the_file_holds():
+    """The dry run was green on the manifest's build; the Hub serves it but for the card."""
+    r, m = _committed(), _manifest()
+    d = r["dry_run"]
+    assert d["would_upload"] is True and d["why_not"] == [] and d["exit_code"] == 0
+    assert d["built_digest"] == m["dataset"]["digest"] and d["built_files"] == m["dataset"]["files"]
+    h = r["hub"]
+    assert "error" not in h and h["repo"] == rm.REPO and h["revision"] == rm.HUB_REVISION
+    assert h["public"] is True and h["main_holds_the_revisions_files"] is True
+    assert h["downloaded"]["not_what_the_listing_says"] == []
+    assert h["against_build"]["changed"] == [rm.CARD]
+    assert h["against_build"]["only_in_build"] == [] and h["against_build"]["only_on_hub"] == []
+    assert h["agrees_with_comparison_by_listing"] is True
+    # The manifest's own comparison, by the Hub's listing, said the same of the same files.
+    assert h["against_build"]["identical"] == m["hub"]["identical"]
+    g = r["github"]
+    assert "error" not in g and "releases_error" not in g and g["public"] is True
+    assert g["tags_at_commit"] == [] and g["archives_already_released"] == []
+    assert r["commands"]["dataset_files_to_delete_by_hand"] == []

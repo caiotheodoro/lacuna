@@ -91,11 +91,12 @@ FROZEN = (
     "scripts/study5_posthoc3.py",
 )
 
-# The record scripts/release_manifest.py writes about a commit. It is committed after the
-# commit it describes, so the copy in a commit's tree describes an earlier commit and
-# never this one. No archive carries it: unpacked beside archives named for this commit
-# it would read as their manifest. The index lists it under `files` with no component.
-NOT_PACKED = ("artifacts/release/manifest.json",)
+# The records scripts/release_manifest.py and scripts/release_rehearsal.py write about a
+# commit. They are committed after the commit they describe, so the copies in a commit's
+# tree describe an earlier commit and never this one. No archive carries them: unpacked
+# beside archives named for this commit they would read as its manifest and its rehearsal
+# (D148, D149, D150). The index lists them under `files` with no component.
+NOT_PACKED = ("artifacts/release/manifest.json", "artifacts/release/rehearsal.json")
 
 # name -> (what it is, patterns, where it may go). `source` is the whole commit but for
 # NOT_PACKED; the others are parts of it for a reader who wants one thing.

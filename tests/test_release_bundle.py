@@ -60,6 +60,7 @@ FILES = {
     "artifacts/study5/confirm.json": '{"cwd": "/Users' + '/someone/lacuna"}\n',
     # The manifest of an earlier commit, which no archive of this one may carry.
     "artifacts/release/manifest.json": '{"commit": "an earlier one"}\n',
+    "artifacts/release/rehearsal.json": '{"commit": "an earlier one"}\n',
 }
 
 
@@ -208,7 +209,10 @@ def test_every_archive_holds_what_its_component_names(toy: Path):
 def test_no_archive_carries_the_manifest_of_an_earlier_commit(toy: Path):
     """A commit's tree holds the manifest of a commit before it. It is listed and not packed."""
     index, archives = rb.plan(toy)
-    assert rb.NOT_PACKED == ("artifacts/release/manifest.json",)
+    assert rb.NOT_PACKED == (
+        "artifacts/release/manifest.json",
+        "artifacts/release/rehearsal.json",
+    )
     for path in rb.NOT_PACKED:
         assert path in FILES and index["files"][path]["components"] == []
         for c in index["components"].values():

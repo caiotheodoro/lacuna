@@ -22,10 +22,13 @@ byte for byte; that is the determinism it claims, on one machine and one zlib.
 Which commit the manifest names. A commit cannot hold its own manifest: the file would
 have to carry the id of a commit that contains the file. So the manifest names the
 release commit C and is committed in the next commit, the holder. The rule that makes
-"the manifest at the tip is the tip's" true is that the holder is C plus the manifest:
-its tree differs from C's in artifacts/release/manifest.json and in no other file.
-`content_sha256` is the hash of C's file listing (mode, blob id, path) without that one
-path. The same hash of HEAD must equal it, which `tip_problems` checks from HEAD alone,
+"the manifest at the tip is the tip's" true is that the holder is C plus the records
+about C: its tree differs from C's in artifacts/release/manifest.json, in
+artifacts/release/rehearsal.json (scripts/release_rehearsal.py, which must name the
+manifest's commit and carry the manifest's hash) and in no other file.
+`content_sha256` is the hash of C's file listing (mode, blob id, path) without those two
+paths (RECORD_PATHS). The same hash of HEAD must equal it, which `tip_problems` checks
+from HEAD alone,
 so a shallow clone can check it. A commit made on top of the holder that changes any
 other file fails it, and so does a manifest committed together with another change: the
 manifest is then of a commit that is not the tip, and is regenerated. Archives are named
@@ -59,7 +62,11 @@ import release_bundle as rb  # noqa: E402
 
 OUT = ROOT / "artifacts" / "release" / "manifest.json"
 MANIFEST_PATH = "artifacts/release/manifest.json"
-SCHEMA = "lacuna-release-manifest/2"
+# What a holder commit may add to the commit it describes: the manifest and the rehearsal
+# read against it. The same two paths are the ones no archive carries.
+RECORD_PATHS = rb.NOT_PACKED
+# /2 hashed the listing without the manifest alone; /3 leaves out both records (D150).
+SCHEMA = "lacuna-release-manifest/3"
 REPO = "caiotheodoro/lacuna-capture-histories"
 HUB = "https://huggingface.co"
 HUB_REVISION = "v1.0.0"
@@ -100,10 +107,10 @@ def digest(files: dict[str, dict]) -> str:
 
 
 def content_digest(repo: Path | None = None, ref: str = "HEAD") -> str:
-    """One hash for every file of a commit but the manifest: mode, blob id and path."""
+    """One hash for every file of a commit but the two records about it: mode, blob id, path."""
     listing = rb._git(repo or ROOT, "ls-tree", "-r", "-z", "--full-tree", f"{ref}^{{commit}}")
-    skip = MANIFEST_PATH.encode()
-    keep = [r for r in listing.split(b"\0") if r and r.split(b"\t", 1)[1] != skip]
+    skip = {p.encode() for p in RECORD_PATHS}
+    keep = [r for r in listing.split(b"\0") if r and r.split(b"\t", 1)[1] not in skip]
     return _sha256(b"".join(r + b"\0" for r in keep))
 
 
@@ -221,7 +228,8 @@ def plan(repo: Path = ROOT, ref: str = "HEAD") -> dict:
         "SHA-256 unless named git_blob. Each part was built twice and the two builds were "
         "equal byte for byte, on one machine. Nothing was uploaded by the script. The "
         "commit that holds this file is a later one: it is the commit below plus "
-        f"{MANIFEST_PATH} and no other change, and content_sha256 is what holds it to that.",
+        f"{' and '.join(RECORD_PATHS)} and no other change, and content_sha256 is what "
+        "holds it to that.",
         "commit": index["commit"],
         "content_sha256": content_digest(repo, index["commit"]),
         "tree": index["tree"],
@@ -265,18 +273,18 @@ def problems(path: Path = OUT, repo: Path = ROOT) -> list[str]:
 
 
 def _changed(repo: Path, commit: str, head: str) -> list[str] | None:
-    """The files other than the manifest that differ between two commits, if both are here."""
+    """The files other than the two records that differ between two commits, if both are here."""
     r = subprocess.run(
         ["git", "-C", str(repo), "diff", "--name-only", "-z", commit, head, "--"],
         capture_output=True,
     )
     if r.returncode != 0:
         return None
-    return sorted(p for p in r.stdout.decode().split("\0") if p and p != MANIFEST_PATH)
+    return sorted(p for p in r.stdout.decode().split("\0") if p and p not in RECORD_PATHS)
 
 
 def tip_problems(path: Path = OUT, repo: Path | None = None) -> list[str]:
-    """Why HEAD is not the commit the manifest names plus the manifest. Rebuilds nothing.
+    """Why HEAD is not the commit the manifest names plus its records. Rebuilds nothing.
 
     Reads HEAD's tree and nothing older, so it answers in a shallow clone. The files that
     differ are listed only when the named commit is in the clone.
@@ -306,7 +314,7 @@ def tip_problems(path: Path = OUT, repo: Path | None = None) -> list[str]:
     return [
         f"{path.name} names commit {commit[:12]}, and HEAD ({head[:12]}) is not that commit "
         f"plus the manifest: {what}. Run `make release-manifest` at the commit to release "
-        "and commit the manifest alone."
+        "and commit the manifest alone, or with the rehearsal read against it."
     ]
 
 

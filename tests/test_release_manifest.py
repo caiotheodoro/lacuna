@@ -24,6 +24,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+REHEARSAL_PATH = "artifacts/release/rehearsal.json"
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import release_manifest as rm  # noqa: E402
@@ -252,6 +253,9 @@ def test_the_content_hash_moves_with_any_file_but_the_manifest(toy: Path):
     assert rm.content_digest(toy) == first
     _commit(toy, {rm.MANIFEST_PATH: '{"other": 1}\n'})
     assert rm.content_digest(toy) == first
+    # The same for the rehearsal read against it, the other record about a commit.
+    _commit(toy, {REHEARSAL_PATH: "{}\n"})
+    assert rm.content_digest(toy) == first
     # A byte, a name, a mode and a file beside the manifest each change it.
     seen = {first}
     _commit(toy, {"a.txt": "A\n"})
@@ -274,6 +278,10 @@ def test_the_commit_that_holds_the_manifest_is_the_named_commit_plus_the_manifes
     # The named commit itself holds no manifest of its own.
     assert rm.tip_problems(path, toy)
     _commit(toy, {rm.MANIFEST_PATH: _manifest_of(toy, c)}, "the manifest of c")
+    assert rm.tip_problems(path, toy) == []
+
+    # The rehearsal of c beside it, in the same commit or a later one, is no other change.
+    _commit(toy, {REHEARSAL_PATH: "{}\n"}, "the rehearsal of c")
     assert rm.tip_problems(path, toy) == []
 
     # A commit on top that changes another file: the manifest names a commit that is not the tip.
@@ -454,7 +462,8 @@ def test_the_committed_manifest_is_the_tips():
 
 def test_no_archive_of_the_named_commit_carries_a_manifest():
     assert rm.MANIFEST_PATH == MANIFEST.relative_to(ROOT).as_posix()
-    assert rm.rb.NOT_PACKED == (rm.MANIFEST_PATH,)
+    # The rehearsal read against the manifest is the other record of a commit (D149, D150).
+    assert rm.RECORD_PATHS == rm.rb.NOT_PACKED == (rm.MANIFEST_PATH, REHEARSAL_PATH)
 
 
 @rebuilding
