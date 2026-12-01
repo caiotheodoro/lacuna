@@ -1,4 +1,4 @@
-"""scripts/study5_dependence.py: what shared sessions do to posthoc6's p-values (D140)."""
+"""scripts/study5_dependence.py: what shared sessions do to posthoc6's p-values (D145)."""
 
 from __future__ import annotations
 
@@ -237,7 +237,7 @@ def test_the_sealed_files_are_read_and_not_written():
 def test_the_decision_entry_quotes_the_artifact(made):
     out, _ = made
     text = (ROOT / "docs" / "DECISIONS.md").read_text()
-    entry = text[text.index("**D140. ") :]
+    entry = text[text.index("**D145. ") :]
     s1, s2 = out["by_condition"]["s1"], out["by_condition"]["s2"]
     alone = "without_the_end_state"
     for b in (s1, s2):

@@ -529,7 +529,7 @@ NOT_SHIPPED = {
     ),
     "robustness/study5-dependence-sensitivity.json": (
         "what shared sessions do to the permutation p-values of study5-posthoc6.json, post "
-        "hoc (D140), written after the dataset revision that carries study 5; held for the "
+        "hoc (D145), written after the dataset revision that carries study 5; held for the "
         f"next revision; {_S5_REPO}"
     ),
     "study5/host/pmset-2026-11-16.txt": (

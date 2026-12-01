@@ -1,4 +1,4 @@
-"""What the shared sessions do to posthoc6's permutation p-values. Post hoc; D140.
+"""What the shared sessions do to posthoc6's permutation p-values. Post hoc; D145.
 
 Not registered, no criterion, chosen knowing the results, and no verdict depends on it.
 
@@ -81,7 +81,7 @@ SEED = 20261201
 ALPHA = 0.05
 Z_TWO_SIDED_95 = 1.959963984540054
 NOTE = (
-    "Post hoc (docs/DECISIONS.md D140): computed after the verdicts of study 5 were read, "
+    "Post hoc (docs/DECISIONS.md D145): computed after the verdicts of study 5 were read, "
     "knowing the results, with no registered criterion. No verdict depends on it. It is a "
     "sensitivity analysis of the permutation p-values of study5-posthoc6.json (D133), "
     "which were themselves post hoc. Part A rests on the overlap having been drawn apart "

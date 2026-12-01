@@ -83,7 +83,7 @@ telemetry pipeline, in one rig, at those outage lengths. What goes with the row:
   -0.04 for the registered estimate. One outage per relay is loss in blocks: no
   condition has telemetry logs that lose records independently of each other.
 - What the shared sessions do to that correlation's permutation p-values, which D133 kept
-  out of the paper because they take runs as independent. Post hoc (D140; no criterion):
+  out of the paper because they take runs as independent. Post hoc (D145; no criterion):
   the permutation needs the overlap to have been drawn apart from the sessions, not
   independent runs; under D112's model of session terms the null is not widened at any
   share of variance given to sessions; and a bound over the worst arrangement of the
