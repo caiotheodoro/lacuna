@@ -87,11 +87,11 @@ in the `test` step, there and in CI (`uv run pytest -q --co -rs` names them and 
 reason). The `dataset` step runs both in the `dataset` group: the second by name,
 first, and the first inside the publish dry-run with `tests/test_dataset.py`. A report
 with `dataset` under "Not requested" is a report in which those two files did not run.
-Until D151 `make dataset` did not run `tests/test_dataset_shards.py`, so in the report
+Until D156 `make dataset` did not run `tests/test_dataset_shards.py`, so in the report
 below, made before it, no step ran that file.
 
 `fresh_clone_py311.json` is the report of a run at `bc8a1a6`, the integrated wave-3
-tip, with `--python 3.11` and all twelve steps (D151). The run was made by the
+tip, with `--python 3.11` and all twelve steps (D156). The run was made by the
 integration of that wave on a machine shared with many other jobs and ended after the
 integration's last commit, so its report was left outside the repository; the branch
 that committed it did not make the run and changed no byte of the file. It replaces
