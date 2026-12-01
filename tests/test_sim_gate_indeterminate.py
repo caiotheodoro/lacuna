@@ -1,7 +1,7 @@
 """`scripts/sim_gate_indeterminate.py` and its records: the replicates of the sweep on which
 the gate of `lc_gated` compares a fitted missing cell that is 0/0 in exact arithmetic, that
 those are the decisions a moved last digit changes, and that the three values of
-`l0_auditor_copies_trace` are narrowed to them and not reproduced (D162)."""
+`l0_auditor_copies_trace` are narrowed to them and not reproduced (D165)."""
 
 from __future__ import annotations
 

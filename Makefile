@@ -33,7 +33,7 @@ sim-resume: ## The sweep of `make sim`, resumable: each replicate is appended to
 sim-knife-edge: ## Which replicate of `lc_gated@trace+proxy+env` a rerun of the sweep decides differently from artifacts/sim_coverage.json, and how far the gate is from its threshold there. Writes tests/fixtures/repro/sim_knife_edge.json, a record; replaces nothing. SIM_JOBS workers.
 	uv run python scripts/sim_knife_edge.py --jobs $(SIM_JOBS)
 
-sim-gate-indeterminate: ## Which decisions of `lc_gated@trace+proxy+env` rest on a fitted missing cell that is 0/0 in exact arithmetic, which change when the fit's last digits are moved, and the summary under gates that do not compare an undefined number (D162). Writes tests/fixtures/repro/sim_gate_indeterminate.json, a record; replaces nothing. SIM_JOBS workers. On another machine, `uv run python scripts/sim_gate_indeterminate.py --recheck tests/fixtures/repro/sim_gate_indeterminate.json` runs the gate on the listed tables alone, in seconds.
+sim-gate-indeterminate: ## Which decisions of `lc_gated@trace+proxy+env` rest on a fitted missing cell that is 0/0 in exact arithmetic, which change when the fit's last digits are moved, and the summary under gates that do not compare an undefined number (D165). Writes tests/fixtures/repro/sim_gate_indeterminate.json, a record; replaces nothing. SIM_JOBS workers. On another machine, `uv run python scripts/sim_gate_indeterminate.py --recheck tests/fixtures/repro/sim_gate_indeterminate.json` runs the gate on the listed tables alone, in seconds.
 	uv run python scripts/sim_gate_indeterminate.py --jobs $(SIM_JOBS)
 
 sim-smoke: ## 40-rep sweep to a scratch file, for iterating.
