@@ -545,15 +545,39 @@ def test_each_environment_ships_its_own_prompt_and_tools(clean, env):
 
 
 def test_every_transfer_artifact_is_placed():
+    """Every transfer file ships, but for two floor draws held by name (D161, D162).
+
+    D161 let any transfer file under `floor/` stay out if the builder listed it with a reason.
+    D162 keeps the two files out and drops the prefix: the exemption is the two names of
+    `TRANSFER_FLOOR_DRAWS`, each a post hoc draw on a shipped transfer result whose sha256 it
+    records. `tests/test_dataset.py` holds the same in `make validate`, with its mutations.
+    """
     names = build.result_artifacts(ROOT / "artifacts")
     transfer = [n for n in names if "transfer" in n]
-    # D158 drew the floor of two transfer tables under artifacts/floor/. Those are draws the
-    # builder names as not shipped, with its reason, like every file there (D144); they are not
-    # the transfer results this test was written for and are held to that list instead (D161).
-    drawn = [n for n in transfer if n.startswith("floor/")]
+    drawn = {
+        "floor/rows/transfer-precision.json": "robustness/transfer-precision.json",
+        "floor/summary/transfer-mechanism.json": "robustness/transfer-mechanism.json",
+    }
+    assert build.TRANSFER_FLOOR_DRAWS == gate.TRANSFER_FLOOR_DRAWS == drawn
     results = [n for n in transfer if n not in drawn]
-    assert results and all(n in build.SHIPPED_RESULTS for n in results)
-    assert all(n in build.NOT_SHIPPED and build.NOT_SHIPPED[n] for n in drawn)
+    assert len(results) == 10 and all(n in build.SHIPPED_RESULTS for n in results)
+    assert sorted(set(transfer) - set(results)) == sorted(drawn)
+    for name, source in drawn.items():
+        assert name in build.NOT_SHIPPED and build.NOT_SHIPPED[name].strip()
+        assert name in gate.NOT_SHIPPED and name not in build.SHIPPED_RESULTS
+        assert source in results
+    assert build.transfer_placement_problems(ROOT / "artifacts", names) == []
+    assert gate.transfer_placement_problems({n: ROOT / "artifacts" / n for n in names}) == []
+
+
+def test_a_transfer_file_under_floor_with_a_reason_alone_is_not_placed(monkeypatch):
+    """The reading D161 allowed and D162 withdraws: a prefix and a reason are not enough."""
+    names = [*build.result_artifacts(ROOT / "artifacts"), "floor/rows/transfer-falsegap.json"]
+    monkeypatch.setattr(
+        build, "NOT_SHIPPED", {**build.NOT_SHIPPED, "floor/rows/transfer-falsegap.json": "why"}
+    )
+    problems = build.transfer_placement_problems(ROOT / "artifacts", names)
+    assert len(problems) == 1 and "floor/rows/transfer-falsegap.json" in problems[0]
 
 
 @pytest.mark.parametrize(

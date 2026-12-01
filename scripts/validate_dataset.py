@@ -293,7 +293,7 @@ POST_REVISION_NOT_SHIPPED = {
     "study6/design.json",
 }
 # The floor of the robustness batteries and of the bypass and study 4 analyses, drawn again
-# on their own replicates (D144; the last eight under D158), and the floor on the replicates
+# on their own replicates (D144; the last nine under D158), and the floor on the replicates
 # behind two summary files (D158): read by the floor report and the archived drafts' tables,
 # neither of which is shipped.
 FLOOR_ROWS_NOT_SHIPPED = {
@@ -320,18 +320,13 @@ FLOOR_ROWS_NOT_SHIPPED = {
     "floor/summary/power-curve.json",
     "floor/summary/transfer-mechanism.json",
 }
-NOT_SHIPPED = {
-    "floor/rows/burst-loss.json",
-    "floor/rows/bypass-analysis-bypass-l1.json",
-    "floor/rows/bypass-analysis-bypass-llm.json",
-    "floor/rows/bypass-analysis-confirm.json",
-    "floor/rows/episode-dispersion.json",
-    "floor/rows/falsegap-battery.json",
-    "floor/rows/final-controls.json",
-    "floor/rows/interval-comparison.json",
-    "floor/rows/mnar-dose.json",
-    "floor/rows/overdispersion.json",
-    "floor/rows/session-and-phase.json",
+# The only files with "transfer" in their name that do not ship (D162), each with the shipped
+# transfer result it was drawn on. Pinned here apart from the builder: `check_results` fails
+# on any other transfer file that is not shipped, and on a draw whose recorded source is not
+# that shipped file byte for byte.
+TRANSFER_FLOOR_DRAWS = {
+    "floor/rows/transfer-precision.json": "robustness/transfer-precision.json",
+    "floor/summary/transfer-mechanism.json": "robustness/transfer-mechanism.json",
 }
 NOT_SHIPPED = {
     *POST_REVISION_NOT_SHIPPED,
@@ -1421,6 +1416,40 @@ def _sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+def transfer_placement_problems(sources: dict[str, Path]) -> list[str]:
+    """Where the transfer study's artifacts are placed (D162); empty when nothing is wrong.
+
+    `sources` maps each artifact's name to its file. A name with "transfer" in it is shipped
+    or is one of TRANSFER_FLOOR_DRAWS; a draw is not shipped, is marked post hoc and records
+    the shipped transfer result it was drawn on, by path and by sha256.
+    """
+    problems = []
+    for name in sorted(n for n in sources if "transfer" in n):
+        if name not in TRANSFER_FLOOR_DRAWS:
+            if name not in SHIPPED_RESULTS:
+                problems.append(f"{name}: a transfer file neither shipped nor a pinned draw")
+            continue
+        source = TRANSFER_FLOOR_DRAWS[name]
+        if name in SHIPPED_RESULTS or name not in NOT_SHIPPED:
+            problems.append(f"{name}: a pinned floor draw must be not shipped")
+        if source not in SHIPPED_RESULTS or "transfer" not in source or source not in sources:
+            problems.append(f"{name}: its source {source} is not a shipped transfer result")
+            continue
+        try:
+            doc = json.loads(sources[name].read_text())
+        except ValueError:
+            doc = None
+        if not isinstance(doc, dict):
+            problems.append(f"{name}: not a JSON object")
+        elif (
+            doc.get("post_hoc") is not True
+            or doc.get("source") != f"artifacts/{source}"
+            or doc.get("source_sha256") != _sha(sources[source])
+        ):
+            problems.append(f"{name}: not a post hoc draw on {source} as it is shipped")
+    return problems
+
+
 def check_results(dataset_dir: Path, artifacts: Path) -> Check:
     # Every file at any depth outside the run directories, so a new directory
     # of results cannot go unplaced. Local logs and the raw rig runs are gitignored:
@@ -1455,6 +1484,7 @@ def check_results(dataset_dir: Path, artifacts: Path) -> Check:
     unplaced = set(sources) - SHIPPED_RESULTS - NOT_SHIPPED
     if unplaced:
         problems.append(f"artifacts placed nowhere: {sorted(unplaced)}")
+    problems += transfer_placement_problems(sources)
     groups: dict[str, list[str]] = {}
     for name, p in sources.items():
         groups.setdefault(_sha(p), []).append(name)
