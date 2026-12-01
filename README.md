@@ -297,7 +297,7 @@ the same on a second machine and what did not is in `docs/REPRODUCE.md` (D140). 
 not committed; `paper/lacuna-v1.build.json` holds the SHA-256 of the last build and of
 each source it read, and the `SOURCE_DATE_EPOCH` a rebuild of those sources takes (D162).
 It also names the `tectonic` and the TeX bundle that built it, as a record and not a
-condition of the check (D169).
+condition of the check (D172).
 
 ## Data and license
 

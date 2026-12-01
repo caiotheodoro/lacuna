@@ -25,7 +25,7 @@ the build reads (not any file of paper/tables: most tables there are not read by
 paper), or 0 where git cannot say; the build then records it. A SOURCE_DATE_EPOCH already
 in the environment wins over both, and the manifest records what was used.
 
-Which tectonic made it (`toolchain`; D169). The PDF is also a function of the tectonic
+Which tectonic made it (`toolchain`; D172). The PDF is also a function of the tectonic
 that set it and of the TeX bundle tectonic downloaded. The manifest records both as they
 were on the machine that built the recorded PDF: the version tectonic prints, the SHA-256
 of its executable, the platform, and every bundle in tectonic's cache (the address asked
@@ -35,7 +35,7 @@ is the recorded PDF whatever built it. So `--check` never fails on a toolchain a
 the PDF differs it says how the toolchain here differs from the recorded one, which is the
 first thing to look at. A build that makes the recorded PDF again leaves the recorded
 toolchain as it is (the manifest of an unchanged build is the same file, on any machine);
-a manifest written before D169 has no toolchain, and the first such build writes one.
+a manifest written before D172 has no toolchain, and the first such build writes one.
 Not recorded: the fonts and libraries are inside the bundle and the executable; a format
 file tectonic generates from the bundle is not hashed.
 """

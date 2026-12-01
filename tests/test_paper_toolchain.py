@@ -1,9 +1,9 @@
-"""The toolchain in the paper's build record (paper/build_manifest.py; D169).
+"""The toolchain in the paper's build record (paper/build_manifest.py; D172).
 
 paper/lacuna-v1.build.json names the tectonic that built the recorded PDF and the bundles
 in its cache. It is a record and never a condition: these tests hold that a toolchain
 alone neither fails the check nor rewrites the manifest of an unchanged build, and that a
-manifest written before D169 is still the record of its PDF. No test here runs the real
+manifest written before D172 is still the record of its PDF. No test here runs the real
 tectonic: a stand-in script answers for it (shutil.which("sh") is the skip where there is
 no shell).
 """
@@ -138,7 +138,7 @@ def test_a_manifest_from_before_the_toolchain_is_still_the_record_of_its_pdf(tmp
     paper = _paper(tmp_path)
     bm.write(paper, epoch=7, tools=None)
     old = json.loads((paper / "lacuna-v1.build.json").read_text())
-    del old["toolchain"]  # as every manifest before D169 was
+    del old["toolchain"]  # as every manifest before D172 was
     (paper / "lacuna-v1.build.json").write_text(json.dumps(old, indent=1) + "\n")
     assert bm.problems(paper, tools=_tools()) == []
     assert bm.recorded_epoch(paper) == 7

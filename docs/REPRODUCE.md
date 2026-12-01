@@ -186,7 +186,7 @@ bundle it downloads. A source changed and the paper not rebuilt is still caught 
 was, by the hash of each source (`make validate`); a rebuilt PDF that differs is caught
 by `make repro-fresh`, which is not part of `make validate`.
 
-## Which `tectonic` built the recorded PDF (D169)
+## Which `tectonic` built the recorded PDF (D172)
 
 `paper/lacuna-v1.build.json` has a `toolchain` block, written by
 `paper/build_manifest.py` with the rest of the manifest: the version `tectonic` prints,
@@ -204,7 +204,7 @@ It is a record and not a condition. The test of a build is the PDF's hash:
   how the toolchain there differs);
 - when the PDF differs, `python paper/build_manifest.py --check` adds how the toolchain
   here differs from the recorded one to its line, the first thing to look at;
-- a manifest written before D169 has no block. It is still the record of its PDF, and
+- a manifest written before D172 has no block. It is still the record of its PDF, and
   the first build that makes that PDF again adds the block and changes nothing else;
 - `python paper/build_manifest.py --toolchain` prints the toolchain here beside the
   recorded one and exits 0.
