@@ -1,4 +1,4 @@
-"""Study 6's decisions taken together (D151): nothing answered, nothing held, and the
+"""Study 6's decisions taken together (D160): nothing answered, nothing held, and the
 arithmetic is the matrix's.
 
 `scripts/study6_whatif.py` reads the tables of `scripts/study6_decisions.py` and works

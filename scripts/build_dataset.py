@@ -520,7 +520,7 @@ NOT_SHIPPED = {
     ),
     "study6/what-if.json": (
         "what sets of answers to the open owner decisions of study 6's draft registration "
-        "would bring (D151): arithmetic for a study that is not registered and has no run, "
+        "would bring (D160): arithmetic for a study that is not registered and has no run, "
         "not a result; in the code repository"
     ),
     "placement/design.json": (

@@ -67,7 +67,7 @@ DOC = ROOT / "docs" / "STUDY6-WHAT-IF.md"
 NOTE = (
     "What sets of answers to study 6's open owner decisions would bring, for a study that "
     "is not registered and has no run (docs/DRAFT-PREREG-STUDY6.md, docs/DECISIONS.md D136, "
-    "D146, D151). No decision is answered here, no set of answers is ranked and none is "
+    "D146, D160). No decision is answered here, no set of answers is ranked and none is "
     "held. Every figure is a function of committed files; none is a measurement of study 6 "
     "and none is a prediction. What is read from study 5 is read post hoc."
 )
@@ -606,7 +606,7 @@ def render(doc: dict) -> str:
         "Status: **draft. Not a registration, no decision answered, no set of answers "
         "ranked or held, nothing run.**",
         "`docs/STUDY6-DECISION-MATRIX.md` (D146) takes the decisions of "
-        "`docs/DRAFT-PREREG-STUDY6.md` one at a time. This page takes them together (D151). "
+        "`docs/DRAFT-PREREG-STUDY6.md` one at a time. This page takes them together (D160). "
         "Every figure is a function of committed files; none is a measurement of study 6 and "
         "none is a prediction. What is read from study 5 is read post hoc.",
         "",

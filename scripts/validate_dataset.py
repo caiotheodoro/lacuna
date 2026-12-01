@@ -314,7 +314,7 @@ NOT_SHIPPED = {
     "study6/registration-draft.json",
     # The consequences of that draft's open decisions (D146): not a result either.
     "study6/decision-matrix.json",
-    # The same decisions taken together (D151): not a result either.
+    # The same decisions taken together (D160): not a result either.
     "study6/what-if.json",
     "release/manifest.json",
     # Timings of the dataset tests (D141): a record about the checks, not a result.
