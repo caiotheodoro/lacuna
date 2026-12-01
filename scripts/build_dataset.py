@@ -479,21 +479,35 @@ _POST_REVISION = {
         "the code repository"
     ),
 }
-# The floor of eight robustness batteries and three bypass analyses, drawn again on their
-# own replicates (D144).
+# The floor of the robustness batteries and of the bypass and study 4 analyses, drawn again
+# on their own replicates (D144; the last nine under D158).
 FLOOR_ROWS = (
     "burst-loss",
     "bypass-analysis-bypass-l1",
     "bypass-analysis-bypass-llm",
     "bypass-analysis-confirm",
+    "bypass-counterfactuals",
     "episode-dispersion",
     "falsegap-battery",
     "final-controls",
     "interval-comparison",
+    "linkage-arms",
     "mnar-dose",
+    "new-loss",
     "overdispersion",
+    "precision",
     "session-and-phase",
+    "study4-adversary-s4-l2",
+    "study4-adversary-s4-neutral",
+    "study4-adversary-s4-qwen-bypass",
+    "study4-replication-s4-qwen-backoffice",
+    "transfer-precision",
 )
+# The floor on the replicates behind two summary files (scripts/floor_rows_summary.py, D158).
+FLOOR_SUMMARY = {
+    "power-curve": "derived.json (`power_curve`)",
+    "transfer-mechanism": "robustness/transfer-mechanism.json",
+}
 NOT_SHIPPED = {
     **_POST_REVISION,
     **{
@@ -504,6 +518,14 @@ NOT_SHIPPED = {
             "shipped; in the code repository"
         )
         for name in FLOOR_ROWS
+    },
+    **{
+        f"floor/summary/{name}.json": (
+            "trust_trace, union_count and union_bound on the replicates of "
+            f"{src}, drawn again (scripts/floor_rows_summary.py, D158), post hoc: read by "
+            "the archived drafts' tables, which are not shipped; in the code repository"
+        )
+        for name, src in FLOOR_SUMMARY.items()
     },
     "paper_versions.json": (
         "git blob ids of the paper's build sources at each paper tag (D134): a record about "

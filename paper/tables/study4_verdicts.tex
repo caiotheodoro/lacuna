@@ -18,4 +18,19 @@ A2o, idealised auditor, lines lost singly & 0.940 [0.931, 0.948], $d$ 0.030, pas
 ticket success, adversary minus neutral & $-$0.007 & within 0.2 & yes & -- \\
 \bottomrule
 \end{tabular}
-\par\smallskip{\footnotesize\raggedright Study 4 against its registered predictions: 8 of 12 held in full, and 11 of 12 on the verdict alone (only A0 missed there). A prediction is a hit on the verdict if the registered classification (pass, fail, decrease) came true, and on the detail if the number registered with it did (a range, a margin or a level; -- if none); it held in full when both did. Q0's range, A2's margin and A2n's level are details. Coverage is \texttt{ll\_bic} at \texttt{fin\_mid} with call-id linkage, Wilson interval, $d$ the largest change in coverage when one episode is left out. Predictions are the frozen registration's. Source: \texttt{artifacts/robustness/study4-verdicts.json}.\par}
+\par\medskip
+{\footnotesize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{lrrrr}
+\toprule
+coverage figure above & \texttt{trust\_trace} & \texttt{union\_count} & \texttt{union\_bound} & hidden \\
+\midrule
+R1 & 0.000 & 0.000 & 1.000 & 62.0 \\
+R1s & 0.000 & 0.000 & 1.000 & 62.3 \\
+Q1 & 0.000 & 0.000 & 1.000 & 283.9 \\
+A1 & 0.000 & 0.000 & 1.000 & 217.5 \\
+A1n & 0.000 & 0.000 & 1.000 & 327.6 \\
+A2 & 0.000 & 0.000 & 1.000 & 83.2 \\
+A2n & 0.000 & 0.000 & 1.000 & 87.8 \\
+A2o & 0.000 & 0.000 & 1.000 & 83.3 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize\raggedright Study 4 against its registered predictions: 8 of 12 held in full, and 11 of 12 on the verdict alone (only A0 missed there). A prediction is a hit on the verdict if the registered classification (pass, fail, decrease) came true, and on the detail if the number registered with it did (a range, a margin or a level; -- if none); it held in full when both did. Q0's range, A2's margin and A2n's level are details. Coverage is \texttt{ll\_bic} at \texttt{fin\_mid} with call-id linkage, Wilson interval, $d$ the largest change in coverage when one episode is left out. Predictions are the frozen registration's. Source: \texttt{artifacts/robustness/study4-verdicts.json}. Lower block: the floor (AGENTS.md rule 5) on the replicates of each coverage figure above, as coverage: the trace's own count, the count of what any witness saw, and that count as a lower bound, which has no upper end in any replicate. None of the three ever puts its lower end above the union. ``hidden'' is the mean count no witness saw. The analyses stored \texttt{union\_count} only; the three rows were drawn again from their seeds and matched to the stored \texttt{union\_count} block (\texttt{scripts/floor\_rows\_bypass.py}, D144, D158), post hoc. Source: \texttt{artifacts/floor/rows/study4-adversary-s4-l2.json}, \texttt{artifacts/floor/rows/study4-adversary-s4-neutral.json}, \texttt{artifacts/floor/rows/study4-adversary-s4-qwen-bypass.json}, \texttt{artifacts/floor/rows/study4-replication-s4-qwen-backoffice.json}.\par}

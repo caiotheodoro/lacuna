@@ -15,4 +15,20 @@ loss rate ramps over the episode, slope 0.8 & 0.471 & 0.318 & 0.471 & +31 \\
 reordered lines & 0.946 & 0.885 & 0.946 & +6 \\
 \bottomrule
 \end{tabular}
-\par\smallskip{\footnotesize\raggedright Coverage of \texttt{ll\_bic}, back-office \texttt{fin\_mid}, by linkage, 1000 replicates per row. Rates are per line written. Exact matching ignores records without a ledger id, so it is not an arm for phantoms. In the drift rows the trace's and the gateway's drop rate runs linearly from (1 - slope) to (1 + slope) times its mean over the episode, so the average loss is unchanged. The reordered row is one of five reorder settings; every arm shown is identical across all five. Post hoc. Source: \texttt{artifacts/robustness/new-loss.json}.\par}
+\par\medskip
+{\footnotesize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{lrrrrr}
+\toprule
+cells read above & cells & \texttt{trust\_trace} & \texttt{union\_count} & \texttt{union\_bound} & hidden \\
+\midrule
+\texttt{confirm/fin\_mid/drift/0.4} & 3 & 0.000 & 0.000 & 1.000 & 56.2--56.5 \\
+\texttt{confirm/fin\_mid/drift/0.8} & 3 & 0.000 & 0.000 & 1.000 & 58.7--58.9 \\
+\texttt{confirm/fin\_mid/dup/trace} & 3 & 0.000 & 0.000 & 1.000 & 44.4--61.9 \\
+\texttt{confirm/fin\_mid/dup/gateway} & 3 & 0.000 & 0.000 & 1.000 & 44.5--61.9 \\
+\texttt{confirm/fin\_mid/dup/env} & 3 & 0.000 & 0.000 & 1.000 & 32.7--61.9 \\
+\texttt{confirm/fin\_mid/dup/all} & 3 & 0.000 & 0.000--0.026 & 0.493--1.000 & -0.5--61.9 \\
+\texttt{confirm/fin\_mid/phantom\_forged/all} & 4 & 0.000 & 0.000--0.023 & 0.256--1.000 & -8.5--34.1 \\
+\texttt{confirm/fin\_mid/phantom\_clone/all} & 4 & 0.000 & 0.000--0.037 & 0.542--1.000 & 1.1--41.8 \\
+\texttt{confirm/fin\_mid/reorder/swap0.5+jitter10} & 3 & 0.000 & 0.000 & 1.000 & 61.9--62.3 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize\raggedright Coverage of \texttt{ll\_bic}, back-office \texttt{fin\_mid}, by linkage, 1000 replicates per row. Rates are per line written. Exact matching ignores records without a ledger id, so it is not an arm for phantoms. In the drift rows the trace's and the gateway's drop rate runs linearly from (1 - slope) to (1 + slope) times its mean over the episode, so the average loss is unchanged. The reordered row is one of five reorder settings; every arm shown is identical across all five. Post hoc. Source: \texttt{artifacts/robustness/new-loss.json}. Lower block: the floor (AGENTS.md rule 5) on the replicates of the cells read above, as coverage (a range where a row stands for several cells): the trace's own count, the count of what any witness saw, and that count as a lower bound, which has no upper end in any replicate. None of the three ever puts its lower end above the union. ``hidden'' is the mean count no witness saw. The battery did not store these rows; they were drawn again from its seeds and matched to its stored cells (\texttt{scripts/floor\_rows.py}, D144), post hoc. Source: \texttt{artifacts/floor/rows/new-loss.json}.\par}

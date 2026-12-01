@@ -291,10 +291,35 @@ POST_REVISION_NOT_SHIPPED = {
     "floor/report.json",
     "study6/design.json",
 }
-# The floor of eight robustness batteries and three bypass analyses, drawn again on their own
-# replicates (D144): read
-# by the floor report and the archived drafts' tables, neither of which is shipped.
+# The floor of the robustness batteries and of the bypass and study 4 analyses, drawn again
+# on their own replicates (D144; the last eight under D158), and the floor on the replicates
+# behind two summary files (D158): read by the floor report and the archived drafts' tables,
+# neither of which is shipped.
 FLOOR_ROWS_NOT_SHIPPED = {
+    "floor/rows/burst-loss.json",
+    "floor/rows/bypass-analysis-bypass-l1.json",
+    "floor/rows/bypass-analysis-bypass-llm.json",
+    "floor/rows/bypass-analysis-confirm.json",
+    "floor/rows/bypass-counterfactuals.json",
+    "floor/rows/episode-dispersion.json",
+    "floor/rows/falsegap-battery.json",
+    "floor/rows/final-controls.json",
+    "floor/rows/interval-comparison.json",
+    "floor/rows/linkage-arms.json",
+    "floor/rows/mnar-dose.json",
+    "floor/rows/new-loss.json",
+    "floor/rows/overdispersion.json",
+    "floor/rows/precision.json",
+    "floor/rows/session-and-phase.json",
+    "floor/rows/study4-adversary-s4-l2.json",
+    "floor/rows/study4-adversary-s4-neutral.json",
+    "floor/rows/study4-adversary-s4-qwen-bypass.json",
+    "floor/rows/study4-replication-s4-qwen-backoffice.json",
+    "floor/rows/transfer-precision.json",
+    "floor/summary/power-curve.json",
+    "floor/summary/transfer-mechanism.json",
+}
+NOT_SHIPPED = {
     "floor/rows/burst-loss.json",
     "floor/rows/bypass-analysis-bypass-l1.json",
     "floor/rows/bypass-analysis-bypass-llm.json",

@@ -54,13 +54,15 @@ floor: ## Rewrite artifacts/floor/report.json and docs/FLOOR-REPORT.md: capture,
 floor-check: ## Fail if the floor report is stale. Also run by `make test`.
 	uv run python scripts/floor_report.py --check
 
-floor-rows: ## Draw the floor again on the replicates of the batteries and analyses that did not store it (D144). Slow: every battery runs, nothing is fitted.
+floor-rows: ## Draw the floor again on the replicates of the batteries and analyses that did not store it (D144, D158). Slow: every battery runs, nothing is fitted.
 	uv run python scripts/floor_rows.py
 	uv run python scripts/floor_rows_bypass.py
+	uv run python scripts/floor_rows_summary.py
 
 floor-rows-check: ## Fail if a stored floor-rows file no longer agrees with the artifact it shadows. Runs nothing. Also run by `make test`.
 	uv run python scripts/floor_rows.py --check
 	uv run python scripts/floor_rows_bypass.py --check
+	uv run python scripts/floor_rows_summary.py --check
 
 card: ## Rewrite MEASUREMENT_CARD.json from the artifacts on disk.
 	uv run python scripts/make_card.py

@@ -8,4 +8,15 @@ config & linkage & \texttt{ll\_bic} & per seed & bias & width & \texttt{ll\_inde
  & signature & 0.799 $\pm$ 0.009 & 0.73--0.87 & -32.16 & 109.6 & 0.000 \\
 \bottomrule
 \end{tabular}}
-\par\smallskip{\footnotesize\raggedright Infra/ops environment, paid run: 23 episodes, N=1036. 2000 replicates per cell (20 fresh loss seeds), both linkages on the same random numbers. The registered T1 cell (one seed) is 0.300. Source: \texttt{artifacts/robustness/transfer-precision.json}.\par}
+\par\medskip
+{\footnotesize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{lrrrrr}
+\toprule
+cells read above & cells & \texttt{trust\_trace} & \texttt{union\_count} & \texttt{union\_bound} & hidden \\
+\midrule
+\texttt{transfer/transfer\_mid/oracle} & 1 & 0.000 & 0.000 & 1.000 & 122.6 \\
+\texttt{transfer/transfer\_mid/signature} & 1 & 0.000 & 0.000 & 1.000 & 140.8 \\
+\texttt{transfer/transfer\_mid\_rho100/oracle} & 1 & 0.000 & 0.000 & 1.000 & 245.0 \\
+\texttt{transfer/transfer\_mid\_rho100/signature} & 1 & 0.000 & 0.000 & 1.000 & 253.8 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize\raggedright Infra/ops environment, paid run: 23 episodes, N=1036. 2000 replicates per cell (20 fresh loss seeds), both linkages on the same random numbers. The registered T1 cell (one seed) is 0.300. Source: \texttt{artifacts/robustness/transfer-precision.json}. Lower block: the floor (AGENTS.md rule 5) on the replicates of the cells read above, as coverage (a range where a row stands for several cells): the trace's own count, the count of what any witness saw, and that count as a lower bound, which has no upper end in any replicate. None of the three ever puts its lower end above the union. ``hidden'' is the mean count no witness saw. The battery did not store these rows; they were drawn again from its seeds and matched to its stored cells (\texttt{scripts/floor\_rows.py}, D144), post hoc. Source: \texttt{artifacts/floor/rows/transfer-precision.json}.\par}

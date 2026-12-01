@@ -1,16 +1,16 @@
-\begin{tabular}{lrrr}
+{\footnotesize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{lrrrrrrr}
 \toprule
-records matched & coverage & bias & W1\&W2 overlap \\
+records matched & coverage & bias & W1\&W2 overlap & \texttt{trust\_trace} & \texttt{union\_count} & \texttt{union\_bound} & hidden \\
 \midrule
-signature everywhere & 0.438 & -31.08 & 277.5 \\
-exact everywhere & 0.939 & +1.14 & 259.7 \\
-exact where W3 saw the whole group & 0.383 & -33.84 & 271.7 \\
-exact where W3 saw none of the group & 0.697 & -17.63 & 270.4 \\
-exact where W3 saw part of the group & 0.862 & -10.10 & 272.6 \\
-exact wherever W3 missed any & 0.930 & +2.78 & 265.4 \\
-exact for undo tickets & 0.904 & -7.02 & 265.5 \\
-exact for all other tickets & 0.851 & -12.84 & 267.6 \\
-signature plus text digests & 0.395 & -33.24 & 273.7 \\
+signature everywhere & 0.438 & -31.08 & 277.5 & 0.000 & 0.000 & 1.000 & 140.1 \\
+exact everywhere & 0.939 & +1.14 & 259.7 & 0.000 & 0.000 & 1.000 & 121.7 \\
+exact where W3 saw the whole group & 0.383 & -33.84 & 271.7 & 0.000 & 0.000 & 1.000 & 140.1 \\
+exact where W3 saw none of the group & 0.697 & -17.63 & 270.4 & 0.000 & 0.000 & 1.000 & 133.0 \\
+exact where W3 saw part of the group & 0.862 & -10.10 & 272.6 & 0.000 & 0.000 & 1.000 & 128.8 \\
+exact wherever W3 missed any & 0.930 & +2.78 & 265.4 & 0.000 & 0.000 & 1.000 & 121.7 \\
+exact for undo tickets & 0.904 & -7.02 & 265.5 & 0.000 & 0.000 & 1.000 & 126.4 \\
+exact for all other tickets & 0.851 & -12.84 & 267.6 & 0.000 & 0.000 & 1.000 & 128.8 \\
+signature plus text digests & 0.395 & -33.24 & 273.7 & 0.000 & 0.000 & 1.000 & 140.1 \\
 \bottomrule
-\end{tabular}
-\par\smallskip{\footnotesize\raggedright \texttt{ll\_bic} at \texttt{transfer\_mid}, paid run, 1000 replicates per variant on the same random numbers. A group is the set of actions sharing one signature in an episode. Source: \texttt{artifacts/robustness/transfer-mechanism.json}.\par}
+\end{tabular}}
+\par\smallskip{\footnotesize\raggedright \texttt{ll\_bic} at \texttt{transfer\_mid}, paid run, 1000 replicates per variant on the same random numbers. A group is the set of actions sharing one signature in an episode. Source: \texttt{artifacts/robustness/transfer-mechanism.json}. The last four columns are the floor (AGENTS.md rule 5) on the replicates of the row, as coverage, and the mean count no witness saw: the trace's own count, the count of what any witness saw, and that count as a lower bound, which has no upper end in any replicate. None of the three ever puts its lower end above the union. The run did not store them; they were drawn again from its seeds and matched to its stored figures (\texttt{scripts/floor\_rows\_summary.py}, D158), post hoc: \texttt{artifacts/floor/summary/transfer-mechanism.json}.\par}

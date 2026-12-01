@@ -1,65 +1,7 @@
 {
- "_": "Paper tables that report a method and leave floor rows out, as of D144 (D135 listed 32, D125 40). tests/test_floor.py fails if a table not listed here leaves one out, or if a listed table leaves out a row not listed for it. Entries are removed when a table gains its floor; one is added only with a docs/DECISIONS.md entry. `why` holds the reason in words for a table whose source artifact does hold the floor; the test requires one for each such table and refuses one for any other.",
+ "_": "Paper tables that report a method and leave floor rows out, as of D158 (D144 listed 18, D135 32, D125 40). tests/test_floor.py fails if a table not listed here leaves one out, or if a listed table leaves out a row not listed for it. Entries are removed when a table gains its floor; one is added only with a docs/DECISIONS.md entry. `why` holds the reason in words for a table whose source artifact does hold the floor; the test requires one for each such table and refuses one for any other.",
  "paper_tables": {
-  "bypass_cf_short": [
-   "trust_trace",
-   "union_count",
-   "union_bound"
-  ],
-  "bypass_counterfactuals": [
-   "trust_trace",
-   "union_count",
-   "union_bound"
-  ],
-  "bypass_verdicts": [
-   "trust_trace",
-   "union_bound"
-  ],
   "cheaper_canary": [
-   "trust_trace",
-   "union_count",
-   "union_bound"
-  ],
-  "hypotheses": [
-   "trust_trace",
-   "union_bound"
-  ],
-  "linkage_arms": [
-   "trust_trace",
-   "union_count",
-   "union_bound"
-  ],
-  "linkage_short": [
-   "trust_trace",
-   "union_count",
-   "union_bound"
-  ],
-  "new_loss": [
-   "trust_trace",
-   "union_count",
-   "union_bound"
-  ],
-  "power": [
-   "trust_trace",
-   "union_count",
-   "union_bound"
-  ],
-  "precision": [
-   "trust_trace",
-   "union_count",
-   "union_bound"
-  ],
-  "study4_clustered": [
-   "trust_trace",
-   "union_count",
-   "union_bound"
-  ],
-  "study4_short": [
-   "trust_trace",
-   "union_count",
-   "union_bound"
-  ],
-  "study4_verdicts": [
    "trust_trace",
    "union_count",
    "union_bound"
@@ -67,24 +9,6 @@
   "study5_predictions": [
    "trust_trace",
    "union_bound"
-  ],
-  "supplement": [
-   "trust_trace",
-   "union_count",
-   "union_bound"
-  ],
-  "transfer": [
-   "trust_trace",
-   "union_count",
-   "union_bound"
-  ],
-  "transfer_mech": [
-   "trust_trace",
-   "union_count",
-   "union_bound"
-  ],
-  "worst": [
-   "trust_trace"
   ]
  },
  "why": {
@@ -94,10 +18,6 @@
   "study5_predictions": {
    "why": "A table of the registered predictions and whether each was right, one row per prediction and none per estimator; `union_count` is named as P2's comparator. The coverage of the three floor rows on the same 277 runs is in `study5_s1`, from the same artifacts. The table is read by the built paper, whose sources are hashed in paper/lacuna-v1.build.json, so adding rows to it is a rebuild of the paper and is left to the owner.",
    "floor_printed_in": "study5_s1"
-  },
-  "bypass_verdicts": {
-   "why": "A table of the registered tests B0 to B3 and L1 and whether each passed, one row per test, read from artifacts/robustness/bypass-verdicts.json. Its function loads the three bypass-analysis artifacts and reads no estimator cell of them (only the neutral run's `descriptive` block), so there is no cell whose floor it could print. The cell the verdicts are computed on, fin_mid with call-id linkage in each of the three runs, has its three floor rows under `bypass_short`, drawn again on the same replicates (artifacts/floor/rows/bypass-analysis-*.json, D144).",
-   "floor_printed_in": "bypass_short"
   }
  },
  "renderers": {

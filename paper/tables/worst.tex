@@ -2,6 +2,7 @@
 \toprule
 estimator & oracle: worst & at & width & signature: worst & at & width \\
 \midrule
+\texttt{trust\_trace} & 0.000 & \texttt{light} & 0.0 & 0.000 & \texttt{light} & 0.0 \\
 \texttt{union\_bound} & 1.000$^{1.00}$ & \texttt{light} & $\infty$ & 1.000$^{1.00}$ & \texttt{light} & $\infty$ \\
 \texttt{union\_count} & 0.000 & \texttt{fin\_sampled} & 0.0 & 0.000 & \texttt{sampled} & 0.0 \\
 \texttt{ll\_independence} & 0.780 & \texttt{fin\_sampled\_rho100} & 19.7 & 0.770 & \texttt{fin\_sampled\_rho100} & 19.7 \\
@@ -12,4 +13,4 @@ estimator & oracle: worst & at & width & signature: worst & at & width \\
 \texttt{lc\_gated} & 0.970$^{0.45}$ & \texttt{sampled} & 60.1 & 0.980 & \texttt{fin\_light} & 66.8 \\
 \bottomrule
 \end{tabular}}
-\par\smallskip{\footnotesize\raggedright Worst coverage across the 6 exploratory loss configurations, and mean width over bounded intervals. A superscript is the share of the worst cell reported unbounded, when at least 0.10. The estimator was chosen on the oracle columns. Source: \texttt{artifacts/derived.json}.\par}
+\par\smallskip{\footnotesize\raggedright Worst coverage across the 6 exploratory loss configurations, and mean width over bounded intervals. A superscript is the share of the worst cell reported unbounded, when at least 0.10. The estimator was chosen on the oracle columns. The first three rows are the floor (AGENTS.md rule 5); \texttt{trust\_trace} is not kept in \texttt{artifacts/derived.json} and is the same reduction of the replay it was derived from. Source: \texttt{artifacts/derived.json}, \texttt{artifacts/thinning/long-30.bootstrap.json}.\par}

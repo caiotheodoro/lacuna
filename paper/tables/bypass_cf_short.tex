@@ -9,4 +9,22 @@ full view, scripts parsed, call id & 0.487 & 31.2 & -4.9 & 0.999 \\
 full view, scripts parsed, ledger id & 0.944 & 16.3 & +0.1 & 0.996 \\
 \bottomrule
 \end{tabular}}
-\par\smallskip{\footnotesize\raggedright Post hoc. Bypass-llm, \texttt{fin\_mid}, loss seeds 98500 to 98529, so row one is a fresh draw of the verdict's cell. Scripts parsed: one trace and one gateway record per bypassed action. Command: \texttt{scripts/bypass\_counterfactuals.py -{}-processes 12}, \texttt{artifacts/robustness/bypass-counterfactuals.json}.\par}
+\par\medskip
+{\footnotesize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{lrrrrr}
+\toprule
+cells read above & cells & \texttt{trust\_trace} & \texttt{union\_count} & \texttt{union\_bound} & hidden \\
+\midrule
+\texttt{bypass-llm/worlds/as\_registered/fin\_mid/callid} & 1 & 0.000 & 0.000 & 1.000 & 330.7 \\
+\texttt{bypass-llm/worlds/parsed\_scripts/fin\_mid/callid} & 1 & 0.000 & 0.000 & 1.000 & 92.5 \\
+\texttt{bypass-llm/worlds/parsed\_scripts/fin\_mid/signature} & 1 & 0.000 & 0.000 & 1.000 & 97.6 \\
+\texttt{bypass-llm/worlds/w3\_full\_view\_on\_bypassed/fin\_mid/callid} & 1 & 0.000 & 0.000 & 1.000 & 67.9 \\
+\texttt{bypass-llm/worlds/as\_registered/full\_mid/callid} & 1 & 0.000 & 0.000 & 1.000 & 56.4 \\
+\texttt{bypass-llm/worlds/as\_registered/full\_mid/oracle} & 1 & 0.000 & 0.000 & 1.000 & 55.8 \\
+\texttt{bypass-llm/worlds/parsed\_scripts/full\_mid/callid} & 1 & 0.000 & 0.000 & 1.000 & 21.2 \\
+\texttt{bypass-llm/worlds/parsed\_scripts/full\_mid/signature} & 1 & 0.000 & 0.000 & 1.000 & 26.3 \\
+\texttt{bypass-llm/worlds/parsed\_scripts/full\_mid/oracle} & 1 & 0.000 & 0.000 & 1.000 & 14.5 \\
+\texttt{bypass-l1/worlds/as\_registered/fin\_mid/callid} & 1 & 0.000 & 0.000 & 1.000 & 153.6 \\
+\texttt{bypass-l1/worlds/parsed\_scripts/fin\_mid/callid} & 1 & 0.000 & 0.000 & 1.000 & 39.6 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize\raggedright Post hoc. Bypass-llm, \texttt{fin\_mid}, loss seeds 98500 to 98529, so row one is a fresh draw of the verdict's cell. Scripts parsed: one trace and one gateway record per bypassed action. Command: \texttt{scripts/bypass\_counterfactuals.py -{}-processes 12}, \texttt{artifacts/robustness/bypass-counterfactuals.json}. Lower block: the floor (AGENTS.md rule 5) on the replicates of the cells read above, as coverage (a range where a row stands for several cells): the trace's own count, the count of what any witness saw, and that count as a lower bound, which has no upper end in any replicate. None of the three ever puts its lower end above the union. ``hidden'' is the mean count no witness saw. The battery did not store these rows; they were drawn again from its seeds and matched to its stored cells (\texttt{scripts/floor\_rows.py}, D144), post hoc. Source: \texttt{artifacts/floor/rows/bypass-counterfactuals.json}.\par}

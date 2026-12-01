@@ -178,6 +178,145 @@ def floor_block() -> tuple[list[str], str]:
     return lines, note
 
 
+# --- the floor of a table drawn from a summary (D158) -------------------------------
+#
+# A file of verdicts or derived figures holds no estimator block, so a table drawn from it
+# had no floor row to print. Where the summary was computed from cells of an artifact that
+# does store the floor, the table function reads those cells from that artifact, checks
+# that they give the summary's own figures, and sets their floor under the table. Nothing
+# is drawn and nothing is fitted: the rows are the ones the run stored.
+
+
+def stored_floor_block(cells: list[tuple[str, list[dict]]], rels: list[str]) -> tuple[list, str]:
+    """LaTeX lines and a note for the floor stored at `cells`: (label, [cell, ...]), each
+    cell a dict with `estimators` and `mean_unseen_by_w1w2w3` as lacuna.thinning writes
+    them. A label with several cells is set as a range."""
+    for _, cs in cells:
+        for c in cs:
+            e = c["estimators"]
+            assert e["union_bound"]["unbounded_rate"] == 1.0
+            assert all(e[f]["detects_gap"] == 0.0 for f in FLOOR)
+    lines = [
+        "\\par\\medskip",
+        "{" + COMPACT + "\\begin{tabular}{lrrrrr}",
+        "\\toprule",
+        " & ".join(
+            ["cells the figures above come from", "cells", *(tt(f) for f in FLOOR), "hidden"]
+        )
+        + " \\\\",
+        "\\midrule",
+    ]
+    for label, cs in cells:
+        lines.append(
+            " & ".join(
+                [
+                    label,
+                    str(len(cs)),
+                    *(_span([c["estimators"][f]["coverage"] for c in cs], ".3f") for f in FLOOR),
+                    _span([c["mean_unseen_by_w1w2w3"] for c in cs], ".1f"),
+                ]
+            )
+            + " \\\\"
+        )
+    lines += ["\\bottomrule", "\\end{tabular}}"]
+    srcs = ", ".join(f"\\texttt{{artifacts/{r.replace('_', chr(92) + '_')}}}" for r in rels)
+    note = (
+        "Lower block: the floor (AGENTS.md rule 5) at the cells the figures above were "
+        "computed from, as coverage (a range where a row stands for several cells): the "
+        "trace's own count, the count of what any witness saw, and that count as a lower "
+        "bound, which has no upper end in any replicate. None of the three ever puts its "
+        "lower end above the union. ``hidden'' is the mean count no witness saw. The rows "
+        "are the ones the run stored beside its methods; the file this table is drawn from "
+        f"keeps none, and they are read from {srcs} (D158)."
+    )
+    return lines, note
+
+
+def drawn_floor_block(cells: list[tuple[str, str, tuple[str, ...], float]]) -> tuple[list, str]:
+    """LaTeX lines and a note for the drawn floor of named cells, for a table whose rows
+    are verdicts or headline figures and so read no cell `load` could note. Each entry is
+    (label, artifact, path of the cell in it, the `ll_bic` coverage the table prints for
+    it); the stored cell is held to that coverage before its floor is set."""
+    _READ.clear()  # the block below stands in for the one `table` would set
+    lines = [
+        "\\par\\medskip",
+        "{" + COMPACT + "\\begin{tabular}{lrrrr}",
+        "\\toprule",
+        " & ".join(["coverage figure above", *(tt(f) for f in FLOOR), "hidden"]) + " \\\\",
+        "\\midrule",
+    ]
+    rels = []
+    for label, rel, path, printed in cells:
+        doc = floor_rows(rel)
+        assert doc, f"no drawn floor for artifacts/{rel}"
+        src, c = json.loads((ART / rel).read_text()), doc["rows"]
+        for k in path:
+            src, c = src[k], c[k]
+        assert src["estimators"]["ll_bic"]["coverage"] == printed, (label, rel, path)
+        assert c["draw"]["replicates"] == src["replicates"], (label, rel, path)
+        assert c["union_count"] == src["estimators"]["union_count"], (label, rel, path)
+        assert c["union_bound"]["unbounded_rate"] == 1.0, (label, rel, path)
+        assert all(c[f]["detects_gap"] == 0.0 for f in FLOOR), (label, rel, path)
+        lines.append(
+            " & ".join(
+                [label, *(f"{c[f]['coverage']:.3f}" for f in FLOOR), f"{c['draw']['hidden']:.1f}"]
+            )
+            + " \\\\"
+        )
+        if rel not in rels:
+            rels.append(rel)
+    lines += ["\\bottomrule", "\\end{tabular}}"]
+    names = sorted(Path(r).name.replace("_", chr(92) + "_") for r in rels)
+    srcs = ", ".join(f"\\texttt{{artifacts/floor/rows/{n}}}" for n in names)
+    note = (
+        "Lower block: the floor (AGENTS.md rule 5) on the replicates of each coverage figure "
+        "above, as coverage: the trace's own count, the count of what any witness saw, and "
+        "that count as a lower bound, which has no upper end in any replicate. None of the "
+        "three ever puts its lower end above the union. ``hidden'' is the mean count no "
+        "witness saw. The analyses stored \\texttt{union\\_count} only; the three rows were "
+        "drawn again from their seeds and matched to the stored \\texttt{union\\_count} "
+        f"block (\\texttt{{scripts/floor\\_rows\\_bypass.py}}, D144, D158), post hoc. "
+        f"Source: {srcs}."
+    )
+    return lines, note
+
+
+FLOOR_SUMMARY = ART / "floor" / "summary"
+
+
+def summary_floor(name: str, rel: str) -> dict:
+    """The floor drawn again on the replicates behind a summary file
+    (scripts/floor_rows_summary.py, D158): the `rows` of artifacts/floor/summary/<name>.json,
+    read only while `rel` is still the file those rows were matched against."""
+    import hashlib
+
+    doc = json.loads((FLOOR_SUMMARY / f"{name}.json").read_text())
+    assert doc["source"] == f"artifacts/{rel}", (name, doc["source"])
+    assert doc["source_sha256"] == hashlib.sha256((ART / rel).read_bytes()).hexdigest(), (
+        f"artifacts/{rel} changed since artifacts/floor/summary/{name}.json was drawn"
+    )
+    return doc["rows"]
+
+
+def floor_cols(c: dict) -> list[str]:
+    """Coverage of the three floor rows of a drawn cell, and its mean hidden count."""
+    assert c["union_bound"]["unbounded_rate"] == 1.0
+    assert all(c[f]["detects_gap"] == 0.0 for f in FLOOR)
+    return [*(f"{c[f]['coverage']:.3f}" for f in FLOOR), f"{c['draw']['hidden']:.1f}"]
+
+
+def floor_cols_note(name: str) -> str:
+    return (
+        "The last four columns are the floor (AGENTS.md rule 5) on the replicates of the "
+        "row, as coverage, and the mean count no witness saw: the trace's own count, the "
+        "count of what any witness saw, and that count as a lower bound, which has no upper "
+        "end in any replicate. None of the three ever puts its lower end above the union. "
+        "The run did not store them; they were drawn again from its seeds and matched to "
+        "its stored figures (\\texttt{scripts/floor\\_rows\\_summary.py}, D158), post hoc: "
+        f"\\texttt{{artifacts/floor/summary/{name}.json}}."
+    )
+
+
 def tt(name: str) -> str:
     return "\\texttt{" + name.replace("_", "\\_") + "}"
 
@@ -202,6 +341,7 @@ def table(
     fit: bool = False,
     rule_before: tuple[int, ...] = (),
     compact: bool = False,
+    stored_floor: tuple[list, str] | None = None,
 ) -> None:
     # fit=True scales a wide table to the text width; the note stays outside
     # the box so it wraps normally. rule_before: row indexes that start a new block.
@@ -225,6 +365,11 @@ def table(
     _READ.clear()
     lines += floor_lines
     note = f"{note} {floor_note}".strip()
+    if stored_floor:
+        # A table the built paper reads is not given a block (see `built_tables`).
+        assert name not in built_tables() and not floor_lines, name
+        lines += stored_floor[0]
+        note = f"{note} {stored_floor[1]}".strip()
     if note:
         lines.append(f"\\par\\smallskip{{\\footnotesize\\raggedright {note}\\par}}")
     (OUT / f"{name}.tex").write_text("\n".join(lines) + "\n")
@@ -428,8 +573,34 @@ def worst() -> None:
     if not d:
         return placeholder("worst", "derived.json")
     w = d["worst_case"]
+    # derived.json keeps `union_count` and `union_bound` of the floor and not `trust_trace`.
+    # The replay it reduced stores all three, so the third row is the same reduction
+    # (scripts/derived_artifacts.py `worst_case`) of the same file, and the reduction is
+    # held to the two floor rows derived.json does keep (D158).
+    assert w["source"] == "artifacts/thinning/long-30.bootstrap.json"
+    b = load("thinning/long-30.bootstrap.json")
+    w = {**w}
+    for lk in ("oracle", "signature"):
+        cfgs = [c for c in b["configs"] if c.endswith(f"/{lk}")]
+        assert len(cfgs) == w[lk]["configs"]
+
+        def reduce(k: str, cfgs: list[str] = cfgs) -> dict:
+            at = [(b["configs"][c]["estimators"][k], c.split("/")[0]) for c in cfgs]
+            low = min(at, key=lambda r: r[0]["coverage"])
+            widths = [r[0]["mean_width"] for r in at if r[0]["mean_width"] is not None]
+            return {
+                "worst_coverage": low[0]["coverage"],
+                "worst_config": low[1],
+                "worst_unbounded_rate": low[0].get("unbounded_rate", 0.0),
+                "mean_width": round(statistics.fmean(widths), 1) if widths else None,
+            }
+
+        for k in ("union_count", "union_bound", "ll_bic"):
+            assert reduce(k) == {f: w[lk][k][f] for f in reduce(k)}, (lk, k)
+        w[lk] = {**w[lk], "trust_trace": reduce("trust_trace")}
     rows = []
     for k in (
+        "trust_trace",
         "union_bound",
         "union_count",
         "ll_independence",
@@ -466,7 +637,11 @@ def worst() -> None:
         f"Worst coverage across the {w['oracle']['configs']} exploratory loss configurations, "
         "and mean width over bounded intervals. A superscript is the share of the worst cell "
         "reported unbounded, when at least 0.10. The estimator was chosen on the oracle columns. "
-        "Source: \\texttt{artifacts/derived.json}.",
+        "The first three rows are the floor (AGENTS.md rule 5); \\texttt{trust\\_trace} is "
+        "not kept in \\texttt{artifacts/derived.json} and is the same reduction of the "
+        "replay it was derived from. "
+        "Source: \\texttt{artifacts/derived.json}, "
+        "\\texttt{artifacts/thinning/long-30.bootstrap.json}.",
         fit=True,
     )
 
@@ -476,23 +651,31 @@ def power() -> None:
     if not d:
         return placeholder("power", "derived.json")
     p = d["power_curve"]
-    rows = [
-        [
-            str(r["episodes"]),
-            str(r["n_mean"]),
-            f"{r['width_mean']:.2f}",
-            f"{r['relative_width']:.3f}",
-            f"{r['coverage']:.3f} $\\pm$ {r['coverage_mcse']:.3f}",
-        ]
-        for r in p["rows"]
-    ]
+    fl = summary_floor("power-curve", "derived.json")["power_curve"]
+    assert set(fl) == {str(r["episodes"]) for r in p["rows"]}
+    rows = []
+    for r in p["rows"]:
+        f = fl[str(r["episodes"])]
+        assert (f["draw"]["reps"], f["draw"]["n_mean"]) == (p["reps"], r["n_mean"])
+        rows.append(
+            [
+                str(r["episodes"]),
+                str(r["n_mean"]),
+                f"{r['width_mean']:.2f}",
+                f"{r['relative_width']:.3f}",
+                f"{r['coverage']:.3f} $\\pm$ {r['coverage_mcse']:.3f}",
+                *floor_cols(f),
+            ]
+        )
     table(
         "power",
-        "rrrrr",
-        ["episodes", "N", "width", "width / N", "coverage"],
+        "rrrrrrrrr",
+        ["episodes", "N", "width", "width / N", "coverage", *(tt(f) for f in FLOOR), "hidden"],
         rows,
         f"{tt(p['estimator'])} at {tt(p['config'])}, {p['reps']} replicates per size, seed "
-        f"{p['seed']}. Source: \\texttt{{artifacts/derived.json}}.",
+        f"{p['seed']}. Source: \\texttt{{artifacts/derived.json}}. "
+        + floor_cols_note("power-curve"),
+        compact=True,
     )
 
 
@@ -569,6 +752,27 @@ def hypotheses() -> None:
                 .replace("<", "$<$"),
             ]
         )
+    # The verdicts were computed by scripts/test_hypotheses.py from two cells of the held-out
+    # replay, which stores the floor. They are read here, held to the verdict file's own
+    # figures, and their floor is set under the table (D158).
+    assert h["run"] == "confirm" and h["linkage"] == "signature"
+    c = load("thinning/confirm.json")
+    primary, coupled = c["configs"]["fin_mid/signature"], c["configs"]["fin_mid_rho100/signature"]
+    pe, ce = primary["estimators"], coupled["estimators"]
+    said = h["hypotheses"]
+    assert (
+        said["H1 recovery"]["detail"] == f"ll_bic coverage {pe['ll_bic']['coverage']:.3f} >= 0.90"
+    )
+    assert said["H3 dependence"]["detail"] == (
+        "ll_independence drops "
+        f"{pe['ll_independence']['coverage'] - ce['ll_independence']['coverage']:+.3f} "
+        "(need >= 0.10), ll_bic drops "
+        f"{pe['ll_bic']['coverage'] - ce['ll_bic']['coverage']:+.3f} (need < 0.05)"
+    )
+    assert said["H4 floor"]["detail"] == (
+        "detects_gap lead over union_count "
+        f"{pe['ll_bic']['detects_gap'] - pe['union_count']['detects_gap']:.2f} >= 0.50"
+    )
     table(
         "hypotheses",
         "llp{0.62\\linewidth}",
@@ -576,6 +780,13 @@ def hypotheses() -> None:
         rows,
         "Thresholds as frozen in \\texttt{docs/PRE-REGISTRATION.md}. "
         "Source: \\texttt{artifacts/hypotheses.json}.",
+        stored_floor=stored_floor_block(
+            [
+                (tt("fin_mid") + ", signature (H1 to H4)", [primary]),
+                (tt("fin_mid_rho100") + ", signature (H3)", [coupled]),
+            ],
+            ["thinning/confirm.json"],
+        ),
     )
 
 
@@ -657,7 +868,44 @@ def supplement() -> None:
         "\\texttt{fin\\_mid} minus coverage at \\texttt{fin\\_mid\\_rho100}. "
         "Source: \\texttt{artifacts/supplement-variance.json}.",
         fit=True,
+        stored_floor=_supplement_floor(v),
     )
+
+
+def _supplement_floor(v: dict) -> tuple[list, str]:
+    """The floor at the cells scripts/supplement_variance.py read: per pool and loss seed,
+    fin_mid and fin_mid_rho100 under signature linkage, in the per-seed replays, which
+    store it. Each cell is held to the summary's own figures before it is used (D158)."""
+    files = {
+        "21 eps (registered)": ("thinning/confirm.json", "thinning/var-confirm-s*.json"),
+        "24 eps (supplement)": ("thinning/confirm-plus-supp.json", "thinning/var-supp-s*.json"),
+    }
+    labels = {
+        "21 eps (registered)": "registered, 21 episodes",
+        "24 eps (supplement)": "lost episodes restored, 24",
+    }
+    cells, rels = [], []
+    for pool, (base, pattern) in files.items():
+        r = v[pool]
+        by_cfg: dict[str, list[dict]] = {"fin_mid": [], "fin_mid_rho100": []}
+        for i, seed in enumerate(r["seeds"]):
+            d = load(base if seed == 4242 else pattern.replace("*", str(seed)))
+            p, c = d["configs"]["fin_mid/signature"], d["configs"]["fin_mid_rho100/signature"]
+            bic = p["estimators"]["ll_bic"]
+            assert d["seed"] == seed and d["reps"] == 100, (pool, seed)
+            assert (bic["coverage"], bic["bias"], bic["detects_gap"]) == (
+                r["coverage"][i],
+                r["bias"][i],
+                r["detects_gap"][i],
+            ), (pool, seed)
+            assert r["h3_bic_drop"][i] == round(
+                bic["coverage"] - c["estimators"]["ll_bic"]["coverage"], 3
+            ), (pool, seed)
+            by_cfg["fin_mid"].append(p)
+            by_cfg["fin_mid_rho100"].append(c)
+        rels += [base, pattern]
+        cells += [(f"{labels[pool]}, {tt(cfg)}", cs) for cfg, cs in by_cfg.items()]
+    return stored_floor_block(cells, rels)
 
 
 def sim_extra() -> None:
@@ -1020,6 +1268,8 @@ def transfer_mech() -> None:
     if not d:
         return placeholder("transfer_mech", "robustness/transfer-mechanism.json")
     v = d["runs"]["transfer"]["variants"]
+    fl = summary_floor("transfer-mechanism", "robustness/transfer-mechanism.json")
+    fl = fl["runs"]["transfer"]["variants"]
     rows = []
     for k, label in (
         ("signature", "signature everywhere"),
@@ -1036,16 +1286,29 @@ def transfer_mech() -> None:
         ),
     ):
         m = v[k]
-        rows.append([label, cov(m), f"{m['bias']:+.2f}", f"{m['mean_w1w2_overlap']:.1f}"])
+        f = fl[k]
+        assert all(f["draw"][x] == m[x] for x in ("reps", "hidden", "mean_w1w2_overlap")), k
+        rows.append(
+            [label, cov(m), f"{m['bias']:+.2f}", f"{m['mean_w1w2_overlap']:.1f}", *floor_cols(f)]
+        )
     table(
         "transfer_mech",
-        "lrrr",
-        ["records matched", "coverage", "bias", "W1\\&W2 overlap"],
+        "lrrrrrrr",
+        [
+            "records matched",
+            "coverage",
+            "bias",
+            "W1\\&W2 overlap",
+            *(tt(f) for f in FLOOR),
+            "hidden",
+        ],
         rows,
         f"\\texttt{{ll\\_bic}} at {tt(d['config'])}, paid run, "
         f"{v['signature']['reps']} replicates per variant on the same random numbers. A group is "
         "the set of actions sharing one signature in an episode. "
-        "Source: \\texttt{artifacts/robustness/transfer-mechanism.json}.",
+        "Source: \\texttt{artifacts/robustness/transfer-mechanism.json}. "
+        + floor_cols_note("transfer-mechanism"),
+        compact=True,
     )
 
 
@@ -1765,6 +2028,22 @@ def bypass_verdicts() -> None:
         "Coverage is at \\texttt{fin\\_mid}, call-id linkage. B1 is read as an effect of "
         "bypass: all four registered conditions hold. Predictions are the frozen "
         "registration's. Source: \\texttt{artifacts/robustness/bypass-verdicts.json}.",
+        stored_floor=drawn_floor_block(
+            [
+                (
+                    "B1 to B3, the bypass run",
+                    "robustness/bypass-analysis-bypass-llm.json",
+                    ("cells", b1["cell"]),
+                    b1["coverage"],
+                ),
+                (
+                    "B1, the run with no bypass",
+                    "robustness/bypass-analysis-confirm.json",
+                    ("cells", b1["cell"]),
+                    b1["reference"]["coverage"],
+                ),
+            ]
+        ),
     )
 
 
@@ -1991,6 +2270,7 @@ def _s4_inputs():
         "neutral": load("robustness/study4-adversary-s4-neutral.json"),
         "l2": load("robustness/study4-adversary-s4-l2.json"),
         "qwen": load("robustness/study4-adversary-s4-qwen-bypass.json"),
+        "rep": load("robustness/study4-replication-s4-qwen-backoffice.json"),
     }
     if not (v and all(arts.values())):
         return None, None
@@ -2169,6 +2449,30 @@ def _s4_rows(v: dict) -> dict[str, list]:
     }
 
 
+_S4_ADV = "robustness/study4-adversary-s4-{}.json"
+_S4_REP = "robustness/study4-replication-s4-qwen-backoffice.json"
+_S4_CALLID = ("cells", "fin_mid/callid")
+_S4_TEXT = ("text_parsed_control", "worlds", "fin_mid", "callid")
+_S4_FLAT = ("text_parsed_control", "worlds_independent_loss", "fin_mid", "callid")
+_S4_LEDGER = ("parsed_scripts_control", "worlds", "fin_mid", "callid")
+# verdict test -> (artifact, cell) its coverage was computed on. `drawn_floor_block` holds
+# each to the coverage the verdict file gives, so a wrong pairing does not build.
+_S4_CELLS = {
+    "R1": (_S4_REP, _S4_CALLID),
+    "R1s": (_S4_REP, ("cells", "fin_mid/signature")),
+    "Q1": (_S4_ADV.format("qwen-bypass"), _S4_CALLID),
+    "A1": (_S4_ADV.format("l2"), _S4_CALLID),
+    "A1n": (_S4_ADV.format("neutral"), _S4_CALLID),
+    "A2": (_S4_ADV.format("l2"), _S4_TEXT),
+    "A2n": (_S4_ADV.format("neutral"), _S4_TEXT),
+    "A2o": (_S4_ADV.format("l2"), _S4_LEDGER),
+}
+
+
+def _s4_floor(v: dict, tests: tuple[str, ...]) -> tuple[list, str]:
+    return drawn_floor_block([(k, *_S4_CELLS[k], v["tests"][k]["coverage"]) for k in tests])
+
+
 _S4_HIT_NOTE = (
     "A prediction is a hit on the verdict if the registered classification (pass, fail, "
     "decrease) came true, and on the detail if the number registered with it did (a range, "
@@ -2211,6 +2515,7 @@ def study4_verdicts() -> None:
         "call-id linkage, Wilson interval, $d$ the largest change in coverage when one "
         "episode is left out. Predictions are the frozen registration's. Source: "
         "\\texttt{artifacts/robustness/study4-verdicts.json}.",
+        stored_floor=_s4_floor(v, ("R1", "R1s", "Q1", "A1", "A1n", "A2", "A2n", "A2o")),
     )
 
 
@@ -2256,6 +2561,7 @@ def study4_short() -> None:
         + " Coverage is \\texttt{ll\\_bic}, \\texttt{fin\\_mid}, call-id linkage; $d$ "
         "the largest change in coverage when one episode is left out. Source: "
         "\\texttt{artifacts/robustness/study4-verdicts.json}.",
+        stored_floor=_s4_floor(v, ("R1", "Q1", "A2", "A2n")),
     )
 
 
@@ -2334,11 +2640,11 @@ def study4_clustered() -> None:
     v, arts = _s4_inputs()
     if not v:
         return placeholder("study4_clustered", "robustness/study4-verdicts.json")
-    rows = []
-    for label, a in (
-        ("neutral, 23 episodes", arts["neutral"]),
-        ("adversary prompt, 23 episodes", arts["l2"]),
-        ("second model, 24 episodes", arts["qwen"]),
+    rows, under = [], []
+    for label, a, stem in (
+        ("neutral, 23 episodes", arts["neutral"], "neutral"),
+        ("adversary prompt, 23 episodes", arts["l2"], "l2"),
+        ("second model, 24 episodes", arts["qwen"], "qwen-bypass"),
     ):
         tp = a["text_parsed_control"]
         ind = tp["worlds_independent_loss"]["fin_mid"]["callid"]["estimators"]["ll_bic"]
@@ -2357,6 +2663,18 @@ def study4_clustered() -> None:
                 f"{per_script:.1f}",
             ]
         )
+        short = label.split(",")[0]
+        under += [
+            (f"{short}: not itemised", _S4_ADV.format(stem), _S4_CALLID, a["headline"]["coverage"]),
+            (
+                f"{short}: parsed, lost whole",
+                _S4_ADV.format(stem),
+                _S4_TEXT,
+                tp["headline"]["callid"]["coverage"],
+            ),
+            (f"{short}: parsed, lost singly", _S4_ADV.format(stem), _S4_FLAT, ind["coverage"]),
+            (f"{short}: parsed from ledger", _S4_ADV.format(stem), _S4_LEDGER, orc["coverage"]),
+        ]
     table(
         "study4_clustered",
         "lrrrrr",
@@ -2378,6 +2696,7 @@ def study4_clustered() -> None:
         "lines over accepted scripts. Source: "
         "\\texttt{artifacts/robustness/study4-adversary-s4-*.json}.",
         fit=True,
+        stored_floor=drawn_floor_block(under),
     )
 
 

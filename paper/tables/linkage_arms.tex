@@ -14,4 +14,15 @@ infra, nothing hidden & false gap & 0.18--1.00 & 0.00--0.69 & 0.00--0.00 & 0.00-
  & coverage & 0.10--0.59 & 0.00--0.14 & 1.00--1.00 & 0.00--0.44 & 1.00--1.00 \\
 \bottomrule
 \end{tabular}}
-\par\smallskip{\footnotesize\raggedright Coverage of \texttt{ll\_bic} under five ways of building the capture table. ``digest'' keeps the content digest the logs already store; ``call id'' links trace and gateway by the provider's tool-call id and attaches the env diff by signature; ``last writer'' attaches the env diff's end-state row for an overwritten field to the latest logged call on it; ``exact'' is the ledger id, which no auditor has. Held-out cells: 2000 replicates, on loss seeds different from Table~\ref{tab:precision}. Nothing-hidden rows: ranges over exclusive-loss rates 0.2--0.5 (both env views in back-office), 1000 replicates each. Post hoc. Source: \texttt{artifacts/robustness/linkage-arms.json}.\par}
+\par\medskip
+{\footnotesize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{lrrrrr}
+\toprule
+cells read above & cells & \texttt{trust\_trace} & \texttt{union\_count} & \texttt{union\_bound} & hidden \\
+\midrule
+\texttt{confirm} & 50 & 0.000 & 0.000--1.000 & 0.002--1.000 & -6.0--62.3 \\
+\texttt{confirm-plus-supp} & 5 & 0.000 & 0.000 & 1.000 & 69.8--70.3 \\
+\texttt{long-30} & 5 & 0.000 & 0.004--0.013 & 0.999--1.000 & 5.2--5.6 \\
+\texttt{transfer} & 30 & 0.000 & 0.000--1.000 & 0.000--1.000 & -20.5--253.4 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize\raggedright Coverage of \texttt{ll\_bic} under five ways of building the capture table. ``digest'' keeps the content digest the logs already store; ``call id'' links trace and gateway by the provider's tool-call id and attaches the env diff by signature; ``last writer'' attaches the env diff's end-state row for an overwritten field to the latest logged call on it; ``exact'' is the ledger id, which no auditor has. Held-out cells: 2000 replicates, on loss seeds different from Table~\ref{tab:precision}. Nothing-hidden rows: ranges over exclusive-loss rates 0.2--0.5 (both env views in back-office), 1000 replicates each. Post hoc. Source: \texttt{artifacts/robustness/linkage-arms.json}. Lower block: the floor (AGENTS.md rule 5) on the replicates of the cells read above, as coverage (a range where a row stands for several cells): the trace's own count, the count of what any witness saw, and that count as a lower bound, which has no upper end in any replicate. None of the three ever puts its lower end above the union. ``hidden'' is the mean count no witness saw. The battery did not store these rows; they were drawn again from its seeds and matched to its stored cells (\texttt{scripts/floor\_rows.py}, D144), post hoc. Source: \texttt{artifacts/floor/rows/linkage-arms.json}.\par}
