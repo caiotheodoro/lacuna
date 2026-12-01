@@ -189,6 +189,46 @@ unedited `scripts/study5_analysis.py` run end to end in one process (the script 
 `collect` and `by_condition` in several processes, one run scored at a time).
 `tests/test_study5_recompute.py` holds these rows to the two files.
 
+## Study 5's registered intervals against the exact profile (D151, post hoc)
+
+The section above compares two machines' runs of an iterated fit. That does not say
+which of them, if either, returned the model's interval, and it says nothing of a third
+machine. The registered model needs no iteration: its fitted table at a count is the
+product of two margins. `scripts/study5_exact_profile.py` evaluates that likelihood at
+every whole count from the count seen to the cap, takes the interval as the counts
+within the cutoff, and sets it beside the sealed `ll_sa_hom` interval of each scored
+run. It reads `artifacts/study5/confirm.json` (the tables, the dispersion and the true
+counts are the sealed record's and are not checked) and writes
+`artifacts/robustness/study5-exact-profile.json`. A clone reruns it with no archive:
+
+```bash
+PYTHONPATH=src uv run python scripts/study5_exact_profile.py --check
+```
+
+What the artifact holds (`tests/test_study5_exact_profile.py` holds it to the script and
+holds the finding):
+
+- `sealed_interval_is_the_exact_one` of `runs`: the sealed point, ends and flags are the
+  exact ones on all but the runs listed in `differing_runs`. That list is one run,
+  `s5-s0-021`, the control run the registered code gave no point on the first machine.
+  Its exact interval is the one the registered code gave on the second machine
+  (`against_the_second_machine`).
+- `by_condition`: coverage, intervals with no upper end and runs with a point, as sealed
+  and as exact. In `s1` and `s2` the two are the same; in `s0` the exact intervals are
+  all bounded.
+- `s0_runs_by_empty_cells`: every unstressed table has the five empty cells D94 put the
+  failure down to, and the registered fit gave a point on all but one of them.
+- `smallest_margin`: how near any end of any interval is to its cutoff, in
+  log-likelihood, and that distance over the spacing of floating-point numbers at the
+  size of the likelihood. An end can move on another machine only if rounding in
+  `lgamma` and `log` is that large.
+- `search_same_as_scan`: the library's closed form through the registered search gives
+  the scan's interval on every run.
+
+Not checked by it: `ll_sa_hom_sig` (the record does not hold its tables), the
+dispersion, and the estimators that choose a model, which have no closed form here and
+which the section above found to move.
+
 ## What a clone cannot regenerate
 
 - The live episodes (`artifacts/episodes/`) and the study-5 rig runs came from models
