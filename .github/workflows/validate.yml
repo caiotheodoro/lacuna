@@ -7,22 +7,81 @@ on:
 permissions:
   contents: read
 
+# `make validate`, with its test step dealt to several machines (D170). Each `tests` job
+# runs one share of the collection of tests/ and uploads a report of what it collected and
+# ran. The `validate` job runs whatever the shares did, and is the one that decides: lint,
+# the check that the reports are every share of the collection as it is at this commit,
+# each test run once and none failed, and the privacy gate. A share that failed, was
+# cancelled or left no report fails it; it is never skipped.
 jobs:
-  validate:
+  tests:
+    name: tests (share ${{ matrix.share }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      # Every share runs to its end, so one run shows every failure.
+      fail-fast: false
+      matrix:
+        share: [0, 1, 2, 3]
     steps:
+      # All of the history and the tags: the dataset validator's freeze check reads both.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
 
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.11"
           enable-cache: true
 
-      # The only step that touches the network. `make validate` runs offline,
-      # needs no API key, and skips what needs tectonic or docker.
+      # The only step that asks the network for a package. `make test-share` runs
+      # offline, needs no API key, and skips what needs tectonic or docker.
       - name: Install
         run: make install
 
+      - name: Test share
+        run: make test-share SHARE=${{ matrix.share }}
+
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-share-${{ matrix.share }}
+          path: .test-shares/share-${{ matrix.share }}.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+  validate:
+    needs: tests
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+          enable-cache: true
+
+      - name: Install
+        run: make install
+
+      - name: Fetch the reports
+        uses: actions/download-artifact@v4
+        with:
+          pattern: test-share-*
+          path: .test-shares
+          merge-multiple: true
+
       - name: Validate
-        run: make validate
+        run: make validate-shares
+
+      - name: Every share job succeeded
+        if: always()
+        run: test "${{ needs.tests.result }}" = success

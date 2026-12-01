@@ -15,6 +15,13 @@ each test was run once. It is rewritten after every test and marked `finished` o
 the session ends, so a share that was stopped is told from one that ran out its tests.
 A test's outcome is pytest's: `failed` if any phase failed,
 `skipped` if pytest skipped it, `passed` if its call passed.
+
+`--shard-by file` deals whole files and not single tests: the file at position f among the
+files of the collection, in the order pytest first comes to them, belongs to share
+f mod K, with every test of it. A fixture a file builds once is then built in one share
+and not in each (D170). It is what CI's `make test-share` asks for; the publisher does not
+pass it, and its split is by position as before. Either way the split is fixed by the
+collection alone.
 """
 
 from __future__ import annotations
@@ -45,6 +52,21 @@ def share(nodeids: list[str], index: int, count: int) -> list[str]:
     return nodeids[index::count]
 
 
+def files_of(nodeids: list[str]) -> list[str]:
+    """The files of a collection, each once, in the order the collection first names them."""
+    return list(dict.fromkeys(nodeid.split("::", 1)[0] for nodeid in nodeids))
+
+
+def share_by_file(nodeids: list[str], index: int, count: int) -> list[str]:
+    """The tests of share `index` of `count` when whole files are dealt: every test of the
+    files at positions index, index+count, ... of `files_of`, in collection order."""
+    mine = set(files_of(nodeids)[index::count])
+    return [nodeid for nodeid in nodeids if nodeid.split("::", 1)[0] in mine]
+
+
+SPLITS = {"position": share, "file": share_by_file}
+
+
 def _cpu() -> float:
     """Processor seconds of this process and of the children it has waited for."""
     t = os.times()
@@ -52,8 +74,8 @@ def _cpu() -> float:
 
 
 class ShardPlugin:
-    def __init__(self, index: int, count: int, report: Path | None) -> None:
-        self.index, self.count, self.report = index, count, report
+    def __init__(self, index: int, count: int, report: Path | None, by: str = "position") -> None:
+        self.index, self.count, self.report, self.by = index, count, report, by
         self.collected: list[str] = []
         self.selected: list[str] = []
         self.results: dict[str, dict] = {}
@@ -63,9 +85,9 @@ class ShardPlugin:
     def pytest_collection_modifyitems(self, config, items) -> None:
         self.collect_only = bool(config.option.collectonly)
         self.collected = [item.nodeid for item in items]
-        keep = items[self.index :: self.count]
-        self.selected = [item.nodeid for item in keep]
+        self.selected = SPLITS[self.by](self.collected, self.index, self.count)
         mine = set(self.selected)
+        keep = [item for item in items if item.nodeid in mine]
         dropped = [item for item in items if item.nodeid not in mine]
         if dropped:
             config.hook.pytest_deselected(items=dropped)
@@ -103,6 +125,7 @@ class ShardPlugin:
         body = {
             "version": REPORT_VERSION,
             "shard": {"index": self.index, "count": self.count},
+            "by": self.by,
             "finished": finished,
             "exitstatus": exitstatus,
             "collect_only": self.collect_only,
@@ -119,6 +142,12 @@ def pytest_addoption(parser) -> None:
     group = parser.getgroup("shard", "run one share of the collection")
     group.addoption("--shard", default=None, metavar="I/K", help="run share I of K (0-based)")
     group.addoption("--shard-report", default=None, metavar="PATH", help="write what was run")
+    group.addoption(
+        "--shard-by",
+        default="position",
+        choices=sorted(SPLITS),
+        help="deal single tests by position (the default) or whole files",
+    )
 
 
 def pytest_configure(config) -> None:
@@ -131,5 +160,6 @@ def pytest_configure(config) -> None:
         raise pytest.UsageError(str(exc)) from None
     report = config.getoption("--shard-report")
     config.pluginmanager.register(
-        ShardPlugin(index, count, Path(report) if report else None), "lacuna-shard"
+        ShardPlugin(index, count, Path(report) if report else None, config.getoption("--shard-by")),
+        "lacuna-shard",
     )

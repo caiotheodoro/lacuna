@@ -1,0 +1,203 @@
+{
+ "what": "Runs of the workflow .github/workflows/validate.yml on GitHub's ubuntu-latest machines, read on 2026-12-01 from GitHub's API (job start and end) and from the share reports each run uploaded (scripts/pytest_shard.py: per test outcome, wall and processor seconds). Made by a one-off script that is not in the tree; the uploaded reports are kept by GitHub for 14 days, so after that this file cannot be checked against them. Times are of one run each on machines shared with nothing this repository controls, and are not effort. A job's wall_s includes checkout and install; wall_s_in_tests does not. D170 reads this file; nothing decides anything by it.",
+ "runs": [
+  {
+   "run_id": 46630516146,
+   "commit": "2dfc2ca11f2ec10d5c7d20817b4834f41a0cd325",
+   "branch": "hillclimb/w6/lacuna-ci-runtime-deep-optimization",
+   "started": "2026-12-01T10:50:07Z",
+   "conclusion": "failure",
+   "wall_s_first_job_start_to_last_job_end": 1076,
+   "jobs": [
+    {
+     "name": "tests (share 0)",
+     "conclusion": "success",
+     "wall_s": 672
+    },
+    {
+     "name": "tests (share 1)",
+     "conclusion": "failure",
+     "wall_s": 1055
+    },
+    {
+     "name": "tests (share 2)",
+     "conclusion": "failure",
+     "wall_s": 358
+    },
+    {
+     "name": "tests (share 3)",
+     "conclusion": "failure",
+     "wall_s": 555
+    },
+    {
+     "name": "validate",
+     "conclusion": "failure",
+     "wall_s": 18
+    }
+   ],
+   "shares": [
+    {
+     "index": 0,
+     "of": 4,
+     "by": "position",
+     "finished": true,
+     "exit": 0,
+     "tests": 462,
+     "wall_s_in_tests": 653.1,
+     "cpu_s_in_tests": 894.0,
+     "skipped": 5,
+     "failed": []
+    },
+    {
+     "index": 1,
+     "of": 4,
+     "by": "position",
+     "finished": true,
+     "exit": 1,
+     "tests": 462,
+     "wall_s_in_tests": 1035.3,
+     "cpu_s_in_tests": 1842.0,
+     "skipped": 5,
+     "failed": [
+      "tests/test_ci_shares.py::test_the_check_is_the_publishers_and_starts_no_test",
+      "tests/test_decisions_cited.py::test_no_file_cites_a_decision_the_log_does_not_hold"
+     ],
+     "mutation_gate": {
+      "outcome": "passed",
+      "cpu_s": 1047.68,
+      "wall_s": 294.573
+     }
+    },
+    {
+     "index": 2,
+     "of": 4,
+     "by": "position",
+     "finished": true,
+     "exit": 1,
+     "tests": 461,
+     "wall_s_in_tests": 333.8,
+     "cpu_s_in_tests": 375.6,
+     "skipped": 6,
+     "failed": [
+      "tests/test_release_manifest.py::test_the_committed_manifest_is_the_tips"
+     ]
+    },
+    {
+     "index": 3,
+     "of": 4,
+     "by": "position",
+     "finished": true,
+     "exit": 1,
+     "tests": 461,
+     "wall_s_in_tests": 536.5,
+     "cpu_s_in_tests": 590.5,
+     "skipped": 4,
+     "failed": [
+      "tests/test_release_manifest.py::test_the_committed_manifest_names_a_commit_of_this_history_and_is_the_file_head_holds"
+     ]
+    }
+   ],
+   "collected": 1846,
+   "wall_s_in_tests_all_shares": 2558.7
+  },
+  {
+   "run_id": 46635011823,
+   "commit": "963f2ba9a500accdbc97f41898bbec21dc32e602",
+   "branch": "hillclimb/w6/lacuna-ci-runtime-deep-optimization",
+   "started": "2026-12-01T11:17:34Z",
+   "conclusion": "failure",
+   "wall_s_first_job_start_to_last_job_end": 459,
+   "jobs": [
+    {
+     "name": "tests (share 0)",
+     "conclusion": "success",
+     "wall_s": 387
+    },
+    {
+     "name": "tests (share 1)",
+     "conclusion": "failure",
+     "wall_s": 291
+    },
+    {
+     "name": "tests (share 2)",
+     "conclusion": "failure",
+     "wall_s": 435
+    },
+    {
+     "name": "tests (share 3)",
+     "conclusion": "success",
+     "wall_s": 156
+    },
+    {
+     "name": "validate",
+     "conclusion": "failure",
+     "wall_s": 21
+    }
+   ],
+   "shares": [
+    {
+     "index": 0,
+     "of": 4,
+     "by": "file",
+     "finished": true,
+     "exit": 0,
+     "tests": 505,
+     "wall_s_in_tests": 360.1,
+     "cpu_s_in_tests": 508.5,
+     "skipped": 7,
+     "failed": []
+    },
+    {
+     "index": 1,
+     "of": 4,
+     "by": "file",
+     "finished": true,
+     "exit": 1,
+     "tests": 543,
+     "wall_s_in_tests": 270.7,
+     "cpu_s_in_tests": 261.7,
+     "skipped": 8,
+     "failed": [
+      "tests/test_study5_dependence2.py::test_the_artifact_and_the_document_are_what_the_script_writes",
+      "tests/test_study5_dependence2.py::test_the_decision_entry_quotes_the_artifact"
+     ]
+    },
+    {
+     "index": 2,
+     "of": 4,
+     "by": "file",
+     "finished": true,
+     "exit": 1,
+     "tests": 387,
+     "wall_s_in_tests": 415.8,
+     "cpu_s_in_tests": 962.7,
+     "skipped": 1,
+     "failed": [
+      "tests/test_decisions_cited.py::test_no_file_cites_a_decision_the_log_does_not_hold",
+      "tests/test_release_manifest.py::test_the_committed_manifest_is_the_tips",
+      "tests/test_release_manifest.py::test_the_committed_manifest_names_a_commit_of_this_history_and_is_the_file_head_holds"
+     ],
+     "mutation_gate": {
+      "outcome": "passed",
+      "cpu_s": 760.62,
+      "wall_s": 212.431
+     }
+    },
+    {
+     "index": 3,
+     "of": 4,
+     "by": "file",
+     "finished": true,
+     "exit": 0,
+     "tests": 418,
+     "wall_s_in_tests": 139.3,
+     "cpu_s_in_tests": 141.1,
+     "skipped": 4,
+     "failed": []
+    }
+   ],
+   "collected": 1853,
+   "wall_s_in_tests_all_shares": 1185.9
+  }
+ ]
+}

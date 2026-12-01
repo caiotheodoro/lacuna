@@ -7,7 +7,7 @@ export COPYFILE_DISABLE := 1
 # What privacy-gate greps for. scripts/hygiene.py holds the same shapes, and
 # tests/test_hygiene.py holds both to one planted corpus.
 KEY_SHAPES := (sk-[A-Za-z0-9]{20,}|sk-(ant|proj|or-v1|svcacct|admin)-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{20,}|A[KS]IA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abposr]-[A-Za-z0-9-]{10,}|gsk_[A-Za-z0-9]{40,}|xai-[A-Za-z0-9]{40,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)
-.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile
+.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -21,6 +21,18 @@ lint: ## ruff check + format check.
 
 test: ## pytest, the whole of tests/. The dataset mutation tests (tests/test_dataset_mutations.py) are run by tests/test_mutations_in_validate.py in parallel shares, every one, none skipped (D163): minutes of processor time. LACUNA_DATASET_TESTS_SHARDS sets how many shares; LACUNA_DATASET_TESTS_TIMEOUT may lengthen their wait and cannot shorten it.
 	uv run pytest -q
+
+# How CI runs `make test` (D170): SHARES pytest processes on as many machines, then one
+# check that they add up. The workflow's matrix is 0..SHARES-1 (tests/test_ci_shares.py).
+SHARES ?= 4
+SHARE_REPORTS ?= .test-shares
+test-share: ## One share of `make test`, SHARE=I with I from 0 to SHARES-1: every test of the files at positions I, I+SHARES, ... among the files of pytest's collection of tests/, and a report of what was collected and run in $(SHARE_REPORTS)/share-I.json. One share alone is not a pass: `make test-shares-check` decides.
+	@case "$(SHARE)" in ''|*[!0-9]*) echo "test-share: SHARE must be a whole number from 0 to SHARES-1, got '$(SHARE)'" >&2; exit 2;; esac
+	@mkdir -p $(SHARE_REPORTS) && rm -f $(SHARE_REPORTS)/share-$(SHARE).json
+	PYTHONPATH=$(CURDIR)/src:$(CURDIR)/scripts uv run pytest -q -p pytest_shard --shard $(SHARE)/$(SHARES) --shard-by file --shard-report $(SHARE_REPORTS)/share-$(SHARE).json
+
+test-shares-check: ## Fail unless the reports in $(SHARE_REPORTS) are SHARES shares of the collection of tests/ as it is now, every test run once by its own share, none failed, every share finished, and the mutation gate passed and was not skipped. Runs no test.
+	uv run python scripts/test_shares.py --check $(SHARE_REPORTS) --shares $(SHARES)
 
 sim: ## Full simulator coverage sweep, one process, nothing kept if it is stopped; about an hour of processor time where a whole run was measured (tests/fixtures/repro/sim_rerun_checkpointed.json). Writes artifacts/sim_coverage.json. `make sim-resume` is the same sweep, resumable.
 	uv run python scripts/sim_coverage.py --reps 500 --seed 2026
@@ -129,4 +141,9 @@ paper-versions: ## Rewrite artifacts/paper_versions.json from the paper-v* tags 
 validate: ## Exit condition.
 	$(MAKE) lint
 	$(MAKE) test
+	$(MAKE) privacy-gate
+
+validate-shares: ## `make validate` with its test step already run elsewhere in shares (`make test-share`, once per share, on any machines): lint, the check that the shares are the whole of `make test` and green, privacy-gate. What CI's last job runs (D170).
+	$(MAKE) lint
+	$(MAKE) test-shares-check
 	$(MAKE) privacy-gate

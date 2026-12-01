@@ -98,6 +98,17 @@ so the `test` step checks it there too. `fresh_clone_py311.json` was made before
 D154, D156 and D163: its `test` step skipped `tests/test_dataset_shards.py` and
 `tests/test_dataset_mutations.py`, and its `dataset` step ran the second.
 
+CI does not run `make validate` as one command (D170). Its `tests` jobs run
+`make test-share SHARE=0` to `SHARE=3`, one machine each: every test of the files at
+positions I, I+4, ... among the files of pytest's collection of `tests/`. Its last job
+runs `make validate-shares`: lint, `make test-shares-check`, privacy-gate. The check
+collects the folder again and fails unless the reports the shares uploaded are every
+share of that collection, each test run once by its own share, none failed, and the test
+that runs the mutation tests passed and was not skipped. So the tests CI runs are those
+of `make test`, each once, and a clone runs `make validate` as before. The checkout
+takes the history and the tags, which the dataset validator's freeze check reads.
+`tests/fixtures/ci/shares_runs.json` holds what the first runs took.
+
 `fresh_clone_py311.json` is the report of a run at `bc8a1a6`, the integrated wave-3
 tip, with `--python 3.11` and all twelve steps (D156). The run was made by the
 integration of that wave on a machine shared with many other jobs and ended after the
