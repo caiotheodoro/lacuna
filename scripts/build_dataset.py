@@ -479,8 +479,32 @@ _POST_REVISION = {
         "the code repository"
     ),
 }
+# The floor of eight robustness batteries and three bypass analyses, drawn again on their
+# own replicates (D140).
+FLOOR_ROWS = (
+    "burst-loss",
+    "bypass-analysis-bypass-l1",
+    "bypass-analysis-bypass-llm",
+    "bypass-analysis-confirm",
+    "episode-dispersion",
+    "falsegap-battery",
+    "final-controls",
+    "interval-comparison",
+    "mnar-dose",
+    "overdispersion",
+    "session-and-phase",
+)
 NOT_SHIPPED = {
     **_POST_REVISION,
+    **{
+        f"floor/rows/{name}.json": (
+            "trust_trace, union_count and union_bound on the replicates of "
+            f"robustness/{name}.json, drawn again (scripts/floor_rows*.py, D140), post hoc: "
+            "read by the floor report and the archived drafts' tables, neither of which is "
+            "shipped; in the code repository"
+        )
+        for name in FLOOR_ROWS
+    },
     "paper_versions.json": (
         "git blob ids of the paper's build sources at each paper tag (D134): a record about "
         "the release, not a result; in the code repository"

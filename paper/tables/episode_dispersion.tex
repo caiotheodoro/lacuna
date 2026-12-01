@@ -18,4 +18,23 @@ action-dependent, 1.2$\times$ & 1.1 & 0.248 (44.4) & 0.438 (57.0) & 0.257 (45.0)
 per-record, infra, signature matching & 1.0 & 0.395 (55.9) & 0.552 (70.6) & 0.400 (56.8) & 1.00 \\
 \bottomrule
 \end{tabular}}
-\par\smallskip{\footnotesize\raggedright Coverage (mean width) of the plain interval; of the quasi-Poisson interval with its dispersion from the independence fit; and of the interval whose dispersion $\hat\phi_{\mathrm{ep}}$ comes from variation between episodes, used both to select the model (QBIC) and to scale the cutoff. ``gap'' is that interval's gap detection. Back-office unless marked, exact matching unless marked, 1000 replicates per row. Post hoc. Source: \texttt{artifacts/robustness/episode-dispersion.json}.\par}
+\par\medskip
+{\footnotesize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{lrrrrr}
+\toprule
+cells read above & cells & \texttt{trust\_trace} & \texttt{union\_count} & \texttt{union\_bound} & hidden \\
+\midrule
+\texttt{perrecord/confirm/fin\_mid/oracle} & 1 & 0.000 & 0.000 & 1.000 & 62.2 \\
+\texttt{perrecord/transfer/transfer\_mid/oracle} & 1 & 0.000 & 0.000 & 1.000 & 123.0 \\
+\texttt{coupled/confirm/fin\_mid\_rho50/oracle} & 1 & 0.000 & 0.000 & 1.000 & 93.6 \\
+\texttt{coupled/confirm/fin\_mid\_rho100/oracle} & 1 & 0.000 & 0.000 & 1.000 & 124.0 \\
+\texttt{coupled/transfer/transfer\_mid\_rho100/oracle} & 1 & 0.000 & 0.000 & 1.000 & 245.4 \\
+\texttt{burst/confirm/financial/indep} & 2 & 0.000 & 0.000 & 1.000 & 61.5--62.1 \\
+\texttt{burst/long-30/financial/indep} & 1 & 0.000 & 0.000 & 1.000 & 45.3 \\
+\texttt{burst/transfer/full/indep} & 2 & 0.000 & 0.000 & 1.000 & 122.0--136.9 \\
+\texttt{burst/confirm/financial/joint} & 1 & 0.000 & 0.000 & 1.000 & 123.5 \\
+\texttt{small/confirm/burst\_w12/k8} & 1 & 0.000 & 0.000 & 1.000 & 23.7 \\
+\texttt{mnar/confirm/op\_x1.2/oracle} & 1 & 0.000 & 0.000 & 1.000 & 89.4 \\
+\texttt{perrecord/transfer/transfer\_mid/signature} & 1 & 0.000 & 0.000 & 1.000 & 141.3 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize\raggedright Coverage (mean width) of the plain interval; of the quasi-Poisson interval with its dispersion from the independence fit; and of the interval whose dispersion $\hat\phi_{\mathrm{ep}}$ comes from variation between episodes, used both to select the model (QBIC) and to scale the cutoff. ``gap'' is that interval's gap detection. Back-office unless marked, exact matching unless marked, 1000 replicates per row. Post hoc. Source: \texttt{artifacts/robustness/episode-dispersion.json}. Lower block: the floor (AGENTS.md rule 5) on the replicates of the cells read above, as coverage (a range where a row stands for several cells): the trace's own count, the count of what any witness saw, and that count as a lower bound, which has no upper end in any replicate. None of the three ever puts its lower end above the union. ``hidden'' is the mean count no witness saw. The battery did not store these rows; they were drawn again from its seeds and matched to its stored cells (\texttt{scripts/floor\_rows.py}, D140), post hoc. Source: \texttt{artifacts/floor/rows/episode-dispersion.json}.\par}

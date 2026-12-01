@@ -288,8 +288,25 @@ POST_REVISION_NOT_SHIPPED = {
     "floor/report.json",
     "study6/design.json",
 }
+# The floor of eight robustness batteries and three bypass analyses, drawn again on their own
+# replicates (D140): read
+# by the floor report and the archived drafts' tables, neither of which is shipped.
+FLOOR_ROWS_NOT_SHIPPED = {
+    "floor/rows/burst-loss.json",
+    "floor/rows/bypass-analysis-bypass-l1.json",
+    "floor/rows/bypass-analysis-bypass-llm.json",
+    "floor/rows/bypass-analysis-confirm.json",
+    "floor/rows/episode-dispersion.json",
+    "floor/rows/falsegap-battery.json",
+    "floor/rows/final-controls.json",
+    "floor/rows/interval-comparison.json",
+    "floor/rows/mnar-dose.json",
+    "floor/rows/overdispersion.json",
+    "floor/rows/session-and-phase.json",
+}
 NOT_SHIPPED = {
     *POST_REVISION_NOT_SHIPPED,
+    *FLOOR_ROWS_NOT_SHIPPED,
     # Records about the release and a draft, added at the wave-2 integration (D134, D136, D138).
     "paper_versions.json",
     "study6/registration-draft.json",

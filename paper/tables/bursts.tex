@@ -9,4 +9,16 @@ back-office exploratory pool & 0.949 & 0.833 & 0.742 & 0.606 & 0.507 \\
 infra & 0.948 & 0.898 & 0.875 & 0.834 & 0.802 \\
 \bottomrule
 \end{tabular}
-\par\smallskip{\footnotesize\raggedright Coverage of \texttt{ll\_bic} when each block of $w$ consecutive actions is dropped with probability 0.5; $w=1$ is per-record loss. Exact matching, 2000 replicates per cell. Exploratory. Source: \texttt{artifacts/robustness/burst-loss.json}.\par}
+\par\medskip
+{\footnotesize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{lrrrrr}
+\toprule
+cells read above & cells & \texttt{trust\_trace} & \texttt{union\_count} & \texttt{union\_bound} & hidden \\
+\midrule
+\texttt{confirm/financial/indep} & 5 & 0.000 & 0.000 & 1.000 & 61.5--62.3 \\
+\texttt{confirm/financial/joint} & 5 & 0.000 & 0.000 & 1.000 & 123.3--124.4 \\
+\texttt{confirm/full/indep} & 5 & 0.000 & 0.002--0.011 & 1.000 & 7.5--7.7 \\
+\texttt{long-30/financial/indep} & 5 & 0.000 & 0.000 & 1.000 & 45.0--45.4 \\
+\texttt{transfer/full/indep} & 5 & 0.000 & 0.000 & 1.000 & 121.9--123.1 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize\raggedright Coverage of \texttt{ll\_bic} when each block of $w$ consecutive actions is dropped with probability 0.5; $w=1$ is per-record loss. Exact matching, 2000 replicates per cell. Exploratory. Source: \texttt{artifacts/robustness/burst-loss.json}. Lower block: the floor (AGENTS.md rule 5) on the replicates of the cells read above, as coverage (a range where a row stands for several cells): the trace's own count, the count of what any witness saw, and that count as a lower bound, which has no upper end in any replicate. None of the three ever puts its lower end above the union. ``hidden'' is the mean count no witness saw. The battery did not store these rows; they were drawn again from its seeds and matched to its stored cells (\texttt{scripts/floor\_rows.py}, D140), post hoc. Source: \texttt{artifacts/floor/rows/burst-loss.json}.\par}

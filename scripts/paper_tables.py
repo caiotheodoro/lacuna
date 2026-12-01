@@ -33,7 +33,149 @@ MISSING = "\\textbf{MISSING ARTIFACT}"
 
 def load(rel: str) -> dict | None:
     p = ART / rel
-    return json.loads(p.read_text()) if p.exists() else None
+    if not p.exists():
+        return None
+    doc = json.loads(p.read_text())
+    rows = floor_rows(rel)
+    return _Read(doc, rel, (), frozenset(_cells(rows["rows"]))) if rows else doc
+
+
+# --- the floor of a battery that did not store it (D140) -------------------------
+#
+# artifacts/floor/rows/<battery>.json holds trust_trace, union_count and union_bound on
+# the draws of a battery whose artifact has only its methods (scripts/floor_rows.py). A
+# table that reads a cell of such an artifact prints the floor of the cells it read, and
+# of no other: `load` hands the artifact out as a `_Read`, which notes each cell a method
+# block is taken from, and `table` sets the floor of those cells under the table. No
+# table function names its cells twice, so the two blocks cannot drift apart.
+
+FLOOR_ROWS = ART / "floor" / "rows"
+_READ: dict[str, dict[tuple[str, ...], None]] = {}
+
+
+def floor_rows(rel: str) -> dict | None:
+    """The floor rows drawn for artifact `rel`, if any."""
+    p = FLOOR_ROWS / Path(rel).name
+    if not (rel.startswith("robustness/") and p.exists()):
+        return None
+    doc = json.loads(p.read_text())
+    assert doc["source"] == f"artifacts/{rel}", (rel, doc["source"])
+    return doc
+
+
+def _cells(obj: object, path: tuple[str, ...] = ()):
+    """Paths of the cells of a floor-rows file's `rows` (scripts/floor_rows.py `cells`)."""
+    if isinstance(obj, dict):
+        if "draw" in obj and all(f in obj for f in ("trust_trace", "union_count", "union_bound")):
+            yield path
+            return
+        for k, v in obj.items():
+            yield from _cells(v, (*path, k))
+
+
+class _Read(dict):
+    """An artifact that notes which of its cells a table read a block from."""
+
+    def __init__(self, doc: dict, rel: str, path: tuple[str, ...], cells: frozenset) -> None:
+        super().__init__(doc)
+        self._rel, self._path, self._cells = rel, path, cells
+
+    def _hand(self, k: str, v: object) -> object:
+        if not isinstance(v, dict):
+            return v
+        if self._path in self._cells:
+            _READ.setdefault(self._rel, {})[self._path] = None
+        return _Read(v, self._rel, (*self._path, k), self._cells)
+
+    def __getitem__(self, k: str) -> object:
+        return self._hand(k, super().__getitem__(k))
+
+    def get(self, k: str, default: object = None) -> object:
+        return self._hand(k, super().__getitem__(k)) if k in self else default
+
+    def items(self):
+        return [(k, self[k]) for k in self]
+
+    def values(self):
+        return [self[k] for k in self]
+
+
+def built_tables() -> frozenset[str]:
+    """Tables the built paper reads. Its sources are hashed in paper/lacuna-v1.build.json,
+    so a block added to one of them is a rebuild of the paper: none is added here."""
+    text = (ROOT / "paper" / "lacuna-v1.tex").read_text()
+    return frozenset(re.findall(r"\\input\{tables/([A-Za-z0-9_]+)\}", text))
+
+
+def _span(vals: list[float], fmt: str) -> str:
+    lo, hi = format(min(vals), fmt), format(max(vals), fmt)
+    return lo if lo == hi else f"{lo}--{hi}"
+
+
+FLOOR_BLOCK_ROWS = 12  # more cells than this are set as ranges over groups of cells
+
+
+def floor_block() -> tuple[list[str], str]:
+    """The floor of the cells read since the last table, as LaTeX lines and a note.
+    Empty when no cell of a battery with drawn floor rows was read."""
+    read, several = dict(_READ), len(_READ) > 1
+    _READ.clear()
+    cells = []  # (label parts, floor cell)
+    for rel, paths in read.items():
+        rows = floor_rows(rel)["rows"]
+        for path in paths:
+            c = rows
+            for k in path:
+                c = c[k]
+            assert c["union_bound"]["unbounded_rate"] == 1.0, (rel, path)
+            assert all(c[f]["detects_gap"] == 0.0 for f in FLOOR), (rel, path)
+            parts = [x for k in path[1:] for x in k.split("/")]  # path[0] is `cells`, `runs`, ...
+            cells.append(((Path(rel).stem, *parts) if several else tuple(parts), c))
+    if not cells:
+        return [], ""
+    depth = max(len(p) for p, _ in cells)
+    if len(cells) > FLOOR_BLOCK_ROWS:  # the longest prefix that still gives few enough rows
+        depth = max(
+            (d for d in range(1, depth) if len({p[:d] for p, _ in cells}) <= FLOOR_BLOCK_ROWS),
+            default=0,
+        )
+    groups: dict[tuple[str, ...], list[dict]] = {}
+    for p, c in cells:
+        groups.setdefault(p[:depth], []).append(c)
+    lines = [
+        "\\par\\medskip",
+        "{" + COMPACT + "\\begin{tabular}{lrrrrr}",
+        "\\toprule",
+        " & ".join(["cells read above", "cells", *(tt(f) for f in FLOOR), "hidden"]) + " \\\\",
+        "\\midrule",
+    ]
+    for key, cs in groups.items():
+        lines.append(
+            " & ".join(
+                [
+                    tt("/".join(key)) if key else "all",
+                    str(len(cs)),
+                    *(_span([c[f]["coverage"] for c in cs], ".3f") for f in FLOOR),
+                    _span([c["draw"]["hidden"] for c in cs], ".1f"),
+                ]
+            )
+            + " \\\\"
+        )
+    lines += ["\\bottomrule", "\\end{tabular}}"]
+    srcs = ", ".join(
+        f"\\texttt{{artifacts/floor/rows/{Path(rel).name.replace('_', chr(92) + '_')}}}"
+        for rel in read
+    )
+    note = (
+        "Lower block: the floor (AGENTS.md rule 5) on the replicates of the cells read above, "
+        "as coverage (a range where a row stands for several cells): the trace's own count, "
+        "the count of what any witness saw, and that count as a lower bound, which has no "
+        "upper end in any replicate. None of the three ever puts its lower end above the "
+        "union. ``hidden'' is the mean count no witness saw. The battery did not store these "
+        "rows; they were drawn again from its seeds and matched to its stored cells "
+        f"(\\texttt{{scripts/floor\\_rows.py}}, D140), post hoc. Source: {srcs}."
+    )
+    return lines, note
 
 
 def tt(name: str) -> str:
@@ -79,6 +221,10 @@ def table(
         lines.append(" & ".join(r) + " \\\\")
     lines.append("\\bottomrule")
     lines.append("\\end{tabular}" + ("}" if fit or compact else ""))
+    floor_lines, floor_note = ([], "") if name in built_tables() else floor_block()
+    _READ.clear()
+    lines += floor_lines
+    note = f"{note} {floor_note}".strip()
     if note:
         lines.append(f"\\par\\smallskip{{\\footnotesize\\raggedright {note}\\par}}")
     (OUT / f"{name}.tex").write_text("\n".join(lines) + "\n")
@@ -120,6 +266,7 @@ FLOOR_NOTE = (
 
 
 def placeholder(name: str, source: str) -> None:
+    _READ.clear()
     (OUT / f"{name}.tex").write_text(f"{MISSING}: \\texttt{{{source}}}\n")
 
 
@@ -3252,6 +3399,7 @@ def main(argv: list[str] | None = None) -> None:
         study5_s1,
         study5_predictions,
     ):
+        _READ.clear()  # a table prints the floor of what its own function read
         fn()
     missing = [p.name for p in OUT.glob("*.tex") if MISSING in p.read_text()]
     print(f"wrote {len(list(OUT.glob('*.tex')))} tables; missing: {missing or 'none'}")

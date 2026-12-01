@@ -8,4 +8,23 @@ long-120 & 0.328 (+58.8) & 0.940 (-0.3) & 0.939 (+0.3) & 0.846 \\
 infra & 0.772 (+1.7) & 0.791 (+0.4) & 0.912 (+0.2) & 0.994 \\
 \bottomrule
 \end{tabular}}
-\par\smallskip{\footnotesize\raggedright Coverage (bias) of \texttt{ll\_bic} under blocks of 12 lost actions, with the episode as recorded; with which actions the env diff sees permuted across the episode, order kept; and with the order of actions shuffled. Infra has no configured view, so its permuted column differs from the actual one only by random draws. Exact matching, 800 replicates per cell, on loss seeds different from the burst sweep and the interval comparison. Post hoc. Source: \texttt{artifacts/robustness/final-controls.json}.\par}
+\par\medskip
+{\footnotesize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{lrrrrr}
+\toprule
+cells read above & cells & \texttt{trust\_trace} & \texttt{union\_count} & \texttt{union\_bound} & hidden \\
+\midrule
+\texttt{burst/confirm/actual} & 1 & 0.000 & 0.000 & 1.000 & 61.2 \\
+\texttt{burst/confirm/visperm} & 1 & 0.000 & 0.000 & 1.000 & 66.1 \\
+\texttt{burst/confirm/shuffle} & 1 & 0.000 & 0.000 & 1.000 & 61.4 \\
+\texttt{burst/long-60/actual} & 1 & 0.000 & 0.000 & 1.000 & 49.3 \\
+\texttt{burst/long-60/visperm} & 1 & 0.000 & 0.000 & 1.000 & 53.3 \\
+\texttt{burst/long-60/shuffle} & 1 & 0.000 & 0.000 & 1.000 & 48.7 \\
+\texttt{burst/long-120/actual} & 1 & 0.000 & 0.007 & 1.000 & 27.5 \\
+\texttt{burst/long-120/visperm} & 1 & 0.000 & 0.000 & 1.000 & 27.1 \\
+\texttt{burst/long-120/shuffle} & 1 & 0.000 & 0.000 & 1.000 & 26.7 \\
+\texttt{burst/transfer/actual} & 1 & 0.000 & 0.000 & 1.000 & 120.7 \\
+\texttt{burst/transfer/visperm} & 1 & 0.000 & 0.000 & 1.000 & 122.8 \\
+\texttt{burst/transfer/shuffle} & 1 & 0.000 & 0.000 & 1.000 & 122.7 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip{\footnotesize\raggedright Coverage (bias) of \texttt{ll\_bic} under blocks of 12 lost actions, with the episode as recorded; with which actions the env diff sees permuted across the episode, order kept; and with the order of actions shuffled. Infra has no configured view, so its permuted column differs from the actual one only by random draws. Exact matching, 800 replicates per cell, on loss seeds different from the burst sweep and the interval comparison. Post hoc. Source: \texttt{artifacts/robustness/final-controls.json}. Lower block: the floor (AGENTS.md rule 5) on the replicates of the cells read above, as coverage (a range where a row stands for several cells): the trace's own count, the count of what any witness saw, and that count as a lower bound, which has no upper end in any replicate. None of the three ever puts its lower end above the union. ``hidden'' is the mean count no witness saw. The battery did not store these rows; they were drawn again from its seeds and matched to its stored cells (\texttt{scripts/floor\_rows.py}, D140), post hoc. Source: \texttt{artifacts/floor/rows/final-controls.json}.\par}

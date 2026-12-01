@@ -56,6 +56,7 @@ PAPER_TABLES = ROOT / "scripts" / "paper_tables.py"
 PAPER = ROOT / "paper"
 BUILT = "lacuna-v1.tex"  # the one paper `make paper` builds; the rest are archived drafts
 DEBT = ROOT / "tests" / "floor_debt.json"
+FLOOR_ROWS = ART / "floor" / "rows"  # written by scripts/floor_rows.py (D140)
 
 # A summary is an estimator's only if its key reads as one of these.
 ESTIMATOR = re.compile(
@@ -178,6 +179,24 @@ def census_and_comparisons() -> tuple[dict, dict]:
         blocks = _blocks(doc)
         if not blocks:
             continue
+        # A battery that stored no floor row may have had its floor drawn again on the
+        # same replicates (scripts/floor_rows.py, D140). Those rows are read beside the
+        # stored methods of the same cell, and the census says where they came from.
+        drawn = drawn_floor(rel)
+        from_rows = 0
+        if drawn:
+            merged = []
+            for path, rows in blocks:
+                # scripts/floor_rows_bypass.py keys a cell where the stored artifact keeps
+                # its summaries one level down, under `estimators`.
+                extra = drawn.get(path) or drawn.get(path.removesuffix("/estimators"))
+                missing = floor.missing_floor(rows)
+                if extra and missing:
+                    # A floor row the artifact does store is the stored one.
+                    rows = {**{n: extra[n] for n in missing}, **rows}
+                    from_rows += 1
+                merged.append((path, rows))
+            blocks = merged
         nominal = doc.get("nominal", 0.95) if isinstance(doc, dict) else 0.95
         full, partial, none = 0, 0, 0
         partial_rows: set[str] = set()
@@ -200,13 +219,46 @@ def census_and_comparisons() -> tuple[dict, dict]:
             "part_present": sorted(partial_rows),
             "without_floor": none,
         }
+        if drawn:
+            census[rel]["floor_drawn_again"] = from_rows
+            census[rel]["floor_rows"] = f"floor/rows/{Path(rel).name}"
         if cells:
             tally: dict[str, int] = {}
             for c in cells.values():
                 for m in c["methods"].values():
                     tally[m["vs_union_bound"]] = tally.get(m["vs_union_bound"], 0) + 1
             comparisons[rel] = {"nominal": nominal, "vs_union_bound_tally": tally, "cells": cells}
+            if drawn:
+                comparisons[rel]["floor_from"] = f"artifacts/floor/rows/{Path(rel).name}"
     return census, comparisons
+
+
+def drawn_floor(rel: str) -> dict[str, dict]:
+    """block path -> floor rows drawn again for artifact `rel`; empty if there are none.
+    The file is read only if it names `rel` as its source and `rel` still has the hash
+    the rows were matched against."""
+    import hashlib
+
+    p = FLOOR_ROWS / Path(rel).name
+    if not p.exists():
+        return {}
+    doc = json.loads(p.read_text())
+    if doc["source"] != f"artifacts/{rel}":
+        return {}
+    if doc["source_sha256"] != hashlib.sha256((ART / rel).read_bytes()).hexdigest():
+        sys.exit(f"{p.relative_to(ROOT)}: artifacts/{rel} changed since its floor was drawn")
+    out = {}
+
+    def walk(obj: object, path: str) -> None:
+        if isinstance(obj, dict):
+            if "draw" in obj and all(n in obj for n in floor.FLOOR):
+                out[path] = obj
+                return
+            for k, v in obj.items():
+                walk(v, f"{path}/{k}")
+
+    walk(doc["rows"], "")
+    return out
 
 
 # --- 5. paper tables ------------------------------------------------------------
@@ -522,14 +574,29 @@ def markdown(r: dict) -> str:
     )
     w("")
     order = (floor.BEATS, floor.NO_MORE, floor.NOT_WORSE, floor.LOSES)
-    w("| artifact | cells | " + " | ".join(order) + " |")
-    w("|---|---|---|---|---|---|")
+    w("| artifact | cells | " + " | ".join(order) + " | floor |")
+    w("|---|---|---|---|---|---|---|")
     for rel, c in r["comparisons"].items():
         t = c["vs_union_bound_tally"]
         w(
             f"| `artifacts/{rel}` | {len(c['cells'])} | "
             + " | ".join(str(t.get(k, 0)) for k in order)
-            + " |"
+            + f" | {'drawn again' if 'floor_from' in c else 'stored'} |"
+        )
+    again = {rel: c for rel, c in r["comparisons"].items() if "floor_from" in c}
+    if again:
+        t = {k: sum(c["vs_union_bound_tally"].get(k, 0) for c in again.values()) for k in order}
+        w("")
+        w(
+            f'"Drawn again" ({len(again)} artifacts): the run stored its methods and not all '
+            "three floor rows, and the rows it lacks were drawn afterwards on the same "
+            "replicates into `artifacts/floor/rows/` (`docs/DECISIONS.md` D140). "
+            "`scripts/floor_rows.py` matched each cell to the stored method blocks on replicate "
+            "count and mean hidden count; `scripts/floor_rows_bypass.py`, for the bypass and "
+            "study 4 analyses, on the whole stored `union_count` block. The method numbers are "
+            "the stored ones; nothing was refit. Over these artifacts: "
+            + ", ".join(f"{t[k]} {k}" for k in order)
+            + "."
         )
     for rel in SHOWN:
         c = r["comparisons"].get(rel)
@@ -565,7 +632,9 @@ def markdown(r: dict) -> str:
         "A block is a set of estimator summaries for one cell. These artifacts report a "
         "method's coverage with fewer than the three floor rows beside it, so a table drawn "
         "from them alone cannot show the floor. Listed so the gap is visible; none was "
-        "regenerated here."
+        "regenerated here. An artifact whose floor was drawn again on its own replicates "
+        "(D140, section 3) is counted with its drawn rows and so is not listed; its own "
+        "file still holds no floor row."
     )
     w("")
     w("| artifact | blocks | with all three | with some | which | with none |")
@@ -579,8 +648,12 @@ def markdown(r: dict) -> str:
             f"| {c['with_part_of_floor']} | {which} | {c['without_floor']} |"
         )
     whole = sum(c["with_floor"] == c["blocks"] for c in r["census"].values())
+    drawn = sum("floor_rows" in c for c in r["census"].values())
     w("")
-    w(f"{whole} of {len(r['census'])} artifacts with estimator blocks carry the floor in all.")
+    w(
+        f"{whole} of {len(r['census'])} artifacts with estimator blocks carry the floor in "
+        f"all, {drawn} of them through rows drawn again."
+    )
 
     w("")
     w("## 5. The paper's tables")
@@ -613,9 +686,10 @@ def markdown(r: dict) -> str:
     w("")
     w(
         f"{len(d['tables'])} tables report a method without all three floor rows "
-        "(`docs/DECISIONS.md` D135). No row is invented to close one: a floor row is printed "
-        "only where an artifact the table reads holds it for the same cells. The class is "
-        "computed from the census of section 4, not typed."
+        "(`docs/DECISIONS.md` D135, D140). No row is invented to close one: a floor row is "
+        "printed only where an artifact the table reads holds it for the same cells, or "
+        "where it was drawn again on the replicates of those cells and matched to them "
+        "(D140). The class is computed from the census of section 4, not typed."
     )
     w("")
     for k, v in d["classes"].items():
