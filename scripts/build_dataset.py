@@ -496,7 +496,7 @@ NOT_SHIPPED = {
     ),
     "release/rehearsal.json": (
         "the publisher's dry run of a build of this dataset at one commit, and what was "
-        "public when it ran (D140): a record about the release, not a result; "
+        "public when it ran (D149): a record about the release, not a result; "
         "in the code repository"
     ),
     "study5/confirm.json": (

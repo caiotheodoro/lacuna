@@ -4,7 +4,7 @@
 commit the manifest names, downloads the published dataset and hashes it, and reads
 GitHub's refs and releases. The first tests hold its parts to inputs made here, with no
 network and no build. The last hold the committed file to the manifest beside it and to
-what `docs/RELEASE.md` and D140 say of it.
+what `docs/RELEASE.md` and D149 say of it.
 """
 
 from __future__ import annotations
