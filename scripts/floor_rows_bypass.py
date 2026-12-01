@@ -19,9 +19,15 @@ MCSE and Wilson interval, bias, rmse, width, gap detection) and the cell's `repl
 `mean_n_true`, `mean_union` and `mean_hidden` equal the stored ones. One cell that differs
 and no file is written.
 
-**Not covered.** The blocks of `study4-adversary-*.json` outside `cells` (the
-`parsed_scripts_control` and `text_parsed_control` worlds, the leave-one-out pools) and the
-scripted bypass runs are not drawn. The rows are post hoc.
+**Study 4's control worlds (D151).** `study4-adversary-*.json` also holds cells outside
+`cells`: the `parsed_scripts_control` world (drawn by `bypass_counterfactuals.run_seed`) and
+the `text_parsed_control` world, lost a script at a time (`worlds`) and record by record
+(`worlds_independent_loss`), both drawn by `study4_lib.run_world_seed`. They are drawn here
+the same way, from the seeds each control block records, and held to the same check.
+`study4-replication-s4-qwen-backoffice.json` holds `cells` only.
+
+**Not covered.** The leave-one-out pools of study 4 (they store `ll_bic` coverage per pool
+and no estimator block) and the scripted bypass runs are not drawn. The rows are post hoc.
 
 Usage:
   uv run python scripts/floor_rows_bypass.py                       # every artifact
@@ -45,6 +51,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import bypass_analysis as ba  # noqa: E402
 import bypass_counterfactuals as cf  # noqa: E402
 import floor_rows as fr  # noqa: E402
+import study4_lib as s4  # noqa: E402
 
 from lacuna.estimators import Estimate  # noqa: E402
 from lacuna.floor import FLOOR  # noqa: E402
@@ -61,6 +68,7 @@ ANALYSES = {
     "study4-adversary-s4-l2": "cells",
     "study4-adversary-s4-neutral": "cells",
     "study4-adversary-s4-qwen-bypass": "cells",
+    "study4-replication-s4-qwen-backoffice": "cells",
     "bypass-counterfactuals": "worlds",
 }
 
@@ -78,6 +86,8 @@ def _job(args: tuple) -> tuple:
     try:
         if kind == "worlds":
             rows = cf.run_seed(run, world, cfg, seed, reps)
+        elif kind == "control":
+            rows = s4.run_world_seed(s4.world(run, world), cfg, seed, reps, s4.CONTROL_ARMS, ())
         else:
             rows = ba.run_seed(run, cfg, seed, reps)
     finally:
@@ -127,6 +137,22 @@ def plan(name: str, src: dict) -> list[tuple[tuple[str, ...], tuple, dict]]:
             cfg_name, arm = key.split("/")
             draw = ("cells", src["run"], None, cfg_name, p["seed0"], p["seeds"], p["reps_per_seed"])
             out.append((("cells", key), (draw, arm), stored))
+        # Study 4's control worlds, each from the seeds its own block records (D151).
+        for at, sub, kind, world in (
+            ("parsed_scripts_control", "worlds", "worlds", "parsed_scripts"),
+            ("text_parsed_control", "worlds", "control", "text_parsed"),
+            ("text_parsed_control", "worlds_independent_loss", "control", "text_parsed_flat"),
+        ):
+            block = src.get(at)
+            if not block or sub not in block:
+                continue
+            for cfg_name, by_arm in block[sub].items():
+                for arm, stored in by_arm.items():
+                    draw = (
+                        kind, src["run"], world, cfg_name,
+                        block["seed0"], block["seeds"], block["reps_per_seed"],
+                    )  # fmt: skip
+                    out.append(((at, sub, cfg_name, arm), (draw, arm), stored))
         return out
     blocks = [(("runs", run), run, p["seeds"], b) for run, b in src["runs"].items()]
     sanity = src["no_bypass_sanity"]
@@ -195,8 +221,8 @@ def build(name: str, processes: int) -> dict:
             "stored_method_blocks_matched": len(todo),
             "mismatched": 0,
         },
-        "not_drawn": "blocks of the source outside the cells named in `rows` (control "
-        "worlds and leave-one-out pools of study 4, where present)",
+        "not_drawn": "blocks of the source outside the cells named in `rows` (the "
+        "leave-one-out pools of study 4, where present, which hold no estimator block)",
         "numerics": numerics(),
         "rows": rows,
     }

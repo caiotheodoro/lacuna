@@ -55,7 +55,7 @@ def stored(fr, every):
 
 
 def test_every_battery_has_its_rows_and_they_agree_with_the_source(fr, frb, every, stored):
-    # Not every battery the scripts can draw has been drawn (D144 lists the ones left).
+    # D144 drew eleven; D151 drew the ones D144 left, with the scripts and the check of D144.
     assert set(every) <= set(fr.BATTERIES) | set(frb.ANALYSES)
     assert len(stored) >= 8 and len(every) - len(stored) >= 3
     assert fr.check() == []
