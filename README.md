@@ -93,6 +93,11 @@ telemetry pipeline, in one rig, at those outage lengths. What goes with the row:
   gave an infinite point and no upper end. By the registered rule that counts as
   covering; it changes no verdict. The library's `ll_sa_hom` was fixed after the
   verdicts were read (D94, post hoc) and the registered figures were not recomputed.
+  Run again on a Linux machine from the deposited runs
+  (`artifacts/robustness/study5-recompute.json`, D140, post hoc), the registered code gave
+  that run a finite interval: the defect followed the machine's arithmetic, not the run.
+  The verdicts and every `ll_sa_hom` interval of the stressed conditions came out as
+  sealed; the fits beside it that choose a model did not all (`docs/REPRODUCE.md`).
 - A second stressed condition (each relay on its own outage, one originator killed) has no
   criterion and no prediction: 49 of the 51 runs left were covered (Wilson 0.868 to
   0.989), with 9 of the 60 planned set aside.
@@ -263,10 +268,13 @@ What can be rerun from a clone, and what it needs:
 | `make dataset` | the dataset build and a dry run of its publication; uploads nothing | the `dataset` dependency group |
 | `uv run python scripts/check_availability.py` | the registry lookups behind the availability table below, into `artifacts/availability.json` | network; no key |
 | `make rig-smoke` | one unstressed run of the study-5 rig | docker |
+| `scripts/study5_recompute.py --archive ...` | study 5's registered analysis and verdicts from the deposited raw runs, compared with the sealed ones (D140) | the release's raw-run archive, not in a clone; no key |
 
 Not rerunnable from a clone: the live agent episodes (a paid model API) and the 420 rig
 runs of study 5 as they were made (one laptop; their records are sealed in
-`artifacts/study5/`). The analyses of both rerun from the committed records. The PDF is
+`artifacts/study5/`). The analysis of the episodes reruns from the committed records.
+Study 5's reads the raw runs, which are a release asset and not in a clone; what came out
+the same on a second machine and what did not is in `docs/REPRODUCE.md` (D140). The PDF is
 not committed; `paper/lacuna-v1.build.json` holds the SHA-256 of the last build and of
 each source it read.
 
