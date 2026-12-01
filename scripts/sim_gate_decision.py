@@ -36,6 +36,7 @@ here zeroes a cell. It writes a record, not an artifact.
 Usage: uv run python scripts/sim_gate_decision.py [--out FILE] [--jobs N]
        uv run python scripts/sim_gate_decision.py --tables FILE   (one process of part 5)
        uv run python scripts/sim_gate_decision.py --check [FILE]  (the parts that take seconds)
+       uv run python scripts/sim_gate_decision.py --report        (docs/SIM-GATE-DECISION.md)
 """
 
 from __future__ import annotations
@@ -578,6 +579,246 @@ def check(record: dict) -> list[str]:
     return problems
 
 
+# --- the record, as a page ------------------------------------------------------------------
+
+REPORT = ROOT / "docs" / "SIM-GATE-DECISION.md"
+NOT_SHOWN = [
+    "Which option is right. The record says what each does; the choice is the owner's.",
+    "The machine that wrote the artifact, and which replicate it refused (D165).",
+    "Any machine but this one. The kernels are OpenBLAS's on one processor; another "
+    "libm or another architecture is not tried.",
+    "Four witnesses, the stratified gate and the thinning tables: no closed form is "
+    "written for them here, and no table of theirs is classified.",
+    "The other kernels on the replicates that are not listed. Under them only the listed "
+    "tables are decided again; a difference elsewhere would not be seen here. D155 and "
+    "D150 are the reruns of the whole sweep.",
+    "More than the moved digits tried. A decision no trial changed is not proved fixed.",
+]
+
+
+def _row(cells: list) -> str:
+    return "| " + " | ".join(str(c) for c in cells) + " |"
+
+
+def _reps(v: list) -> str:
+    return ", ".join(str(x) for x in v) if v else "none"
+
+
+def report(record: dict) -> str:
+    """docs/SIM-GATE-DECISION.md, every number from the record."""
+    opts = list(record["options"])
+    seed_part, rep, ker, down = (
+        record["committed_seed"],
+        record["replication"],
+        record["kernels"],
+        record["downstream"],
+    )
+    out = [
+        "# The indeterminate gate: what each choice would change",
+        "",
+        "Written by `scripts/sim_gate_decision.py --report` from "
+        "`tests/fixtures/repro/sim_gate_decision.json`; not edited by hand "
+        "(`tests/test_sim_gate_decision.py` builds it again). Post hoc. No option is adopted: "
+        f"`adopted` is `{json.dumps(record['adopted'])}`. The entry is in `docs/DECISIONS.md` "
+        "under the title of this page; D165 is what it follows.",
+        "",
+        f"Estimator `{record['estimator']}`, {record['reps']} replicates per scenario, seed "
+        f"{record['seed']} (the artifact's), commit `{record['commit'][:7]}`, "
+        f"{record['machine']['system']} {record['machine']['machine']}, Python "
+        f"{record['machine']['python']}, numpy {record['machine']['numpy']}.",
+        "",
+        "## The options",
+        "",
+        _row(["option", "rule", "tolerance at the interval's ends"]),
+        _row(["---"] * 3),
+    ]
+    for name, o in record["options"].items():
+        out.append(_row([f"`{name}`", record["meaning"][o["rule"]], o["tolerance"] or "none"]))
+    out += [
+        "",
+        "## 1. The artifact's seed, every scenario",
+        "",
+        "`differs` is the number of cells of the summary that differ from "
+        "`artifacts/sim_coverage.json`. `otherwise` are the replicates the option decides "
+        "otherwise than `as_is` on this machine. `moved digit` are the replicates on which "
+        f"at least one of {record['jitter']['trials']} trials with the fit's last digits "
+        "moved decides otherwise than the option does unmoved.",
+        "",
+        _row(
+            [
+                "scenario",
+                "option",
+                "coverage",
+                "unbounded",
+                "mean width",
+                "finite points",
+                "differs",
+                "otherwise",
+                "moved digit",
+            ]
+        ),  # fmt: skip
+        _row(["---"] * 9),
+    ]
+    for name, sc in seed_part.items():
+        t = sc["summary_committed"]
+        out.append(
+            _row(
+                [
+                    name,
+                    "*artifact*",
+                    t["coverage"],
+                    t["unbounded_rate"],
+                    t["mean_width"],
+                    t["finite_points"],
+                    "",
+                    "",
+                    "",
+                ]
+            )  # fmt: skip
+        )
+        for o in opts:
+            v = sc["options"][o]
+            m = v["summary"]
+            out.append(
+                _row(
+                    [
+                        name,
+                        f"`{o}`",
+                        m["coverage"],
+                        m["unbounded_rate"],
+                        m["mean_width"],
+                        m["finite_points"],
+                        len(v["cells_differing_from_committed"]),
+                        _reps(v["replicates_decided_otherwise_than_as_is"]),
+                        _reps(v["replicates_a_moved_digit_decides_otherwise"]),
+                    ]
+                )  # fmt: skip
+            )
+    out += [
+        "",
+        "## 2. The tolerance",
+        "",
+        "A tolerance can only turn a refusal of the interval rule into a report. For each "
+        "scenario: the refusals of that rule, how far outside the latent-class interval "
+        "the furthest well-supported point is on the closest of them, and how many a "
+        "tolerance of each size would report.",
+        "",
+        _row(["scenario", "refusals", "closest, outside by", *[repr(t) for t in TOLERANCES]]),
+        _row(["---"] * (3 + len(TOLERANCES))),
+    ]
+    for name, sc in seed_part.items():
+        r = sc["interval_rule"]
+        near = ", ".join(f"{d['by']:.3g}" for d in r["smallest_distances_outside"]) or "none"
+        out.append(
+            _row(
+                [
+                    name,
+                    r["refusals"],
+                    near,
+                    *[r["refusals_a_tolerance_would_report"][repr(t)] for t in TOLERANCES],
+                ]
+            )  # fmt: skip
+        )
+    out += [
+        "",
+        "## 3. Other seeds",
+        "",
+        f"Seeds {rep['seeds'][0]} to {rep['seeds'][-1]}, {rep['reps_per_seed']} replicates "
+        "each, the sweep's own streams. `0/0 supported` is the number of replicates with a "
+        "well-supported model whose missing cell is 0/0; the latent class is fitted on "
+        "those only, so the columns after it count among them.",
+        "",
+        _row(
+            [
+                "scenario",
+                "replicates",
+                "0/0 supported",
+                "rate (Wilson 95%)",
+                "per seed",
+                *[f"reported `{o}`" for o in opts],
+                "reported as is, truth outside",
+                "largest BIC weight on 0/0 models",
+            ]
+        ),  # fmt: skip
+        _row(["---"] * (7 + len(opts))),
+    ]
+    for name, sc in rep["scenarios"].items():
+        lo, hi = sc["rate_wilson_95"]
+        w = sc["largest_bic_weight_on_indeterminate_models"]
+        out.append(
+            _row(
+                [
+                    name,
+                    sc["replicates"],
+                    sc["with_a_supported_indeterminate_model"],
+                    f"{sc['rate']:.4f} ({lo:.4f} to {hi:.4f})",
+                    " ".join(str(v) for v in sc["per_seed"].values()),
+                    *[sc["reported_under"][o] for o in opts],
+                    sc["reported_as_is_and_not_covering"],
+                    "" if w is None else f"{w:.3f}",
+                ]
+            )  # fmt: skip
+        )
+    out += [
+        "",
+        "## 4. Kernels",
+        "",
+        f"{ker['tables']} tables: every one listed by sections 1 and 3. Each option decided "
+        "on each, in a fresh process per kernel. Run: "
+        + ", ".join("default" if k is None else k for k in ker["kernels_run"])
+        + ". Tried and not run on this processor: "
+        + (", ".join(k for k in ker["kernels_tried"] if k not in ker["kernels_run"]) or "none")
+        + ". The latent-class interval is "
+        + ("the same" if ker["latent_class_interval_same_under_every_kernel"] else "not the same")
+        + " under every kernel run.",
+        "",
+        _row(["option", "tables decided differently between kernels"]),
+        _row(["---"] * 2),
+    ]
+    out += [_row([f"`{o}`", ker["count"][o]]) for o in opts]
+    out += [
+        "",
+        "## 5. What reads the cells",
+        "",
+        "The paper's tables and the table of `docs/SIM-FINDINGS.md`, built from a copy of "
+        "the artifact holding each option's summaries. Built from the artifact itself the "
+        "paper's tables "
+        + ("equal" if down["paper_tables_from_the_artifact_equal_the_tree"] else "DO NOT equal")
+        + " the tree's, and `docs/SIM-FINDINGS.md` "
+        + ("holds" if down["sim_findings_holds_every_row_built_from_the_artifact"] else "LACKS")
+        + " every row. Tables of the paper that print any cell of the estimator: "
+        + (", ".join(f"`{t}`" for t in down["tables_printing_a_cell_of_the_estimator"]) or "none")
+        + ".",
+        "",
+        _row(
+            [
+                "option",
+                "paper tables changed",
+                "of those, in the built paper",
+                "rows of docs/SIM-FINDINGS.md changed",
+            ]
+        ),  # fmt: skip
+        _row(["---"] * 4),
+    ]
+    for o in opts:
+        d = down["options"][o]
+        out.append(
+            _row(
+                [
+                    f"`{o}`",
+                    ", ".join(f"`{t}`" for t in d["paper_tables_changed"]) or "none",
+                    ", ".join(f"`{t}`" for t in d["of_those_in_the_built_paper"]) or "none",
+                    len(d["sim_findings_rows_changed"]),
+                ]
+            )  # fmt: skip
+        )
+    out += ["", "## 6. What adopting an option after the freeze needs", ""]
+    out += [f"{i}. {line}" for i, line in enumerate(record["requirements"], 1)]
+    out += ["", "## Not shown", ""]
+    out += [f"- {line}" for line in NOT_SHOWN]
+    return "\n".join(out) + "\n"
+
+
 _clean = gi._clean
 
 
@@ -588,13 +829,20 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--scratch", type=Path, help="keep finished parts here; a rerun reads them")
     ap.add_argument("--reps", type=int, help="fewer replicates, for a trial run with --out")
     ap.add_argument("--tables", type=Path, help="a JSON list of tables; decisions to stdout")
+    ap.add_argument("--report", action="store_true", help=f"write {REPORT.name} from the record")
     ap.add_argument("--check", nargs="?", const=OUT, type=Path, help="a record; quick parts")
     args = ap.parse_args(argv)
     if args.tables:
         print(json.dumps(on_tables(json.loads(args.tables.read_text()))))
         return 0
+    if args.report:
+        REPORT.write_text(report(json.loads(OUT.read_text())))
+        print(f"wrote {REPORT}")
+        return 0
     if args.check:
         problems = check(json.loads(args.check.read_text()))
+        if args.check == OUT and REPORT.read_text() != report(json.loads(OUT.read_text())):
+            problems.append(f"{REPORT.name} is not the record's page: --report writes it")
         for p in problems:
             print(p)
         print("check: " + ("FAIL" if problems else "pass"))
