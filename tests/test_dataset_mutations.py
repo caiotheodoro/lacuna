@@ -10,6 +10,7 @@ from __future__ import annotations
 import importlib.util
 import inspect
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -37,9 +38,69 @@ gate = _load("validate_dataset")
 publish = _load("publish_dataset")
 
 
-def _validate(d: Path) -> list:
+# --- what a mutation leaves alone is not computed again ------------------------------
+#
+# A mutation changes one file of a clean build, and the validator then scans all the
+# others for private data and regenerates the same tickets, as it did for the mutation
+# before. Two of its functions depend on their arguments alone, `privacy_findings` and
+# `infer_tickets`, and inside `_checks` their answer for an argument seen before is the
+# answer given then. The validator is not edited and is not told. Only a file that is
+# byte for byte the clean build's, under the same name, is ever answered from memory: a
+# changed file, a planted file and a file under another name are scanned by the
+# validator's own function, every time. LACUNA_DATASET_TESTS_NO_MEMO=1 turns this off, and
+# `test_the_memo_gives_the_validators_own_answers` holds the two to the same checks.
+
+MEMO = os.environ.get("LACUNA_DATASET_TESTS_NO_MEMO", "") != "1"
+_SCAN = gate.privacy_findings
+_TICKETS = gate.infer_tickets
+_clean_text: dict[str, str] = {}
+_scans: dict[str, tuple[list[str], int]] = {}
+_tickets: dict[str, int | None] = {}
+_TICKETS_KEPT = 64
+memo_hits = {"scan": 0, "tickets": 0}
+
+
+def _scan_once(text: str, where: str) -> tuple[list[str], int]:
+    if _clean_text.get(where) != text:
+        return _SCAN(text, where)
+    if where in _scans:
+        memo_hits["scan"] += 1
+    else:
+        _scans[where] = _SCAN(text, where)
+    found, redo = _scans[where]
+    return list(found), redo
+
+
+def _tickets_once(episodes, up_to):
+    try:
+        key = json.dumps([up_to, episodes], sort_keys=True)
+    except (TypeError, ValueError):
+        return _TICKETS(episodes, up_to)
+    if key in _tickets:
+        memo_hits["tickets"] += 1
+        return _tickets[key]
+    answer = _TICKETS(episodes, up_to)
+    if len(_tickets) < _TICKETS_KEPT:
+        _tickets[key] = answer
+    return answer
+
+
+def _checks(d: Path, artifacts: Path | None = None) -> list:
+    """`gate.validate` without the `datasets` load, every check of it."""
+    args = (d,) if artifacts is None else (d, artifacts)
     kw = {"heavy": False} if "heavy" in inspect.signature(gate.validate).parameters else {}
-    return gate.validate(d, **kw)
+    # A test that put its own function in either place keeps it.
+    if not MEMO or gate.privacy_findings is not _SCAN or gate.infer_tickets is not _TICKETS:
+        return gate.validate(*args, **kw)
+    gate.privacy_findings, gate.infer_tickets = _scan_once, _tickets_once
+    try:
+        return gate.validate(*args, **kw)
+    finally:
+        gate.privacy_findings, gate.infer_tickets = _SCAN, _TICKETS
+
+
+def _validate(d: Path) -> list:
+    return _checks(d)
 
 
 def _failures(d: Path) -> list:
@@ -50,6 +111,9 @@ def _failures(d: Path) -> list:
 def clean(tmp_path_factory) -> Path:
     out = tmp_path_factory.mktemp("clean") / "dataset"
     build.build(out)
+    for p in sorted(out.rglob("*")):
+        if p.is_file():
+            _clean_text[str(p.relative_to(out))] = p.read_text(errors="replace")
     return out
 
 
@@ -74,6 +138,35 @@ def _rewrite_rows(path: Path, edit) -> None:
 
 def test_the_clean_build_passes(clean):
     assert _failures(clean) == []
+
+
+def test_the_memo_gives_the_validators_own_answers(clean, copy, monkeypatch):
+    """With and without the memo, a clean build and a mutated one get the same checks."""
+    own = gate.validate(clean, heavy=False)
+    assert _checks(clean) == own and _checks(clean) == own
+    assert gate.privacy_findings is _SCAN and gate.infer_tickets is _TICKETS
+    if MEMO:
+        before = dict(memo_hits)
+        assert _checks(clean) == own
+        files = sum(p.is_file() for p in clean.rglob("*"))
+        assert memo_hits["scan"] - before["scan"] == files
+        assert memo_hits["tickets"] > before["tickets"]
+    # A planted address in a file the memo knows, and the same file under another name.
+    target = copy / "episodes" / "confirm.jsonl"
+    target.write_text(
+        target.read_text() + json.dumps({"note": "mail someone@" + "real.dev"}) + "\n"
+    )
+    shutil.copy(clean / "runs.jsonl", copy / "episodes" / "stray.jsonl")
+    own = gate.validate(copy, heavy=False)
+    assert _checks(copy) == own
+    failed = {c[0] for c in own if not c[1]}
+    assert "privacy gate" in failed and "file allowlist" in failed
+    # A function a test puts in the validator is the one that runs.
+    monkeypatch.setattr(gate, "privacy_findings", lambda text, where: (["planted"], 0))
+    assert not dict((c[0], c[1]) for c in _checks(clean))["privacy gate"]
+    monkeypatch.setattr(gate, "privacy_findings", _SCAN)
+    monkeypatch.setattr(gate, "infer_tickets", lambda episodes, up_to: None)
+    assert [c for c in _checks(clean) if not c[1]]
 
 
 # --- blocker 1: transcripts --------------------------------------------------
@@ -381,7 +474,7 @@ def test_spend_that_disagrees_with_derived_json_fails(clean, artifacts_copy):
     derived = json.loads((artifacts_copy / "derived.json").read_text())
     derived["spend"]["total_usd"] = round(derived["spend"]["total_usd"] + 1, 2)
     (artifacts_copy / "derived.json").write_text(json.dumps(derived))
-    assert [c for c in gate.validate(clean, artifacts_copy, heavy=False) if not c[1]]
+    assert [c for c in _checks(clean, artifacts_copy) if not c[1]]
 
 
 def test_an_edited_banner_number_fails(copy):
@@ -1612,7 +1705,7 @@ def _s5(d: Path) -> list[dict]:
 
 def _named(d: Path, artifacts: Path | None = None) -> dict[str, str]:
     """Failed checks by name, with their detail."""
-    checks = gate.validate(d, artifacts or gate.ARTIFACTS, heavy=False)
+    checks = _checks(d, artifacts or gate.ARTIFACTS)
     return {c[0]: c[2] for c in checks if not c[1]}
 
 

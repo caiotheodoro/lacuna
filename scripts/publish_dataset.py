@@ -10,7 +10,8 @@ The repo is private unless --public is passed as well.
 Nothing from an earlier run is trusted. In order, and any failure stops it:
 1. this script's own release check (no transcript, no provider reasoning text),
    which does not depend on the validator;
-2. the dataset tests, run now;
+2. the dataset tests, run now, every one of them, in several pytest processes side by
+   side (`run_tests`; --tests-report writes what each process ran and how long it took);
 3. the validator, run now, including the `datasets` load;
 4. the privacy scan again, on the bytes about to leave;
 5. the card must have been built from the current HEAD with a clean tree.
@@ -22,8 +23,11 @@ import argparse
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
+import tempfile
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -34,10 +38,17 @@ from validate_dataset import DATASET, check_privacy, report, validate  # noqa: E
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "caiotheodoro/lacuna-capture-histories"
 TESTS = ("tests/test_dataset.py", "tests/test_dataset_mutations.py")
-# The suite builds the dataset once per mutation; on a slow machine it outlasts this. The
-# environment may lengthen the wait (LACUNA_DATASET_TESTS_TIMEOUT, seconds) and cannot shorten
-# it or skip the tests.
+# The suite validates a build once per mutation, and run in one process it outlasted this
+# limit on a busy machine (D130). It is now run in shares (below), under the same limit for
+# the whole of it. The environment may lengthen the wait (LACUNA_DATASET_TESTS_TIMEOUT,
+# seconds) and cannot shorten it or skip the tests.
 TESTS_TIMEOUT_S = 1800
+# How many pytest processes the tests are dealt to, at most. The test at position p of
+# pytest's collection goes to process p mod K (scripts/pytest_shard.py), so the split is
+# fixed by the tree. LACUNA_DATASET_TESTS_SHARDS picks K between 1 and SHARDS_MAX; whatever
+# K is, every collected test is run once, and `shard_problems` fails the phase otherwise.
+SHARDS_DEFAULT_MAX = 8
+SHARDS_MAX = 32
 # Written here, not imported: the release check must not share code with the
 # validator it backs up.
 _REASONING_KEY = re.compile(r'\\*"reasoning_content\\*"\s*:')
@@ -53,6 +64,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     vis.add_argument("--public", action="store_true", help="public repo")
     ap.add_argument("--repo", default=REPO)
     ap.add_argument("--dataset-dir", type=Path, default=DATASET)
+    ap.add_argument(
+        "--tests-report",
+        type=Path,
+        help="write what each test process ran, with outcomes and times, to this JSON file",
+    )
     args = ap.parse_args(argv)
     args.dry_run = not args.yes_upload
     args.private = not args.public
@@ -85,18 +101,221 @@ def tests_timeout() -> int:
     return max(TESTS_TIMEOUT_S, int(os.environ.get("LACUNA_DATASET_TESTS_TIMEOUT", "0") or 0))
 
 
-def run_tests() -> tuple[bool, str]:
-    """The dataset tests, run now rather than trusted from an earlier run."""
-    proc = subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *TESTS],
+def _cpus() -> int:
+    try:
+        return len(os.sched_getaffinity(0))
+    except AttributeError:  # not Linux
+        return os.cpu_count() or 1
+
+
+def tests_shards() -> int:
+    """How many pytest processes share the tests. The count changes the wait, not the tests."""
+    text = os.environ.get("LACUNA_DATASET_TESTS_SHARDS", "").strip()
+    if not text:
+        return max(1, min(SHARDS_DEFAULT_MAX, _cpus()))
+    if not text.isdigit() or not 1 <= int(text) <= SHARDS_MAX:
+        raise SystemExit(
+            f"LACUNA_DATASET_TESTS_SHARDS must be a whole number from 1 to {SHARDS_MAX}, "
+            f"got {text!r}"
+        )
+    return int(text)
+
+
+def shard_problems(collected: list[str], reports: list[dict | None], codes: list[int]) -> list[str]:
+    """Why the shares do not add up to one green run of `collected`; empty if they do.
+
+    The split is recomputed here (position p belongs to share p mod K) and not taken from
+    the plugin: each share must have seen the same collection, run exactly its own tests
+    and no other, passed or skipped each, and exited 0.
+    """
+    count = len(reports)
+    problems = []
+    if not collected:
+        problems.append("no test was collected, which is never a pass")
+    if len(set(collected)) != len(collected):
+        problems.append("a test id is collected twice")
+    ran: list[str] = []
+    for i, (rep, code) in enumerate(zip(reports, codes, strict=True)):
+        name = f"share {i}/{count}"
+        if code != 0:
+            problems.append(f"{name}: pytest exited {code}")
+        if rep is None:
+            problems.append(f"{name}: no report was written")
+            continue
+        if rep.get("shard") != {"index": i, "count": count}:
+            problems.append(f"{name}: the report is of {rep.get('shard')}")
+        if rep.get("collect_only"):
+            problems.append(f"{name}: collected only, ran nothing")
+        if rep.get("finished") is not True:
+            problems.append(f"{name}: stopped before its session ended")
+        if rep.get("collected") != collected:
+            problems.append(f"{name}: collected other tests than the first collection")
+        due = collected[i::count]
+        results = rep.get("results", {})
+        if rep.get("selected") != due or sorted(results) != sorted(due):
+            missing = sorted(set(due) - set(results))
+            extra = sorted(set(results) - set(due))
+            problems.append(
+                f"{name}: did not run its own tests (missing {missing[:3]}, extra {extra[:3]})"
+            )
+        for nodeid, row in results.items():
+            if row.get("outcome") not in ("passed", "skipped"):
+                problems.append(f"{nodeid}: {row.get('outcome')}")
+        ran += list(results)
+    if not problems and sorted(ran) != sorted(collected):
+        problems.append("the shares together are not the collection, each test once")
+    return problems
+
+
+def _pytest(extra: list[str], log: Path) -> subprocess.Popen:
+    scripts = str(Path(__file__).resolve().parent)
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(ROOT / "src"), scripts])}
+    cmd = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-p", "pytest_shard"]
+    # Each mutation works on a copy of the build; a passed test's copy is removed when the
+    # test ends, not kept to the end of the session.
+    cmd += ["-o", "tmp_path_retention_policy=failed"]
+    # A session of its own, so that a share that outlasts the wait is stopped with the
+    # children it started.
+    return subprocess.Popen(
+        [*cmd, *extra, *TESTS],
         cwd=ROOT,
-        env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
-        capture_output=True,
-        text=True,
-        timeout=tests_timeout(),
+        env=env,
+        stdout=log.open("w"),
+        stderr=subprocess.STDOUT,
+        start_new_session=hasattr(os, "killpg"),
     )
-    tail = (proc.stdout.strip().splitlines() or ["no output"])[-1]
-    return proc.returncode == 0, tail
+
+
+def _stop(procs: list[subprocess.Popen]) -> None:
+    for proc in procs:
+        if proc.poll() is None:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except (AttributeError, ProcessLookupError, PermissionError):
+                proc.kill()
+    for proc in procs:
+        proc.wait()
+
+
+def _wait(procs: list[subprocess.Popen], deadline: float) -> bool:
+    """True when all have exited; False, with all of them stopped, if the wait ran out."""
+    try:
+        for proc in procs:
+            proc.wait(timeout=max(0.0, deadline - time.monotonic()))
+    except subprocess.TimeoutExpired:
+        return False
+    finally:
+        _stop(procs)
+    return True
+
+
+def _read(path: Path) -> dict | None:
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def _last_line(log: Path) -> str:
+    return (log.read_text(errors="replace").strip().splitlines() or ["no output"])[-1]
+
+
+# What the last `run_tests` did, for --tests-report. Read by nothing that decides.
+LAST_TESTS: dict = {}
+
+
+def run_tests() -> tuple[bool, str]:
+    """The dataset tests, run now rather than trusted from an earlier run.
+
+    One pytest collects; then K of them run side by side, each its share of that
+    collection, each building its own clean dataset in a directory of its own. The phase
+    passes only if `shard_problems` finds none, and the whole of it has `tests_timeout()`.
+    """
+    LAST_TESTS.clear()
+    limit, started = tests_timeout(), time.monotonic()
+    deadline = started + limit
+    load = os.getloadavg()[0] if hasattr(os, "getloadavg") else None
+    with tempfile.TemporaryDirectory(prefix="lacuna-dataset-tests-") as scratch:
+        tmp = Path(scratch)
+        first = tmp / "collect.json"
+        args = ["--collect-only", "--shard", "0/1", "--shard-report", str(first)]
+        proc = _pytest(args, tmp / "collect.log")
+        if not _wait([proc], deadline):
+            return False, f"collecting the tests outlasted {limit} s"
+        collected = (_read(first) or {}).get("collected") or []
+        if proc.returncode != 0 or not collected:
+            return False, f"collection failed: {_last_line(tmp / 'collect.log')}"
+        collect_s = time.monotonic() - started
+
+        count = min(tests_shards(), len(collected))
+        procs = [
+            _pytest(
+                [
+                    "--shard",
+                    f"{i}/{count}",
+                    "--shard-report",
+                    str(tmp / f"shard-{i}.json"),
+                    "--basetemp",
+                    str(tmp / f"basetemp-{i}"),
+                ],
+                tmp / f"shard-{i}.log",
+            )
+            for i in range(count)
+        ]
+        finished = _wait(procs, deadline)
+        reports = [_read(tmp / f"shard-{i}.json") for i in range(count)]
+        codes = [p.returncode for p in procs]
+        tails = [_last_line(tmp / f"shard-{i}.log") for i in range(count)]
+    wall = time.monotonic() - started
+
+    results = {k: v for rep in reports if rep for k, v in rep.get("results", {}).items()}
+    outcomes = [row.get("outcome") for row in results.values()]
+    LAST_TESTS.update(
+        {
+            "tests": list(TESTS),
+            "collected": len(collected),
+            "shards": count,
+            "split": "the test at position p of the collection runs in share p mod shards",
+            "timeout_s": limit,
+            "finished_inside_timeout": finished,
+            "cpus": _cpus(),
+            "load_average_1m_at_start": load,
+            "collect_wall_s": round(collect_s, 1),
+            "wall_s": round(wall, 1),
+            "cpu_s": round(sum(row.get("cpu_s", 0.0) for row in results.values()), 1),
+            "passed": outcomes.count("passed"),
+            "skipped": outcomes.count("skipped"),
+            "per_shard": [
+                {
+                    "index": i,
+                    "exit": code,
+                    "finished": bool((rep or {}).get("finished")),
+                    "tests": len((rep or {}).get("results", {})),
+                    "cpu_s": round(
+                        sum(r.get("cpu_s", 0.0) for r in (rep or {}).get("results", {}).values()), 1
+                    ),
+                    "last_line": tail,
+                }
+                for i, (rep, code, tail) in enumerate(zip(reports, codes, tails, strict=True))
+            ],
+            "per_test": {k: results[k] for k in collected if k in results},
+        }
+    )
+    if not finished:
+        done = sum(o in ("passed", "skipped") for o in outcomes)
+        return False, (
+            f"the tests outlasted {limit} s in {count} shares with {done} of "
+            f"{len(collected)} done; LACUNA_DATASET_TESTS_TIMEOUT may lengthen the wait"
+        )
+    problems = shard_problems(collected, reports, codes)
+    LAST_TESTS["problems"] = problems
+    if problems:
+        more = f"; +{len(problems) - 3} more" if len(problems) > 3 else ""
+        return False, "; ".join(problems[:3]) + more
+    return True, (
+        f"{LAST_TESTS['passed']} passed, {LAST_TESTS['skipped']} skipped, all "
+        f"{len(collected)} collected, in {count} shares, {wall:.0f} s"
+    )
 
 
 def human(n: float) -> str:
@@ -155,6 +374,9 @@ def main(argv: list[str] | None = None) -> int:
 
     ok, tail = run_tests()
     print(f"TESTS: {'PASS' if ok else 'FAIL'} ({tail})")
+    if args.tests_report:
+        args.tests_report.parent.mkdir(parents=True, exist_ok=True)
+        args.tests_report.write_text(json.dumps(LAST_TESTS, indent=1) + "\n")
     if not ok:
         print("\nThe dataset tests fail. Nothing created, nothing uploaded.")
         return 1

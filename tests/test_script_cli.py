@@ -49,7 +49,10 @@ def _help(name: str) -> subprocess.CompletedProcess:
 # has no entry point and writes nothing, so it needs no CLI.
 # study5_lib.py is imported by study5_analysis.py and study5_verdicts.py, has no entry
 # point and writes nothing.
-LIBRARIES = {"loss_sim.py", "study5_lib.py"}
+# pytest_shard.py is a pytest plugin, loaded by the pytest processes that
+# publish_dataset.py starts (`-p pytest_shard`); it has no entry point and writes only the
+# report it is given a path for.
+LIBRARIES = {"loss_sim.py", "study5_lib.py", "pytest_shard.py"}
 
 
 def test_every_script_has_a_cli():

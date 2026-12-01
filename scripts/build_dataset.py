@@ -494,6 +494,11 @@ NOT_SHIPPED = {
         "a comparison against the published revision (D138): a record about the release, not "
         "a result, and it could not hold the hash of a build that held it; in the code repository"
     ),
+    "dataset_tests/profile.json": (
+        "how long this dataset's own tests took on one machine, and that they give the same "
+        "outcomes with and without the tests' memo (D141): a record about the checks, not a "
+        "result; in the code repository"
+    ),
     "study5/confirm.json": (
         "study 5's analysis; one set-aside reason quotes a local path with the owner's handle "
         "and a socket URL, which the privacy gate refuses; its per-run records ship as the "
