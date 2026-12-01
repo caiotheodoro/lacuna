@@ -17,7 +17,10 @@ from pathlib import Path
 
 import pytest
 
-pytest.importorskip("yaml")
+# The validator reads the card's front matter with `yaml`, which the `dev` group installs
+# (D163). Without it this file is an error, where it used to skip itself whole: a gate that
+# cannot run its tests has not passed them.
+import yaml  # noqa: F401
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"

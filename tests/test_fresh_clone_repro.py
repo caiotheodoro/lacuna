@@ -68,27 +68,18 @@ def test_every_make_step_names_a_target_the_makefile_has():
             assert (ROOT / script).exists(), step
 
 
-def test_a_test_file_the_dev_group_skips_whole_is_run_by_the_dataset_step():
-    """`make install` gives the `dev` group. A test file that skips itself whole for want
-    of a package of another group is not run by the `test` step, in a clone or in CI, so
-    another step has to run it by name: the `dataset` target's recipe, or the list the
-    publish dry-run runs under that target."""
-    whole = [
-        p
-        for p in sorted((ROOT / "tests").glob("test_*.py"))
-        if re.search(r"(?m)^(\w+ = )?pytest\.importorskip\(", p.read_text())
-    ]
-    assert whole, "no such file: this test and the sentence in docs/REPRODUCE.md go"
-    makefile = (ROOT / "Makefile").read_text()
-    recipe = re.search(r"(?m)^dataset:.*\n((?:\t.*\n)+)", makefile).group(1)
-    assert "scripts/publish_dataset.py --dry-run" in recipe
-    publisher = (ROOT / "scripts/publish_dataset.py").read_text()
-    listed = re.search(r"(?m)^TESTS = \((.*)\)$", publisher).group(1)
+def test_the_test_step_runs_every_test_file_and_none_skips_itself_whole():
+    """Until D163 `tests/test_dataset_mutations.py` skipped itself whole in the `dev` group
+    `make install` gives a clone, and only the `dataset` step ran it. The `test` step now
+    runs it (in shares; tests/test_mutations_in_validate.py, which also holds that no test
+    file skips itself whole), and `docs/REPRODUCE.md` says which reports were made before."""
+    (step,) = [s for s in fc.STEPS if s.name == "test"]
+    assert step.cmd == ("make", "test")
+    guard = (ROOT / "tests/test_mutations_in_validate.py").read_text()
+    assert "def test_every_dataset_mutation_test_runs_once_and_passes_in_shares(" in guard
+    assert "def test_no_test_file_skips_itself_whole_for_want_of_a_package(" in guard
     doc = (ROOT / "docs/REPRODUCE.md").read_text()
-    for path in whole:
-        name = f"tests/{path.name}"
-        assert name in recipe or f'"{name}"' in listed, f"{name} is run by no step"
-        assert f"`{name}`" in doc, f"docs/REPRODUCE.md does not say {name} is skipped"
+    assert "`tests/test_dataset_mutations.py`" in doc and "D163" in doc
 
 
 def test_the_steps_that_rewrite_committed_files_are_checked_for_a_difference():
