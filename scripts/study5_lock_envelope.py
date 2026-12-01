@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What separates this tree's `uv.lock` from the one study 5 registered (D169, post hoc).
+"""What separates this tree's `uv.lock` from the one study 5 registered (D171, post hoc).
 
 `artifacts/study5/registered.json` and `docs/PREREG-STUDY5.md` give the SHA-256 of the lock
 file at the commit tagged `prereg-study5`. The tree's lock file has another hash since D95
@@ -412,7 +412,7 @@ def build(current: str, registered: str, hashes: dict) -> dict:
     return {
         "schema": SCHEMA,
         "about": (
-            "Written by scripts/study5_lock_envelope.py (D169, post hoc). uv.lock in this tree "
+            "Written by scripts/study5_lock_envelope.py (D171, post hoc). uv.lock in this tree "
             "against uv.lock at the commit tagged prereg-study5, whose SHA-256 study 5 "
             "registered. Nothing here is measured: both files are read, and the registered "
             "one can be rebuilt from this tree's file and `lines.differ`. No commit, date or "

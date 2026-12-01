@@ -298,7 +298,7 @@ Not checked by it: `ll_sa_hom_sig` (the record does not hold its tables), the
 dispersion, and the estimators that choose a model, which have no closed form here and
 which the section above found to move.
 
-## `uv.lock` against the lock file study 5 registered (D169, post hoc)
+## `uv.lock` against the lock file study 5 registered (D171, post hoc)
 
 The registration gives a SHA-256 for `uv.lock`, and this tree's file has another: the
 project was renamed for packaging (D95), versioned (D100), and `pyyaml` joined the `dev`

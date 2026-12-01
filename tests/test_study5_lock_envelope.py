@@ -1,4 +1,4 @@
-"""scripts/study5_lock_envelope.py: this tree's `uv.lock` against study 5's (D169, post hoc).
+"""scripts/study5_lock_envelope.py: this tree's `uv.lock` against study 5's (D171, post hoc).
 
 The registered hash is not this tree's and is not made to be. What is held here: the
 record (`tests/fixtures/repro/study5_lock_envelope.json`) is what the two files give; the

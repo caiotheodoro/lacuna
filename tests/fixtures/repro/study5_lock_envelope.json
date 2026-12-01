@@ -1,6 +1,6 @@
 {
  "schema": "lacuna.study5_lock_envelope/1",
- "about": "Written by scripts/study5_lock_envelope.py (D169, post hoc). uv.lock in this tree against uv.lock at the commit tagged prereg-study5, whose SHA-256 study 5 registered. Nothing here is measured: both files are read, and the registered one can be rebuilt from this tree's file and `lines.differ`. No commit, date or machine is recorded, so the record changes only when uv.lock, a registered script, the files under src/lacuna that import an added package, or this script's envelope changes.",
+ "about": "Written by scripts/study5_lock_envelope.py (D171, post hoc). uv.lock in this tree against uv.lock at the commit tagged prereg-study5, whose SHA-256 study 5 registered. Nothing here is measured: both files are read, and the registered one can be rebuilt from this tree's file and `lines.differ`. No commit, date or machine is recorded, so the record changes only when uv.lock, a registered script, the files under src/lacuna that import an added package, or this script's envelope changes.",
  "registered": {
   "tag": "prereg-study5",
   "sha256": "d35c651f2eba17cd42697b158f78d990ea8e856a1af8edee19a53113e58ef336",
