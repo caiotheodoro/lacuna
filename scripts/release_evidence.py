@@ -1,0 +1,902 @@
+#!/usr/bin/env python3
+"""The order of the evidence and the holders at a release, and what a record is still worth.
+
+  uv run python scripts/release_evidence.py status [--ref REF] [--json]
+                                             # each record of a run on file at REF: the
+                                             # commit it ran, how that commit's files differ
+                                             # from REF's, its verdict; exit 1 unless REF is
+                                             # a holder and each kind has a record that
+                                             # holds and passed
+  uv run python scripts/release_evidence.py plan      # where HEAD is in the order, and the
+                                                      # next step
+  uv run python scripts/release_evidence.py run KIND [--again] [--dry-run]
+                                             # one run, with a note of it kept in the git
+                                             # directory; a run that stopped is taken up
+  uv run python scripts/release_evidence.py collect   # copy what the runs wrote into the tree
+  uv run python scripts/release_evidence.py commit    # commit those files and nothing else
+
+Uploads nothing, pushes nothing, makes no tag. `status` and `plan` run nothing and write
+nothing. `run` starts one of three commands the repository already has and adds nothing
+to what they do. D201.
+
+The knot this unties. Three runs say that a tree works: `make repro-fresh` (a clone
+reproduces), `make rig-smoke-record` (the rig runs) and `make dataset-tests-profile` (the
+dataset tests, timed). Each writes a record that names the commit it ran. A record is a
+file, so committing it makes another commit than the one it names; and `make repro-fresh`
+runs `make validate`, which passes only at a holder (D148), so a report of a commit that
+is not a holder is `failed` on the two holder tests whatever else is true (D188), and a
+report committed after the holder leaves a tip that is not one (D200). Four waves ended
+without a report of their own tip for one of these two reasons.
+
+The order (ORDER below; `plan` prints it with the ids of this clone):
+
+  C    the last commit of work. Everything but records is in it.
+  H1   the holder of C: `make release-holder`. C's files and the two release records.
+  --   the runs, at H1, in a working copy that stays clean: every record is written into
+       the git directory, not the tree, so each run sees the commit and nothing else.
+  E    the evidence commit: H1 plus the records of those runs and the lines that register
+       them (EVIDENCE_PATHS), and no other change. `collect`, the registration, `commit`.
+  H2   the holder of E: `make release-holder` again. The tip.
+
+It costs the holder twice. Nothing cheaper leaves both a report that could pass and a tip
+that is a holder: the report must be of a holder, and must be in a commit after it.
+
+What a record is worth at a ref (`relation`). The records at H2 name H1, which is not H2
+and not the commit H2 releases. What is true of them is said in one word, read from git:
+
+  exact          the record's commit is the ref.
+  same-content   the two differ in the two release records alone (RECORD_PATHS): the ref
+                 is a holder of the record's commit, or the reverse, or both hold the same
+                 commit. A holder-only commit never changes a record's standing.
+  evidence-only  they differ, beyond that, in EVIDENCE_PATHS alone: records of runs and
+                 the files that must change to register one. The paths are listed. The
+                 run did not see those changes; that is the whole of what it did not see.
+  inputs-equal   other files moved, and none the record's kind reads: for the rig the
+                 four things its manifest hashes (RIG_PATHS), for the dataset profile the
+                 files it holds hashes of. A report of a clone has no such list: it is of
+                 the whole tree.
+  stale          a file the run read has moved. The paths are named.
+  unknown        the record's commit is not in this clone.
+
+A record `holds` in the first four, and only if its commit is in the ref's history: a
+branch that was squashed keeps the files and loses the commit (as D152 says of the
+manifest). A record that holds says what its verdict says and no more: a `failed` report
+that holds is a failed report of this tree.
+
+The note of the runs (`Ledger`) is in the git directory, never in the working copy and
+never committed: the commit, its content hash, and for each kind every attempt with its
+state, its exit status, the file it wrote and that file's hash. A kind that ended is not
+run again unless `--again` is given, and then the earlier attempt stays in the note and
+its file stays on disk: `collect` names every attempt it does not copy, so that none is
+left out without being said. A run that stopped is taken up: the clone reproduction with
+its own `--resume`, the other two from their start. A note of another tree is never
+written over: `--new` moves it aside.
+
+Not done by this script: the registration of a record (the generated tables of
+docs/REPRODUCE.md, the names in tests/test_repro_record.py, the entry in
+docs/DECISIONS.md), which a person or an assistant writes between `collect` and `commit`;
+the holder (`scripts/release_holder.py`); a check that a record's content is true (each
+record's own tests). `status` reads the records in the commit, not in the working copy.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+import time
+from collections.abc import Callable
+from fnmatch import fnmatchcase
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import release_holder as rh  # noqa: E402
+import release_manifest as rm  # noqa: E402
+
+SCHEMA = "lacuna-release-evidence/1"
+LEDGER_NAME = "lacuna-release-evidence.progress.json"
+SCRATCH_NAME = "lacuna-release-evidence"
+DECISION = "D201"
+
+# The records of runs. A commit that adds or changes these says what was run, and
+# changes nothing a run reads.
+RECORD_PATTERNS = (
+    "tests/fixtures/repro/fresh_clone*.json",
+    "tests/fixtures/repro/unfinished_*.json",
+    "tests/fixtures/repro/rig_smoke_*.json",
+    "tests/fixtures/repro/rig_failed_*.json",
+    "tests/fixtures/ci/runs/*.json",
+    "artifacts/dataset_tests/profile.json",
+)
+# The files that had to change in every commit that put such a record on file (42adba5,
+# 7160f2c, 2dfbfbd, 9fa6d84): the documents that carry its generated lines, the log, and
+# the two test files that name the records they hold. A run did read these.
+REGISTRATION = (
+    "docs/REPRODUCE.md",
+    "docs/CI-RUNS.md",
+    "docs/DECISIONS.md",
+    "tests/test_repro_record.py",
+    "tests/test_repro_runs.py",
+)
+# What a rig run's manifest hashes (scripts/repro_record.py, RIG_INPUTS), as paths.
+RIG_PATHS = (
+    "src",
+    "rig/compose.yaml",
+    "rig/Dockerfile",
+    "rig/requirements.txt",
+    "rig/config",
+    "scripts/rig_run.py",
+    "uv.lock",
+)
+HOLDS = ("exact", "same-content", "evidence-only", "inputs-equal")
+SHOWN = 10
+
+# Where HEAD can be in the order, and the step that follows from there.
+ORDER = (
+    (
+        "content",
+        "C, the last commit of work",
+        "`make release-holder-preflight`, `make release-holder`",
+    ),
+    ("runs", "H1, a holder with no record of every run", "`run KIND` for each, then `collect`"),
+    ("collected", "the records are in the working copy", "register them by hand, then `commit`"),
+    ("evidence", "E, the commit of the records alone", "`make release-holder` again"),
+    ("final", "H2, a holder whose records hold and passed", "`make release-holder-verify`"),
+)
+
+
+class EvidenceError(Exception):
+    pass
+
+
+def _git(repo: Path, *args: str) -> str:
+    r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True)
+    if r.returncode != 0:
+        raise EvidenceError(f"git {' '.join(args)}: {r.stderr.strip()}")
+    return r.stdout
+
+
+def _try(repo: Path, *args: str) -> str | None:
+    r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+def _utc() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def resolve(repo: Path, name: str) -> str | None:
+    """The full id of a commit a record names (some name it by seven characters)."""
+    out = _try(repo, "rev-parse", "--verify", "--quiet", f"{name}^{{commit}}")
+    return out.strip() if out else None
+
+
+# Paths ---------------------------------------------------------------------------------
+
+
+def path_class(path: str) -> str | None:
+    """`record`, `registration`, or None for a file a run reads and no record explains."""
+    for pattern in RECORD_PATTERNS:
+        if fnmatchcase(path, pattern) and path.count("/") == pattern.count("/"):
+            return "record"
+    return "registration" if path in REGISTRATION else None
+
+
+def changed(repo: Path, a: str, b: str, *only: str) -> list[str]:
+    """The paths whose bytes or mode differ between two commits, the two release records
+    left out: those are the holder's, and say nothing of what a run read."""
+    out = _git(repo, "diff", "--name-only", "-z", "--no-renames", a, b, "--", *only)
+    return sorted(p for p in out.split("\0") if p and p not in rm.RECORD_PATHS)
+
+
+def evidence_only(repo: Path, commit: str) -> bool:
+    """True if the commit has one parent and differs from it in EVIDENCE_PATHS alone, and
+    in at least one of them: a commit of records of runs."""
+    ps = rh.parents(repo, commit)
+    if len(ps) != 1:
+        return False
+    paths = changed(repo, ps[0], commit)
+    return bool(paths) and all(path_class(p) for p in paths)
+
+
+def chain(repo: Path, ref: str = "HEAD") -> dict:
+    """`ref` walked back over holders and evidence commits to the last commit of work."""
+    commit, steps = rh.head_of(repo, ref), []
+    while True:
+        if rh.records_only(repo, commit):
+            role = "holder"
+        elif evidence_only(repo, commit):
+            role = "evidence"
+        else:
+            return {"ref": rh.head_of(repo, ref), "steps": steps, "content_commit": commit}
+        steps.append({"commit": commit, "role": role})
+        commit = rh.parents(repo, commit)[0]
+
+
+# What a record is worth at a ref --------------------------------------------------------
+
+
+def relation(repo: Path, named: str, ref: str, inputs_moved: list[str] | None = None) -> dict:
+    """How the files of the commit a record names differ from those of `ref`.
+
+    `inputs_moved` is, for a kind that reads a known set of files, the ones of that set
+    that differ; None for a kind that reads the whole tree.
+    """
+    at = rh.head_of(repo, ref)
+    commit = resolve(repo, named)
+    if commit is None:
+        return {"class": "unknown", "holds": False, "named": named, "in_history": None}
+    in_history = (
+        subprocess.run(
+            ["git", "-C", str(repo), "merge-base", "--is-ancestor", commit, at],
+            capture_output=True,
+        ).returncode
+        == 0
+    )
+    paths = changed(repo, commit, at)
+    by = {k: [p for p in paths if path_class(p) == k] for k in ("record", "registration", None)}
+    other = by[None]
+    if commit == at:
+        cls = "exact"
+    elif not paths:
+        cls = "same-content"
+    elif not other:
+        cls = "evidence-only"
+    elif inputs_moved is not None and not inputs_moved:
+        cls = "inputs-equal"
+    else:
+        cls = "stale"
+    out = {
+        "class": cls,
+        "holds": cls in HOLDS and in_history,
+        "named": named,
+        "commit": commit,
+        "in_history": in_history,
+        "records_moved": by["record"],
+        "registration_moved": by["registration"],
+        "other_moved": len(other),
+        "other_moved_first": other[:SHOWN],
+    }
+    if inputs_moved is not None:
+        out["inputs_moved"] = inputs_moved
+    return out
+
+
+# The kinds of record --------------------------------------------------------------------
+
+
+def _fresh(body: dict) -> dict:
+    passed = (
+        body.get("verdict") == "reproduced"
+        and body.get("exit_status") == 0
+        and body.get("source_worktree_dirty") is False
+    )
+    return {
+        "commit": body.get("commit"),
+        "passed": passed,
+        "verdict": body.get("verdict"),
+        "says": f"{len(body.get('scope') or [])} steps"
+        + (
+            f", not requested: {', '.join(body['not_requested'])}"
+            if body.get("not_requested")
+            else ""
+        )
+        + ("; made from a working copy with changes" if body.get("source_worktree_dirty") else ""),
+    }
+
+
+def _rig(body: dict) -> dict:
+    integrity = body.get("integrity") or {}
+    codes = body.get("agent_exit_codes") or {}
+    passed = (
+        integrity.get("ok") is True
+        and bool(codes)
+        and not any(codes.values())
+        and body.get("source_worktree_dirty") is False
+    )
+    return {
+        "commit": body.get("commit"),
+        "passed": passed,
+        "verdict": "passed" if passed else "not passed",
+        "says": f"integrity ok: {integrity.get('ok')}",
+    }
+
+
+def _profile(body: dict) -> dict:
+    runs = body.get("runs") or {}
+    memo, no_memo, cmp = runs.get("memo") or {}, runs.get("no_memo"), body.get("comparison")
+    passed = (
+        memo.get("ok") is True
+        and (body.get("validator") or {}).get("failed") == []
+        and body.get("commit_at_start") == body.get("commit")
+        and (cmp is None or cmp.get("same_outcomes") is True)
+    )
+    return {
+        "commit": body.get("commit"),
+        "passed": passed,
+        "verdict": "passed" if passed else "not passed",
+        "says": "the run with the memo"
+        + (" alone" if no_memo is None else " and the run without it")
+        + "; whether the record agrees with itself is `make dataset-tests-profile-check`'s to say",
+    }
+
+
+def _ci(body: dict) -> dict:
+    run = body.get("run") or {}
+    passed = run.get("conclusion") == "success"
+    return {
+        "commit": run.get("commit"),
+        "passed": passed,
+        "verdict": run.get("conclusion"),
+        "says": f"hosted run {run.get('id')}, attempt {run.get('attempt')}",
+    }
+
+
+def _rig_moved(repo: Path, body: dict, commit: str | None, at: str) -> list[str] | None:
+    return changed(repo, commit, at, *RIG_PATHS) if commit else None
+
+
+def _profile_moved(repo: Path, body: dict, commit: str | None, at: str) -> list[str] | None:
+    """The files the record holds a hash of whose bytes at `at` are others. Read from the
+    record, so it answers when the record's commit is not in the clone."""
+    moved = []
+    for rel, then in sorted((body.get("inputs") or {}).items()):
+        r = subprocess.run(["git", "-C", str(repo), "show", f"{at}:{rel}"], capture_output=True)
+        if r.returncode != 0 or hashlib.sha256(r.stdout).hexdigest() != then:
+            moved.append(rel)
+    return moved
+
+
+KINDS: dict[str, dict] = {
+    "repro-fresh": {
+        "pattern": "tests/fixtures/repro/fresh_clone*.json",
+        "read": _fresh,
+        "inputs": None,
+        "required": True,
+        "at_holder": True,
+        "tree_path": "tests/fixtures/repro/fresh_clone_lanes_{short}.json",
+    },
+    "rig-smoke": {
+        "pattern": "tests/fixtures/repro/rig_smoke_*.json",
+        "read": _rig,
+        "inputs": _rig_moved,
+        "required": True,
+        "at_holder": False,
+        "tree_path": "tests/fixtures/repro/rig_smoke_{short}.json",
+    },
+    "dataset-profile": {
+        "pattern": "artifacts/dataset_tests/profile.json",
+        "read": _profile,
+        "inputs": _profile_moved,
+        "required": True,
+        "at_holder": False,
+        "tree_path": "artifacts/dataset_tests/profile.json",
+    },
+    # Read when on file, never asked for: a hosted run is of a commit that was sent, and
+    # this script sends nothing.
+    "ci-run": {
+        "pattern": "tests/fixtures/ci/runs/*.json",
+        "read": _ci,
+        "inputs": None,
+        "required": False,
+        "at_holder": True,
+        "tree_path": None,
+    },
+}
+RUNNABLE = tuple(k for k, v in KINDS.items() if v["tree_path"])
+
+
+def records_at(repo: Path, ref: str, kind: str) -> dict[str, dict]:
+    """The records of one kind in the commit `ref`: read from git, not the working copy."""
+    pattern = KINDS[kind]["pattern"]
+    names = _git(repo, "ls-tree", "-r", "--name-only", "-z", ref, "--", str(Path(pattern).parent))
+    out = {}
+    for path in sorted(p for p in names.split("\0") if p):
+        if fnmatchcase(path, pattern) and path.count("/") == pattern.count("/"):
+            try:
+                out[path] = json.loads(_git(repo, "show", f"{ref}:{path}"))
+            except json.JSONDecodeError:
+                out[path] = {}
+    return out
+
+
+def read_record(repo: Path, kind: str, body: dict, ref: str) -> dict:
+    spec, at = KINDS[kind], rh.head_of(repo, ref)
+    facts = spec["read"](body)
+    named = str(facts["commit"] or "")
+    commit = resolve(repo, named) if named else None
+    moved = spec["inputs"](repo, body, commit, at) if spec["inputs"] else None
+    rel = relation(repo, named, ref, moved) if named else {"class": "unknown", "holds": False}
+    if (
+        rel["class"] == "unknown"
+        and moved is not None
+        and not moved
+        and spec["inputs"] is _profile_moved
+    ):
+        # The hashes are in the record: they hold against the ref without the commit. But
+        # a commit no reader can fetch is not in the history, so the record does not hold.
+        rel["inputs_moved"] = moved
+    return {**facts, "relation": rel, "counts": bool(rel["holds"] and facts["passed"])}
+
+
+def status(repo: Path = ROOT, ref: str = "HEAD") -> dict:
+    """Every record on file at `ref` and what it is worth there. `ok` needs a holder and,
+    for each kind that is asked for, a record that holds and passed."""
+    at, walked = rh.head_of(repo, ref), chain(repo, ref)
+    kinds, missing = {}, []
+    for kind, spec in KINDS.items():
+        found = {
+            path: read_record(repo, kind, body, ref)
+            for path, body in records_at(repo, ref, kind).items()
+        }
+        counting = sorted(p for p, r in found.items() if r["counts"])
+        failed_here = sorted(
+            p for p, r in found.items() if r["relation"]["holds"] and not r["passed"]
+        )
+        kinds[kind] = {
+            "required": spec["required"],
+            "counting": counting,
+            "held_and_not_passed": failed_here,
+            "records": found,
+        }
+        if spec["required"] and not counting:
+            missing.append(kind)
+    is_holder = bool(walked["steps"]) and walked["steps"][0]["role"] == "holder"
+    return {
+        "schema": SCHEMA,
+        "ref": at,
+        "is_holder": is_holder,
+        "releases": rh.release_commit(repo, ref),
+        "chain": walked,
+        "kinds": kinds,
+        "missing": missing,
+        "ok": is_holder and not missing,
+    }
+
+
+def status_lines(report: dict) -> list[str]:
+    lines = [
+        f"evidence: {report['ref'][:12]} "
+        + (
+            f"is a holder of {report['releases'][:12]}"
+            if report["is_holder"]
+            else "is not a holder"
+        )
+    ]
+    for step in report["chain"]["steps"]:
+        lines.append(f"evidence:   {step['commit'][:12]} {step['role']}")
+    lines.append(f"evidence:   {report['chain']['content_commit'][:12]} the last commit of work")
+    for kind, k in report["kinds"].items():
+        asked = "" if k["required"] else " (not asked for)"
+        lines.append(
+            f"evidence: {kind}{asked}: {len(k['counting'])} of {len(k['records'])} hold and passed"
+        )
+        for path, r in k["records"].items():
+            rel = r["relation"]
+            if not rel["holds"] and (k["counting"] or not k["required"]):
+                continue  # records of earlier trees: counted above, listed only when a
+                # kind that is asked for has nothing else
+            what = f"  {path}: of {str(r['commit'])[:12]}, {rel['class']}"
+            if rel.get("in_history") is False:
+                what += ", its commit is not in the history (does not hold)"
+            moved = rel.get("records_moved", []) + rel.get("registration_moved", [])
+            if rel["class"] == "evidence-only":
+                what += f" ({len(moved)} paths: {', '.join(moved[:SHOWN])})"
+            if rel["class"] == "inputs-equal":
+                what += f" ({rel['other_moved']} other paths moved, none it reads)"
+            if rel["class"] == "stale":
+                moved = rel.get("inputs_moved") or rel["other_moved_first"]
+                n = len(rel.get("inputs_moved") or []) or rel["other_moved"]
+                what += f" ({n} paths it read moved: {', '.join(moved[:3])}"
+                what += ", ...)" if n > 3 else ")"
+            lines.append(f"evidence: {what}; {r['verdict']}; {r['says']}")
+        for path in k["held_and_not_passed"]:
+            lines.append(f"evidence:   {path} is of this tree and did not pass")
+    for kind in report["missing"]:
+        lines.append(f"evidence: no record of {kind} that holds at this commit and passed")
+    return lines
+
+
+# The note of the runs -------------------------------------------------------------------
+
+
+def git_dir(repo: Path) -> Path:
+    return (repo / _git(repo, "rev-parse", "--git-common-dir").strip()).resolve()
+
+
+def ledger_path(repo: Path) -> Path:
+    return git_dir(repo) / LEDGER_NAME
+
+
+def dirty(repo: Path) -> list[str]:
+    out = _git(repo, "status", "--porcelain", "-z", "--untracked-files=all")
+    return sorted(e[3:] for e in out.split("\0") if e)
+
+
+class Ledger:
+    """What was run at one tree, attempt by attempt, kept beside the clone's git files."""
+
+    def __init__(self, repo: Path, body: dict):
+        self.repo, self.body = repo, body
+
+    @classmethod
+    def open(cls, repo: Path, new: bool = False) -> Ledger:
+        head, path = rh.head_of(repo), ledger_path(repo)
+        digest = rm.content_digest(repo, head)
+        if path.exists():
+            body = json.loads(path.read_text())
+            if body.get("schema") == SCHEMA and body.get("content_sha256") == digest:
+                return cls(repo, body)
+            if not new:
+                raise EvidenceError(
+                    f"the note of the runs is of {str(body.get('commit'))[:12]}, whose files are "
+                    f"not HEAD's: nothing of it is used. --new moves it aside and starts one."
+                )
+            aside = path.with_name(
+                f"{path.name}.{str(body.get('content_sha256'))[:12]}.{int(time.time())}"
+            )
+            path.rename(aside)
+            print(f"evidence: the note of another tree is now {aside.name}")
+        body = {
+            "schema": SCHEMA,
+            "what": "The runs made at one tree for scripts/release_evidence.py. Not a record: "
+            "the records are the files it names.",
+            "commit": head,
+            "content_sha256": digest,
+            "started_utc": _utc(),
+            "kinds": {},
+        }
+        ledger = cls(repo, body)
+        ledger.save()
+        return ledger
+
+    def save(self) -> None:
+        path = ledger_path(self.repo)
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_text(json.dumps(self.body, indent=1) + "\n")
+        tmp.replace(path)
+
+    @property
+    def scratch(self) -> Path:
+        return git_dir(self.repo) / SCRATCH_NAME / self.body["content_sha256"][:12]
+
+    def attempts(self, kind: str) -> list[dict]:
+        return self.body["kinds"].setdefault(kind, {"attempts": []})["attempts"]
+
+    def last(self, kind: str) -> dict | None:
+        return (self.attempts(kind) or [None])[-1]
+
+    def file_holds(self, attempt: dict) -> bool:
+        """The file the attempt wrote is on disk with the bytes the note has."""
+        f = attempt.get("file")
+        return bool(f) and Path(f).is_file() and _sha256(Path(f)) == attempt.get("sha256")
+
+
+def command(kind: str, out: Path, scratch: Path, n: int) -> list[str]:
+    """The command of one run. Every path it writes is under `scratch`, outside the tree."""
+    if kind == "repro-fresh":
+        cmd = ["uv", "run", "python", "scripts/fresh_clone_repro.py", "--lanes"]
+        cmd += ["--keep", str(scratch / f"clone-{n}"), "--report", str(out)]
+        cmd += ["--logs", str(scratch / f"logs-{n}")]
+        if out.with_name(out.name + ".partial").exists():
+            cmd.append("--resume")
+        return cmd
+    if kind == "rig-smoke":
+        return [
+            "make",
+            "rig-smoke-record",
+            f"RIG_RECORD_OUT={out}",
+            f"RIG_RECORD_LOG={scratch / f'rig-smoke-{n}.log'}",
+        ]
+    if kind == "dataset-profile":
+        cmd = ["uv", "run", "--group", "dataset", "python", "scripts/dataset_tests_profile.py"]
+        return [
+            *cmd,
+            "--out",
+            str(out),
+            "--progress",
+            str(scratch / f"dataset-profile-{n}.progress.json"),
+        ]
+    raise EvidenceError(f"{kind} is not a kind this script runs")
+
+
+def run_problems(repo: Path, kind: str) -> list[str]:
+    """Why a run is not started."""
+    found = []
+    if kind not in RUNNABLE:
+        return [f"{kind} is not one of {', '.join(RUNNABLE)}"]
+    if rh.in_progress(repo):
+        found.append(f"{', '.join(rh.in_progress(repo))} in progress")
+    paths = dirty(repo)
+    if paths:
+        found.append(
+            f"the working copy has {len(paths)} changes ({', '.join(paths[:5])}): a record names a "
+            "commit, and the runs write nothing into the tree"
+        )
+    if KINDS[kind]["at_holder"] and not rh.holders_of(repo):
+        found.append(
+            "HEAD is not a holder: `make validate` fails here on the two holder tests, so the "
+            "report would be `failed` whatever else is true (D188). `make release-holder` first"
+        )
+    return found
+
+
+def run(
+    repo: Path,
+    kind: str,
+    again: bool = False,
+    new: bool = False,
+    dry_run: bool = False,
+    runner: Callable[[list[str], Path], int] | None = None,
+    say: Callable[[str], None] = print,
+) -> int:
+    problems = run_problems(repo, kind)
+    if problems:
+        for line in problems:
+            say(f"evidence: {line}")
+        return 2
+    existed = ledger_path(repo).exists()
+    ledger = Ledger.open(repo, new)
+    head, last = rh.head_of(repo), ledger.last(kind)
+    if last and last["state"] == "ended" and not again:
+        say(
+            f"evidence: {kind} ended at this tree (attempt {last['n']}, exit {last['returncode']}, "
+            f"{last.get('verdict')}). It is not run again without --again, and the attempt "
+            "stays in the note."
+        )
+        return 0 if last.get("passed") else 1
+    if last and last["state"] != "ended":
+        attempt = last
+        attempt["taken_up_utc"] = attempt.get("taken_up_utc", []) + [_utc()]
+        say(f"evidence: taking up attempt {attempt['n']} of {kind}, which did not end")
+    else:
+        attempt = {"n": len(ledger.attempts(kind)) + 1, "state": "running", "started_utc": _utc()}
+        attempt["commit"] = head
+        ledger.attempts(kind).append(attempt)
+    out = ledger.scratch / f"{kind}-{attempt['n']}.json"
+    cmd = command(kind, out, ledger.scratch, attempt["n"])
+    attempt["command"] = cmd
+    say(f"evidence: {' '.join(cmd)}")
+    if dry_run:
+        if not existed:
+            ledger_path(repo).unlink()
+        return 0
+    ledger.scratch.mkdir(parents=True, exist_ok=True)
+    attempt["state"] = "running"
+    ledger.save()
+    runner = runner or (lambda c, cwd: subprocess.run(c, cwd=cwd).returncode)
+    try:
+        code = runner(cmd, repo)
+    except KeyboardInterrupt:
+        attempt["state"] = "stopped"
+        ledger.save()
+        say(f"evidence: {kind} stopped; `run {kind}` takes it up")
+        return 3
+    attempt["returncode"] = code
+    attempt["ended_utc"] = _utc()
+    if rh.head_of(repo) != head or dirty(repo):
+        attempt["state"] = "stopped"
+        attempt["why"] = "HEAD moved or the working copy changed while it ran"
+        ledger.save()
+        say(f"evidence: {attempt['why']}: the run is of no one commit and is not kept as ended")
+        return 3
+    if out.with_name(out.name + ".partial").exists() and not out.exists():
+        attempt["state"] = "stopped"
+        ledger.save()
+        say(
+            f"evidence: {kind} left a partial report, which is never a pass; "
+            f"`run {kind}` takes it up"
+        )
+        return 3
+    attempt["state"] = "ended"
+    attempt["passed"], attempt["verdict"] = False, "no record written"
+    if out.is_file():
+        facts = KINDS[kind]["read"](json.loads(out.read_text()))
+        named = resolve(repo, str(facts["commit"] or ""))
+        of_this_tree = named is not None and not changed(repo, named, head)
+        attempt.update(file=str(out), sha256=_sha256(out), record_commit=facts["commit"])
+        attempt["verdict"] = facts["verdict"] if of_this_tree else "of another tree"
+        attempt["passed"] = bool(facts["passed"] and of_this_tree and code == 0)
+    ledger.save()
+    say(f"evidence: {kind} attempt {attempt['n']} ended: exit {code}, {attempt['verdict']}")
+    return 0 if attempt["passed"] else 1
+
+
+def collect(repo: Path, say: Callable[[str], None] = print) -> int:
+    """Copy the last ended attempt of each kind into the tree, and name every other one."""
+    ledger = Ledger.open(repo)
+    short = _git(repo, "rev-parse", "--short=7", ledger.body["commit"]).strip()
+    copied, left, pending = [], [], []
+    for kind in RUNNABLE:
+        ended = [a for a in ledger.attempts(kind) if a["state"] == "ended"]
+        if not ended or ledger.attempts(kind)[-1]["state"] != "ended":
+            pending.append(kind)
+        for a in ended[:-1]:
+            left.append(
+                f"{kind} attempt {a['n']} (exit {a['returncode']}, {a['verdict']}): {a.get('file')}"
+            )
+        if not ended:
+            continue
+        a = ended[-1]
+        if not a.get("file"):
+            left.append(f"{kind} attempt {a['n']} (exit {a['returncode']}) wrote no record")
+            continue
+        if not ledger.file_holds(a):
+            raise EvidenceError(f"{a['file']} is not the file attempt {a['n']} of {kind} wrote")
+        dest = repo / KINDS[kind]["tree_path"].format(short=short)
+        tracked = _try(repo, "ls-files", "--error-unmatch", str(dest.relative_to(repo))) is not None
+        if dest.exists() and not tracked and _sha256(dest) != a["sha256"]:
+            raise EvidenceError(
+                f"{dest.relative_to(repo)} exists and is another file: not written over"
+            )
+        if dest.exists() and tracked and kind != "dataset-profile" and _sha256(dest) != a["sha256"]:
+            raise EvidenceError(f"{dest.relative_to(repo)} is a record on file: not written over")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(a["file"], dest)
+        copied.append(str(dest.relative_to(repo)))
+        say(f"evidence: {dest.relative_to(repo)} is attempt {a['n']} of {kind}: {a['verdict']}")
+    for line in left:
+        say(f"evidence: not copied, and to be said where the record is registered: {line}")
+    for kind in pending:
+        say(f"evidence: {kind} has no attempt that ended: `run {kind}`")
+    say("evidence: now register what was copied, by hand, in the paths `commit` allows:")
+    say("evidence:   make repro-runs; make dataset-tests-profile-doc; the rig record's name in")
+    say(
+        "evidence:   docs/REPRODUCE.md and tests/test_repro_record.py; "
+        "an entry in docs/DECISIONS.md"
+    )
+    return 0 if copied and not pending else 1
+
+
+def commit_problems(repo: Path) -> list[str]:
+    """Why the working copy is not committed as an evidence commit."""
+    found, paths = [], dirty(repo)
+    if rh.branch_of(repo) is None:
+        found.append("HEAD is on no branch")
+    if rh.in_progress(repo):
+        found.append(f"{', '.join(rh.in_progress(repo))} in progress")
+    other = [p for p in paths if not path_class(p)]
+    if other:
+        found.append(
+            f"{len(other)} changes outside the paths of evidence: {', '.join(other[:SHOWN])}"
+        )
+    records = [p for p in paths if path_class(p) == "record"]
+    if not records:
+        found.append("no record of a run is added or changed")
+    head = rh.head_of(repo)
+    for rel in records:
+        kind = next((k for k, s in KINDS.items() if fnmatchcase(rel, s["pattern"])), None)
+        if kind is None or not (repo / rel).is_file():
+            continue
+        try:
+            named = str(KINDS[kind]["read"](json.loads((repo / rel).read_text()))["commit"] or "")
+        except json.JSONDecodeError:
+            found.append(f"{rel} is not JSON")
+            continue
+        commit = resolve(repo, named) if named else None
+        if commit is None or changed(repo, commit, head):
+            found.append(
+                f"{rel} is of {named[:12] or 'no commit'}, whose files are not HEAD's: an evidence "
+                "commit holds records of the commit it is made on"
+            )
+    return found
+
+
+def commit(repo: Path, say: Callable[[str], None] = print) -> int:
+    problems = commit_problems(repo)
+    if problems:
+        for line in problems:
+            say(f"evidence: {line}")
+        return 1
+    before, paths = rh.head_of(repo), dirty(repo)
+    _git(repo, "add", "--", *paths)
+    message = (
+        f"evidence: the records of the runs at {before[:7]}, and their registration, "
+        f"alone ({DECISION})"
+    )
+    _git(repo, "commit", "-q", "-m", message, "--", *paths)
+    made = rh.head_of(repo)
+    if not evidence_only(repo, made) or rh.parents(repo, made) != [before]:
+        _git(repo, "reset", "--soft", before)
+        say("evidence: the commit was not one of records alone and is taken back")
+        return 1
+    say(
+        f"evidence: {made[:12]} holds {len(paths)} paths and nothing else. "
+        "Next: make release-holder"
+    )
+    return 0
+
+
+# Where HEAD is in the order -------------------------------------------------------------
+
+
+def stage(repo: Path) -> dict:
+    paths = dirty(repo)
+    walked, report = chain(repo), status(repo)
+    top = walked["steps"][0]["role"] if walked["steps"] else None
+    if paths and all(path_class(p) for p in paths):
+        name = "collected"
+    elif paths:
+        name = None
+    elif top is None:
+        name = "content"
+    elif top == "evidence":
+        name = "evidence"
+    elif report["ok"]:
+        name = "final"
+    else:
+        name = "runs"
+    return {"stage": name, "dirty": paths, "chain": walked, "status": report}
+
+
+def plan_lines(repo: Path) -> list[str]:
+    here = stage(repo)
+    lines = [f"evidence: the order ({DECISION}); HEAD {here['chain']['ref'][:12]}"]
+    for name, where, then in ORDER:
+        lines.append(f"evidence: {'->' if name == here['stage'] else '  '} {where}: {then}")
+    if here["stage"] is None:
+        other = [p for p in here["dirty"] if not path_class(p)]
+        lines.append(
+            f"evidence: the working copy has {len(other)} changes that are not records: "
+            "commit the work first"
+        )
+    if here["stage"] == "runs":
+        pending = here["status"]["missing"]
+        lines.append(f"evidence: to run here: {', '.join(pending)}")
+        lines += [
+            f"evidence:   uv run python scripts/release_evidence.py run {k}"
+            for k in pending
+            if k in RUNNABLE
+        ]
+        lines.append("evidence:   uv run python scripts/release_evidence.py collect")
+    if here["stage"] == "final":
+        lines.append("evidence: every kind asked for has a record that holds here and passed")
+    return lines
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    sub = ap.add_subparsers(dest="what", required=True)
+    s = sub.add_parser("status")
+    s.add_argument("--ref", default="HEAD")
+    s.add_argument("--json", action="store_true")
+    sub.add_parser("plan")
+    r = sub.add_parser("run")
+    r.add_argument("kind", choices=RUNNABLE)
+    r.add_argument("--again", action="store_true", help="another attempt at a kind that ended")
+    r.add_argument("--new", action="store_true", help="move the note of another tree aside")
+    r.add_argument("--dry-run", action="store_true", help="print the command, run nothing")
+    sub.add_parser("collect")
+    sub.add_parser("commit")
+    args = ap.parse_args(argv)
+    try:
+        if args.what == "status":
+            report = status(ROOT, args.ref)
+            print(json.dumps(report, indent=1) if args.json else "\n".join(status_lines(report)))
+            return 0 if report["ok"] else 1
+        if args.what == "plan":
+            print("\n".join(plan_lines(ROOT)))
+            return 0
+        if args.what == "run":
+            return run(ROOT, args.kind, args.again, args.new, args.dry_run)
+        if args.what == "collect":
+            return collect(ROOT)
+        return commit(ROOT)
+    except (EvidenceError, rh.HolderError) as e:
+        print(f"evidence: {e}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
