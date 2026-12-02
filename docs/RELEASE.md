@@ -436,6 +436,49 @@ what is released:
   against GitHub after the host stops serving the run (`make post-holder-live` while it
   does). `docs/CI-RUNS.md` lists none of these runs: the page is a file of the release.
 
+#### The folder, attacked (D214)
+
+The folder is the one place a commit on top of a holder may write, so each way of
+writing something else there was tried on a toy repository
+(`tests/test_post_holder_adversarial.py`). The ones below passed as a holder that
+checks before D214 and are refused now. No check was loosened; every record committed
+before D214 passes as it is.
+
+- **A record with one more key.** `scripts/ci_runs.py`'s check holds a record of a run to
+  agree with itself, not to its keys: a record with a key the script never writes, of
+  any size, was passed, and could hold a file of source outside the content hash. A
+  record now has the keys `--fetch` writes and no other at every level, strings of one
+  printable line, finite numbers, and a bound on its bytes
+  (`post_holder_record.shape_problems`). The two bounds are conventions of the script.
+- **Two records in one commit, or the second before the first.** A chain in the tree
+  that was never written as one. Each record is added by a commit after the one that
+  added the record it names.
+- **A history git was told to read otherwise.** With `git replace` or a file of grafts in
+  the clone, the commit that removed a record is read as another and no command reaches
+  it. Such a clone is refused, whether or not its tree holds an observation. A push
+  sends neither, so this is a check of the clone at hand.
+- **A record of the last release removed or rewritten as ordinary work.** That folder is
+  content of the next release, so no hash the next holder compared moved, and the
+  holder read the history of its own folder only. A holder is now held to every folder,
+  `make release-holder-preflight` says so before a build, and `make release-holder`
+  builds nothing there.
+- **An entry that is no file** (a commit of another repository under a record's name) was
+  refused by an exception; it is refused with its mode, as a link is.
+
+**Removal.** There is none. A commit that removes or changes a record is refused and is
+never made good by a later one: not by a revert, not by the same bytes added again, not
+by a new record in its place, not by a new release on top. Every holder of that history
+fails from then on, and so does `make test`. The way back is a branch without the
+commit, which is possible until it is sent. After that it takes a rewritten history or
+a dated decision that changes the rule; the script has no switch for either.
+
+**What is still passed, and is asserted as passing.** A record forged whole, in the
+script's bytes, of a run that never was: only `make post-holder-live` says otherwise,
+while the host keeps the run. A last record rewritten in a commit that was amended or
+dropped before it was sent: no later record names it and no history holds the commit.
+What fits in the strings the script does write (names of jobs, steps and tests), one
+bounded line each.
+
 `make dataset` ends in `scripts/publish_dataset.py --dry-run`, which runs the dataset
 tests, the validator and the privacy scan itself, lists every file that would go up, and
 exits 1 if a real upload would refuse (a card not built from a clean HEAD).
