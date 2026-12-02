@@ -336,6 +336,7 @@ What can be rerun from a clone, and what it needs:
 | `make two-list-exact-surface-check` | that the README's limitation on the two-list interval and point 5 of `docs/SIM-FINDINGS.md` are what that record gives, figure for figure (D192, post hoc) | `uv`; no key, no network, no archive |
 
 | `make two-list-dependence-check` | what those intervals and the floor cover when the two lists are not independent: an odds ratio between them, loss that depends on the action, the simulator's dependent scenarios; every table listed and nothing simulated (D193, post hoc; `docs/TWO-LIST-DEPENDENCE.md`) | `uv`; no key, no network, no archive |
+| `make two-list-blocks-mnar-check` | what blocks, one burst and a class of action both lists lose do to those intervals and the floor, and what a dependence between the lists can and cannot explain of study 5's scored runs, each given its own margins; every table listed and nothing simulated (D201, post hoc; `docs/TWO-LIST-BLOCKS-MNAR.md`) | `uv`; no key, no network, no archive |
 | `uv run python scripts/study5_lock_envelope.py --check` | what separates this tree's `uv.lock` from the one study 5 registered, and that it is inside the declared envelope (D171) | `uv`; no key, no network, no tag |
 | `scripts/study5_recompute.py --archive ...` | study 5's registered analysis and verdicts from the deposited raw runs, compared with the sealed ones (D140) | the release's raw-run archive, not in a clone; no key |
 
