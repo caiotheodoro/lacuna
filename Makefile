@@ -7,7 +7,7 @@ export COPYFILE_DISABLE := 1
 # What privacy-gate greps for. scripts/hygiene.py holds the same shapes, and
 # tests/test_hygiene.py holds both to one planted corpus.
 KEY_SHAPES := (sk-[A-Za-z0-9]{20,}|sk-(ant|proj|or-v1|svcacct|admin)-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{20,}|A[KS]IA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abposr]-[A-Za-z0-9-]{10,}|gsk_[A-Za-z0-9]{40,}|xai-[A-Za-z0-9]{40,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)
-.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares rig-smoke-record rig-status release-holder release-holder-status sim-gate-decision sim-gate-decision-check
+.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares rig-smoke-record rig-status release-holder release-holder-status sim-gate-decision sim-gate-decision-check hosted-run-record hosted-run-record-check
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -168,6 +168,13 @@ validate: ## Exit condition.
 	$(MAKE) lint
 	$(MAKE) test
 	$(MAKE) privacy-gate
+
+hosted-run-record: ## Read one finished run of the workflow from GitHub, RUN=<run id>, and write tests/fixtures/ci/hosted_run_<id>.json: the run, its jobs, the digests of the share reports' archives, the reports without loss, named lines of the logs, and a collection of the run's commit made here (D178). Needs the network, the run's commit in this clone, and the reports still on the host (14 days); a token in GITHUB_TOKEN if the host asks for one, sent to its API only. Uploads nothing. Not part of validate.
+	@case "$(RUN)" in ''|*[!0-9]*) echo "hosted-run-record: RUN must be a run id, got '$(RUN)'" >&2; exit 2;; esac
+	uv run python scripts/hosted_run_record.py fetch $(RUN) --collect-here
+
+hosted-run-record-check: ## Fail unless every committed record of a hosted run holds together: each share report written again byte for byte, the check CI's last job runs giving on them what the record states, the verdict the one its fields give. No network. `make test` holds the same (tests/test_hosted_run_record.py).
+	uv run python scripts/hosted_run_record.py check
 
 validate-shares: ## `make validate` with its test step already run elsewhere in shares (`make test-share`, once per share, on any machines): lint, the check that the shares are the whole of `make test` and green, privacy-gate. What CI's last job runs (D170).
 	$(MAKE) lint
