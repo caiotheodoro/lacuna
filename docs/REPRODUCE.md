@@ -414,6 +414,11 @@ does `tests/test_study5_dependence.py` for one figure of D145's artifact that ha
 single tie and that no kernel tried has moved. Not checked: an arm64 machine, macOS,
 another numpy, a BLAS that is not OpenBLAS, and CI.
 
+Those were tried afterwards, on GitHub's hosted runners and not on a machine of the
+project's (D178, post hoc): `tests/fixtures/repro/study5_dependence2_envs.json` is the
+record, `scripts/study5_dependence2_envs.py --check` reads it, and
+`.github/workflows/kernel-envelope.yml`, which is no gate, makes the runs again.
+
 ## `uv.lock` against the lock file study 5 registered (D171, post hoc)
 
 The registration gives a SHA-256 for `uv.lock`, and this tree's file has another: the

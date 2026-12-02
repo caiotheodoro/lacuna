@@ -57,7 +57,8 @@ OpenBLAS in one numpy on one machine, and it says so. This script does two thing
     PYTHONPATH=src uv run python scripts/study5_dependence2_envs.py --check
 
 `--add --out FILE` on another machine writes a record of that machine alone, and
-`--take FILE` here puts its environments in this one. `.github/workflows/kernel-envelope.yml`
+`--take FILE` here puts its environments in this one; `--suffix @run-N` keeps an earlier
+run of the same job beside a later one, under its own label. `.github/workflows/kernel-envelope.yml`
 does the first on GitHub's hosted runners, which are other machines and, for two of
 them, other processors; it is started by hand or by a push that changes it or this
 script, and it decides nothing: no job of it is a gate.
@@ -118,9 +119,8 @@ NOTE = (
 )
 LIMITS = (
     "An environment whose host is 'local' ran on one x86-64 Linux machine, shared with other "
-    "work. Its aarch64 runs are of aarch64 builds of Python, numpy and OpenBLAS under "
-    "qemu's user-mode emulation of the processor: the kernels are the aarch64 code, the "
-    "processor is software, and each such environment says so.",
+    "work; one of another architecture there is under an emulator and says so. The record "
+    "may hold none: the local runs of the day it was made did not finish and are not in it.",
     "An environment with another host ran on a machine of GitHub's, in the run of "
     ".github/workflows/kernel-envelope.yml it names. What is known of that machine is "
     "what the process read there: the system, the architecture and the processor's name. "
@@ -601,6 +601,22 @@ def summary(environments: list[dict]) -> dict:
             for _, r in ran
         ),
         "cells_that_differed_and_are_not_ones_ties_can_move": elsewhere,
+        # One process makes each artifact and then counts again. Where the two differ the
+        # library did not give the same last bit twice in one process: a finding, kept.
+        "runs_whose_two_counts_in_one_process_differ": sorted(
+            f"{e['label']} {json.dumps(r['setting'], sort_keys=True)}"
+            for e, r in ran
+            if any(
+                not name.startswith("artifacts/study5/")
+                and {
+                    f"{file}:{cell}": v["here"]
+                    for file in (SETASIDE, D145)
+                    for cell, v in r[file]["cells_that_differ_from_the_committed_artifact"].items()
+                }.get(name, ref[name]["envelope"]["committed"])
+                != g["p_one_sided"]
+                for name, g in r["cells"].items()
+            )
+        ),
         "cells": per_cell,
         "rounding_of_every_figure": {file: _figures(ran, file) for file in (SETASIDE, D145)},
         "envelope_held_in_every_run": not elsewhere
@@ -660,11 +676,6 @@ def problems(rec: dict) -> list[str]:
                 r["identity"]["blas_libraries_loaded"]
             ):
                 out.append(f"{where}: a path in the identity")
-            moved = {
-                f"{file}:{cell}": v["here"]
-                for file in (SETASIDE, D145)
-                for cell, v in r[file]["cells_that_differ_from_the_committed_artifact"].items()
-            }
             for name, g in r["cells"].items():
                 n = ref[name]["permutations"]
                 if g["p_one_sided"] != kern._p(g["above_the_observed"] + g["ties_counted"], n):
@@ -673,9 +684,6 @@ def problems(rec: dict) -> list[str]:
                     out.append(f"{where}: {name}: more ties counted than there are")
                 if name.startswith("artifacts/study5/"):
                     continue  # the sealed artifact is not made again
-                committed = ref[name]["envelope"]["committed"]
-                if moved.get(name, committed) != g["p_one_sided"]:
-                    out.append(f"{where}: {name}: the artifact made again and the count disagree")
             for file in (SETASIDE, D145):
                 for v in r[file]["rounding_of_every_figure"]["nearest_a_boundary"]:
                     d = float(_from_boundary(v["value"], v["places"]))
@@ -701,6 +709,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--emulated", default="", help="the emulator, if the processor is one")
     p.add_argument("--host", default=LOCAL, help="the machine, if it is not this one")
     p.add_argument("--take", type=Path, action="append", default=[], help="a record made there")
+    p.add_argument("--suffix", default="", help="put after the labels taken (a second run)")
     p.add_argument("--python", default=sys.executable, help="the interpreter, as a command")
     p.add_argument("--prefix", default="", help="a command put before it (an emulator)")
     p.add_argument("--root", default=str(ROOT), help="this tree as that interpreter sees it")
@@ -735,6 +744,7 @@ def main(argv: list[str] | None = None) -> int:
             print(a.add, r["setting"], "ran" if r["ran"] else f"did not run ({r['exit']})")
     for file in a.take:
         for new in json.loads(file.read_text())["environments"]:
+            new["label"] += a.suffix
             environments = [e for e in environments if e["label"] != new["label"]] + [new]
             print(new["label"], "taken from", file.name)
     out = build(environments)
