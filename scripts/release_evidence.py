@@ -5,8 +5,9 @@
                                              # each record of a run on file at REF: the
                                              # commit it ran, how that commit's files differ
                                              # from REF's, its verdict; exit 1 unless REF is
-                                             # a holder and each kind has a record that
-                                             # holds and passed
+                                             # a holder (with or without observations of
+                                             # it on top, D201) and each kind has a record
+                                             # that holds and passed
   uv run python scripts/release_evidence.py plan      # where HEAD is in the order, and the
                                                       # next step
   uv run python scripts/release_evidence.py run KIND [--again] [--dry-run]
@@ -38,6 +39,17 @@ The order (ORDER below; `plan` prints it with the ids of this clone):
        them (EVIDENCE_PATHS), and no other change. `collect`, the registration, `commit`.
   H2   the holder of E: `make release-holder` again. The tip.
 
+A commit of observations (D201, scripts/post_holder_record.py: the record of a hosted run
+at a holder, added on top of it under artifacts/release/observations/<the commit the
+holder releases>/) may follow H1 or H2, and the tip is a holder still. The walk here
+takes the holder's own word for it (`release_holder.release_commit`, `holders_of`): such
+a commit has the role `observation`, the folder is left out of every comparison at a ref
+that releases that commit, as the holder's content hash leaves it out, and `status` is
+ok only if scripts/post_holder_record.py passes the files. Observations of an earlier
+holder of the same chain (made after H1, before E) are in E's content: a record of H1 is
+`evidence-only` at H2 with those paths listed. Any other file of that folder is work.
+Until D214 the walk did not know these commits and called the wave-9 tip no holder.
+
 It costs the holder twice. Nothing cheaper leaves both a report that could pass and a tip
 that is a holder: the report must be of a holder, and must be in a commit after it.
 
@@ -49,8 +61,9 @@ and not the commit H2 releases. What is true of them is said in one word, read f
                  is a holder of the record's commit, or the reverse, or both hold the same
                  commit. A holder-only commit never changes a record's standing.
   evidence-only  they differ, beyond that, in EVIDENCE_PATHS alone: records of runs and
-                 the files that must change to register one. The paths are listed. The
-                 run did not see those changes; that is the whole of what it did not see.
+                 the files that must change to register one, and observations of a
+                 holder in the ref's own chain. The paths are listed. The run did not
+                 see those changes; that is the whole of what it did not see.
   inputs-equal   other files moved, and none the record's kind reads: for the rig the
                  four things its manifest hashes (RIG_PATHS), for the dataset profile the
                  files it holds hashes of. A report of a clone has no such list: it is of
@@ -82,8 +95,10 @@ record's own tests). `status` reads the records in the commit, not in the workin
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -95,6 +110,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import post_holder_record as phr  # noqa: E402
 import release_holder as rh  # noqa: E402
 import release_manifest as rm  # noqa: E402
 
@@ -134,6 +150,12 @@ RIG_PATHS = (
     "uv.lock",
 )
 HOLDS = ("exact", "same-content", "evidence-only", "inputs-equal")
+# A record of a hosted run at a holder (D201, scripts/post_holder_record.py): the folder
+# is named for the commit the holder releases, the file for the run.
+OBSERVATION = re.compile(re.escape(rm.OBSERVATIONS_DIR) + r"/([0-9a-f]{40})/[1-9][0-9]*\.json")
+# The roles of a commit that is a holder still: the commit of the two release records,
+# and a commit on top of it that adds observations of it.
+HELD = ("holder", "observation")
 SHOWN = 10
 
 # Where HEAD can be in the order, and the step that follows from there.
@@ -146,7 +168,11 @@ ORDER = (
     ("runs", "H1, a holder with no record of every run", "`run KIND` for each, then `collect`"),
     ("collected", "the records are in the working copy", "register them by hand, then `commit`"),
     ("evidence", "E, the commit of the records alone", "`make release-holder` again"),
-    ("final", "H2, a holder whose records hold and passed", "`make release-holder-verify`"),
+    (
+        "final",
+        "H2, a holder whose records hold and passed, with or without observations of it on top",
+        "`make release-holder-verify`",
+    ),
 )
 
 
@@ -191,35 +217,112 @@ def path_class(path: str) -> str | None:
     return "registration" if path in REGISTRATION else None
 
 
-def changed(repo: Path, a: str, b: str, *only: str) -> list[str]:
+def changed(repo: Path, a: str, b: str, *only: str, observed: str | None = None) -> list[str]:
     """The paths whose bytes or mode differ between two commits, the two release records
-    left out: those are the holder's, and say nothing of what a run read."""
+    left out: those are the holder's, and say nothing of what a run read.
+
+    `observed` is the full id of a release commit: the folder of the observations of its
+    holders is left out as well, as `release_manifest.content_digest` leaves it out for
+    the holder's own rule (D201), and no other folder of observations is.
+    """
     out = _git(repo, "diff", "--name-only", "-z", "--no-renames", a, b, "--", *only)
-    return sorted(p for p in out.split("\0") if p and p not in rm.RECORD_PATHS)
+    left_out = rm.observation_prefix(observed) if observed else None
+    return sorted(
+        p
+        for p in out.split("\0")
+        if p and p not in rm.RECORD_PATHS and not (left_out and p.startswith(left_out))
+    )
 
 
 def evidence_only(repo: Path, commit: str) -> bool:
-    """True if the commit has one parent and differs from it in EVIDENCE_PATHS alone, and
-    in at least one of them: a commit of records of runs."""
+    """True if the commit has one parent, differs from it in EVIDENCE_PATHS alone, and in
+    at least one record of a run: a commit of records of runs. A commit that changes
+    only the files that register one (a line of the log, say) is work."""
     ps = rh.parents(repo, commit)
     if len(ps) != 1:
         return False
-    paths = changed(repo, ps[0], commit)
-    return bool(paths) and all(path_class(p) for p in paths)
+    classes = [path_class(p) for p in changed(repo, ps[0], commit)]
+    return "record" in classes and all(classes)
+
+
+def _observes(repo: Path, commit: str) -> bool:
+    """True if a commit with one parent changes a file under the folder of observations."""
+    prefix = rm.OBSERVATIONS_DIR + "/"
+    ps = rh.parents(repo, commit)
+    out = _git(repo, "diff", "--name-only", "-z", "--no-renames", ps[0], commit, "--")
+    return any(p.startswith(prefix) for p in out.split("\0"))
 
 
 def chain(repo: Path, ref: str = "HEAD") -> dict:
-    """`ref` walked back over holders and evidence commits to the last commit of work."""
-    commit, steps = rh.head_of(repo, ref), []
+    """`ref` walked back over holders, observations and evidence commits to the last
+    commit of work.
+
+    Which commits are a holder's is not decided here: `release_holder.release_commit`
+    says which commit a commit releases and `release_holder.holders_of` which commits
+    lie between the two, so a commit of observations is walked over exactly when the
+    holder's rule walks over it (D201): one that adds files under the folder of the
+    commit released under it and nothing else. Such a commit has the role `observation`
+    and the commit of the two release records `holder`; each names the commit it is
+    `of`. A commit that touches the folder of any other release commit is work here as
+    it is there.
+    """
+    top = commit = rh.head_of(repo, ref)
+    steps: list[dict] = []
     while True:
-        if rh.records_only(repo, commit):
-            role = "holder"
-        elif evidence_only(repo, commit):
-            role = "evidence"
-        else:
-            return {"ref": rh.head_of(repo, ref), "steps": steps, "content_commit": commit}
-        steps.append({"commit": commit, "role": role})
+        released = rh.release_commit(repo, commit)
+        for held in rh.holders_of(repo, commit):
+            role = "observation" if _observes(repo, held) else "holder"
+            steps.append({"commit": held, "role": role, "of": released})
+        commit = released
+        if not evidence_only(repo, commit):
+            return {"ref": top, "steps": steps, "content_commit": commit}
+        steps.append({"commit": commit, "role": "evidence"})
         commit = rh.parents(repo, commit)[0]
+
+
+def _held_length(walked: dict) -> int:
+    """How many steps, from the ref down, are the holder's (HELD)."""
+    n = 0
+    for step in walked["steps"]:
+        if step["role"] not in HELD:
+            break
+        n += 1
+    return n
+
+
+def observation_problems(repo: Path, ref: str = "HEAD") -> list[str]:
+    """What scripts/post_holder_record.py says against the observations `ref` holds of
+    the commit it releases: the files, then the history. Reads git and nothing else."""
+    at = rh.head_of(repo, ref)
+    released = rh.release_commit(repo, at)
+    why = phr.tree_problems(repo, at, only=released)
+    return why if why else phr.history_problems(repo, at, only=released)
+
+
+def holds_records(walked: dict) -> bool:
+    """True if the ref of a walked chain is a holder: the commits from it down to the
+    commit it releases are the holder's (HELD), and one of them is the commit of the two
+    release records. Observations on a commit that has no such commit under them make no
+    holder, and `release_holder.py status` says the same of that tip."""
+    return "holder" in [s["role"] for s in walked["steps"][: _held_length(walked)]]
+
+
+@functools.lru_cache(maxsize=256)
+def _released(repo: str, at: str) -> tuple[str, frozenset[str]]:
+    """For a commit by its full id: the commit it releases, and every commit released by
+    a holder in the chain under it. A commit's history does not change, so this is kept."""
+    walked = chain(Path(repo), at)
+    return rh.release_commit(Path(repo), at), frozenset(
+        s["of"] for s in walked["steps"] if "of" in s
+    )
+
+
+def tree_digest(repo: Path, ref: str = "HEAD") -> str:
+    """One hash for the files a run at `ref` is a run of: every file but the two release
+    records and the observations of the commit `ref` releases. The same at a holder and
+    at a commit of observations on top of it, as the holder's rule has it."""
+    at = rh.head_of(repo, ref)
+    return rm.content_digest(repo, at, observed=rh.release_commit(repo, at))
 
 
 # What a record is worth at a ref --------------------------------------------------------
@@ -242,8 +345,17 @@ def relation(repo: Path, named: str, ref: str, inputs_moved: list[str] | None = 
         ).returncode
         == 0
     )
-    paths = changed(repo, commit, at)
-    by = {k: [p for p in paths if path_class(p) == k] for k in ("record", "registration", None)}
+    released, in_chain = _released(str(repo), at)
+    paths = changed(repo, commit, at, observed=released)
+
+    def klass(path: str) -> str | None:
+        m = OBSERVATION.fullmatch(path)
+        return "observation" if m and m.group(1) in in_chain else path_class(path)
+
+    by = {
+        k: [p for p in paths if klass(p) == k]
+        for k in ("record", "registration", "observation", None)
+    }
     other = by[None]
     if commit == at:
         cls = "exact"
@@ -263,6 +375,7 @@ def relation(repo: Path, named: str, ref: str, inputs_moved: list[str] | None = 
         "in_history": in_history,
         "records_moved": by["record"],
         "registration_moved": by["registration"],
+        "observations_moved": by["observation"],
         "other_moved": len(other),
         "other_moved_first": other[:SHOWN],
     }
@@ -450,7 +563,13 @@ def status(repo: Path = ROOT, ref: str = "HEAD") -> dict:
         }
         if spec["required"] and not counting:
             missing.append(kind)
-    is_holder = bool(walked["steps"]) and walked["steps"][0]["role"] == "holder"
+    is_holder = holds_records(walked)
+    # The holder's rule leaves the folder of its observations out of the content hash and
+    # has scripts/post_holder_record.py say what the folder may hold. The same here: a
+    # tip that holds observations of the commit it releases is ok only if they check.
+    held = walked["steps"][: _held_length(walked)]
+    observed = [s["commit"] for s in held if s["role"] == "observation"]
+    bad = observation_problems(repo, at) if observed else []
     return {
         "schema": SCHEMA,
         "ref": at,
@@ -459,7 +578,9 @@ def status(repo: Path = ROOT, ref: str = "HEAD") -> dict:
         "chain": walked,
         "kinds": kinds,
         "missing": missing,
-        "ok": is_holder and not missing,
+        "observations": observed,
+        "observation_problems": bad,
+        "ok": is_holder and not missing and not bad,
     }
 
 
@@ -473,7 +594,8 @@ def status_lines(report: dict) -> list[str]:
         )
     ]
     for step in report["chain"]["steps"]:
-        lines.append(f"evidence:   {step['commit'][:12]} {step['role']}")
+        of = f" of {step['of'][:12]}" if "of" in step else ""
+        lines.append(f"evidence:   {step['commit'][:12]} {step['role']}{of}")
     lines.append(f"evidence:   {report['chain']['content_commit'][:12]} the last commit of work")
     for kind, k in report["kinds"].items():
         asked = "" if k["required"] else " (not asked for)"
@@ -488,7 +610,11 @@ def status_lines(report: dict) -> list[str]:
             what = f"  {path}: of {str(r['commit'])[:12]}, {rel['class']}"
             if rel.get("in_history") is False:
                 what += ", its commit is not in the history (does not hold)"
-            moved = rel.get("records_moved", []) + rel.get("registration_moved", [])
+            moved = (
+                rel.get("records_moved", [])
+                + rel.get("registration_moved", [])
+                + rel.get("observations_moved", [])
+            )
             if rel["class"] == "evidence-only":
                 what += f" ({len(moved)} paths: {', '.join(moved[:SHOWN])})"
             if rel["class"] == "inputs-equal":
@@ -503,6 +629,15 @@ def status_lines(report: dict) -> list[str]:
             lines.append(f"evidence:   {path} is of this tree and did not pass")
     for kind in report["missing"]:
         lines.append(f"evidence: no record of {kind} that holds at this commit and passed")
+    if report.get("observations"):
+        n = len(report["observations"])
+        lines.append(
+            f"evidence: {n} commits of observations on top of the holder (D201), left out of "
+            "every comparison as the holder's rule leaves them out"
+            + (": their files check" if not report["observation_problems"] else "")
+        )
+    for why in report.get("observation_problems", []):
+        lines.append(f"evidence: an observation does not check: {why}")
     return lines
 
 
@@ -531,7 +666,7 @@ class Ledger:
     @classmethod
     def open(cls, repo: Path, new: bool = False) -> Ledger:
         head, path = rh.head_of(repo), ledger_path(repo)
-        digest = rm.content_digest(repo, head)
+        digest = tree_digest(repo, head)
         if path.exists():
             body = json.loads(path.read_text())
             if body.get("schema") == SCHEMA and body.get("content_sha256") == digest:
@@ -783,7 +918,7 @@ def commit_problems(repo: Path) -> list[str]:
             found.append(f"{rel} is not JSON")
             continue
         commit = resolve(repo, named) if named else None
-        if commit is None or changed(repo, commit, head):
+        if commit is None or changed(repo, commit, head, observed=rh.release_commit(repo, head)):
             found.append(
                 f"{rel} is of {named[:12] or 'no commit'}, whose files are not HEAD's: an evidence "
                 "commit holds records of the commit it is made on"
@@ -829,8 +964,10 @@ def stage(repo: Path) -> dict:
         name = None
     elif top is None:
         name = "content"
-    elif top == "evidence":
-        name = "evidence"
+    elif top == "evidence" or not report["is_holder"]:
+        # The commit of the records, or observations with no holder under them: the
+        # holder is what is missing.
+        name = "evidence" if top == "evidence" else "content"
     elif report["ok"]:
         name = "final"
     else:
@@ -858,6 +995,8 @@ def plan_lines(repo: Path) -> list[str]:
             if k in RUNNABLE
         ]
         lines.append("evidence:   uv run python scripts/release_evidence.py collect")
+    for why in here["status"]["observation_problems"]:
+        lines.append(f"evidence: an observation on top of the holder does not check: {why}")
     if here["stage"] == "final":
         lines.append("evidence: every kind asked for has a record that holds here and passed")
     return lines
