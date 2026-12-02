@@ -1,0 +1,182 @@
+{
+ "about": "Written by scripts/fresh_clone_repro.py. Seconds are wall-clock on this machine. `reproduced` covers the steps in `scope` and no others.",
+ "commit": "f00de302f79dc8ea3215ebd4af8dac8f788380b7",
+ "source_worktree_dirty": false,
+ "verdict": "unfinished",
+ "exit_status": 3,
+ "scope": [
+  "install",
+  "lint",
+  "test",
+  "privacy-gate",
+  "card",
+  "tables",
+  "figures",
+  "paper",
+  "paper-check",
+  "dist-check"
+ ],
+ "not_requested": [
+  "dataset"
+ ],
+ "pending": [
+  "repro-headline"
+ ],
+ "lanes": true,
+ "lane_installs": [
+  {
+   "step": "install",
+   "command": "make install",
+   "log": "headline-install.log",
+   "seconds": 0.7,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "headline"
+  },
+  {
+   "step": "install",
+   "command": "make install",
+   "log": "test-install.log",
+   "seconds": 0.7,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "test"
+  }
+ ],
+ "declared_environment": {
+  "LACUNA_DATASET_TESTS_TIMEOUT": "10800",
+  "LACUNA_DATASET_TESTS_SHARDS": "2"
+ },
+ "steps": [
+  {
+   "step": "install",
+   "command": "make install",
+   "log": "build-install.log",
+   "seconds": 0.6,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "lint",
+   "command": "make lint",
+   "log": "build-lint.log",
+   "seconds": 0.4,
+   "exit_status": 0,
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "test",
+   "command": "make test",
+   "log": "test-test.log",
+   "seconds": 2584.9,
+   "exit_status": 2,
+   "status": "failed",
+   "output_tail": [
+    "tests/test_run_episodes_overwrite.py::test_first_run_writes_and_second_refuses",
+    "tests/test_run_episodes_overwrite.py::test_overwrite_replaces",
+    "tests/test_run_episodes_overwrite.py::test_a_new_run_name_is_unaffected",
+    "tests/test_study4_analysis.py::test_replication_pool_cells_and_loo",
+    "tests/test_study4_verdicts.py::test_end_to_end_dry_run",
+    "  <clone>/src/lacuna/estimators/loglinear.py:149: RuntimeWarning: invalid value encountered in matmul",
+    "    eta_new = x @ b_new + off",
+    "",
+    "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+    "dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 2 shares, 586 s",
+    "=========================== short test summary info ============================",
+    "FAILED tests/test_release_manifest.py::test_the_committed_manifest_is_the_tips",
+    "FAILED tests/test_release_manifest.py::test_the_committed_manifest_names_a_commit_of_this_history_and_is_the_file_head_holds",
+    "2 failed, 2119 passed, 20 skipped, 8 warnings in 2582.25s (0:43:02)",
+    "make: *** [Makefile:23: test] Error 1"
+   ],
+   "pytest": {
+    "marks": 2143,
+    "failure_marks": 2,
+    "error_marks": 2,
+    "failure_positions": [
+     1302,
+     1303,
+     2141,
+     2142
+    ],
+    "last_percent": 100,
+    "failed_ids": [
+     "tests/test_release_manifest.py::test_the_committed_manifest_is_the_tips",
+     "tests/test_release_manifest.py::test_the_committed_manifest_names_a_commit_of_this_history_and_is_the_file_head_holds"
+    ]
+   },
+   "lane": "test"
+  },
+  {
+   "step": "privacy-gate",
+   "command": "make privacy-gate",
+   "log": "build-privacy-gate.log",
+   "seconds": 0.2,
+   "exit_status": 0,
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "card",
+   "command": "make card",
+   "log": "build-card.log",
+   "seconds": 0.3,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "tables",
+   "command": "uv run python scripts/paper_tables.py",
+   "log": "build-tables.log",
+   "seconds": 1.0,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "figures",
+   "command": "uv run --group paper python scripts/paper_figures.py",
+   "log": "build-figures.log",
+   "seconds": 4.9,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "paper",
+   "command": "make paper",
+   "log": "build-paper.log",
+   "seconds": 13.3,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "paper-check",
+   "command": "make paper-check",
+   "log": "build-paper-check.log",
+   "seconds": 87.1,
+   "exit_status": 0,
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "dist-check",
+   "command": "make dist-check",
+   "log": "build-dist-check.log",
+   "seconds": 11.6,
+   "exit_status": 0,
+   "status": "passed",
+   "lane": "build"
+  }
+ ]
+}

@@ -54,7 +54,7 @@ against the built `dataset/` under a time limit of its own
 (`scripts/publish_dataset.py`), which is the longest step here. Ask for it with
 `make repro-fresh REPRO_FRESH_ARGS="--steps install,dataset"`. Other arguments:
 `--python 3.11`, `--ref <commit>`, `--skip <steps>`, `--keep <dir>`, `--report <file>`,
-`--lanes`.
+`--lanes`, `--resume`, `--logs <dir>`.
 
 `--lanes` runs the same steps in up to four clones of the commit at once instead of
 one after another in one (D176). The steps that regenerate and build (`install`, `lint`,
@@ -74,6 +74,39 @@ when the run ends. Its verdict is `unfinished` and its exit status 3, and it lis
 steps still pending: a run that is stopped leaves what it had established, and that is
 never a pass and not a report (`tests/test_fresh_clone_repro.py` fails on one committed
 as a report).
+
+A step that a signal from outside ended is recorded as `stopped`, not `failed` (D188):
+SIGTERM, SIGINT, SIGHUP or SIGKILL, read from the command's exit status or from make's
+last line. Nothing is known of the commit from such a step. It is listed under `stopped`
+with what it printed, it stays in `pending`, and its lane runs nothing after it. The run
+then ends `unfinished` with exit status 3, writes no report and leaves `FILE.partial`.
+Any other signal is a crash and a failure, and a test that fails because a process it
+started was killed is a failure like any other: the script cannot tell that apart.
+
+`--resume`, with `--keep DIR` and `--report FILE`, takes up the run that left
+`FILE.partial` and its clones in `DIR`. It refuses unless the state is of the same
+commit, the same steps and the same choice of `--lanes`, and every clone is at that
+commit with `git status --porcelain` empty. Only the pending steps run. A step that
+ended is not run again, whether it passed or failed, so a failure is never retried into
+a pass; its record is carried with `"carried": true`. The report says `resumed`: how
+many times, which steps were carried, and the SHA-256 of each state taken up. A step
+that was stopped stays listed under `stopped` in the report beside its later record.
+The second table marks such a report in its `Clones` column. With no `FILE.partial`,
+`--resume` starts a run, so one command can be given again until the run ends:
+
+```bash
+LACUNA_DATASET_TESTS_TIMEOUT=10800 make repro-fresh REPRO_FRESH_ARGS="--python 3.11 --lanes \
+  --resume --keep <dir> --report <file> --logs <dir>"
+```
+
+`--logs DIR` writes what each step printed to `DIR/<lane>-<step>.log` as it runs. The
+logs name the directory of the clone and are not for committing. The record of the
+`test` step gains `pytest`: the number of progress marks pytest printed, how many were
+`F` or `E`, their positions in the stream, the last percentage, and the ids on the
+`FAILED` lines. When pytest was killed before it printed those lines, the marks are
+named by their position in the clone's own collection (`pytest --collect-only -q`),
+under `named_by_position`; that is right as long as the tests ran in the order
+collected, which `make test` does.
 
 `LACUNA_DATASET_TESTS_TIMEOUT`, `LACUNA_DATASET_TESTS_SHARDS`, `OPENBLAS_CORETYPE`,
 `OPENBLAS_NUM_THREADS` and `OMP_NUM_THREADS`, when set where the run is started, reach
@@ -106,6 +139,7 @@ asked for is listed as not requested, not as passed.
 |---|---|---|---|---|---|---|---|---|---|---|
 | `fresh_clone_lanes_61f205b.json` | `61f205b952e9` | CPython 3.11.18, numpy 2.4.6 | 4, `--lanes` | `reproduced` | `install`, `lint`, `test`, `privacy-gate`, `card`, `tables`, `figures`, `paper`, `paper-check`, `dist-check`, `repro-headline`, `dataset` | none | none | none | 1773 passed, 20 skipped | `envelope`, 28 cell(s) differ inside the envelope |
 | `fresh_clone_lanes_7e63ea4.json` | `7e63ea482df5` | CPython 3.11.18, numpy 2.4.6 | 3, `--lanes` | `reproduced` | `install`, `lint`, `test`, `privacy-gate`, `card`, `tables`, `figures`, `paper`, `paper-check`, `dist-check`, `repro-headline` | none | none | `dataset` | 1960 passed, 20 skipped | `envelope`, 28 cell(s) differ inside the envelope |
+| `fresh_clone_lanes_f00de30.json` | `f00de302f79d` | CPython 3.11.18, numpy 2.4.6 | 3, `--lanes` | `failed` | `install`, `lint`, `privacy-gate`, `card`, `tables`, `figures`, `paper`, `paper-check`, `dist-check`, `repro-headline` | `test` | none | `dataset` | 2 failed, 2119 passed, 20 skipped | `envelope`, 28 cell(s) differ inside the envelope |
 | `fresh_clone_paper_9c64428.json` | `9c6442803347` | CPython 3.15.2, numpy 2.5.4 | one | `reproduced` | `install`, `lint`, `privacy-gate`, `card`, `tables`, `figures`, `paper`, `paper-check` | none | none | `test`, `dist-check`, `repro-headline`, `dataset` | not run | not run |
 | `fresh_clone_py311.json` | `bc8a1a6c973c` | CPython 3.11.18, numpy 2.4.6 | one | `reproduced` | `install`, `lint`, `test`, `privacy-gate`, `card`, `tables`, `figures`, `paper`, `paper-check`, `dist-check`, `repro-headline`, `dataset` | none | none | none | 1537 passed, 22 skipped | `envelope`, 28 cell(s) differ inside the envelope |
 <!-- generated by scripts/repro_runs.py: end -->
@@ -182,6 +216,33 @@ step was running, its `not_requested` steps were not asked for), and
 were killed by SIGTERM, with the output tails removed. D185 says what each establishes
 and the command that would finish the run.
 
+### The wave-7 tip `f00de30`: a report with verdict `failed` (D188)
+
+`tests/fixtures/repro/fresh_clone_lanes_f00de30.json` is the report of a `--lanes` run
+at `f00de30` (Python 3.11, the dataset step not asked for), and has a row in each table
+above and below. Its verdict is `failed`. The nine steps of the build lane passed with
+nothing changed and `repro-headline` passed. `test` **failed**: the two tests of
+`tests/test_release_manifest.py` that hold the tip to its release holder, which
+`f00de30` is not (D186), and no other. The count and the ids are in the report's
+`output_tail`. The report's `pytest` object counts two `E` marks at positions 2141 and
+2142 that are not marks: they are two lines of pytest's failure section, read by the
+script as it was at `94ada77`, and corrected after.
+`tests/fixtures/repro/unfinished_lanes_f00de30.json` is the same run's state file as it
+stood while `repro-headline` was running, kept because D188 was written from it. D188
+says how the run was made, including that the `repro-headline` lane was paused while
+`test` ran, so its seconds are not those of an ordinary run. The report is preliminary:
+it says nothing of any commit after `f00de30`, and a run at the head the integration
+ends on is still to be made.
+
+### The 13 failure marks of the stopped run at `7e63ea4` (D188)
+
+`tests/fixtures/repro/stopped_marks_7e63ea4.json`, written by
+`scripts/stopped_marks.py` and held by `tests/test_stopped_marks.py`, bounds them from
+the three numbers the record kept and the collection of `7e63ea4`: the tail that was
+removed was the whole of what `make test` printed, and the marks were among the tests
+at positions 0 to 935 of that collection, whose files it lists. It names no test. D188
+says what else is known and that the cause is not established.
+
 ### The reports beside one another (D185)
 
 Written by `scripts/repro_runs.py` from the same reports, and held by the same test.
@@ -189,10 +250,11 @@ Written by `scripts/repro_runs.py` from the same reports, and held by the same t
 <!-- generated by scripts/repro_runs.py, compared: begin -->
 | Report | Commit | Clones | Steps passed | Mutation tests inside `test` | `repro-headline` cells inside the envelope | Same cells and values in | BLAS kernel | Seconds, all steps | Seconds, longest lane | Declared environment |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `fresh_clone_lanes_61f205b.json` | `61f205b952e9` | 4, `--lanes` | 12 of 12 | 499 passed, 0 skipped, all 499 collected, in 4 shares | 28 | `fresh_clone_lanes_7e63ea4.json`, `fresh_clone_py311.json` | Haswell | 10900 | 4786 | `LACUNA_DATASET_TESTS_SHARDS=4`, `LACUNA_DATASET_TESTS_TIMEOUT=10800` |
-| `fresh_clone_lanes_7e63ea4.json` | `7e63ea482df5` | 3, `--lanes` | 11 of 12 | 499 passed, 0 skipped, all 499 collected, in 8 shares | 28 | `fresh_clone_lanes_61f205b.json`, `fresh_clone_py311.json` | Haswell | 2870 | 1728 | `LACUNA_DATASET_TESTS_TIMEOUT=10800` |
+| `fresh_clone_lanes_61f205b.json` | `61f205b952e9` | 4, `--lanes` | 12 of 12 | 499 passed, 0 skipped, all 499 collected, in 4 shares | 28 | `fresh_clone_lanes_7e63ea4.json`, `fresh_clone_lanes_f00de30.json`, `fresh_clone_py311.json` | Haswell | 10900 | 4786 | `LACUNA_DATASET_TESTS_SHARDS=4`, `LACUNA_DATASET_TESTS_TIMEOUT=10800` |
+| `fresh_clone_lanes_7e63ea4.json` | `7e63ea482df5` | 3, `--lanes` | 11 of 12 | 499 passed, 0 skipped, all 499 collected, in 8 shares | 28 | `fresh_clone_lanes_61f205b.json`, `fresh_clone_lanes_f00de30.json`, `fresh_clone_py311.json` | Haswell | 2870 | 1728 | `LACUNA_DATASET_TESTS_TIMEOUT=10800` |
+| `fresh_clone_lanes_f00de30.json` | `f00de302f79d` | 3, `--lanes` | 10 of 12 | 499 passed, 0 skipped, all 499 collected, in 2 shares | 28 | `fresh_clone_lanes_61f205b.json`, `fresh_clone_lanes_7e63ea4.json`, `fresh_clone_py311.json` | Haswell | 5607 | 2902 | `LACUNA_DATASET_TESTS_SHARDS=2`, `LACUNA_DATASET_TESTS_TIMEOUT=10800` |
 | `fresh_clone_paper_9c64428.json` | `9c6442803347` | one | 8 of 12 | not run | not run | not run | not recorded | 346 | one clone: the sum | not recorded |
-| `fresh_clone_py311.json` | `bc8a1a6c973c` | one | 12 of 12 | no such line kept | 28 | `fresh_clone_lanes_61f205b.json`, `fresh_clone_lanes_7e63ea4.json` | Haswell | 2556 | one clone: the sum | not recorded |
+| `fresh_clone_py311.json` | `bc8a1a6c973c` | one | 12 of 12 | no such line kept | 28 | `fresh_clone_lanes_61f205b.json`, `fresh_clone_lanes_7e63ea4.json`, `fresh_clone_lanes_f00de30.json` | Haswell | 2556 | one clone: the sum | not recorded |
 <!-- generated by scripts/repro_runs.py, compared: end -->
 
 ## Reruns outside `make repro-fresh`, and what stopped (D137)

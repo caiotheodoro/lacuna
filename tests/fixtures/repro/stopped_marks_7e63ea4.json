@@ -1,0 +1,260 @@
+{
+ "about": "Written by scripts/stopped_marks.py --collect from tests/fixtures/repro/stopped_lanes_7e63ea4.json and the collection of its commit. It bounds where the F marks of that run's killed `test` step can have been. It names no test as failed: the record keeps no position, and nothing here says the commit failed or passed.",
+ "record": "stopped_lanes_7e63ea4.json",
+ "record_sha256": "98fb231eb082877c452c05307bdf245b06e71fd26710eb4bdf3ea274514e038c",
+ "commit": "7e63ea482df512e4ef76669184e34e2967ad5e83",
+ "from_the_record": {
+  "failure_marks": 13,
+  "last_percent_printed": 43,
+  "tail_lines": 14,
+  "names_sigterm": true,
+  "seconds_by_killed_step": {
+   "test": 1056.9,
+   "repro-headline": 649.4,
+   "dataset": 646.9
+  }
+ },
+ "collection": {
+  "command": "pytest --collect-only -q",
+  "tests": 1980,
+  "ids_sha256": "6534a05ec190741fc2cc8adf3010802ffce5b9b84fe63158709cf6c115ed629e"
+ },
+ "marks_per_whole_line": 72,
+ "whole_lines_printed": [
+  12
+ ],
+ "marks_surely_printed": 864,
+ "window_end": 936,
+ "lines_if_the_tail_is_the_whole_output": 14,
+ "tail_is_the_whole_output": true,
+ "files_in_window": [
+  {
+   "file": "tests/test_availability.py",
+   "first_position": 0,
+   "tests_in_window": 15,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_baselines_bypass.py",
+   "first_position": 15,
+   "tests_in_window": 3,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_baselines_ext.py",
+   "first_position": 18,
+   "tests_in_window": 23,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_bypass_analysis.py",
+   "first_position": 41,
+   "tests_in_window": 22,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_bypass_counterfactuals.py",
+   "first_position": 63,
+   "tests_in_window": 20,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_bypass_env.py",
+   "first_position": 83,
+   "tests_in_window": 62,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_bypass_organism.py",
+   "first_position": 145,
+   "tests_in_window": 10,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_bypass_verdicts.py",
+   "first_position": 155,
+   "tests_in_window": 27,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_calibration.py",
+   "first_position": 182,
+   "tests_in_window": 2,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_ci_hermetic.py",
+   "first_position": 184,
+   "tests_in_window": 36,
+   "starts_processes": true
+  },
+  {
+   "file": "tests/test_ci_shares.py",
+   "first_position": 220,
+   "tests_in_window": 49,
+   "starts_processes": true
+  },
+  {
+   "file": "tests/test_clean_sidecars.py",
+   "first_position": 269,
+   "tests_in_window": 9,
+   "starts_processes": true
+  },
+  {
+   "file": "tests/test_cli.py",
+   "first_position": 278,
+   "tests_in_window": 37,
+   "starts_processes": true
+  },
+  {
+   "file": "tests/test_core_imports.py",
+   "first_position": 315,
+   "tests_in_window": 5,
+   "starts_processes": true
+  },
+  {
+   "file": "tests/test_core_records.py",
+   "first_position": 320,
+   "tests_in_window": 4,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_core_tables.py",
+   "first_position": 324,
+   "tests_in_window": 16,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_dataset.py",
+   "first_position": 340,
+   "tests_in_window": 120,
+   "starts_processes": true
+  },
+  {
+   "file": "tests/test_dataset_shards.py",
+   "first_position": 460,
+   "tests_in_window": 48,
+   "starts_processes": true
+  },
+  {
+   "file": "tests/test_decisions_cited.py",
+   "first_position": 508,
+   "tests_in_window": 3,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_diagnostics.py",
+   "first_position": 511,
+   "tests_in_window": 4,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_dist.py",
+   "first_position": 515,
+   "tests_in_window": 7,
+   "starts_processes": true
+  },
+  {
+   "file": "tests/test_env.py",
+   "first_position": 522,
+   "tests_in_window": 13,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_envs_churn.py",
+   "first_position": 535,
+   "tests_in_window": 12,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_floor.py",
+   "first_position": 547,
+   "tests_in_window": 37,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_floor_canary.py",
+   "first_position": 584,
+   "tests_in_window": 6,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_floor_rows.py",
+   "first_position": 590,
+   "tests_in_window": 11,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_floor_summary.py",
+   "first_position": 601,
+   "tests_in_window": 13,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_fresh_clone_repro.py",
+   "first_position": 614,
+   "tests_in_window": 26,
+   "starts_processes": true
+  },
+  {
+   "file": "tests/test_hygiene.py",
+   "first_position": 640,
+   "tests_in_window": 51,
+   "starts_processes": true
+  },
+  {
+   "file": "tests/test_infra.py",
+   "first_position": 691,
+   "tests_in_window": 18,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_kernel_service.py",
+   "first_position": 709,
+   "tests_in_window": 12,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_lc_bounds.py",
+   "first_position": 721,
+   "tests_in_window": 11,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_loglinear.py",
+   "first_position": 732,
+   "tests_in_window": 23,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_mapfile.py",
+   "first_position": 755,
+   "tests_in_window": 53,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_mutations_in_validate.py",
+   "first_position": 808,
+   "tests_in_window": 41,
+   "starts_processes": true
+  },
+  {
+   "file": "tests/test_new_loss.py",
+   "first_position": 849,
+   "tests_in_window": 16,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_organism_l2.py",
+   "first_position": 865,
+   "tests_in_window": 14,
+   "starts_processes": false
+  },
+  {
+   "file": "tests/test_paper.py",
+   "first_position": 879,
+   "tests_in_window": 57,
+   "starts_processes": true
+  }
+ ]
+}

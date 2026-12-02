@@ -307,3 +307,199 @@ def test_a_recorded_report_made_in_lanes_says_which_and_shows_their_installs(pat
             assert all(s["status"] == "failed" for s in steps)
         else:
             assert i["exit_status"] == 0 and not i["changed"]
+
+
+# A step ended by a signal from outside, --resume, --logs and pytest's marks (D188).
+
+_KILL = "import os, signal; print('..F. [ 43%]', flush=True); os.kill(os.getpid(), signal.{})"
+
+
+@pytest.mark.parametrize(
+    ("code", "tail", "want"),
+    [
+        (-15, [], "SIGTERM"),
+        (-9, [], "SIGKILL"),
+        (143, [], "SIGTERM"),
+        (130, [], "SIGINT"),
+        (2, ["...F.", "make: *** [Makefile:24: test] Error 143"], "SIGTERM"),
+        (2, ["make: *** [Makefile:24: test] Terminated"], "SIGTERM"),
+        (2, ["make: *** [Makefile:24: test] Killed"], "SIGKILL"),
+        (2, ["make: *** [Makefile:24: test] Error 1"], None),
+        (2, ["make: *** [Makefile:24: test] Error 143", "a", "b", "c"], None),
+        (1, ["2 failed, 2119 passed"], None),
+        (-11, [], None),  # a crash is the step's own
+        (-6, [], None),
+        (139, [], None),
+    ],
+)
+def test_only_a_signal_from_outside_is_told_apart_from_a_failure(code, tail, want):
+    assert fc.stopped_by(code, tail) == want
+
+
+def test_the_marks_pytest_printed_are_counted_and_placed():
+    lines = [
+        "fresh text that is not a progress line",
+        "..F.s [ 10%]",
+        "FAILED to do something else entirely",  # not marks: letters outside the set follow
+        "x.E.",
+        "FAILED tests/test_a.py::test_b - AssertionError: 1 != 2",
+        "ERROR tests/test_c.py::test_d",
+        "1 failed, 6 passed, 1 skipped, 1 error in 2.00s",
+    ]
+    got = fc.pytest_marks(lines)
+    assert got == {
+        "marks": 9,
+        "failure_marks": 1,
+        "error_marks": 1,
+        "failure_positions": [2, 7],
+        "last_percent": 10,
+        "failed_ids": [
+            "to do something else entirely",
+            "tests/test_a.py::test_b",
+            "tests/test_c.py::test_d",
+        ],
+    }
+    assert fc.pytest_marks(["no marks here", "FAILED tests/test_a.py::test_b - x"]) is None
+    # A killed pytest's last line has no end, so make's message stands on it; its marks count.
+    cut = [
+        "...F [ 43%]",
+        "..F.make: *** [Makefile:24: test] Error 143",
+        "..F.makeshift",
+        "..F. [ 9%] x",
+    ]
+    got = fc.pytest_marks(cut)
+    assert (got["marks"], got["failure_positions"], got["last_percent"]) == (8, [3, 6], 43)
+    assert fc.stopped_by(2, cut[:2]) == "SIGTERM"
+    # Under a failure pytest prints lines of `E` and spaces, and lines of its own after the
+    # marks: neither is a mark. The first report made with `pytest` counted two such lines.
+    told = [
+        "..F. [ 50%]",
+        "..s.                                                              [100%]",
+        "=================================== FAILURES ===================================",
+        "E         ",
+        "E",
+        "....",
+        "FAILED tests/test_a.py::test_b - x",
+    ]
+    got = fc.pytest_marks(told)
+    assert (got["marks"], got["failure_marks"], got["error_marks"]) == (8, 1, 0)
+    assert got["failure_positions"] == [2] and got["failed_ids"] == ["tests/test_a.py::test_b"]
+    assert fc.pytest_marks(["E         ", "..F"])["failure_positions"] == [2]
+
+
+@needs_git
+def test_a_step_a_signal_stopped_is_neither_passed_nor_failed_and_keeps_its_marks(repo, tmp_path):
+    step = fc.Step("test", _py(_KILL.format("SIGTERM")))
+    rec = fc.run_step(step, repo, fc.clean_env(), tmp_path / "h.json", tmp_path / "logs", "test")
+    assert (rec["status"], rec["signal"], rec["exit_status"]) == ("stopped", "SIGTERM", -15)
+    assert rec["log"] == "test-test.log"
+    assert (tmp_path / "logs" / rec["log"]).read_text() == "..F. [ 43%]\n"
+    assert rec["pytest"]["failure_marks"] == 1 and rec["pytest"]["last_percent"] == 43
+    assert rec["pytest"]["failure_positions"] == [2] and rec["pytest"]["failed_ids"] == []
+    # The toy repository has no pytest collection to name the mark from, and says so.
+    assert rec["pytest"]["named_by_position"] is None
+    # A crash is still a failure, and so is a plain non-zero exit.
+    crash = fc.run_step(
+        fc.Step("lint", _py(_KILL.format("SIGSEGV"))), repo, fc.clean_env(), tmp_path / "h.json"
+    )
+    assert crash["status"] == "failed" and "signal" not in crash and "log" not in crash
+    # Never a pass, and never a failure of the commit, wherever such a record turns up.
+    for states in (["stopped"], ["passed", "stopped"], ["unavailable", "stopped"]):
+        assert fc.verdict([{"status": s} for s in states]) == fc.UNFINISHED
+    assert fc.verdict([{"status": s} for s in ("failed", "stopped")]) == (1, "failed")
+
+
+@needs_git
+def test_a_stopped_run_ends_unfinished_and_resumes_without_rerunning_what_ended(
+    repo, tmp_path, monkeypatch
+):
+    monkeypatch.setattr(fc, "INSTALL", _toy("install", "open('built.pdf','a').write('i')", True))
+    monkeypatch.setattr(fc, "ROOT", repo)
+    flag = tmp_path / "flag"
+    die = (
+        f"import os, signal, pathlib; p = pathlib.Path({str(flag)!r}); "
+        "open('built.pdf','a').write('t'); "
+        "p.exists() or (p.write_text('x'), os.kill(os.getpid(), signal.SIGTERM))"
+    )
+    steps = (
+        fc.INSTALL,
+        _toy("lint", "import sys; open('built.pdf','a').write('l'); sys.exit(1)"),
+        _toy("test", die),
+        _toy("card", "open('built.pdf','a').write('c')"),
+    )
+    monkeypatch.setattr(fc, "STEPS", steps)
+    monkeypatch.setattr(fc, "NAMES", tuple(s.name for s in steps))
+    monkeypatch.setattr(fc, "DEFAULT", fc.NAMES)
+    monkeypatch.setattr(fc, "LANES", (("build", ("install", "lint", "card")), ("test", ("test",))))
+    keep, report = tmp_path / "keep", tmp_path / "r.json"
+    partial = report.with_name("r.json.partial")
+    args = ["--lanes", "--keep", str(keep), "--report", str(report), "--resume"]
+    args += ["--logs", str(tmp_path / "logs")]
+    # No state to take up: --resume starts the run. The test lane is stopped by SIGTERM.
+    assert fc.main(args) == 3
+    assert not report.exists()
+    state = json.loads(partial.read_text())
+    assert (state["exit_status"], state["verdict"]) == fc.UNFINISHED and state["pending"] == [
+        "test"
+    ]
+    assert {s["step"]: s["status"] for s in state["steps"]} == {
+        "install": "passed",
+        "lint": "failed",
+        "card": "passed",
+    }
+    (stopped,) = state["stopped"]
+    assert (stopped["step"], stopped["signal"], stopped["lane"]) == ("test", "SIGTERM", "test")
+    assert fc.verdict(state["steps"]) != (state["exit_status"], state["verdict"])
+    assert (keep / "build" / "built.pdf").read_text() == "ilc"
+    assert (keep / "test" / "built.pdf").read_text() == "it"
+    # Taken up: only `test` runs. `lint` failed and stays failed; nothing in `build` reruns.
+    assert fc.main(args) == 1
+    assert not partial.exists()
+    out = json.loads(report.read_text())
+    assert (out["exit_status"], out["verdict"]) == fc.verdict(out["steps"]) == (1, "failed")
+    assert {s["step"]: (s["status"], s.get("carried", False)) for s in out["steps"]} == {
+        "install": ("passed", True),
+        "lint": ("failed", True),
+        "test": ("passed", False),
+        "card": ("passed", True),
+    }
+    assert out["resumed"]["times"] == 1 and len(out["resumed"]["states_sha256"]) == 1
+    assert out["resumed"]["carried_steps"] == ["install", "lint", "card"]
+    assert [s["step"] for s in out["stopped"]] == ["test"]  # the stop stays on record
+    assert [(i["lane"], i.get("carried")) for i in out["lane_installs"]] == [("test", True)]
+    assert (keep / "build" / "built.pdf").read_text() == "ilc"
+    assert (keep / "test" / "built.pdf").read_text() == "itt"  # no second install in the lane
+    assert "pending" not in out
+
+
+@needs_git
+def test_a_state_of_another_commit_other_steps_or_a_changed_clone_is_not_resumed(repo, tmp_path):
+    keep, partial = tmp_path / "keep", tmp_path / "r.json.partial"
+    stop = _toy("test", "import os, signal; os.kill(os.getpid(), signal.SIGTERM)")
+    steps = [_toy("lint"), stop]
+
+    def again(steps=steps, **kw):
+        return fc.reproduce(repo, "HEAD", steps, keep=keep, partial=partial, resume=True, **kw)
+
+    first = again()
+    assert first["verdict"] == "unfinished" and first["pending"] == ["test"]
+    partial.write_text(json.dumps(first))
+    with pytest.raises(SystemExit, match="steps are not the steps asked for now"):
+        again(steps=[_toy("lint"), stop, _toy("card")])
+    with pytest.raises(SystemExit, match="do not agree on --lanes"):
+        fc.reproduce(repo, "HEAD", steps, keep=keep, partial=partial, resume=True, lanes=True)
+    (keep / "table.tex").write_text("edited\n")
+    with pytest.raises(SystemExit, match="differs from the commit"):
+        again()
+    _git(keep, "checkout", "-q", "--", "table.tex")
+    (repo / "table.tex").write_text("3 & 4\n")
+    _git(repo, "commit", "-q", "-am", "two")
+    with pytest.raises(SystemExit, match="cannot resume"):
+        again()
+    # A finished report is not a state to take up, and without --keep nothing is resumed.
+    done = first | {"verdict": "failed", "exit_status": 1}
+    partial.write_text(json.dumps(done))
+    with pytest.raises(SystemExit, match="cannot resume"):
+        again()
+    with pytest.raises(SystemExit, match="--resume needs --keep"):
+        fc.reproduce(repo, "HEAD", steps, partial=partial, resume=True)

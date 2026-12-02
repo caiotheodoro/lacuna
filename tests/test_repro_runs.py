@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -272,3 +273,55 @@ def test_the_stopped_run_at_the_tip_is_kept_and_is_not_a_report():
     assert killed and all(s["output_tail_names_sigterm"] is True for s in killed)
     # No tail is kept, so no path of the machine that ran it is.
     assert all("output_tail" not in s for s in record["steps"])
+
+
+def test_a_report_of_a_run_taken_up_again_says_so_in_both_tables():
+    """D188: a resumed run's steps did not all run in one go, and the tables do not hide it."""
+    plain = _report()
+    again = _report(resumed={"times": 2, "carried_steps": ["install"], "states_sha256": ["a", "b"]})
+    assert "taken up" not in rr.row("r.json", plain)
+    assert "| one, taken up 2 time(s) with `--resume` |" in rr.row("r.json", again)
+    lanes = again | {"lanes": True, "steps": [s | {"lane": "build"} for s in again["steps"]]}
+    assert "| 1, `--lanes`, taken up 2 time(s) with `--resume` |" in rr.row("r.json", lanes)
+    assert "taken up 2 time(s)" in rr.compare_row("r.json", [("r.json", lanes)])
+    # No report on record was made that way; one that is says so in its own text.
+    for _name, report in rr.reports():
+        assert ("resumed" in report) == any(s.get("carried") for s in report["steps"])
+
+
+def test_the_unfinished_run_at_the_wave_7_tip_is_kept_and_is_not_a_report():
+    """D188: `test` failed on the two release-holder tests; `repro-headline` had not ended."""
+    path = rr.FIXTURES / "unfinished_lanes_f00de30.json"
+    record = json.loads(path.read_text())
+    assert path.name not in [name for name, _ in rr.reports()]
+    assert record["commit"].startswith("f00de30") and record["verdict"] == "unfinished"
+    assert record["pending"] == ["repro-headline"] and record["not_requested"] == ["dataset"]
+    by = {s["step"]: s for s in record["steps"]}
+    assert [n for n, s in by.items() if s["status"] != "passed"] == ["test"]
+    test = by["test"]
+    assert test["status"] == "failed" and "signal" not in test
+    marks = test["pytest"]
+    assert (
+        sorted(i.split("::")[0] for i in marks["failed_ids"])
+        == ["tests/test_release_manifest.py"] * 2
+    )
+    assert marks["failure_marks"] == 2 == len(marks["failed_ids"])
+    # The fault D188 names: two lines of the failure section were counted as E marks.
+    last = [ln for ln in test["output_tail"] if " passed" in ln and " failed" in ln][-1]
+    ran = sum(int(n) for n, w in re.findall(r"(\d+) (failed|passed|skipped)", last))
+    assert marks["error_marks"] == 2 and marks["marks"] == ran + 2
+    assert marks["failure_positions"][2:] == [ran, ran + 1]
+    assert "/home/" not in path.read_text()
+
+
+def test_the_report_of_the_wave_7_tip_is_failed_and_agrees_with_its_state_file():
+    """D188: the run ended `failed` on `test` alone, and its report is in the tables as that."""
+    report = dict(rr.reports())["fresh_clone_lanes_f00de30.json"]
+    state = json.loads((rr.FIXTURES / "unfinished_lanes_f00de30.json").read_text())
+    assert report["verdict"] == "failed" and report["commit"] == state["commit"]
+    assert "resumed" not in report and "pending" not in report
+    by = {s["step"]: s for s in report["steps"]}
+    assert [n for n, s in by.items() if s["status"] != "passed"] == ["test"]
+    assert by["test"] == next(s for s in state["steps"] if s["step"] == "test")
+    assert by["repro-headline"]["headline"]["failures"] == []
+    assert "| `failed` |" in rr.row("fresh_clone_lanes_f00de30.json", report)
