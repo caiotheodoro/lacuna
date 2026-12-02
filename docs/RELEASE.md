@@ -435,7 +435,7 @@ is true, `main` on the Hub still holds the files of the published revision, that
 revision's tag is the tag of the current state, and the `hf repos tag create` line is
 not needed.
 
-## The order of the evidence and the holders (D201)
+## The order of the evidence and the holders (D202)
 
 Three runs say that a tree works, and none is part of `make validate`: `make repro-fresh`
 (a clone reproduces), `make rig-smoke-record` (the rig runs) and `make
@@ -521,7 +521,7 @@ names in `tests/test_repro_record.py`, the entry in the log) is written by hand 
 `collect` and `commit`; whether a record's content is true is for the record's own tests;
 the pass rule of the dataset profile here is the run's own flags, and whether the record
 agrees with itself is `make dataset-tests-profile-check`'s. The order has been run on a
-toy repository by the tests and not yet on this one: no run was made for D201.
+toy repository by the tests and not yet on this one: no run was made for D202.
 
 At `2e8523e`, the wave-8 tip, the status exits 1: of the records on file none of the
 reports of a clone and not the dataset profile hold, and three rig records are

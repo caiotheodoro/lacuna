@@ -1,6 +1,6 @@
 """The order of the evidence and the holders, and what a record is worth at a commit.
 
-`scripts/release_evidence.py` (D201) says in which order the last commit of work, its
+`scripts/release_evidence.py` (D202) says in which order the last commit of work, its
 holder, the runs, the commit of their records and the second holder come, keeps a note of
 the runs that a stopped run is taken up from, and reads from git what a record on file is
 still worth at a ref. These tests make that order on a toy repository with the three runs
@@ -583,7 +583,7 @@ W8_TIP = "2e8523e12e0a450f849073f2e2d8e3a4e0ef4a4f"
 
 
 def test_what_docs_release_says_of_the_wave_8_tip_is_what_the_status_gives_there():
-    """D201, docs/RELEASE.md: no report of a clone and no profile held at that holder."""
+    """D202, docs/RELEASE.md: no report of a clone and no profile held at that holder."""
     if ev.resolve(ROOT, W8_TIP) is None:
         pytest.skip("the wave-8 tip is not in this clone")
     report = ev.status(ROOT, W8_TIP)

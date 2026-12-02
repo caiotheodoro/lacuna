@@ -17,7 +17,7 @@
 
 Uploads nothing, pushes nothing, makes no tag. `status` and `plan` run nothing and write
 nothing. `run` starts one of three commands the repository already has and adds nothing
-to what they do. D201.
+to what they do. D202.
 
 The knot this unties. Three runs say that a tree works: `make repro-fresh` (a clone
 reproduces), `make rig-smoke-record` (the rig runs) and `make dataset-tests-profile` (the
@@ -101,7 +101,7 @@ import release_manifest as rm  # noqa: E402
 SCHEMA = "lacuna-release-evidence/1"
 LEDGER_NAME = "lacuna-release-evidence.progress.json"
 SCRATCH_NAME = "lacuna-release-evidence"
-DECISION = "D201"
+DECISION = "D202"
 
 # The records of runs. A commit that adds or changes these says what was run, and
 # changes nothing a run reads.
