@@ -1,0 +1,184 @@
+{
+ "about": "A run of scripts/fresh_clone_repro.py --lanes at 7e63ea4 whose lanes were stopped by SIGTERM (D178). Not a report of the commit and not in the table of reports: the three steps marked failed were killed, and what they would have done is not known from this run. Every field is the report's as the script wrote it, except that each step's output_tail is removed (one line names a home directory) and replaced by the count of its lines and whether a line names the signal (SIGTERM, make's Error 143, or a share's exit -15). The tail of `test` also holds pytest's progress line: output_tail_failure_marks counts the F marks in it before make's Error 143, and output_tail_last_percent_printed is the last percentage pytest printed. Which tests those marks were, and whether the signal caused them, this record does not say.",
+ "source_report_sha256": "f1cf2cecca4c5a7ae5fed0d840cf293c99e9d6ff8804c085f2554cae9855977b",
+ "source_report_committed": false,
+ "commit": "7e63ea482df512e4ef76669184e34e2967ad5e83",
+ "source_worktree_dirty": false,
+ "verdict": "failed",
+ "exit_status": 1,
+ "scope": [
+  "install",
+  "lint",
+  "test",
+  "privacy-gate",
+  "card",
+  "tables",
+  "figures",
+  "paper",
+  "paper-check",
+  "dist-check",
+  "repro-headline",
+  "dataset"
+ ],
+ "not_requested": [],
+ "lanes": true,
+ "lane_installs": [
+  {
+   "step": "install",
+   "command": "make install",
+   "seconds": 6.9,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "dataset"
+  },
+  {
+   "step": "install",
+   "command": "make install",
+   "seconds": 4.3,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "headline"
+  },
+  {
+   "step": "install",
+   "command": "make install",
+   "seconds": 5.5,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "test"
+  }
+ ],
+ "declared_environment": {
+  "LACUNA_DATASET_TESTS_TIMEOUT": "10800",
+  "LACUNA_DATASET_TESTS_SHARDS": "4"
+ },
+ "steps": [
+  {
+   "step": "install",
+   "command": "make install",
+   "seconds": 4.9,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "lint",
+   "command": "make lint",
+   "seconds": 2.5,
+   "exit_status": 0,
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "test",
+   "command": "make test",
+   "seconds": 1056.9,
+   "exit_status": 2,
+   "status": "failed",
+   "lane": "test",
+   "output_tail_lines_removed": 14,
+   "output_tail_names_sigterm": true,
+   "output_tail_failure_marks": 13,
+   "output_tail_last_percent_printed": 43
+  },
+  {
+   "step": "privacy-gate",
+   "command": "make privacy-gate",
+   "seconds": 1.2,
+   "exit_status": 0,
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "card",
+   "command": "make card",
+   "seconds": 0.7,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "tables",
+   "command": "uv run python scripts/paper_tables.py",
+   "seconds": 12.2,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "figures",
+   "command": "uv run --group paper python scripts/paper_figures.py",
+   "seconds": 25.0,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "paper",
+   "command": "make paper",
+   "seconds": 69.1,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "paper-check",
+   "command": "make paper-check",
+   "seconds": 248.0,
+   "exit_status": 0,
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "dist-check",
+   "command": "make dist-check",
+   "seconds": 22.6,
+   "exit_status": 0,
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "repro-headline",
+   "command": "uv run python scripts/repro_headline.py --report <tmp>/headline.json",
+   "seconds": 649.4,
+   "exit_status": 1,
+   "status": "failed",
+   "lane": "headline",
+   "output_tail_lines_removed": 12,
+   "output_tail_names_sigterm": true
+  },
+  {
+   "step": "dataset",
+   "command": "make dataset",
+   "seconds": 646.9,
+   "exit_status": 2,
+   "changed": [],
+   "status": "failed",
+   "lane": "dataset",
+   "output_tail_lines_removed": 15,
+   "output_tail_names_sigterm": true
+  }
+ ],
+ "machine": {
+  "system": "Linux",
+  "machine": "x86_64",
+  "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35"
+ },
+ "python_requested": "3.11",
+ "environment": null,
+ "tools": {
+  "git": "git version 2.56.0",
+  "make": "GNU Make 4.3",
+  "uv": "uv 0.13.10 (x86_64-unknown-linux-gnu)",
+  "tectonic": "tectonic 0.15.0Tectonic 0.15.0",
+  "pdftotext": "pdftotext version 22.02.0"
+ }
+}

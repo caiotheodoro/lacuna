@@ -123,11 +123,14 @@ def test_a_stale_table_fails_the_check(tmp_path, monkeypatch):
     monkeypatch.setattr(rr, "DOC", doc)
     monkeypatch.setattr(rr, "FIXTURES", fixtures)
     monkeypatch.setattr(rr, "reports", lambda: rr._reports(fixtures))
-    doc.write_text(f"before\n{rr.BEGIN}\nold\n{rr.END}\nafter\n")
+    doc.write_text(
+        f"before\n{rr.BEGIN}\nold\n{rr.END}\nbetween\n{rr.CMP_BEGIN}\nold\n{rr.CMP_END}\nafter\n"
+    )
     assert rr.main(["--check"]) == 1
     assert rr.main([]) == 0
     text = doc.read_text()
     assert text.startswith("before\n") and text.endswith("\nafter\n") and "old" not in text
+    assert "\nbetween\n" in text
     assert rr.main(["--check"]) == 0
     (fixtures / "fresh_clone_a.json").write_text(json.dumps(_report(verdict="incomplete")))
     assert rr.main(["--check"]) == 1
@@ -138,6 +141,9 @@ def test_no_report_and_no_markers_are_never_a_pass(tmp_path, monkeypatch):
     assert rr.main(["--check"]) == 1
     with pytest.raises(SystemExit):
         rr.render("no markers here", [("r.json", _report())])
+    # The second table has markers of its own, and a document without them is refused.
+    with pytest.raises(SystemExit):
+        rr.render(f"{rr.BEGIN}\n{rr.END}\n", [("r.json", _report())])
 
 
 @pytest.mark.skipif(shutil.which("git") is None, reason="no git on this machine")
@@ -154,3 +160,115 @@ def test_a_recorded_report_names_a_commit_this_history_leads_from(name):
 @pytest.mark.skipif(shutil.which("git") is None, reason="no git on this machine")
 def test_since_says_when_a_commit_is_not_in_the_history():
     assert rr.since({"commit": "0" * 40}) == {"commit": "0" * 40, "known": False}
+
+
+# The reports set beside one another (D178).
+
+
+def _whole(lanes: bool, drift: list[str], test_s: float, tail: list[str] | None = None) -> dict:
+    steps = [
+        {"step": "install", "status": "passed", "seconds": 1.0},
+        {"step": "test", "status": "passed", "seconds": test_s, "output_tail": tail or []},
+        {
+            "step": "repro-headline",
+            "status": "passed",
+            "seconds": 30.0,
+            "headline": {
+                "outcome": "envelope" if drift else "exact",
+                "failures": [],
+                "drift_within_envelope": drift,
+                "numerics": {"blas_kernel": "Haswell"},
+            },
+        },
+    ]
+    report = _report(steps=steps, verdict="reproduced")
+    if lanes:
+        names = iter(["build", "test", "headline"])
+        report["steps"] = [s | {"lane": next(names)} for s in steps]
+        report |= {
+            "lanes": True,
+            "lane_installs": [
+                {"step": "install", "status": "passed", "seconds": 2.0, "lane": "test"},
+                {"step": "install", "status": "passed", "seconds": 4.0, "lane": "headline"},
+            ],
+            "declared_environment": {"LACUNA_DATASET_TESTS_SHARDS": "4"},
+        }
+    return report
+
+
+def _cmp_cells(name: str, found: list[tuple[str, dict]]) -> list[str]:
+    return [c.strip() for c in rr.compare_row(name, found).strip().strip("|").split("|")]
+
+
+def test_the_compared_row_sums_seconds_by_lane_and_never_calls_the_sum_a_wait():
+    found = [
+        ("a.json", _whole(True, ["x: 1 != 2"], 100.0)),
+        ("b.json", _whole(False, ["x: 1 != 2"], 50.0)),
+    ]
+    a, b = _cmp_cells("a.json", found), _cmp_cells("b.json", found)
+    assert len(a) == len(b) == rr.CMP_HEAD.count("|") - 1
+    # Every step and every lane's install is in the sum; the longest lane has its install.
+    assert a[8] == "137" and a[9] == "102"
+    assert b[8] == "81" and b[9] == "one clone: the sum"
+    assert a[2] == "3, `--lanes`" and b[2] == "one"
+    assert a[3] == b[3] == f"3 of {rr.N_STEPS}"
+    assert a[10] == "`LACUNA_DATASET_TESTS_SHARDS=4`" and b[10] == "not recorded"
+    assert a[7] == b[7] == "Haswell"
+
+
+def test_the_compared_row_names_the_reports_with_the_same_cells_and_no_others():
+    found = [
+        ("a.json", _whole(True, ["x: 1 != 2", "y: 3 != 4"], 1.0)),
+        ("b.json", _whole(False, ["x: 1 != 2", "y: 3 != 4"], 1.0)),
+        ("c.json", _whole(False, ["x: 1 != 2", "y: 3 != 5"], 1.0)),  # one value differs
+        ("d.json", _report()),  # no headline step
+    ]
+    assert _cmp_cells("a.json", found)[5:7] == ["2", "`b.json`"]
+    assert _cmp_cells("c.json", found)[5:7] == ["2", "no other report"]
+    assert _cmp_cells("d.json", found)[5:7] == ["not run", "not run"]
+    assert _cmp_cells("d.json", found)[4] == "not run"
+    assert _cmp_cells("d.json", found)[7] == "not recorded"
+
+
+def test_the_mutation_cell_is_the_line_the_clone_printed_without_its_seconds():
+    line = rr.MUTATIONS + "9 passed, 0 skipped, all 9 collected, in 4 shares, 77 s"
+    found = [("a.json", _whole(False, [], 1.0, ["x", line, "12 passed in 3s"]))]
+    assert _cmp_cells("a.json", found)[4] == "9 passed, 0 skipped, all 9 collected, in 4 shares"
+    found = [("a.json", _whole(False, [], 1.0, ["12 passed in 3s"]))]
+    assert _cmp_cells("a.json", found)[4] == "no such line kept"
+
+
+def test_the_committed_compared_table_is_read_from_the_reports():
+    doc = rr.DOC.read_text()
+    found = rr.reports()
+    block = doc.split(rr.CMP_BEGIN)[1].split(rr.CMP_END)[0]
+    assert block.strip() == rr.compare_table(found)
+    for name, report in found:
+        (line,) = [ln for ln in block.splitlines() if ln.startswith(f"| `{name}`")]
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        assert cells[1] == f"`{report['commit'][:12]}`"
+        seconds = [r.get("seconds", 0.0) for r in report["steps"]]
+        seconds += [r["seconds"] for r in report.get("lane_installs") or []]
+        assert cells[8] == f"{sum(seconds):.0f}"
+
+
+def test_the_count_of_steps_is_the_scripts():
+    spec = importlib.util.spec_from_file_location(
+        "fc_for_rr", ROOT / "scripts/fresh_clone_repro.py"
+    )
+    fc = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = fc
+    spec.loader.exec_module(fc)
+    assert rr.N_STEPS == len(fc.NAMES)
+
+
+def test_the_stopped_run_at_the_tip_is_kept_and_is_not_a_report():
+    """D178: lanes killed by SIGTERM say nothing about the commit; the record stays visible."""
+    path = rr.FIXTURES / "stopped_lanes_7e63ea4.json"
+    record = json.loads(path.read_text())
+    assert path.name not in [name for name, _ in rr.reports()]
+    assert record["verdict"] != "reproduced" and record["source_report_committed"] is False
+    killed = [s for s in record["steps"] if s["status"] != "passed"]
+    assert killed and all(s["output_tail_names_sigterm"] is True for s in killed)
+    # No tail is kept, so no path of the machine that ran it is.
+    assert all("output_tail" not in s for s in record["steps"])
