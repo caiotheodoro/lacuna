@@ -247,8 +247,9 @@ def test_what_note_refuses(toy: Path):
     refused(_seen(old_holder) | {"repository": "someone/else"}, "someone/else")
     refused(_seen(old_holder) | {"workflow": ".github/workflows/other.yml"}, "other.yml")
     refused({"schema": "other"}, "not a record of schema")
+    # A record that does not agree with itself: its counts are not its shares'.
     broken = _seen(old_holder)
-    broken["run"]["id"] = RUN_B
+    broken["totals"]["passed"] += 1
     refused(broken)
     # A run already in the tree needs no note, and a commit holds one note.
     assert _record(toy, _seen(old_holder))[0] == 0
