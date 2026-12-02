@@ -287,7 +287,7 @@ trail is in `docs/DECISIONS.md` (D44–D54, D61–D73, D92–D95).
   seeded draws, and a fixed dispersion on the profile's cutoff reaches nominal at a factor
   that differs by scenario. `anchor_g1` is unchanged and still short, no table or verdict
   changes, and the choice of interval is the owner's. Figures:
-  `docs/TWO-LIST-ALT-INTERVALS.md` (D201).
+  `docs/TWO-LIST-ALT-INTERVALS.md` (D208).
 
 ## Layout
 
@@ -348,7 +348,7 @@ What can be rerun from a clone, and what it needs:
 | `make two-list-exact-surface-check` | that the README's limitation on the two-list interval and point 5 of `docs/SIM-FINDINGS.md` are what that record gives, figure for figure (D192, post hoc) | `uv`; no key, no network, no archive |
 
 | `make two-list-dependence-check` | what those intervals and the floor cover when the two lists are not independent: an odds ratio between them, loss that depends on the action, the simulator's dependent scenarios; every table listed and nothing simulated (D193, post hoc; `docs/TWO-LIST-DEPENDENCE.md`) | `uv`; no key, no network, no archive |
-| `make two-list-alt-intervals-check` | whether other two-list intervals (the hypergeometric test inverted, its mid-p form, two Bayesian ones) or a wider cutoff reach nominal where `anchor_g1` does not, with the model true: every table listed, then seeded draws for the widths; none is in the library and none is adopted (D201, post hoc; `docs/TWO-LIST-ALT-INTERVALS.md`) | `uv`; no key, no network, no archive |
+| `make two-list-alt-intervals-check` | whether other two-list intervals (the hypergeometric test inverted, its mid-p form, two Bayesian ones) or a wider cutoff reach nominal where `anchor_g1` does not, with the model true: every table listed, then seeded draws for the widths; none is in the library and none is adopted (D208, post hoc; `docs/TWO-LIST-ALT-INTERVALS.md`) | `uv`; no key, no network, no archive |
 | `uv run python scripts/study5_lock_envelope.py --check` | what separates this tree's `uv.lock` from the one study 5 registered, and that it is inside the declared envelope (D171) | `uv`; no key, no network, no tag |
 | `scripts/study5_recompute.py --archive ...` | study 5's registered analysis and verdicts from the deposited raw runs, compared with the sealed ones (D140) | the release's raw-run archive, not in a clone; no key |
 

@@ -592,7 +592,7 @@ NOT_SHIPPED = {
     "robustness/two-list-alt-intervals.json": (
         "exact coverage of other two-list intervals, none of them in the library, when the "
         "two-list model is true, by listing every table, with seeded draws for their widths "
-        "(D201): post hoc, a property of intervals and not of any run, not a result; it reads "
+        "(D208): post hoc, a property of intervals and not of any run, not a result; it reads "
         "a record that reads study 5's analysis, which is not shipped; in the code repository"
     ),
     "release/manifest.json": (

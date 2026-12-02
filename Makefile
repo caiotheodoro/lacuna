@@ -88,7 +88,7 @@ two-list-dependence: ## What the same intervals and the floor cover when the two
 two-list-dependence-check: ## That record made again and compared, every part.
 	PYTHONPATH=src uv run python scripts/two_list_dependence.py --check
 
-two-list-alt-intervals: ## Whether other two-list intervals (the hypergeometric test inverted, its mid-p form, two Bayesian ones) or a wider cutoff reach nominal where the profile interval does not, with the model true: every table listed, then seeded draws for the widths (D201, post hoc). Writes artifacts/robustness/two-list-alt-intervals.json, docs/TWO-LIST-ALT-INTERVALS.md and the generated lines of docs/SIM-FINDINGS.md point 5. Changes no estimator and no table; none of the intervals is in the library. Tens of minutes of processor time.
+two-list-alt-intervals: ## Whether other two-list intervals (the hypergeometric test inverted, its mid-p form, two Bayesian ones) or a wider cutoff reach nominal where the profile interval does not, with the model true: every table listed, then seeded draws for the widths (D208, post hoc). Writes artifacts/robustness/two-list-alt-intervals.json, docs/TWO-LIST-ALT-INTERVALS.md and the generated lines of docs/SIM-FINDINGS.md point 5. Changes no estimator and no table; none of the intervals is in the library. Tens of minutes of processor time.
 	PYTHONPATH=src uv run python scripts/two_list_alt_intervals.py
 
 two-list-alt-intervals-check: ## That record made again and compared, every part; the draws within a stated slack. `--check --quick` on the script takes seconds.

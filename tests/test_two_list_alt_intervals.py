@@ -1,4 +1,4 @@
-"""scripts/two_list_alt_intervals.py: other two-list intervals under the model (D201)."""
+"""scripts/two_list_alt_intervals.py: other two-list intervals under the model (D208)."""
 
 from __future__ import annotations
 
@@ -179,7 +179,7 @@ def test_the_negative_result_stands_and_the_profile_rows_are_d183s(art):
 
 def test_the_readme_bullet_holds_no_figure_and_says_what_the_record_holds(art):
     text = " ".join((ROOT / "README.md").read_text().split())
-    m = re.search(r"\*\*Other two-list intervals, tried and not adopted\.\*\*.*?\(D201\)", text)
+    m = re.search(r"\*\*Other two-list intervals, tried and not adopted\.\*\*.*?\(D208\)", text)
     assert m, "the README's bullet on the other two-list intervals is gone"
     said = m.group()
     assert not re.search(r"\d", re.sub(r"`[^`]*`|\bD\d+\b", "", said))

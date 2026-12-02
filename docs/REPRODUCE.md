@@ -682,7 +682,7 @@ phrase of the README's limitation on the two-list interval to the two artifacts.
 `--check` is not in `make validate`. Nothing is drawn, so nothing moves with a seed; a
 table at the cutoff is the library's to decide, as above.
 
-## Other two-list intervals where the profile interval is short (D201, post hoc)
+## Other two-list intervals where the profile interval is short (D208, post hoc)
 
 Point 5 of `docs/SIM-FINDINGS.md` left open whether a mid-p or Bayesian two-list interval
 fixes the shortfall of `anchor_g1` where its own assumption holds. `scripts/two_list_alt_intervals.py`
