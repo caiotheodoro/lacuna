@@ -220,6 +220,23 @@ def arxiv_problems(lookup: dict, docs: dict[str, str], meta: dict) -> list[str]:
                 problems.append(
                     f"arXiv's own search did not answer; README.md's row does not say `{word}`"
                 )
+    else:
+        # arXiv's own search answered (D214): a line that still says it refused and not
+        # that it answered, or that a second record under the title is not ruled out,
+        # describes an earlier lookup. What a title search cannot reach is another matter
+        # (a record under another title) and may be said.
+        llms = "\n".join(x for x in docs["llms.txt"].splitlines() if x.startswith("- arXiv"))
+        for name, line in (("README.md", row), ("llms.txt", llms)):
+            if "refused" in line and "answered" not in line:
+                problems.append(
+                    f"arXiv's own search answered the lookup; {name} says it refused "
+                    "and not that it answered"
+                )
+            if re.search(r"under the title is not ruled out", line):
+                problems.append(
+                    f"arXiv's own search answered the lookup; {name} says a record "
+                    "under the title is not ruled out"
+                )
     if not ids and not part["search_complete"] and "not ruled out" not in row:
         problems.append(
             "none found by DataCite alone; README.md's row does not say a record is not ruled out"
@@ -938,6 +955,34 @@ def test_the_documents_are_held_to_the_arxiv_answer_whichever_road_gave_it():
     other = _found(_lookup())
     other["arxiv"]["confirmed"][IDENT]["title"] = "Another paper"
     assert "is not the paper's" in _problems(_with_row(GOOD_ROW, GOOD_LLMS), other)
+
+
+def test_a_line_that_says_the_search_refused_after_it_answered_is_reported():
+    """D214: the lookup the file holds was answered by arXiv's own search. The words of
+    the lookup before it, kept in the README's row or the line of llms.txt, are reported."""
+    answered = _found(_lookup(), searched=("api", "datacite"))
+    assert answered["arxiv"]["search_complete"] is True
+    said = _problems(_with_row(GOOD_ROW, GOOD_LLMS + " arXiv's own search refused."), answered)
+    assert "README.md says it refused and not that it answered" in said
+    assert "llms.txt says it refused and not that it answered" in said
+    history = GOOD_ROW.replace("having refused", "answered; at an earlier lookup it had refused")
+    assert _problems(_with_row(history, GOOD_LLMS), answered) == ""
+    second = history.replace(" |", ", so a second record under the title is not ruled out |")
+    assert "README.md says a record under the title is not ruled out" in _problems(
+        _with_row(second, GOOD_LLMS), answered
+    )
+    # The same words are what a lookup that arXiv's search refused must say.
+    assert _problems(_with_row(GOOD_ROW, GOOD_LLMS), _found(_lookup())) == ""
+
+
+def test_the_committed_lookup_and_the_documents_say_the_same_of_arxiv_s_own_search():
+    part, docs = _lookup()["arxiv"], _docs()
+    row = _arxiv_row(docs["README.md"])
+    if part["search_complete"]:
+        assert "answered" in row and "another title" in row
+        assert "another title" in docs["llms.txt"]
+    else:
+        assert "refused" in row and "not ruled out" in row
 
 
 def test_none_found_by_datacite_alone_is_not_written_as_none_on_arxiv():
