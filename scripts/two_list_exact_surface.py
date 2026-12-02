@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Write D183's exact-coverage findings into the documents a reader meets first.
 
-Post hoc; D187. `scripts/two_list_exact_coverage.py` (D183) lists every table the
+Post hoc; D192. `scripts/two_list_exact_coverage.py` (D183) lists every table the
 two-list model can give and writes `artifacts/robustness/two-list-exact-coverage.json`
-and a page of its own. Until D187 that page was the only place its findings were said:
+and a page of its own. Until D192 that page was the only place its findings were said:
 the README's limitations did not name them, and `docs/SIM-FINDINGS.md` point 5 still gave
 the sweep's range as the answer and left the reason as a guess.
 

@@ -311,7 +311,7 @@ What can be rerun from a clone, and what it needs:
 | `make rig-smoke` | one unstressed run of the study-5 rig | docker |
 | `uv run python scripts/study5_exact_profile.py --check` | the registered estimator's interval on every scored run of study 5, from the sealed tables and the model's closed form, compared with the sealed one (D153) | `uv`; no key, no network, no archive |
 | `make two-list-exact-check` | what the two-list interval covers when its own model is true, every table listed and nothing simulated, beside study 5's runs and the simulator's scenarios (D183, post hoc; `docs/TWO-LIST-EXACT-COVERAGE.md`) | `uv`; no key, no network, no archive |
-| `make two-list-exact-surface-check` | that the README's limitation on the two-list interval and point 5 of `docs/SIM-FINDINGS.md` are what that record gives, figure for figure (D187, post hoc) | `uv`; no key, no network, no archive |
+| `make two-list-exact-surface-check` | that the README's limitation on the two-list interval and point 5 of `docs/SIM-FINDINGS.md` are what that record gives, figure for figure (D192, post hoc) | `uv`; no key, no network, no archive |
 | `uv run python scripts/study5_lock_envelope.py --check` | what separates this tree's `uv.lock` from the one study 5 registered, and that it is inside the declared envelope (D171) | `uv`; no key, no network, no tag |
 | `scripts/study5_recompute.py --archive ...` | study 5's registered analysis and verdicts from the deposited raw runs, compared with the sealed ones (D140) | the release's raw-run archive, not in a clone; no key |
 

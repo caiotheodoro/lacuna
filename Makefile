@@ -67,7 +67,7 @@ two-list-exact: ## What the two-list profile interval (`ll_sa_hom`, `anchor_g1`)
 two-list-exact-check: ## That record made again and compared, every part; part 5's draws within a stated slack.
 	PYTHONPATH=src uv run python scripts/two_list_exact_coverage.py --check
 
-two-list-exact-surface: ## Write that record's findings into the README's limitations and point 5 of docs/SIM-FINDINGS.md, between their markers, from the artifact: no figure typed, nothing computed (D187, post hoc).
+two-list-exact-surface: ## Write that record's findings into the README's limitations and point 5 of docs/SIM-FINDINGS.md, between their markers, from the artifact: no figure typed, nothing computed (D192, post hoc).
 	uv run python scripts/two_list_exact_surface.py
 
 two-list-exact-surface-check: ## Fail if either block is not what the artifact gives. Seconds; tests/test_two_list_exact_surface.py runs it inside `make test`.

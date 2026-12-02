@@ -1101,7 +1101,7 @@ def main(argv: list[str] | None = None) -> None:
 
     tle = rob / "two-list-exact-coverage.json"
     if tle.exists():
-        # D183 and D187. Exact, not simulated: what the two-list interval covers when its
+        # D183 and D192. Exact, not simulated: what the two-list interval covers when its
         # own model is true. Only the cells the README's limitation quotes, to the decimals
         # the generated page prints.
         x = json.loads(tle.read_text())

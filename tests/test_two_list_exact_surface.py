@@ -1,4 +1,4 @@
-"""scripts/two_list_exact_surface.py: D183 as the README and SIM-FINDINGS say it (D187).
+"""scripts/two_list_exact_surface.py: D183 as the README and SIM-FINDINGS say it (D192).
 
 Three things are held here, none by the script that wrote the blocks:
 
