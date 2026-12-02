@@ -1,6 +1,6 @@
 name: kernel-repeat
 
-# Whether a figure of D169's envelope is a function of the process that makes it (D187).
+# Whether a figure of D169's envelope is a function of the process that makes it (D189).
 # Each job runs `scripts/study5_dependence2_repeat.py --add` on one of GitHub's machines,
 # once per setting, and uploads what came back. Nothing here is a gate: a job that cannot
 # run its interpreter fails and decides nothing, and a process that gives two figures is

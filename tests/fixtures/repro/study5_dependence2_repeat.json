@@ -1,5 +1,5 @@
 {
- "note": "Post hoc (docs/DECISIONS.md D187): written after the verdicts of study 5 were read and after D169 and D179. No verdict depends on it, and it changes no figure: D159's and D145's artifacts are as committed. It is a record of the processes named in it, made on the dates it gives.",
+ "note": "Post hoc (docs/DECISIONS.md D189): written after the verdicts of study 5 were read and after D169 and D179. No verdict depends on it, and it changes no figure: D159's and D145's artifacts are as committed. It is a record of the processes named in it, made on the dates it gives.",
  "post_hoc": true,
  "what_is_examined": "the p_one_sided cells of D159's and D145's artifacts that come from study5_posthoc3.dependence and have a permutation tied with the observed statistic, as one process makes them several times",
  "envelopes_from": "tests/fixtures/repro/study5_dependence2_kernels.json",

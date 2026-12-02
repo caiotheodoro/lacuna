@@ -1,5 +1,5 @@
 """scripts/study5_dependence2_repeat.py: is a figure of D169's envelope a function of the
-process that makes it (D187)."""
+process that makes it (D189)."""
 
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ def _small(seed: int = 3, n: int = 12) -> dict:
     return {"y": (rng.random(n) < 0.4).astype(float), "pool": pool, "k": k, "seed": seed}
 
 
-# What docs/DECISIONS.md D187 quotes of the record.
+# What docs/DECISIONS.md D189 quotes of the record.
 QUOTED = {
     "runs": (18, 48, 46),
     "moves": 16,
@@ -90,7 +90,7 @@ def test_every_figure_on_record_is_inside_its_envelope(rec):
 
 
 def test_where_the_buffers_begin_accounts_for_every_call_on_record(rec):
-    """D187's finding, read run by run. At one pair of beginnings the value was the same
+    """D189's finding, read run by run. At one pair of beginnings the value was the same
     every time; the table predicted the ties of every sealed call; and no process gave two
     figures without a value that moves with a beginning."""
     s = rec["summary"]
@@ -155,7 +155,7 @@ def test_what_it_reads_of_d179_s_record_is_that_record_s(rec):
     )
     several = e["of_them_with_more_than_one_figure_between_runs"]
     # One environment run again gave another figure only on Accelerate on the Intel Mac
-    # and on MKL left to choose its own code path: the two libraries D187 finds to move.
+    # and on MKL left to choose its own code path: the two libraries D189 finds to move.
     assert several
     for g in several:
         mkl = any(p.startswith("mkl ") for p in g["conda_packages"]) and not g["asked"]
@@ -184,7 +184,7 @@ def test_a_changed_figure_or_a_path_is_a_problem_of_the_record(rec):
 
 
 def test_the_figures_d187_quotes_are_the_record_s(rec):
-    """docs/DECISIONS.md D187 quotes these; a record made again that moves one fails here."""
+    """docs/DECISIONS.md D189 quotes these; a record made again that moves one fails here."""
     s, e = rec["summary"], rec["earlier_record"]
     assert (s["environments"], s["runs"], s["runs_that_ran"]) == QUOTED["runs"]
     assert len(s["runs_where_a_value_moves_with_where_a_buffer_begins"]) == QUOTED["moves"]

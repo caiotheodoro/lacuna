@@ -536,7 +536,7 @@ record, `scripts/study5_dependence2_envs.py --check` reads it, and
 `.github/workflows/kernel-envelope.yml`, which is no gate, makes the runs again.
 
 One of those environments gave two values of one figure in one process. Why, and what it
-does to the pin (D187, post hoc): `tests/fixtures/repro/study5_dependence2_repeat.json` is
+does to the pin (D189, post hoc): `tests/fixtures/repro/study5_dependence2_repeat.json` is
 the record, `scripts/study5_dependence2_repeat.py --check` reads it, `--observe` makes the
 measurement in the interpreter at hand, and `.github/workflows/kernel-repeat.yml`, started
 by hand and no gate, makes the hosted runs again. On Accelerate and on MKL not told a

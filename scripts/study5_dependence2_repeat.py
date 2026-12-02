@@ -1,4 +1,4 @@
-"""Whether a figure of D169's envelope is a function of the process that makes it. Post hoc; D187.
+"""Whether a figure of D169's envelope is a function of the process that makes it. Post hoc; D189.
 
 Not registered, no criterion, written knowing the results, and no verdict depends on it.
 
@@ -83,7 +83,7 @@ STARTS = tuple(range(0, LINE, 8))
 # Accelerate reads its own variable for threads; D179's settings did not set it.
 THREADS = (*envs.THREADS, "VECLIB_MAXIMUM_THREADS")
 NOTE = (
-    "Post hoc (docs/DECISIONS.md D187): written after the verdicts of study 5 were read and "
+    "Post hoc (docs/DECISIONS.md D189): written after the verdicts of study 5 were read and "
     "after D169 and D179. No verdict depends on it, and it changes no figure: D159's and "
     "D145's artifacts are as committed. It is a record of the processes named in it, made "
     "on the dates it gives."
