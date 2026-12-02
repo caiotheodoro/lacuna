@@ -1,5 +1,5 @@
 {
- "note": "Post hoc (D214): not registered, no criterion, no verdict depends on it, no estimator added or changed. Exact coverage of D208's other two-list intervals and of a wider cutoff when the two lists are not independent, by listing every table; at one small count their exact widths; then seeded draws. Says nothing about any run, episode or log. None of the intervals is adopted.",
+ "note": "Post hoc (D222): not registered, no criterion, no verdict depends on it, no estimator added or changed. Exact coverage of D208's other two-list intervals and of a wider cutoff when the two lists are not independent, by listing every table; at one small count their exact widths; then seeded draws. Says nothing about any run, episode or log. None of the intervals is adopted.",
  "nominal": 0.95,
  "bar": 0.9,
  "pinned": {

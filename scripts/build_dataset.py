@@ -598,7 +598,7 @@ NOT_SHIPPED = {
     "robustness/two-list-alt-dependence.json": (
         "exact coverage of those other two-list intervals, none of them in the library, when "
         "the two lists are not independent, by listing every table, with exact widths at one "
-        "small count and seeded draws (D214): post hoc, a property of intervals and not of "
+        "small count and seeded draws (D222): post hoc, a property of intervals and not of "
         "any run, not a result; it reads records that read study 5's analysis, which is not "
         "shipped; in the code repository"
     ),

@@ -100,7 +100,7 @@ two-list-alt-intervals: ## Whether other two-list intervals (the hypergeometric 
 two-list-alt-intervals-check: ## That record made again and compared, every part; the draws within a stated slack. `--check --quick` on the script takes seconds.
 	PYTHONPATH=src uv run python scripts/two_list_alt_intervals.py --check
 
-two-list-alt-dependence: ## D208's other two-list intervals and a wider cutoff when the two lists depend on each other (an odds ratio between them at three true counts, the simulator's dependent scenarios): every table listed, exact widths at one small count, then seeded draws; the floor in every world (D214, post hoc). Writes artifacts/robustness/two-list-alt-dependence.json, docs/TWO-LIST-ALT-DEPENDENCE.md and the generated lines of docs/SIM-FINDINGS.md point 5. Changes no estimator and no table; none of the intervals is in the library or adopted. Tens of minutes of processor time.
+two-list-alt-dependence: ## D208's other two-list intervals and a wider cutoff when the two lists depend on each other (an odds ratio between them at three true counts, the simulator's dependent scenarios): every table listed, exact widths at one small count, then seeded draws; the floor in every world (D222, post hoc). Writes artifacts/robustness/two-list-alt-dependence.json, docs/TWO-LIST-ALT-DEPENDENCE.md and the generated lines of docs/SIM-FINDINGS.md point 5. Changes no estimator and no table; none of the intervals is in the library or adopted. Tens of minutes of processor time.
 	PYTHONPATH=src uv run python scripts/two_list_alt_dependence.py
 
 two-list-alt-dependence-check: ## That record made again and compared, every part; the draws within a stated slack. `--check --quick` on the script takes seconds.

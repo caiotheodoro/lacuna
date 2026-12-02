@@ -1,4 +1,4 @@
-"""scripts/two_list_alt_dependence.py: D208's intervals with the two lists dependent (D214)."""
+"""scripts/two_list_alt_dependence.py: D208's intervals with the two lists dependent (D222)."""
 
 from __future__ import annotations
 

@@ -762,7 +762,7 @@ its guarantee given any two list sizes, and holds the profile's rows to D183's a
 being under nominal. The full `--check` is not in `make validate`. The listing moves with
 no seed; the draws are compared within a stated slack of covered draws (D169).
 
-## Those other intervals when the two lists depend on each other (D214, post hoc)
+## Those other intervals when the two lists depend on each other (D222, post hoc)
 
 D208's page says it shows nothing where the two lists depend on each other, and D193 lists
 only the profile interval there. `scripts/two_list_alt_dependence.py` lists D208's four
