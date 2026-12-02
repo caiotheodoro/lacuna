@@ -103,6 +103,7 @@ def test_the_rig_records_on_file_are_the_ones_the_documents_name():
         "rig_smoke_61f205b.json",
         "rig_smoke_7e63ea4.json",
         "rig_smoke_ef56b0e.json",
+        "rig_smoke_f00de30.json",
     ]
     text = (ROOT / "docs" / "REPRODUCE.md").read_text()
     for name in RIG_RECORDS:
@@ -217,6 +218,57 @@ def test_the_record_of_the_wave_6_tip_ran_what_the_one_of_the_wave_5_tip_ran():
     keys = ("source_sha256", "driver_sha256", "lock_sha256", "configs", "images", "params")
     for key in (*keys, "headline", "integrity", "agent_exit_codes"):
         assert a[key] == b[key], key
+
+
+def test_the_record_of_the_wave_7_tip_ran_what_the_one_of_the_wave_6_tip_ran():
+    # What D187 says: between the two tips nothing a run hashes moved, and the image
+    # built and the counts printed are the same. One attempt at this tip, kept.
+    a, b = _load("rig_smoke_7e63ea4.json"), _load("rig_smoke_f00de30.json")
+    assert a["commit"] != b["commit"]
+    keys = ("source_sha256", "driver_sha256", "lock_sha256", "configs", "images", "params")
+    for key in (*keys, "headline", "integrity", "agent_exit_codes"):
+        assert a[key] == b[key], key
+    assert b["source_worktree_dirty"] is False
+    assert b["timing"]["command"] == "make rig-smoke" and b["timing"]["exit_status"] == 0
+    assert "One attempt" in b["note"] and "not a release holder" in b["note"]
+    assert not (FIXTURES / "rig_failed_f00de30.json").exists()
+
+
+def test_a_release_holder_moves_nothing_a_rig_record_is_compared_on():
+    # D187. A holder is a release commit plus the two records about it and no other
+    # change (D148). Neither file is one a run hashes, is copied into the image, is
+    # mounted by compose, or is read by the driver or the rig's source. So making the
+    # holder leaves `ran_this_tree` of every record as it was; `commit_is_head` alone
+    # turns false, since the holder is a later commit than the one a record names.
+    spec = importlib.util.spec_from_file_location("rb_", ROOT / "scripts/release_bundle.py")
+    rb = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = rb
+    spec.loader.exec_module(rb)
+    holder = [Path(p) for p in rb.NOT_PACKED]
+    assert sorted(p.as_posix() for p in holder) == [
+        "artifacts/release/manifest.json",
+        "artifacts/release/rehearsal.json",
+    ]
+    assert all((ROOT / p).is_file() for p in holder)
+    hashed = [Path("src"), Path("rig"), Path("scripts/rig_run.py"), Path("uv.lock")]
+    for p in holder:
+        assert not any(p == h or h in p.parents for h in hashed), p
+    # The four things compared are exactly the ones those paths hold.
+    tree = rr.rig_tree()
+    assert set(tree) == set(rr.RIG_INPUTS)
+    assert all(not name.startswith("..") and "artifacts" not in name for name in tree["configs"])
+    readers = [ROOT / "scripts" / "rig_run.py", ROOT / "rig" / "Dockerfile"]
+    readers += [ROOT / "rig" / "compose.yaml", *(ROOT / "src" / "lacuna" / "rig").rglob("*.py")]
+    for f in readers:
+        assert "artifacts/release" not in f.read_text(), f
+    # The status of a record of this tree, read at the record's commit and at a later one.
+    rec = {"commit": "c" * 40, **tree}
+    at_it, later = rr.rig_status(rec, tree, "c" * 40), rr.rig_status(rec, tree, "d" * 40)
+    assert at_it["commit_is_head"] is True and later["commit_is_head"] is False
+    assert {k: v for k, v in at_it.items() if k != "commit_is_head"} == {
+        k: v for k, v in later.items() if k != "commit_is_head"
+    }
+    assert later["ran_this_tree"] is True
 
 
 def test_a_failed_run_is_read_as_failed_and_a_passed_one_is_refused():

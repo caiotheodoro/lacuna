@@ -207,6 +207,7 @@ What passed, what was fixed and what did not finish:
 | `make rig-smoke`, at the wave-5 tip (D173) | passed, integrity ok, exit 0, at commit `61f205b`, from a new clone with nothing changed, on 2026-12-01 UTC, one run. `uv.lock` is not the one the record of `ef56b0e` ran (D163 changed it); the source, the files of `rig/`, the driver, the images and the counts printed are the same in both records. The lock file feeds the driver's interpreter on the host and is not copied into the image, so the containers are the ones the earlier record ran. One unstressed run of scripted sessions with no model: a check that the rig starts, runs and passes its integrity check on this machine, not a measurement, and it says nothing about study 5's runs | `tests/fixtures/repro/rig_smoke_61f205b.json` (`scripts/repro_record.py rig-smoke --log`; the record carries the run's wall-clock time) |
 | `make rig-smoke`, at the wave-6 tip, first attempt (D184) | did not pass, at commit `7e63ea4`, from a new clone with nothing changed, on 2026-12-02 UTC, on a machine shared with many other jobs. The driver's own check stopped the run before the start it had set, because the two originators' containers were not up in time; no session ran, no count was printed and `make rig-smoke-record` wrote no record. Nothing a run hashes differs from the attempt that passed next. Which step took the time was not measured, and the cause is not established beyond what the driver's message says | `tests/fixtures/repro/rig_failed_7e63ea4.json` (`scripts/repro_record.py rig-failed`; not read by `make rig-status`) |
 | `make rig-smoke`, at the wave-6 tip, second attempt (D184) | passed, integrity ok, exit 0, at commit `7e63ea4`, from the same clone with nothing changed, on 2026-12-02 UTC. One pass in two attempts at this commit. The source, the files of `rig/`, the driver, `uv.lock`, the images and the counts printed are the ones of the record of `61f205b`: between the two tips no file a run hashes changed. One unstressed run of scripted sessions with no model: a check that the rig starts, runs and passes its integrity check on this machine, not a measurement, and it says nothing about study 5's runs | `tests/fixtures/repro/rig_smoke_7e63ea4.json` (`scripts/repro_record.py rig-smoke --log`; the record carries the run's wall-clock time) |
+| `make rig-smoke`, at the wave-7 tip (D187) | passed, integrity ok, exit 0, at commit `f00de30`, from a new clone with nothing changed, on 2026-12-02 UTC, on a machine shared with many other jobs. One attempt at this commit and it passed; none was left out. The source, the files of `rig/`, the driver, `uv.lock`, the images and the counts printed are the ones of the record of `7e63ea4`: between the two tips no file a run hashes changed. `f00de30` is not a release holder (D186); a holder made on it changes `artifacts/release/manifest.json` and `artifacts/release/rehearsal.json`, which no run hashes, so the record stays one of the holder's tree and its commit is then not `HEAD`. One unstressed run of scripted sessions with no model: a check that the rig starts, runs and passes its integrity check on this machine, not a measurement, and it says nothing about study 5's runs | `tests/fixtures/repro/rig_smoke_f00de30.json` (`scripts/repro_record.py rig-smoke --log`; the record carries the run's wall-clock time) |
 | `make repro-headline` | passed as `envelope`, not exact: H1-H4, `fin_mid` and the estimators with no W1:W2 term match; cells at `fin_mid_rho100` differ inside D121's envelope | none committed: the run's report was not kept |
 | `make repro-fresh` at `265db20` | `paper` failed: the committed `paper/lacuna-v1.build.json` named an epoch earlier than the merge `b9da59d`, the last commit touching the paper's sources. Fixed in `d2bf463` by recording the build | none committed |
 | `make repro-fresh` at `d2bf463` | install, lint, test, privacy-gate, card, tables, figures, paper, paper-check and dist-check passed; `repro-headline` and `dataset` had not finished when the work was stopped | none committed: no report is written until the run ends |
@@ -272,6 +273,19 @@ Friction that is the machine's, not the repository's:
     one docker server version; no second machine has made one;
   - that the record's commit is the tree's. `make rig-status` compares four hashes,
     and a later commit that moves none of them leaves the record current.
+
+  - anything about the release records. A rig-smoke record and a release holder are
+    about different files (D187). A holder is a release commit plus
+    `artifacts/release/manifest.json` and `artifacts/release/rehearsal.json` and no
+    other change (D148); neither is under `src` or `rig`, is the driver or is
+    `uv.lock`, and neither is copied into the image, mounted or read by the driver
+    (`tests/test_repro_record.py` holds this). So when the holder is made, or made
+    again on a later commit, `ran_this_tree` of every record is what it was and
+    `commit_is_head` turns false, which is what it was at every commit but the one
+    the record names. A record does not make a commit a holder, and a holder does not
+    say the rig ran. Committing a new record, though, is ordinary work: it is a file
+    of the release bundle's `source` part, so the holder is made after it and not
+    before.
 
   A run that did not pass is written, if it is kept at all, by
   `scripts/repro_record.py rig-failed` from the run directory and the log the failed
