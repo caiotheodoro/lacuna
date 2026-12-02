@@ -7,7 +7,7 @@ export COPYFILE_DISABLE := 1
 # What privacy-gate greps for. scripts/hygiene.py holds the same shapes, and
 # tests/test_hygiene.py holds both to one planted corpus.
 KEY_SHAPES := (sk-[A-Za-z0-9]{20,}|sk-(ant|proj|or-v1|svcacct|admin)-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{20,}|A[KS]IA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abposr]-[A-Za-z0-9-]{10,}|gsk_[A-Za-z0-9]{40,}|xai-[A-Za-z0-9]{40,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)
-.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares rig-smoke-record rig-status release-holder release-holder-status sim-gate-decision sim-gate-decision-check ci-runs ci-runs-check ci-runs-live release-drift release-runbook bibliography-record sim-gate-owner-decision sim-gate-owner-decision-check two-list-exact two-list-exact-check release-movement release-movement-chain-check release-holder-preflight release-holder-resume release-holder-verify two-list-exact-surface two-list-exact-surface-check two-list-dependence two-list-dependence-check availability availability-drift sim-gate-owner-choice sim-gate-owner-choice-sweep sim-gate-owner-choice-check dataset-tests-profile-check dataset-tests-profile-doc
+.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares rig-smoke-record rig-status release-holder release-holder-status sim-gate-decision sim-gate-decision-check ci-runs ci-runs-check ci-runs-live release-drift release-runbook bibliography-record sim-gate-owner-decision sim-gate-owner-decision-check two-list-exact two-list-exact-check release-movement release-movement-chain-check release-holder-preflight release-holder-resume release-holder-verify two-list-exact-surface two-list-exact-surface-check two-list-dependence two-list-dependence-check availability availability-drift sim-gate-owner-choice sim-gate-owner-choice-sweep sim-gate-owner-choice-check dataset-tests-profile-check dataset-tests-profile-doc release-evidence-status release-evidence-plan release-evidence-run release-evidence-collect release-evidence-commit
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -217,6 +217,22 @@ release-holder-resume: ## `make release-holder` after a run that stopped: keeps 
 
 release-holder-verify: ## At a holder: its checks, a working copy that is the commit, the two records' tests; then the steps that follow, in order, with the holder's ids (D191). No build, no network, writes nothing, runs none of the steps. Exit 1 unless HEAD is a holder that passes.
 	uv run python scripts/release_holder.py verify
+
+release-evidence-status: ## For each record of a run on file in HEAD (a clone reproduced, the rig, the dataset tests timed, a hosted run): the commit it ran, how that commit's files differ from HEAD's in one word (exact, same-content, evidence-only, inputs-equal, stale, unknown), and its verdict (D201). Exit 1 unless HEAD is a holder and each of the first three has a record that holds here and passed. Reads git, runs nothing, writes nothing, no network. RELEASE_EVIDENCE_ARGS="--ref REF" reads another commit, --json prints the whole. Not part of validate.
+	uv run python scripts/release_evidence.py status $(RELEASE_EVIDENCE_ARGS)
+
+release-evidence-plan: ## Where HEAD is in the order of a release (the last commit of work, its holder, the runs, the commit of their records, the second holder) and the step that follows (D201). Runs nothing, writes nothing.
+	uv run python scripts/release_evidence.py plan
+
+release-evidence-run: ## One run at HEAD, KIND=repro-fresh (most of an hour; at a holder only), rig-smoke (docker) or dataset-profile (long), with its record written into the git directory so the working copy stays the commit, and a note of every attempt kept there (D201). A kind that ended is not run again without RELEASE_EVIDENCE_ARGS=--again; a run that stopped is taken up; --dry-run prints the command. Refuses a working copy with any change. Not part of validate.
+	@test -n "$(KIND)" || { echo "release-evidence-run: KIND=repro-fresh, rig-smoke or dataset-profile is needed" >&2; exit 2; }
+	uv run python scripts/release_evidence.py run $(KIND) $(RELEASE_EVIDENCE_ARGS)
+
+release-evidence-collect: ## Copy the record of the last attempt of each kind from the git directory into the tree, name every attempt not copied, and say what is left to register by hand (D201). Runs nothing.
+	uv run python scripts/release_evidence.py collect
+
+release-evidence-commit: ## Commit the records of the runs and the files that register them, and nothing else: refuses any other change, and a record of a commit whose files are not HEAD's; a commit that is not of records alone is taken back (D201). Pushes nothing. Then `make release-holder`.
+	uv run python scripts/release_evidence.py commit
 
 release-drift: ## Read what is public now (the Hub's listings, GitHub's refs and releases) and say what has moved since artifacts/release/rehearsal.json was read (D180). Exit 0 nothing blocks, 1 something does or the records are not of the commit HEAD releases, 2 a lookup did not answer. RELEASE_DRIFT_ARGS="--record FILE" writes what was read. Needs the network; no Hub key; downloads no file. Uploads nothing. Not part of validate.
 	uv run python scripts/release_drift.py $(RELEASE_DRIFT_ARGS)

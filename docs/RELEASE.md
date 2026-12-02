@@ -435,6 +435,98 @@ is true, `main` on the Hub still holds the files of the published revision, that
 revision's tag is the tag of the current state, and the `hf repos tag create` line is
 not needed.
 
+## The order of the evidence and the holders (D201)
+
+Three runs say that a tree works, and none is part of `make validate`: `make repro-fresh`
+(a clone reproduces), `make rig-smoke-record` (the rig runs) and `make
+dataset-tests-profile` (the dataset tests, timed). Each writes a record that names the
+commit it ran. Two rules above tie a knot around them:
+
+- a record is a file, so the commit that holds it is not the commit it names, and a
+  commit after the holder leaves a tip that is not one (D200 left `make repro-fresh`
+  unrun for this reason);
+- `make repro-fresh` runs `make validate`, which passes only at a holder, so a report of
+  a commit that is not a holder is `failed` on the two holder tests whatever else is
+  true (D188's report of `f00de30` is that).
+
+`scripts/release_evidence.py` is the order that unties it, with the checks between its
+steps. It adds no run of its own and uploads, pushes and tags nothing.
+
+| | commit | made by | holds |
+|---|---|---|---|
+| C | the last commit of work | the work | everything but records |
+| H1 | the holder of C | `make release-holder` | C's files and the two release records |
+| | | `make release-evidence-run KIND=...`, three times, at H1 | nothing in the tree: each record is written into the git directory |
+| E | the evidence commit | `make release-evidence-collect`, the registration by hand, `make release-evidence-commit` | H1 plus the records of the runs and the lines that register them, and no other change |
+| H2 | the holder of E, the tip | `make release-holder` | E's files and the two release records |
+
+`make release-evidence-plan` says where HEAD is in this and what follows. The order costs
+the holder twice, each most of an hour. Nothing cheaper leaves both a report that could
+pass and a tip that is a holder: the report must be of a holder and must be committed
+after it. `scripts/release_holder.py` is unchanged and its rule is unchanged: H2 releases
+E, the archives are named for E, and a tag goes at E.
+
+**What the records at H2 are records of.** They name H1. H1 is not H2 and is not the
+commit H2 releases, and no arrangement of commits makes it so. What is true instead is
+read from git and said in one word for each record (`make release-evidence-status`):
+
+| word | the record's commit and the ref | holds |
+|---|---|---|
+| `exact` | are one commit | yes |
+| `same-content` | differ in the two release records alone: one is a holder of the other, or both hold the same commit | yes |
+| `evidence-only` | differ, beyond that, only in records of runs and in the files that must change to register one (`RECORD_PATTERNS`, `REGISTRATION` in the script); the paths are listed | yes |
+| `inputs-equal` | other files moved, and none the kind reads: for the rig the four things its manifest hashes, for the dataset profile the files it holds hashes of. A report of a clone is of the whole tree and never gets this word | yes |
+| `stale` | a file the run read has moved; the paths are named | no |
+| `unknown` | the record's commit is not in the clone | no |
+
+A record holds only if its commit is also in the ref's history: a squash keeps the files
+and loses the commit, as it does for the manifest. So the records at H2 are
+`evidence-only`: the runs saw every file of the release but the records themselves and
+the lines that register them, and the status prints those paths. That is weaker than
+`exact` and is all that can be had; it is said, not hidden.
+
+**After a holder-only commit.** A commit that changes the two release records alone
+(records made again, a third holder) changes no word and no verdict: the two paths are
+left out of every comparison, as `content_sha256` leaves them out.
+`tests/test_release_evidence.py` holds this. Any other commit after H2 makes the report
+of the clone `stale` and unmakes the holder, and both say so.
+
+**A record that holds says what its verdict says.** A `failed` report that holds is a
+failed report of this tree: the status names it and exits 1. Exit 0 needs a holder and,
+for each of the three kinds, a record that holds and passed. A report says which steps
+it was not asked for (`not requested`), and the status repeats it. Records of hosted runs
+(`tests/fixtures/ci/runs`) are read and classified the same way when on file and are not
+asked for: a hosted run is of a commit that was sent, and this script sends nothing.
+
+**The runs, and a run that stopped.** `run` refuses a working copy with any change, and
+refuses to reproduce a clone at a commit that is not a holder. Every path a run writes
+is under the git directory, so the working copy is still the commit when the next run
+starts and when the dataset profile asks for a clean tree. A note beside it (never in
+the working copy, never committed) holds, for each kind, every attempt: its state, its
+exit status, the file it wrote and that file's hash. A kind that ended, passed or not,
+is not run again unless `--again` is given, and the earlier attempt then stays in the
+note and on disk; `collect` names every attempt it does not copy so that the
+registration can say it. A run that stopped is taken up: the clone with the report's own
+`--resume` (no step that ended runs twice, D188), the other two from their start. A run
+during which HEAD moved or the working copy changed is of no commit and is not kept as
+ended. A note of a tree with other files is never used and never written over; `--new`
+moves it aside. A holder made again has the same files, so the note stays.
+
+**The commit.** `commit` refuses any change outside the paths of evidence, a commit with
+no record in it, and a record that names a commit whose files are not HEAD's; it commits
+by path and takes the commit back if it is not one of records alone.
+
+What it does not do: the registration (the generated tables of `docs/REPRODUCE.md`, the
+names in `tests/test_repro_record.py`, the entry in the log) is written by hand between
+`collect` and `commit`; whether a record's content is true is for the record's own tests;
+the pass rule of the dataset profile here is the run's own flags, and whether the record
+agrees with itself is `make dataset-tests-profile-check`'s. The order has been run on a
+toy repository by the tests and not yet on this one: no run was made for D201.
+
+At `2e8523e`, the wave-8 tip, the status exits 1: of the records on file none of the
+reports of a clone and not the dataset profile hold, and three rig records are
+`inputs-equal` and passed (`tests/test_release_evidence.py` holds these to the commit).
+
 ## What moves when the holder is made again, and a stale holder
 
 Every archive is named for the release commit, and every member of it has the commit's
