@@ -313,7 +313,7 @@ steps at the holder.
 
 ### Before the hour, a run that stopped, and after the holder
 
-Three commands of the same script (D187). None uploads, pushes or tags, and the two that
+Three commands of the same script (D191). None uploads, pushes or tags, and the two that
 are not `make` write nothing.
 
 **Before: `make release-holder-preflight`.** It builds nothing. It lists everything
@@ -464,7 +464,7 @@ not needed.
 - `make release-holder-preflight` asks each public source one question, at the time it
   is run; the rehearsal reads more (every published file, the list of releases) and
   later. Its disk figure is the bytes of the commit's files, less than a build uses. It
-  does not build, import the builders or run a test. D187 did not run it, `--resume` or
+  does not build, import the builders or run a test. D191 did not run it, `--resume` or
   `verify` with the real builders: `tests/test_release_holder.py` runs them on toy
   repositories with stand-ins for the two scripts.
 - `--resume` trusts the note in the git directory as far as the hashes in it: a manifest

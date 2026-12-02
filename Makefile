@@ -175,13 +175,13 @@ release-holder: ## The whole of the holder (D148, D174): refuse a working copy t
 release-holder-status: ## Which commit HEAD releases, the commits of records after it, and whether HEAD is a holder whose records check. No build, no network, writes nothing. Exit 1 unless it is.
 	uv run python scripts/release_holder.py status
 
-release-holder-preflight: ## Before the hour of `make release-holder`: everything it would refuse, and what it would find out only by failing (the dataset group's packages, an identity to commit as, room for one worktree, each public source answering one question), then what the last run left and `--resume` would keep (D187). Builds nothing, writes nothing; needs the network; no Hub key. Exit 1 if something is in the way. Not part of validate.
+release-holder-preflight: ## Before the hour of `make release-holder`: everything it would refuse, and what it would find out only by failing (the dataset group's packages, an identity to commit as, room for one worktree, each public source answering one question), then what the last run left and `--resume` would keep (D191). Builds nothing, writes nothing; needs the network; no Hub key. Exit 1 if something is in the way. Not part of validate.
 	uv run --group dataset python scripts/release_holder.py preflight --network
 
-release-holder-resume: ## `make release-holder` after a run that stopped: keeps the manifest and the dry run that run finished, when the files on disk are the ones it wrote for the same release commit, and reads the public state anew; says what it keeps before it builds (D187). The checks, the commit and the tests are those of release-holder. Uploads, pushes and tags nothing. Not part of validate.
+release-holder-resume: ## `make release-holder` after a run that stopped: keeps the manifest and the dry run that run finished, when the files on disk are the ones it wrote for the same release commit, and reads the public state anew; says what it keeps before it builds (D191). The checks, the commit and the tests are those of release-holder. Uploads, pushes and tags nothing. Not part of validate.
 	uv run --group dataset python scripts/release_holder.py make --resume
 
-release-holder-verify: ## At a holder: its checks, a working copy that is the commit, the two records' tests; then the steps that follow, in order, with the holder's ids (D187). No build, no network, writes nothing, runs none of the steps. Exit 1 unless HEAD is a holder that passes.
+release-holder-verify: ## At a holder: its checks, a working copy that is the commit, the two records' tests; then the steps that follow, in order, with the holder's ids (D191). No build, no network, writes nothing, runs none of the steps. Exit 1 unless HEAD is a holder that passes.
 	uv run python scripts/release_holder.py verify
 
 release-drift: ## Read what is public now (the Hub's listings, GitHub's refs and releases) and say what has moved since artifacts/release/rehearsal.json was read (D180). Exit 0 nothing blocks, 1 something does or the records are not of the commit HEAD releases, 2 a lookup did not answer. RELEASE_DRIFT_ARGS="--record FILE" writes what was read. Needs the network; no Hub key; downloads no file. Uploads nothing. Not part of validate.

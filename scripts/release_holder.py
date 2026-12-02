@@ -91,8 +91,8 @@ What it does then, in order:
 It does not run `make validate`, `make release-manifest-check` or anything that sends.
 Those are the next steps, and `status` prints them.
 
-Before, during and after the hour (D187). The run is most of an hour of every processor,
-and before D187 a run that was killed, or that found at its last step that it could not
+Before, during and after the hour (D191). The run is most of an hour of every processor,
+and before D191 a run that was killed, or that found at its last step that it could not
 commit, left nothing but the files it happened to have written.
 
 `preflight` builds nothing and writes nothing. It asks what `make` refuses, and what
@@ -717,7 +717,7 @@ def make(
 
     `dry_run`, when given, is run before `rehearsal` and writes the rehearsal with the dry
     run and no new lookup; `rehearsal` is then asked to keep it. Without it `rehearsal`
-    does both, as before D187. `resume` keeps what `resume_plan` says of the last run.
+    does both, as before D191. `resume` keeps what `resume_plan` says of the last run.
     """
     why = preflight_problems(repo)
     if why:

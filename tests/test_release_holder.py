@@ -624,7 +624,7 @@ def test_in_this_checkout_the_commit_the_script_names_is_the_one_the_manifest_na
         assert named == head and rh.holders_of(ROOT) == []
 
 
-# Before, during and after the hour (D187) ----------------------------------------------
+# Before, during and after the hour (D191) ----------------------------------------------
 
 
 class TwoHalves(Builders):
@@ -1108,7 +1108,7 @@ def test_the_makefile_and_the_page_name_the_three_commands_of_d187():
         "make release-holder-preflight",
         "make release-holder-resume",
         "make release-holder-verify",
-        "D187",
+        "D191",
     ):
         assert word in page, word
     assert rh.PROGRESS_NAME in page
