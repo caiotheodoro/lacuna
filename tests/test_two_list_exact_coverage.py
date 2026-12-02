@@ -173,7 +173,7 @@ def test_the_readme_and_the_simulator_page_say_what_the_record_found(art):
     # words there. In the integrated tree the whole of point 5 is the block that
     # scripts/two_list_exact_surface.py writes from the same record (D192), figure for
     # figure, and tests/test_two_list_exact_surface.py holds it; the line would have said
-    # the same a third time and was not merged (D196). What it said is asked of the block.
+    # the same a third time and was not merged (D200). What it said is asked of the block.
     page = (ROOT / "docs" / "SIM-FINDINGS.md").read_text()
     block = page.split("<!-- two-list-exact:begin", 1)[1].split("<!-- two-list-exact:end -->", 1)[0]
     assert summary["exact_below_nominal"] == summary["independent"]
