@@ -731,6 +731,30 @@ table of a small count, holds each law to total mass 1 and its margins, and hold
 floor readings, the tipping points and the mixtures to the rows. The full `--check` is
 not in `make validate`. Nothing is drawn, so nothing moves with a seed.
 
+## The dispersion and the statistic between the lists (D214, post hoc)
+
+`docs/TWO-LIST-BLOCKS-MNAR.md` left one line as not explained: the dispersion is above 1 in
+every scored run of study 5's primary condition while the statistic between the two lists
+has a mean square near 1. `scripts/study5_dispersion_law.py` rebuilds each run's plan (its
+actions, when each is due, what the end state shows of each) from the pool and the run's
+seed, holds it to the sealed record, replays a burst of the record's size where the
+record's window starts, slides it over every start, and loses the same counts one action
+at a time (the only draws, seeded). It reads `artifacts/study5/confirm.json`, the pools
+under `artifacts/study5/pools/` and D209's artifact, edits none, and writes
+`artifacts/robustness/study5-dispersion-law.json` and `docs/STUDY5-DISPERSION-LAW.md`,
+where the figures, the reading and the list of what stays unidentified are. A clone
+reruns it:
+
+```bash
+make study5-dispersion-law-check  # every part again; about a minute
+PYTHONPATH=src uv run python scripts/study5_dispersion_law.py --check --quick   # pins, page, parts 1 to 3; seconds
+```
+
+`tests/test_study5_dispersion_law.py` runs the quick check, holds a control run's tables
+and dispersion to the plan cell by cell, holds the identity for the statistic's mean
+square to a listing on made-up flags, and holds the mechanism on one plan with the
+library's own dispersion function. The full `--check` is not in `make validate`.
+
 ## Other two-list intervals where the profile interval is short (D208, post hoc)
 
 Point 5 of `docs/SIM-FINDINGS.md` left open whether a mid-p or Bayesian two-list interval
