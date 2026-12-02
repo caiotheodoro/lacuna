@@ -169,3 +169,47 @@ def test_a_document_that_does_not_name_the_label_or_calls_it_a_tag_is_reported(n
     docs = _docs()
     docs[name] += f"\nThe tag `{label}` marks this text.\n"
     assert f"{name} calls {label} a tag" in _problems(docs=docs)
+
+
+def test_no_file_says_this_version_of_another_label():
+    """D178: the notes of .zenodo.json said "This version, paper-v2.2" under D134's label."""
+    texts = pv.stated_texts()
+    assert ".zenodo.json notes" in texts and "paper/lacuna-v1.tex" in texts
+    found = pv.stated_version_problems(pv.tree_label(), texts)
+    assert not found, found
+    # The notes do say it, of the tree's label: the check is not passing on silence.
+    assert pv.THIS_VERSION.findall(texts[".zenodo.json notes"]) == [pv.tree_label()]
+    assert pv.THIS_VERSION.findall(texts["paper/lacuna-v1.tex"]) == [pv.tree_label()]
+
+
+def test_the_notes_as_they_were_before_d178_are_reported():
+    label = pv.tree_label()
+    texts = pv.stated_texts()
+    texts[".zenodo.json notes"] = texts[".zenodo.json notes"].replace(
+        f"This version, {label},", "This version, paper-v2.2,"
+    )
+    assert pv.stated_version_problems(label, texts) == [
+        f".zenodo.json notes says this version is paper-v2.2; the tree is {label}"
+    ]
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "This version, paper-v2.2, is of 30 November.",
+        "this version (`paper-v2.2`) is a draft",
+        "this version 30 November 2026 (\\texttt{paper-v2.2})",
+        "This version: paper-v2.3.",
+    ],
+)
+def test_each_way_of_saying_this_version_is_read(sentence):
+    label = pv.tree_label()
+    assert pv.stated_version_problems(label, {"x": sentence}), sentence
+
+
+def test_an_earlier_version_named_in_another_sentence_is_not_reported():
+    label = pv.tree_label()
+    text = (
+        f"The version paper-v2.1 is of 23 November. This version, {label}, supersedes paper-v2.1."
+    )
+    assert not pv.stated_version_problems(label, {"x": text})

@@ -155,6 +155,39 @@ def version_problems(
     return problems
 
 
+# A file saying which version it is: "This version, paper-vX.Y", "this version
+# (paper-vX.Y)", and the paper's date line, "this version 30 November 2026
+# (\\texttt{paper-vX.Y})". The notes of .zenodo.json said "This version, paper-v2.2"
+# beside `"version": "paper-v2.3-draft"` from D134 until D178.
+THIS_VERSION = re.compile(
+    r"(?i)\bthis version\b(?:\s+\d{1,2}\s+[a-z]+\s+\d{4})?[\s,(:`]*(?:\\texttt\{)?"
+    r"(paper-v\d+\.\d+(?:-draft)?)"
+)
+
+
+def stated_version_problems(label: str, texts: dict[str, str]) -> list[str]:
+    """Each place a text says "this version" of a label that is not the tree's.
+
+    `texts` are {name: text}: the documents, the paper's source and each string field of
+    .zenodo.json. A label named in any other sentence (an earlier version, a tag) is not
+    this function's business.
+    """
+    return [
+        f"{name} says this version is {stated}; the tree is {label}"
+        for name, text in texts.items()
+        for stated in sorted(set(THIS_VERSION.findall(text)) - {label})
+    ]
+
+
+def stated_texts(root: Path = ROOT) -> dict[str, str]:
+    """The texts `stated_version_problems` reads in this tree."""
+    texts = {n: (root / n).read_text() for n in ("README.md", "CITATION.cff", "llms.txt")}
+    texts[f"{PAPER}/{NAME}.tex"] = (root / PAPER / f"{NAME}.tex").read_text()
+    meta = json.loads((root / ".zenodo.json").read_text())
+    texts |= {f".zenodo.json {k}": v for k, v in meta.items() if isinstance(v, str)}
+    return texts
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--out", type=Path, default=OUT)
@@ -168,6 +201,7 @@ def main() -> None:
         docs = {n: (ROOT / n).read_text() for n in ("README.md", "CITATION.cff", "llms.txt")}
         tex = (ROOT / PAPER / f"{NAME}.tex").read_text()
         problems += version_problems(recorded, tree_label(), tree_sources(), tex, docs)
+        problems += stated_version_problems(tree_label(), stated_texts())
         for p in problems:
             print(p, file=sys.stderr)
         raise SystemExit(1 if problems else 0)
