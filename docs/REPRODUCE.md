@@ -701,6 +701,33 @@ phrase of the README's limitation on the two-list interval to the two artifacts.
 `--check` is not in `make validate`. Nothing is drawn, so nothing moves with a seed; a
 table at the cutoff is the library's to decide, as above.
 
+## Blocks, bursts and a class both lists lose (D209, post hoc)
+
+The section above loses actions one at a time and says that blocks and bursts are not on
+its page. `scripts/two_list_blocks_mnar.py` takes them, still without a simulator. Its
+parts: the scored runs of study 5's primary condition, each given its own true count and
+two margins, where the count in both lists has Fisher's noncentral hypergeometric law at
+an odds ratio whatever made the margins, so the number of runs each interval should cover
+is a Poisson-binomial count the record's own count is set against; tables whose cells move
+in whole blocks in both lists, in the first list alone, and with one burst in the first
+list (the rig's outage); a class of action both lists hold less often, over shares and
+strengths; and mixtures of runs, the share of worse runs solved so that `chapman` has the
+runs' share. Every world carries the floor and `lacuna.floor`'s reading. It reads
+`artifacts/study5/confirm.json` and the two artifacts of the sections above, edits none,
+and writes `artifacts/robustness/two-list-blocks-mnar.json` and
+`docs/TWO-LIST-BLOCKS-MNAR.md`, where the figures and the readings are. A clone reruns it:
+
+```bash
+make two-list-blocks-mnar-check  # every part again; minutes
+PYTHONPATH=src uv run python scripts/two_list_blocks_mnar.py --check --quick   # pins, page, part 1, rows shared with the two sections above; seconds
+```
+
+`tests/test_two_list_blocks_mnar.py` runs the quick check, holds the table verdicts and a
+run's conditional verdicts to `sa_hom.sa_hom` and `baselines.chapman` themselves on every
+table of a small count, holds each law to total mass 1 and its margins, and holds the
+floor readings, the tipping points and the mixtures to the rows. The full `--check` is
+not in `make validate`. Nothing is drawn, so nothing moves with a seed.
+
 ## Other two-list intervals where the profile interval is short (D208, post hoc)
 
 Point 5 of `docs/SIM-FINDINGS.md` left open whether a mid-p or Bayesian two-list interval

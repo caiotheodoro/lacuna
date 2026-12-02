@@ -354,6 +354,8 @@ NOT_SHIPPED = {
     "robustness/two-list-dependence.json",
     # Other two-list intervals under the model (D208): post hoc, not a result.
     "robustness/two-list-alt-intervals.json",
+    # Blocks, bursts and a class both lists lose (D209): post hoc, not a result.
+    "robustness/two-list-blocks-mnar.json",
     # The rehearsal of a release beside that manifest (D149).
     "release/rehearsal.json",
     *STUDY4_RESULTS,
