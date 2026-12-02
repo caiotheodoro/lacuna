@@ -8,7 +8,7 @@ A real upload needs --yes-upload, typed by the person who decided to publish.
 The repo is private unless --public is passed as well. With --expect-hub-head COMMIT the
 upload is refused unless the Hub's `main` is at that commit, here before anything is sent
 and by the Hub when it takes the commit: a rehearsal read against one state of the Hub
-is not carried out against another (D178).
+is not carried out against another (D180).
 
 Nothing from an earlier run is trusted. In order, and any failure stops it:
 1. this script's own release check (no transcript, no provider reasoning text),

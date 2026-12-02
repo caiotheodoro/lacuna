@@ -1,4 +1,4 @@
-"""A rehearsal goes stale: what is public can move after it was read (D178).
+"""A rehearsal goes stale: what is public can move after it was read (D180).
 
 `scripts/release_drift.py` reads the public state again and holds it to the rehearsal.
 The first tests are attacks made here, with no network: each moves one thing on the Hub

@@ -160,10 +160,10 @@ release-holder: ## The whole of the holder (D148, D174): refuse a working copy t
 release-holder-status: ## Which commit HEAD releases, the commits of records after it, and whether HEAD is a holder whose records check. No build, no network, writes nothing. Exit 1 unless it is.
 	uv run python scripts/release_holder.py status
 
-release-drift: ## Read what is public now (the Hub's listings, GitHub's refs and releases) and say what has moved since artifacts/release/rehearsal.json was read (D178). Exit 0 nothing blocks, 1 something does or the records are not of the commit HEAD releases, 2 a lookup did not answer. RELEASE_DRIFT_ARGS="--record FILE" writes what was read. Needs the network; no Hub key; downloads no file. Uploads nothing. Not part of validate.
+release-drift: ## Read what is public now (the Hub's listings, GitHub's refs and releases) and say what has moved since artifacts/release/rehearsal.json was read (D180). Exit 0 nothing blocks, 1 something does or the records are not of the commit HEAD releases, 2 a lookup did not answer. RELEASE_DRIFT_ARGS="--record FILE" writes what was read. Needs the network; no Hub key; downloads no file. Uploads nothing. Not part of validate.
 	uv run python scripts/release_drift.py $(RELEASE_DRIFT_ARGS)
 
-release-runbook: ## Write .release-build-runbook/PUBLISH.sh (ignored) from the records HEAD holds, for a release named TAG=...: the rehearsal's commands with every hash in them, in stages check, dataset, github. Refuses unless HEAD is a holder. Runs none of it, reads no network, uploads nothing (D178). Not part of validate.
+release-runbook: ## Write .release-build-runbook/PUBLISH.sh (ignored) from the records HEAD holds, for a release named TAG=...: the rehearsal's commands with every hash in them, in stages check, dataset, github. Refuses unless HEAD is a holder. Runs none of it, reads no network, uploads nothing (D180). Not part of validate.
 	@test -n "$(TAG)" || { echo "release-runbook: TAG=<name of the release> is needed" >&2; exit 2; }
 	uv run python scripts/release_drift.py --runbook --tag "$(TAG)" $(if $(HUB_TAG),--hub-tag "$(HUB_TAG)")
 

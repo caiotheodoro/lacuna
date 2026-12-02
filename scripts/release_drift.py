@@ -10,7 +10,7 @@ Uploads nothing and has no code that could. It reads, with no credential for the
 what artifacts/release/rehearsal.json read when it was written (scripts/release_rehearsal.py):
 the dataset repository's head, tags, visibility and file listings, and the code
 repository's branches, tags and releases. The rehearsal says what a publish would replace
-at the time it records; this says whether that is still what is there (D178).
+at the time it records; this says whether that is still what is there (D180).
 
 A difference either `blocks` or is a `note`. It blocks when a command of the rehearsal
 would now act on another state than the one it was written against: the Hub's `main` has
@@ -545,7 +545,7 @@ def runbook(manifest: dict, rehearsal: dict, holder: str, tag: str, hub_tag: str
         "check)",
         "  set -x",
         block(c["check_at_the_holder"]),
-        "  # What is public now, against what the rehearsal read (D178).",
+        "  # What is public now, against what the rehearsal read (D180).",
         "  make release-drift",
         block(c["check_at_the_release_commit"]),
         "  ;;",

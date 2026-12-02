@@ -158,7 +158,7 @@ side only, no tag is at the commit and none of its archives is released.
 ## After the rehearsal: what has moved, and the runbook
 
 The rehearsal is true at the times it records. `make release-drift`
-(`scripts/release_drift.py`, D178) reads the public state again and holds it to the
+(`scripts/release_drift.py`, D180) reads the public state again and holds it to the
 rehearsal, so that a publish is not carried out against a state other than the one it
 was rehearsed against. It needs the network and no Hub key, downloads no file and
 uploads nothing.
@@ -355,7 +355,7 @@ not needed.
   serves after that was not seen.
 - The dry run stops before the upload: `create_repo`, the visibility check and
   `upload_folder` of `scripts/publish_dataset.py` were not exercised against the Hub.
-  Since D178 they are run against a stand-in for the Hub's client
+  Since D180 they are run against a stand-in for the Hub's client
   (`tests/test_release_drift.py`), which shows the order of the calls and what is passed,
   not what the Hub does with them. That the Hub refuses a commit whose named parent is
   not the head is the documented behaviour of `upload_folder(parent_commit=...)` in the
@@ -379,7 +379,7 @@ not needed.
   fetched is not seen by it; the rehearsal lists the remote's tags at the release commit
   at the time it records, and not those at a holder, which did not exist yet.
   `make release-drift` reads the remote's tags when it is run and holds each to the
-  holders (D178).
+  holders (D180).
 - The history check does not run in a shallow clone that stops short of the release
   commit, which is what this repository's CI checked out until D170.
 - Byte equality was shown on one machine. Another zlib may give other `.tar.gz` bytes
