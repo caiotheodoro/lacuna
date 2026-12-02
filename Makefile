@@ -7,7 +7,7 @@ export COPYFILE_DISABLE := 1
 # What privacy-gate greps for. scripts/hygiene.py holds the same shapes, and
 # tests/test_hygiene.py holds both to one planted corpus.
 KEY_SHAPES := (sk-[A-Za-z0-9]{20,}|sk-(ant|proj|or-v1|svcacct|admin)-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{20,}|A[KS]IA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abposr]-[A-Za-z0-9-]{10,}|gsk_[A-Za-z0-9]{40,}|xai-[A-Za-z0-9]{40,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)
-.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares rig-smoke-record rig-status release-holder release-holder-status sim-gate-decision sim-gate-decision-check ci-runs ci-runs-check ci-runs-live release-drift release-runbook bibliography-record sim-gate-owner-decision sim-gate-owner-decision-check two-list-exact two-list-exact-check
+.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares rig-smoke-record rig-status release-holder release-holder-status release-holder-preflight release-holder-resume release-holder-verify sim-gate-decision sim-gate-decision-check ci-runs ci-runs-check ci-runs-live release-drift release-runbook bibliography-record sim-gate-owner-decision sim-gate-owner-decision-check two-list-exact two-list-exact-check
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -174,6 +174,15 @@ release-holder: ## The whole of the holder (D148, D174): refuse a working copy t
 
 release-holder-status: ## Which commit HEAD releases, the commits of records after it, and whether HEAD is a holder whose records check. No build, no network, writes nothing. Exit 1 unless it is.
 	uv run python scripts/release_holder.py status
+
+release-holder-preflight: ## Before the hour of `make release-holder`: everything it would refuse, and what it would find out only by failing (the dataset group's packages, an identity to commit as, room for one worktree, each public source answering one question), then what the last run left and `--resume` would keep (D187). Builds nothing, writes nothing; needs the network; no Hub key. Exit 1 if something is in the way. Not part of validate.
+	uv run --group dataset python scripts/release_holder.py preflight --network
+
+release-holder-resume: ## `make release-holder` after a run that stopped: keeps the manifest and the dry run that run finished, when the files on disk are the ones it wrote for the same release commit, and reads the public state anew; says what it keeps before it builds (D187). The checks, the commit and the tests are those of release-holder. Uploads, pushes and tags nothing. Not part of validate.
+	uv run --group dataset python scripts/release_holder.py make --resume
+
+release-holder-verify: ## At a holder: its checks, a working copy that is the commit, the two records' tests; then the steps that follow, in order, with the holder's ids (D187). No build, no network, writes nothing, runs none of the steps. Exit 1 unless HEAD is a holder that passes.
+	uv run python scripts/release_holder.py verify
 
 release-drift: ## Read what is public now (the Hub's listings, GitHub's refs and releases) and say what has moved since artifacts/release/rehearsal.json was read (D180). Exit 0 nothing blocks, 1 something does or the records are not of the commit HEAD releases, 2 a lookup did not answer. RELEASE_DRIFT_ARGS="--record FILE" writes what was read. Needs the network; no Hub key; downloads no file. Uploads nothing. Not part of validate.
 	uv run python scripts/release_drift.py $(RELEASE_DRIFT_ARGS)

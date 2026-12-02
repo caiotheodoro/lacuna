@@ -11,6 +11,15 @@
                                                                  # after a run that stopped
                                                                  # past the dry run
   uv run --group dataset python scripts/release_holder.py make --no-commit
+  uv run --group dataset python scripts/release_holder.py preflight [--network]
+                                                                 # what would stop `make`,
+                                                                 # found before the hour
+  uv run --group dataset python scripts/release_holder.py make --resume
+                                                                 # after a run that stopped
+                                                                 # anywhere: keep what it
+                                                                 # finished
+  uv run python scripts/release_holder.py verify                 # at the holder: its checks,
+                                                                 # its tests, the steps after
 
 Uploads nothing, pushes nothing and makes no tag, and has no code that could. It runs
 scripts/release_manifest.py and scripts/release_rehearsal.py, which read public state and
@@ -81,16 +90,52 @@ What it does then, in order:
 
 It does not run `make validate`, `make release-manifest-check` or anything that sends.
 Those are the next steps, and `status` prints them.
+
+Before, during and after the hour (D187). The run is most of an hour of every processor,
+and before D187 a run that was killed, or that found at its last step that it could not
+commit, left nothing but the files it happened to have written.
+
+`preflight` builds nothing and writes nothing. It asks what `make` refuses, and what
+`make` would find out only by failing: the builders' packages cannot be imported by this
+interpreter, git has no one to commit as, the disk does not hold one worktree of the
+commit, and with `--network` a public source the rehearsal reads does not answer now. It
+then says what the last run left. Exit 0 means nothing in the way was found, not that
+the hour will end in a holder: no build, test or full lookup is run by it.
+
+`make` writes a note of its progress into the git directory (`PROGRESS_NAME`, beside the
+lock; never in the working copy, never committed): the release commit, the stage that is
+running, and for each stage that ended the hash of what it wrote. From the command line
+the rehearsal is written in two halves, the dry run first with no lookup and the public
+state after it, so the dry run is on disk before the network is asked anything.
+
+`make --resume` reads that note. A stage is kept only if the note is of the same release
+commit and the file the stage wrote is on disk with the hash the note has; the manifest
+kept must pass every check a new one must, and the dry run kept must be one that would
+upload. The public state is never kept. What is kept and what is not is printed before
+anything is built. Everything after the stages is as without `--resume`: the same checks
+of the records, the same commit, the same tests, the same taking back. With no note, or
+one of another commit, `--resume` is `make`.
+
+`verify` is for the holder once it exists, from this run or another: `holder_problems`,
+a working copy that is the commit, and the two records' tests, with no build and no
+network; then the steps that follow in order with the holder's ids in them (send it,
+`make validate`, `make release-manifest-check`, `make release-drift`, the hosted run and
+its record). It runs none of those and has no code that could send.
 """
 
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
+import tomllib
 from collections.abc import Callable
 from pathlib import Path
 
@@ -104,6 +149,15 @@ import release_rehearsal as rr  # noqa: E402
 RECORD_PATHS = rm.RECORD_PATHS
 MANIFEST_PATH, REHEARSAL_PATH = RECORD_PATHS
 LOCK_NAME = "lacuna-release-holder.lock"
+# What a run of `make` has finished, kept in the git directory beside the lock: never in
+# the working copy, never committed, never in an archive.
+PROGRESS_NAME = "lacuna-release-holder.progress.json"
+PROGRESS_SCHEMA = "lacuna-release-holder-progress/1"
+STAGES = ("manifest", "dry_run", "public_state", "checked", "committed", "tested")
+# The dependency group of pyproject.toml the builders import from, and the packages of
+# it whose module is not named as the package is.
+DATASET_GROUP = "dataset"
+MODULE_OF = {"pyyaml": "yaml"}
 # The decision that holds the rule, and the one that holds this script.
 DECISIONS = "D148, D174"
 RECORD_TESTS = ("tests/test_release_manifest.py", "tests/test_release_rehearsal.py")
@@ -268,9 +322,9 @@ def preflight_problems(repo: Path, env: dict[str, str] | None = None) -> list[st
     return why
 
 
-def record_problems(repo: Path, commit: str) -> list[str]:
-    """Why the records on disk are not ones to commit as the holder of `commit`."""
-    manifest_path, rehearsal_path = paths_of(repo)
+def manifest_record_problems(repo: Path, commit: str) -> list[str]:
+    """Why the manifest on disk is not one to commit in the holder of `commit`."""
+    manifest_path = paths_of(repo)[0]
     try:
         m = json.loads(manifest_path.read_text())
     except (OSError, ValueError) as e:
@@ -297,6 +351,13 @@ def record_problems(repo: Path, commit: str) -> list[str]:
         why.append(f"{MANIFEST_PATH}: no comparison with the published dataset")
     elif "error" in hub:
         why.append(f"{MANIFEST_PATH}: the Hub's listing did not answer: {hub['error']}")
+    return why
+
+
+def record_problems(repo: Path, commit: str) -> list[str]:
+    """Why the records on disk are not ones to commit as the holder of `commit`."""
+    manifest_path, rehearsal_path = paths_of(repo)
+    why = manifest_record_problems(repo, commit)
     if why:
         return why  # the rehearsal is read against a manifest that has been refused
     try:
@@ -408,6 +469,172 @@ class Lock:
         self.path.unlink(missing_ok=True)
 
 
+# What a run leaves behind it -----------------------------------------------------------
+
+
+def progress_path(repo: Path) -> Path:
+    return Path(_git(repo, "rev-parse", "--absolute-git-dir")) / PROGRESS_NAME
+
+
+def read_progress(repo: Path) -> dict | None:
+    """The note the last run of `make` in this clone left, or None if there is none to read."""
+    try:
+        rec = json.loads(progress_path(repo).read_text())
+    except (OSError, ValueError):
+        return None
+    if not isinstance(rec, dict) or rec.get("schema") != PROGRESS_SCHEMA:
+        return None
+    return rec if isinstance(rec.get("stages"), dict) else None
+
+
+def manifest_digest(repo: Path) -> str | None:
+    """The hash of the manifest on disk."""
+    try:
+        return rr._sha256(paths_of(repo)[0].read_bytes())
+    except OSError:
+        return None
+
+
+def dry_run_digest(repo: Path) -> str | None:
+    """The hash of the dry run in the rehearsal on disk, as that script recorded it."""
+    try:
+        d = json.loads(paths_of(repo)[1].read_text())["dry_run"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return rr._sha256(json.dumps(d, sort_keys=True).encode())
+
+
+class Progress:
+    """The note of one run: which stage is running and what each finished stage wrote.
+
+    Written whole after every change, to a file beside it and moved into place, so a run
+    that is killed leaves the note of the last stage that ended and the name of the one
+    that did not.
+    """
+
+    def __init__(self, repo: Path, commit: str, head: str, branch: str | None):
+        self.path = progress_path(repo)
+        self.rec: dict = {
+            "schema": PROGRESS_SCHEMA,
+            "about": "Left by scripts/release_holder.py make. Not a record of the release: "
+            "the two files under artifacts/release are. Removing it loses nothing but "
+            "what --resume would have kept.",
+            "release_commit": commit,
+            "head": head,
+            "branch": branch,
+            "pid": os.getpid(),
+            "started_utc": _utc(),
+            "stages": {},
+        }
+
+    def _write(self) -> None:
+        tmp = self.path.with_name(self.path.name + f".{os.getpid()}")
+        tmp.write_text(json.dumps(self.rec, indent=1, sort_keys=True) + "\n")
+        os.replace(tmp, self.path)
+
+    def keep(self, stage: str, entry: dict) -> None:
+        """A stage an earlier run finished and this one does not run again."""
+        self.rec["stages"][stage] = {**entry, "kept": True}
+        self._write()
+
+    def start(self, stage: str) -> None:
+        self.rec["running"] = {"stage": stage, "since_utc": _utc()}
+        self.rec.pop("stopped", None)
+        self._write()
+
+    def done(self, stage: str, **facts: object) -> None:
+        self.rec["stages"][stage] = {"done_utc": _utc(), **facts}
+        self.rec.pop("running", None)
+        self._write()
+
+    def stop(self, stage: str, why: str) -> None:
+        self.rec["stopped"] = {"stage": stage, "utc": _utc(), "why": why}
+        self.rec.pop("running", None)
+        self._write()
+
+    def end(self, holder: str) -> None:
+        self.rec["ended"] = {"holder": holder, "utc": _utc()}
+        self.rec.pop("running", None)
+        self._write()
+
+
+def _utc() -> str:
+    return time.strftime("%FT%TZ", time.gmtime())
+
+
+def resume_plan(repo: Path, commit: str) -> dict:
+    """What `make --resume` keeps of the last run's work for `commit`, and why not the rest.
+
+    `manifest` and `dry_run` say whether that stage is kept; `stages` holds the note's
+    entries for the kept ones; `notes` are sentences for the person. Builds nothing and
+    writes nothing. A stage is kept only if the file it wrote is on disk with the hash
+    the note has: a file edited or written since is not the one that run made.
+
+    The manifest kept is one this script built for this commit; the Hub's listing in it
+    is of the time it was read, which the file says. The dry run kept is checked against
+    the manifest again, as --keep-dry-run's is. The public state is never kept: it is
+    read anew by every run.
+    """
+    plan: dict = {"manifest": False, "dry_run": False, "stages": {}, "notes": []}
+    note = read_progress(repo)
+    if note is None:
+        plan["notes"].append("no run of `make` left a note in this clone: nothing to keep")
+        return plan
+    if note.get("release_commit") != commit:
+        plan["notes"].append(
+            f"the last run's note is of {str(note.get('release_commit'))[:12]}, not of "
+            f"{commit[:12]}: nothing of it is kept"
+        )
+        return plan
+    stages = note["stages"]
+    if "ended" in note:
+        plan["notes"].append(
+            f"the last run ended with the holder {str(note['ended'].get('holder'))[:12]}"
+        )
+    elif "running" in note:
+        r = note["running"]
+        plan["notes"].append(
+            f"the last run did not end: it was in the stage `{r.get('stage')}` "
+            f"(since {r.get('since_utc')})"
+        )
+    elif "stopped" in note:
+        st = note["stopped"]
+        plan["notes"].append(f"the last run stopped at `{st.get('stage')}`: {st.get('why')}")
+    m = stages.get("manifest")
+    if not isinstance(m, dict):
+        plan["notes"].append("manifest: not finished by that run; it is built")
+    elif manifest_digest(repo) != m.get("sha256"):
+        plan["notes"].append(
+            f"manifest: {MANIFEST_PATH} on disk is not the file that run wrote; it is built"
+        )
+    elif why := manifest_record_problems(repo, commit):
+        plan["notes"].append(f"manifest: the one on disk is refused ({why[0]}); it is built")
+    else:
+        plan["manifest"], plan["stages"]["manifest"] = True, m
+        plan["notes"].append(f"manifest: kept, built {m.get('done_utc')} (sha256 {m['sha256']})")
+    d = stages.get("dry_run")
+    if not isinstance(d, dict):
+        plan["notes"].append("dry run: not finished by that run; it is run")
+    elif dry_run_digest(repo) != d.get("sha256"):
+        plan["notes"].append(
+            f"dry run: the one in {REHEARSAL_PATH} on disk is not the one that run wrote; it is run"
+        )
+    elif d.get("would_upload") is not True:
+        plan["notes"].append("dry run: that run's would not upload; it is run again")
+    else:
+        try:
+            of = json.loads(paths_of(repo)[1].read_text()).get("commit")
+        except (OSError, ValueError):
+            of = None
+        if of != commit:
+            plan["notes"].append(f"dry run: {REHEARSAL_PATH} is not of {commit[:12]}; it is run")
+        else:
+            plan["dry_run"], plan["stages"]["dry_run"] = True, d
+            plan["notes"].append(f"dry run: kept, finished {d.get('done_utc')}")
+    plan["notes"].append("public state (the Hub, GitHub): read anew")
+    return plan
+
+
 # The steps -----------------------------------------------------------------------------
 
 
@@ -423,6 +650,18 @@ def write_rehearsal(repo: Path, keep_dry_run: bool) -> int:
     if repo.resolve() != ROOT.resolve():
         raise HolderError("the rehearsal is run by the script of the repository it is in")
     return rr.main(["--no-dry-run"] if keep_dry_run else [])
+
+
+def write_dry_run(repo: Path) -> int:
+    """The first half of the rehearsal: the publisher's dry run, written before any lookup.
+
+    `--no-remote` keeps whatever public state a rehearsal of the same commit on disk has
+    and reads none; `write_rehearsal(repo, True)` then reads it anew and keeps this dry
+    run. So the hour of the dry run is on disk before the network is asked anything.
+    """
+    if repo.resolve() != ROOT.resolve():
+        raise HolderError("the rehearsal is run by the script of the repository it is in")
+    return rr.main(["--no-remote"])
 
 
 def run_record_tests(repo: Path) -> list[str]:
@@ -466,13 +705,20 @@ def make(
     commit: bool = True,
     keep_dry_run: bool = False,
     again: bool = False,
+    resume: bool = False,
     manifest: Callable[[Path, str], int] = write_manifest,
     rehearsal: Callable[[Path, bool], int] = write_rehearsal,
+    dry_run: Callable[[Path], int] | None = None,
     tests: Callable[[Path], list[str]] = run_record_tests,
     say: Callable[[str], None] = print,
 ) -> int:
     """The whole of `make`. 0 only if HEAD ends a checked holder, or with --no-commit the
-    records on disk pass."""
+    records on disk pass.
+
+    `dry_run`, when given, is run before `rehearsal` and writes the rehearsal with the dry
+    run and no new lookup; `rehearsal` is then asked to keep it. Without it `rehearsal`
+    does both, as before D187. `resume` keeps what `resume_plan` says of the last run.
+    """
     why = preflight_problems(repo)
     if why:
         say("release-holder: nothing was built or written:")
@@ -492,6 +738,7 @@ def make(
                     "HEAD is already a holder of it and every check passes: nothing to do. "
                     "`--again` makes the records again (the public state is read anew)."
                 )
+                say("`verify` runs the records' tests at it and prints the steps that follow")
                 return 0
         if keep_dry_run:
             try:
@@ -504,15 +751,46 @@ def make(
                     f"dry run in {REHEARSAL_PATH}; there is none. Nothing was built or written."
                 )
                 return 1
-        if manifest(repo, named) != 0:
-            say("release-holder: the manifest was not written; nothing is committed")
-            return 1
-        if rehearsal(repo, keep_dry_run) != 0:
+        plan = resume_plan(repo, named) if resume else {"manifest": False, "dry_run": False}
+        if resume:
+            say("--resume:")
+            for n in plan["notes"]:
+                say(f"  - {n}")
+        note = Progress(repo, named, before, branch)
+        if plan["manifest"]:
+            note.keep("manifest", plan["stages"]["manifest"])
+        else:
+            note.start("manifest")
+            if manifest(repo, named) != 0:
+                note.stop("manifest", "the manifest was not written")
+                say("release-holder: the manifest was not written; nothing is committed")
+                return 1
+            note.done("manifest", sha256=manifest_digest(repo))
+        keep = keep_dry_run or plan["dry_run"]
+        if plan["dry_run"]:
+            note.keep("dry_run", plan["stages"]["dry_run"])
+        elif not keep and dry_run is not None:
+            note.start("dry_run")
+            if dry_run(repo) != 0:
+                note.stop("dry_run", "the dry run was not written")
+                say(
+                    "release-holder: the dry run was not written; nothing is committed. "
+                    f"{MANIFEST_PATH} on disk is the new one, and --resume keeps it."
+                )
+                return 1
+            note.done("dry_run", **_dry_run_facts(repo))
+            keep = True
+        note.start("public_state" if keep else "dry_run")
+        if rehearsal(repo, keep) != 0:
+            note.stop("public_state" if keep else "dry_run", "the rehearsal was not written")
             say(
                 "release-holder: the rehearsal was not written; nothing is committed. "
                 f"{MANIFEST_PATH} on disk is the new one."
             )
             return 1
+        if "dry_run" not in note.rec["stages"]:
+            note.done("dry_run", **_dry_run_facts(repo))
+        note.done("public_state", rehearsal_sha256=_file_digest(paths_of(repo)[1]))
         why = record_problems(repo, named)
         now, now_branch, changed = head_of(repo), branch_of(repo), other_changes(repo)
         if now != before or now_branch != branch:
@@ -523,21 +801,28 @@ def make(
         if changed:
             why.append(f"the working copy changed meanwhile: {', '.join(changed[:5])}")
         if why:
+            note.stop("checked", why[0])
             say("release-holder: the records are on disk and are not committed:")
             for w in why:
                 say(f"  - {w}")
             say(f"to put back HEAD's: git checkout HEAD -- {' '.join(RECORD_PATHS)}")
+            say("`make --resume` keeps what of them can be kept and reads the rest again")
             return 1
+        note.done("checked")
         if not commit:
             say(f"the records of {named[:12]} are on disk and pass; --no-commit: not committed")
             return 0
         if not records_differ_from_head(repo):
             say("the records made are byte for byte the ones HEAD holds: nothing to commit")
             return 0 if not holder_problems(repo, named) else 1
+        note.start("committed")
         made = commit_records(repo, named)
+        note.done("committed", commit=made)
+        note.start("tested")
         why = holder_problems(repo, named, before) or tests(repo)
         if why:
             back = take_back(repo, made, before)
+            note.stop("tested", why[0])
             say(f"release-holder: the commit {made[:12]} does not pass:")
             for w in why:
                 say(f"  - {w}")
@@ -547,11 +832,302 @@ def make(
                 else "HEAD has moved since, so it was not taken back"
             )
             return 1
+        note.done("tested")
+        note.end(made)
         say(f"holder: {made} ({commit_message(named)})")
         say(f"release commit (tag it, archives are named for it): {named}")
         say("nothing was uploaded, pushed or tagged")
         say("next: make validate; make release-manifest-check (both at the holder)")
+        say("`make release-holder-verify` checks the holder and prints every step after it")
         return 0
+
+
+def _file_digest(path: Path) -> str | None:
+    try:
+        return rr._sha256(path.read_bytes())
+    except OSError:
+        return None
+
+
+def _dry_run_facts(repo: Path) -> dict:
+    """What the note keeps of the dry run on disk: its hash and whether it would upload."""
+    try:
+        d = json.loads(paths_of(repo)[1].read_text())["dry_run"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return {"sha256": None, "would_upload": None}
+    return {"sha256": dry_run_digest(repo), "would_upload": d.get("would_upload")}
+
+
+# Before the hour, and after it ---------------------------------------------------------
+
+
+def dataset_modules(pyproject: Path | None = None) -> dict[str, str]:
+    """Module -> package, for each package pyproject.toml lists in the dataset group."""
+    text = (pyproject or ROOT / "pyproject.toml").read_text()
+    group = tomllib.loads(text).get("dependency-groups", {}).get(DATASET_GROUP, [])
+    out = {}
+    for spec in group:
+        package = re.split(r"[\s<>=!~;\[]", spec, maxsplit=1)[0].lower()
+        out[MODULE_OF.get(package, package.replace("-", "_"))] = package
+    return out
+
+
+def missing_modules(modules: dict[str, str] | None = None) -> list[str]:
+    """The packages of the dataset group this interpreter cannot import."""
+    out = []
+    for name, package in (dataset_modules() if modules is None else modules).items():
+        try:
+            found = importlib.util.find_spec(name) is not None
+        except (ImportError, ValueError):
+            found = False
+        if not found:
+            out.append(package)
+    return out
+
+
+def checkout_bytes(repo: Path, commit: str) -> int:
+    """The bytes of the files of one clean worktree of the commit."""
+    total = 0
+    for line in _git(repo, "ls-tree", "-r", "-l", commit).splitlines():
+        size = line.split("\t", 1)[0].split()[-1]
+        total += int(size) if size.isdigit() else 0
+    return total
+
+
+def stale_worktrees(repo: Path) -> list[str]:
+    """Worktrees git still lists whose folder is gone: what a killed build leaves."""
+    out, path = [], None
+    for line in (_try_git(repo, "worktree", "list", "--porcelain") or "").splitlines():
+        if line.startswith("worktree "):
+            path = line[len("worktree ") :]
+        elif line.startswith("prunable") and path:
+            out.append(path)
+    return out
+
+
+def lock_holder(repo: Path) -> str | None:
+    """The living process that holds the lock, or None."""
+    path = Path(_git(repo, "rev-parse", "--absolute-git-dir")) / LOCK_NAME
+    try:
+        held = json.loads(path.read_text())
+        pid = int(held["pid"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return f"process {pid}, since {held.get('started_utc')}" if _alive(pid) else None
+
+
+def probe_public(env: dict[str, str] | None = None) -> dict[str, str | None]:
+    """Ask each public source the rehearsal reads one question; the error, or None.
+
+    GitHub's API is asked as the rehearsal asks it: with the token of GH_TOKEN or
+    GITHUB_TOKEN when one is set, since without one the host allows few questions an
+    hour from one address, and the rehearsal records which it was.
+    """
+    env = dict(os.environ) if env is None else env
+    token = next((env[v] for v in rr.GITHUB_TOKEN_VARS if env.get(v)), None)
+    headers = {"Accept": "application/vnd.github+json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    how = "with a token" if token else "with no token"
+
+    def ask(f: Callable[[], object]) -> str | None:
+        try:
+            f()
+        except Exception as e:  # any failure of a lookup is the answer here
+            return f"{type(e).__name__}: {e}"
+        return None
+
+    api = f"{rr.GITHUB_API}/repos/{rr.GITHUB_REPO}"
+    return {
+        "the Hub's listing": ask(lambda: rm.hub_listing(rm.REPO, rm.HUB_REVISION)),
+        "GitHub's refs": ask(lambda: rr._ls_remote(rr.GITHUB_URL)),
+        f"GitHub's API, asked {how}": ask(lambda: rr._get_json(api, headers)),
+    }
+
+
+def preflight(
+    repo: Path = ROOT,
+    *,
+    network: bool = False,
+    probe: Callable[[], dict[str, str | None]] = probe_public,
+    modules: dict[str, str] | None = None,
+    free_bytes: Callable[[str], int] = lambda where: shutil.disk_usage(where).free,
+    say: Callable[[str], None] = print,
+) -> int:
+    """Everything that can be known before the hour is spent. 0 if `make` could start.
+
+    Builds nothing and writes nothing. It asks what `make` asks before it builds
+    (`preflight_problems`, the lock) and what `make` finds out only by failing: that the
+    builders' packages can be imported, that a commit can be made as someone, that the
+    disk holds one worktree of the commit, and with `network` that each public source
+    the rehearsal reads answers now. Then it says what the last run left and what
+    `make --resume` would keep of it.
+    """
+    try:
+        head, named = head_of(repo), release_commit(repo)
+    except (rb.BundleError, HolderError) as e:
+        say(f"release-holder: {e}")
+        return 1
+    say(f"HEAD: {head}" + (f" on {b}" if (b := branch_of(repo)) else " (detached)"))
+    say(f"release commit: {named}")
+    if named != head and not holder_problems(repo, named):
+        say("HEAD is already a holder of it and every check passes: `make` would build nothing")
+        say("next: make release-holder-verify")
+        return 0
+    stops = preflight_problems(repo)
+    if held := lock_holder(repo):
+        stops.append(f"another run of this script is at work in this clone ({held})")
+    if missing := missing_modules(modules):
+        stops.append(
+            f"this interpreter cannot import {', '.join(missing)}: the builders need the "
+            "dataset group (`uv run --group dataset ...`, as the Makefile's target does)"
+        )
+    if _try_git(repo, "var", "GIT_COMMITTER_IDENT") is None:
+        stops.append("git has no name and email to commit as here: the last step would fail")
+    where = tempfile.gettempdir()
+    need, free = checkout_bytes(repo, named), free_bytes(where)
+    if free < need:
+        stops.append(
+            f"{where} has {free} bytes free and one clean worktree of {named[:12]} alone "
+            f"is {need} bytes of files: the builds are made there"
+        )
+    say(f"free where the builds are made ({where}): {free} bytes; one worktree: {need} bytes")
+    if network:
+        for what, error in probe().items():
+            if error:
+                stops.append(
+                    f"{what} did not answer: {error}"
+                    + (
+                        f". The rehearsal reads it with {' or '.join(rr.GITHUB_TOKEN_VARS)} "
+                        "when one is set, and records that it did."
+                        if what.endswith("no token")
+                        else ""
+                    )
+                )
+            else:
+                say(f"{what}: answered")
+    else:
+        say("the network was not asked (`--network` asks each public source one question)")
+    try:
+        one, five, _ = os.getloadavg()
+        say(
+            f"load average now: {one:.2f} (1 min), {five:.2f} (5 min), on "
+            f"{os.cpu_count()} processors: the dry run's tests run in shares on all of them"
+        )
+    except OSError:
+        pass
+    for path in stale_worktrees(repo):
+        say(f"a worktree git lists is gone ({path}): `git worktree prune` forgets it")
+    say("what `make --resume` would keep:")
+    for n in resume_plan(repo, named)["notes"]:
+        say(f"  - {n}")
+    if stops:
+        say("`make` would not get to a holder here:")
+        for w in stops:
+            say(f"  - {w}")
+        return 1
+    say("nothing in the way was found. This is not a promise the hour ends in a holder:")
+    say("the builds, the dataset tests and the lookups are not run by a preflight.")
+    say("next: make release-holder   (or `make release-holder-resume` after a run that stopped)")
+    return 0
+
+
+def upstream_state(repo: Path, head: str) -> str:
+    """Where the branch's upstream is, as this clone last read it. Asks no network."""
+    up = _try_git(repo, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}")
+    if not up:
+        return "the branch has no upstream in this clone: whether the holder was sent is not known"
+    at = _try_git(repo, "rev-parse", "--verify", "--quiet", f"{up}^{{commit}}")
+    if at == head:
+        return f"{up} was at the holder when this clone last read it"
+    return (
+        f"{up} was at {str(at)[:12]} when this clone last read it, not at the holder: "
+        "the holder is not sent, or the branch has moved"
+    )
+
+
+def after_steps(head: str, named: str, branch: str | None) -> list[str]:
+    """The steps that follow a holder, in order, with its ids in them. Runs none."""
+    b = branch or "<branch>"
+    return [
+        "The steps after the holder, in order. This script runs none of them.",
+        f"  holder {head}",
+        f"  release commit {named}",
+        "1. Send the holder, and nothing after it. Any later commit of ordinary work is a",
+        "   release commit with no holder, and the records are made again.",
+        f"     git push origin {b}",
+        f"     git ls-remote origin refs/heads/{b}    # expect {head}",
+        "2. The exit condition, in a clone that has the history and the tags:",
+        "     make validate",
+        "3. The commit the manifest names builds the manifest's hashes (no network):",
+        "     make release-manifest-check",
+        "4. What is public has not moved since the rehearsal read it (network, no key):",
+        "     make release-drift",
+        f"5. The hosted workflow's run at {head[:12]} ends green; then it is recorded,",
+        "   since a document may cite a run only from its record (D178):",
+        '     make ci-runs RUNS="<id of the run>"',
+        "     make ci-runs-check",
+        "   The record is a commit of ordinary work: it is made on a later branch or",
+        "   before the holder, not on top of it.",
+        "6. Not to be done at a holder: amending it, rebasing it, squashing it into its",
+        "   parent, or merging a branch that carries its own records.",
+        "Publishing is not among these steps: `make release-runbook TAG=...` writes those.",
+    ]
+
+
+def verify(
+    repo: Path = ROOT,
+    *,
+    tests: Callable[[Path], list[str]] = run_record_tests,
+    say: Callable[[str], None] = print,
+) -> int:
+    """After the holder is made: check it as `make` did, and print what follows.
+
+    No build and no network. 0 only if HEAD is a holder whose records check, the working
+    copy is that commit, and the two records' tests pass at it. It is what a second
+    person, or the same run after it was killed in its last step, can ask of a holder
+    they did not watch being made.
+    """
+    try:
+        head, named = head_of(repo), release_commit(repo)
+    except (rb.BundleError, HolderError) as e:
+        say(f"release-holder: {e}")
+        return 1
+    branch = branch_of(repo)
+    say(f"HEAD: {head}" + (f" on {branch}" if branch else " (detached)"))
+    say(f"release commit: {named}")
+    hs = holders_of(repo)
+    if not hs:
+        say("HEAD is a release commit with no holder: there is nothing to verify yet")
+        say("next: make release-holder-preflight; make release-holder")
+        return 1
+    why = holder_problems(repo, named)
+    changed = other_changes(repo)
+    if changed:
+        why.append(f"the working copy is not the holder: {', '.join(changed[:5])}")
+    if not why:
+        why = tests(repo)
+    if why:
+        say("HEAD is not a holder that checks:")
+        for w in why:
+            say(f"  - {w}")
+        return 1
+    say(f"HEAD is a holder of it: {len(hs)} commit(s) of records, every check of them passes")
+    say(f"{' and '.join(RECORD_TESTS)} pass at it")
+    note = read_progress(repo)
+    if note and (note.get("ended") or {}).get("holder") == head:
+        say(f"this clone's own run made it (ended {note['ended'].get('utc')})")
+    elif note and (note["stages"].get("committed") or {}).get("commit") == head:
+        say(
+            "this clone's run made the commit and did not end after it: the checks it "
+            "would have run are the ones above"
+        )
+    else:
+        say("no note of this clone says it made this holder: it was made elsewhere or by hand")
+    say(upstream_state(repo, head))
+    for line in after_steps(head, named, branch):
+        say(line)
+    return 0
 
 
 def status(repo: Path = ROOT, say: Callable[[str], None] = print) -> int:
@@ -598,14 +1174,32 @@ def main(argv: list[str] | None = None) -> int:
     mk.add_argument(
         "--again", action="store_true", help="make the records again at a holder that passes"
     )
+    mk.add_argument(
+        "--resume",
+        action="store_true",
+        help="keep the manifest and the dry run the last run finished, if they are its files",
+    )
+    pf = sub.add_parser("preflight", help="what would stop `make`, found before the hour")
+    pf.add_argument("--network", action="store_true", help="ask each public source one question")
+    sub.add_parser("verify", help="check the holder at HEAD and print the steps after it")
     a = p.parse_args(argv)
     try:
         if a.command == "status":
             return status()
+        if a.command == "preflight":
+            return preflight(network=a.network)
+        if a.command == "verify":
+            return verify()
         if a.command == "release-commit":
             print(release_commit(ROOT, a.ref))
             return 0
-        return make(commit=not a.no_commit, keep_dry_run=a.keep_dry_run, again=a.again)
+        return make(
+            commit=not a.no_commit,
+            keep_dry_run=a.keep_dry_run,
+            again=a.again,
+            resume=a.resume,
+            dry_run=write_dry_run,
+        )
     except (HolderError, rb.BundleError, rm.ManifestError, OSError) as e:
         print(f"release-holder: {e}", file=sys.stderr)
         return 1
