@@ -1,0 +1,142 @@
+{
+ "about": "Written by scripts/check_availability.py from public registries, with no key. An entry with an `error` is a check that could not be made, not an answer.",
+ "arxiv": {
+  "http_status": 200,
+  "query_title": "Estimating the agent actions that no log recorded",
+  "records": []
+ },
+ "checked_utc": "2026-11-30T18:55:56Z",
+ "git": {
+  "remote": "https://github.com/caiotheodoro/lacuna",
+  "tags": {
+   "paper-v1.1": "6d519e0a42650dde8e24176d478eae6cf2468a78",
+   "paper-v1.2": "da729e31de0d2dfa19570147465269c232974cb3",
+   "paper-v2.0": "a9a0518d630be1fd8cdfcaee6c46d1857ce75950",
+   "paper-v2.1": "07ef99e0933c88fc56f42b371940ba09fe2dabea",
+   "paper-v2.2": "18aa2acb87a987a73f4ea2b11789b497a084e5c2",
+   "prereg-bypass": "c451bc156d57aab3482cb4a54944bade21564319",
+   "prereg-study4": "687ff872612936c078023abc7d597cfd13a5d3da",
+   "prereg-study5": "a77f6ec55c3f561f22fdc9026791020d692eac60",
+   "v0.1.0": "4399a4a3b9ccae858aa0d99162855127d116f6a9",
+   "v0.1.1": "eec3f34d259657c6fdc495b31ea7f8045dc41c36",
+   "v0.2.0": "6a19368cdd2b9601dd17fc88f2dd056c49713275",
+   "v0.3.0": "e3691f7871e9d7213ed11bfc06e16729a29eac10",
+   "v1.0.0": "f06104ae3053db98c0585cea60f59929d3cbfc8c",
+   "v1.0.0rc1": "018bb5b02229f09c86f3d7aa824b4ae697af8135"
+  }
+ },
+ "huggingface": {
+  "gated": false,
+  "head": "38ab2b6322aee4d9d04c4eacff5356c6351eb8f2",
+  "http_status": 200,
+  "id": "caiotheodoro/lacuna-capture-histories",
+  "last_modified": "2026-11-17T13:28:21.000Z",
+  "license": "apache-2.0",
+  "private": false,
+  "tags": {
+   "v0.3.0": "a198a1225beff492843c5b3e9e9c14c244899465",
+   "v1.0.0": "dc7367f326fcf87d3bbb3c52bdcf9f0c9f854744"
+  }
+ },
+ "pypi": {
+  "lacuna-mse": {
+   "http_status": 200,
+   "latest": "1.0.0",
+   "releases": [
+    "1.0.0"
+   ]
+  }
+ },
+ "tree": {
+  "package_version": "1.0.0",
+  "paper_version": "paper-v2.3-draft"
+ },
+ "zenodo": {
+  "10.5281/zenodo.22929082": {
+   "datacite": {
+    "has_version": [],
+    "http_status": 200,
+    "is_version_of": [
+     "10.5281/zenodo.21402201"
+    ],
+    "issued": [
+     "2026-09-24"
+    ],
+    "registered": "2026-09-24T03:02:36.000Z",
+    "rights": [
+     "cc-by-4.0"
+    ],
+    "state": "findable",
+    "title": "VSAT: Estimating the Completeness of Multi-Lens LLM Security Audits of Web Applications via Capture-Recapture",
+    "url": "https://zenodo.org/doi/10.5281/zenodo.22929082",
+    "version": "v3"
+   },
+   "handle": {
+    "http_status": 200,
+    "registered": true
+   },
+   "zenodo_api": {
+    "http_status": 200,
+    "read": false
+   }
+  },
+  "10.5281/zenodo.24453637": {
+   "datacite": {
+    "has_version": [
+     "10.5281/zenodo.24453638",
+     "10.5281/zenodo.24469213",
+     "10.5281/zenodo.24484013"
+    ],
+    "http_status": 200,
+    "is_version_of": [],
+    "issued": [
+     "2026-11-16"
+    ],
+    "registered": "2026-11-23T03:46:05.000Z",
+    "rights": [
+     "cc-by-4.0"
+    ],
+    "state": "findable",
+    "title": "Estimating the agent actions that no log recorded: six conditions for capture-recapture over incomplete logs",
+    "url": "https://zenodo.org/doi/10.5281/zenodo.24453637",
+    "version": "paper-v2.1"
+   },
+   "handle": {
+    "http_status": 200,
+    "registered": true
+   },
+   "zenodo_api": {
+    "http_status": 200,
+    "read": false
+   }
+  },
+  "10.5281/zenodo.24484013": {
+   "datacite": {
+    "has_version": [],
+    "http_status": 200,
+    "is_version_of": [
+     "10.5281/zenodo.24453637"
+    ],
+    "issued": [
+     "2026-11-16"
+    ],
+    "registered": "2026-11-23T21:51:30.000Z",
+    "rights": [
+     "cc-by-4.0"
+    ],
+    "state": "findable",
+    "title": "Estimating the agent actions that no log recorded: six conditions for capture-recapture over incomplete logs",
+    "url": "https://zenodo.org/doi/10.5281/zenodo.24484013",
+    "version": "paper-v2.1"
+   },
+   "handle": {
+    "http_status": 200,
+    "registered": true
+   },
+   "zenodo_api": {
+    "http_status": 200,
+    "read": false
+   }
+  }
+ }
+}

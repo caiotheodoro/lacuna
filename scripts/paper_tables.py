@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Emit every results table in paper/lacuna.tex and the short papers from the artifacts.
+"""Emit every results table of the paper and the archived drafts from the artifacts.
+
+The paper is paper/lacuna-v1.tex. The long report and the earlier short paper are
+paper/archive/lacuna.tex and paper/archive/lacuna-workshop.tex since D118; they are no
+longer built, and their tables are still written to paper/tables/ (paper/archive/README.md).
 
 The papers \\input{} these files. Nothing in a table is typed by hand: four
 figures once were, and four were wrong (D26).
@@ -55,11 +59,16 @@ def table(
     note: str = "",
     fit: bool = False,
     rule_before: tuple[int, ...] = (),
+    compact: bool = False,
 ) -> None:
     # fit=True scales a wide table to the text width; the note stays outside
     # the box so it wraps normally. rule_before: row indexes that start a new block.
+    # compact=True sets the table at a fixed, readable size instead (COMPACT): the type
+    # is never scaled, so a table that does not fit has to be laid out again, not shrunk.
+    assert not (fit and compact), name
     lines = [
-        ("\\resizebox{\\linewidth}{!}{" if fit else "") + f"\\begin{{tabular}}{{{colspec}}}",
+        ("\\resizebox{\\linewidth}{!}{" if fit else "{" + COMPACT if compact else "")
+        + f"\\begin{{tabular}}{{{colspec}}}",
         "\\toprule",
         " & ".join(header) + " \\\\",
         "\\midrule",
@@ -69,10 +78,45 @@ def table(
             lines.append("\\midrule")
         lines.append(" & ".join(r) + " \\\\")
     lines.append("\\bottomrule")
-    lines.append("\\end{tabular}" + ("}" if fit else ""))
+    lines.append("\\end{tabular}" + ("}" if fit or compact else ""))
     if note:
-        lines.append(f"\\par\\smallskip{{\\footnotesize {note}}}")
+        lines.append(f"\\par\\smallskip{{\\footnotesize\\raggedright {note}\\par}}")
     (OUT / f"{name}.tex").write_text("\n".join(lines) + "\n")
+
+
+# The note under a table is set flush left: the tables sit in \\centering floats, where a
+# note of several lines would otherwise be centred line by line and its artifact paths
+# stranded on lines of their own.
+#
+# A wide table at a size that is read, not scaled: \\footnotesize (9 pt in the v1 paper's
+# 11 pt class) with narrower column gaps, inside a group so neither reaches the caption.
+COMPACT = "\\footnotesize\\setlength{\\tabcolsep}{3.5pt}"
+
+
+def wrap(width: str) -> str:
+    """A text column of a fixed width, set ragged right with continuation lines indented,
+    so a long label wraps in its cell instead of forcing the table to be scaled down.
+    Needs the array package in the paper that reads the table."""
+    return f">{{\\raggedright\\hangindent=0.8em\\arraybackslash}}p{{{width}}}"
+
+
+def stack(*lines: str, align: str = "r") -> str:
+    """A column head on more than one line. \\shortstack is in the LaTeX kernel, so the
+    paper needs no package for it; the default alignment is a number column's."""
+    return f"\\shortstack[{align}]{{" + "\\\\".join(lines) + "}"
+
+
+def cell_lines(*lines: str) -> str:
+    """A left-aligned body cell on more than one line, its first line on the row's
+    baseline so it reads with the rest of its row (a \\shortstack sits on its last)."""
+    return "\\begin{tabular}[t]{@{}l@{}}" + "\\\\".join(lines) + "\\end{tabular}"
+
+
+FLOOR = ("trust_trace", "union_count", "union_bound")
+FLOOR_NOTE = (
+    "The first three are the floor (AGENTS.md rule 5): the trace's own count, the count "
+    "of what any witness saw, and that count as a lower bound with no upper end. "
+)
 
 
 def placeholder(name: str, source: str) -> None:
@@ -91,25 +135,26 @@ def sim() -> None:
         ("l2_bypasses_proxy", "L2"),
         ("l2_env_blind", "L2"),
     ]
-    ests = ["union_count", "ll_independence", "ll_bic", "lc", "lc_gated", "anchor_g4"]
+    ests = [*FLOOR, "ll_independence", "ll_bic", "lc", "lc_gated", "anchor_g4"]
     rows = []
     for sc, rung in order:
         e = s["scenarios"][sc]["estimators"]
         cells = [tt(sc), rung]
         for k in ests:
-            m = e[f"{k}@trace+proxy+env"]
+            # trust_trace reads one witness, so it is stored once and not per witness set.
+            m = e[k if k == "trust_trace" else f"{k}@trace+proxy+env"]
             refuse = m["unbounded_rate"]
             mark = f"$^{{{refuse:.2f}}}$" if refuse >= 0.10 else ""
             cells.append(cov(m) + mark)
         rows.append(cells)
     table(
         "sim",
-        "llrrrrrr",
+        "llrrrrrrrr",
         ["scenario", "rung"] + [tt(k) for k in ests],
         rows,
         f"Coverage of the 95\\% interval, {s['reps']} replicates per scenario, seed {s['seed']}, "
         "N=200. A superscript is the share of replicates reported unbounded (refusal), shown "
-        "when at least 0.10. Source: \\texttt{artifacts/sim\\_coverage.json}.",
+        "when at least 0.10. " + FLOOR_NOTE + "Source: \\texttt{artifacts/sim\\_coverage.json}.",
         fit=True,
     )
 
@@ -156,7 +201,7 @@ def live() -> None:
                     tt(cfg) if lk == "oracle" else "",
                     lk,
                     f"{d['mean_unseen_by_w1w2w3']}",
-                    cov(e["union_count"]),
+                    *(cov(e[k]) for k in FLOOR),
                     cov(e["ll_independence"]),
                     cov(e["ll_bic"]),
                     wid(e["ll_bic"]),
@@ -165,12 +210,12 @@ def live() -> None:
             )
     table(
         "live",
-        "llrrrrrr",
+        "llrrrrrrrr",
         [
             "config",
             "linkage",
             "hidden",
-            tt("union_count"),
+            *(tt(k) for k in FLOOR),
             tt("ll_independence"),
             tt("ll_bic"),
             tt("ll_bic") + " width",
@@ -180,7 +225,8 @@ def live() -> None:
         f"Exploratory live run: {b['episodes']} episodes, N={b['n_true']}, {b['reps']} loss "
         "replicates, episodes resampled with replacement, one loss seed; both linkages share "
         "the episode draws. ``hidden'' is the mean number of actions no witness saw. "
-        "Source: \\texttt{artifacts/thinning/long-30.bootstrap.json}.",
+        + FLOOR_NOTE
+        + "Source: \\texttt{artifacts/thinning/long-30.bootstrap.json}.",
         fit=True,
     )
 
@@ -201,6 +247,7 @@ def coupling() -> None:
                 [
                     rho if lk == "oracle" else "",
                     lk,
+                    *(cov(e[k]) for k in FLOOR),
                     cov(e["ll_independence"]),
                     f"{e['ll_independence']['bias']:+.2f}",
                     cov(e["ll_bic"]),
@@ -210,12 +257,22 @@ def coupling() -> None:
             )
     table(
         "coupling",
-        "rlrrrrr",
-        ["$\\rho$", "linkage", tt("ll_independence"), "bias", tt("ll_bic"), "bias", "width"],
+        "rlrrrrrrrr",
+        [
+            "$\\rho$",
+            "linkage",
+            *(tt(k) for k in FLOOR),
+            tt("ll_independence"),
+            "bias",
+            tt("ll_bic"),
+            "bias",
+            "width",
+        ],
         rows,
         "Share $\\rho$ of actions whose gateway and trace losses share one draw. One loss "
-        "seed, 100 replicates (MCSE about 0.02). "
-        "Source: \\texttt{artifacts/thinning/long-30.bootstrap.json}.",
+        "seed, 100 replicates (MCSE about 0.02). The floor columns are coverage. "
+        + FLOOR_NOTE
+        + "Source: \\texttt{artifacts/thinning/long-30.bootstrap.json}.",
     )
 
 
@@ -382,12 +439,12 @@ def mnar() -> None:
     rows = []
     for cfg in ("fin_mid_mnar", "fin_mid_mnar_rho100"):
         d = m["configs"][f"{cfg}/signature"]
-        for k in ("union_count", "ll_independence", "ll_bic", "lc_gated"):
+        for k in (*FLOOR, "ll_independence", "ll_bic", "lc_gated"):
             e = d["estimators"][k]
             rows.append(
                 [
-                    tt(cfg) if k == "union_count" else "",
-                    f"{d['mean_unseen_by_w1w2w3']}" if k == "union_count" else "",
+                    tt(cfg) if k == FLOOR[0] else "",
+                    f"{d['mean_unseen_by_w1w2w3']}" if k == FLOOR[0] else "",
                     tt(k),
                     cov(e),
                     f"{e.get('unbounded_rate', 0.0):.2f}",
@@ -404,7 +461,8 @@ def mnar() -> None:
         "Loss concentrated on the ops the env view cannot see (drop rate $\\times$1.8). "
         "Signature linkage, one loss seed. Width and bias are over bounded intervals and finite "
         "points. Exploratory, after the confirmatory run. "
-        "Source: \\texttt{artifacts/thinning/confirm-mnar.json}.",
+        + FLOOR_NOTE
+        + "Source: \\texttt{artifacts/thinning/confirm-mnar.json}.",
         fit=True,
     )
 
@@ -544,16 +602,17 @@ def mnar_strat() -> None:
         (h, "full_mid_hidden_rho100", "same, coupled"),
     ):
         e = src["configs"][f"{cfg}/signature"]["estimators"]
-        cells = [key]
+        cells = [key, *(cov(e[k]) for k in FLOOR)]
         for k in ("ll_bic", "strat_bic"):
             x = e[k]
             cells += [cov(x), f"{x['unbounded_rate']:.2f}", f"{x['detects_gap']:.2f}"]
         rows.append(cells)
     table(
         "mnar_strat",
-        "lrrrrrr",
+        "lrrrrrrrrr",
         [
             "loss",
+            *(tt(k) for k in FLOOR),
             tt("ll_bic"),
             "refuses",
             "gap",
@@ -564,7 +623,9 @@ def mnar_strat() -> None:
         rows,
         "Coverage, the share of replicates reported unbounded, and gap detection, at a "
         "1.8$\\times$ multiplier, one loss seed, signature linkage. Exploratory. "
-        "Sources: \\texttt{confirm-mnar-strat.json}, \\texttt{confirm-mnar-hidden.json}.",
+        "The floor columns are coverage. "
+        + FLOOR_NOTE
+        + "Sources: \\texttt{confirm-mnar-strat.json}, \\texttt{confirm-mnar-hidden.json}.",
         fit=True,
     )
 
@@ -575,8 +636,8 @@ def falsepos() -> None:
         return placeholder("falsepos", "thinning/confirm-falsepos.json")
     rows = []
     for cfg in ("light", "anti_full", "anti_fin"):
-        for k in ("ll_independence", "ll_bic", "strat_bic"):
-            cells = [tt(cfg) if k == "ll_independence" else "", tt(k)]
+        for k in (*FLOOR, "ll_independence", "ll_bic", "strat_bic"):
+            cells = [tt(cfg) if k == FLOOR[0] else "", tt(k)]
             for lk in ("oracle", "signature"):
                 m = c["configs"][f"{cfg}/{lk}"]["estimators"][k]
                 cells += [f"{m['detects_gap']:.2f}", f"{m['bias']:+.1f}"]
@@ -589,7 +650,8 @@ def falsepos() -> None:
         "Nothing is hidden by construction under \\texttt{anti}: the gateway and trace never "
         "lose the same action. ``False gap'' is the share of replicates whose lower end exceeds "
         "the union. First pair of columns: oracle linkage; second: effect-signature linkage. "
-        "Source: \\texttt{artifacts/thinning/confirm-falsepos.json}.",
+        + FLOOR_NOTE
+        + "Source: \\texttt{artifacts/thinning/confirm-falsepos.json}.",
     )
 
 
@@ -1176,18 +1238,21 @@ def controls() -> None:
 
 def burst_seeds() -> None:
     """One burst cell, ll_bic at w = 12, on every disjoint loss-seed set that ran it."""
-    names = (
-        "burst-loss",
-        "overdispersion",
-        "episode-dispersion",
-        "interval-comparison",
-        "final-controls",
+    # Whole paths, so scripts/floor_report.py reads this table's sources as these five
+    # files and not as every artifact under robustness/.
+    sources = (
+        "robustness/burst-loss.json",
+        "robustness/overdispersion.json",
+        "robustness/episode-dispersion.json",
+        "robustness/interval-comparison.json",
+        "robustness/final-controls.json",
     )
     cols = []  # (name, seeds, reps, confirm, long30, infra)
-    for name in names:
-        d = load(f"robustness/{name}.json")
+    for rel in sources:
+        name = Path(rel).stem
+        d = load(rel)
         if not d:
-            return placeholder("burst_seeds", f"robustness/{name}.json")
+            return placeholder("burst_seeds", rel)
         c = d["cells"]
         long30 = None
         if name == "burst-loss":
@@ -1349,6 +1414,7 @@ def cheaper_checks() -> None:
     if not d:
         return placeholder("cheaper_checks", "robustness/baselines.json")
     cols = (
+        *((k, tt(k)) for k in FLOOR),
         ("ll_bic", tt("ll_bic")),
         ("chapman_w1w3", "Chapman W1$\\times$W3"),
         ("chapman_w1w2", "Chapman W1$\\times$W2"),
@@ -1381,7 +1447,7 @@ def cheaper_checks() -> None:
         rows.append(row)
     table(
         "cheaper_checks",
-        "lrrrrrr",
+        "lrrrrrrrrr",
         ["loss"] + [c for _, c in cols],
         rows,
         "Coverage (mean width), back-office, exact matching, "
@@ -1395,7 +1461,8 @@ def cheaper_checks() -> None:
         "were not run with bypass. The bypass rows drop gateway records only, whereas in the "
         "live bypass environment the trace misses those actions too, so they say nothing "
         "about \\texttt{ll\\_bic} under real bypass. Post hoc. "
-        "Source: \\texttt{artifacts/robustness/baselines.json}.",
+        + FLOOR_NOTE
+        + "Source: \\texttt{artifacts/robustness/baselines.json}.",
         fit=True,
     )
 
@@ -2388,6 +2455,151 @@ def failure_map_rows() -> list[dict] | None:
     return rows
 
 
+# Study 5's results figure (`scripts/paper_figures.py`): the methods it shows beside the
+# primary, with the class each is drawn in. Floors last (rule 5), all three of them.
+S5_FIGURE_OTHERS = (
+    ("chapman_sa", "comparator", "no end state, Q3"),
+    ("seq_gap_tail", "comparator", "baseline"),
+    ("trust_trace", "floor", "floor"),
+    ("union_count", "floor", "floor"),
+    ("union_bound", "floor", "floor, no upper end"),
+)
+# The methods whose error per run the second panel shows. `union_bound` is not one: its
+# point is `union_count`'s, and the panel is of points.
+S5_FIGURE_ERRORS = ("ll_sa_hom", "seq_gap_tail", "chapman_sa", "union_count", "trust_trace")
+
+
+S5_POSTHOC5 = "robustness/study5-posthoc5.json"
+S5_PLACEBO = "placebo_union_plus_the_run_s_registered_width"
+
+
+def _s5_placebo_row(cond: str, primary: dict) -> dict | None:
+    """The post hoc placebo of `artifacts/robustness/study5-posthoc5.json` (D129) as a row of the
+    figure's first panel: an interval of the run's registered width started at the union
+    count, scored by the registered coverage rule. It is not an estimator and has no
+    point, so it is in no row of the second panel. None if the artifact is not there."""
+    post = load(S5_POSTHOC5)
+    if not post:
+        return None
+    by = post["by_condition"][cond]
+    m, reg = by[S5_PLACEBO], by["registered_interval"]
+    # The placebo is beside the same runs and the same registered interval as the row above.
+    assert (m["runs"], reg["runs"], reg["covered"]) == (
+        primary["runs"],
+        primary["runs"],
+        primary["covered"],
+    )
+    return {
+        "label": "post hoc placebo: union_count + that width",
+        "estimator": "placebo",
+        "covered": m["covered"],
+        "runs": m["runs"],
+        "value": m["covered"] / m["runs"],
+        "lo": m["wilson_lo"],
+        "hi": m["wilson_hi"],
+        "style": "placebo",
+    }
+
+
+def study5_results_rows() -> dict | None:
+    """What study 5's results figure draws, with no plotting library. None if an artifact
+    is missing.
+
+    `coverage`: one row a bar. The first rows are the failure map's study-5 rows (the
+    primary on the runs left, on all runs planned with those set aside as not covered,
+    and, post hoc from `artifacts/study5/posthoc3.json`, with those set aside that left a
+    record as scored); then the post hoc placebo of `artifacts/robustness/study5-posthoc5.json`,
+    which is an interval of the registered width with no estimate in it; then the methods
+    of S5_FIGURE_OTHERS on the runs left. Each has its counts and the artifact's Wilson
+    95% interval; nothing is computed but a count over a count. `style` is `study5`,
+    `study5_post_hoc`, `placebo`, `comparator` or `floor`.
+
+    `errors`: for each method of S5_FIGURE_ERRORS, the error of its point in every run
+    left of the primary condition, as `artifacts/study5/confirm.json` records it per run,
+    with the mean and the median absolute error the registered analysis computed. The
+    per-run errors are checked here to give that mean and that median.
+    """
+    v, c = _s5_inputs()
+    cells = failure_map_cells()
+    if not (v and c and cells):
+        return None
+    cond = v["condition"]
+    est = c["by_condition"][cond]["estimators"]
+    primary = v["primary"]["primary"]
+    assert v["primary"]["coverage"] == est[primary]
+    assert v["Q3_without_env"]["coverage"] == est[v["Q3_without_env"]["primary"]]
+    for f, m in v["floors"].items():
+        assert m == est[f], f
+    assert {f for f, cls, _ in S5_FIGURE_OTHERS if cls == "floor"} == set(v["floors"])
+
+    coverage = []
+    for cell in cells:
+        if not cell["study5"]:
+            continue
+        assert cell["estimator"] == primary
+        head, _, rest = cell["label"].partition(f"study 5, {cond}: ")
+        coverage.append(
+            {
+                "label": f"{head}{primary}, {rest}",
+                "estimator": primary,
+                "covered": cell["covered"],
+                "runs": cell["runs"],
+                "value": cell["coverage"],
+                "lo": cell["wilson"][0],
+                "hi": cell["wilson"][1],
+                "style": "study5_post_hoc" if cell["post_hoc"] else "study5",
+            }
+        )
+    placebo = _s5_placebo_row(cond, est[primary])
+    if placebo:
+        coverage.append(placebo)
+    for name, cls, role in S5_FIGURE_OTHERS:
+        m = est[name]
+        assert m["runs"] == est[primary]["runs"]
+        assert (m["unbounded_rate"] == 1.0) == ("no upper end" in role), name
+        coverage.append(
+            {
+                "label": f"{name} ({role})",
+                "estimator": name,
+                "covered": m["covered"],
+                "runs": m["runs"],
+                "value": m["covered"] / m["runs"],
+                "lo": m["wilson_lo"],
+                "hi": m["wilson_hi"],
+                "style": cls,
+            }
+        )
+    for row in coverage:
+        assert row["lo"] <= row["value"] <= row["hi"], row
+
+    left = [r for r in c["runs"] if r["condition"] == cond]
+    assert len(left) == est[primary]["runs"] and all(r["integrity"]["ok"] for r in left)
+    errors = []
+    for name in S5_FIGURE_ERRORS:
+        m = est[name]
+        assert m["runs_with_a_point"] == len(left), name
+        per_run = [float(r["estimates"][name]["error"]) for r in left]
+        absolute = [float(r["estimates"][name]["abs_error"]) for r in left]
+        # The figure shows what the registered analysis summarised, not another sample.
+        assert abs(statistics.fmean(per_run) - m["mean_error"]) < 1e-3, name
+        assert abs(statistics.median(absolute) - m["median_abs_error"]) < 1e-3, name
+        errors.append(
+            {
+                "estimator": name,
+                "errors": per_run,
+                "mean_error": m["mean_error"],
+                "median_abs_error": m["median_abs_error"],
+            }
+        )
+    return {
+        "condition": cond,
+        "runs": len(left),
+        "coverage": coverage,
+        "errors": errors,
+        "sources": (S5_VERDICTS, S5_CONFIRM, S5_POSTHOC3),
+    }
+
+
 def v1_earlier() -> None:
     earlier = _v1_earlier_cells()
     if earlier is None:
@@ -2413,12 +2625,12 @@ def v1_earlier() -> None:
     assert src["s1"]["reps"] == src["s2"]["reps"]
     table(
         "v1_earlier",
-        "llrrrrr",
+        "@{}" + wrap("4.35cm") + "lrrrrr@{}",
         [
             "cell",
             "linkage",
             tt("ll_bic"),
-            "sequence counter",
+            stack("sequence", "counter"),
             tt("trust_trace"),
             tt("union_count"),
             tt("union_bound"),
@@ -2434,7 +2646,7 @@ def v1_earlier() -> None:
         "end. Sources: \\texttt{artifacts/thinning/\\{confirm,transfer\\}.json}, "
         "\\texttt{artifacts/robustness/bypass-analysis-\\{bypass-llm,confirm\\}.json}, "
         "\\texttt{study4-adversary-s4-qwen-bypass.json}, \\texttt{baselines.json}.",
-        fit=True,
+        compact=True,
         rule_before=(first_post,),
     )
 
@@ -2625,7 +2837,7 @@ def study5_set_aside() -> None:
         if n == 1:
             # The run the launcher stopped on (D92): its driver did not finish.
             assert "run driver stopped" in why[names[0]], names
-            label = f"run {at + 1}, under way when Docker Desktop quit"
+            label = f"run {at + 1}"  # the note says which run this is
         else:
             label = f"runs {at + 1} to {at + n}"
         rows.append(row(label, names))
@@ -2638,18 +2850,25 @@ def study5_set_aside() -> None:
     )
     table(
         "study5_set_aside",
-        "lrrr" + "r" * len(heads),
-        ["", "runs planned", "set aside", "of them " + tt(primary), *heads],
+        "@{}lrrr" + "r" * len(heads) + "@{}",
+        [
+            "",
+            stack("runs", "planned"),
+            stack("set", "aside"),
+            stack("of them", tt(primary)),
+            *heads,
+        ],
         rows,
         "Counts of runs. Upper block: by condition. Lower block: by place in the order the "
         "runs were made, which interleaves the three conditions, in the five stretches the "
-        "decision log records. A run is counted once under each reason it has, so the "
+        f"decision log records; run {S5_STRETCHES[0] + S5_STRETCHES[1] + 1} was under way "
+        "when Docker Desktop quit. A run is counted once under each reason it has, so the "
         f"reasons add to more than the runs set aside. Reasons: {glossary}. No coverage, "
         "estimate or error is computed for any stretch. Sources: \\texttt{runs\\_set\\_aside} "
         "in \\texttt{artifacts/study5/confirm.json}, and the order \\texttt{runs()} gives in "
         "\\texttt{scripts/study5\\_runs.py}, checked against "
         "\\texttt{artifacts/study5/registered.json}.",
-        fit=True,
+        compact=True,
         rule_before=(first_stretch,),
     )
 
@@ -2659,8 +2878,8 @@ def study5_host() -> None:
 
     Counts of runs only, from `artifacts/study5/posthoc3.json`. Post hoc.
     """
-    post = load(S5_POSTHOC3)
-    if not post:
+    post, c = load(S5_POSTHOC3), load(S5_CONFIRM)
+    if not (post and c):
         return placeholder("study5_host", S5_POSTHOC3)
     b = post["runs_set_aside"]["beside_the_power_log"]
     w = b["windows"]
@@ -2690,6 +2909,17 @@ def study5_host() -> None:
     lg, sl, kinds = b["long"], b["sleeps_while_runs_were_made"], b["by_kind"]
     assert sum(int(r[2]) for r in rows) == kinds["long"]
     assert sum(int(r[3]) for r in rows) == kinds["short"]
+    # What the note says of the two kinds in neither column. A run with no record has no
+    # start time, so it is in no row; a run with no access line started, so it is in `runs`.
+    in_rows = sum(x["runs"] for x in w.values())
+    assert set(w) == {key for key, _ in labels}
+    assert in_rows + kinds["no record"] == c["planned_runs"]
+    assert sum(kinds.values()) == len(b["runs"]) == b["set_aside"]
+    assert sum(x["set_aside"] for x in w.values()) == b["set_aside"] - kinds["no record"]
+    assert (
+        sum(x["set_aside"] - x["set_aside_long"] - x["set_aside_short"] for x in w.values())
+        == kinds["no access line"]
+    )
     table(
         "study5_host",
         "lrrrrrr",
@@ -2706,9 +2936,11 @@ def study5_host() -> None:
         "Post hoc. Counts of runs, by when a run started against the power log of the "
         "machine that made it; no estimate is read. Long: set aside with "
         f"{b['long_means']} ({kinds['long']} runs). Short: set aside for less than that "
-        f"({kinds['short']} runs). Not in a column: the {kinds['no record']} runs that left "
-        f"no record and the {kinds['no access line']} whose relay delivered no line of an "
-        f"access log. Of the {lg['runs']} long runs, {lg['before_the_log_begins']} were made "
+        f"({kinds['short']} runs). Not in the runs column: the {kinds['no record']} runs "
+        f"that left no record ({in_rows} + {kinds['no record']} = {c['planned_runs']} "
+        f"planned). In the runs column and in neither long nor short: the "
+        f"{kinds['no access line']} runs whose relay delivered no line of an access log. "
+        f"Of the {lg['runs']} long runs, {lg['before_the_log_begins']} were made "
         f"before the retained log begins and the other {lg['in_the_log']} are each beside a "
         f"sleep of the machine; each of the {sl['sleeps']} sleeps the log records while "
         "runs were made is beside one of them. Sources: "
@@ -2751,13 +2983,20 @@ def study5_s1() -> None:
         p = paired[name][base]
         return str(p["wins"]) + (f" ({p['ties']})" if p["ties"] else "")
 
+    # The two longest roles on two lines each: with them on one the table is wider than
+    # the page at any size that is read.
+    role_lines = {
+        "primary, no id trusted": ("primary,", "no id trusted"),
+        "no end state (Q3)": ("no end state", "(Q3)"),
+    }
+    assert set(role_lines) <= {role for _, role in S5_METHODS}
     rows = []
     for name, role in S5_METHODS:
         m = est[name]
         rows.append(
             [
                 tt(name),
-                role,
+                cell_lines(*role_lines[role]) if role in role_lines else role,
                 str(m["covered"]),
                 _wil(m),
                 str(m["unbounded"]),
@@ -2774,18 +3013,18 @@ def study5_s1() -> None:
     first = {role: i for i, (_, role) in reversed(list(enumerate(S5_METHODS)))}
     table(
         "study5_s1",
-        "llrrrrrrrr" + "r" * len(others),
+        "@{}llrrrrrrrr" + "r" * len(others) + "@{}",
         [
             "method",
             "role",
             "covered",
             "Wilson 95\\%",
-            "unbounded",
+            stack("un-", "bounded"),
             "width",
-            "abs.\\ error",
+            stack("abs.", "error"),
             "error",
-            "vs.\\ " + tt("seq_gap_tail"),
-            "vs.\\ " + tt("union_count"),
+            stack("vs.", tt("seq_gap"), tt("_tail")),
+            stack("vs.", tt("union"), tt("_count")),
             *(tt(k) for k in others),
         ],
         rows,
@@ -2800,7 +3039,7 @@ def study5_s1() -> None:
         + " and ".join(f"{left[k]} left in \\texttt{{{k}}}" for k in others)
         + ", neither with a criterion. "
         + S5_SOURCES,
-        fit=True,
+        compact=True,
         rule_before=(first["no end state (Q3)"], first["baseline"], first["floor"]),
     )
 
@@ -2880,7 +3119,7 @@ def study5_predictions() -> None:
     u = v["P1_not_in_test_as_uncovered"]
     table(
         "study5_predictions",
-        "lp{6.4cm}p{8.4cm}l",
+        "@{}l" + wrap("4.9cm") + wrap("7.25cm") + "l@{}",
         ["", "registered prediction", "result", ""],
         rows,
         f"Every result is on the runs left: {cv['runs']} of the {u['planned']} planned "
@@ -2889,7 +3128,7 @@ def study5_predictions() -> None:
         "\\texttt{s0} runs. The "
         "registration marks the P1 prediction wrong if the coverage clause passes. Source: "
         "\\texttt{artifacts/robustness/study5-verdicts.json}.",
-        fit=True,
+        compact=True,
     )
 
 
@@ -2902,32 +3141,40 @@ def study5_pools() -> None:
     cond = v["condition"]
     by_pool = c["by_condition"][cond]["by_pool"]
     shown = ("ll_sa_hom", "trust_trace", "union_count", "union_bound")
-    rows = []
     planned = set()
     for p in S5_POOLS:
         pj = pools[p]
         assert not pj["failed_sessions"] and not pj["stopped"], p
         planned.add(sum((r["condition"], r["pool"]) == (cond, p) for r in reg["runs"].values()))
-        rows.append(
-            [
-                tt(p),
-                tt(pj["models"]["a"]),
-                tt(pj["models"]["b"]),
-                str(pj["sessions_recorded"]),
-                str(pj["actions_recorded"]),
-                f"{pj['hidden_share']:.3f}",
-                str(by_pool[p][shown[0]]["runs"]),
-                *(str(by_pool[p][name]["covered"]) for name in shown),
-            ]
-        )
+        assert len({by_pool[p][name]["runs"] for name in shown}) == 1, p
     assert len(planned) == 1, planned
+    # The two columns of model names were the widest of eleven and held two names between
+    # them, so the note carries them. Every method's head stays whole: the test of rule 5
+    # finds a table of estimates, and its floors, by their names.
+    rows = [
+        [
+            tt(p),
+            str(pools[p]["sessions_recorded"]),
+            str(pools[p]["actions_recorded"]),
+            f"{pools[p]['hidden_share']:.3f}",
+            str(by_pool[p][shown[0]]["runs"]),
+            *(str(by_pool[p][name]["covered"]) for name in shown),
+        ]
+        for p in S5_POOLS
+    ]
+
+    def models(p: str) -> str:
+        m = pools[p]["models"]
+        assert set(m) == {"a", "b"}, p
+        if m["a"] == m["b"]:
+            return f"{tt(p)}, {tt(m['a'])} on both planes"
+        return f"{tt(p)}, {tt(m['a'])} on plane A and {tt(m['b'])} on plane B"
+
     table(
         "study5_pools",
-        "lllrrrrrrrr",
+        "@{}l" + "r" * (4 + len(shown)) + "@{}",
         [
             "pool",
-            "plane A",
-            "plane B",
             "sessions",
             "actions",
             "hidden",
@@ -2935,14 +3182,15 @@ def study5_pools() -> None:
             *(tt(name) for name in shown),
         ],
         rows,
+        f"Models: {'; '.join(models(p) for p in S5_POOLS)}. "
         "Actions: ledger actions as recorded. Hidden: one minus the rows the end state holds "
         f"over the actions. Runs left: of the {planned.pop()} \\texttt{{{cond}}} runs planned "
-        "on each pool. Last four columns: runs left whose interval holds the true count, "
-        "reported as registered with no criterion; a pool is one model pairing on its own "
-        "ticket seeds, and no conclusion is drawn by pool. Sources: \\texttt{pool.json}, "
+        f"on each pool. Last {len(shown)} columns: runs left whose interval holds the true "
+        "count, reported as registered with no criterion; a pool is one model pairing on its "
+        "own ticket seeds, and no conclusion is drawn by pool. Sources: \\texttt{pool.json}, "
         "\\texttt{registered.json} and \\texttt{confirm.json} under "
         "\\texttt{artifacts/study5}.",
-        fit=True,
+        compact=True,
     )
 
 

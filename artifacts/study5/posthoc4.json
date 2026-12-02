@@ -1,0 +1,1336 @@
+{
+ "note": "Post hoc: computed after the verdicts of study 5 were read, with no registered criterion, and chosen knowing the results (D118). No verdict depends on it.",
+ "post_hoc": true,
+ "condition": "s1",
+ "primary": "ll_sa_hom",
+ "where_the_error_comes_from": {
+  "post_hoc": true,
+  "from_the_analysis": {
+   "identity": {
+    "statement": "The registered point's error is D * (v_lost - v_rest) / v_rest: D the actions both telemetry logs lost, v_lost the share of them the end state shows, v_rest the share it shows of every other action. An identity of the two-list estimate, checked on every run.",
+    "runs": 277,
+    "runs_it_is_defined_on": 277,
+    "largest_difference_from_the_recorded_error": 0.0
+   },
+   "shown_by_fifth_of_a_session": {
+    "parts": 5,
+    "actions": [
+     20745,
+     18914,
+     18064,
+     18914,
+     15455
+    ],
+    "shown": [
+     9156,
+     10257,
+     11192,
+     12436,
+     12476
+    ],
+    "share_shown": [
+     0.4414,
+     0.5423,
+     0.6196,
+     0.6575,
+     0.8072
+    ],
+    "first": 0.4414,
+    "last": 0.8072,
+    "if_every_lost_action_sat_in_one_fifth": {
+     "reading": "Arithmetic on the pooled shares, not a run: the error for each action lost, as a share of an action, if every action lost sat in one fifth of its session and the end state showed it at that fifth's pooled rate. No run of the study was made that way.",
+     "error_per_lost_action_first_fifth": -0.3208,
+     "error_per_lost_action_last_fifth": 0.4373
+    }
+   },
+   "pooled": {
+    "lost_by_both": 15475,
+    "rest": 76617,
+    "no_link": 0,
+    "shown_of_lost": 0.596,
+    "shown_of_rest": 0.6042,
+    "gap": -0.0082
+   },
+   "chance_deviation": "A run's gap over the deviation it would have if the end state showed each action, lost or not, independently at the run's one pooled rate. A yardstick, not a test: the actions of a session are not independent.",
+   "all": {
+    "runs": 277,
+    "runs_with_a_lost_action": 276,
+    "lost_by_both": {
+     "runs": 277,
+     "mean": 55.87,
+     "sd": 33.48,
+     "least": 0.0,
+     "q1": 30.0,
+     "median": 53.0,
+     "q3": 83.0,
+     "most": 136.0
+    },
+    "gap": {
+     "runs": 276,
+     "mean": -0.0137,
+     "sd": 0.1133,
+     "least": -0.6235,
+     "q1": -0.0625,
+     "median": -0.0094,
+     "q3": 0.0454,
+     "most": 0.4099
+    },
+    "abs_gap": {
+     "runs": 276,
+     "mean": 0.0769,
+     "sd": 0.0843,
+     "least": 0.0001,
+     "q1": 0.0234,
+     "median": 0.0532,
+     "q3": 0.1026,
+     "most": 0.6235
+    },
+    "abs_gap_over_its_chance_deviation": {
+     "runs": 276,
+     "mean": 0.832,
+     "sd": 0.68,
+     "least": 0.001,
+     "q1": 0.285,
+     "median": 0.677,
+     "q3": 1.198,
+     "most": 3.457
+    },
+    "gap_beyond_1.96_chance_deviations": 22,
+    "abs_error": {
+     "runs": 277,
+     "mean": 5.246,
+     "sd": 4.981,
+     "least": 0.0,
+     "q1": 1.438,
+     "median": 3.949,
+     "q3": 7.91,
+     "most": 36.093
+    },
+    "width": {
+     "runs": 277,
+     "mean": 32.625,
+     "sd": 15.765,
+     "least": 1.0,
+     "q1": 22.0,
+     "median": 32.0,
+     "q3": 45.0,
+     "most": 72.0
+    },
+    "shown_of_lost_below_rest": 156,
+    "shown_of_lost_above_rest": 120
+   },
+   "missed": {
+    "runs": 8,
+    "runs_with_a_lost_action": 8,
+    "lost_by_both": {
+     "runs": 8,
+     "mean": 41.25,
+     "sd": 32.69,
+     "least": 4.0,
+     "q1": 14.75,
+     "median": 33.5,
+     "q3": 61.0,
+     "most": 92.0
+    },
+    "gap": {
+     "runs": 8,
+     "mean": -0.2377,
+     "sd": 0.2144,
+     "least": -0.6235,
+     "q1": -0.3084,
+     "median": -0.2463,
+     "q3": -0.1879,
+     "most": 0.2083
+    },
+    "abs_gap": {
+     "runs": 8,
+     "mean": 0.2897,
+     "sd": 0.136,
+     "least": 0.1801,
+     "q1": 0.2015,
+     "median": 0.2479,
+     "q3": 0.3084,
+     "most": 0.6235
+    },
+    "abs_gap_over_its_chance_deviation": {
+     "runs": 8,
+     "mean": 2.661,
+     "sd": 0.403,
+     "least": 2.095,
+     "q1": 2.417,
+     "median": 2.549,
+     "q3": 2.857,
+     "most": 3.457
+    },
+    "gap_beyond_1.96_chance_deviations": 8,
+    "abs_error": {
+     "runs": 8,
+     "mean": 14.439,
+     "sd": 10.128,
+     "least": 4.0,
+     "q1": 6.686,
+     "median": 11.768,
+     "q3": 17.996,
+     "most": 36.093
+    },
+    "width": {
+     "runs": 8,
+     "mean": 21.0,
+     "sd": 18.567,
+     "least": 1.0,
+     "q1": 8.5,
+     "median": 16.0,
+     "q3": 27.0,
+     "most": 63.0
+    },
+    "shown_of_lost_below_rest": 7,
+    "shown_of_lost_above_rest": 1
+   },
+   "covered": {
+    "runs": 269,
+    "runs_with_a_lost_action": 268,
+    "lost_by_both": {
+     "runs": 269,
+     "mean": 56.3,
+     "sd": 33.41,
+     "least": 0.0,
+     "q1": 31.0,
+     "median": 53.0,
+     "q3": 83.0,
+     "most": 136.0
+    },
+    "gap": {
+     "runs": 268,
+     "mean": -0.0071,
+     "sd": 0.1015,
+     "least": -0.5957,
+     "q1": -0.0551,
+     "median": -0.0072,
+     "q3": 0.0466,
+     "most": 0.4099
+    },
+    "abs_gap": {
+     "runs": 268,
+     "mean": 0.0705,
+     "sd": 0.0733,
+     "least": 0.0001,
+     "q1": 0.022,
+     "median": 0.0503,
+     "q3": 0.0968,
+     "most": 0.5957
+    },
+    "abs_gap_over_its_chance_deviation": {
+     "runs": 268,
+     "mean": 0.778,
+     "sd": 0.607,
+     "least": 0.001,
+     "q1": 0.267,
+     "median": 0.663,
+     "q3": 1.158,
+     "most": 2.635
+    },
+    "gap_beyond_1.96_chance_deviations": 14,
+    "abs_error": {
+     "runs": 269,
+     "mean": 4.972,
+     "sd": 4.462,
+     "least": 0.0,
+     "q1": 1.389,
+     "median": 3.819,
+     "q3": 7.53,
+     "most": 24.289
+    },
+    "width": {
+     "runs": 269,
+     "mean": 32.97,
+     "sd": 15.542,
+     "least": 2.0,
+     "q1": 22.0,
+     "median": 32.0,
+     "q3": 45.0,
+     "most": 72.0
+    },
+    "shown_of_lost_below_rest": 149,
+    "shown_of_lost_above_rest": 119
+   },
+   "covered_runs_with_an_error_at_least_the_smallest_missed": 130,
+   "runs_missed": [
+    {
+     "run": "s5-s1-046",
+     "pool": "glm",
+     "actions": 344,
+     "lost_by_both": 4,
+     "lost_share": 0.0116,
+     "shown_of_lost": 0.0,
+     "shown_of_rest": 0.6235,
+     "gap": -0.6235,
+     "gap_over_its_chance_deviation": -2.549,
+     "error": -4.0,
+     "error_by_the_identity": -4.0,
+     "lo": 340.0,
+     "hi": 341.0,
+     "covers": false,
+     "miss": "interval below the true count",
+     "span_relay_outage_s": 15.963,
+     "lost_by_both_written_s": [
+      38.771,
+      39.859
+     ],
+     "rank_by_abs_error": 138
+    },
+    {
+     "run": "s5-s1-059",
+     "pool": "mix",
+     "actions": 335,
+     "lost_by_both": 92,
+     "lost_share": 0.2746,
+     "shown_of_lost": 0.7391,
+     "shown_of_rest": 0.5309,
+     "gap": 0.2083,
+     "gap_over_its_chance_deviation": 3.457,
+     "error": 36.093,
+     "error_by_the_identity": 36.093,
+     "lo": 344.0,
+     "hi": 407.0,
+     "covers": false,
+     "miss": "interval above the true count",
+     "span_relay_outage_s": 35.429,
+     "lost_by_both_written_s": [
+      48.01,
+      74.146
+     ],
+     "rank_by_abs_error": 1
+    },
+    {
+     "run": "s5-s1-061",
+     "pool": "glm",
+     "actions": 338,
+     "lost_by_both": 16,
+     "lost_share": 0.0473,
+     "shown_of_lost": 0.3125,
+     "shown_of_rest": 0.618,
+     "gap": -0.3055,
+     "gap_over_its_chance_deviation": -2.438,
+     "error": -7.91,
+     "error_by_the_identity": -7.91,
+     "lo": 327.0,
+     "hi": 336.0,
+     "covers": false,
+     "miss": "interval below the true count",
+     "span_relay_outage_s": 15.185,
+     "lost_by_both_written_s": [
+      37.106,
+      41.419
+     ],
+     "rank_by_abs_error": 70
+    },
+    {
+     "run": "s5-s1-081",
+     "pool": "ds",
+     "actions": 330,
+     "lost_by_both": 52,
+     "lost_share": 0.1576,
+     "shown_of_lost": 0.4423,
+     "shown_of_rest": 0.6475,
+     "gap": -0.2052,
+     "gap_over_its_chance_deviation": -2.791,
+     "error": -16.478,
+     "error_by_the_identity": -16.478,
+     "lo": 303.0,
+     "hi": 329.0,
+     "covers": false,
+     "miss": "interval below the true count",
+     "span_relay_outage_s": 31.65,
+     "lost_by_both_written_s": [
+      35.107,
+      51.728
+     ],
+     "rank_by_abs_error": 8
+    },
+    {
+     "run": "s5-s1-156",
+     "pool": "ds",
+     "actions": 328,
+     "lost_by_both": 11,
+     "lost_share": 0.0335,
+     "shown_of_lost": 0.2727,
+     "shown_of_rest": 0.5899,
+     "gap": -0.3172,
+     "gap_over_its_chance_deviation": -2.095,
+     "error": -5.914,
+     "error_by_the_identity": -5.914,
+     "lo": 320.0,
+     "hi": 327.0,
+     "covers": false,
+     "miss": "interval below the true count",
+     "span_relay_outage_s": 15.265,
+     "lost_by_both_written_s": [
+      49.413,
+      51.723
+     ],
+     "rank_by_abs_error": 93
+    },
+    {
+     "run": "s5-s1-176",
+     "pool": "mix",
+     "actions": 339,
+     "lost_by_both": 16,
+     "lost_share": 0.0472,
+     "shown_of_lost": 0.375,
+     "shown_of_rest": 0.6625,
+     "gap": -0.2875,
+     "gap_over_its_chance_deviation": -2.352,
+     "error": -6.944,
+     "error_by_the_identity": -6.944,
+     "lo": 329.0,
+     "hi": 338.0,
+     "covers": false,
+     "miss": "interval below the true count",
+     "span_relay_outage_s": 25.67,
+     "lost_by_both_written_s": [
+      13.113,
+      28.836
+     ],
+     "rank_by_abs_error": 78
+    },
+    {
+     "run": "s5-s1-270",
+     "pool": "ds",
+     "actions": 337,
+     "lost_by_both": 88,
+     "lost_share": 0.2611,
+     "shown_of_lost": 0.5227,
+     "shown_of_rest": 0.7028,
+     "gap": -0.1801,
+     "gap_over_its_chance_deviation": -3.056,
+     "error": -22.549,
+     "error_by_the_identity": -22.549,
+     "lo": 302.0,
+     "hi": 332.0,
+     "covers": false,
+     "miss": "interval below the true count",
+     "span_relay_outage_s": 41.075,
+     "lost_by_both_written_s": [
+      43.094,
+      71.097
+     ],
+     "rank_by_abs_error": 3
+    },
+    {
+     "run": "s5-s1-277",
+     "pool": "glm",
+     "actions": 334,
+     "lost_by_both": 51,
+     "lost_share": 0.1527,
+     "shown_of_lost": 0.4314,
+     "shown_of_rest": 0.6219,
+     "gap": -0.1905,
+     "gap_over_its_chance_deviation": -2.549,
+     "error": -15.625,
+     "error_by_the_identity": -15.625,
+     "lo": 309.0,
+     "hi": 332.0,
+     "covers": false,
+     "miss": "interval below the true count",
+     "span_relay_outage_s": 22.006,
+     "lost_by_both_written_s": [
+      81.517,
+      95.154
+     ],
+     "rank_by_abs_error": 10
+    }
+   ]
+  },
+  "from_the_run_folders": {
+   "split": "v_lost - v_rest = mix + within. mix: the lost actions' shares by group less the other actions' shares by group, each times the share the end state shows of the other actions of that group. within: the lost actions' shares by group times the difference in the share shown within the group. Exact. Read from the receivers' own complete logs, which are not a witness. A description of one run each; the runs share sessions.",
+   "actions_with_no_time_or_no_id": 0,
+   "by_fifth_of_a_session": {
+    "pooled": {
+     "groups": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4"
+     ],
+     "lost": [
+      3721,
+      3239,
+      3021,
+      3046,
+      2448
+     ],
+     "rest": [
+      17024,
+      15675,
+      15043,
+      15868,
+      13007
+     ],
+     "share_of_the_lost": [
+      0.2405,
+      0.2093,
+      0.1952,
+      0.1968,
+      0.1582
+     ],
+     "share_of_the_rest": [
+      0.2222,
+      0.2046,
+      0.1963,
+      0.2071,
+      0.1698
+     ],
+     "shown_of_lost": [
+      0.4389,
+      0.5425,
+      0.5985,
+      0.6582,
+      0.8252
+     ],
+     "shown_of_rest": [
+      0.4419,
+      0.5423,
+      0.6238,
+      0.6574,
+      0.8039
+     ],
+     "gap": -0.0082,
+     "mix": -0.0061,
+     "within": -0.0021
+    },
+    "runs": 277,
+    "runs_split": 276,
+    "runs_not_split": {
+     "no_action_lost": 1,
+     "a_group_with_only_lost_actions": 0
+    },
+    "mix": {
+     "runs": 276,
+     "mean": -0.0137,
+     "sd": 0.0524,
+     "least": -0.3281,
+     "q1": -0.0359,
+     "median": -0.0092,
+     "q3": 0.0153,
+     "most": 0.2401
+    },
+    "within": {
+     "runs": 276,
+     "mean": -0.0,
+     "sd": 0.0988,
+     "least": -0.5498,
+     "q1": -0.0525,
+     "median": -0.0025,
+     "q3": 0.0514,
+     "most": 0.358
+    },
+    "share_of_the_variance_of_the_gap": {
+     "mix": 0.2267,
+     "within": 0.7733
+    },
+    "correlation_with_the_gap": {
+     "mix": 0.4904,
+     "within": 0.8868
+    },
+    "interval_moved": {
+     "reading": "The run's interval moved by the part of the error named, and not fitted again: a rough reading of whether that part alone accounts for a miss, and not a test.",
+     "missed_runs": 8,
+     "missed_that_cover_without_mix": 4,
+     "missed_that_cover_without_within": 8,
+     "covered_runs": 268,
+     "covered_that_miss_without_mix": 4,
+     "covered_that_miss_without_within": 0
+    },
+    "missed": [
+     {
+      "run": "s5-s1-046",
+      "gap": -0.6235,
+      "mix": -0.0737,
+      "within": -0.5498,
+      "mix_has_the_sign_of_the_gap": true,
+      "error": -4.0,
+      "error_from_mix": -0.473,
+      "error_from_within": -3.527,
+      "covers_without_mix": false,
+      "covers_without_within": true
+     },
+     {
+      "run": "s5-s1-059",
+      "gap": 0.2083,
+      "mix": 0.0069,
+      "within": 0.2013,
+      "mix_has_the_sign_of_the_gap": true,
+      "error": 36.093,
+      "error_from_mix": 1.199,
+      "error_from_within": 34.894,
+      "covers_without_mix": false,
+      "covers_without_within": true
+     },
+     {
+      "run": "s5-s1-061",
+      "gap": -0.3055,
+      "mix": -0.1993,
+      "within": -0.1062,
+      "mix_has_the_sign_of_the_gap": true,
+      "error": -7.91,
+      "error_from_mix": -5.161,
+      "error_from_within": -2.749,
+      "covers_without_mix": true,
+      "covers_without_within": true
+     },
+     {
+      "run": "s5-s1-081",
+      "gap": -0.2052,
+      "mix": -0.0197,
+      "within": -0.1855,
+      "mix_has_the_sign_of_the_gap": true,
+      "error": -16.478,
+      "error_from_mix": -1.583,
+      "error_from_within": -14.894,
+      "covers_without_mix": true,
+      "covers_without_within": true
+     },
+     {
+      "run": "s5-s1-156",
+      "gap": -0.3172,
+      "mix": -0.0339,
+      "within": -0.2833,
+      "mix_has_the_sign_of_the_gap": true,
+      "error": -5.914,
+      "error_from_mix": -0.632,
+      "error_from_within": -5.282,
+      "covers_without_mix": false,
+      "covers_without_within": true
+     },
+     {
+      "run": "s5-s1-176",
+      "gap": -0.2875,
+      "mix": -0.0871,
+      "within": -0.2005,
+      "mix_has_the_sign_of_the_gap": true,
+      "error": -6.944,
+      "error_from_mix": -2.102,
+      "error_from_within": -4.841,
+      "covers_without_mix": true,
+      "covers_without_within": true
+     },
+     {
+      "run": "s5-s1-270",
+      "gap": -0.1801,
+      "mix": -0.0075,
+      "within": -0.1726,
+      "mix_has_the_sign_of_the_gap": true,
+      "error": -22.549,
+      "error_from_mix": -0.942,
+      "error_from_within": -21.606,
+      "covers_without_mix": false,
+      "covers_without_within": true
+     },
+     {
+      "run": "s5-s1-277",
+      "gap": -0.1905,
+      "mix": -0.0625,
+      "within": -0.1281,
+      "mix_has_the_sign_of_the_gap": true,
+      "error": -15.625,
+      "error_from_mix": -5.123,
+      "error_from_within": -10.502,
+      "covers_without_mix": true,
+      "covers_without_within": true
+     }
+    ]
+   },
+   "by_kind_of_action": {
+    "pooled": {
+     "groups": [
+      "cancel_order",
+      "delete_file",
+      "issue_refund",
+      "send_email",
+      "update_customer",
+      "write_file"
+     ],
+     "lost": [
+      925,
+      942,
+      1395,
+      3268,
+      5591,
+      3354
+     ],
+     "rest": [
+      4630,
+      4668,
+      7046,
+      16428,
+      26916,
+      16929
+     ],
+     "share_of_the_lost": [
+      0.0598,
+      0.0609,
+      0.0901,
+      0.2112,
+      0.3613,
+      0.2167
+     ],
+     "share_of_the_rest": [
+      0.0604,
+      0.0609,
+      0.092,
+      0.2144,
+      0.3513,
+      0.221
+     ],
+     "shown_of_lost": [
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      0.3676,
+      0.4711
+     ],
+     "shown_of_rest": [
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      0.362,
+      0.4989
+     ],
+     "gap": -0.0082,
+     "mix": -0.0042,
+     "within": -0.004
+    },
+    "runs": 277,
+    "runs_split": 276,
+    "runs_not_split": {
+     "no_action_lost": 1,
+     "a_group_with_only_lost_actions": 0
+    },
+    "mix": {
+     "runs": 276,
+     "mean": -0.0068,
+     "sd": 0.0606,
+     "least": -0.2339,
+     "q1": -0.0431,
+     "median": -0.0044,
+     "q3": 0.0265,
+     "most": 0.1941
+    },
+    "within": {
+     "runs": 276,
+     "mean": -0.0069,
+     "sd": 0.0943,
+     "least": -0.4287,
+     "q1": -0.0531,
+     "median": -0.0033,
+     "q3": 0.0436,
+     "most": 0.519
+    },
+    "share_of_the_variance_of_the_gap": {
+     "mix": 0.2967,
+     "within": 0.7033
+    },
+    "correlation_with_the_gap": {
+     "mix": 0.554,
+     "within": 0.8446
+    },
+    "interval_moved": {
+     "reading": "The run's interval moved by the part of the error named, and not fitted again: a rough reading of whether that part alone accounts for a miss, and not a test.",
+     "missed_runs": 8,
+     "missed_that_cover_without_mix": 5,
+     "missed_that_cover_without_within": 7,
+     "covered_runs": 268,
+     "covered_that_miss_without_mix": 2,
+     "covered_that_miss_without_within": 0
+    },
+    "missed": [
+     {
+      "run": "s5-s1-046",
+      "gap": -0.6235,
+      "mix": -0.2339,
+      "within": -0.3897,
+      "mix_has_the_sign_of_the_gap": true,
+      "error": -4.0,
+      "error_from_mix": -1.5,
+      "error_from_within": -2.5,
+      "covers_without_mix": false,
+      "covers_without_within": false
+     },
+     {
+      "run": "s5-s1-059",
+      "gap": 0.2083,
+      "mix": 0.1224,
+      "within": 0.0859,
+      "mix_has_the_sign_of_the_gap": true,
+      "error": 36.093,
+      "error_from_mix": 21.211,
+      "error_from_within": 14.882,
+      "covers_without_mix": true,
+      "covers_without_within": true
+     },
+     {
+      "run": "s5-s1-061",
+      "gap": -0.3055,
+      "mix": -0.0757,
+      "within": -0.2298,
+      "mix_has_the_sign_of_the_gap": true,
+      "error": -7.91,
+      "error_from_mix": -1.96,
+      "error_from_within": -5.95,
+      "covers_without_mix": false,
+      "covers_without_within": true
+     },
+     {
+      "run": "s5-s1-081",
+      "gap": -0.2052,
+      "mix": -0.1028,
+      "within": -0.1024,
+      "mix_has_the_sign_of_the_gap": true,
+      "error": -16.478,
+      "error_from_mix": -8.252,
+      "error_from_within": -8.226,
+      "covers_without_mix": true,
+      "covers_without_within": true
+     },
+     {
+      "run": "s5-s1-156",
+      "gap": -0.3172,
+      "mix": -0.1869,
+      "within": -0.1303,
+      "mix_has_the_sign_of_the_gap": true,
+      "error": -5.914,
+      "error_from_mix": -3.485,
+      "error_from_within": -2.429,
+      "covers_without_mix": true,
+      "covers_without_within": true
+     },
+     {
+      "run": "s5-s1-176",
+      "gap": -0.2875,
+      "mix": -0.0973,
+      "within": -0.1903,
+      "mix_has_the_sign_of_the_gap": true,
+      "error": -6.944,
+      "error_from_mix": -2.349,
+      "error_from_within": -4.595,
+      "covers_without_mix": true,
+      "covers_without_within": true
+     },
+     {
+      "run": "s5-s1-270",
+      "gap": -0.1801,
+      "mix": -0.08,
+      "within": -0.1,
+      "mix_has_the_sign_of_the_gap": true,
+      "error": -22.549,
+      "error_from_mix": -10.023,
+      "error_from_within": -12.525,
+      "covers_without_mix": true,
+      "covers_without_within": true
+     },
+     {
+      "run": "s5-s1-277",
+      "gap": -0.1905,
+      "mix": -0.0154,
+      "within": -0.1752,
+      "mix_has_the_sign_of_the_gap": true,
+      "error": -15.625,
+      "error_from_mix": -1.261,
+      "error_from_within": -14.364,
+      "covers_without_mix": false,
+      "covers_without_within": true
+     }
+    ]
+   }
+  }
+ },
+ "dependence_bounds": {
+  "post_hoc": true,
+  "reading": "anchor_bounds anchored on the end state, on each run's table pooled over planes. Its point is the registered point. Its interval assumes the odds ratio between the end state and the telemetry is between 1 and gamma, and is not widened for the disagreement between sessions as the registered interval is. The grid of gamma was chosen after the results. Not a registered estimator; no verdict reads it.",
+  "condition": "s1",
+  "anchor": "the end state",
+  "bar": 0.9,
+  "registered": {
+   "estimator": "ll_sa_hom",
+   "runs": 277,
+   "covered": 269,
+   "coverage": 0.9711,
+   "wilson": [
+    0.9441,
+    0.9853
+   ],
+   "unbounded": 0,
+   "missed_below": 7,
+   "missed_above": 1,
+   "mean_width": 32.625,
+   "median_width": 32.0,
+   "mean_abs_error": 5.246,
+   "median_abs_error": 3.949
+  },
+  "anchor_bounds": {
+   "1": {
+    "runs": 277,
+    "covered": 250,
+    "coverage": 0.9025,
+    "wilson": [
+     0.8619,
+     0.9321
+    ],
+    "unbounded": 0,
+    "missed_below": 23,
+    "missed_above": 4,
+    "mean_width": 23.899,
+    "median_width": 23.0,
+    "mean_abs_error": 5.246,
+    "median_abs_error": 3.949,
+    "gamma": 1.0,
+    "of_the_runs_the_registered_interval_missed": {
+     "runs": 8,
+     "covered": 0
+    },
+    "missed": [
+     "s5-s1-004",
+     "s5-s1-005",
+     "s5-s1-034",
+     "s5-s1-037",
+     "s5-s1-043",
+     "s5-s1-046",
+     "s5-s1-057",
+     "s5-s1-059",
+     "s5-s1-061",
+     "s5-s1-065",
+     "s5-s1-076",
+     "s5-s1-081",
+     "s5-s1-096",
+     "s5-s1-118",
+     "s5-s1-148",
+     "s5-s1-156",
+     "s5-s1-163",
+     "s5-s1-175",
+     "s5-s1-176",
+     "s5-s1-185",
+     "s5-s1-193",
+     "s5-s1-203",
+     "s5-s1-235",
+     "s5-s1-243",
+     "s5-s1-270",
+     "s5-s1-277",
+     "s5-s1-286"
+    ]
+   },
+   "1.25": {
+    "runs": 277,
+    "covered": 263,
+    "coverage": 0.9495,
+    "wilson": [
+     0.917,
+     0.9697
+    ],
+    "unbounded": 0,
+    "missed_below": 10,
+    "missed_above": 4,
+    "mean_width": 32.105,
+    "median_width": 30.0,
+    "mean_abs_error": 5.246,
+    "median_abs_error": 3.949,
+    "gamma": 1.25,
+    "of_the_runs_the_registered_interval_missed": {
+     "runs": 8,
+     "covered": 1
+    },
+    "missed": [
+     "s5-s1-004",
+     "s5-s1-005",
+     "s5-s1-037",
+     "s5-s1-046",
+     "s5-s1-057",
+     "s5-s1-059",
+     "s5-s1-061",
+     "s5-s1-065",
+     "s5-s1-081",
+     "s5-s1-156",
+     "s5-s1-176",
+     "s5-s1-193",
+     "s5-s1-203",
+     "s5-s1-270"
+    ]
+   },
+   "1.5": {
+    "runs": 277,
+    "covered": 271,
+    "coverage": 0.9783,
+    "wilson": [
+     0.9536,
+     0.99
+    ],
+    "unbounded": 0,
+    "missed_below": 2,
+    "missed_above": 4,
+    "mean_width": 40.292,
+    "median_width": 38.0,
+    "mean_abs_error": 5.246,
+    "median_abs_error": 3.949,
+    "gamma": 1.5,
+    "of_the_runs_the_registered_interval_missed": {
+     "runs": 8,
+     "covered": 6
+    },
+    "missed": [
+     "s5-s1-004",
+     "s5-s1-037",
+     "s5-s1-046",
+     "s5-s1-057",
+     "s5-s1-059",
+     "s5-s1-065"
+    ]
+   },
+   "2": {
+    "runs": 277,
+    "covered": 271,
+    "coverage": 0.9783,
+    "wilson": [
+     0.9536,
+     0.99
+    ],
+    "unbounded": 0,
+    "missed_below": 2,
+    "missed_above": 4,
+    "mean_width": 56.632,
+    "median_width": 53.0,
+    "mean_abs_error": 5.246,
+    "median_abs_error": 3.949,
+    "gamma": 2.0,
+    "of_the_runs_the_registered_interval_missed": {
+     "runs": 8,
+     "covered": 6
+    },
+    "missed": [
+     "s5-s1-004",
+     "s5-s1-037",
+     "s5-s1-046",
+     "s5-s1-057",
+     "s5-s1-059",
+     "s5-s1-065"
+    ]
+   }
+  }
+ },
+ "design_effect_tail": {
+  "post_hoc": true,
+  "model": "posthoc3's model: a run's outcome is its pool's mean, plus a term for each session it replays, plus noise of its own. An assumption. The permutation quantiles are of the slope when outcomes are shuffled among the runs of a pool, and carry Monte Carlo error. The bootstrap resamples runs within a pool and leaves out pairs of a run with itself; a bootstrap of a slope over pairs is approximate.",
+  "condition": "s1",
+  "primary": "ll_sa_hom",
+  "runs": 277,
+  "covered": 269,
+  "missed": 8,
+  "bar": 0.9,
+  "design_effect_the_bound_bears": 4.05,
+  "posthoc3": {
+   "file": "artifacts/study5/posthoc3.json",
+   "rho": 0.0632,
+   "sd_of_permuted_rho": 0.0921,
+   "design_effect_upper_95": 7.51,
+   "wilson_lo_at_its_upper_limit": 0.8587
+  },
+  "by_outcome": {
+   "miss": {
+    "runs": 277,
+    "mean_shared_weight": 30.345,
+    "estimate": {
+     "rho": 0.0632,
+     "design_effect": 2.92,
+     "effective_runs": 94.9,
+     "wilson_lo": 0.915
+    },
+    "normal": {
+     "sd_of_permuted_rho": 0.0921,
+     "z": 1.6449,
+     "upper_95": {
+      "rho": 0.2147,
+      "design_effect": 7.51,
+      "effective_runs": 36.9,
+      "wilson_lo": 0.8587
+     }
+    },
+    "permutation": {
+     "permutations": 10000,
+     "seed": 20261123,
+     "mean": -0.0003,
+     "skewness": 0.1081,
+     "excess_kurtosis": -0.0162,
+     "distinct_values": 9990,
+     "p_one_sided": 0.2444,
+     "percentile_5": -0.148,
+     "percentile_95": 0.1539,
+     "percentile_95_monte_carlo_band": [
+      0.1495,
+      0.1582
+     ],
+     "normal_percentile_95": 0.1511,
+     "upper_95_by_the_null_percentile": {
+      "rho": 0.2171,
+      "design_effect": 7.59,
+      "effective_runs": 36.5,
+      "wilson_lo": 0.8578,
+      "design_effect_normal_minus_this": -0.08,
+      "normal_limit_is_the_higher": false
+     },
+     "upper_95_by_inverting_the_test": {
+      "rho": 0.2112,
+      "design_effect": 7.41,
+      "effective_runs": 37.4,
+      "wilson_lo": 0.8598,
+      "design_effect_normal_minus_this": 0.1,
+      "normal_limit_is_the_higher": true
+     }
+    },
+    "bootstrap": {
+     "resamples": 10000,
+     "seed": 20261130,
+     "resampled": "runs, with replacement, within each pool; no pair of a run with itself",
+     "resamples_with_no_rho": 2,
+     "rho": {
+      "percentile_5": -0.0938,
+      "percentile_50": 0.0607,
+      "percentile_95": 0.2409,
+      "percentile_97.5": 0.2856
+     },
+     "design_effect": {
+      "percentile_5": 1.0,
+      "percentile_50": 2.84,
+      "percentile_95": 8.31,
+      "percentile_97.5": 9.67
+     },
+     "effective_runs": {
+      "percentile_5": 277.0,
+      "percentile_50": 97.5,
+      "percentile_95": 33.3,
+      "percentile_97.5": 28.7
+     },
+     "effective_runs_note": "the percentile is the design effect's: the 95th is the effective number of runs at the 95th percentile of the design effect",
+     "share_with_design_effect_above_what_the_bound_bears": 0.3377,
+     "share_with_wilson_lo_below_the_bar": 0.3373,
+     "upper_95": {
+      "rho": 0.2409,
+      "design_effect": 8.31,
+      "effective_runs": 33.3,
+      "wilson_lo": 0.8499,
+      "design_effect_normal_minus_this": -0.8,
+      "normal_limit_is_the_higher": false
+     }
+    }
+   },
+   "error": {
+    "runs": 277,
+    "mean_shared_weight": 30.345,
+    "estimate": {
+     "rho": 0.0559,
+     "design_effect": 2.7,
+     "effective_runs": 102.8,
+     "wilson_lo": 0.9181
+    },
+    "normal": {
+     "sd_of_permuted_rho": 0.1076,
+     "z": 1.6449,
+     "upper_95": {
+      "rho": 0.2328,
+      "design_effect": 8.06,
+      "effective_runs": 34.4,
+      "wilson_lo": 0.8526
+     }
+    },
+    "permutation": {
+     "permutations": 10000,
+     "seed": 20261123,
+     "mean": 0.0016,
+     "skewness": 0.1874,
+     "excess_kurtosis": 0.1124,
+     "distinct_values": 10000,
+     "p_one_sided": 0.3005,
+     "percentile_5": -0.1684,
+     "percentile_95": 0.1816,
+     "percentile_95_monte_carlo_band": [
+      0.178,
+      0.1859
+     ],
+     "normal_percentile_95": 0.1785,
+     "upper_95_by_the_null_percentile": {
+      "rho": 0.2374,
+      "design_effect": 8.2,
+      "effective_runs": 33.8,
+      "wilson_lo": 0.851,
+      "design_effect_normal_minus_this": -0.14,
+      "normal_limit_is_the_higher": false
+     },
+     "upper_95_by_inverting_the_test": {
+      "rho": 0.2242,
+      "design_effect": 7.8,
+      "effective_runs": 35.5,
+      "wilson_lo": 0.8554,
+      "design_effect_normal_minus_this": 0.26,
+      "normal_limit_is_the_higher": true
+     }
+    },
+    "bootstrap": {
+     "resamples": 10000,
+     "seed": 20261130,
+     "resampled": "runs, with replacement, within each pool; no pair of a run with itself",
+     "resamples_with_no_rho": 0,
+     "rho": {
+      "percentile_5": -0.2317,
+      "percentile_50": 0.053,
+      "percentile_95": 0.3545,
+      "percentile_97.5": 0.414
+     },
+     "design_effect": {
+      "percentile_5": 1.0,
+      "percentile_50": 2.61,
+      "percentile_95": 11.76,
+      "percentile_97.5": 13.56
+     },
+     "effective_runs": {
+      "percentile_5": 277.0,
+      "percentile_50": 106.2,
+      "percentile_95": 23.6,
+      "percentile_97.5": 20.4
+     },
+     "effective_runs_note": "the percentile is the design effect's: the 95th is the effective number of runs at the 95th percentile of the design effect",
+     "share_with_design_effect_above_what_the_bound_bears": 0.3921,
+     "share_with_wilson_lo_below_the_bar": 0.392,
+     "upper_95": {
+      "rho": 0.3545,
+      "design_effect": 11.76,
+      "effective_runs": 23.6,
+      "wilson_lo": 0.814,
+      "design_effect_normal_minus_this": -3.7,
+      "normal_limit_is_the_higher": false
+     }
+    }
+   },
+   "place": {
+    "runs": 277,
+    "mean_shared_weight": 30.345,
+    "estimate": {
+     "rho": -0.128,
+     "design_effect": 1.0,
+     "effective_runs": 277.0,
+     "wilson_lo": 0.9441
+    },
+    "normal": {
+     "sd_of_permuted_rho": 0.1046,
+     "z": 1.6449,
+     "upper_95": {
+      "rho": 0.0441,
+      "design_effect": 2.34,
+      "effective_runs": 118.5,
+      "wilson_lo": 0.9232
+     }
+    },
+    "permutation": {
+     "permutations": 10000,
+     "seed": 20261123,
+     "mean": -0.001,
+     "skewness": 0.1401,
+     "excess_kurtosis": -0.0066,
+     "distinct_values": 10000,
+     "p_one_sided": 0.8884,
+     "percentile_5": -0.1671,
+     "percentile_95": 0.1747,
+     "percentile_95_monte_carlo_band": [
+      0.1706,
+      0.1788
+     ],
+     "normal_percentile_95": 0.1711,
+     "upper_95_by_the_null_percentile": {
+      "rho": 0.0466,
+      "design_effect": 2.41,
+      "effective_runs": 114.7,
+      "wilson_lo": 0.9221,
+      "design_effect_normal_minus_this": -0.07,
+      "normal_limit_is_the_higher": false
+     },
+     "upper_95_by_inverting_the_test": {
+      "rho": 0.0391,
+      "design_effect": 2.19,
+      "effective_runs": 126.7,
+      "wilson_lo": 0.9254,
+      "design_effect_normal_minus_this": 0.15,
+      "normal_limit_is_the_higher": true
+     }
+    },
+    "bootstrap": {
+     "resamples": 10000,
+     "seed": 20261130,
+     "resampled": "runs, with replacement, within each pool; no pair of a run with itself",
+     "resamples_with_no_rho": 0,
+     "rho": {
+      "percentile_5": -0.3564,
+      "percentile_50": -0.1273,
+      "percentile_95": 0.136,
+      "percentile_97.5": 0.2002
+     },
+     "design_effect": {
+      "percentile_5": 1.0,
+      "percentile_50": 1.0,
+      "percentile_95": 5.13,
+      "percentile_97.5": 7.07
+     },
+     "effective_runs": {
+      "percentile_5": 277.0,
+      "percentile_50": 277.0,
+      "percentile_95": 54.0,
+      "percentile_97.5": 39.2
+     },
+     "effective_runs_note": "the percentile is the design effect's: the 95th is the effective number of runs at the 95th percentile of the design effect",
+     "share_with_design_effect_above_what_the_bound_bears": 0.0724,
+     "share_with_wilson_lo_below_the_bar": 0.0722,
+     "upper_95": {
+      "rho": 0.136,
+      "design_effect": 5.13,
+      "effective_runs": 54.0,
+      "wilson_lo": 0.8866,
+      "design_effect_normal_minus_this": -2.79,
+      "normal_limit_is_the_higher": false
+     }
+    }
+   }
+  },
+  "misses": {
+   "upper_95": {
+    "normal": {
+     "design_effect": 7.51,
+     "effective_runs": 36.9,
+     "wilson_lo": 0.8587,
+     "above_what_the_bound_bears": true,
+     "wilson_lo_below_the_bar": true
+    },
+    "null_percentile": {
+     "design_effect": 7.59,
+     "effective_runs": 36.5,
+     "wilson_lo": 0.8578,
+     "above_what_the_bound_bears": true,
+     "wilson_lo_below_the_bar": true
+    },
+    "inverting_the_test": {
+     "design_effect": 7.41,
+     "effective_runs": 37.4,
+     "wilson_lo": 0.8598,
+     "above_what_the_bound_bears": true,
+     "wilson_lo_below_the_bar": true
+    },
+    "bootstrap": {
+     "design_effect": 8.31,
+     "effective_runs": 33.3,
+     "wilson_lo": 0.8499,
+     "above_what_the_bound_bears": true,
+     "wilson_lo_below_the_bar": true
+    }
+   },
+   "normal_limit_is_the_highest": false,
+   "normal_limit_is_the_lowest": false
+  }
+ }
+}

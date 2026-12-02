@@ -379,6 +379,14 @@ log, it now uses the model's closed form (`docs/DECISIONS.md`, D94).
   been covered is not known, and what made those runs fail the check is not established (D93).
 - None of the 277 intervals was without an upper end (`primary.coverage.unbounded`). In one run the
   interval lay above the true count (`false_alarms`); the other seven misses ended below it.
+- Coverage is not placement. Post hoc and with no criterion (`artifacts/robustness/study5-posthoc5.json`,
+  D129), an interval of each run's registered width that starts at `union_count` and estimates
+  nothing held the true count in 261 of the 277
+  (`by_condition.s1.placebo_union_plus_the_run_s_registered_width.covered`), a share on which
+  the registered bar would also read as reached. So read an interval from `lacuna` for where it
+  sits and how wide it is, not only for whether a study found it to cover. The registered
+  interval's lower end was above `union_count` in 232 of the 277
+  (`by_condition.s1.registered_interval.lower_end_above_the_union_count`).
 - The estimate was closer to the true count than `union_count` in 261 of 277 runs, with 3 ties, and
   closer than a count of gaps in sequence numbers in 223 of 277 (`primary.paired`). The first
   comparison is weak by construction: the union can never be above the true count.
@@ -411,4 +419,4 @@ them, the failures included.
 |---|---|
 | 0 | Done. For `estimate` this includes "no upper bound": read the output. |
 | 1 | `lint` found an error in the map. No count can be made with it. |
-| 2 | The map or an input cannot be read: a missing file, a file that is not UTF-8 text or not in the format the map says, a map that is not valid, a source with no `--in`, or a plane with fewer than two witnesses given to `table` or `estimate`. One line on stderr says which. |
+| 2 | The map or an input cannot be read: a missing file, a file that is not UTF-8 text or not in the format the map says, a map that is not valid, a source with no `--in`, a plane with fewer than two witnesses given to `table` or `estimate`, or an input that gave a block of `estimate` no record (an empty file, or one in another format). Stderr says which. In the last case no estimate is printed, because it would be the union with an interval of no width; `--allow-empty` makes it anyway, for a witness known to have recorded nothing. |

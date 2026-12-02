@@ -105,3 +105,20 @@ sessions; the runs; the seal; the analysis, once.
 
 No estimator is changed and none is added to rescue a result. No band, pool or outage
 length becomes a condition after the fact.
+
+## Tooling that exists, and what it does not settle (D127)
+
+Added 2026-11-30, after this design and without changing it. Still not a registration.
+
+- `scripts/study6_runs.py` holds A and B as code: sessions dealt so that no two runs share
+  one, a pool too small refused, the machine read before and after each run, and a ledger
+  under which a stopped sequence resumes and an interrupted run is set aside and not made
+  again. Its counts are placeholders. `--go` refuses until a registration exists.
+- `artifacts/study6/design.json` (`scripts/study6_design.py`) is arithmetic on committed
+  files for decision 1: `bar` gives, for a number of runs, how many must be covered and the
+  chance of that at each true coverage if runs are independent; `sessions_and_cost` gives
+  the sessions and the spend for a plan and a size of run at study 5's assumed price;
+  `independent_outages` gives how long two independent relay outages overlap under the two
+  schedules the driver already has, for whoever defines `r2`.
+- `r2` and `r3` have no schedule. `r3` needs to know which part of a session the end state
+  hides most, which is a measurement on runs this tree does not hold.

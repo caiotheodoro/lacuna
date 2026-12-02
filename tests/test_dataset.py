@@ -525,8 +525,11 @@ def test_what_the_builder_skips_is_what_gitignore_ignores():
 def test_every_study5_artifact_is_placed_and_six_ship():
     names = [n for n in build.result_artifacts(ARTIFACTS) if n.split("/")[0] != "thinning"]
     study5 = [n for n in names if n.startswith(("study5/", "rig/", "rig-spikes/")) or "study5" in n]
-    # 48 until D112 added the later post hoc artifact and the machine's power log.
-    assert len(study5) == 50
+    # 48 until D112 added the later post hoc artifact and the machine's power log; 50 until
+    # D118 added the post hoc artifact after that; 51 until D126 added the sensitivity checks;
+    # 52 until D129 added the placebo's; 53 until D133 added the one on separate outages;
+    # 54 until D141 added the floors that know the rig.
+    assert len(study5) == 55
     assert {n for n in study5 if n in build.SHIPPED_RESULTS} == set(S5_SHIPPED)
     assert all(
         n in build.NOT_SHIPPED and build.NOT_SHIPPED[n].strip()
@@ -579,7 +582,9 @@ def test_the_study5_registration_is_pinned_where_it_stays():
     assert (gate.STUDY5_PREREG, gate.STUDY5_FREEZE) == ("PREREG-STUDY5.md", "a77f6ec")
     assert build.STUDY5_PREREG_TAG == gate.STUDY5_PREREG_TAG == "prereg-study5"
     assert gate.FREEZES["PREREG-STUDY5.md"] == "a77f6ec"
-    if not _shallow():  # a shallow clone, as CI's is, has no history to read the freeze from
+    # A shallow clone, as CI's is, and a tree exported without its history (a tarball,
+    # the Zenodo deposit) have no freeze commit to read. The pins above still hold there.
+    if _has_freeze_history():
         assert build.freeze_commit("PREREG-STUDY5.md") == "a77f6ec"
     assert _json("study5/registered.json")["commit"].startswith(gate.STUDY5_FREEZE)
 
@@ -815,22 +820,55 @@ def test_no_tracked_artifact_is_skipped_as_local_only(monkeypatch):
         build.check_local_only_untracked()
 
 
-def _shallow() -> bool:
+def _has_freeze_history() -> bool:
+    """Whether this tree's git history holds study 5's freeze commit and is not cut short.
+
+    False in a shallow clone, in a directory that is not a repository, and in a tree
+    exported without history and committed again (`git archive`, a release tarball): there
+    the last commit to touch a registration is the import, not the freeze.
+    """
     import subprocess
 
-    out = subprocess.run(
-        ["git", "-C", str(ROOT), "rev-parse", "--is-shallow-repository"],
-        capture_output=True, text=True,
-    )  # fmt: skip
-    return out.stdout.strip() != "false"
+    def git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True)
+
+    try:
+        if git("rev-parse", "--is-shallow-repository").stdout.strip() != "false":
+            return False
+        if git("cat-file", "-e", gate.STUDY5_FREEZE + "^{commit}").returncode != 0:
+            return False
+        return git("merge-base", "--is-ancestor", gate.STUDY5_FREEZE, "HEAD").returncode == 0
+    except OSError:  # no git on this machine
+        return False
 
 
 def test_a_freeze_is_compared_by_full_hash():
-    if _shallow():
-        pytest.skip("a shallow clone has no history to read the freeze commit from")
+    if not _has_freeze_history():
+        pytest.skip(
+            "this tree has no history that holds the freeze commit (a shallow clone or an "
+            "export without history), so there is no commit to read the freeze from"
+        )
     full = gate.last_commit("docs/PREREG-STUDY5.md")
     assert len(full) == 40 and full.startswith(gate.STUDY5_FREEZE)
     assert build.freeze_commit("PREREG-STUDY5.md") == full[:7]
+
+
+def test_a_tree_without_its_history_is_told_from_one_with_it(tmp_path, monkeypatch):
+    """The guard itself: an export committed again has a commit, and not the freeze."""
+    import subprocess
+
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "PREREG-STUDY5.md").write_text("an export\n")
+    env = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
+           "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid",
+           "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null",
+           "PATH": __import__("os").environ["PATH"], "HOME": str(tmp_path)}  # fmt: skip
+    for args in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "import"]):
+        subprocess.run(["git", "-C", str(tmp_path), *args], check=True, env=env)
+    monkeypatch.setattr(sys.modules[__name__], "ROOT", tmp_path)
+    assert _has_freeze_history() is False
+    monkeypatch.setattr(sys.modules[__name__], "ROOT", tmp_path / "not-a-repository")
+    assert _has_freeze_history() is False
 
 
 def test_the_validator_holds_the_analysis_to_the_plan(tmp_path):
@@ -843,3 +881,63 @@ def test_the_validator_recomputes_the_design_effect():
     post = _json("study5/posthoc.json")["dependence_between_runs"]
     assert gate.largest_design_effect(post["covered"], post["runs"]) == 4.05
     assert post["largest_design_effect_at_or_above_the_bar"] == 4.05
+
+
+# --- the three files written after the revision (D124, D125, D127): placement -----------
+
+POST_REVISION = ("availability.json", "floor/report.json", "study6/design.json")
+
+
+def test_the_three_post_revision_files_are_placed_once_and_the_same_way_in_both_scripts():
+    assert set(build._POST_REVISION) == set(POST_REVISION) == gate.POST_REVISION_NOT_SHIPPED
+    found = build.result_artifacts(ARTIFACTS)
+    for name in POST_REVISION:
+        assert name in found, name
+        assert name in build.NOT_SHIPPED and name in gate.NOT_SHIPPED, name
+        assert name not in build.SHIPPED_RESULTS and name not in gate.SHIPPED_RESULTS, name
+        assert "in the code repository" in build.NOT_SHIPPED[name], name
+    # The gate itself is unchanged: the tree as committed leaves nothing unplaced.
+    build.check_results_accounted(ARTIFACTS)
+
+
+@pytest.mark.parametrize("name", POST_REVISION)
+def test_dropping_a_post_revision_placement_fails_the_build_again(name, monkeypatch):
+    monkeypatch.setattr(
+        build, "NOT_SHIPPED", {k: v for k, v in build.NOT_SHIPPED.items() if k != name}
+    )
+    with pytest.raises(build.BuildError, match=name):
+        build.check_results_accounted(ARTIFACTS)
+
+
+def test_each_post_revision_reason_is_true_of_the_file():
+    # Said to be refused by the privacy gate: it is, and for what the reason names.
+    said = [n for n in POST_REVISION if "privacy gate refuses" in build.NOT_SHIPPED[n]]
+    assert said == ["availability.json", "floor/report.json"]
+    availability = " ".join(gate.privacy_findings(_json_text("availability.json"), "x")[0])
+    assert "URL" in availability and "hostname" in availability
+    floor_findings = gate.privacy_findings(_json_text("floor/report.json"), "x")[0]
+    assert floor_findings and all("without a domain" in f for f in floor_findings)
+    # The design passes the gate; its reason is the unshipped files it pins, and it says so.
+    assert gate.privacy_findings(_json_text("study6/design.json"), "x")[0] == []
+    assert "privacy gate" not in build.NOT_SHIPPED["study6/design.json"]
+    design = json.loads(_json_text("study6/design.json"))
+    pinned = {p.removeprefix("artifacts/") for p in design["inputs_sha256"]}
+    assert {"study5/confirm.json", "study5/pools/ds/sessions.json"} <= pinned & gate.NOT_SHIPPED
+    assert "not registered" in design["note"] and "D127" in design["note"]
+    # The floor report rereads files that are not shipped, and is post hoc by its own record.
+    floor = json.loads(_json_text("floor/report.json"))
+    assert floor["post_hoc"] is True and floor["decision"] == "D125"
+    reread = set(floor["comparisons"]) | set(floor["census"])
+    assert "study5/confirm.json" in reread and reread & gate.STUDY4_RESULTS
+    assert "D124" in build.NOT_SHIPPED["availability.json"]
+    assert "checked_utc" in json.loads(_json_text("availability.json"))
+
+
+def test_the_publish_tests_timeout_can_be_lengthened_and_never_shortened(monkeypatch):
+    monkeypatch.delenv("LACUNA_DATASET_TESTS_TIMEOUT", raising=False)
+    assert publish.tests_timeout() == publish.TESTS_TIMEOUT_S == 1800
+    monkeypatch.setenv("LACUNA_DATASET_TESTS_TIMEOUT", "60")
+    assert publish.tests_timeout() == 1800
+    monkeypatch.setenv("LACUNA_DATASET_TESTS_TIMEOUT", "14400")
+    assert publish.tests_timeout() == 14400
+    assert publish.TESTS == ("tests/test_dataset.py", "tests/test_dataset_mutations.py")

@@ -25,8 +25,10 @@ ALLOWED = re.compile(r"^(\S*/)?make (lint|test|privacy-gate)$|^uv run (ruff|pyte
 FORBIDDEN = re.compile(
     r"\b(curl|wget|ssh|scp|rsync|docker|podman|tectonic|latexmk|huggingface-cli|npm|pip|brew|apt)\b"
     r"|https?://|\bgit (push|pull|fetch|clone|remote)\b|\buv (sync|pip|add|publish|build)\b"
-    r"|--group|API_KEY|_TOKEN|\bscripts/|\bpython3?\b|LACUNA_DIST_CHECK"
-    r"|\bmake (paper|dataset|sim|sim-smoke|repro-headline|card|paper-check|rig-smoke|dist-check)\b"
+    r"|--group|API_KEY|_TOKEN|\bscripts/|\bpython3?\b|LACUNA_DIST_CHECK|LACUNA_RELEASE_CHECK"
+    r"|\bmake (paper|dataset|sim|sim-smoke|repro-headline|repro-fresh|card|paper-check|rig-smoke"
+    r"|dist-check)\b"
+    r"|\bmake release-(bundle|manifest|manifest-check)\b"
 )
 
 
@@ -87,6 +89,12 @@ def test_validate_target_stays_offline():
         "uv run python scripts/rig_run.py --run smoke",
         "make rig-smoke",
         "make dist-check",
+        "make repro-fresh",
+        "make release-bundle",
+        "make release-manifest",
+        "make release-manifest-check",
+        "LACUNA_RELEASE_CHECK=1 uv run pytest -q tests/test_release_manifest.py",
+        "uv run python scripts/release_bundle.py",
         "uv build --out-dir /tmp/dist",
         "LACUNA_DIST_CHECK=1 uv run pytest -q tests/test_dist.py",
         "make paper",

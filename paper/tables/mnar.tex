@@ -2,14 +2,18 @@
 \toprule
 config & hidden & estimator & coverage & refuses & detects gap & width & bias \\
 \midrule
-\texttt{fin\_mid\_mnar} & 200.21 & \texttt{union\_count} & 0.000 & 0.00 & 0.00 & 0.00 & -200.21 \\
+\texttt{fin\_mid\_mnar} & 200.21 & \texttt{trust\_trace} & 0.000 & 0.00 & 0.00 & 0.00 & -511.29 \\
+ &  & \texttt{union\_count} & 0.000 & 0.00 & 0.00 & 0.00 & -200.21 \\
+ &  & \texttt{union\_bound} & 1.000 & 1.00 & 0.00 & $\infty$ & -200.21 \\
  &  & \texttt{ll\_independence} & 0.000 & 0.00 & 1.00 & 18.1 & -183.61 \\
  &  & \texttt{ll\_bic} & 0.940 & 0.13 & 0.94 & 1978.4 & +152.45 \\
  &  & \texttt{lc\_gated} & 0.910 & 0.78 & 0.22 & 262.9 & -134.36 \\
-\texttt{fin\_mid\_mnar\_rho100} & 221.2 & \texttt{union\_count} & 0.000 & 0.00 & 0.00 & 0.00 & -221.20 \\
+\texttt{fin\_mid\_mnar\_rho100} & 221.2 & \texttt{trust\_trace} & 0.000 & 0.00 & 0.00 & 0.00 & -513.38 \\
+ &  & \texttt{union\_count} & 0.000 & 0.00 & 0.00 & 0.00 & -221.20 \\
+ &  & \texttt{union\_bound} & 1.000 & 1.00 & 0.00 & $\infty$ & -221.20 \\
  &  & \texttt{ll\_independence} & 0.000 & 0.00 & 0.99 & 11.6 & -213.47 \\
  &  & \texttt{ll\_bic} & 0.000 & 0.00 & 1.00 & 27.6 & -196.23 \\
  &  & \texttt{lc\_gated} & 0.610 & 0.00 & 0.99 & 337.1 & -164.65 \\
 \bottomrule
 \end{tabular}}
-\par\smallskip{\footnotesize Loss concentrated on the ops the env view cannot see (drop rate $\times$1.8). Signature linkage, one loss seed. Width and bias are over bounded intervals and finite points. Exploratory, after the confirmatory run. Source: \texttt{artifacts/thinning/confirm-mnar.json}.}
+\par\smallskip{\footnotesize\raggedright Loss concentrated on the ops the env view cannot see (drop rate $\times$1.8). Signature linkage, one loss seed. Width and bias are over bounded intervals and finite points. Exploratory, after the confirmatory run. The first three are the floor (AGENTS.md rule 5): the trace's own count, the count of what any witness saw, and that count as a lower bound with no upper end. Source: \texttt{artifacts/thinning/confirm-mnar.json}.\par}

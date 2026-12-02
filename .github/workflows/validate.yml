@@ -10,7 +10,9 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The suite takes 10 to 20 minutes on a hosted runner; at a limit of 20 the run of
+    # hillclimb/w2-integrated-lacuna and the first run of D142's branch were cancelled.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 

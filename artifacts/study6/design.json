@@ -1,0 +1,471 @@
+{
+ "note": "Design arithmetic for a study that is not registered and has no run (docs/DESIGN-STUDY6.md, docs/DECISIONS.md D127). Every figure is a function of committed files; none is a measurement of study 6 and no verdict depends on one.",
+ "inputs_sha256": {
+  "artifacts/study5/confirm.json": "5c0b19b85143a4979556d062a8219c903cd248cec2113d4498ef5b7c67a7fdb5",
+  "artifacts/study5/pools/ds/pool.json": "ac1282eff1808698ee9cbca054fdfd59dc90d8d49adf7ab0f4928135814c29c6",
+  "artifacts/study5/pools/ds/sessions.json": "db47647f75ceab0c2d1c6bf38d18476bc64db5d11725185bb449d437020bf045",
+  "artifacts/study5/pools/glm/pool.json": "d5c73915b9b2ef0183c9b02ae8bac2433807362433943c47309a66bb3a2d3414",
+  "artifacts/study5/pools/glm/sessions.json": "5da1bfb8d0d4ecac7bd80c4e248d308dc37252be9444a979179fc525d884695b",
+  "artifacts/study5/pools/mix/pool.json": "1c1fb469a8b455ae0b8e63541e3eab1094b5773b10fe082750ea6ff252f3f164",
+  "artifacts/study5/pools/mix/sessions.json": "97dd4e9182338d43d920f43b295acfdfa13a24fa8f064e2d7d72bb6600d45948",
+  "artifacts/study5/posthoc3.json": "9c51856596b190b8788c7c62fbaa9a5aaff665f7b9acdf60594733d07e985127",
+  "scripts/study5_lib.py": "d021b352cb5e8b71f97af9658f234fa81a22c259e425c04ac522802e93fa58dd",
+  "scripts/study5_posthoc.py": "feffc3748002a6d54d837fa4f180556601e65f23e110c1e3b948219e972f0c92",
+  "scripts/study5_runs.py": "eb6bb52b71ebb1c5567ae43c6440db62bbd34114b49c634561279412d8324541",
+  "scripts/study6_design.py": "9dce310ac00599aa82ea8924fde2a133472e6221b9d5a3730cc6ef8f41e58d1e",
+  "scripts/study6_runs.py": "40e8336766eb6380212062da3db1d281caf77dc2e80df47019531681ab1d9a9c",
+  "src/lacuna/rig/sessions.py": "17a02e4cefb4661f3e64615fd20bed0c40a46fe66017bbfa5363bb665e872be3",
+  "src/lacuna/rig/stress.py": "07b2c3b02f56e95ae98c5efa58f5ec03f01875e56068315bf4e3959c3777fa08"
+ },
+ "study5_sharing": {
+  "plan_s1": {
+   "runs": 300,
+   "pairs_of_one_pool": 14850,
+   "shared_sessions": {
+    "mean": 7.977,
+    "least": 1,
+    "most": 15
+   },
+   "pairs_sharing_none": 0,
+   "runs_a_session_is_in": {
+    "mean": 33.33,
+    "most": 44
+   }
+  },
+  "analysed_s1": {
+   "runs": 277,
+   "pairs_of_one_pool": 12652,
+   "shared_sessions": {
+    "mean": 7.972,
+    "least": 1,
+    "most": 15
+   },
+   "pairs_sharing_none": 0,
+   "runs_a_session_is_in": {
+    "mean": 30.78,
+    "most": 41
+   }
+  },
+  "agrees_with_posthoc3": true,
+  "study6_by_construction": {
+   "shared_sessions": 0,
+   "runs_a_session_is_in": 1
+  }
+ },
+ "bar": {
+  "bar": 0.9,
+  "design_effects": {
+   "1 (independent runs)": 1.0,
+   "study 5, misses, estimate": 2.92,
+   "study 5, the bound bears": 4.05,
+   "study 5, misses, upper limit": 7.51
+  },
+  "by_runs": [
+   {
+    "runs": 100,
+    "min_covered": 96,
+    "min_coverage": 0.96,
+    "may_miss": 4,
+    "chance_of_pass_if_independent": {
+     "0.90": 0.0237,
+     "0.92": 0.0903,
+     "0.93": 0.1632,
+     "0.94": 0.2768,
+     "0.95": 0.436,
+     "0.96": 0.6289,
+     "0.97": 0.8179,
+     "0.98": 0.9492
+    },
+    "min_covered_at_design_effect": {
+     "1 (independent runs)": 96,
+     "study 5, misses, estimate": null,
+     "study 5, the bound bears": null,
+     "study 5, misses, upper limit": null
+    }
+   },
+   {
+    "runs": 150,
+    "min_covered": 143,
+    "min_coverage": 0.9533,
+    "may_miss": 7,
+    "chance_of_pass_if_independent": {
+     "0.90": 0.014,
+     "0.92": 0.0806,
+     "0.93": 0.1688,
+     "0.94": 0.3166,
+     "0.95": 0.5228,
+     "0.96": 0.7468,
+     "0.97": 0.9166,
+     "0.98": 0.989
+    },
+    "min_covered_at_design_effect": {
+     "1 (independent runs)": 143,
+     "study 5, misses, estimate": 148,
+     "study 5, the bound bears": 150,
+     "study 5, misses, upper limit": null
+    }
+   },
+   {
+    "runs": 200,
+    "min_covered": 189,
+    "min_coverage": 0.945,
+    "may_miss": 11,
+    "chance_of_pass_if_independent": {
+     "0.90": 0.0168,
+     "0.92": 0.1168,
+     "0.93": 0.2508,
+     "0.94": 0.458,
+     "0.95": 0.6998,
+     "0.96": 0.8925,
+     "0.97": 0.9816,
+     "0.98": 0.9992
+    },
+    "min_covered_at_design_effect": {
+     "1 (independent runs)": 189,
+     "study 5, misses, estimate": 195,
+     "study 5, the bound bears": 197,
+     "study 5, misses, upper limit": null
+    }
+   },
+   {
+    "runs": 277,
+    "min_covered": 260,
+    "min_coverage": 0.9386,
+    "may_miss": 17,
+    "chance_of_pass_if_independent": {
+     "0.90": 0.0159,
+     "0.92": 0.1502,
+     "0.93": 0.3382,
+     "0.94": 0.6017,
+     "0.95": 0.8433,
+     "0.96": 0.9688,
+     "0.97": 0.998,
+     "0.98": 1.0
+    },
+    "min_covered_at_design_effect": {
+     "1 (independent runs)": 260,
+     "study 5, misses, estimate": 267,
+     "study 5, the bound bears": 269,
+     "study 5, misses, upper limit": 277
+    }
+   },
+   {
+    "runs": 300,
+    "min_covered": 281,
+    "min_coverage": 0.9367,
+    "may_miss": 19,
+    "chance_of_pass_if_independent": {
+     "0.90": 0.0171,
+     "0.92": 0.1695,
+     "0.93": 0.3782,
+     "0.94": 0.6537,
+     "0.95": 0.881,
+     "0.96": 0.981,
+     "0.97": 0.9991,
+     "0.98": 1.0
+    },
+    "min_covered_at_design_effect": {
+     "1 (independent runs)": 281,
+     "study 5, misses, estimate": 288,
+     "study 5, the bound bears": 291,
+     "study 5, misses, upper limit": 298
+    }
+   },
+   {
+    "runs": 400,
+    "min_covered": 372,
+    "min_coverage": 0.93,
+    "may_miss": 28,
+    "chance_of_pass_if_independent": {
+     "0.90": 0.0235,
+     "0.92": 0.2644,
+     "0.93": 0.5501,
+     "0.94": 0.8294,
+     "0.95": 0.9693,
+     "0.96": 0.9982,
+     "0.97": 1.0,
+     "0.98": 1.0
+    },
+    "min_covered_at_design_effect": {
+     "1 (independent runs)": 372,
+     "study 5, misses, estimate": 381,
+     "study 5, the bound bears": 384,
+     "study 5, misses, upper limit": 393
+    }
+   },
+   {
+    "runs": 500,
+    "min_covered": 464,
+    "min_coverage": 0.928,
+    "may_miss": 36,
+    "chance_of_pass_if_independent": {
+     "0.90": 0.0186,
+     "0.92": 0.2873,
+     "0.93": 0.6126,
+     "0.94": 0.8874,
+     "0.95": 0.9876,
+     "0.96": 0.9997,
+     "0.97": 1.0,
+     "0.98": 1.0
+    },
+    "min_covered_at_design_effect": {
+     "1 (independent runs)": 464,
+     "study 5, misses, estimate": 473,
+     "study 5, the bound bears": 477,
+     "study 5, misses, upper limit": 487
+    }
+   },
+   {
+    "runs": 600,
+    "min_covered": 555,
+    "min_coverage": 0.925,
+    "may_miss": 45,
+    "chance_of_pass_if_independent": {
+     "0.90": 0.021,
+     "0.92": 0.3602,
+     "0.93": 0.7176,
+     "0.94": 0.9448,
+     "0.95": 0.9969,
+     "0.96": 1.0,
+     "0.97": 1.0,
+     "0.98": 1.0
+    },
+    "min_covered_at_design_effect": {
+     "1 (independent runs)": 555,
+     "study 5, misses, estimate": 565,
+     "study 5, the bound bears": 569,
+     "study 5, misses, upper limit": 580
+    }
+   }
+  ]
+ },
+ "sessions_and_cost": {
+  "study5_pools": {
+   "spent_usd": 4.407,
+   "sessions_recorded": 216
+  },
+  "usd_a_session": 0.0204,
+  "caveat": "The price is the one study 5 assumed, not one the provider charged (D89). A session of a smaller run is the same session; what a smaller run changes is the run.",
+  "rows": [
+   {
+    "plan": "r1 only",
+    "runs": 300,
+    "sessions_a_run": 8,
+    "sessions": 2400,
+    "by_pool": {
+     "ds": 800,
+     "glm": 800,
+     "mix": 800
+    },
+    "usd_at_study5_assumed_price": 48.97
+   },
+   {
+    "plan": "r1 only",
+    "runs": 300,
+    "sessions_a_run": 12,
+    "sessions": 3600,
+    "by_pool": {
+     "ds": 1200,
+     "glm": 1200,
+     "mix": 1200
+    },
+    "usd_at_study5_assumed_price": 73.45
+   },
+   {
+    "plan": "r1 only",
+    "runs": 300,
+    "sessions_a_run": 24,
+    "sessions": 7200,
+    "by_pool": {
+     "ds": 2400,
+     "glm": 2400,
+     "mix": 2400
+    },
+    "usd_at_study5_assumed_price": 146.9
+   },
+   {
+    "plan": "placeholder counts",
+    "runs": 480,
+    "sessions_a_run": 8,
+    "sessions": 3840,
+    "by_pool": {
+     "ds": 1280,
+     "glm": 1280,
+     "mix": 1280
+    },
+    "usd_at_study5_assumed_price": 78.34
+   },
+   {
+    "plan": "placeholder counts",
+    "runs": 480,
+    "sessions_a_run": 12,
+    "sessions": 5760,
+    "by_pool": {
+     "ds": 1920,
+     "glm": 1920,
+     "mix": 1920
+    },
+    "usd_at_study5_assumed_price": 117.52
+   },
+   {
+    "plan": "placeholder counts",
+    "runs": 480,
+    "sessions_a_run": 24,
+    "sessions": 11520,
+    "by_pool": {
+     "ds": 3840,
+     "glm": 3840,
+     "mix": 3840
+    },
+    "usd_at_study5_assumed_price": 235.03
+   },
+   {
+    "plan": "300 in each",
+    "runs": 1200,
+    "sessions_a_run": 8,
+    "sessions": 9600,
+    "by_pool": {
+     "ds": 3200,
+     "glm": 3200,
+     "mix": 3200
+    },
+    "usd_at_study5_assumed_price": 195.86
+   },
+   {
+    "plan": "300 in each",
+    "runs": 1200,
+    "sessions_a_run": 12,
+    "sessions": 14400,
+    "by_pool": {
+     "ds": 4800,
+     "glm": 4800,
+     "mix": 4800
+    },
+    "usd_at_study5_assumed_price": 293.79
+   },
+   {
+    "plan": "300 in each",
+    "runs": 1200,
+    "sessions_a_run": 24,
+    "sessions": 28800,
+    "by_pool": {
+     "ds": 9600,
+     "glm": 9600,
+     "mix": 9600
+    },
+    "usd_at_study5_assumed_price": 587.59
+   }
+  ]
+ },
+ "independent_outages": {
+  "what": "Seconds both relays are down at once, by schedule and seed. `s1` kills both together and is the reference; its shortest outage is 15 s. `s2` also kills an originator, which is left out here. Only the schedule is read: what a run loses in an overlap is a measurement and is not here.",
+  "by_schedule": {
+   "relays": {
+    "items": [
+     {
+      "service": "otelcol-gw",
+      "at": [
+       8.0,
+       40.0
+      ],
+      "down_s": [
+       25.0,
+       45.0
+      ]
+     },
+     {
+      "service": "otelcol-node",
+      "at": [
+       8.0,
+       40.0
+      ],
+      "down_s": [
+       10.0,
+       40.0
+      ]
+     }
+    ],
+    "seeds": [
+     0,
+     299
+    ],
+    "draws_with_no_overlap": 16,
+    "draws_overlapping_under_15_s": 112,
+    "overlap_s": {
+     "p05": 0.0,
+     "median": 17.9,
+     "p95": 33.2,
+     "mean": 17.9
+    }
+   },
+   "s2": {
+    "items": [
+     {
+      "service": "otelcol-gw",
+      "at": [
+       8.0,
+       70.0
+      ],
+      "down_s": [
+       25.0,
+       45.0
+      ]
+     },
+     {
+      "service": "otelcol-node",
+      "at": [
+       8.0,
+       70.0
+      ],
+      "down_s": [
+       10.0,
+       40.0
+      ]
+     }
+    ],
+    "seeds": [
+     72000,
+     72299
+    ],
+    "draws_with_no_overlap": 81,
+    "draws_overlapping_under_15_s": 183,
+    "overlap_s": {
+     "p05": 0.0,
+     "median": 10.7,
+     "p95": 28.4,
+     "mean": 11.1
+    }
+   },
+   "s1": {
+    "items": [
+     {
+      "services": [
+       "otelcol-gw",
+       "otelcol-node"
+      ],
+      "at": [
+       8.0,
+       90.0
+      ],
+      "down_s": [
+       15.0,
+       45.0
+      ]
+     }
+    ],
+    "seeds": [
+     71000,
+     71299
+    ],
+    "draws_with_no_overlap": 0,
+    "draws_overlapping_under_15_s": 0,
+    "overlap_s": {
+     "p05": 16.5,
+     "median": 30.6,
+     "p95": 43.5,
+     "mean": 30.4
+    }
+   }
+  }
+ }
+}

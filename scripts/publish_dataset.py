@@ -34,6 +34,10 @@ from validate_dataset import DATASET, check_privacy, report, validate  # noqa: E
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "caiotheodoro/lacuna-capture-histories"
 TESTS = ("tests/test_dataset.py", "tests/test_dataset_mutations.py")
+# The suite builds the dataset once per mutation; on a slow machine it outlasts this. The
+# environment may lengthen the wait (LACUNA_DATASET_TESTS_TIMEOUT, seconds) and cannot shorten
+# it or skip the tests.
+TESTS_TIMEOUT_S = 1800
 # Written here, not imported: the release check must not share code with the
 # validator it backs up.
 _REASONING_KEY = re.compile(r'\\*"reasoning_content\\*"\s*:')
@@ -76,6 +80,11 @@ def release_blockers(folder: Path) -> list[str]:
     return found
 
 
+def tests_timeout() -> int:
+    """Seconds the dataset tests may take. A slower machine may raise it, never skip them."""
+    return max(TESTS_TIMEOUT_S, int(os.environ.get("LACUNA_DATASET_TESTS_TIMEOUT", "0") or 0))
+
+
 def run_tests() -> tuple[bool, str]:
     """The dataset tests, run now rather than trusted from an earlier run."""
     proc = subprocess.run(
@@ -84,7 +93,7 @@ def run_tests() -> tuple[bool, str]:
         env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
         capture_output=True,
         text=True,
-        timeout=1800,
+        timeout=tests_timeout(),
     )
     tail = (proc.stdout.strip().splitlines() or ["no output"])[-1]
     return proc.returncode == 0, tail

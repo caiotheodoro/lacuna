@@ -46,6 +46,18 @@ the gateway and trace losses, as one outage takes both pipes down.
 | half | 0.920 | -4.64 | 0.930 | -2.47 |
 | full | 0.780 | -10.82 | 0.960 | -0.51 |
 
+The floor of every configuration in the two tables above, from the same artifact
+and script (added post hoc, D125):
+
+| configuration | `trust_trace` coverage | `union_count` coverage | `union_bound` coverage |
+|---|---|---|---|
+| `light` | 0.000 | 0.940 | 1.000 |
+| `fin_light` | 0.000 | 0.360 | 1.000 |
+| `sampled` | 0.000 | 0.010 | 1.000 |
+| `fin_sampled` | 0.000 | 0.000 | 1.000 |
+| `fin_sampled_rho50` | 0.000 | 0.000 | 1.000 |
+| `fin_sampled_rho100` | 0.000 | 0.000 | 1.000 |
+
 The independence model undercovers and undercounts once its assumption is
 false, and the model-selection variant recovers by fitting the W1:W2
 interaction that is now really there. The pre-set falsifier — coverage

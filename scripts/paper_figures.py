@@ -11,7 +11,16 @@ Usage: uv run --group paper python scripts/paper_figures.py
   fig_failure_map.pdf  coverage of every cell of the v1 paper's first table and of study
                      5's two figures, against the 0.90 bar. The values are
                      `paper_tables.failure_map_rows()`, which tests/test_paper.py holds
-                     to the artifact cells; grey scale only
+                     to the artifact cells; grey scale only, with its own legend
+  fig_study5_results.pdf  study 5, the primary condition, in two panels: (a) coverage
+                     with the artifact's Wilson 95% interval for the primary estimator,
+                     the estimator with no end state, the baseline and the three floors,
+                     against the 0.90 bar; (b) the error of each method's point, run by
+                     run. The values are `paper_tables.study5_results_rows()`, read from
+                     artifacts/robustness/study5-verdicts.json, artifacts/study5/
+                     confirm.json and, for the two post hoc rows, artifacts/study5/
+                     posthoc3.json and artifacts/robustness/study5-posthoc5.json (the
+                     placebo of the registered width, which is not an estimate); grey scale only
 
 The burst sweep holds ll_bic and ll_independence only. ll_bic_hom is evaluated at
 w = 12 in interval-comparison.json and is not plotted: it is a different seed set.
@@ -23,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import textwrap
 from pathlib import Path
 
 if __name__ == "__main__":
@@ -36,6 +46,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import paper_tables  # noqa: E402  (beside this file: the cells the v1 tables read)
+from matplotlib.lines import Line2D  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / "artifacts" / "robustness"
@@ -186,8 +197,176 @@ def failure_map(ax) -> None:
     ax.set_xlim(0.0, 1.0)
     ax.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8, BAR, 1.0])
     ax.set_xticklabels(["0", "0.2", "0.4", "0.6", "0.8", "0.90", "1"])
-    ax.set_xlabel("coverage of the 95% interval (dashed: the 0.90 bar)")
+    ax.set_xlabel("coverage of the 95% interval")
     ax.tick_params(axis="y", length=0)
+    # The legend is drawn from proxies, so the axes hold the rows' own marks and no others.
+    ax.figure.legend(
+        handles=[
+            _mark("o", BLACK, "studies 1 to 4, registered"),
+            _mark("o", "white", "studies 1 to 4, post hoc"),
+            _mark("s", BLACK, "study 5, registered"),
+            _mark("s", "white", "study 5, post hoc"),
+            Line2D([], [], color=BLACK, lw=0.8, marker="|", ms=4, label="95% band"),
+            Line2D([], [], color="0.35", lw=0.8, ls=(0, (5, 2)), label="0.90 bar"),
+        ],
+        loc="outside upper center",
+        ncols=6,
+        frameon=False,
+        handletextpad=0.4,
+        columnspacing=1.2,
+    )
+
+
+def _mark(marker: str, face: str, label: str, edge: str = BLACK) -> Line2D:
+    """A legend entry for a marker, not on any axes."""
+    return Line2D([], [], ls="none", marker=marker, mfc=face, mec=edge, label=label)
+
+
+# Study 5's figure: how each class of row is drawn (marker, face). Squares as in the
+# failure map; the methods beside the primary are circles and the floors triangles.
+S5_MARKS = {
+    "study5": ("s", BLACK),
+    "study5_post_hoc": ("s", "white"),
+    "placebo": ("D", "white"),
+    "comparator": ("o", BLACK),
+    "floor": ("v", "0.6"),
+}
+S5_LEGEND = (
+    ("study5", "primary, registered"),
+    ("study5_post_hoc", "primary, post hoc"),
+    ("placebo", "placebo, post hoc"),
+    ("comparator", "no end state, and baseline"),
+    ("floor", "floor"),
+)
+
+
+def _wrap(label: str, width: int = 44) -> str:
+    return "\n".join(textwrap.wrap(label, width, break_long_words=False))
+
+
+def study5_coverage(ax, rows: list[dict]) -> None:
+    """Panel (a): one row a method, its coverage with the artifact's Wilson interval."""
+    ax.axvline(BAR, color="0.35", lw=0.8, ls=(0, (5, 2)), zorder=1)
+    for i, r in enumerate(rows):
+        marker, face = S5_MARKS[r["style"]]
+        ax.errorbar(
+            r["value"],
+            i,
+            xerr=[[r["value"] - r["lo"]], [r["hi"] - r["value"]]],
+            color=BLACK,
+            marker=marker,
+            mfc=face,
+            mec=BLACK,
+            capsize=2,
+            elinewidth=0.8,
+            ls="none",
+            zorder=3,
+        )
+        ax.annotate(
+            f"{r['covered']} of {r['runs']}",
+            (1.0, i),
+            xycoords=("axes fraction", "data"),
+            xytext=(4, 0),
+            textcoords="offset points",
+            va="center",
+            fontsize=7,
+        )
+    first_other = next(i for i, r in enumerate(rows) if not r["style"].startswith("study5"))
+    first_floor = next(i for i, r in enumerate(rows) if r["style"] == "floor")
+    for y in (first_other - 0.5, first_floor - 0.5):
+        ax.axhline(y, color="0.8", lw=0.5, zorder=0)
+    ax.set_yticks(range(len(rows)))
+    ax.set_yticklabels([_wrap(r["label"]) for r in rows])
+    ax.set_ylim(len(rows) - 0.5, -0.5)
+    ax.set_xlim(-0.02, 1.02)  # room for the marks of the floors at 0 and at 1
+    ax.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8, BAR, 1.0])
+    ax.set_xticklabels(["0", "0.2", "0.4", "0.6", "0.8", "0.90", "1"])
+    ax.set_xlabel("runs whose 95% interval holds the true count (share, Wilson 95% interval)")
+    ax.tick_params(axis="y", length=0)
+
+
+def study5_errors(ax, rows: list[dict], runs: int) -> None:
+    """Panel (b): the error of each method's point over the runs left. Box: quartiles and
+    median; whiskers: the 5th and 95th percentiles; dots: the runs beyond them; diamond:
+    the mean the registered analysis computed."""
+    ax.axvline(0.0, color="0.35", lw=0.8, zorder=1)
+    ax.boxplot(
+        [r["errors"] for r in rows],
+        positions=range(len(rows)),
+        orientation="horizontal",
+        whis=(5, 95),
+        widths=0.55,
+        patch_artist=True,
+        boxprops={"facecolor": "0.88", "edgecolor": BLACK, "linewidth": 0.7},
+        medianprops={"color": BLACK, "linewidth": 1.2},
+        whiskerprops={"color": BLACK, "linewidth": 0.7},
+        capprops={"color": BLACK, "linewidth": 0.7},
+        flierprops={"marker": ".", "markersize": 2.5, "mfc": "0.4", "mec": "0.4"},
+        zorder=2,
+    )
+    for i, r in enumerate(rows):
+        ax.plot(r["mean_error"], i, marker="D", ms=3.5, mfc="white", mec=BLACK, ls="none", zorder=4)
+        ax.annotate(
+            f"{r['mean_error']:+.1f}; {r['median_abs_error']:.1f}".replace("-", "\u2212"),
+            (1.0, i),
+            xycoords=("axes fraction", "data"),
+            xytext=(4, 0),
+            textcoords="offset points",
+            va="center",
+            fontsize=7,
+        )
+    ax.annotate(
+        "mean; median\nabsolute",
+        (1.0, 1.0),
+        xycoords="axes fraction",
+        xytext=(4, 2),
+        textcoords="offset points",
+        va="bottom",
+        fontsize=6.5,
+        linespacing=0.95,
+    )
+    ax.set_yticks(range(len(rows)))
+    ax.set_yticklabels([r["estimator"] for r in rows])
+    ax.set_ylim(len(rows) - 0.5, -0.5)
+    ax.set_xlabel(f"estimate minus true count, in actions, over the {runs} runs left")
+    ax.tick_params(axis="y", length=0)
+
+
+def study5_results(fig) -> None:
+    d = paper_tables.study5_results_rows()
+    if d is None:
+        raise SystemExit("fig_study5_results: a study 5 artifact is missing")
+    a, b = fig.subplots(2, 1, height_ratios=[len(d["coverage"]) + 1.5, len(d["errors"]) + 1.0])
+    study5_coverage(a, d["coverage"])
+    study5_errors(b, d["errors"], d["runs"])
+    a.set_title(f"(a) coverage, condition {d['condition']}", loc="left")
+    b.set_title("(b) error of the point", loc="left")
+    # Both legends outside the axes: panel (a)'s above it, panel (b)'s under it.
+    fig.legend(
+        handles=[_mark(*S5_MARKS[k], label) for k, label in S5_LEGEND]
+        + [
+            Line2D([], [], color=BLACK, lw=0.8, marker="|", ms=4, label="Wilson 95%"),
+            Line2D([], [], color="0.35", lw=0.8, ls=(0, (5, 2)), label="0.90 bar"),
+        ],
+        loc="outside upper center",
+        ncols=6,
+        frameon=False,
+        handletextpad=0.4,
+        columnspacing=1.2,
+    )
+    fig.legend(
+        handles=[
+            Line2D([], [], color=BLACK, lw=1.2, label="median, in a box of the quartiles"),
+            Line2D([], [], color=BLACK, lw=0.7, marker="|", ms=4, label="5th to 95th percentile"),
+            _mark(".", "0.4", "a run beyond them", edge="0.4"),
+            _mark("D", "white", "mean"),
+        ],
+        loc="outside lower center",
+        ncols=4,
+        frameon=False,
+        handletextpad=0.4,
+        columnspacing=1.2,
+    )
 
 
 def _save(fig, name: str) -> None:
@@ -216,10 +395,14 @@ def main() -> None:
     a.set_xlabel("drop rate on diff-blind actions ($\\times$ base)")
     _save(fig, "fig_combined.pdf")
 
-    fig, ax = plt.subplots(figsize=(6.5, 2.3), layout="constrained")
+    fig, ax = plt.subplots(figsize=(6.5, 2.6), layout="constrained")
     failure_map(ax)
     _save(fig, "fig_failure_map.pdf")
-    print(f"wrote 4 figures to {OUT}")
+
+    fig = plt.figure(figsize=(6.5, 4.9), layout="constrained")
+    study5_results(fig)
+    _save(fig, "fig_study5_results.pdf")
+    print(f"wrote 5 figures to {OUT}")
 
 
 if __name__ == "__main__":

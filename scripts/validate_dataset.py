@@ -254,6 +254,11 @@ STUDY5_NOT_SHIPPED = {
     STUDY5_ANALYSIS,
     "study5/posthoc2.json",
     "study5/posthoc3.json",
+    "study5/posthoc4.json",
+    "robustness/study5-estimator-sensitivity.json",
+    "robustness/study5-posthoc5.json",
+    "robustness/study5-posthoc6.json",
+    "robustness/study5-outage-floor.json",
     "study5/host/pmset-2026-11-16.txt",
     "study5/pilot-round1.json",
     "study5/pilot-round2.json",
@@ -276,7 +281,20 @@ STUDY5_NOT_SHIPPED = {
 # Under artifacts/ and gitignored: the raw rig runs, on a machine that made them. They are
 # not in the repository, so they are not results (the builder's `is_local_only` says why).
 LOCAL_ONLY_DIRS = ("rig/runs",)
+# Written after the dataset revision that carries study 5, and none a measurement of a study:
+# the registry check (D124) and the floor report (D125), both refused by the privacy gate as
+# they stand, and study 6's design arithmetic (D127), which pins files that are not shipped.
+POST_REVISION_NOT_SHIPPED = {
+    "availability.json",
+    "floor/report.json",
+    "study6/design.json",
+}
 NOT_SHIPPED = {
+    *POST_REVISION_NOT_SHIPPED,
+    # Records about the release and a draft, added at the wave-2 integration (D134, D136, D138).
+    "paper_versions.json",
+    "study6/registration-draft.json",
+    "release/manifest.json",
     *STUDY4_RESULTS,
     *STUDY5_NOT_SHIPPED,
     "derived.json",

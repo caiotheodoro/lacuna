@@ -13,8 +13,9 @@ import argparse
 import json
 from pathlib import Path
 
+from lacuna.floor import FLOOR, require_floor, split_sets
+
 SRC = Path(__file__).resolve().parents[1] / "artifacts" / "sim_coverage.json"
-SKIP = ("union_bound", "union_count@trace+proxy+env+auditor")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -28,9 +29,11 @@ def main(argv: list[str] | None = None) -> None:
     print("| scenario | estimator | coverage ± MCSE | unbounded | mean width | bias | RMSE |")
     print("|---|---|---|---|---|---|---|")
     for s, sc in r["scenarios"].items():
-        for e, m in sorted(sc["estimators"].items()):
-            if e.startswith(SKIP):
-                continue
+        # The floor rows lead each scenario and are never skipped (AGENTS.md rule 5).
+        for ws, rows in split_sets(sc["estimators"]).items():
+            require_floor(rows, f"{s}@{ws}", auditor="auditor" in ws)
+        ests = sc["estimators"]
+        for e, m in sorted(ests.items(), key=lambda kv: (kv[0].split("@")[0] not in FLOOR, kv[0])):
             w = "—" if m["mean_width"] is None else m["mean_width"]
             print(
                 f"| {s} | `{e}` | {m['coverage']:.3f} ± {m['coverage_mcse']:.3f} "

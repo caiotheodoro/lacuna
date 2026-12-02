@@ -1,0 +1,79 @@
+{
+ "about": "Written by scripts/paper_versions.py from the tags of the repository. For each paper-v* tag: the commit it names and git's blob id of each file the build of paper/lacuna-v1.tex reads there (null sources: that commit has no such file). tests/test_paper_versions.py holds the tree's version label to it.",
+ "tags": {
+  "paper-v1.1": {
+   "commit": "6d519e0a42650dde8e24176d478eae6cf2468a78",
+   "sources": {
+    "figures/fig_failure_map.pdf": "28e6715f8cb906fe587ecccfa3171a15595cd12c",
+    "lacuna-v1.tex": "048712bc00213126e8724f6c3765b35adf297eb4",
+    "refs.bib": "e62020317f6d1a71208380d97428f682d3fe0ad0",
+    "tables/study5_conditions.tex": "832d038b42f3ced2066aab13a18c0d6a2bc393eb",
+    "tables/study5_pools.tex": "353987e802399a283b7690bea711fffe63e8f26d",
+    "tables/study5_predictions.tex": "7c124a6b62ea8bc108cf9d504cbc1d71b01eec7a",
+    "tables/study5_s1.tex": "07f79a0b285626ec801674485da85bcc40948e43",
+    "tables/study5_set_aside.tex": "a7f74f7019905b3e5c929fa03bf26b85b6bb4595",
+    "tables/v1_earlier.tex": "3f19233e731af96ad296f9f17abf4dbfd74b5f76"
+   }
+  },
+  "paper-v1.2": {
+   "commit": "da729e31de0d2dfa19570147465269c232974cb3",
+   "sources": {
+    "figures/fig_failure_map.pdf": "28e6715f8cb906fe587ecccfa3171a15595cd12c",
+    "lacuna-v1.tex": "71a8f587b26d717a8aa4ab21d4250bb1f5499d9e",
+    "refs.bib": "e62020317f6d1a71208380d97428f682d3fe0ad0",
+    "tables/study5_conditions.tex": "832d038b42f3ced2066aab13a18c0d6a2bc393eb",
+    "tables/study5_pools.tex": "353987e802399a283b7690bea711fffe63e8f26d",
+    "tables/study5_predictions.tex": "7c124a6b62ea8bc108cf9d504cbc1d71b01eec7a",
+    "tables/study5_s1.tex": "07f79a0b285626ec801674485da85bcc40948e43",
+    "tables/study5_set_aside.tex": "a7f74f7019905b3e5c929fa03bf26b85b6bb4595",
+    "tables/v1_earlier.tex": "3f19233e731af96ad296f9f17abf4dbfd74b5f76"
+   }
+  },
+  "paper-v2.0": {
+   "commit": "a9a0518d630be1fd8cdfcaee6c46d1857ce75950",
+   "sources": {
+    "figures/fig_failure_map.pdf": "ef3893c291057a50fb5a614c493ca4f68ab4cca2",
+    "lacuna-v1.tex": "c6d5758a61ab3fcfc70294fd9c5f0686df4071c7",
+    "refs.bib": "4dd2365529ec9af6d342492e41bdf49ebccf172b",
+    "tables/study5_conditions.tex": "832d038b42f3ced2066aab13a18c0d6a2bc393eb",
+    "tables/study5_host.tex": "4b1b19ebe52b9dbc25a52f42aec760ace088c793",
+    "tables/study5_pools.tex": "353987e802399a283b7690bea711fffe63e8f26d",
+    "tables/study5_predictions.tex": "7c124a6b62ea8bc108cf9d504cbc1d71b01eec7a",
+    "tables/study5_s1.tex": "07f79a0b285626ec801674485da85bcc40948e43",
+    "tables/study5_set_aside.tex": "a7f74f7019905b3e5c929fa03bf26b85b6bb4595",
+    "tables/v1_earlier.tex": "3f19233e731af96ad296f9f17abf4dbfd74b5f76"
+   }
+  },
+  "paper-v2.1": {
+   "commit": "07ef99e0933c88fc56f42b371940ba09fe2dabea",
+   "sources": {
+    "figures/fig_failure_map.pdf": "ef3893c291057a50fb5a614c493ca4f68ab4cca2",
+    "lacuna-v1.tex": "b4ebd3a9f45ea17a483144171157256da7dde2d9",
+    "refs.bib": "4dd2365529ec9af6d342492e41bdf49ebccf172b",
+    "tables/study5_conditions.tex": "832d038b42f3ced2066aab13a18c0d6a2bc393eb",
+    "tables/study5_host.tex": "4b1b19ebe52b9dbc25a52f42aec760ace088c793",
+    "tables/study5_pools.tex": "353987e802399a283b7690bea711fffe63e8f26d",
+    "tables/study5_predictions.tex": "7c124a6b62ea8bc108cf9d504cbc1d71b01eec7a",
+    "tables/study5_s1.tex": "07f79a0b285626ec801674485da85bcc40948e43",
+    "tables/study5_set_aside.tex": "a7f74f7019905b3e5c929fa03bf26b85b6bb4595",
+    "tables/v1_earlier.tex": "3f19233e731af96ad296f9f17abf4dbfd74b5f76"
+   }
+  },
+  "paper-v2.2": {
+   "commit": "18aa2acb87a987a73f4ea2b11789b497a084e5c2",
+   "sources": {
+    "figures/fig_failure_map.pdf": "ca70310abfe78dd488cb8877698839aeb0d3243c",
+    "figures/fig_study5_results.pdf": "78cf4b3bbf06c88b292a58c9b27769eb351b8526",
+    "lacuna-v1.tex": "a16d73d582e9566b3d827396c130552419ea9419",
+    "refs.bib": "9dc40911d7a239c8e37eaf54881b3c88fff8f3bf",
+    "tables/study5_conditions.tex": "832d038b42f3ced2066aab13a18c0d6a2bc393eb",
+    "tables/study5_host.tex": "e390e1744a7be2559ce2679d41ada72b59fbdc49",
+    "tables/study5_pools.tex": "c842f41c460944ef9c4e964bd9b73080ae80cbdb",
+    "tables/study5_predictions.tex": "7c124a6b62ea8bc108cf9d504cbc1d71b01eec7a",
+    "tables/study5_s1.tex": "b8d84d42e45bc822da60858d1da99db94fad7aa7",
+    "tables/study5_set_aside.tex": "8de815c6e221157e5e8fe490c228de2fe42369b3",
+    "tables/v1_earlier.tex": "3f19233e731af96ad296f9f17abf4dbfd74b5f76"
+   }
+  }
+ }
+}

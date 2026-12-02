@@ -1,0 +1,7 @@
+# Built PDFs and LaTeX by-products are not committed, here as in paper/.
+*.pdf
+*.aux
+*.log
+*.bbl
+*.blg
+*.out

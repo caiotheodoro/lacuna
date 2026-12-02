@@ -459,7 +459,41 @@ _S5_POOL_FILES = {
         "(D101), withheld as every transcript is"
     ),
 }
+# Three files written after the dataset revision that carries study 5, none of them a
+# measurement of a study. Two are refused by the privacy gate as they stand and the third
+# pins files that are not shipped; `tests/test_dataset.py` holds each reason to the file.
+_POST_REVISION = {
+    "availability.json": (
+        "a dated check of the public registries (D124), not a result: it records URLs and "
+        "the hosts of the code repository and the DOI registry, which the privacy gate "
+        "refuses; in the code repository"
+    ),
+    "floor/report.json": (
+        "the floor report (D125), post hoc: it rereads artifacts that are not shipped "
+        "(study 4's, study 5's analysis and pilots) and its cell paths read as addresses "
+        "without a domain, which the privacy gate refuses; in the code repository"
+    ),
+    "study6/design.json": (
+        "design arithmetic for a study that is not registered and has no run (D127), not a "
+        "result: it pins study 5's analysis and session pools, which are not shipped; in "
+        "the code repository"
+    ),
+}
 NOT_SHIPPED = {
+    **_POST_REVISION,
+    "paper_versions.json": (
+        "git blob ids of the paper's build sources at each paper tag (D134): a record about "
+        "the release, not a result; in the code repository"
+    ),
+    "study6/registration-draft.json": (
+        "the open owner decisions of a draft registration for a study that is not registered "
+        "and has no run (D136), not a result; in the code repository"
+    ),
+    "release/manifest.json": (
+        "the hashes of a release bundle and of a build of this dataset at one commit, with "
+        "a comparison against the published revision (D138): a record about the release, not "
+        "a result, and it could not hold the hash of a build that held it; in the code repository"
+    ),
     "study5/confirm.json": (
         "study 5's analysis; one set-aside reason quotes a local path with the owner's handle "
         "and a socket URL, which the privacy gate refuses; its per-run records ship as the "
@@ -473,6 +507,30 @@ NOT_SHIPPED = {
         "the dependence between runs estimated and the runs set aside described, post hoc "
         "(D111, D112), written after the dataset revision that carries study 5; held for the "
         f"next revision; {_S5_REPO}"
+    ),
+    "study5/posthoc4.json": (
+        "where the estimate's error comes from, an interval under bounded dependence and "
+        "the limits on the design effect, post hoc (D118), written after the dataset "
+        f"revision that carries study 5; held for the next revision; {_S5_REPO}"
+    ),
+    "robustness/study5-estimator-sensitivity.json": (
+        "sensitivity checks on study 5's estimators from the per-run records, post hoc "
+        "(D126), written after the dataset revision that carries study 5; held for the "
+        f"next revision; {_S5_REPO}"
+    ),
+    "robustness/study5-posthoc5.json": (
+        "the registered interval beside placebos of its width, post hoc (D129), written "
+        f"after the dataset revision that carries study 5; held for the next revision; {_S5_REPO}"
+    ),
+    "robustness/study5-posthoc6.json": (
+        "the estimate without the end state where each relay has its own outage, post hoc "
+        "(D133), written after the dataset revision that carries study 5; held for the next "
+        f"revision; {_S5_REPO}"
+    ),
+    "robustness/study5-outage-floor.json": (
+        "two floors that know the rig (the other pools' hidden counts, the outage length) "
+        "beside the registered estimate, post hoc (D141), written after the dataset revision "
+        f"that carries study 5; held for the next revision; {_S5_REPO}"
     ),
     "study5/host/pmset-2026-11-16.txt": (
         "the power log of the machine that made study 5's runs (D112): a record of the "
@@ -2962,7 +3020,8 @@ paths, request ids and the owner's names before any upload.
 
 ## Citation
 
-The method and results are in `paper/lacuna.tex` in the code repository.
+The method and results are in `paper/lacuna-v1.tex` in the code repository; the long report
+with the full tables of the earlier studies is `paper/archive/lacuna.tex`.
 
 ```bibtex
 @misc{{lacuna_capture_histories,

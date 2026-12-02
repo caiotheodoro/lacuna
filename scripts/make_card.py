@@ -823,6 +823,77 @@ def main(argv: list[str] | None = None) -> None:
                 },
             }
 
+        s5p5 = ART / "robustness" / "study5-posthoc5.json"
+        if s5p5.exists():
+            # Later again (D129): the registered interval beside a placebo of its width.
+            p5 = json.loads(s5p5.read_text())
+            s1 = p5["by_condition"]["s1"]
+            same = s1["placebo_union_plus_the_run_s_registered_width"]
+            reg = s1["registered_interval"]
+            card["study5_post_hoc_placebo"] = {
+                "source": "artifacts/robustness/study5-posthoc5.json (scripts/study5_posthoc5.py)",
+                "note": p5["note"],
+                "runs": s1["runs"],
+                "median_actions_in_no_log": s1["actions_in_no_log"]["median"],
+                "registered_median_width": reg["width"]["median"],
+                "registered_covered": reg["covered"],
+                "registered_lower_end_above_the_union_count": reg[
+                    "lower_end_above_the_union_count"
+                ],
+                "registered_mean_interval_score": reg["mean_interval_score"],
+                "placebo": same["interval"],
+                "placebo_covered": same["covered"],
+                "placebo_wilson": [_round(same["wilson_lo"]), _round(same["wilson_hi"])],
+                "placebo_coverage_clause_as_registered_would_read": same[
+                    "coverage_clause_as_registered_would_read"
+                ],
+                "placebo_mean_interval_score": same["mean_interval_score"],
+            }
+            # D132: the condition in which the placebo held more runs than the interval.
+            s2 = p5["by_condition"]["s2"]
+            s2_same, s2_reg = (
+                s2["placebo_union_plus_the_run_s_registered_width"],
+                s2["registered_interval"],
+            )
+            card["study5_post_hoc_placebo"]["s2"] = {
+                "runs": s2["runs"],
+                "registered_covered": s2_reg["covered"],
+                "registered_mean_interval_score": s2_reg["mean_interval_score"],
+                "placebo_covered": s2_same["covered"],
+                "placebo_mean_interval_score": s2_same["mean_interval_score"],
+            }
+
+        s5p6 = ART / "robustness" / "study5-posthoc6.json"
+        if s5p6.exists():
+            # Later again (D133): without the end state, where each relay has its own outage.
+            p6 = json.loads(s5p6.read_text())
+            s2 = p6["by_condition"]["s2"]
+            alone, both = s2["without_the_end_state"], s2["both_relays_down_together_s"]
+            card["study5_post_hoc_separate_outages"] = {
+                "source": "artifacts/robustness/study5-posthoc6.json (scripts/study5_posthoc6.py)",
+                "note": p6["note"],
+                "condition": "s2",
+                "estimator": alone["estimator"],
+                "runs": alone["runs"],
+                "covered": alone["covered"],
+                "interval_ends_below_the_true_count": alone["interval_ends_below_the_true_count"],
+                "interval_starts_above_the_true_count": alone[
+                    "interval_starts_above_the_true_count"
+                ],
+                "mean_error": alone["error"]["mean"],
+                "median_abs_error": alone["error"]["median_abs"],
+                "median_s_both_relays_down_together": both["median"],
+                "overlap_against_error_spearman_rho": alone["overlap_against_error"][
+                    "spearman_rho"
+                ],
+                "registered_overlap_against_error_spearman_rho": s2["registered"][
+                    "overlap_against_error"
+                ]["spearman_rho"],
+                "s1_interval_ends_below_the_true_count": p6["by_condition"]["s1"][
+                    "without_the_end_state"
+                ]["interval_ends_below_the_true_count"],
+            }
+
     dj = ART / "derived.json"
     if dj.exists():
         card["spend"] = {

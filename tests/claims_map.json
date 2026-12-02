@@ -1091,10 +1091,257 @@
         "miss",
         "design_effect_upper_95"
       ]
+    },
+    {
+      "context": "(median width [[32.0]] actions;",
+      "source": "artifacts/robustness/study5-posthoc5.json",
+      "path": [
+        "by_condition",
+        "s1",
+        "registered_interval",
+        "width",
+        "median"
+      ]
+    },
+    {
+      "context": "hid a median of [[22.0]] from every log",
+      "source": "artifacts/robustness/study5-posthoc5.json",
+      "path": [
+        "by_condition",
+        "s1",
+        "actions_in_no_log",
+        "median"
+      ]
+    },
+    {
+      "context": "held the true count in [[261]] of the",
+      "source": "artifacts/robustness/study5-posthoc5.json",
+      "path": [
+        "by_condition",
+        "s1",
+        "placebo_union_plus_the_run_s_registered_width",
+        "covered"
+      ]
+    },
+    {
+      "context": "in 261 of the [[277]] runs (Wilson 0.908",
+      "source": "artifacts/robustness/study5-posthoc5.json",
+      "path": [
+        "by_condition",
+        "s1",
+        "placebo_union_plus_the_run_s_registered_width",
+        "runs"
+      ]
+    },
+    {
+      "context": "277 runs (Wilson [[0.908]] to 0.964)",
+      "source": "artifacts/robustness/study5-posthoc5.json",
+      "path": [
+        "by_condition",
+        "s1",
+        "placebo_union_plus_the_run_s_registered_width",
+        "wilson_lo"
+      ]
+    },
+    {
+      "context": "(Wilson 0.908 to [[0.964]])",
+      "source": "artifacts/robustness/study5-posthoc5.json",
+      "path": [
+        "by_condition",
+        "s1",
+        "placebo_union_plus_the_run_s_registered_width",
+        "wilson_hi"
+      ]
+    },
+    {
+      "context": "above the union count in [[232]] runs",
+      "source": "artifacts/robustness/study5-posthoc5.json",
+      "path": [
+        "by_condition",
+        "s1",
+        "registered_interval",
+        "lower_end_above_the_union_count"
+      ]
+    },
+    {
+      "context": "mean interval score is [[36.1]] against",
+      "source": "artifacts/robustness/study5-posthoc5.json",
+      "path": [
+        "by_condition",
+        "s1",
+        "registered_interval",
+        "mean_interval_score"
+      ]
+    },
+    {
+      "context": "is 36.1 against [[41.9]] for the placebo",
+      "source": "artifacts/robustness/study5-posthoc5.json",
+      "path": [
+        "by_condition",
+        "s1",
+        "placebo_union_plus_the_run_s_registered_width",
+        "mean_interval_score"
+      ]
+    },
+    {
+      "context": "in it, covers [[261]] of the 277 (below)",
+      "source": "artifacts/robustness/study5-posthoc5.json",
+      "path": [
+        "by_condition",
+        "s1",
+        "placebo_union_plus_the_run_s_registered_width",
+        "covered"
+      ]
+    },
+    {
+      "context": "covers 261 of the [[277]] (below)",
+      "source": "artifacts/robustness/study5-posthoc5.json",
+      "path": [
+        "by_condition",
+        "s1",
+        "placebo_union_plus_the_run_s_registered_width",
+        "runs"
+      ]
+    },
+    {
+      "context": "the placebo holds [[50]] of the 51 runs",
+      "source": "artifacts/robustness/study5-posthoc5.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "placebo_union_plus_the_run_s_registered_width",
+        "covered"
+      ]
+    },
+    {
+      "context": "holds 50 of the [[51]] runs against",
+      "source": "artifacts/robustness/study5-posthoc5.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "placebo_union_plus_the_run_s_registered_width",
+        "runs"
+      ]
+    },
+    {
+      "context": "runs against [[49]] for the registered",
+      "source": "artifacts/robustness/study5-posthoc5.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "registered_interval",
+        "covered"
+      ]
+    },
+    {
+      "context": "and scores [[16.4]] against",
+      "source": "artifacts/robustness/study5-posthoc5.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "placebo_union_plus_the_run_s_registered_width",
+        "mean_interval_score"
+      ]
+    },
+    {
+      "context": "scores 16.4 against [[18.7]].",
+      "source": "artifacts/robustness/study5-posthoc5.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "registered_interval",
+        "mean_interval_score"
+      ]
+    },
+    {
+      "context": "(`chapman_sa`) covered [[9]] of the 51 runs left",
+      "source": "artifacts/robustness/study5-posthoc6.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "without_the_end_state",
+        "covered"
+      ]
+    },
+    {
+      "context": "covered 9 of the [[51]] runs left and missed",
+      "source": "artifacts/robustness/study5-posthoc6.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "without_the_end_state",
+        "runs"
+      ]
+    },
+    {
+      "context": "both sides, [[23]] intervals below",
+      "source": "artifacts/robustness/study5-posthoc6.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "without_the_end_state",
+        "interval_ends_below_the_true_count"
+      ]
+    },
+    {
+      "context": "true count and [[19]] above it",
+      "source": "artifacts/robustness/study5-posthoc6.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "without_the_end_state",
+        "interval_starts_above_the_true_count"
+      ]
+    },
+    {
+      "context": "mean error of +[[2.4]] actions",
+      "source": "artifacts/robustness/study5-posthoc6.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "without_the_end_state",
+        "error",
+        "mean"
+      ]
+    },
+    {
+      "context": "(median absolute error [[29.5]])",
+      "source": "artifacts/robustness/study5-posthoc6.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "without_the_end_state",
+        "error",
+        "median_abs"
+      ]
+    },
+    {
+      "context": "its error is -[[0.657]], against",
+      "source": "artifacts/robustness/study5-posthoc6.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "without_the_end_state",
+        "overlap_against_error",
+        "spearman_rho"
+      ],
+      "transform": "abs"
+    },
+    {
+      "context": "against -[[0.04]] for the registered estimate",
+      "source": "artifacts/robustness/study5-posthoc6.json",
+      "path": [
+        "by_condition",
+        "s2",
+        "registered",
+        "overlap_against_error",
+        "spearman_rho"
+      ],
+      "transform": "abs"
     }
   ],
   "paper_abstract": {
-    "file": "paper/lacuna-workshop.tex",
+    "file": "paper/archive/lacuna-workshop.tex",
     "claims": [
       {
         "context": "(coverage [[0.940]], bar 0.90)",
@@ -1407,11 +1654,21 @@
         ]
       },
       {
-        "context": "interval covered [[10]]. The bound",
+        "context": "interval covered [[10]]. Post hoc",
         "source": "artifacts/robustness/study5-verdicts.json",
         "path": [
           "Q3_without_env",
           "coverage",
+          "covered"
+        ]
+      },
+      {
+        "context": "estimates nothing, held it in [[261]]. So coverage",
+        "source": "artifacts/robustness/study5-posthoc5.json",
+        "path": [
+          "by_condition",
+          "s1",
+          "placebo_union_plus_the_run_s_registered_width",
           "covered"
         ]
       },
