@@ -1,0 +1,99 @@
+{
+ "about": "Written by scripts/fresh_clone_repro.py. Seconds are wall-clock on this machine. `reproduced` covers the steps in `scope` and no others.",
+ "commit": "7e63ea482df512e4ef76669184e34e2967ad5e83",
+ "source_worktree_dirty": true,
+ "verdict": "unfinished",
+ "exit_status": 3,
+ "scope": [
+  "install",
+  "lint",
+  "privacy-gate",
+  "card",
+  "tables",
+  "figures",
+  "paper",
+  "paper-check",
+  "dist-check"
+ ],
+ "not_requested": [
+  "test",
+  "dataset"
+ ],
+ "pending": [
+  "repro-headline"
+ ],
+ "declared_environment": {
+  "LACUNA_DATASET_TESTS_TIMEOUT": "10800",
+  "LACUNA_DATASET_TESTS_SHARDS": "1"
+ },
+ "steps": [
+  {
+   "step": "install",
+   "command": "make install",
+   "seconds": 0.9,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed"
+  },
+  {
+   "step": "lint",
+   "command": "make lint",
+   "seconds": 0.3,
+   "exit_status": 0,
+   "status": "passed"
+  },
+  {
+   "step": "privacy-gate",
+   "command": "make privacy-gate",
+   "seconds": 0.2,
+   "exit_status": 0,
+   "status": "passed"
+  },
+  {
+   "step": "card",
+   "command": "make card",
+   "seconds": 0.1,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed"
+  },
+  {
+   "step": "tables",
+   "command": "uv run python scripts/paper_tables.py",
+   "seconds": 0.9,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed"
+  },
+  {
+   "step": "figures",
+   "command": "uv run --group paper python scripts/paper_figures.py",
+   "seconds": 5.7,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed"
+  },
+  {
+   "step": "paper",
+   "command": "make paper",
+   "seconds": 55.3,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed"
+  },
+  {
+   "step": "paper-check",
+   "command": "make paper-check",
+   "seconds": 426.9,
+   "exit_status": 0,
+   "status": "passed"
+  },
+  {
+   "step": "dist-check",
+   "command": "make dist-check",
+   "seconds": 91.4,
+   "exit_status": 0,
+   "status": "passed"
+  }
+ ]
+}
