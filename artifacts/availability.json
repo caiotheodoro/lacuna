@@ -21,14 +21,17 @@
   "records": [
    "2611.41784"
   ],
-  "search_complete": false,
+  "search_complete": true,
   "searched": [
+   "arxiv_api",
    "datacite"
   ],
   "searches": {
    "arxiv_api": {
-    "error": "HTTP 403",
-    "http_status": 403
+    "http_status": 200,
+    "records": [
+     "2611.41784"
+    ]
    },
    "datacite": {
     "entries": {
@@ -49,7 +52,7 @@
    }
   }
  },
- "checked_utc": "2026-12-02T12:59:31Z",
+ "checked_utc": "2026-12-02T19:50:25Z",
  "git": {
   "remote": "https://github.com/caiotheodoro/lacuna",
   "tags": {
