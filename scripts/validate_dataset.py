@@ -352,6 +352,8 @@ NOT_SHIPPED = {
     "robustness/two-list-exact-coverage.json",
     # The same listing with the two lists dependent (D193): post hoc, not a result.
     "robustness/two-list-dependence.json",
+    # Blocks, bursts and a class both lists lose (D201): post hoc, not a result.
+    "robustness/two-list-blocks-mnar.json",
     # The rehearsal of a release beside that manifest (D149).
     "release/rehearsal.json",
     *STUDY4_RESULTS,

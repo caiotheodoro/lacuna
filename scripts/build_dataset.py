@@ -589,6 +589,12 @@ NOT_SHIPPED = {
         "not of any run, not a result; it reads study 5's analysis, which is not shipped; in "
         "the code repository"
     ),
+    "robustness/two-list-blocks-mnar.json": (
+        "the two-list intervals and the floor when actions are lost in blocks or a burst, or "
+        "a class is lost by both lists, by listing every table, and study 5's scored runs "
+        "each given its own margins (D201): post hoc, not a result; it reads study 5's "
+        "analysis, which is not shipped; in the code repository"
+    ),
     "release/manifest.json": (
         "the hashes of a release bundle and of a build of this dataset at one commit, with "
         "a comparison against the published revision (D138): a record about the release, not "

@@ -2519,6 +2519,13 @@
    "floor_drawn_again": 8,
    "floor_rows": "floor/rows/transfer-precision.json"
   },
+  "robustness/two-list-blocks-mnar.json": {
+   "blocks": 82,
+   "with_floor": 82,
+   "with_part_of_floor": 0,
+   "part_present": [],
+   "without_floor": 0
+  },
   "robustness/two-list-dependence.json": {
    "blocks": 37,
    "with_floor": 37,
@@ -83833,6 +83840,4341 @@
     }
    },
    "floor_from": "artifacts/floor/rows/transfer-precision.json"
+  },
+  "robustness/two-list-blocks-mnar.json": {
+   "nominal": 0.95,
+   "vs_union_bound_tally": {
+    "beats": 60,
+    "loses": 267
+   },
+   "cells": {
+    "/world/observed": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0
+      },
+      "union_count": {
+       "coverage": 0.0072
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.9711,
+       "wilson_lo": 0.9441,
+       "wilson_hi": 0.9853,
+       "coverage_minus_union_count": 0.9639,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "chapman_te": {
+       "coverage": 0.9025,
+       "wilson_lo": 0.8619,
+       "wilson_hi": 0.9321,
+       "coverage_minus_union_count": 0.8953,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "chapman_te"
+     ]
+    },
+    "/record/at[0]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0
+      },
+      "union_count": {
+       "coverage": 0.01773
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom_at_the_runs_dispersion": {
+       "coverage": 0.975981,
+       "coverage_minus_union_count": 0.9583,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_at_dispersion_1": {
+       "coverage": 0.909834,
+       "coverage_minus_union_count": 0.8921,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.938352,
+       "coverage_minus_union_count": 0.9206,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "chapman",
+      "ll_sa_hom_at_dispersion_1"
+     ]
+    },
+    "/record/at[1]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0
+      },
+      "union_count": {
+       "coverage": 0.015484
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom_at_the_runs_dispersion": {
+       "coverage": 0.986402,
+       "coverage_minus_union_count": 0.9709,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_at_dispersion_1": {
+       "coverage": 0.941889,
+       "coverage_minus_union_count": 0.9264,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.952097,
+       "coverage_minus_union_count": 0.9366,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "ll_sa_hom_at_dispersion_1"
+     ]
+    },
+    "/record/at[2]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0
+      },
+      "union_count": {
+       "coverage": 0.014554
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom_at_the_runs_dispersion": {
+       "coverage": 0.987274,
+       "coverage_minus_union_count": 0.9727,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_at_dispersion_1": {
+       "coverage": 0.945505,
+       "coverage_minus_union_count": 0.931,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.948392,
+       "coverage_minus_union_count": 0.9338,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "chapman",
+      "ll_sa_hom_at_dispersion_1"
+     ]
+    },
+    "/record/at[3]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0
+      },
+      "union_count": {
+       "coverage": 0.013749
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom_at_the_runs_dispersion": {
+       "coverage": 0.986179,
+       "coverage_minus_union_count": 0.9724,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_at_dispersion_1": {
+       "coverage": 0.942725,
+       "coverage_minus_union_count": 0.929,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.939251,
+       "coverage_minus_union_count": 0.9255,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "chapman",
+      "ll_sa_hom_at_dispersion_1"
+     ]
+    },
+    "/record/at[4]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0
+      },
+      "union_count": {
+       "coverage": 0.013727
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom_at_the_runs_dispersion": {
+       "coverage": 0.986122,
+       "coverage_minus_union_count": 0.9724,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_at_dispersion_1": {
+       "coverage": 0.942561,
+       "coverage_minus_union_count": 0.9288,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.938913,
+       "coverage_minus_union_count": 0.9252,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "chapman",
+      "ll_sa_hom_at_dispersion_1"
+     ]
+    },
+    "/record/at[5]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0
+      },
+      "union_count": {
+       "coverage": 0.01319
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom_at_the_runs_dispersion": {
+       "coverage": 0.984182,
+       "coverage_minus_union_count": 0.971,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_at_dispersion_1": {
+       "coverage": 0.936897,
+       "coverage_minus_union_count": 0.9237,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.928897,
+       "coverage_minus_union_count": 0.9157,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "chapman",
+      "ll_sa_hom_at_dispersion_1"
+     ]
+    },
+    "/record/at[6]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0
+      },
+      "union_count": {
+       "coverage": 0.012989
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom_at_the_runs_dispersion": {
+       "coverage": 0.983161,
+       "coverage_minus_union_count": 0.9702,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_at_dispersion_1": {
+       "coverage": 0.933889,
+       "coverage_minus_union_count": 0.9209,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.924219,
+       "coverage_minus_union_count": 0.9112,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "chapman",
+      "ll_sa_hom_at_dispersion_1"
+     ]
+    },
+    "/record/at[7]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0
+      },
+      "union_count": {
+       "coverage": 0.012657
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom_at_the_runs_dispersion": {
+       "coverage": 0.981067,
+       "coverage_minus_union_count": 0.9684,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_at_dispersion_1": {
+       "coverage": 0.927762,
+       "coverage_minus_union_count": 0.9151,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.915284,
+       "coverage_minus_union_count": 0.9026,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "chapman",
+      "ll_sa_hom_at_dispersion_1"
+     ]
+    },
+    "/record/at[8]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0
+      },
+      "union_count": {
+       "coverage": 0.012327
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom_at_the_runs_dispersion": {
+       "coverage": 0.978402,
+       "coverage_minus_union_count": 0.9661,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_at_dispersion_1": {
+       "coverage": 0.920083,
+       "coverage_minus_union_count": 0.9078,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.904732,
+       "coverage_minus_union_count": 0.8924,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "chapman",
+      "ll_sa_hom_at_dispersion_1"
+     ]
+    },
+    "/record/at[9]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0
+      },
+      "union_count": {
+       "coverage": 0.011731
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom_at_the_runs_dispersion": {
+       "coverage": 0.971743,
+       "coverage_minus_union_count": 0.96,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_at_dispersion_1": {
+       "coverage": 0.901612,
+       "coverage_minus_union_count": 0.8899,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.880848,
+       "coverage_minus_union_count": 0.8691,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "chapman",
+      "ll_sa_hom_at_dispersion_1"
+     ]
+    },
+    "/record/at[10]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0
+      },
+      "union_count": {
+       "coverage": 0.011193
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom_at_the_runs_dispersion": {
+       "coverage": 0.963031,
+       "coverage_minus_union_count": 0.9518,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_at_dispersion_1": {
+       "coverage": 0.878913,
+       "coverage_minus_union_count": 0.8677,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.853013,
+       "coverage_minus_union_count": 0.8418,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "chapman",
+      "ll_sa_hom_at_dispersion_1"
+     ]
+    },
+    "/record/at[11]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0
+      },
+      "union_count": {
+       "coverage": 0.010263
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom_at_the_runs_dispersion": {
+       "coverage": 0.938872,
+       "coverage_minus_union_count": 0.9286,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_at_dispersion_1": {
+       "coverage": 0.822727,
+       "coverage_minus_union_count": 0.8125,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.787656,
+       "coverage_minus_union_count": 0.7774,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "chapman",
+      "ll_sa_hom_at_dispersion_1",
+      "ll_sa_hom_at_the_runs_dispersion"
+     ]
+    },
+    "/record/at[12]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0
+      },
+      "union_count": {
+       "coverage": 0.008844
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom_at_the_runs_dispersion": {
+       "coverage": 0.862481,
+       "coverage_minus_union_count": 0.8536,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_at_dispersion_1": {
+       "coverage": 0.682978,
+       "coverage_minus_union_count": 0.6741,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.636186,
+       "coverage_minus_union_count": 0.6273,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "chapman",
+      "ll_sa_hom_at_dispersion_1",
+      "ll_sa_hom_at_the_runs_dispersion"
+     ]
+    },
+    "/record/at[13]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0
+      },
+      "union_count": {
+       "coverage": 0.006775
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom_at_the_runs_dispersion": {
+       "coverage": 0.579776,
+       "coverage_minus_union_count": 0.573,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_at_dispersion_1": {
+       "coverage": 0.359307,
+       "coverage_minus_union_count": 0.3525,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.319667,
+       "coverage_minus_union_count": 0.3129,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "chapman",
+      "ll_sa_hom_at_dispersion_1",
+      "ll_sa_hom_at_the_runs_dispersion"
+     ]
+    },
+    "/blocks/both_lists[0]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 56.3585
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -22.221,
+       "rmse": 22.6828
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.221,
+       "rmse": 22.6828
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.947213,
+       "coverage_minus_union_count": 0.9472,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.947213,
+       "coverage_minus_union_count": 0.9472,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.94295,
+       "coverage_minus_union_count": 0.9429,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.989298,
+       "coverage_minus_union_count": 0.9893,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/blocks/both_lists[1]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 56.3585
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -24.275,
+       "rmse": 24.7342
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -24.275,
+       "rmse": 24.7342
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.882366,
+       "coverage_minus_union_count": 0.8824,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.882366,
+       "coverage_minus_union_count": 0.8824,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.852468,
+       "coverage_minus_union_count": 0.8525,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.965436,
+       "coverage_minus_union_count": 0.9654,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/blocks/both_lists[2]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 56.3585
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -22.6139,
+       "rmse": 23.0752
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.6139,
+       "rmse": 23.0752
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.941805,
+       "coverage_minus_union_count": 0.9418,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.941805,
+       "coverage_minus_union_count": 0.9418,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.932575,
+       "coverage_minus_union_count": 0.9326,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.987499,
+       "coverage_minus_union_count": 0.9875,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/blocks/both_lists[3]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -56.112,
+       "rmse": 56.9379
+      },
+      "union_count": {
+       "coverage": 1e-05,
+       "unbounded_rate": 0.0,
+       "bias": -22.2877,
+       "rmse": 23.2022
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.2877,
+       "rmse": 23.2022
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.829688,
+       "coverage_minus_union_count": 0.8297,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.829688,
+       "coverage_minus_union_count": 0.8297,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.831288,
+       "coverage_minus_union_count": 0.8313,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.929106,
+       "coverage_minus_union_count": 0.9291,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled_by_the_block": {
+       "coverage": 0.947212,
+       "coverage_minus_union_count": 0.9472,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled",
+      "ll_sa_hom_scaled_by_the_block"
+     ]
+    },
+    "/blocks/both_lists[4]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -56.112,
+       "rmse": 56.9379
+      },
+      "union_count": {
+       "coverage": 3e-06,
+       "unbounded_rate": 0.0,
+       "bias": -24.3479,
+       "rmse": 25.258
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -24.3479,
+       "rmse": 25.258
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.773406,
+       "coverage_minus_union_count": 0.7734,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.773406,
+       "coverage_minus_union_count": 0.7734,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.753192,
+       "coverage_minus_union_count": 0.7532,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.890956,
+       "coverage_minus_union_count": 0.891,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled_by_the_block": {
+       "coverage": 0.91501,
+       "coverage_minus_union_count": 0.915,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled",
+      "ll_sa_hom_scaled_by_the_block"
+     ]
+    },
+    "/blocks/both_lists[5]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -56.112,
+       "rmse": 56.9379
+      },
+      "union_count": {
+       "coverage": 8e-06,
+       "unbounded_rate": 0.0,
+       "bias": -22.6818,
+       "rmse": 23.5955
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.6818,
+       "rmse": 23.5955
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.824719,
+       "coverage_minus_union_count": 0.8247,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.824719,
+       "coverage_minus_union_count": 0.8247,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.821722,
+       "coverage_minus_union_count": 0.8217,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.925826,
+       "coverage_minus_union_count": 0.9258,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled_by_the_block": {
+       "coverage": 0.944484,
+       "coverage_minus_union_count": 0.9445,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled",
+      "ll_sa_hom_scaled_by_the_block"
+     ]
+    },
+    "/blocks/both_lists[6]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 57.1784
+      },
+      "union_count": {
+       "coverage": 0.000469,
+       "unbounded_rate": 0.0,
+       "bias": -22.221,
+       "rmse": 23.5793
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.221,
+       "rmse": 23.5793
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.733928,
+       "coverage_minus_union_count": 0.7335,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.733928,
+       "coverage_minus_union_count": 0.7335,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.740773,
+       "coverage_minus_union_count": 0.7403,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.857749,
+       "coverage_minus_union_count": 0.8573,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled_by_the_block": {
+       "coverage": 0.94608,
+       "coverage_minus_union_count": 0.9456,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled",
+      "ll_sa_hom_scaled_by_the_block"
+     ]
+    },
+    "/blocks/both_lists[7]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 57.1784
+      },
+      "union_count": {
+       "coverage": 0.000224,
+       "unbounded_rate": 0.0,
+       "bias": -24.275,
+       "rmse": 25.628
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -24.275,
+       "rmse": 25.628
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.692126,
+       "coverage_minus_union_count": 0.6919,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.692126,
+       "coverage_minus_union_count": 0.6919,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.681077,
+       "coverage_minus_union_count": 0.6809,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.823054,
+       "coverage_minus_union_count": 0.8228,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled_by_the_block": {
+       "coverage": 0.924377,
+       "coverage_minus_union_count": 0.9242,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled",
+      "ll_sa_hom_scaled_by_the_block"
+     ]
+    },
+    "/blocks/both_lists[8]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 57.1784
+      },
+      "union_count": {
+       "coverage": 0.000407,
+       "unbounded_rate": 0.0,
+       "bias": -22.6139,
+       "rmse": 23.9713
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.6139,
+       "rmse": 23.9713
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.730222,
+       "coverage_minus_union_count": 0.7298,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.730222,
+       "coverage_minus_union_count": 0.7298,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.733351,
+       "coverage_minus_union_count": 0.7329,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.854769,
+       "coverage_minus_union_count": 0.8544,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled_by_the_block": {
+       "coverage": 0.944198,
+       "coverage_minus_union_count": 0.9438,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled",
+      "ll_sa_hom_scaled_by_the_block"
+     ]
+    },
+    "/blocks/both_lists[9]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.776,
+       "rmse": 57.4159
+      },
+      "union_count": {
+       "coverage": 0.003241,
+       "unbounded_rate": 0.0,
+       "bias": -22.1542,
+       "rmse": 23.9481
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.1542,
+       "rmse": 23.9481
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.659581,
+       "coverage_minus_union_count": 0.6563,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.659581,
+       "coverage_minus_union_count": 0.6563,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.672511,
+       "coverage_minus_union_count": 0.6693,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.79204,
+       "coverage_minus_union_count": 0.7888,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled_by_the_block": {
+       "coverage": 0.944327,
+       "coverage_minus_union_count": 0.9411,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled",
+      "ll_sa_hom_scaled_by_the_block"
+     ]
+    },
+    "/blocks/both_lists[10]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.776,
+       "rmse": 57.4159
+      },
+      "union_count": {
+       "coverage": 0.001869,
+       "unbounded_rate": 0.0,
+       "bias": -24.2021,
+       "rmse": 25.9903
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -24.2021,
+       "rmse": 25.9903
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.627485,
+       "coverage_minus_union_count": 0.6256,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.627485,
+       "coverage_minus_union_count": 0.6256,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.627485,
+       "coverage_minus_union_count": 0.6256,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.762367,
+       "coverage_minus_union_count": 0.7605,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled_by_the_block": {
+       "coverage": 0.928049,
+       "coverage_minus_union_count": 0.9262,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled",
+      "ll_sa_hom_scaled_by_the_block"
+     ]
+    },
+    "/blocks/both_lists[11]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.776,
+       "rmse": 57.4159
+      },
+      "union_count": {
+       "coverage": 0.002918,
+       "unbounded_rate": 0.0,
+       "bias": -22.546,
+       "rmse": 24.3389
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.546,
+       "rmse": 24.3389
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.656685,
+       "coverage_minus_union_count": 0.6538,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.656685,
+       "coverage_minus_union_count": 0.6538,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.666983,
+       "coverage_minus_union_count": 0.6641,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.789449,
+       "coverage_minus_union_count": 0.7865,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled_by_the_block": {
+       "coverage": 0.942912,
+       "coverage_minus_union_count": 0.94,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled",
+      "ll_sa_hom_scaled_by_the_block"
+     ]
+    },
+    "/blocks/both_lists[12]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 3.4e-05,
+       "unbounded_rate": 0.0,
+       "bias": -56.448,
+       "rmse": 58.8911
+      },
+      "union_count": {
+       "coverage": 0.020913,
+       "unbounded_rate": 0.0,
+       "bias": -22.4211,
+       "rmse": 25.0651
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.4211,
+       "rmse": 25.0651
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.561577,
+       "coverage_minus_union_count": 0.5407,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.561577,
+       "coverage_minus_union_count": 0.5407,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.572451,
+       "coverage_minus_union_count": 0.5515,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.689402,
+       "coverage_minus_union_count": 0.6685,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled_by_the_block": {
+       "coverage": 0.939809,
+       "coverage_minus_union_count": 0.9189,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled",
+      "ll_sa_hom_scaled_by_the_block"
+     ]
+    },
+    "/blocks/both_lists[13]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 3.4e-05,
+       "unbounded_rate": 0.0,
+       "bias": -56.448,
+       "rmse": 58.8911
+      },
+      "union_count": {
+       "coverage": 0.014426,
+       "unbounded_rate": 0.0,
+       "bias": -24.4937,
+       "rmse": 27.1328
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -24.4937,
+       "rmse": 27.1328
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.541926,
+       "coverage_minus_union_count": 0.5275,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.541926,
+       "coverage_minus_union_count": 0.5275,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.542912,
+       "coverage_minus_union_count": 0.5285,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.668188,
+       "coverage_minus_union_count": 0.6538,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled_by_the_block": {
+       "coverage": 0.929669,
+       "coverage_minus_union_count": 0.9152,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled",
+      "ll_sa_hom_scaled_by_the_block"
+     ]
+    },
+    "/blocks/both_lists[14]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 3.4e-05,
+       "unbounded_rate": 0.0,
+       "bias": -56.448,
+       "rmse": 58.8911
+      },
+      "union_count": {
+       "coverage": 0.019483,
+       "unbounded_rate": 0.0,
+       "bias": -22.8176,
+       "rmse": 25.4608
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.8176,
+       "rmse": 25.4608
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.559912,
+       "coverage_minus_union_count": 0.5404,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.559912,
+       "coverage_minus_union_count": 0.5404,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.568815,
+       "coverage_minus_union_count": 0.5493,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.687551,
+       "coverage_minus_union_count": 0.6681,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled_by_the_block": {
+       "coverage": 0.93902,
+       "coverage_minus_union_count": 0.9195,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled",
+      "ll_sa_hom_scaled_by_the_block"
+     ]
+    },
+    "/blocks/both_lists[15]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.001108,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 59.5705
+      },
+      "union_count": {
+       "coverage": 0.077674,
+       "unbounded_rate": 0.0,
+       "bias": -22.221,
+       "rmse": 26.0848
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.221,
+       "rmse": 26.0848
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.465645,
+       "coverage_minus_union_count": 0.388,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.465645,
+       "coverage_minus_union_count": 0.388,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.485801,
+       "coverage_minus_union_count": 0.4081,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.580872,
+       "coverage_minus_union_count": 0.5032,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled_by_the_block": {
+       "coverage": 0.932458,
+       "coverage_minus_union_count": 0.8548,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled",
+      "ll_sa_hom_scaled_by_the_block"
+     ]
+    },
+    "/blocks/both_lists[16]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.001108,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 59.5705
+      },
+      "union_count": {
+       "coverage": 0.060774,
+       "unbounded_rate": 0.0,
+       "bias": -24.275,
+       "rmse": 28.1394
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -24.275,
+       "rmse": 28.1394
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.453242,
+       "coverage_minus_union_count": 0.3925,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.453242,
+       "coverage_minus_union_count": 0.3925,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.468329,
+       "coverage_minus_union_count": 0.4076,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.566625,
+       "coverage_minus_union_count": 0.5059,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled_by_the_block": {
+       "coverage": 0.925756,
+       "coverage_minus_union_count": 0.865,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled",
+      "ll_sa_hom_scaled_by_the_block"
+     ]
+    },
+    "/blocks/both_lists[17]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.001108,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 59.5705
+      },
+      "union_count": {
+       "coverage": 0.074122,
+       "unbounded_rate": 0.0,
+       "bias": -22.6139,
+       "rmse": 26.4781
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.6139,
+       "rmse": 26.4781
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.464503,
+       "coverage_minus_union_count": 0.3904,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.464503,
+       "coverage_minus_union_count": 0.3904,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.483684,
+       "coverage_minus_union_count": 0.4096,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.579538,
+       "coverage_minus_union_count": 0.5054,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled_by_the_block": {
+       "coverage": 0.931955,
+       "coverage_minus_union_count": 0.8578,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled",
+      "ll_sa_hom_scaled_by_the_block"
+     ]
+    },
+    "/blocks/first_list_alone[0]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 56.3585
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -22.221,
+       "rmse": 22.6828
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.221,
+       "rmse": 22.6828
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.947213,
+       "coverage_minus_union_count": 0.9472,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.947213,
+       "coverage_minus_union_count": 0.9472,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.94295,
+       "coverage_minus_union_count": 0.9429,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.989298,
+       "coverage_minus_union_count": 0.9893,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/blocks/first_list_alone[1]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 56.3585
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -24.275,
+       "rmse": 24.7342
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -24.275,
+       "rmse": 24.7342
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.882366,
+       "coverage_minus_union_count": 0.8824,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.882366,
+       "coverage_minus_union_count": 0.8824,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.852468,
+       "coverage_minus_union_count": 0.8525,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.965436,
+       "coverage_minus_union_count": 0.9654,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/blocks/first_list_alone[2]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 56.3585
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -22.6139,
+       "rmse": 23.0752
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.6139,
+       "rmse": 23.0752
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.941805,
+       "coverage_minus_union_count": 0.9418,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.941805,
+       "coverage_minus_union_count": 0.9418,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.932575,
+       "coverage_minus_union_count": 0.9326,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.987499,
+       "coverage_minus_union_count": 0.9875,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/blocks/first_list_alone[3]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 57.1784
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -22.221,
+       "rmse": 23.0043
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.221,
+       "rmse": 23.0043
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.946902,
+       "coverage_minus_union_count": 0.9469,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.946902,
+       "coverage_minus_union_count": 0.9469,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.942608,
+       "coverage_minus_union_count": 0.9426,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.989322,
+       "coverage_minus_union_count": 0.9893,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/blocks/first_list_alone[4]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 57.1784
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -24.275,
+       "rmse": 25.086
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -24.275,
+       "rmse": 25.086
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.88195,
+       "coverage_minus_union_count": 0.882,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.88195,
+       "coverage_minus_union_count": 0.882,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.852086,
+       "coverage_minus_union_count": 0.8521,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.965586,
+       "coverage_minus_union_count": 0.9656,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/blocks/first_list_alone[5]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 57.1784
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -22.6139,
+       "rmse": 23.4025
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.6139,
+       "rmse": 23.4025
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.941445,
+       "coverage_minus_union_count": 0.9414,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.941445,
+       "coverage_minus_union_count": 0.9414,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.932194,
+       "coverage_minus_union_count": 0.9322,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.987525,
+       "coverage_minus_union_count": 0.9875,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/blocks/first_list_alone[6]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.001108,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 59.5705
+      },
+      "union_count": {
+       "coverage": 0.001198,
+       "unbounded_rate": 0.0,
+       "bias": -22.221,
+       "rmse": 23.9428
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.221,
+       "rmse": 23.9428
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.946378,
+       "coverage_minus_union_count": 0.9452,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.946378,
+       "coverage_minus_union_count": 0.9452,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.941992,
+       "coverage_minus_union_count": 0.9408,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.989233,
+       "coverage_minus_union_count": 0.988,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/blocks/first_list_alone[7]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.001108,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 59.5705
+      },
+      "union_count": {
+       "coverage": 0.001159,
+       "unbounded_rate": 0.0,
+       "bias": -24.275,
+       "rmse": 26.1131
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -24.275,
+       "rmse": 26.1131
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.881947,
+       "coverage_minus_union_count": 0.8808,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.881947,
+       "coverage_minus_union_count": 0.8808,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.852366,
+       "coverage_minus_union_count": 0.8512,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.965737,
+       "coverage_minus_union_count": 0.9646,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/blocks/first_list_alone[8]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.001108,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 59.5705
+      },
+      "union_count": {
+       "coverage": 0.001189,
+       "unbounded_rate": 0.0,
+       "bias": -22.6139,
+       "rmse": 24.3579
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.6139,
+       "rmse": 24.3579
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.940905,
+       "coverage_minus_union_count": 0.9397,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.940905,
+       "coverage_minus_union_count": 0.9397,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.931625,
+       "coverage_minus_union_count": 0.9304,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.987438,
+       "coverage_minus_union_count": 0.9862,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/blocks/first_list_alone[9]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.191034,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 69.6557
+      },
+      "union_count": {
+       "coverage": 0.191034,
+       "unbounded_rate": 0.0,
+       "bias": -22.221,
+       "rmse": 27.9082
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.221,
+       "rmse": 27.9082
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.957096,
+       "coverage_minus_union_count": 0.7661,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.957096,
+       "coverage_minus_union_count": 0.7661,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.953836,
+       "coverage_minus_union_count": 0.7628,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.991227,
+       "coverage_minus_union_count": 0.8002,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": []
+    },
+    "/blocks/first_list_alone[10]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.191034,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 69.6557
+      },
+      "union_count": {
+       "coverage": 0.191034,
+       "unbounded_rate": 0.0,
+       "bias": -24.275,
+       "rmse": 30.4512
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -24.275,
+       "rmse": 30.4512
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.900744,
+       "coverage_minus_union_count": 0.7097,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.900744,
+       "coverage_minus_union_count": 0.7097,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.87535,
+       "coverage_minus_union_count": 0.6843,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.970227,
+       "coverage_minus_union_count": 0.7792,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/blocks/first_list_alone[11]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.191034,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 69.6557
+      },
+      "union_count": {
+       "coverage": 0.191034,
+       "unbounded_rate": 0.0,
+       "bias": -22.6139,
+       "rmse": 28.3947
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.6139,
+       "rmse": 28.3947
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.952587,
+       "coverage_minus_union_count": 0.7616,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.952587,
+       "coverage_minus_union_count": 0.7616,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.945026,
+       "coverage_minus_union_count": 0.754,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.989726,
+       "coverage_minus_union_count": 0.7987,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "chapman"
+     ]
+    },
+    "/blocks/one_burst[0]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -30.0,
+       "rmse": 30.0
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -11.916,
+       "rmse": 12.2137
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -11.916,
+       "rmse": 12.2137
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.945982,
+       "coverage_minus_union_count": 0.946,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.945982,
+       "coverage_minus_union_count": 0.946,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.940997,
+       "coverage_minus_union_count": 0.941,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.988823,
+       "coverage_minus_union_count": 0.9888,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/blocks/one_burst[1]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -30.0,
+       "rmse": 30.0
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -13.1236,
+       "rmse": 13.402
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -13.1236,
+       "rmse": 13.402
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.898788,
+       "coverage_minus_union_count": 0.8988,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.898788,
+       "coverage_minus_union_count": 0.8988,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.874592,
+       "coverage_minus_union_count": 0.8746,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.972048,
+       "coverage_minus_union_count": 0.972,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/blocks/one_burst[2]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -30.0,
+       "rmse": 30.0
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -12.1466,
+       "rmse": 12.4406
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -12.1466,
+       "rmse": 12.4406
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.941029,
+       "coverage_minus_union_count": 0.941,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.941029,
+       "coverage_minus_union_count": 0.941,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.932301,
+       "coverage_minus_union_count": 0.9323,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.987198,
+       "coverage_minus_union_count": 0.9872,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/blocks/one_burst[3]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -53.0,
+       "rmse": 53.0
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -21.0516,
+       "rmse": 21.3509
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -21.0516,
+       "rmse": 21.3509
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.947531,
+       "coverage_minus_union_count": 0.9475,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.947531,
+       "coverage_minus_union_count": 0.9475,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.942667,
+       "coverage_minus_union_count": 0.9427,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.989358,
+       "coverage_minus_union_count": 0.9894,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/blocks/one_burst[4]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -53.0,
+       "rmse": 53.0
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -23.0188,
+       "rmse": 23.2999
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -23.0188,
+       "rmse": 23.2999
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.885003,
+       "coverage_minus_union_count": 0.885,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.885003,
+       "coverage_minus_union_count": 0.885,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.854773,
+       "coverage_minus_union_count": 0.8548,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.966542,
+       "coverage_minus_union_count": 0.9665,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/blocks/one_burst[5]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -53.0,
+       "rmse": 53.0
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -21.4278,
+       "rmse": 21.7236
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -21.4278,
+       "rmse": 21.7236
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.942263,
+       "coverage_minus_union_count": 0.9423,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.942263,
+       "coverage_minus_union_count": 0.9423,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.932525,
+       "coverage_minus_union_count": 0.9325,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.987623,
+       "coverage_minus_union_count": 0.9876,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/blocks/one_burst[6]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -84.0,
+       "rmse": 84.0
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -33.3648,
+       "rmse": 33.6649
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -33.3648,
+       "rmse": 33.6649
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.948285,
+       "coverage_minus_union_count": 0.9483,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.948285,
+       "coverage_minus_union_count": 0.9483,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.943779,
+       "coverage_minus_union_count": 0.9438,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.989613,
+       "coverage_minus_union_count": 0.9896,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/blocks/one_burst[7]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -84.0,
+       "rmse": 84.0
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -36.1289,
+       "rmse": 36.4128
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -36.1289,
+       "rmse": 36.4128
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.868759,
+       "coverage_minus_union_count": 0.8688,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.868759,
+       "coverage_minus_union_count": 0.8688,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.832903,
+       "coverage_minus_union_count": 0.8329,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.959648,
+       "coverage_minus_union_count": 0.9596,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/blocks/one_burst[8]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -84.0,
+       "rmse": 84.0
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -33.8947,
+       "rmse": 34.1916
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -33.8947,
+       "rmse": 34.1916
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.942517,
+       "coverage_minus_union_count": 0.9425,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.942517,
+       "coverage_minus_union_count": 0.9425,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.931991,
+       "coverage_minus_union_count": 0.932,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.987678,
+       "coverage_minus_union_count": 0.9877,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/mnar/rows[0]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -56.2903,
+       "rmse": 56.7043
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -22.4529,
+       "rmse": 22.9144
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.4529,
+       "rmse": 22.9144
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.946702,
+       "coverage_minus_union_count": 0.9467,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.946702,
+       "coverage_minus_union_count": 0.9467,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.941773,
+       "coverage_minus_union_count": 0.9418,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.989127,
+       "coverage_minus_union_count": 0.9891,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/mnar/rows[1]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -56.6366,
+       "rmse": 57.0501
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -22.6848,
+       "rmse": 23.146
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.6848,
+       "rmse": 23.146
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.946148,
+       "coverage_minus_union_count": 0.9461,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.946148,
+       "coverage_minus_union_count": 0.9461,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.940564,
+       "coverage_minus_union_count": 0.9406,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.988943,
+       "coverage_minus_union_count": 0.9889,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/mnar/rows[2]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -57.3293,
+       "rmse": 57.7417
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -23.1486,
+       "rmse": 23.6092
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -23.1486,
+       "rmse": 23.6092
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.94492,
+       "coverage_minus_union_count": 0.9449,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.94492,
+       "coverage_minus_union_count": 0.9449,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.938055,
+       "coverage_minus_union_count": 0.9381,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.988534,
+       "coverage_minus_union_count": 0.9885,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/mnar/rows[3]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -58.0219,
+       "rmse": 58.4333
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -23.6124,
+       "rmse": 24.0724
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -23.6124,
+       "rmse": 24.0724
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.943547,
+       "coverage_minus_union_count": 0.9435,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.943547,
+       "coverage_minus_union_count": 0.9435,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.935438,
+       "coverage_minus_union_count": 0.9354,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.988076,
+       "coverage_minus_union_count": 0.9881,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/mnar/rows[4]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -59.4072,
+       "rmse": 59.8166
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -24.54,
+       "rmse": 24.9988
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -24.54,
+       "rmse": 24.9988
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.940425,
+       "coverage_minus_union_count": 0.9404,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.940425,
+       "coverage_minus_union_count": 0.9404,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.929933,
+       "coverage_minus_union_count": 0.9299,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.987027,
+       "coverage_minus_union_count": 0.987,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/mnar/rows[5]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -61.4851,
+       "rmse": 61.8915
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -25.9314,
+       "rmse": 26.3884
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -25.9314,
+       "rmse": 26.3884
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.935012,
+       "coverage_minus_union_count": 0.935,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.935012,
+       "coverage_minus_union_count": 0.935,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.921185,
+       "coverage_minus_union_count": 0.9212,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.985184,
+       "coverage_minus_union_count": 0.9852,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/mnar/rows[6]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -56.6366,
+       "rmse": 57.0501
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -22.7891,
+       "rmse": 23.2503
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.7891,
+       "rmse": 23.2503
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.944817,
+       "coverage_minus_union_count": 0.9448,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.944817,
+       "coverage_minus_union_count": 0.9448,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.937916,
+       "coverage_minus_union_count": 0.9379,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.988502,
+       "coverage_minus_union_count": 0.9885,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/mnar/rows[7]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -57.3293,
+       "rmse": 57.7417
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -23.3573,
+       "rmse": 23.8177
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -23.3573,
+       "rmse": 23.8177
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.941639,
+       "coverage_minus_union_count": 0.9416,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.941639,
+       "coverage_minus_union_count": 0.9416,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.932163,
+       "coverage_minus_union_count": 0.9322,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.987439,
+       "coverage_minus_union_count": 0.9874,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/mnar/rows[8]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -58.7146,
+       "rmse": 59.125
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -24.4937,
+       "rmse": 24.9526
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -24.4937,
+       "rmse": 24.9526
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.933106,
+       "coverage_minus_union_count": 0.9331,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.933106,
+       "coverage_minus_union_count": 0.9331,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.918629,
+       "coverage_minus_union_count": 0.9186,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.984531,
+       "coverage_minus_union_count": 0.9845,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/mnar/rows[9]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -60.0998,
+       "rmse": 60.5082
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -25.6301,
+       "rmse": 26.0875
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -25.6301,
+       "rmse": 26.0875
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.92192,
+       "coverage_minus_union_count": 0.9219,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.92192,
+       "coverage_minus_union_count": 0.9219,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.902599,
+       "coverage_minus_union_count": 0.9026,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.980585,
+       "coverage_minus_union_count": 0.9806,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/mnar/rows[10]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -62.8704,
+       "rmse": 63.2747
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -27.9028,
+       "rmse": 28.3572
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -27.9028,
+       "rmse": 28.3572
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.892673,
+       "coverage_minus_union_count": 0.8927,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.892673,
+       "coverage_minus_union_count": 0.8927,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.864073,
+       "coverage_minus_union_count": 0.8641,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.969566,
+       "coverage_minus_union_count": 0.9696,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/mnar/rows[11]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -67.0262,
+       "rmse": 67.4244
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -31.3119,
+       "rmse": 31.7617
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -31.3119,
+       "rmse": 31.7617
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.835405,
+       "coverage_minus_union_count": 0.8354,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.835405,
+       "coverage_minus_union_count": 0.8354,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.794153,
+       "coverage_minus_union_count": 0.7942,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.945219,
+       "coverage_minus_union_count": 0.9452,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled"
+     ]
+    },
+    "/mnar/rows[12]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -56.983,
+       "rmse": 57.3959
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -23.2298,
+       "rmse": 23.6904
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -23.2298,
+       "rmse": 23.6904
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.94059,
+       "coverage_minus_union_count": 0.9406,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.94059,
+       "coverage_minus_union_count": 0.9406,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.930438,
+       "coverage_minus_union_count": 0.9304,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.987088,
+       "coverage_minus_union_count": 0.9871,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/mnar/rows[13]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -58.0219,
+       "rmse": 58.4333
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -24.2387,
+       "rmse": 24.6979
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -24.2387,
+       "rmse": 24.6979
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.929889,
+       "coverage_minus_union_count": 0.9299,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.929889,
+       "coverage_minus_union_count": 0.9299,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.914017,
+       "coverage_minus_union_count": 0.914,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.983413,
+       "coverage_minus_union_count": 0.9834,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/mnar/rows[14]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -60.0998,
+       "rmse": 60.5082
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -26.2564,
+       "rmse": 26.713
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -26.2564,
+       "rmse": 26.713
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.897075,
+       "coverage_minus_union_count": 0.8971,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.897075,
+       "coverage_minus_union_count": 0.8971,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.87008,
+       "coverage_minus_union_count": 0.8701,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.971284,
+       "coverage_minus_union_count": 0.9713,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/mnar/rows[15]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -62.1778,
+       "rmse": 62.5831
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -28.2741,
+       "rmse": 28.728
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -28.2741,
+       "rmse": 28.728
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.850387,
+       "coverage_minus_union_count": 0.8504,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.850387,
+       "coverage_minus_union_count": 0.8504,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.81278,
+       "coverage_minus_union_count": 0.8128,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.951894,
+       "coverage_minus_union_count": 0.9519,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/mnar/rows[16]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -66.3336,
+       "rmse": 66.7328
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -32.3095,
+       "rmse": 32.7578
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -32.3095,
+       "rmse": 32.7578
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.723961,
+       "coverage_minus_union_count": 0.724,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.723961,
+       "coverage_minus_union_count": 0.724,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.668833,
+       "coverage_minus_union_count": 0.6688,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.887742,
+       "coverage_minus_union_count": 0.8877,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled"
+     ]
+    },
+    "/mnar/rows[17]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -72.5674,
+       "rmse": 72.9574
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -38.3626,
+       "rmse": 38.8024
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -38.3626,
+       "rmse": 38.8024
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.49683,
+       "coverage_minus_union_count": 0.4968,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.49683,
+       "coverage_minus_union_count": 0.4968,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.432337,
+       "coverage_minus_union_count": 0.4323,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.729961,
+       "coverage_minus_union_count": 0.73,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled"
+     ]
+    },
+    "/mnar/rows[18]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -57.3293,
+       "rmse": 57.7417
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -23.7749,
+       "rmse": 24.2347
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -23.7749,
+       "rmse": 24.2347
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.932388,
+       "coverage_minus_union_count": 0.9324,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.932388,
+       "coverage_minus_union_count": 0.9324,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.917724,
+       "coverage_minus_union_count": 0.9177,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.984284,
+       "coverage_minus_union_count": 0.9843,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/mnar/rows[19]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -58.7146,
+       "rmse": 59.125
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -25.3287,
+       "rmse": 25.7866
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -25.3287,
+       "rmse": 25.7866
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.904419,
+       "coverage_minus_union_count": 0.9044,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.904419,
+       "coverage_minus_union_count": 0.9044,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.879656,
+       "coverage_minus_union_count": 0.8797,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.974109,
+       "coverage_minus_union_count": 0.9741,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/mnar/rows[20]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -61.4851,
+       "rmse": 61.8915
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -28.4365,
+       "rmse": 28.8902
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -28.4365,
+       "rmse": 28.8902
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.811826,
+       "coverage_minus_union_count": 0.8118,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.811826,
+       "coverage_minus_union_count": 0.8118,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.768058,
+       "coverage_minus_union_count": 0.7681,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.93407,
+       "coverage_minus_union_count": 0.9341,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled"
+     ]
+    },
+    "/mnar/rows[21]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -64.2557,
+       "rmse": 64.6579
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -31.5443,
+       "rmse": 31.9938
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -31.5443,
+       "rmse": 31.9938
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.679556,
+       "coverage_minus_union_count": 0.6796,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.679556,
+       "coverage_minus_union_count": 0.6796,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.621593,
+       "coverage_minus_union_count": 0.6216,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.861153,
+       "coverage_minus_union_count": 0.8612,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled"
+     ]
+    },
+    "/mnar/rows[22]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -69.7968,
+       "rmse": 70.1909
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -37.7599,
+       "rmse": 38.2006
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -37.7599,
+       "rmse": 38.2006
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.377427,
+       "coverage_minus_union_count": 0.3774,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.377427,
+       "coverage_minus_union_count": 0.3774,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.318092,
+       "coverage_minus_union_count": 0.3181,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.620625,
+       "coverage_minus_union_count": 0.6206,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled"
+     ]
+    },
+    "/mnar/rows[23]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -78.1085,
+       "rmse": 78.4903
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -47.0833,
+       "rmse": 47.5106
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -47.0833,
+       "rmse": 47.5106
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.087421,
+       "coverage_minus_union_count": 0.0874,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.087421,
+       "coverage_minus_union_count": 0.0874,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.063939,
+       "coverage_minus_union_count": 0.0639,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.231687,
+       "coverage_minus_union_count": 0.2317,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled"
+     ]
+    },
+    "/mixtures/independent": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 56.3585
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -22.221,
+       "rmse": 22.6828
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.221,
+       "rmse": 22.6828
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.947213,
+       "coverage_minus_union_count": 0.9472,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.947213,
+       "coverage_minus_union_count": 0.9472,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.94295,
+       "coverage_minus_union_count": 0.9429,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.989298,
+       "coverage_minus_union_count": 0.9893,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom"
+     ]
+    },
+    "/mixtures/kinds[0]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 56.3585
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -26.8301,
+       "rmse": 27.286
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -26.8301,
+       "rmse": 27.286
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.673308,
+       "coverage_minus_union_count": 0.6733,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.673308,
+       "coverage_minus_union_count": 0.6733,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.617418,
+       "coverage_minus_union_count": 0.6174,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.857064,
+       "coverage_minus_union_count": 0.8571,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled"
+     ]
+    },
+    "/mixtures/kinds[1]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 56.3585
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -30.1362,
+       "rmse": 30.5876
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -30.1362,
+       "rmse": 30.5876
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.301369,
+       "coverage_minus_union_count": 0.3014,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.301369,
+       "coverage_minus_union_count": 0.3014,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.251267,
+       "coverage_minus_union_count": 0.2513,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.538078,
+       "coverage_minus_union_count": 0.5381,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled"
+     ]
+    },
+    "/mixtures/kinds[2]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 56.3585
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -34.6824,
+       "rmse": 35.1274
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -34.6824,
+       "rmse": 35.1274
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "ll_sa_hom": {
+       "coverage": 0.031486,
+       "coverage_minus_union_count": 0.0315,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "anchor_g1": {
+       "coverage": 0.031486,
+       "coverage_minus_union_count": 0.0315,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "chapman": {
+       "coverage": 0.022346,
+       "coverage_minus_union_count": 0.0223,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_scaled": {
+       "coverage": 0.106448,
+       "coverage_minus_union_count": 0.1064,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "anchor_g1",
+      "chapman",
+      "ll_sa_hom",
+      "ll_sa_hom_scaled"
+     ]
+    }
+   }
   },
   "robustness/two-list-dependence.json": {
    "nominal": 0.95,
