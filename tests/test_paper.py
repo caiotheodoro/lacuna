@@ -2201,7 +2201,7 @@ BODY_CLAIMS[S_LIMITS] = [
     cell("it held 50 of [[51]] against 49", POST5, *_P5_S2_SAME, "runs"),
     cell("50 of 51 against [[49]]", POST5, *_P5_S2, "registered_interval", "covered"),
     # The item on the interval under its own model and with dependent lists (D183, D193,
-    # D201): each figure is one cell of the two artifacts the listings wrote.
+    # D205): each figure is one cell of the two artifacts the listings wrote.
     cell("rates ([[333]] actions, 0.832 and 0.603)", TWO_LIST, "study5", "world", "n"),
     cell("(333 actions, [[0.832]] and 0.603)", TWO_LIST, "study5", "world", "p_logs"),
     cell("(333 actions, 0.832 and [[0.603]])", TWO_LIST, "study5", "world", "p_state"),

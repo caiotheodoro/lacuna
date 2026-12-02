@@ -61,7 +61,7 @@ telemetry pipeline, in one rig, at those outage lengths. What goes with the row:
   estimate there was over it; its misses there are almost all intervals that end below
   the true count. Figures: `docs/TWO-LIST-EXACT-COVERAGE.md`. The paper's limitations
   say this and the dependence finding below, each figure there bound to a cell of the
-  same two artifacts (D201). This file says the finding in three places: this bullet,
+  same two artifacts (D205). This file says the finding in three places: this bullet,
   and the generated bullet and the one after it under "What the results mean". They
   repeat one another and none is the source; the two artifacts are.
 - Further sensitivity checks on these estimators, all post hoc (D126; no criterion):

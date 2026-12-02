@@ -650,7 +650,7 @@ path in the test and not through the script; a figure in a block with no such ti
 The README bullet is also under the README's own gate: `make card` writes a
 `two_list_exact` block into `MEASUREMENT_CARD.json` from the artifact, and
 `tests/claims_map.json` binds each of the bullet's figures to its cell.
-The paper is not one of the documents the script writes. Since D201 one item of the
+The paper is not one of the documents the script writes. Since D205 one item of the
 limitations of `paper/lacuna-v1.tex` carries this finding and the dependence finding of
 the next section, as prose: each of its figures is bound to one cell of the two artifacts
 in `BODY_CLAIMS` of `tests/test_paper.py`, and `tests/test_paper_two_list_limits.py`

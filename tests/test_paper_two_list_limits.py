@@ -1,5 +1,5 @@
 """The paper's limitation on the two-list interval under its own model and with lists
-that are not independent (docs/DECISIONS.md D201; the findings are D183's and D193's).
+that are not independent (docs/DECISIONS.md D205; the findings are D183's and D193's).
 
 The figures of the item are bound, one by one, to cells of
 `artifacts/robustness/two-list-exact-coverage.json` and
