@@ -88,3 +88,103 @@ def test_the_dataset_card_names_the_placebo_and_the_nominal_level_beside_the_pas
     # and the files the three entries made are not shipped
     for name in ("study5-posthoc5", "two-list-exact-coverage", "two-list-dependence"):
         assert f'"robustness/{name}.json"' in source.split("NOT_SHIPPED = {", 1)[1]
+
+
+# --- D208 and D209 are later than the pages the index named, and one qualifies them ------
+
+LATER = ("docs/TWO-LIST-ALT-INTERVALS.md", "docs/TWO-LIST-BLOCKS-MNAR.md")
+BLOCKS = ROOT / "artifacts" / "robustness" / "two-list-blocks-mnar.json"
+
+
+def test_the_readme_says_what_the_later_page_changes_in_the_dependence_page():
+    """`docs/TWO-LIST-DEPENDENCE.md` still says blocks and bursts are not listed and that
+    the record's dependence does not by itself put the model's figures where the runs'
+    shares are. D209 lists the first and qualifies the second and left the page as it was;
+    until D214 only a row of the README's table of commands named D209's page."""
+    readme = (ROOT / "README.md").read_text()
+    item = _bullet(readme, "- **Blocks, bursts and a class both lists lose;")
+    assert "Post hoc, no criterion" in item and "`docs/TWO-LIST-BLOCKS-MNAR.md` (D209)" in item
+    assert "No estimator, table or verdict changes" in item
+    # words alone: the figures are the page's
+    assert re.findall(r"\d+\.\d+|\b\d{2,}\b", item.replace("D209", "")) == []
+    # the two things it says the earlier page says are on that page, unedited
+    earlier = (ROOT / "docs" / "TWO-LIST-DEPENDENCE.md").read_text()
+    assert "- Blocks, bursts and shared sessions. They are not a multinomial table" in earlier
+    assert "does not by itself put the model's figures where the runs' shares are" in earlier
+    # and what it says the later page gives is the artifact's
+    art = json.loads(BLOCKS.read_text())
+    rec, bar = art["record"], art["bar"]
+    at_one = next(x for x in rec["at"] if x["psi"] == 1.0)
+    assert at_one["chapman"]["where"] == "below"
+    lo, hi = rec["conditional_odds_ratio_interval"]
+    fits = rec["odds_ratios_that_fit_all_three"]
+    assert fits and all(1.0 < psi <= hi for psi in fits) and lo < 1.0 < hi
+    dispersion = rec["recorded_dispersion"]
+    assert dispersion["runs_above_1"] == rec["runs"]
+    assert art["floor"]["blocks_where_union_bound_covers_1"] == art["floor"]["blocks"]
+    # "blocks in both lists ... put every interval listed under the bar": at independence,
+    # every block size above one, the three intervals that are not scaled by the block
+    both = [r for r in art["blocks"]["both_lists"] if r["psi"] == 1.0 and r["block_size"] > 1]
+    assert both
+    for r in both:
+        for name in ("ll_sa_hom", "anchor_g1", "chapman"):
+            assert r[name]["coverage"] < bar, (r["block_size"], name)
+            assert r[name]["ends_below_the_true_count"] > r[name]["starts_above_the_true_count"]
+    # "a small class ... both lists miss": at full strength each interval has a first share
+    # of the grid that puts it under the bar
+    outright = [v for v in art["mnar"]["tipping"] if v["strength"] == 1.0]
+    assert outright and all(v["first_share_under_the_bar"] is not None for v in outright)
+
+
+def test_llms_txt_names_the_later_pages_and_which_to_read():
+    text = (ROOT / "llms.txt").read_text()
+    item = _bullet(text, "- [docs/TWO-LIST-ALT-INTERVALS.md]")
+    for page in LATER:
+        assert f"]({page})" in item and (ROOT / page).exists()
+    assert "none adopted" in item and "read the later one" in item
+    assert re.findall(r"\d+\.\d+|\b\d{2,}\b", item) == []
+    # "The paper says neither": no sentence of the paper's source names either entry's work
+    assert "The paper says neither." in item
+    tex = (ROOT / "paper" / "lacuna-v1.tex").read_text()
+    flat = " ".join(tex.split())
+    assert "no other interval was tried in these listings" in flat
+    assert "bursts and shared sessions are not tables of this kind and are not listed" in flat
+    assert "D208" not in tex and "D209" not in tex
+
+
+# --- a table a reader sees is a table ----------------------------------------------------
+
+
+def _rows_outside_a_table(text: str) -> list[int]:
+    """Line numbers where a run of `|` rows begins with no header rule under its first
+    row: Markdown prints such rows as a paragraph of bars, not as a table."""
+    out, fenced = [], False
+    lines = text.split("\n")
+    for i, line in enumerate(lines):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        if fenced or not line.startswith("|") or (i and lines[i - 1].startswith("|")):
+            continue
+        rule = lines[i + 1] if i + 1 < len(lines) else ""
+        if not re.match(r"^\|\s*:?-{3,}", rule):
+            out.append(i + 1)
+    return out
+
+
+def test_no_row_of_a_table_is_cut_off_from_its_header():
+    """Until D214 a blank line stood inside the README's table of what can be rerun, after
+    the row D192 added, and the five rows under it (the dependence, alternative-interval
+    and blocks checks among them) were printed as running text."""
+    assert _rows_outside_a_table("| a | b |\n|---|---|\n| 1 | 2 |\n\n| 3 | 4 |\n") == [5]
+    pages = [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]
+    cut = {p.relative_to(ROOT).as_posix(): _rows_outside_a_table(p.read_text()) for p in pages}
+    assert {name: rows for name, rows in cut.items() if rows} == {}
+    readme = (ROOT / "README.md").read_text()
+    table = readme.split("| Command | What it reruns | Needs |", 1)[1].split("\n\n", 1)[0]
+    for target in (
+        "two-list-exact-surface-check",
+        "two-list-dependence-check",
+        "two-list-alt-intervals-check",
+        "two-list-blocks-mnar-check",
+    ):
+        assert f"`make {target}`" in table, target
