@@ -130,7 +130,8 @@ MAKE_WORD = {
     "Terminated": "SIGTERM",
 }
 # One line of pytest's progress under -q: marks, then perhaps "[ 43%]".
-PROGRESS = re.compile(r"^([.FEsxX]+)(?:\s+\[\s*(\d+)%\])?$")
+# A pytest that is killed leaves its last line unended, and make's message follows on it.
+PROGRESS = re.compile(r"^([.FEsxX]+)(?:\s+\[\s*(\d+)%\]$|$|(?=make(?:\[\d+\])?: \*\*\* ))")
 
 
 def stopped_by(returncode: int, tail: list[str]) -> str | None:

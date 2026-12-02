@@ -54,7 +54,7 @@ against the built `dataset/` under a time limit of its own
 (`scripts/publish_dataset.py`), which is the longest step here. Ask for it with
 `make repro-fresh REPRO_FRESH_ARGS="--steps install,dataset"`. Other arguments:
 `--python 3.11`, `--ref <commit>`, `--skip <steps>`, `--keep <dir>`, `--report <file>`,
-`--lanes`.
+`--lanes`, `--resume`, `--logs <dir>`.
 
 `--lanes` runs the same steps in up to four clones of the commit at once instead of
 one after another in one (D176). The steps that regenerate and build (`install`, `lint`,
@@ -74,6 +74,39 @@ when the run ends. Its verdict is `unfinished` and its exit status 3, and it lis
 steps still pending: a run that is stopped leaves what it had established, and that is
 never a pass and not a report (`tests/test_fresh_clone_repro.py` fails on one committed
 as a report).
+
+A step that a signal from outside ended is recorded as `stopped`, not `failed` (D187):
+SIGTERM, SIGINT, SIGHUP or SIGKILL, read from the command's exit status or from make's
+last line. Nothing is known of the commit from such a step. It is listed under `stopped`
+with what it printed, it stays in `pending`, and its lane runs nothing after it. The run
+then ends `unfinished` with exit status 3, writes no report and leaves `FILE.partial`.
+Any other signal is a crash and a failure, and a test that fails because a process it
+started was killed is a failure like any other: the script cannot tell that apart.
+
+`--resume`, with `--keep DIR` and `--report FILE`, takes up the run that left
+`FILE.partial` and its clones in `DIR`. It refuses unless the state is of the same
+commit, the same steps and the same choice of `--lanes`, and every clone is at that
+commit with `git status --porcelain` empty. Only the pending steps run. A step that
+ended is not run again, whether it passed or failed, so a failure is never retried into
+a pass; its record is carried with `"carried": true`. The report says `resumed`: how
+many times, which steps were carried, and the SHA-256 of each state taken up. A step
+that was stopped stays listed under `stopped` in the report beside its later record.
+The second table marks such a report in its `Clones` column. With no `FILE.partial`,
+`--resume` starts a run, so one command can be given again until the run ends:
+
+```bash
+LACUNA_DATASET_TESTS_TIMEOUT=10800 make repro-fresh REPRO_FRESH_ARGS="--python 3.11 --lanes \
+  --resume --keep <dir> --report <file> --logs <dir>"
+```
+
+`--logs DIR` writes what each step printed to `DIR/<lane>-<step>.log` as it runs. The
+logs name the directory of the clone and are not for committing. The record of the
+`test` step gains `pytest`: the number of progress marks pytest printed, how many were
+`F` or `E`, their positions in the stream, the last percentage, and the ids on the
+`FAILED` lines. When pytest was killed before it printed those lines, the marks are
+named by their position in the clone's own collection (`pytest --collect-only -q`),
+under `named_by_position`; that is right as long as the tests ran in the order
+collected, which `make test` does.
 
 `LACUNA_DATASET_TESTS_TIMEOUT`, `LACUNA_DATASET_TESTS_SHARDS`, `OPENBLAS_CORETYPE`,
 `OPENBLAS_NUM_THREADS` and `OMP_NUM_THREADS`, when set where the run is started, reach

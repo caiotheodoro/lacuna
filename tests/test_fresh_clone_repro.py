@@ -360,6 +360,16 @@ def test_the_marks_pytest_printed_are_counted_and_placed():
         ],
     }
     assert fc.pytest_marks(["no marks here", "FAILED tests/test_a.py::test_b - x"]) is None
+    # A killed pytest's last line has no end, so make's message stands on it; its marks count.
+    cut = [
+        "...F [ 43%]",
+        "..F.make: *** [Makefile:24: test] Error 143",
+        "..F.makeshift",
+        "..F. [ 9%] x",
+    ]
+    got = fc.pytest_marks(cut)
+    assert (got["marks"], got["failure_positions"], got["last_percent"]) == (8, [3, 6], 43)
+    assert fc.stopped_by(2, cut[:2]) == "SIGTERM"
 
 
 @needs_git

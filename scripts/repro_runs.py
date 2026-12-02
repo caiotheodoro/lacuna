@@ -25,7 +25,9 @@ run made with `--lanes` the lanes ran at once, so the wait was about the longest
 and each lane was slowed by the others; in one clone the wait is the sum.
 
 The `Clones` column says whether the steps ran one after another in one clone or, with
-`--lanes`, in a clone per lane at once; the report names each step's lane.
+`--lanes`, in a clone per lane at once; the report names each step's lane. A report
+of a run that was stopped and taken up with `--resume` says so there, with how many
+times: its steps did not all run in one go (D187).
 
 The `test` column is the count pytest printed at the end of the clone's `make test`, as
 the report kept it: a step that passed says nothing about how many tests ran, and a
@@ -114,9 +116,11 @@ def _tests(report: dict) -> str:
 
 def _clones(report: dict) -> str:
     """How many clones the steps ran in: one, or one per lane of `--lanes`."""
+    again = report.get("resumed")
+    tail = f", taken up {again['times']} time(s) with `--resume`" if again else ""
     if not report.get("lanes"):
-        return "one"
-    return f"{len({s['lane'] for s in report['steps']})}, `--lanes`"
+        return "one" + tail
+    return f"{len({s['lane'] for s in report['steps']})}, `--lanes`" + tail
 
 
 def row(name: str, report: dict) -> str:

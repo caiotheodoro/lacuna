@@ -272,3 +272,17 @@ def test_the_stopped_run_at_the_tip_is_kept_and_is_not_a_report():
     assert killed and all(s["output_tail_names_sigterm"] is True for s in killed)
     # No tail is kept, so no path of the machine that ran it is.
     assert all("output_tail" not in s for s in record["steps"])
+
+
+def test_a_report_of_a_run_taken_up_again_says_so_in_both_tables():
+    """D187: a resumed run's steps did not all run in one go, and the tables do not hide it."""
+    plain = _report()
+    again = _report(resumed={"times": 2, "carried_steps": ["install"], "states_sha256": ["a", "b"]})
+    assert "taken up" not in rr.row("r.json", plain)
+    assert "| one, taken up 2 time(s) with `--resume` |" in rr.row("r.json", again)
+    lanes = again | {"lanes": True, "steps": [s | {"lane": "build"} for s in again["steps"]]}
+    assert "| 1, `--lanes`, taken up 2 time(s) with `--resume` |" in rr.row("r.json", lanes)
+    assert "taken up 2 time(s)" in rr.compare_row("r.json", [("r.json", lanes)])
+    # No report on record was made that way; one that is says so in its own text.
+    for _name, report in rr.reports():
+        assert ("resumed" in report) == any(s.get("carried") for s in report["steps"])
