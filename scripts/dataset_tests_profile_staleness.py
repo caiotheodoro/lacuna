@@ -6,6 +6,10 @@
     --rev REV       judge against the files of a commit, read from git, not the working tree:
                     what the record would be at a branch before it is merged
     --json          print the whole answer as JSON
+    --branches PAT  judge against each branch git lists for PAT (as `git for-each-ref`
+                    reads it, e.g. 'refs/remotes/origin/hillclimb/w10/*'), one line each,
+                    and say what a merge of them leaves: before an integration (D219)
+    --record PATH   another record of the profiler than the committed one
 
 Runs no test and writes nothing. The answer is computed each time and never stored: a
 stored "current" would be a claim about a tree that the next commit could make false.
@@ -41,6 +45,15 @@ of that tree, and committed after it:
 A merge that touches none of them leaves the record current, and nothing is to be run
 again. Commits that follow the record and touch no input (the record's own commit, a
 release holder) do not make it stale.
+
+Before the merges (D219). `--branches PAT` asks the same rule of every branch at once and
+adds one sentence on their merge, which is an inference and not a reading: a branch for
+which the record is current holds every hashed input with the record's bytes and descends
+from the record's commit, so a merge of such branches alone has no side that changed one
+of those files, and git leaves a file no side changed as it was. The sentence says
+nothing of what an integration edits by hand after the merges, and nothing where a branch
+does not descend from the record's commit. It never replaces the question at the final
+tree, and says so each time.
 """
 
 from __future__ import annotations
@@ -132,7 +145,9 @@ def history(record_commit: str, tree_rev: str) -> dict:
     }
 
 
-def status(body: dict, rev: str | None = None, tree_hashes: dict | None = None) -> dict:
+def status(
+    body: dict, rev: str | None = None, tree_hashes: dict | None = None, record: str = RECORD_REL
+) -> dict:
     """The answer, from the record, the tree's hashed inputs and git. `rev` None is the
     working tree (its files as they are on disk, its commit HEAD)."""
     problems = profile.record_problems(body)
@@ -175,7 +190,7 @@ def status(body: dict, rev: str | None = None, tree_hashes: dict | None = None) 
         )
     verdict = "contradicts itself" if problems else ("stale" if reasons else "current")
     return {
-        "record": RECORD_REL,
+        "record": record,
         "record_commit": record_commit,
         "record_written_utc": body.get("written_utc"),
         "judged_against": "the working tree" if rev is None else rev,
@@ -225,12 +240,127 @@ def said(answer: dict) -> list[str]:
     return out
 
 
+AFTER_THE_MERGES = (
+    "this is said before the merges and of the branches as they are now: ask again at the "
+    "final tree (`make dataset-tests-profile-status`), which alone decides"
+)
+
+
+def branches(pattern: str) -> list[str]:
+    """The refs git lists for `pattern`, by name; empty where git cannot say."""
+    return sorted(_lines("for-each-ref", "--format=%(refname)", pattern) or [])
+
+
+def forecast(body: dict, refs: list[str], record: str = RECORD_REL) -> dict:
+    """The rule asked of each of `refs`, and what a merge of them leaves by inference.
+
+    `merge` is `current` only if the record is current for every ref (each then descends
+    from the record's commit with every hashed input unchanged, so no side of a merge
+    changed one); `stale` if some ref moved a hashed input; `unknown` with no ref, or
+    where the only reason against a ref is that it does not descend from the record's
+    commit, of which a merge into a tree that does is not judged here. A ref the record's
+    commit itself descends from is `behind`: its files are older ones, a merge of it into
+    a tree that holds the record's commit changes nothing, and it is counted on no side.
+    """
+    rows = []
+    record_commit = str(body.get("commit", ""))
+    for ref in refs:
+        answer = status(body, ref, record=record)
+        older = _git("merge-base", "--is-ancestor", ref, record_commit)
+        behind = older is not None and older.returncode == 0 and answer["ancestor"] is not True
+        rows.append(
+            {
+                "branch": ref,
+                "tree_commit": answer["tree_commit"],
+                "verdict": answer["verdict"],
+                "ancestor": answer["ancestor"],
+                "behind": behind,
+                "moved_inputs": [
+                    {"path": m["path"], "kind": m["kind"]} for m in answer["moved_inputs"]
+                ],
+            }
+        )
+    ahead = [row for row in rows if not row["behind"]]
+    moving = sorted({m["path"] for row in ahead for m in row["moved_inputs"]})
+    if rows and rows[0]["verdict"] == "contradicts itself":
+        merge = "contradicts itself"
+    elif moving:
+        merge = "stale"
+    elif ahead and all(row["verdict"] == "current" for row in ahead):
+        merge = "current"
+    else:
+        merge = "unknown"
+    return {
+        "record": record,
+        "record_commit": record_commit,
+        "branches": rows,
+        "inputs_moved_by_a_branch": moving,
+        "branches_moving_an_input": [row["branch"] for row in ahead if row["moved_inputs"]],
+        "merge": merge,
+        "must_run_again_after_the_merges": {"stale": True, "current": False}.get(merge),
+        "what": "an inference from the branches, not a reading of a merged tree",
+        "then": AFTER_THE_MERGES,
+    }
+
+
+def forecast_said(got: dict) -> list[str]:
+    head = f"profile: the record of {got['record_commit']}"
+    out = []
+    for row in got["branches"]:
+        moved = ", ".join(f"{m['path']} ({m['kind']})" for m in row["moved_inputs"])
+        line = f"profile: {row['branch']} at {row['tree_commit']}: {row['verdict'].upper()}"
+        if row["behind"]:
+            line = (
+                f"profile: {row['branch']} at {row['tree_commit']}: BEHIND the record's "
+                "commit, which descends from it; a merge of it changes no file"
+            )
+        elif moved:
+            line += f": moves {moved}"
+        elif row["ancestor"] is False:
+            line += ": moves no hashed input, and does not descend from the record's commit"
+        out.append(line)
+    n = len([row for row in got["branches"] if not row["behind"]])
+    if got["merge"] == "contradicts itself":
+        out.append(f"{head} contradicts itself; it is not a record of any tree")
+    elif got["merge"] == "stale":
+        out.append(
+            f"{head} will be STALE for a merge that takes "
+            f"{', '.join(got['branches_moving_an_input'])}: the profile is then run again "
+            "at the final tree."
+        )
+    elif got["merge"] == "current":
+        out.append(
+            f"{head} stays CURRENT for a merge of these {n} branches that are not behind, "
+            "alone: none moves a hashed input and each descends from the record's commit."
+        )
+    else:
+        out.append(
+            f"{head}: nothing can be said of a merge of these {n} branches"
+            + ("" if n else ": git lists none for the pattern that is not behind it")
+        )
+    out.append(f"profile: {got['then']}.")
+    return out
+
+
+def _named(path: Path) -> str:
+    try:
+        return str(path.resolve().relative_to(ROOT))
+    except ValueError:
+        return path.name
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--record", type=Path, default=RECORD)
     ap.add_argument("--rev", help="judge against this commit's files, read from git")
     ap.add_argument("--allow-stale", action="store_true", help="exit 0 on a stale record")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument(
+        "--branches",
+        metavar="PATTERN",
+        help="judge against every branch `git for-each-ref PATTERN` lists, and say what a "
+        "merge of them leaves; exit 4 if one moves a hashed input, unless --allow-stale",
+    )
     args = ap.parse_args(argv)
     if not args.record.is_file():
         print(f"profile: {args.record} is not in the tree: no record, of this tree or another")
@@ -238,7 +368,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.rev is not None and _known(args.rev) is None:
         print(f"profile: {args.rev} is not a commit this copy holds: nothing can be said of it")
         return 2
-    answer = status(json.loads(args.record.read_text()), args.rev)
+    body, name = json.loads(args.record.read_text()), _named(args.record)
+    if args.branches is not None:
+        got = forecast(body, branches(args.branches), name)
+        print(json.dumps(got, indent=1) if args.json else "\n".join(forecast_said(got)))
+        if got["merge"] == "contradicts itself":
+            return 1
+        return STALE_EXIT if got["merge"] == "stale" and not args.allow_stale else 0
+    answer = status(body, args.rev, record=name)
     print(json.dumps(answer, indent=1) if args.json else "\n".join(said(answer)))
     if answer["verdict"] == "contradicts itself":
         return 1

@@ -1,0 +1,248 @@
+{
+ "written_by": "scripts/dataset_tests_profile_repeat.py",
+ "what": "arithmetic on two records of scripts/dataset_tests_profile.py; nothing is measured here. One repeat, on one machine that was doing other work: wall seconds are that machine's at the recorded load, and no verdict is drawn from a ratio",
+ "first": {
+  "path": "artifacts/dataset_tests/profile.json",
+  "sha256": "87d9fa89189f6e1d475ef11d1a465aea946c5b2f202ad2e8592af704c58d57c8",
+  "commit": "a729ad9",
+  "written_utc": "2026-12-02T16:54:21Z",
+  "shards": 8,
+  "environment": {
+   "LACUNA_DATASET_TESTS_TIMEOUT": null,
+   "LACUNA_DATASET_TESTS_SHARDS": null
+  },
+  "python": "3.15.2",
+  "machine": {
+   "system": "Linux",
+   "arch": "x86_64",
+   "cpus": 8
+  },
+  "waited_for_quiet": null
+ },
+ "second": {
+  "path": "artifacts/dataset_tests/profile_one_share.json",
+  "sha256": "6a9378b31a3a793d6ff62fdf39ce7a07aae00c9ae4aa60934f39c243bebf0912",
+  "commit": "3dfca81",
+  "written_utc": "2026-12-02T21:31:36Z",
+  "shards": 1,
+  "environment": {
+   "LACUNA_DATASET_TESTS_TIMEOUT": "21600",
+   "LACUNA_DATASET_TESTS_SHARDS": "1"
+  },
+  "python": "3.15.2",
+  "machine": {
+   "system": "Linux",
+   "arch": "x86_64",
+   "cpus": 8
+  },
+  "waited_for_quiet": {
+   "asked_s": 300.0,
+   "waited_s": 300.0,
+   "load_1m_wanted": 2.0,
+   "load_1m_found": 12.03,
+   "found": false
+  }
+ },
+ "same_hashed_inputs": true,
+ "same_python": true,
+ "same_default_timeout_s": true,
+ "tests": 620,
+ "same_tests_in_the_same_order_in_all_four_runs": true,
+ "same_outcomes_in_all_four_runs": true,
+ "differing": {},
+ "validator_validate_cpu_s": {
+  "first": 9.4,
+  "second": 12.19
+ },
+ "runs": {
+  "memo": {
+   "shards": {
+    "first": 8,
+    "second": 1
+   },
+   "collected": {
+    "first": 620,
+    "second": 620
+   },
+   "passed": {
+    "first": 620,
+    "second": 620
+   },
+   "skipped": {
+    "first": 0,
+    "second": 0
+   },
+   "ok": {
+    "first": true,
+    "second": true
+   },
+   "cpu_s": {
+    "first": 883.2,
+    "second": 852.6
+   },
+   "cpu_s_second_over_first": 0.965,
+   "children_cpu_s": {
+    "first": 889.7,
+    "second": 854.8
+   },
+   "wall_s": {
+    "first": 184.5,
+    "second": 891.9
+   },
+   "wall_over_cpu": {
+    "first": 1.32,
+    "second": 1.04
+   },
+   "quiet_enough": {
+    "first": true,
+    "second": true
+   },
+   "finished_inside_default_timeout": {
+    "first": true,
+    "second": true
+   },
+   "cpu_s_by_file": {
+    "first": {
+     "tests/test_dataset.py": {
+      "tests": 121,
+      "cpu_s": 13.8
+     },
+     "tests/test_dataset_mutations.py": {
+      "tests": 499,
+      "cpu_s": 869.4
+     }
+    },
+    "second": {
+     "tests/test_dataset.py": {
+      "tests": 121,
+      "cpu_s": 13.9
+     },
+     "tests/test_dataset_mutations.py": {
+      "tests": 499,
+      "cpu_s": 838.7
+     }
+    }
+   },
+   "per_test_cpu": {
+    "floor_cpu_s": 0.5,
+    "tests": 266,
+    "second_lower": 122,
+    "second_higher": 141,
+    "relative_difference": {
+     "median": 0.018,
+     "least": -0.767,
+     "greatest": 0.811
+    },
+    "size_of_relative_difference": {
+     "median": 0.145,
+     "nine_in_ten_under": 0.395,
+     "greatest": 0.811
+    }
+   }
+  },
+  "no_memo": {
+   "shards": {
+    "first": 8,
+    "second": 1
+   },
+   "collected": {
+    "first": 620,
+    "second": 620
+   },
+   "passed": {
+    "first": 620,
+    "second": 620
+   },
+   "skipped": {
+    "first": 0,
+    "second": 0
+   },
+   "ok": {
+    "first": true,
+    "second": true
+   },
+   "cpu_s": {
+    "first": 2689.8,
+    "second": 3021.9
+   },
+   "cpu_s_second_over_first": 1.123,
+   "children_cpu_s": {
+    "first": 2695.0,
+    "second": 3024.4
+   },
+   "wall_s": {
+    "first": 528.0,
+    "second": 3057.4
+   },
+   "wall_over_cpu": {
+    "first": 1.41,
+    "second": 1.01
+   },
+   "quiet_enough": {
+    "first": true,
+    "second": true
+   },
+   "finished_inside_default_timeout": {
+    "first": true,
+    "second": false
+   },
+   "cpu_s_by_file": {
+    "first": {
+     "tests/test_dataset.py": {
+      "tests": 121,
+      "cpu_s": 16.1
+     },
+     "tests/test_dataset_mutations.py": {
+      "tests": 499,
+      "cpu_s": 2673.7
+     }
+    },
+    "second": {
+     "tests/test_dataset.py": {
+      "tests": 121,
+      "cpu_s": 13.8
+     },
+     "tests/test_dataset_mutations.py": {
+      "tests": 499,
+      "cpu_s": 3008.1
+     }
+    }
+   },
+   "per_test_cpu": {
+    "floor_cpu_s": 0.5,
+    "tests": 265,
+    "second_lower": 96,
+    "second_higher": 169,
+    "relative_difference": {
+     "median": 0.1,
+     "least": -0.484,
+     "greatest": 1.117
+    },
+    "size_of_relative_difference": {
+     "median": 0.181,
+     "nine_in_ten_under": 0.565,
+     "greatest": 1.117
+    }
+   }
+  }
+ },
+ "cpu_ratio_no_memo_over_memo": {
+  "first": 3.05,
+  "second": 3.54
+ },
+ "dealt_again": {
+  "what": "the first record's rows dealt to one share by scripts/dataset_tests_profile_doc.py (arithmetic), beside the second record's run in one share (measured); no threshold is set on the ratio",
+  "memo": {
+   "first_rows_dealt_to_one_share_cpu_s": 883.2,
+   "one_share_cpu_s": 852.6,
+   "one_share_over_dealt": 0.965,
+   "one_share_is_not_over_dealt": true
+  },
+  "no_memo": {
+   "first_rows_dealt_to_one_share_cpu_s": 2689.8,
+   "one_share_cpu_s": 3021.9,
+   "one_share_over_dealt": 1.123,
+   "one_share_is_not_over_dealt": false
+  }
+ }
+}

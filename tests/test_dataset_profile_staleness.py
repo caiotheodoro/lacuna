@@ -223,3 +223,101 @@ def test_the_script_is_not_an_input_of_the_record_and_the_makefile_names_it():
     assert "\tuv run python scripts/dataset_tests_profile_staleness.py\n" in check + "\n"
     phony = next(ln for ln in text.splitlines() if ln.startswith(".PHONY:")).split()
     assert "dataset-tests-profile-status" in phony
+
+
+# The forecast: D203's rule asked of branches before they are merged (D219).
+
+
+def _answer(verdict: str, moved=(), ancestor=True) -> dict:
+    return {
+        "tree_commit": "abc1234",
+        "verdict": verdict,
+        "ancestor": ancestor,
+        "moved_inputs": [{"path": p, "kind": stale.kind(p)} for p in moved],
+    }
+
+
+@pytest.fixture
+def branches(monkeypatch):
+    """Answers by branch name, with no git: no branch is behind the record's commit."""
+    table: dict[str, dict] = {}
+    monkeypatch.setattr(stale, "status", lambda body, rev=None, record=None: table[rev])
+    monkeypatch.setattr(stale, "_git", lambda *args: None)
+    return table
+
+
+def test_branches_that_move_no_input_leave_the_record_current(body, branches):
+    branches.update(a=_answer("current"), b=_answer("current"))
+    got = stale.forecast(body, ["a", "b"])
+    assert got["merge"] == "current" and got["must_run_again_after_the_merges"] is False
+    assert got["inputs_moved_by_a_branch"] == [] and got["branches_moving_an_input"] == []
+    said = "\n".join(stale.forecast_said(got))
+    assert "stays CURRENT for a merge of these 2 branches" in said
+    assert stale.AFTER_THE_MERGES in said
+
+
+def test_one_branch_that_moves_an_input_makes_the_merge_stale_and_is_named(body, branches):
+    branches.update(a=_answer("current"), b=_answer("stale", ["tests/test_dataset.py"]))
+    got = stale.forecast(body, ["a", "b"])
+    assert got["merge"] == "stale" and got["must_run_again_after_the_merges"] is True
+    assert got["inputs_moved_by_a_branch"] == ["tests/test_dataset.py"]
+    assert got["branches_moving_an_input"] == ["b"]
+    said = "\n".join(stale.forecast_said(got))
+    assert "b at abc1234: STALE: moves tests/test_dataset.py (measured)" in said
+    assert "will be STALE for a merge that takes b" in said and stale.AFTER_THE_MERGES in said
+
+
+def test_no_branch_or_one_that_does_not_descend_says_nothing_of_the_merge(body, branches):
+    assert stale.forecast(body, [])["merge"] == "unknown"
+    assert stale.forecast(body, [])["must_run_again_after_the_merges"] is None
+    branches.update(a=_answer("stale", ancestor=False))
+    got = stale.forecast(body, ["a"])
+    assert got["merge"] == "unknown" and got["branches_moving_an_input"] == []
+    assert "nothing can be said" in "\n".join(stale.forecast_said(got))
+
+
+def test_a_branch_the_records_commit_descends_from_is_behind_and_counted_on_no_side(
+    body, branches, monkeypatch
+):
+    class Yes:
+        returncode = 0
+
+    monkeypatch.setattr(stale, "_git", lambda *args: Yes())
+    branches.update(
+        old=_answer("stale", ["tests/test_dataset.py"], ancestor=False), new=_answer("current")
+    )
+    got = stale.forecast(body, ["new", "old"])
+    assert [row["behind"] for row in got["branches"]] == [False, True]
+    assert got["merge"] == "current" and got["inputs_moved_by_a_branch"] == []
+    assert "old at abc1234: BEHIND" in "\n".join(stale.forecast_said(got))
+
+
+def test_the_forecast_of_the_records_own_commit_in_git_is_current(body):
+    commit = body["commit"]
+    if stale._known(commit) is None:
+        pytest.skip(f"{commit} is not in this copy's history (a shallow clone, or no git)")
+    got = stale.forecast(body, [commit])
+    assert got["merge"] == "current"
+    assert got["branches"][0]["behind"] is False and got["branches"][0]["moved_inputs"] == []
+
+
+def test_the_forecast_exit_codes(body, branches, monkeypatch, capsys):
+    monkeypatch.setattr(stale, "branches", lambda pattern: ["a"])
+    branches.update(a=_answer("stale", ["scripts/dataset_tests_profile.py"]))
+    assert stale.main(["--branches", "x"]) == stale.STALE_EXIT
+    assert stale.main(["--branches", "x", "--allow-stale"]) == 0
+    capsys.readouterr()
+    assert stale.main(["--branches", "x", "--allow-stale", "--json"]) == 0
+    got = json.loads(capsys.readouterr().out)
+    assert got["branches"][0]["moved_inputs"][0]["kind"] == "measuring"
+    branches.update(a=_answer("current"))
+    assert stale.main(["--branches", "x"]) == 0
+    capsys.readouterr()
+
+
+def test_the_makefile_names_the_forecast():
+    text = (ROOT / "Makefile").read_text()
+    phony = next(ln for ln in text.splitlines() if ln.startswith(".PHONY:")).split()
+    assert "\ndataset-tests-profile-forecast:" in text
+    assert "dataset-tests-profile-forecast" in phony
+    assert "scripts/dataset_tests_profile_staleness.py --branches" in text
