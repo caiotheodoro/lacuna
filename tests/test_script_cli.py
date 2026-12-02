@@ -52,7 +52,16 @@ def _help(name: str) -> subprocess.CompletedProcess:
 # pytest_shard.py is a pytest plugin, loaded by the pytest processes that
 # publish_dataset.py starts (`-p pytest_shard`); it has no entry point and writes only the
 # report it is given a path for.
-LIBRARIES = {"loss_sim.py", "study5_lib.py", "pytest_shard.py"}
+# sim_gate_exact_cell.py and sim_gate_exact_gate.py (D206) are imported by
+# sim_gate_owner_package.py, which is their entry point and has the CLI; they have no
+# entry point of their own and write nothing, and the package's record pins both by hash.
+LIBRARIES = {
+    "loss_sim.py",
+    "study5_lib.py",
+    "pytest_shard.py",
+    "sim_gate_exact_cell.py",
+    "sim_gate_exact_gate.py",
+}
 
 
 def test_every_script_has_a_cli():
