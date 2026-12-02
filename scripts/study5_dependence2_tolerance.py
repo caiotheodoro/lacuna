@@ -34,8 +34,11 @@ For each of the eleven committed p-values that come from the function it records
    permutations each tolerance of LADDER counts, beside the exact count (in fractions,
    held to D169's record).
 
-3. `functions`. The sealed function, the patched one with a tolerance of nothing (which
-   must give the sealed result) and the patched one with TOLERANCE, called REPEATS times.
+3. `functions`. The sealed function, the patched one with a tolerance of nothing and the
+   patched one with TOLERANCE, called REPEATS times. With a tolerance of nothing the
+   patched text is the sealed arithmetic, and gives the sealed result wherever the
+   library gives one figure to a process; where it follows the address (D189) two runs
+   of one text need not agree, and the record says in which runs they did not.
 
 4. `placing`. The observed vector, every tied permutation and the nearest permutation
    below, copied to buffers that begin at each multiple of 8 bytes modulo 64 as D189's
@@ -487,6 +490,23 @@ def summary(environments: list[dict]) -> dict:
         "runs_where_the_patch_with_no_tolerance_gave_the_sealed_result_in_every_cell": len(
             runs(lambda c: c["functions"]["patched_with_no_tolerance_is_the_sealed_result"])
         ),
+        # With no tolerance, one text run twice in a process, or one count made on other
+        # buffers, need not give one figure where the library follows the address (D189).
+        "runs_where_the_patch_with_no_tolerance_did_not_give_the_sealed_result": sorted(
+            {
+                _where(e, r)
+                for e, r, _, c in cells
+                if not c["functions"]["patched_with_no_tolerance_is_the_sealed_result"]
+            }
+        ),
+        "runs_where_the_sealed_figure_is_not_the_count_made_again_with_no_tolerance": sorted(
+            {
+                _where(e, r)
+                for e, r, _, c in cells
+                if c["functions"]["sealed"]
+                != kern._p(c["here"]["counted_by_tolerance"][_key(0.0)], c["permutations"])
+            }
+        ),
         "runs_where_the_tolerance_gave_the_count_with_every_tie_in_every_cell_and_call": len(every),
         "runs_where_it_did_not": sorted({_where(e, r) for e, r in ran} - set(every)),
         "runs_where_the_tolerance_changed_a_cell_of_a_result_other_than_p_one_sided": sorted(
@@ -621,8 +641,10 @@ def problems(rec: dict) -> list[str]:
                 f = c["functions"]
                 if len(f["patched_with_the_tolerance"]) != REPEATS:
                     out.append(f"{where}: {name}: not {REPEATS} calls with the tolerance")
-                if f["sealed"] != kern._p(counted[_key(0.0)], n):
-                    out.append(f"{where}: {name}: the sealed figure is not the count")
+                if f["sealed"] not in {kern._p(above + t, n) for t in range(ties + 1)}:
+                    out.append(f"{where}: {name}: the sealed figure is not a count of ties")
+                if not above <= counted[_key(0.0)] <= above + ties:
+                    out.append(f"{where}: {name}: the count with no tolerance is not one")
                 if set(f["patched_with_the_tolerance"]) != {kern._p(counted[_key(TOLERANCE)], n)}:
                     out.append(f"{where}: {name}: a figure with the tolerance is not the count")
     return out

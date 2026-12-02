@@ -9,14 +9,11 @@ name: kernel-tolerance
 # run is a finding that is written down, by `--take` in the tree, not a red run.
 # The jobs and settings are those of kernel-repeat.yml, so the processes are of the same
 # kinds as D189's 46.
+# Started by hand. The branch that wrote it started the one run on record by a push of
+# that branch that added this file and the script; the push trigger was taken out before
+# the branch closed, so a push of a branch that carries the script starts nothing.
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - hillclimb/w9/lacuna-accelerate-tolerance-decision
-    paths:
-      - .github/workflows/kernel-tolerance.yml
-      - scripts/study5_dependence2_tolerance.py
 
 permissions:
   contents: read
