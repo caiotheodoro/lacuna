@@ -524,7 +524,7 @@ the lines that register them, and the status prints those paths. That is weaker 
 What that yes does not say (how `evidence-only` differs from `exact` for a reader, the
 `dataset` step a report was not asked for, one attempt, one machine) is said claim by
 claim by `make evidence-completeness`, and `docs/EVIDENCE-COMPLETENESS.md` is the page
-on it, with what an integration runs for stronger evidence (D214).
+on it, with what an integration runs for stronger evidence (D216).
 
 **After a holder-only commit.** A commit that changes the two release records alone
 (records made again, a third holder) changes no word and no verdict: the two paths are

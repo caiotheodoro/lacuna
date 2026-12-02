@@ -8,7 +8,7 @@
                                                             # one this script writes
 
 Reads git and the records in the commit. Runs no clone, no rig, no test; writes nothing
-but the block of the document with `--doc`; no network. D214.
+but the block of the document with `--doc`; no network. D216.
 
 `scripts/release_evidence.py status` (D202) answers one question with yes or no: is the
 ref a holder, and has each of the three kinds a record that holds and passed. Yes was
@@ -72,7 +72,7 @@ import release_evidence as ev  # noqa: E402
 import release_holder as rh  # noqa: E402
 
 SCHEMA = "lacuna-evidence-completeness/1"
-DECISION = "D214"
+DECISION = "D216"
 DOC = ROOT / "docs" / "EVIDENCE-COMPLETENESS.md"
 # The commit the block of the document is written for: the tip of the first walk of
 # D202's order on this repository (D213), which is its second holder with one hosted run

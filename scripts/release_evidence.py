@@ -585,7 +585,7 @@ def command(kind: str, out: Path, scratch: Path, n: int, with_dataset: bool = Fa
     """The command of one run. Every path it writes is under `scratch`, outside the tree.
 
     `with_dataset` asks the clone for every step it has, `dataset` included, which is not
-    one of its defaults (D214): the report then says nothing under `not_requested`."""
+    one of its defaults (D216): the report then says nothing under `not_requested`."""
     if kind == "repro-fresh":
         cmd = ["uv", "run", "python", "scripts/fresh_clone_repro.py", "--lanes"]
         if with_dataset:
@@ -900,7 +900,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument(
         "--with-dataset",
         action="store_true",
-        help="repro-fresh alone: ask the clone for its `dataset` step as well (D214)",
+        help="repro-fresh alone: ask the clone for its `dataset` step as well (D216)",
     )
     sub.add_parser("collect")
     sub.add_parser("commit")
