@@ -55,7 +55,7 @@ sim-gate-decision: ## What each way of settling the gate that compares a 0/0 (D1
 sim-gate-decision-check: ## The parts of that record that take seconds, made again: the pinned files, the artifact's cells, the tables built from each option's summaries, the page. No sweep is run.
 	uv run python scripts/sim_gate_decision.py --check
 
-sim-gate-owner-decision: ## The owner's decision on that gate, laid out from the finished record of sim-gate-decision and from nothing else (D178): six criteria applied to each option, the options the two on arithmetic leave, what separates those, that no option gives the artifact's unreproduced values, and the choices with their steps. Adopts none; runs no sweep; seconds. Writes tests/fixtures/repro/sim_gate_owner_decision.json and docs/SIM-GATE-OWNER-DECISION.md.
+sim-gate-owner-decision: ## The owner's decision on that gate, laid out from the finished record of sim-gate-decision and from nothing else (D182): six criteria applied to each option, the options the two on arithmetic leave, what separates those, that no option gives the artifact's unreproduced values, and the choices with their steps. Adopts none; runs no sweep; seconds. Writes tests/fixtures/repro/sim_gate_owner_decision.json and docs/SIM-GATE-OWNER-DECISION.md.
 	uv run python scripts/sim_gate_owner_decision.py
 
 sim-gate-owner-decision-check: ## Both files made again from the record and compared byte for byte.

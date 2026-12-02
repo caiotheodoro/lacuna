@@ -1,5 +1,5 @@
 """`scripts/sim_gate_owner_decision.py`: the owner's decision on the gate that compares a
-0/0 (D165), laid out from the record of D175 and from nothing else (D178). The record and
+0/0 (D165), laid out from the record of D175 and from nothing else (D182). The record and
 the page are the script's output byte for byte, nothing is adopted, and the sentences the
 page states without a number are held to the source record here."""
 
