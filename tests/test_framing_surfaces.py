@@ -1,0 +1,73 @@
+"""The index a model reads and the card of the dataset say what the README says of
+study 5's interval, and say no more than the artifacts hold.
+
+Post hoc; D211. D183 and D193 were written into the README and `docs/SIM-FINDINGS.md`
+(D192 to D194). Two other places a reader meets first were left as they were: `llms.txt`,
+whose section on how to read the results named the placebo and not the nominal level, and
+the dataset card, which says that what the registered estimator adds on study 5's runs is
+its interval and named neither. Both now carry a sentence in words, with no figure, that
+points at the pages; this file holds the words to the artifact so that a sentence that
+stopped being true would fail here. The paper's text is not changed and still says
+neither, which `llms.txt` and the README say.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+EXACT = ROOT / "artifacts" / "robustness" / "two-list-exact-coverage.json"
+PAGES = ("docs/TWO-LIST-EXACT-COVERAGE.md", "docs/TWO-LIST-DEPENDENCE.md")
+
+
+def _bullet(text: str, start: str) -> str:
+    """The list item that begins with `start`, as one line of words."""
+    body = text.split(start, 1)[1]
+    return " ".join((start + re.split(r"\n- |\n\n", body, maxsplit=1)[0]).split())
+
+
+def test_the_words_on_the_nominal_level_are_the_artifacts():
+    art = json.loads(EXACT.read_text())
+    s5 = art["study5"]
+    # "every scored run ... had its cutoff widened by a dispersion above one"
+    assert s5["world"]["phi_runs_at_1"] == 0
+    # "with nothing widened ... covers under its nominal level when its own model is true"
+    assert s5["exact"]["phi_1"]["ll_sa_hom"]["coverage"] < art["nominal"]
+    curve = art["curve"]["summary"]["ll_sa_hom"]
+    assert curve["below_nominal"] == curve["cells"] and curve["max"] < art["nominal"]
+
+
+def test_llms_txt_says_it_and_points_at_both_pages():
+    text = (ROOT / "llms.txt").read_text()
+    item = _bullet(text, "- Study 5's interval is not a nominal 95% interval")
+    assert "Post hoc, with no criterion" in item
+    assert "covers under its nominal level when its own model is true" in item
+    assert "The paper's text does not say either yet" in item
+    for page in PAGES:
+        assert f"`{page}`" in item and f"]({page})" in text and (ROOT / page).exists()
+    # words and names of files alone: the index states no measurement
+    assert re.findall(r"\d+\.\d+|\b\d{2,}\b", item.replace("95%", "")) == []
+    # the placebo is still beside it
+    assert "Coverage is not placement." in text
+
+
+def test_the_dataset_card_names_the_placebo_and_the_pages_beside_the_pass():
+    source = (ROOT / "scripts" / "build_dataset.py").read_text()
+    item = _bullet(source, "- **Coverage is not placement, and the interval is not a nominal one")
+    assert "(D129, D183, D193; post hoc, no criterion; in the code repository, not shipped)" in item
+    assert "`artifacts/robustness/study5-posthoc5.json`" in item
+    assert (ROOT / "artifacts" / "robustness" / "study5-posthoc5.json").exists()
+    for page in PAGES:
+        assert f"`{page}`" in item
+    assert "No figure of those files is in this dataset or on this card." in item
+    # no figure and nothing filled in from a file: the item is words
+    assert "{" not in item and re.findall(r"\d+\.\d+", item) == []
+    # it sits in the section on study 5, after the sentence it qualifies
+    section = source.split("\n## Study 5\n", 1)[1].split("\n## Known caveats\n", 1)[0]
+    adds = "so what the registered estimator adds on"
+    assert adds in section and section.index(adds) < section.index("- **Coverage is not placement,")
+    # and the files it names as not shipped are not shipped
+    for name in ("study5-posthoc5", "two-list-exact-coverage", "two-list-dependence"):
+        assert f'"robustness/{name}.json"' in source.split("NOT_SHIPPED = {", 1)[1]

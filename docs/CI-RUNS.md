@@ -14,6 +14,7 @@ Written by `scripts/ci_runs.py --report` from the records under `tests/fixtures/
 | 46813050769 | `fb3c5d4` | `hillclimb/w7/lacuna-kernel-envelope-second-machine` | 2026-12-02T04:53:06Z | success |  |  | None | 196 | None | None | None | None |
 | 46823267696 | `9328b77` | `hillclimb/w7-integrated-lacuna` | 2026-12-02T06:15:43Z | failure | 428, 223, 471, 273 | 413.94, 208.71, 457.06, 262.18 | 1319.6 | 490 | 2116 | 20 | 2 | 2138 |
 | 46824139436 | `f00de30` | `hillclimb/w7-integrated-lacuna` | 2026-12-02T06:22:34Z | failure | 423, 156, 480, 241 | 411.93, 136.46, 464.5, 232.55 | 1219.7 | 499 | 2119 | 20 | 2 | 2141 |
+| 46851635938 | `2e8523e` | `hillclimb/w8-integrated-lacuna` | 2026-12-02T09:30:14Z | success | 253, 509, 133, 437 | 241.07, 495.43, 122.2, 422.93 | 1255.0 | 530 | 2334 | 20 | 0 | 2354 |
 
 ## Run 46630516146
 
@@ -194,3 +195,15 @@ Failed:
 
 - `tests/test_release_manifest.py::test_the_committed_manifest_is_the_tips`
 - `tests/test_release_manifest.py::test_the_committed_manifest_names_a_commit_of_this_history_and_is_the_file_head_holds`
+
+## Run 46851635938
+
+Commit `2e8523e12e0a450f849073f2e2d8e3a4e0ef4a4f`, `push` to `hillclimb/w8-integrated-lacuna`, attempt 1, conclusion success; read 2026-12-02T13:01:23Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | success | 253 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `620 passed, 7 skipped, 1727 deselected, 1 warning in 241.07s (0:04:01)` |
+| tests (share 1) | success | 509 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `470 passed, 2 skipped, 1882 deselected, 2 warnings in 495.43s (0:08:15)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 214 s` |
+| tests (share 2) | success | 133 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `702 passed, 3 skipped, 1649 deselected in 122.20s (0:02:02)` |
+| tests (share 3) | success | 437 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `542 passed, 8 skipped, 1804 deselected, 5 warnings in 422.93s (0:07:02)` |
+| validate | success | 18 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `TEST SHARES: PASS (2334 passed, 20 skipped, all 2354 collected, each run once, in 4 shares)` |
