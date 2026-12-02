@@ -556,12 +556,13 @@ def all_tip_problems(path: Path = OUT, repo: Path | None = None) -> list[str]:
 def observation_history_problems(path: Path = OUT, repo: Path | None = None) -> list[str]:
     """What the history says against the observations HEAD holds of the named commit's
     holders (D201): the holder each names, the commit that added it, nothing changed since.
-    Empty when HEAD holds none, and when the clone does not reach the named commit."""
+    A tree that holds none is read too: a record taken out again on top of the holder
+    leaves HEAD's content the commit's, and only the history says it was there."""
     repo = repo or ROOT
     try:
         recorded, head = _named(path, repo)
-        if not observed_paths(repo, head, recorded["commit"]):
-            return []
+        if _prefix(recorded.get("commit")) is None:
+            return []  # no folder could be named for it; said by the checks above
         import post_holder_record as ph
 
         return ph.history_problems(repo, head, only=recorded["commit"])

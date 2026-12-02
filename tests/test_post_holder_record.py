@@ -351,6 +351,24 @@ def test_an_observation_is_added_once_after_its_holder_and_never_changed(toy: Pa
     assert any("did `D` to it" in w for w in why) and any("added by 2 commits" in w for w in why)
 
 
+def test_the_only_record_of_a_release_taken_out_again_is_named_by_the_history(toy: Path):
+    """The tree of a holder with its one observation removed is the holder's tree: no
+    file, no chain. The folders are read from the history as well."""
+    work, holder = _held(toy)
+    assert _record(toy, _seen(holder))[0] == 0
+    path = toy / f"{rm.observation_prefix(work)}50000000001.json"
+    path.unlink()
+    _commit(toy, {}, "the one record removed")
+    assert rm.content_digest(toy) == rm.content_digest(toy, holder)
+    assert ph.folders(toy) == [] and ph.touched(toy) == [work]
+    assert ph.tree_problems(toy) == [] and rm.tip_problems(toy / rm.MANIFEST_PATH, toy) == []
+    assert any("did `D` to it" in w for w in ph.problems(toy))
+    assert any("did `D` to it" in w for w in _tip(toy))
+    assert rh.status(toy, say=lambda s: None) == 1 and _verify(toy)[0] == 1
+    code, said = _record(toy, _seen(holder, 50000000002))
+    assert code == 1 and "nothing written" in said
+
+
 def test_a_record_added_beside_its_holder_and_not_after_it_is_refused(toy: Path):
     work, holder = _held(toy)
     _git(toy, "checkout", "-q", "-b", "side", work)
@@ -435,6 +453,40 @@ def test_a_run_at_an_earlier_holder_is_carried_as_ordinary_work_and_the_next_rel
     assert ph.status(toy, say=said_status.append) == 0
     text = "\n".join(said_status)
     assert "left out of this release's content hash" in text and "content of this tree" in text
+
+
+def test_a_carried_record_made_on_a_branch_is_merged_and_later_merges_leave_it(toy: Path):
+    """How a wave is integrated: the record is made on a worker's branch and merged, and
+    branches that were cut before it are merged after. The history names one commit that
+    added the file; a merge that brings it in is not a second one."""
+    old_work, old_holder = _held(toy)
+    _git(toy, "checkout", "-q", "-b", "worker")
+    _commit(toy, {"w.txt": "a worker's change\n"})
+    assert _record(toy, _seen(old_holder), carried=True)[0] == 0
+    _git(toy, "checkout", "-q", "-b", "other", old_holder)
+    _commit(toy, {"o.txt": "another worker's change\n"})
+    _git(toy, "checkout", "-q", "main")
+    _commit(toy, {"i.txt": "the integration's own\n"})
+    _git(toy, "merge", "-q", "--no-ff", "-m", "merge worker", "worker")
+    assert ph.problems(toy) == []
+    _git(toy, "merge", "-q", "--no-ff", "-m", "merge other", "other")
+    assert ph.problems(toy) == []
+    # The next holder holds it as content, and its own run goes on top.
+    _commit(toy, {"e.txt": "the entry of the wave\n"})
+    assert _make(toy)[0] == 0
+    holder = _git(toy, "rev-parse", "HEAD")
+    assert _tip(toy) == []
+    assert _record(toy, _seen(holder, 50000000002))[0] == 0
+    assert _tip(toy) == [] and len(ph.folders(toy)) == 2
+    # A merge that takes the record out, or one that changes it, is named.
+    _git(toy, "checkout", "-q", "-b", "undo", old_holder)
+    _commit(toy, {"u.txt": "u\n"})
+    _git(toy, "checkout", "-q", "main")
+    _git(toy, "merge", "-q", "--no-ff", "--no-commit", "undo")
+    _git(toy, "rm", "-q", "-r", "--", rm.observation_prefix(old_work))
+    _git(toy, "commit", "-q", "-m", "a merge that drops the old record")
+    assert ph.tree_problems(toy) == []
+    assert any("did `merge D` to it" in w for w in ph.history_problems(toy))
 
 
 def test_a_commit_that_touches_another_releases_folder_is_ordinary_work(toy: Path):

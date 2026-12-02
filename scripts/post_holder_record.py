@@ -58,7 +58,9 @@ and `status` says so):
 - the file was added once, by a commit the holder is an ancestor of: a record cannot be
   in the commit it observes or before it;
 - no commit since has changed or removed a file of the folder. The chain says the same
-  from the tree for every record but the last; the history says it for the last.
+  from the tree for every record but the last; the history says it for the last, and
+  for a folder whose every file was taken out: the folders are read from the history
+  as well as from the tree, so a tree with no observation is checked too.
 
 `record` refuses, before it writes: a HEAD on no branch, an operation in progress, any
 change in the working copy, a record of the run that already exists, a run that is not
@@ -119,6 +121,7 @@ WHAT = (
     "released."
 )
 _PATH = re.compile(re.escape(FOLDER) + r"/([0-9a-f]{40})/([1-9][0-9]*)\.json")
+_FOLDER = re.compile(re.escape(FOLDER) + r"/([0-9a-f]{40})/")
 _ID = re.compile(r"[0-9a-f]{40}")
 
 
@@ -318,6 +321,35 @@ def _touches(repo: Path, ref: str, commit: str) -> list[tuple[str, str, str]]:
     return rows
 
 
+def _undone(touches: list[tuple[str, str, str]]) -> list[str]:
+    """Every change to a folder that is not the adding of a file."""
+    return [
+        f"{path}: commit {at[:12]} did `{status}` to it: an observation is added once and "
+        "never changed or removed"
+        for at, status, path in touches
+        if status.removeprefix("merge ") != "A"
+    ]
+
+
+def touched(repo: Path, ref: str = "HEAD") -> list[str]:
+    """The release commits whose folder some commit in the history of a ref changed,
+    whether or not the tree holds a file of it now."""
+    out = rb._git(
+        repo,
+        "log",
+        "--full-history",
+        "-m",
+        "--no-renames",
+        "--name-only",
+        "--format=",
+        ref,
+        "--",
+        FOLDER,
+    ).decode("utf-8", "surrogateescape")
+    found = (_FOLDER.match(line) for line in out.splitlines())
+    return sorted({m.group(1) for m in found if m})
+
+
 def history_state(repo: Path, ref: str, commit: str) -> str:
     """Where a release commit is for a ref: `ancestor`, `not-ancestor`, `absent`, `shallow`."""
     if not rm._has_commit(repo, commit):
@@ -364,11 +396,15 @@ def history_problems(repo: Path = ROOT, ref: str = "HEAD", only: str | None = No
     """What the history of a ref says against the observations its tree holds."""
     try:
         ref = rh.head_of(repo, ref)
-        names = [only] if only is not None else folders(repo, ref)
+        names = [only] if only is not None else sorted({*folders(repo, ref), *touched(repo, ref)})
         why = []
         for commit in names:
             folder = read_folder(repo, ref, commit)
             if not folder:
+                # Nothing of the folder is in the tree. If the history this clone has
+                # says a file was there, it was taken out, and the tree alone would
+                # never say so: the last record of a folder has no record after it.
+                why += _undone(_touches(repo, ref, commit))
                 continue
             where = f"{FOLDER}/{commit[:12]}../"
             state = history_state(repo, ref, commit)
@@ -382,12 +418,7 @@ def history_problems(repo: Path = ROOT, ref: str = "HEAD", only: str | None = No
                 )
                 continue
             touches = _touches(repo, ref, commit)
-            for at, status, path in touches:
-                if status.removeprefix("merge ") != "A":
-                    why.append(
-                        f"{path}: commit {at[:12]} did `{status}` to it: an observation is "
-                        "added once and never changed or removed"
-                    )
+            why += _undone(touches)
             for run in in_order(folder):
                 rec = folder[run][0]
                 path, holder = f"{rm.observation_prefix(commit)}{run}.json", rec.get("holder")
