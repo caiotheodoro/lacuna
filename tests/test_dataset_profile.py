@@ -1,7 +1,7 @@
 """The committed profile of the dataset tests, held to itself and to what is said of it.
 
 `artifacts/dataset_tests/profile.json` is a record of one commit on one machine
-(`scripts/dataset_tests_profile.py`, D141, D154, D187, D188, D189). Nothing here runs the dataset
+(`scripts/dataset_tests_profile.py`, D141, D154, D197, D198, D199). Nothing here runs the dataset
 tests or needs the `dataset` dependency group, so `make validate` runs this file, and no
 test here is skipped for want of the record: a tree without it fails.
 
@@ -9,9 +9,9 @@ test here is skipped for want of the record: a tree without it fails.
   test, the shares add up, the totals are the rows' own, the comparison is what the rows
   give, the tree it was made at was a clean commit and stayed one;
 - each run's verdict on quiet is what its rows give under the rule the record names, and
-  the lines read each wall time by that verdict (D188);
+  the lines read each wall time by that verdict (D198);
 - the record holds no path under a home directory, a test id included, and passes the
-  tree's own check of such paths with no allowance there (D189);
+  tree's own check of such paths with no allowance there (D199);
 - the checker refuses each way the record could be made to say more than was seen;
 - the sentences on it in docs/REPRODUCE.md are generated from it, to the character, and
   the arithmetic on the limit in them is the record's.
@@ -86,7 +86,7 @@ def test_the_record_is_of_the_two_test_files_and_of_both_runs(body):
     assert memo["ok"] is True and memo["passed"] + memo["skipped"] == memo["collected"]
     # Against the tree's publisher only while the publisher is the file the record was
     # made with: after a merge that edits it, the record is of another tree, which is
-    # `make dataset-tests-profile-check`'s to say and not this file's (D188).
+    # `make dataset-tests-profile-check`'s to say and not this file's (D198).
     if "scripts/publish_dataset.py" not in profile.moved_inputs(body):
         publish = _load("publish_dataset")
         assert memo["tests"] == list(publish.TESTS)
@@ -339,7 +339,7 @@ def _planted(top: str) -> str:
 
 
 def test_a_home_directorys_name_is_left_out_of_every_string_and_no_row_is_lost():
-    """D189. Two tests of the privacy check are parametrized by such a path and pytest puts
+    """D199. Two tests of the privacy check are parametrized by such a path and pytest puts
     it in their ids; the record must pass scripts/hygiene.py with no allowance there."""
     hygiene = _load("hygiene")
     assert profile.HOME_PATH.pattern == hygiene.HOME_PATH.pattern

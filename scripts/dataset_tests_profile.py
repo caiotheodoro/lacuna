@@ -44,7 +44,7 @@ greatest value kept (`load_average_1m_during`): the load before and after says n
 of a job that came and went in between. `--progress PATH` writes what has been measured
 so far after each stage, for a run that is stopped; it is not the record.
 
-Quiet enough (D188). A wall time read on a machine that is doing other work is that
+Quiet enough (D198). A wall time read on a machine that is doing other work is that
 machine's, and the load average says so only roughly: it counts this run's own processes
 and whatever came and went. The record therefore says how far each run was slowed, from
 its own rows: every test has its processor seconds and its wall seconds, and `quiet`
@@ -65,7 +65,7 @@ not, the run goes ahead and is judged by its own rows like any other; with
 `--require-quiet` nothing is run and nothing written (exit 3). Waiting changes when the
 run starts and nothing about what it runs.
 
-Test ids (D189). Two tests of the validator's privacy check are parametrized by a path
+Test ids (D199). Two tests of the validator's privacy check are parametrized by a path
 under a home directory, and pytest writes the parameter into the test's id. The tree's
 own check of private paths (`scripts/hygiene.py`) counts every such path in a committed
 file and knows nothing of who planted it, so a record that held those ids as collected

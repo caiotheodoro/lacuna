@@ -16,12 +16,12 @@ there, and does not change these lines, so a merge that touches an input does no
 `make test`. Whether the tree's inputs are still the record's is a separate question with
 its own answer: `make dataset-tests-profile-check` fails on a changed input and names it.
 
-Each run's wall time is read by the record's own verdict on quiet (D188): quiet enough,
+Each run's wall time is read by the record's own verdict on quiet (D198): quiet enough,
 it is the phase's on that machine; not quiet enough and inside the publisher's limit, it
 is an upper bound and the limit held; not quiet enough and outside, it says nothing about
 the tests. The lines say which, from the record.
 
-The record holds a test id with the name of a home directory left out (D189); the lines
+The record holds a test id with the name of a home directory left out (D199); the lines
 say how many ids are written so, from the record.
 
 `timeout_analysis` is arithmetic on the record: how much of the publisher's limit the
@@ -351,7 +351,7 @@ def _quiet_lines(body: dict) -> list[str]:
 
 
 def _ids_lines(body: dict) -> list[str]:
-    """What the record says of its test ids (D189); nothing for a record that does not."""
+    """What the record says of its test ids (D199); nothing for a record that does not."""
     runs = [(n, r) for n, r in body["runs"].items() if r is not None]
     counts = [(r.get("test_ids") or {}).get("renamed") for _, r in runs]
     if any(c is None for c in counts):
