@@ -58,6 +58,33 @@ def _loads(run: dict) -> str:
     return text
 
 
+def _quiet(run: dict) -> str:
+    quiet = run.get("quiet")
+    if not quiet:
+        return "not recorded"
+    share = quiet["share_wall_over_cpu"]
+    verdict = "quiet enough" if quiet["quiet_enough"] else "NOT quiet enough"
+    return (
+        f"{verdict}: {quiet['wall_over_cpu']} over all tests, {share['least']} to "
+        f"{share['greatest']} by share, against at most {quiet['max_wall_over_cpu']}"
+    )
+
+
+def _waited(name: str, run: dict) -> str | None:
+    waited = run.get("waited_for_quiet")
+    if not waited:
+        return None
+    end = (
+        f"it fell to {waited['load_1m_found']}"
+        if waited["found"]
+        else f"it did not (it was {waited['load_1m_found']}), and the run went ahead"
+    )
+    return (
+        f"`{name}` waited {waited['waited_s']} s of at most {waited['asked_s']} s for a "
+        f"one-minute load average of {waited['load_1m_wanted']} or less; {end}."
+    )
+
+
 def _run(name: str, run: dict, default: int) -> str:
     verdict = "passed" if run.get("ok") else "FAILED"
     if run.get("finished_inside_default_timeout"):
@@ -72,7 +99,8 @@ def _run(name: str, run: dict, default: int) -> str:
     return (
         f"| `{name}` | {verdict}: {run.get('passed')} passed, {run.get('skipped')} skipped, "
         f"{run.get('collected')} collected, {run.get('shards')} shares "
-        f"| {run.get('wall_s')} s, {limit} | {run.get('cpu_s')} | {_loads(run)} |"
+        f"| {run.get('wall_s')} s, {limit} | {run.get('cpu_s')} | {run.get('children_cpu_s')} "
+        f"| {_quiet(run)} | {_loads(run)} |"
     )
 
 
@@ -182,6 +210,36 @@ def _analysis_lines(body: dict) -> list[str]:
     return out
 
 
+def _quiet_lines(body: dict) -> list[str]:
+    """What the verdict on quiet is, and what each run's wall time may be read as."""
+    rule = body.get("quiet_rule") or {}
+    runs = [(n, r) for n, r in body["runs"].items() if r]
+    out = [
+        "Quiet enough is a rule fixed in the profiler before the run, and read from the "
+        "run's own rows, not from the load average: no share's tests took more than "
+        f"{rule.get('max_wall_over_cpu')} wall seconds for each of their processor seconds. "
+        "It is about wall times alone; outcomes and counts do not depend on it."
+    ]
+    for name, run in runs:
+        quiet, inside = run.get("quiet") or {}, run.get("finished_inside_default_timeout")
+        if quiet.get("quiet_enough"):
+            read = "its wall time is the phase's on this machine, within that factor"
+        elif inside:
+            read = (
+                "its wall time is an upper bound for this machine, and being inside the "
+                "limit holds all the more on a quiet one"
+            )
+        else:
+            read = (
+                "its wall time is this machine's under other work, and being outside the "
+                "limit says nothing about the tests"
+            )
+        verdict = "quiet enough" if quiet.get("quiet_enough") else "not quiet enough"
+        out.append(f"`runs.{name}` was {verdict}: {read}.")
+    out += [w for n, r in runs if (w := _waited(f"runs.{n}", r))]
+    return [" ".join(out), ""]
+
+
 def lines(body: dict) -> list[str]:
     """The generated lines for one record: a function of the record and of nothing else."""
     default = body["default_timeout_s"]
@@ -200,19 +258,21 @@ def lines(body: dict) -> list[str]:
         "machine's under the load shown, which includes whatever else it was running and "
         "the run's own processes, and are not a property of the tests.",
         "",
-        "| Run | Outcome | Wall time | Processor s, summed over tests | Load averages "
-        "(1, 5, 15 min) |",
-        "|---|---|---|---|---|",
+        "| Run | Outcome | Wall time | Processor s, summed over tests | Processor s of the "
+        "pytest processes, start and collection included | Wall s over processor s of the "
+        "tests | Load averages (1, 5, 15 min) |",
+        "|---|---|---|---|---|---|---|",
         _run("runs.memo", memo, default),
     ]
     if no_memo is None:
         out.append(
             "| `runs.no_memo` | not run (`--memo-only`): the record compares nothing and is "
-            "no evidence about the memo | | | |"
+            "no evidence about the memo | | | | | |"
         )
     else:
         out.append(_run("runs.no_memo", no_memo, default))
     out.append("")
+    out += _quiet_lines(body)
     if body.get("comparison"):
         cmp = body["comparison"]
         same = (
