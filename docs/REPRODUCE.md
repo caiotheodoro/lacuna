@@ -682,7 +682,7 @@ phrase of the README's limitation on the two-list interval to the two artifacts.
 `--check` is not in `make validate`. Nothing is drawn, so nothing moves with a seed; a
 table at the cutoff is the library's to decide, as above.
 
-## Blocks, bursts and a class both lists lose (D201, post hoc)
+## Blocks, bursts and a class both lists lose (D209, post hoc)
 
 The section above loses actions one at a time and says that blocks and bursts are not on
 its page. `scripts/two_list_blocks_mnar.py` takes them, still without a simulator. Its

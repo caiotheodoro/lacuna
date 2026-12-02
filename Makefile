@@ -88,7 +88,7 @@ two-list-dependence: ## What the same intervals and the floor cover when the two
 two-list-dependence-check: ## That record made again and compared, every part.
 	PYTHONPATH=src uv run python scripts/two_list_dependence.py --check
 
-two-list-blocks-mnar: ## What blocks, a burst and a class of action both lists lose do to the same intervals and the floor, and what dependence can explain of study 5's scored runs when each is given its own margins: every table listed, no simulation (D201, post hoc). Writes artifacts/robustness/two-list-blocks-mnar.json and docs/TWO-LIST-BLOCKS-MNAR.md
+two-list-blocks-mnar: ## What blocks, a burst and a class of action both lists lose do to the same intervals and the floor, and what dependence can explain of study 5's scored runs when each is given its own margins: every table listed, no simulation (D209, post hoc). Writes artifacts/robustness/two-list-blocks-mnar.json and docs/TWO-LIST-BLOCKS-MNAR.md
 	PYTHONPATH=src uv run python scripts/two_list_blocks_mnar.py
 
 two-list-blocks-mnar-check: ## That record made again and compared, every part. Minutes.

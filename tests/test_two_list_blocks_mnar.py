@@ -1,4 +1,4 @@
-"""scripts/two_list_blocks_mnar.py: blocks, bursts and loss not at random (D201)."""
+"""scripts/two_list_blocks_mnar.py: blocks, bursts and loss not at random (D209)."""
 
 from __future__ import annotations
 
