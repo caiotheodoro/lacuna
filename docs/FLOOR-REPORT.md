@@ -83,6 +83,7 @@ Count of method cells by verdict against `union_bound`, per artifact that carrie
 | `artifacts/robustness/study4-replication-s4-qwen-backoffice.json` | 2 | 3 | 0 | 0 | 1 | drawn again |
 | `artifacts/robustness/study5-estimator-sensitivity.json` | 2 | 7 | 0 | 0 | 15 | stored |
 | `artifacts/robustness/transfer-precision.json` | 8 | 5 | 0 | 0 | 11 | drawn again |
+| `artifacts/robustness/two-list-alt-dependence.json` | 53 | 0 | 0 | 0 | 0 | stored |
 | `artifacts/robustness/two-list-alt-intervals.json` | 5 | 0 | 0 | 0 | 0 | stored |
 | `artifacts/robustness/two-list-blocks-mnar.json` | 82 | 60 | 0 | 0 | 267 | stored |
 | `artifacts/robustness/two-list-dependence.json` | 37 | 11 | 0 | 0 | 130 | stored |
@@ -352,7 +353,7 @@ A block is a set of estimator summaries for one cell. These artifacts report a m
 | `artifacts/robustness/selection-coverage.json` | 6 | 0 | 0 | — | 6 |
 | `artifacts/robustness/two-list-exact-coverage.json` | 281 | 0 | 0 | — | 281 |
 
-59 of 63 artifacts with estimator blocks carry the floor in all, 20 of them through rows drawn again.
+60 of 64 artifacts with estimator blocks carry the floor in all, 20 of them through rows drawn again.
 
 ## 5. The paper's tables
 

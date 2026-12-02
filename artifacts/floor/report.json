@@ -2519,6 +2519,13 @@
    "floor_drawn_again": 8,
    "floor_rows": "floor/rows/transfer-precision.json"
   },
+  "robustness/two-list-alt-dependence.json": {
+   "blocks": 53,
+   "with_floor": 53,
+   "with_part_of_floor": 0,
+   "part_present": [],
+   "without_floor": 0
+  },
   "robustness/two-list-alt-intervals.json": {
    "blocks": 5,
    "with_floor": 5,
@@ -83847,6 +83854,1337 @@
     }
    },
    "floor_from": "artifacts/floor/rows/transfer-precision.json"
+  },
+  "robustness/two-list-alt-dependence.json": {
+   "nominal": 0.95,
+   "vs_union_bound_tally": {},
+   "cells": {
+    "/ladder[0]/rows[0]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.004015,
+       "unbounded_rate": 0.0,
+       "bias": -5.04,
+       "rmse": 5.4401
+      },
+      "union_count": {
+       "coverage": 0.250531,
+       "unbounded_rate": 0.0,
+       "bias": -1.3527,
+       "rmse": 1.7668
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -1.3527,
+       "rmse": 1.7668
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[0]/rows[1]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.004015,
+       "unbounded_rate": 0.0,
+       "bias": -5.04,
+       "rmse": 5.4401
+      },
+      "union_count": {
+       "coverage": 0.182345,
+       "unbounded_rate": 0.0,
+       "bias": -1.6545,
+       "rmse": 2.0738
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -1.6545,
+       "rmse": 2.0738
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[0]/rows[2]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.004015,
+       "unbounded_rate": 0.0,
+       "bias": -5.04,
+       "rmse": 5.4401
+      },
+      "union_count": {
+       "coverage": 0.159317,
+       "unbounded_rate": 0.0,
+       "bias": -1.7818,
+       "rmse": 2.2024
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -1.7818,
+       "rmse": 2.2024
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[0]/rows[3]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.004015,
+       "unbounded_rate": 0.0,
+       "bias": -5.04,
+       "rmse": 5.4401
+      },
+      "union_count": {
+       "coverage": 0.140923,
+       "unbounded_rate": 0.0,
+       "bias": -1.8969,
+       "rmse": 2.3185
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -1.8969,
+       "rmse": 2.3185
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[0]/rows[4]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.004015,
+       "unbounded_rate": 0.0,
+       "bias": -5.04,
+       "rmse": 5.4401
+      },
+      "union_count": {
+       "coverage": 0.125958,
+       "unbounded_rate": 0.0,
+       "bias": -2.0019,
+       "rmse": 2.424
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -2.0019,
+       "rmse": 2.424
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[0]/rows[5]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.004015,
+       "unbounded_rate": 0.0,
+       "bias": -5.04,
+       "rmse": 5.4401
+      },
+      "union_count": {
+       "coverage": 0.113592,
+       "unbounded_rate": 0.0,
+       "bias": -2.0982,
+       "rmse": 2.5207
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -2.0982,
+       "rmse": 2.5207
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[0]/rows[6]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.004015,
+       "unbounded_rate": 0.0,
+       "bias": -5.04,
+       "rmse": 5.4401
+      },
+      "union_count": {
+       "coverage": 0.103235,
+       "unbounded_rate": 0.0,
+       "bias": -2.1869,
+       "rmse": 2.6096
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -2.1869,
+       "rmse": 2.6096
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[0]/rows[7]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.004015,
+       "unbounded_rate": 0.0,
+       "bias": -5.04,
+       "rmse": 5.4401
+      },
+      "union_count": {
+       "coverage": 0.094459,
+       "unbounded_rate": 0.0,
+       "bias": -2.2692,
+       "rmse": 2.692
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -2.2692,
+       "rmse": 2.692
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[0]/rows[8]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.004015,
+       "unbounded_rate": 0.0,
+       "bias": -5.04,
+       "rmse": 5.4401
+      },
+      "union_count": {
+       "coverage": 0.080454,
+       "unbounded_rate": 0.0,
+       "bias": -2.4171,
+       "rmse": 2.8399
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -2.4171,
+       "rmse": 2.8399
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[0]/rows[9]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.004015,
+       "unbounded_rate": 0.0,
+       "bias": -5.04,
+       "rmse": 5.4401
+      },
+      "union_count": {
+       "coverage": 0.058089,
+       "unbounded_rate": 0.0,
+       "bias": -2.715,
+       "rmse": 3.1369
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -2.715,
+       "rmse": 3.1369
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[1]/rows[0]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -16.8,
+       "rmse": 17.211
+      },
+      "union_count": {
+       "coverage": 0.009913,
+       "unbounded_rate": 0.0,
+       "bias": -4.5091,
+       "rmse": 4.9636
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -4.5091,
+       "rmse": 4.9636
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[1]/rows[1]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -16.8,
+       "rmse": 17.211
+      },
+      "union_count": {
+       "coverage": 0.003438,
+       "unbounded_rate": 0.0,
+       "bias": -5.5149,
+       "rmse": 5.9687
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -5.5149,
+       "rmse": 5.9687
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[1]/rows[2]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -16.8,
+       "rmse": 17.211
+      },
+      "union_count": {
+       "coverage": 0.002192,
+       "unbounded_rate": 0.0,
+       "bias": -5.9392,
+       "rmse": 6.3922
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -5.9392,
+       "rmse": 6.3922
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[1]/rows[3]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -16.8,
+       "rmse": 17.211
+      },
+      "union_count": {
+       "coverage": 0.001456,
+       "unbounded_rate": 0.0,
+       "bias": -6.3231,
+       "rmse": 6.7753
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -6.3231,
+       "rmse": 6.7753
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[1]/rows[4]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -16.8,
+       "rmse": 17.211
+      },
+      "union_count": {
+       "coverage": 0.001002,
+       "unbounded_rate": 0.0,
+       "bias": -6.673,
+       "rmse": 7.1243
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -6.673,
+       "rmse": 7.1243
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[1]/rows[5]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -16.8,
+       "rmse": 17.211
+      },
+      "union_count": {
+       "coverage": 0.00071,
+       "unbounded_rate": 0.0,
+       "bias": -6.9939,
+       "rmse": 7.4444
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -6.9939,
+       "rmse": 7.4444
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[1]/rows[6]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -16.8,
+       "rmse": 17.211
+      },
+      "union_count": {
+       "coverage": 0.000516,
+       "unbounded_rate": 0.0,
+       "bias": -7.2898,
+       "rmse": 7.7395
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -7.2898,
+       "rmse": 7.7395
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[1]/rows[7]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -16.8,
+       "rmse": 17.211
+      },
+      "union_count": {
+       "coverage": 0.000384,
+       "unbounded_rate": 0.0,
+       "bias": -7.5639,
+       "rmse": 8.0128
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -7.5639,
+       "rmse": 8.0128
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[1]/rows[8]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -16.8,
+       "rmse": 17.211
+      },
+      "union_count": {
+       "coverage": 0.000225,
+       "unbounded_rate": 0.0,
+       "bias": -8.0571,
+       "rmse": 8.5044
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -8.0571,
+       "rmse": 8.5044
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[1]/rows[9]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -16.8,
+       "rmse": 17.211
+      },
+      "union_count": {
+       "coverage": 7.6e-05,
+       "unbounded_rate": 0.0,
+       "bias": -9.0499,
+       "rmse": 9.4938
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -9.0499,
+       "rmse": 9.4938
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[2]/rows[0]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 56.3585
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -15.0153,
+       "rmse": 15.4854
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -15.0153,
+       "rmse": 15.4854
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[2]/rows[1]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 56.3585
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -18.3648,
+       "rmse": 18.8313
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -18.3648,
+       "rmse": 18.8313
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[2]/rows[2]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 56.3585
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -19.7775,
+       "rmse": 20.2423
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -19.7775,
+       "rmse": 20.2423
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[2]/rows[3]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 56.3585
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -21.0558,
+       "rmse": 21.5191
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -21.0558,
+       "rmse": 21.5191
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[2]/rows[4]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 56.3585
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -22.221,
+       "rmse": 22.6828
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -22.221,
+       "rmse": 22.6828
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[2]/rows[5]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 56.3585
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -23.2896,
+       "rmse": 23.7501
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -23.2896,
+       "rmse": 23.7501
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[2]/rows[6]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 56.3585
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -24.275,
+       "rmse": 24.7342
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -24.275,
+       "rmse": 24.7342
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[2]/rows[7]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 56.3585
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -25.1879,
+       "rmse": 25.646
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -25.1879,
+       "rmse": 25.646
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[2]/rows[8]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 56.3585
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -26.8301,
+       "rmse": 27.286
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -26.8301,
+       "rmse": 27.286
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/ladder[2]/rows[9]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -55.944,
+       "rmse": 56.3585
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -30.1362,
+       "rmse": 30.5876
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -30.1362,
+       "rmse": 30.5876
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/sim[0]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -18.5873,
+       "rmse": 19.0354
+      },
+      "union_count": {
+       "coverage": 1e-06,
+       "unbounded_rate": 0.0,
+       "bias": -13.2843,
+       "rmse": 13.7432
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -13.2843,
+       "rmse": 13.7432
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/sim[1]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -87.9,
+       "rmse": 88.1798
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -51.36,
+       "rmse": 51.7303
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -51.36,
+       "rmse": 51.7303
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/sim[2]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -37.65,
+       "rmse": 38.0537
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -27.9976,
+       "rmse": 28.4243
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -27.9976,
+       "rmse": 28.4243
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/small/worlds[0]/rows[0]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.004015,
+       "unbounded_rate": 0.0,
+       "bias": -5.04,
+       "rmse": 5.4401
+      },
+      "union_count": {
+       "coverage": 0.250531,
+       "unbounded_rate": 0.0,
+       "bias": -1.3527,
+       "rmse": 1.7668
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -1.3527,
+       "rmse": 1.7668
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/small/worlds[0]/rows[1]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.004015,
+       "unbounded_rate": 0.0,
+       "bias": -5.04,
+       "rmse": 5.4401
+      },
+      "union_count": {
+       "coverage": 0.182345,
+       "unbounded_rate": 0.0,
+       "bias": -1.6545,
+       "rmse": 2.0738
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -1.6545,
+       "rmse": 2.0738
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/small/worlds[0]/rows[2]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.004015,
+       "unbounded_rate": 0.0,
+       "bias": -5.04,
+       "rmse": 5.4401
+      },
+      "union_count": {
+       "coverage": 0.159317,
+       "unbounded_rate": 0.0,
+       "bias": -1.7818,
+       "rmse": 2.2024
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -1.7818,
+       "rmse": 2.2024
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/small/worlds[0]/rows[3]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.004015,
+       "unbounded_rate": 0.0,
+       "bias": -5.04,
+       "rmse": 5.4401
+      },
+      "union_count": {
+       "coverage": 0.140923,
+       "unbounded_rate": 0.0,
+       "bias": -1.8969,
+       "rmse": 2.3185
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -1.8969,
+       "rmse": 2.3185
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/small/worlds[0]/rows[4]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.004015,
+       "unbounded_rate": 0.0,
+       "bias": -5.04,
+       "rmse": 5.4401
+      },
+      "union_count": {
+       "coverage": 0.125958,
+       "unbounded_rate": 0.0,
+       "bias": -2.0019,
+       "rmse": 2.424
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -2.0019,
+       "rmse": 2.424
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/small/worlds[0]/rows[5]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.004015,
+       "unbounded_rate": 0.0,
+       "bias": -5.04,
+       "rmse": 5.4401
+      },
+      "union_count": {
+       "coverage": 0.113592,
+       "unbounded_rate": 0.0,
+       "bias": -2.0982,
+       "rmse": 2.5207
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -2.0982,
+       "rmse": 2.5207
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/small/worlds[0]/rows[6]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.004015,
+       "unbounded_rate": 0.0,
+       "bias": -5.04,
+       "rmse": 5.4401
+      },
+      "union_count": {
+       "coverage": 0.103235,
+       "unbounded_rate": 0.0,
+       "bias": -2.1869,
+       "rmse": 2.6096
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -2.1869,
+       "rmse": 2.6096
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/small/worlds[0]/rows[7]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.004015,
+       "unbounded_rate": 0.0,
+       "bias": -5.04,
+       "rmse": 5.4401
+      },
+      "union_count": {
+       "coverage": 0.094459,
+       "unbounded_rate": 0.0,
+       "bias": -2.2692,
+       "rmse": 2.692
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -2.2692,
+       "rmse": 2.692
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/small/worlds[0]/rows[8]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.004015,
+       "unbounded_rate": 0.0,
+       "bias": -5.04,
+       "rmse": 5.4401
+      },
+      "union_count": {
+       "coverage": 0.080454,
+       "unbounded_rate": 0.0,
+       "bias": -2.4171,
+       "rmse": 2.8399
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -2.4171,
+       "rmse": 2.8399
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/small/worlds[0]/rows[9]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.004015,
+       "unbounded_rate": 0.0,
+       "bias": -5.04,
+       "rmse": 5.4401
+      },
+      "union_count": {
+       "coverage": 0.058089,
+       "unbounded_rate": 0.0,
+       "bias": -2.715,
+       "rmse": 3.1369
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -2.715,
+       "rmse": 3.1369
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/small/worlds[1]/rows[0]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -15.0,
+       "rmse": 15.248
+      },
+      "union_count": {
+       "coverage": 0.000125,
+       "unbounded_rate": 0.0,
+       "bias": -7.7662,
+       "rmse": 8.1283
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -7.7662,
+       "rmse": 8.1283
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/small/worlds[1]/rows[1]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -15.0,
+       "rmse": 15.248
+      },
+      "union_count": {
+       "coverage": 5.5e-05,
+       "unbounded_rate": 0.0,
+       "bias": -8.3599,
+       "rmse": 8.7131
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -8.3599,
+       "rmse": 8.7131
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/small/worlds[1]/rows[2]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -15.0,
+       "rmse": 15.248
+      },
+      "union_count": {
+       "coverage": 4e-05,
+       "unbounded_rate": 0.0,
+       "bias": -8.5988,
+       "rmse": 8.9484
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -8.5988,
+       "rmse": 8.9484
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/small/worlds[1]/rows[3]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -15.0,
+       "rmse": 15.248
+      },
+      "union_count": {
+       "coverage": 3e-05,
+       "unbounded_rate": 0.0,
+       "bias": -8.8104,
+       "rmse": 9.1568
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -8.8104,
+       "rmse": 9.1568
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/small/worlds[1]/rows[4]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -15.0,
+       "rmse": 15.248
+      },
+      "union_count": {
+       "coverage": 2.3e-05,
+       "unbounded_rate": 0.0,
+       "bias": -9.0,
+       "rmse": 9.3434
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -9.0,
+       "rmse": 9.3434
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/small/worlds[1]/rows[5]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -15.0,
+       "rmse": 15.248
+      },
+      "union_count": {
+       "coverage": 1.8e-05,
+       "unbounded_rate": 0.0,
+       "bias": -9.1715,
+       "rmse": 9.5123
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -9.1715,
+       "rmse": 9.5123
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/small/worlds[1]/rows[6]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -15.0,
+       "rmse": 15.248
+      },
+      "union_count": {
+       "coverage": 1.4e-05,
+       "unbounded_rate": 0.0,
+       "bias": -9.3279,
+       "rmse": 9.6663
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -9.3279,
+       "rmse": 9.6663
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/small/worlds[1]/rows[7]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -15.0,
+       "rmse": 15.248
+      },
+      "union_count": {
+       "coverage": 1.1e-05,
+       "unbounded_rate": 0.0,
+       "bias": -9.4715,
+       "rmse": 9.8077
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -9.4715,
+       "rmse": 9.8077
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/small/worlds[1]/rows[8]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -15.0,
+       "rmse": 15.248
+      },
+      "union_count": {
+       "coverage": 8e-06,
+       "unbounded_rate": 0.0,
+       "bias": -9.727,
+       "rmse": 10.0593
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -9.727,
+       "rmse": 10.0593
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    },
+    "/small/worlds[1]/rows[9]": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "unbounded_rate": 0.0,
+       "bias": -15.0,
+       "rmse": 15.248
+      },
+      "union_count": {
+       "coverage": 4e-06,
+       "unbounded_rate": 0.0,
+       "bias": -10.2338,
+       "rmse": 10.5581
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "unbounded_rate": 1.0,
+       "bias": -10.2338,
+       "rmse": 10.5581
+      }
+     },
+     "floor_missing": [],
+     "methods": {},
+     "lost_to_union_bound": []
+    }
+   }
   },
   "robustness/two-list-alt-intervals.json": {
    "nominal": 0.95,
