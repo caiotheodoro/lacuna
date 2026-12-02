@@ -583,6 +583,12 @@ NOT_SHIPPED = {
         "listing every table (D183): post hoc, a property of the interval and not of any run, "
         "not a result; it reads study 5's analysis, which is not shipped; in the code repository"
     ),
+    "robustness/two-list-dependence.json": (
+        "exact coverage of the two-list intervals and of the floor when the two lists are not "
+        "independent, by listing every table (D187): post hoc, a property of the intervals and "
+        "not of any run, not a result; it reads study 5's analysis, which is not shipped; in "
+        "the code repository"
+    ),
     "release/manifest.json": (
         "the hashes of a release bundle and of a build of this dataset at one commit, with "
         "a comparison against the published revision (D138): a record about the release, not "
