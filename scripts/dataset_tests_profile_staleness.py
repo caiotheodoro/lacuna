@@ -10,7 +10,7 @@
 Runs no test and writes nothing. The answer is computed each time and never stored: a
 stored "current" would be a claim about a tree that the next commit could make false.
 
-The rule (D201). The record names one commit and holds the SHA-256 of the files that
+The rule (D203). The record names one commit and holds the SHA-256 of the files that
 decide which tests there are and what they cost (`inputs`, fixed by
 `scripts/dataset_tests_profile.py`). It can only be committed after the commit it names,
 so no tree ever holds a record that names its own head. A record is therefore CURRENT

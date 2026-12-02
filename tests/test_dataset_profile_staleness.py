@@ -1,4 +1,4 @@
-"""Whether the committed profile of the dataset tests is a record of this tree (D201).
+"""Whether the committed profile of the dataset tests is a record of this tree (D203).
 
 `scripts/dataset_tests_profile_staleness.py` answers from the record, the tree's hashed
 inputs and git; it runs no test and stores no answer. Nothing here runs the dataset tests
