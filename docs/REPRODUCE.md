@@ -506,7 +506,7 @@ full `--check` is not in `make validate`. Part 5 draws tables and fits them with
 iterated library function, so its counts may move by the stated slack on another
 machine; parts 1 to 4 are compared to six decimals.
 
-## What the two-list interval covers when the lists are not independent (D187, post hoc)
+## What the two-list interval covers when the lists are not independent (D193, post hoc)
 
 The section above holds the two-list model true. `scripts/two_list_dependence.py` holds it
 false in ways a table of two lists cannot show, and lists every table again: the four cell

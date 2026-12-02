@@ -585,7 +585,7 @@ NOT_SHIPPED = {
     ),
     "robustness/two-list-dependence.json": (
         "exact coverage of the two-list intervals and of the floor when the two lists are not "
-        "independent, by listing every table (D187): post hoc, a property of the intervals and "
+        "independent, by listing every table (D193): post hoc, a property of the intervals and "
         "not of any run, not a result; it reads study 5's analysis, which is not shipped; in "
         "the code repository"
     ),

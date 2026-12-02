@@ -67,7 +67,7 @@ two-list-exact: ## What the two-list profile interval (`ll_sa_hom`, `anchor_g1`)
 two-list-exact-check: ## That record made again and compared, every part; part 5's draws within a stated slack.
 	PYTHONPATH=src uv run python scripts/two_list_exact_coverage.py --check
 
-two-list-dependence: ## What the same intervals and the floor cover when the two lists are not independent (an odds ratio between them, loss that depends on the action, the simulator's dependent scenarios), by listing every table: no simulation (D187, post hoc). Writes artifacts/robustness/two-list-dependence.json, docs/TWO-LIST-DEPENDENCE.md and the generated lines of docs/SIM-FINDINGS.md point 5. Changes no estimator and no table. Minutes of processor time.
+two-list-dependence: ## What the same intervals and the floor cover when the two lists are not independent (an odds ratio between them, loss that depends on the action, the simulator's dependent scenarios), by listing every table: no simulation (D193, post hoc). Writes artifacts/robustness/two-list-dependence.json, docs/TWO-LIST-DEPENDENCE.md and the generated lines of docs/SIM-FINDINGS.md point 5. Changes no estimator and no table. Minutes of processor time.
 	PYTHONPATH=src uv run python scripts/two_list_dependence.py
 
 two-list-dependence-check: ## That record made again and compared, every part.

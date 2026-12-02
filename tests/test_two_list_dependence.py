@@ -1,4 +1,4 @@
-"""scripts/two_list_dependence.py: exact coverage when the two lists depend (D187)."""
+"""scripts/two_list_dependence.py: exact coverage when the two lists depend (D193)."""
 
 from __future__ import annotations
 
@@ -200,7 +200,7 @@ def test_the_readme_sentence_says_what_the_two_records_hold(art):
     """The README's limitation is in words and holds no figure; each of its words is checked."""
     text = " ".join((ROOT / "README.md").read_text().split())
     m = re.search(
-        r"\*\*The two-list interval under its own model, and off it\.\*\*.*?\(D183, D187\)", text
+        r"\*\*The two-list interval under its own model, and off it\.\*\*.*?\(D183, D193\)", text
     )
     assert m, "the README's limitation on the two-list interval is gone"
     said = m.group()
