@@ -1,5 +1,5 @@
 {
- "note": "Post hoc (docs/DECISIONS.md D201): written after the verdicts of study 5 were read and after D169, D179 and D189. No verdict depends on it, and it changes no figure: the sealed function is not edited, and D159's and D145's artifacts and the sealed artifacts/study5/posthoc3.json are as committed. It records what a tolerance would do if the owner put one in; it puts none in.",
+ "note": "Post hoc (docs/DECISIONS.md D207): written after the verdicts of study 5 were read and after D169, D179 and D189. No verdict depends on it, and it changes no figure: the sealed function is not edited, and D159's and D145's artifacts and the sealed artifacts/study5/posthoc3.json are as committed. It records what a tolerance would do if the owner put one in; it puts none in.",
  "post_hoc": true,
  "what_is_examined": "the eleven committed p_one_sided cells that come from study5_posthoc3.dependence, as the sealed function makes them and as its text makes them with one expression replaced in memory",
  "envelopes_from": "tests/fixtures/repro/study5_dependence2_kernels.json",

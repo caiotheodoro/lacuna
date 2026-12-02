@@ -1,4 +1,4 @@
-"""What a tolerance in the sealed comparison would do, measured and not applied. Post hoc; D201.
+"""What a tolerance in the sealed comparison would do, measured and not applied. Post hoc; D207.
 
 Not registered, no criterion, written knowing the results, and no verdict depends on it.
 
@@ -103,7 +103,7 @@ LADDER = (0.0, 1e-16, 1e-15, 1e-14, 1e-13, 1e-12, 1e-11, 1e-10, 1e-9, 1e-8, 1e-7
 LADDER += (1e-5, 1e-4, 1e-3, 1e-2)
 REPEATS = 3  # calls of the patched function with TOLERANCE per cell, in one process
 NOTE = (
-    "Post hoc (docs/DECISIONS.md D201): written after the verdicts of study 5 were read and "
+    "Post hoc (docs/DECISIONS.md D207): written after the verdicts of study 5 were read and "
     "after D169, D179 and D189. No verdict depends on it, and it changes no figure: the "
     "sealed function is not edited, and D159's and D145's artifacts and the sealed "
     "artifacts/study5/posthoc3.json are as committed. It records what a tolerance would "

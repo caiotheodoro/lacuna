@@ -1,5 +1,5 @@
 """scripts/study5_dependence2_tolerance.py: what a tolerance in the sealed comparison would
-count, measured and not applied (D201)."""
+count, measured and not applied (D207)."""
 
 from __future__ import annotations
 
@@ -144,7 +144,7 @@ def test_the_tolerances_named_are_on_the_ladder_and_the_other_is_the_tree_s():
 
 # --- the record ---------------------------------------------------------------------------
 
-# What docs/DECISIONS.md D201 quotes of the record.
+# What docs/DECISIONS.md D207 quotes of the record.
 QUOTED = {
     "runs": (9, 24, 23),
     "moves_without": 8,
@@ -289,7 +289,7 @@ def test_a_changed_figure_or_a_path_is_a_problem_of_the_record(rec):
 
 
 def test_the_figures_d201_quotes_are_the_record_s(rec):
-    """docs/DECISIONS.md D201 quotes these; a record made again that moves one fails here."""
+    """docs/DECISIONS.md D207 quotes these; a record made again that moves one fails here."""
     s = rec["summary"]
     assert (s["environments"], s["runs"], s["runs_that_ran"]) == QUOTED["runs"]
     assert (s["cells"], s["cells_with_a_tie"]) == (11, 3)

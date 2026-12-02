@@ -720,7 +720,7 @@ code path the figure follows where the buffers begin in memory and cannot be pin
 OpenBLAS it does not move, and the committed record's pin stands.
 
 What the tolerance those entries leave to the owner would do, measured and not applied
-(D201, post hoc): `scripts/study5_dependence2_tolerance.py --patch` prints the one line,
+(D207, post hoc): `scripts/study5_dependence2_tolerance.py --patch` prints the one line,
 `--observe` runs the sealed text with that expression replaced in memory, in the
 interpreter at hand, and writes nothing; `tests/fixtures/repro/study5_dependence2_tolerance.json`
 is the record of the hosted runs, `--check` reads it, and

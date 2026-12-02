@@ -1,7 +1,7 @@
 name: kernel-tolerance
 
 # What a tolerance in the sealed comparison would do, on the libraries D189 found to move
-# with the address and on the ones it found not to (D201). Each job runs
+# with the address and on the ones it found not to (D207). Each job runs
 # `scripts/study5_dependence2_tolerance.py --add` on one of GitHub's machines, once per
 # setting, and uploads what came back. The sealed function is not edited: the script runs
 # its text with one expression replaced, from memory. Nothing here is a gate: a job that
