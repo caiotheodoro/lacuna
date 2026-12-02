@@ -55,7 +55,7 @@ sim-gate-decision: ## What each way of settling the gate that compares a 0/0 (D1
 sim-gate-decision-check: ## The parts of that record that take seconds, made again: the pinned files, the artifact's cells, the tables built from each option's summaries, the page. No sweep is run.
 	uv run python scripts/sim_gate_decision.py --check
 
-two-list-exact: ## What the two-list profile interval (`ll_sa_hom`, `anchor_g1`) and Chapman's cover when their own model is true, by listing every table: no simulation (D178, post hoc). Writes artifacts/robustness/two-list-exact-coverage.json and docs/TWO-LIST-EXACT-COVERAGE.md. Changes no estimator and no table. Minutes of processor time.
+two-list-exact: ## What the two-list profile interval (`ll_sa_hom`, `anchor_g1`) and Chapman's cover when their own model is true, by listing every table: no simulation (D183, post hoc). Writes artifacts/robustness/two-list-exact-coverage.json and docs/TWO-LIST-EXACT-COVERAGE.md. Changes no estimator and no table. Minutes of processor time.
 	PYTHONPATH=src uv run python scripts/two_list_exact_coverage.py
 
 two-list-exact-check: ## That record made again and compared, every part; part 5's draws within a stated slack.

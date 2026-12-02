@@ -580,7 +580,7 @@ NOT_SHIPPED = {
     ),
     "robustness/two-list-exact-coverage.json": (
         "exact coverage of the two-list profile interval when its own model is true, by "
-        "listing every table (D178): post hoc, a property of the interval and not of any run, "
+        "listing every table (D183): post hoc, a property of the interval and not of any run, "
         "not a result; it reads study 5's analysis, which is not shipped; in the code repository"
     ),
     "release/manifest.json": (

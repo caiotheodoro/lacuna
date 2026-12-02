@@ -1,4 +1,4 @@
-"""scripts/two_list_exact_coverage.py: exact coverage of the two-list interval (D178)."""
+"""scripts/two_list_exact_coverage.py: exact coverage of the two-list interval (D183)."""
 
 from __future__ import annotations
 

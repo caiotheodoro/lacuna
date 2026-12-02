@@ -390,7 +390,7 @@ Not checked by it: `ll_sa_hom_sig` (the record does not hold its tables), the
 dispersion, and the estimators that choose a model, which have no closed form here and
 which the section above found to move.
 
-## What the two-list interval covers when its own model is true (D178, post hoc)
+## What the two-list interval covers when its own model is true (D183, post hoc)
 
 Every coverage figure elsewhere in this repository is a share of draws or of runs, and
 mixes how the interval behaves under its assumptions with how far the data are from

@@ -1,5 +1,5 @@
 {
- "note": "Post hoc (D178): not registered, no criterion, no verdict depends on it. Exact coverage of the two-list intervals when their own model is true, by listing every table; no simulation, no seed but the one that samples tables for the comparison with the library. Says nothing about any run, episode or log.",
+ "note": "Post hoc (D183): not registered, no criterion, no verdict depends on it. Exact coverage of the two-list intervals when their own model is true, by listing every table; no simulation, no seed but the one that samples tables for the comparison with the library. Says nothing about any run, episode or log.",
  "nominal": 0.95,
  "bar": 0.9,
  "pinned": {
