@@ -45,6 +45,17 @@
 > (`NOT AN EXACT REPRODUCTION`); `--strict` is the exact test. The estimator is not
 > changed (it is frozen), and the command has not been rerun on the machine that
 > made the artifact.
+>
+> **The envelope did not hold on hosted hardware (D143, 2026-12-01).** On GitHub's
+> runners (OpenBLAS kernel SkylakeX) `make repro-headline` exited 1, four jobs of
+> four (D144 adds the fourth): `ll_bic` under signature linkage at `fin_mid_rho100` gave bias 29.26 for
+> the 1.53 below and RMSE 278.58 for the 19.53 below, outside the bound, and H3's
+> detail string read `+0.020` for `+0.010` with its verdict unchanged
+> (`tests/fixtures/repro/hosted_runs.json`). With the kernel pinned to Haswell the
+> same runners stayed inside the envelope. So the `ll_bic` cells of the
+> `fin_mid_rho100` section are one kernel's, more than the note above allows, and
+> the bounds of D121 are not a bound on what another machine gives. Nothing below
+> is changed.
 
 Pre-registered in `docs/PRE-REGISTRATION.md`, frozen in commit `6ea27e2`
 before this run existed. Tested on two loss configurations held out of every

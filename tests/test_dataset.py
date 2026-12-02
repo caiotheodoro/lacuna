@@ -527,8 +527,9 @@ def test_every_study5_artifact_is_placed_and_six_ship():
     study5 = [n for n in names if n.startswith(("study5/", "rig/", "rig-spikes/")) or "study5" in n]
     # 48 until D112 added the later post hoc artifact and the machine's power log; 50 until
     # D118 added the post hoc artifact after that; 51 until D126 added the sensitivity checks;
-    # 52 until D129 added the placebo's; 53 until D133 added the one on separate outages.
-    assert len(study5) == 54
+    # 52 until D129 added the placebo's; 53 until D133 added the one on separate outages;
+    # 54 until D141 added the floors that know the rig.
+    assert len(study5) == 55
     assert {n for n in study5 if n in build.SHIPPED_RESULTS} == set(S5_SHIPPED)
     assert all(
         n in build.NOT_SHIPPED and build.NOT_SHIPPED[n].strip()
@@ -581,7 +582,9 @@ def test_the_study5_registration_is_pinned_where_it_stays():
     assert (gate.STUDY5_PREREG, gate.STUDY5_FREEZE) == ("PREREG-STUDY5.md", "a77f6ec")
     assert build.STUDY5_PREREG_TAG == gate.STUDY5_PREREG_TAG == "prereg-study5"
     assert gate.FREEZES["PREREG-STUDY5.md"] == "a77f6ec"
-    if not _shallow():  # a shallow clone, as CI's is, has no history to read the freeze from
+    # A shallow clone, as CI's is, and a tree exported without its history (a tarball,
+    # the Zenodo deposit) have no freeze commit to read. The pins above still hold there.
+    if _has_freeze_history():
         assert build.freeze_commit("PREREG-STUDY5.md") == "a77f6ec"
     assert _json("study5/registered.json")["commit"].startswith(gate.STUDY5_FREEZE)
 
@@ -817,22 +820,55 @@ def test_no_tracked_artifact_is_skipped_as_local_only(monkeypatch):
         build.check_local_only_untracked()
 
 
-def _shallow() -> bool:
+def _has_freeze_history() -> bool:
+    """Whether this tree's git history holds study 5's freeze commit and is not cut short.
+
+    False in a shallow clone, in a directory that is not a repository, and in a tree
+    exported without history and committed again (`git archive`, a release tarball): there
+    the last commit to touch a registration is the import, not the freeze.
+    """
     import subprocess
 
-    out = subprocess.run(
-        ["git", "-C", str(ROOT), "rev-parse", "--is-shallow-repository"],
-        capture_output=True, text=True,
-    )  # fmt: skip
-    return out.stdout.strip() != "false"
+    def git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True)
+
+    try:
+        if git("rev-parse", "--is-shallow-repository").stdout.strip() != "false":
+            return False
+        if git("cat-file", "-e", gate.STUDY5_FREEZE + "^{commit}").returncode != 0:
+            return False
+        return git("merge-base", "--is-ancestor", gate.STUDY5_FREEZE, "HEAD").returncode == 0
+    except OSError:  # no git on this machine
+        return False
 
 
 def test_a_freeze_is_compared_by_full_hash():
-    if _shallow():
-        pytest.skip("a shallow clone has no history to read the freeze commit from")
+    if not _has_freeze_history():
+        pytest.skip(
+            "this tree has no history that holds the freeze commit (a shallow clone or an "
+            "export without history), so there is no commit to read the freeze from"
+        )
     full = gate.last_commit("docs/PREREG-STUDY5.md")
     assert len(full) == 40 and full.startswith(gate.STUDY5_FREEZE)
     assert build.freeze_commit("PREREG-STUDY5.md") == full[:7]
+
+
+def test_a_tree_without_its_history_is_told_from_one_with_it(tmp_path, monkeypatch):
+    """The guard itself: an export committed again has a commit, and not the freeze."""
+    import subprocess
+
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "PREREG-STUDY5.md").write_text("an export\n")
+    env = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid",
+           "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.invalid",
+           "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null",
+           "PATH": __import__("os").environ["PATH"], "HOME": str(tmp_path)}  # fmt: skip
+    for args in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "import"]):
+        subprocess.run(["git", "-C", str(tmp_path), *args], check=True, env=env)
+    monkeypatch.setattr(sys.modules[__name__], "ROOT", tmp_path)
+    assert _has_freeze_history() is False
+    monkeypatch.setattr(sys.modules[__name__], "ROOT", tmp_path / "not-a-repository")
+    assert _has_freeze_history() is False
 
 
 def test_the_validator_holds_the_analysis_to_the_plan(tmp_path):

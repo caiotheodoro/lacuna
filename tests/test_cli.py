@@ -326,7 +326,8 @@ def test_on_the_tested_layout_no_ceiling_has_the_two_lists_reason(capsys, tmp_pa
     state = [pay(i) for i in range(19, 60)]  # one is
     out = run(capsys, "estimate", *files(tmp_path, THREE, log=log, relay=log, state=state))[1]
     assert "no upper bound: too few actions are in both a log and the state diff" in out
-    out = run(capsys, "estimate", *files(tmp_path, THREE, log=[], relay=[], state=[]))[1]
+    empty = files(tmp_path, THREE, log=[], relay=[], state=[])
+    out = run(capsys, "estimate", *empty, "--allow-empty")[1]  # refused without it (D142)
     assert "no upper bound: no witness recorded an action" in out
 
 
@@ -494,10 +495,55 @@ def test_nearly_disjoint_logs_are_unbounded_for_their_own_reason(capsys, tmp_pat
 
 
 def test_empty_logs_are_said_to_be_empty(capsys, tmp_path):
-    code, out, _ = run(capsys, "estimate", *files(tmp_path, log=[], state=[]))
+    argv = files(tmp_path, log=[], state=[])
+    code, out, _ = run(capsys, "estimate", *argv, "--allow-empty")
     assert code == 0
     assert "no upper bound: no witness recorded an action" in out
     assert "all planes: union_count 0; estimate: at least 0" in out
+    code, out, err = run(capsys, "estimate", *argv)  # and without the flag, nothing (D142)
+    assert (code, out) == (2, "") and err.count("read no record") == 2
+
+
+def test_an_empty_witness_stops_the_estimate_and_prints_none(capsys, tmp_path):
+    """Before D142: the union as the estimate, an interval of no width, and exit 0."""
+    argv = files(tmp_path, log=[pay(1), pay(2)], state=[])
+    code, out, err = run(capsys, "estimate", *argv)
+    assert (code, out) == (2, "")
+    assert "lacuna: state (block 1, state) read no record" in err
+    assert "no estimate is made from a witness that read nothing" in err
+    assert "--allow-empty" in err and "log (block" not in err
+    code, out, err = run(capsys, "estimate", *argv, "--json")
+    assert (code, out) == (2, "")  # no JSON a caller could parse as a result
+
+
+def test_a_file_in_another_format_stops_the_estimate(capsys, tmp_path):
+    argv = files(tmp_path, log=[pay(1), pay(2)], state=[])
+    (tmp_path / "state.jsonl").write_text("sid,n,op,res,val\ns,1,pay,o1,1\n")  # CSV, not JSONL
+    code, out, err = run(capsys, "estimate", *argv)
+    assert (code, out) == (2, "")
+    assert "state (block 1, state) read no record, 2 lines not JSON objects" in err
+
+
+def test_allow_empty_makes_the_estimate_and_keeps_the_warning(capsys, tmp_path):
+    argv = files(tmp_path, log=[pay(1), pay(2)], state=[])
+    code, out, err = run(capsys, "estimate", *argv, "--allow-empty")
+    assert (code, err) == (0, "")
+    assert "warning: this block read no record" in out and "all planes: union_count 2" in out
+    got = json.loads(run(capsys, "estimate", *argv, "--allow-empty", "--json")[1])
+    assert got["planes"]["p"]["recorded_nothing"] == ["state"]
+
+
+def test_table_still_prints_its_counts_for_an_empty_witness(capsys, tmp_path):
+    argv = files(tmp_path, log=[pay(1), pay(2)], state=[])
+    code, out, _ = run(capsys, "table", *argv)
+    assert code == 0 and "warning: this block read no record" in out
+    with pytest.raises(SystemExit):  # the flag is `estimate`'s alone
+        cli.main(["table", *argv, "--allow-empty"])
+
+
+def test_the_recorded_rig_files_still_estimate(capsys):
+    code, _, err = run(capsys, "estimate", "--map", MAP, *INPUTS)
+    assert (code, err) == (0, "")
 
 
 # Wrong input ---------------------------------------------------------------------------

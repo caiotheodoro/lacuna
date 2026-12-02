@@ -429,11 +429,20 @@ def independence(counts: np.ndarray) -> Estimate:
 
 
 def best_bic(counts: np.ndarray) -> Estimate:
-    """The single model with the lowest BIC, interval as if it had been chosen in advance."""
+    """The single model with the lowest BIC, interval as if it had been chosen in advance.
+
+    A model whose fit did not converge has BIC = inf and cannot be chosen, so the choice
+    is among the models that converged. `detail["nonconverged_models"]` names the ones
+    that did not. It is there because the choice can turn on it: on a table with empty
+    cells a fit near the iteration cap converges on one numerical stack and not on
+    another, and the estimate moves from a finite one to none (docs/DECISIONS.md D121,
+    D142; tests/test_loglinear.py holds the table). The list changes no number.
+    """
     k = n_witnesses(counts)
     fits = [fit_conditional(counts, m) for m in model_space(k)]
     best = min(fits, key=lambda f: f.bic)
-    return _single(counts, best.pairs, "ll_bic", {"bic": best.bic})
+    dropped = [[list(p) for p in f.pairs] for f in fits if not f.converged]
+    return _single(counts, best.pairs, "ll_bic", {"bic": best.bic, "nonconverged_models": dropped})
 
 
 def averaged(

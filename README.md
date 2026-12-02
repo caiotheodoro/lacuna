@@ -56,6 +56,12 @@ telemetry pipeline, in one rig, at those outage lengths. What goes with the row:
   other intervals on the share covered, the runs set aside as a tipping point,
   resampling, paired comparisons and the intervals' slack, as generated tables in
   `docs/STUDY5-SENSITIVITY.md`.
+- Two floors that know the rig, post hoc (D141; no criterion): the median hidden count of
+  the other pools' runs, and a line of the hidden count on the outage length fitted on
+  the other pools' runs. Neither is a method an auditor could run. On `s1` the
+  registered point is not shown to be more accurate than that line's, and the line's
+  interval covers less often; the tables, with the floors beside them, are in
+  `docs/STUDY5-OUTAGE-FLOOR.md` (`artifacts/robustness/study5-outage-floor.json`).
 - Two descriptions made after the verdicts were read (`artifacts/study5/posthoc.json`,
   D98; no criterion). The lower end of coverage stays at the bar up to a design effect
   of 4.05 from the shared sessions. Estimated later under a model (D112), the design
@@ -243,6 +249,13 @@ held to a declared envelope, not to the digit: the command then exits 0 under th
 `NOT AN EXACT REPRODUCTION` and prints each cell that differs with its bound, and
 `--strict` fails on any difference (D119 to D121; the cause, the bounds and the reruns
 on record are in `docs/CONFIRMATORY.md` and `tests/fixtures/repro/kernel_sensitivity.json`).
+The envelope does not hold everywhere. On GitHub's hosted runners, whose CPUs select the
+SkylakeX kernel, the command exits 1: `ll_bic` under signature linkage at `fin_mid_rho100`
+leaves its bound in bias and RMSE, and H3's detail string differs while its verdict holds
+(`tests/fixtures/repro/hosted_runs.json`, D143). With `OPENBLAS_CORETYPE=Haswell` the same
+runners stayed inside the envelope, though not with the same cells each time, so a pin is
+not a fixed reference either (D144). CI reports both runs on every pull request and gates
+on neither.
 
 ```bash
 uv run python scripts/thin_episodes.py --run confirm --pool heldout --bootstrap-episodes

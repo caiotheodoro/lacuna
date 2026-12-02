@@ -419,4 +419,4 @@ them, the failures included.
 |---|---|
 | 0 | Done. For `estimate` this includes "no upper bound": read the output. |
 | 1 | `lint` found an error in the map. No count can be made with it. |
-| 2 | The map or an input cannot be read: a missing file, a file that is not UTF-8 text or not in the format the map says, a map that is not valid, a source with no `--in`, or a plane with fewer than two witnesses given to `table` or `estimate`. One line on stderr says which. |
+| 2 | The map or an input cannot be read: a missing file, a file that is not UTF-8 text or not in the format the map says, a map that is not valid, a source with no `--in`, a plane with fewer than two witnesses given to `table` or `estimate`, or an input that gave a block of `estimate` no record (an empty file, or one in another format). Stderr says which. In the last case no estimate is printed, because it would be the union with an interval of no width; `--allow-empty` makes it anyway, for a witness known to have recorded nothing. |
