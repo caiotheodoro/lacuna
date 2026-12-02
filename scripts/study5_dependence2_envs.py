@@ -445,10 +445,13 @@ def _run(prefix: list[str], python: list[str], root: str, path: str, setting: di
 def add(a: argparse.Namespace) -> dict:
     settings = [_setting(s) for s in (a.setting or [""])]
     path = os.pathsep.join([f"{a.root}/src", *a.site])
+    # A path to an interpreter is taken whole (on Windows it holds backslashes); anything
+    # else is a command and is split as a shell would.
+    python = [a.python] if Path(a.python).is_file() else shlex.split(a.python)
     with ThreadPoolExecutor(a.jobs) as pool:
         runs = list(
             pool.map(
-                lambda s: _run(shlex.split(a.prefix), shlex.split(a.python), a.root, path, s),
+                lambda s: _run(shlex.split(a.prefix), python, a.root, path, s),
                 settings,
             )
         )
