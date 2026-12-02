@@ -318,7 +318,7 @@ condition of the check (D172).
 - The paper is deposited on Zenodo under `CC BY 4.0`. The latest deposited version is
   `paper-v2.2`, [10.5281/zenodo.24693360](https://doi.org/10.5281/zenodo.24693360):
   DataCite registered it on 30 November 2026, after the lookup D124 records, and D118 to
-  D134 and this section went on saying it was not deposited until D187 read the
+  D134 and this section went on saying it was not deposited until D194 read the
   registry again. The label is DataCite's for the record; the file the record holds was
   not read. `paper-v2.1`,
   [10.5281/zenodo.24484013](https://doi.org/10.5281/zenodo.24484013) (D110, D116, D117),
@@ -356,7 +356,7 @@ Each row was read from a public registry by `scripts/check_availability.py` into
 `tests/test_availability.py` holds this file, `CITATION.cff`, `.zenodo.json` and
 `llms.txt` to it. A lookup is of its moment: `make availability-drift` asks the
 registries again, writes nothing, and fails on any answer that has moved since the file
-was written (D187). A registry that refused at the last lookup keeps its earlier answer
+was written (D194). A registry that refused at the last lookup keeps its earlier answer
 in the file, marked `carried` with the time it was read.
 
 | What | Where | State at the lookup |

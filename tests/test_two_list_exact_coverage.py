@@ -134,7 +134,7 @@ def test_the_artifact_and_page_are_outside_the_sealed_directory():
     assert "study5_lib" not in text and "study5_posthoc3" not in text
 
 
-# --- D187: the README and docs/SIM-FINDINGS.md say what the record found, in words ---
+# --- D194: the README and docs/SIM-FINDINGS.md say what the record found, in words ---
 
 
 def test_the_readme_and_the_simulator_page_say_what_the_record_found(art):
@@ -170,7 +170,7 @@ def test_the_readme_and_the_simulator_page_say_what_the_record_found(art):
     assert art["curve"]["summary"]["anchor_g1"]["more_mass_below_than_above"] == curve["cells"]
 
     page = (ROOT / "docs" / "SIM-FINDINGS.md").read_text()
-    line = next(x for x in page.splitlines() if "Later, post hoc (D183, D187)" in x)
+    line = next(x for x in page.splitlines() if "Later, post hoc (D183, D194)" in x)
     assert summary["exact_below_nominal"] == summary["independent"]
     assert "under nominal in every one of those scenarios" in line
     assert f"under the bar in one of them, `{summary['exact_below_the_bar'][0]}`" in line

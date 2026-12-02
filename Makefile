@@ -186,10 +186,10 @@ paper-versions: ## Rewrite artifacts/paper_versions.json from the paper-v* tags 
 	uv run python scripts/paper_versions.py
 	uv run python scripts/paper_versions.py --check
 
-availability: ## Ask the public registries (DataCite, doi.org, PyPI, Hugging Face, the Git remote, arXiv; no key) what is available and rewrite artifacts/availability.json, every version DataCite lists under a named DOI included; a registry that refuses keeps the file's earlier answer, marked `carried` (D124, D187). Needs the network. Not part of validate.
+availability: ## Ask the public registries (DataCite, doi.org, PyPI, Hugging Face, the Git remote, arXiv; no key) what is available and rewrite artifacts/availability.json, every version DataCite lists under a named DOI included; a registry that refuses keeps the file's earlier answer, marked `carried` (D124, D194). Needs the network. Not part of validate.
 	uv run python scripts/check_availability.py
 
-availability-drift: ## Ask the same registries again, write nothing, and fail if an answer differs from artifacts/availability.json (exit 1), or if nothing differs and a lookup failed (exit 2). Run before a deposit, a release or a citation of a row (D187). Needs the network. Not part of validate.
+availability-drift: ## Ask the same registries again, write nothing, and fail if an answer differs from artifacts/availability.json (exit 1), or if nothing differs and a lookup failed (exit 2). Run before a deposit, a release or a citation of a row (D194). Needs the network. Not part of validate.
 	uv run python scripts/check_availability.py --drift
 
 ci-runs: ## Read runs of the workflow from GitHub (RUNS="id id ...", a token with read access in GITHUB_TOKEN; it is written nowhere) into tests/fixtures/ci/runs/<id>.json, one record a run: jobs, steps, the lines of the logs that say what ran, each share's report as counts and times; then write docs/CI-RUNS.md from the records (D178). Needs the network. Not part of validate.

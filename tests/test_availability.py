@@ -77,7 +77,7 @@ def availability_problems(
     for part in ("git", "huggingface", "arxiv"):
         if "error" in lookup[part]:
             problems.append(f"the lookup of {part} failed: {lookup[part]['error']}")
-    # An answer kept from an earlier lookup (D187) is said to be one where it is quoted,
+    # An answer kept from an earlier lookup (D194) is said to be one where it is quoted,
     # with the day it was read: the README's table is headed "state at the lookup".
     for part, mark in check_availability.carried(lookup).items():
         day = mark["from_checked_utc"][:10]
@@ -303,11 +303,11 @@ def test_an_arxiv_identifier_the_search_did_not_find_is_reported():
     assert "arXiv identifier" in _problems(docs)
 
 
-# --- D187: versions the documents do not name yet, refusals, and drift --------
+# --- D194: versions the documents do not name yet, refusals, and drift --------
 
 
 def test_every_version_datacite_lists_under_a_looked_up_doi_is_looked_up_too():
-    """The state D187 found: a version deposited after the documents were written. The
+    """The state D194 found: a version deposited after the documents were written. The
     file must hold a record for every version listed, so `_deposited` sees it."""
     records = _records(_lookup())
     listed = {d for r in records.values() for d in r.get("has_version", [])}
@@ -435,7 +435,7 @@ def test_drift_is_empty_on_the_same_answers_and_names_what_moved():
         holder[key].pop("carried", None)  # a fresh answer carries no mark
     assert check_availability.drift(committed, now) == ([], [])
 
-    # The state D187 found: one more version under the all-versions DOI, with its label.
+    # The state D194 found: one more version under the all-versions DOI, with its label.
     concept, record = _concept(now, _meta()["title"])
     record["has_version"] = [*record["has_version"], "10.5281/zenodo.1"]
     record["version"] = "paper-v9.9"

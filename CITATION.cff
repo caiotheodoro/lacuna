@@ -1,7 +1,7 @@
 # The fields below describe paper-v2.3-draft, the text in this tree (paper/lacuna-v1.tex).
 # It is the text tagged paper-v2.2 with later changes (docs/DECISIONS.md D134); it has no
 # tag of its own and is not deposited on Zenodo. paper-v2.2 is: DataCite lists it as
-# 10.5281/zenodo.24693360, registered after D124's lookup (D187 corrects D118 to D134,
+# 10.5281/zenodo.24693360, registered after D124's lookup (D194 corrects D118 to D134,
 # which say it is not). `doi` is the all-versions DOI, which resolves to the latest
 # deposited version, paper-v2.2. When this text is deposited, as paper-v2.3, its own
 # version DOI is added under `identifiers` by a dated DECISIONS entry.

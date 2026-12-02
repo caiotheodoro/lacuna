@@ -8,7 +8,7 @@ them and writes what came back; tests/test_availability.py holds the documents t
 
 What it asks, with no key:
   - DataCite, for each Zenodo DOI the documents name, and for each version DataCite lists
-    under one of them (D187: a version deposited after the documents were written is
+    under one of them (D194: a version deposited after the documents were written is
     looked up without first being typed into them): its state, version label, issued
     date and version links. (Zenodo's own API is also asked; its answer or refusal is
     recorded and nothing is read from it, so which file a record holds is not seen.)
@@ -26,7 +26,7 @@ answer is kept and marked: `carried.from_checked_utc` is the time it was read an
 `carried.error_now` what stopped the reading, so an old answer is never dated as new.
 
 `--drift` writes nothing. It asks again and lists every difference between what the
-registries answer now and the committed file (D187): exit 0 when nothing moved, 1 when
+registries answer now and the committed file (D194): exit 0 when nothing moved, 1 when
 something did, 2 when nothing moved among what could be read and a lookup failed.
 
 Usage: uv run python scripts/check_availability.py [--out PATH] [--timeout SECONDS]
