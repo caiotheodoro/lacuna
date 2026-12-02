@@ -46,6 +46,13 @@ second `make` adds a second commit of records about the same commit, which the r
 A merge is never walked over, even one whose result has its first parent's files: it has
 two histories and is a commit of its own.
 
+Observations (D201). A commit on top of a holder that adds only files under
+artifacts/release/observations/<the release commit's id>/ is walked over as a commit of
+records is: it releases nothing, the tip under it stays a holder, and `status` and
+`verify` pass there when scripts/post_holder_record.py passes its files. A commit that
+touches the folder of any other release commit is ordinary work and is not walked over.
+`make` never writes such a file; `scripts/post_holder_record.py record` does, alone.
+
 `release-commit REF` prints that commit for any ref. It is what an integration merges
 from a branch that ends in a holder: the branch without its records, so that the records
 of two branches never meet (they would conflict in every line that carries a hash, and
@@ -217,20 +224,55 @@ def records_only(repo: Path, commit: str) -> bool:
     return len(ps) == 1 and rm.content_digest(repo, commit) == rm.content_digest(repo, ps[0])
 
 
+_OBSERVATION = re.compile(re.escape(rm.OBSERVATIONS_DIR) + r"/([0-9a-f]{40})/.+")
+
+
+def _step(repo: Path, commit: str) -> tuple[str, set[str]] | None:
+    """The one parent of a commit that differs from it in the two records and in folders
+    of observations at most, with the release commits those folders are named for; None
+    for any other commit."""
+    ps = parents(repo, commit)
+    if len(ps) != 1:
+        return None
+    names = rb._git(repo, "diff", "--name-only", "--no-renames", "-z", ps[0], commit, "--")
+    of: set[str] = set()
+    for raw in names.split(b"\0"):
+        path = raw.decode("utf-8", "surrogateescape")
+        if not path or path in RECORD_PATHS:
+            continue
+        m = _OBSERVATION.fullmatch(path)
+        if m is None:
+            return None
+        of.add(m.group(1))
+    return ps[0], of
+
+
 def release_commit(repo: Path, ref: str = "HEAD") -> str:
-    """The commit `ref` releases: `ref`, walked back over commits that add records only."""
-    commit = head_of(repo, ref)
+    """The commit `ref` releases: `ref`, walked back over commits that add records only.
+
+    A commit that adds observations is walked over when they are of the commit found
+    under it and of no other (D201): going back up from the first commit that changes
+    another file, a commit that touches the folder of another release commit is ordinary
+    work, and is the commit released from there on.
+    """
+    commit, walked = head_of(repo, ref), []
     while True:
         try:
-            if not records_only(repo, commit):
-                return commit
+            step = _step(repo, commit)
         except rb.BundleError as e:
             # A shallow clone names a parent it does not hold.
             raise HolderError(
                 f"the history of {commit[:12]} is cut off in this clone, so the commit it "
                 f"releases cannot be told: {e}"
             ) from e
-        commit = parents(repo, commit)[0]
+        if step is None:
+            break
+        walked.append((commit, step[1]))
+        commit = step[0]
+    for above, of in reversed(walked):
+        if of - {commit}:
+            commit = above
+    return commit
 
 
 def holders_of(repo: Path, ref: str = "HEAD") -> list[str]:
@@ -321,7 +363,7 @@ def preflight_problems(repo: Path, env: dict[str, str] | None = None) -> list[st
     for line in refs.splitlines():
         name, _, obj = line.rpartition(" ")
         at = _try_git(repo, "rev-parse", "--verify", "--quiet", f"{obj}^{{commit}}")
-        if at and at != commit and rm.content_digest(repo, at) == want:
+        if at and at != commit and rm.content_digest(repo, at, observed=commit) == want:
             why.append(
                 f"tag {name} is at {at[:12]}, which has the files of the release commit "
                 f"{commit[:12]} and is not it: a release is tagged at the release commit"
@@ -413,7 +455,10 @@ def holder_problems(repo: Path, commit: str, before: str | None = None) -> list[
     if before is not None and ps != [before]:
         why.append(f"HEAD's parent is not {before[:12]}, the commit the records were made at")
     changed = _git(repo, "diff", "--name-only", ps[0], head, "--").splitlines()
-    if not changed or set(changed) - set(RECORD_PATHS):
+    # A commit of observations of this release commit's holders is on top of a holder
+    # and leaves it one (D201); rm.all_tip_problems below holds its files.
+    seen = rm.observation_prefix(commit)
+    if not changed or {c for c in changed if not c.startswith(seen)} - set(RECORD_PATHS):
         why.append(f"HEAD changes {changed or 'nothing'}, not the records alone")
     manifest_path, rehearsal_path = paths_of(repo)
     why += rm.all_tip_problems(manifest_path, repo)
@@ -1070,12 +1115,16 @@ def after_steps(head: str, named: str, branch: str | None) -> list[str]:
         "     make release-manifest-check",
         "4. What is public has not moved since the rehearsal read it (network, no key):",
         "     make release-drift",
-        f"5. The hosted workflow's run at {head[:12]} ends green; then it is recorded,",
-        "   since a document may cite a run only from its record (D178):",
+        f"5. The hosted workflow's run at {head[:12]} ends; then it is recorded, green or",
+        "   not, since a document may cite a run only from its record (D178). On top of",
+        "   the holder, as one commit that adds the record alone and leaves the tip a",
+        "   holder of the same release commit (D201):",
+        '     make post-holder-record RUN="<id of the run>"',
+        "     make post-holder-check",
+        "   or as ordinary work, on a later branch or before the next holder:",
         '     make ci-runs RUNS="<id of the run>"',
         "     make ci-runs-check",
-        "   The record is a commit of ordinary work: it is made on a later branch or",
-        "   before the holder, not on top of it.",
+        "   A record under tests/fixtures/ci/ on top of a holder unmakes it.",
         "6. Not to be done at a holder: amending it, rebasing it, squashing it into its",
         "   parent, or merging a branch that carries its own records.",
         "Publishing is not among these steps: `make release-runbook TAG=...` writes those.",

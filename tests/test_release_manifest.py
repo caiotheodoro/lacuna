@@ -631,7 +631,12 @@ def test_the_committed_manifest_is_the_tips():
     assert rm.tip_problems(MANIFEST) == []
     m = _committed()
     assert m["commit"] != r.stdout.strip(), "a commit cannot hold its own manifest"
-    assert m["content_sha256"] == rm.content_digest(ROOT, "HEAD")
+    # HEAD's content but for the observations of that commit's holders (D201), which
+    # `tip_problems` above has held to be records and nothing else. No folder of the
+    # named commit can be in the commit itself, so the hash is that commit's as it stands.
+    assert m["content_sha256"] == rm.content_digest(ROOT, "HEAD", observed=m["commit"])
+    if rm._has_commit(ROOT, m["commit"]):
+        assert m["content_sha256"] == rm.content_digest(ROOT, m["commit"])
 
 
 def test_the_committed_manifest_names_a_commit_of_this_history_and_is_the_file_head_holds():

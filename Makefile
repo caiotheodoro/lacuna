@@ -7,7 +7,7 @@ export COPYFILE_DISABLE := 1
 # What privacy-gate greps for. scripts/hygiene.py holds the same shapes, and
 # tests/test_hygiene.py holds both to one planted corpus.
 KEY_SHAPES := (sk-[A-Za-z0-9]{20,}|sk-(ant|proj|or-v1|svcacct|admin)-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{20,}|A[KS]IA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abposr]-[A-Za-z0-9-]{10,}|gsk_[A-Za-z0-9]{40,}|xai-[A-Za-z0-9]{40,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)
-.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares rig-smoke-record rig-status release-holder release-holder-status sim-gate-decision sim-gate-decision-check ci-runs ci-runs-check ci-runs-live release-drift release-runbook bibliography-record sim-gate-owner-decision sim-gate-owner-decision-check two-list-exact two-list-exact-check release-movement release-movement-chain-check release-holder-preflight release-holder-resume release-holder-verify two-list-exact-surface two-list-exact-surface-check two-list-dependence two-list-dependence-check availability availability-drift sim-gate-owner-choice sim-gate-owner-choice-sweep sim-gate-owner-choice-check dataset-tests-profile-check dataset-tests-profile-doc
+.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares rig-smoke-record rig-status release-holder release-holder-status sim-gate-decision sim-gate-decision-check ci-runs ci-runs-check ci-runs-live release-drift release-runbook bibliography-record sim-gate-owner-decision sim-gate-owner-decision-check two-list-exact two-list-exact-check release-movement release-movement-chain-check release-holder-preflight release-holder-resume release-holder-verify two-list-exact-surface two-list-exact-surface-check two-list-dependence two-list-dependence-check availability availability-drift sim-gate-owner-choice sim-gate-owner-choice-sweep sim-gate-owner-choice-check dataset-tests-profile-check dataset-tests-profile-doc post-holder-record post-holder-check post-holder-status post-holder-live
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -240,6 +240,18 @@ ci-runs: ## Read runs of the workflow from GitHub (RUNS="id id ...", a token wit
 
 ci-runs-check: ## Fail unless each record of a CI run agrees with itself and with the older shares_runs.json, docs/CI-RUNS.md is what the records give, and no document cites a run that has no record, a time or a line of a cited run that its record does not hold, or (decision log, from D178) the host's CI with no run or record named. No network. tests/test_ci_runs.py runs the same check inside `make test`.
 	uv run python scripts/ci_runs.py --check
+
+post-holder-record: ## At a release holder, after it is sent: read the hosted run RUN="<id>" at it from GitHub (GITHUB_TOKEN, written nowhere), write its record under artifacts/release/observations/<the release commit's id>/ and commit that file alone. The folder is the one the manifest's content hash leaves out for that release commit, so HEAD is a holder of it still (D201). Refuses a run of a commit that is not one of HEAD's commits of records: CARRIED=1 records a run at a holder of an earlier release commit as ordinary work, before the next holder. Needs the network. Not part of validate.
+	uv run python scripts/post_holder_record.py record $(RUN) $(if $(CARRIED),--carried)
+
+post-holder-check: ## Fail unless every observation in HEAD's tree is a record in the script's bytes, chained to the one before, of a run at a holder of its folder's release commit, added once after that holder and never changed (D201). No network. tests/test_post_holder_record.py and the tests of the tip run the same inside `make test`.
+	uv run python scripts/post_holder_record.py check
+
+post-holder-status: ## The observations in HEAD's tree in order, each run's conclusion and counts, and every problem. No network, writes nothing.
+	uv run python scripts/post_holder_record.py status
+
+post-holder-live: ## Read every observed run from GitHub again (GITHUB_TOKEN) and fail if a record is not what the host gives now. Only while GitHub keeps the run. Not part of validate.
+	uv run python scripts/post_holder_record.py live
 
 ci-runs-live: ## Read every recorded run from GitHub again (GITHUB_TOKEN) and fail if a record is not what the host gives now. Only while GitHub keeps the run's logs and the shares' reports (14 days for the reports). Not part of validate.
 	uv run python scripts/ci_runs.py --live

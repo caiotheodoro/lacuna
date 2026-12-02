@@ -24,7 +24,10 @@ run GitHub called a success has no failed job, share or test. Two sources are co
 there, the log and the uploaded report; neither is this script's. Then the prose, in every
 document of `PROSE`:
 
-- a run cited by its number has a record, here or in the older `shares_runs.json`;
+- a run cited by its number has a record, here, in the older `shares_runs.json`, or among
+  the observations made at a release holder (artifacts/release/observations/, D201:
+  scripts/post_holder_record.py writes them and holds them; the page lists none of them,
+  since the page is a file of the release and they are added after it);
 - on a line that cites runs, every figure in seconds and every quoted line of a test run
   is a figure or a line of the records of those runs;
 - from D178 on, a line of the decision log that speaks of the host's CI and gives a
@@ -55,6 +58,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "tests" / "fixtures" / "ci"
 RECORDS = FOLDER / "runs"
 LEGACY = FOLDER / "shares_runs.json"
+OBSERVATIONS = ROOT / "artifacts" / "release" / "observations"
 PAGE = ROOT / "docs" / "CI-RUNS.md"
 LOG = ROOT / "docs" / "DECISIONS.md"
 REPOSITORY = "caiotheodoro/lacuna"
@@ -352,6 +356,20 @@ def load_legacy(path: Path = LEGACY) -> dict[int, dict]:
     return {int(r["run_id"]): r for r in json.loads(path.read_text()).get("runs") or []}
 
 
+def load_observations(folder: Path = OBSERVATIONS) -> dict[int, dict]:
+    """The runs recorded at a release holder after it was sent (D201), each as the record
+    `fetch` made of it. scripts/post_holder_record.py is their check, not this script."""
+    out = {}
+    for path in sorted(folder.glob("*/*.json")) if folder.is_dir() else []:
+        try:
+            seen = json.loads(path.read_text()).get("observed")
+        except (ValueError, AttributeError):
+            continue
+        if path.stem.isdigit() and isinstance(seen, dict):
+            out[int(path.stem)] = seen
+    return out
+
+
 def record_problems(run_id: int, record: dict) -> list[str]:
     """Why a record does not agree with itself (empty if it does)."""
     p: list[str] = []
@@ -565,7 +583,7 @@ _CLAIM = re.compile(
     r"\b\d+ (?:passed|failed|skipped|collected)\b"
 )
 _ENTRY = re.compile(r"^\*\*D([1-9][0-9]*)\. ")
-_RECORD_PATH = re.compile(r"tests/fixtures/ci/|docs/CI-RUNS\.md")
+_RECORD_PATH = re.compile(r"tests/fixtures/ci/|docs/CI-RUNS\.md|artifacts/release/observations/")
 
 
 def cited_runs(line: str) -> list[int]:
@@ -632,8 +650,10 @@ def prose_files(root: Path = ROOT) -> list[Path]:
 
 def prose_problems(root: Path = ROOT, known: dict[int, dict] | None = None) -> list[str]:
     if known is None:
-        known = load_legacy(root / LEGACY.relative_to(ROOT)) | load_records(
-            root / RECORDS.relative_to(ROOT)
+        known = (
+            load_legacy(root / LEGACY.relative_to(ROOT))
+            | load_observations(root / OBSERVATIONS.relative_to(ROOT))
+            | load_records(root / RECORDS.relative_to(ROOT))
         )
     out = []
     log = root / LOG.relative_to(ROOT)

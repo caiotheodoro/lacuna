@@ -391,14 +391,50 @@ release commit's ids in them, the steps that follow, and runs none:
 3. `make release-manifest-check`: the commit the manifest names is rebuilt and its hashes
    are the manifest's. No network.
 4. `make release-drift`: what is public has not moved since the rehearsal read it.
-5. The hosted workflow's run at the holder ends green. It is recorded with
-   `make ci-runs RUNS="<id>"` and `make ci-runs-check`, since a document cites a run only
-   from its record (D178). The record is a commit of ordinary work, so it goes on a
-   later branch or before a holder, not on top of one.
+5. The hosted workflow's run at the holder ends. It is recorded, green or not, since a
+   document cites a run only from its record (D178). On top of the holder, with
+   `make post-holder-record RUN="<id>"` and `make post-holder-check`: one commit that adds
+   one file under `artifacts/release/observations/<the release commit's id>/` and leaves
+   the tip a holder of the same commit (D201, "A run at the holder" below). Or as
+   ordinary work, with `make ci-runs RUNS="<id>"` and `make ci-runs-check`, on a later
+   branch or before the next holder: a record under `tests/fixtures/ci/` on top of a
+   holder unmakes it.
 6. Not at a holder: amending it, rebasing it, squashing it into its parent, merging a
    branch that carries its own records (see below, and `release-commit`).
 
 Publishing is not among them: `make release-runbook TAG=...` writes those commands.
+
+### A run at the holder (D201)
+
+The hosted run at a holder ends after the holder is sent, so the holder cannot hold its
+record. `scripts/post_holder_record.py` gives the record a place that does not change
+what is released:
+
+- **The folder.** `artifacts/release/observations/<C>/`, where `<C>` is the full id of
+  the release commit. The check that the tip is C's content leaves that one folder out
+  (`release_manifest.content_digest(observed=C)`), so a commit that adds a file there and
+  nothing else is walked over as a commit of records is, and the tip is a holder of C
+  before and after. C's own tree cannot hold a folder named for C, so no manifest's
+  `content_sha256` changes. The folder of an earlier release commit is ordinary content:
+  hashed by the manifest and packed in the source archive.
+- **What it may hold.** Files named `<run id>.json`, each the bytes the script writes: the
+  record `scripts/ci_runs.py --fetch` makes of the run, the holder the run was of, the
+  release commit, and the place in a chain (`sequence`, and `previous` with the SHA-256
+  of the record before). Anything else there fails the check of the tip, in a shallow
+  clone too.
+- **The stale holder.** A run is filed under C only if its commit releases C and holds
+  C's manifest. A green run of an earlier release's holder cannot be put on top of this
+  one: under this folder the history refuses it, and under its own folder the file is
+  content and the tip is no holder. It is recorded as ordinary work before the next
+  holder: `make post-holder-record RUN="<id>" CARRIED=1`.
+- **The chain.** A record is added once, by a commit after the holder it names, and is
+  never changed or removed; the history is read for that wherever the clone has it. The
+  run of the commit that holds a record is again a run after it. Its record is the next
+  link, or none: `make post-holder-status` names the commit whose run is not recorded.
+- **What it is not.** Not a record of the release (the manifest and the rehearsal are),
+  not a statement that the run was green (each conclusion is printed), and not checked
+  against GitHub after the host stops serving the run (`make post-holder-live` while it
+  does). `docs/CI-RUNS.md` lists none of these runs: the page is a file of the release.
 
 `make dataset` ends in `scripts/publish_dataset.py --dry-run`, which runs the dataset
 tests, the validator and the privacy scan itself, lists every file that would go up, and
