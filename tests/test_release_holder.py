@@ -622,3 +622,493 @@ def test_in_this_checkout_the_commit_the_script_names_is_the_one_the_manifest_na
     else:
         # A commit of ordinary work: it releases itself, and no holder is on it.
         assert named == head and rh.holders_of(ROOT) == []
+
+
+# Before, during and after the hour (D191) ----------------------------------------------
+
+
+class TwoHalves(Builders):
+    """The rehearsal as the command line runs it: the dry run first, with no lookup, and
+    then the public state, read into a record that keeps the dry run on disk."""
+
+    def dry_run(self, repo: Path) -> int:
+        self.calls.append(("dry_run",))
+        mpath = repo / rh.MANIFEST_PATH
+        rec = _rehearsal(json.loads(mpath.read_text()), mpath.read_bytes(), self.stdout)
+        rec["dry_run"]["stderr_last_line"] = "made by the first half"
+        rec.pop("hub"), rec.pop("github")
+        rec["commands"] = rr.commands(json.loads(mpath.read_text()), None, rec["manifest_sha256"])
+        (repo / rh.REHEARSAL_PATH).write_bytes(rm.manifest_bytes(rec))
+        return 0
+
+    def rehearsal(self, repo: Path, keep_dry_run: bool) -> int:
+        kept = None
+        if keep_dry_run:
+            kept = json.loads((repo / rh.REHEARSAL_PATH).read_text())["dry_run"]
+        code = super().rehearsal(repo, keep_dry_run)
+        if kept is not None:
+            path = repo / rh.REHEARSAL_PATH
+            path.write_bytes(rm.manifest_bytes(json.loads(path.read_text()) | {"dry_run": kept}))
+        return code
+
+
+def _note(repo: Path) -> dict:
+    return json.loads(rh.progress_path(repo).read_text())
+
+
+def _preflight(repo: Path, **kw) -> tuple[int, str]:
+    said: list[str] = []
+    kw.setdefault("modules", {})
+    code = rh.preflight(repo, say=said.append, **kw)
+    return code, "\n".join(said)
+
+
+def _verify(repo: Path, tests=lambda repo: []) -> tuple[int, str]:
+    said: list[str] = []
+    return rh.verify(repo, tests=tests, say=said.append), "\n".join(said)
+
+
+def _everything(repo: Path) -> dict[str, bytes]:
+    """Every file of the clone but git's own objects and logs: what a read-only step leaves."""
+    out = {}
+    for p in sorted(repo.rglob("*")):
+        rel = p.relative_to(repo).as_posix()
+        if p.is_file() and not rel.startswith((".git/objects/", ".git/logs/")):
+            out[rel] = p.read_bytes()
+    return out
+
+
+def test_preflight_finds_nothing_in_the_way_of_a_clean_branch_and_writes_nothing(toy: Path):
+    work = _commit(toy, {"a.txt": "A\n"})
+    before = _everything(toy)
+    code, said = _preflight(toy)
+    assert code == 0, said
+    assert f"release commit: {work}" in said and "nothing in the way was found" in said
+    assert "not a promise" in said and "the network was not asked" in said
+    assert "no run of `make` left a note" in said
+    assert _everything(toy) == before
+    assert not rh.progress_path(toy).exists()
+
+
+def test_preflight_names_each_thing_make_would_find_out_only_by_failing(toy: Path):
+    work = _commit(toy, {"a.txt": "A\n"})
+    code, said = _preflight(toy, modules={"lacuna_no_such_module": "its-package"})
+    assert code == 1 and "cannot import its-package" in said and "--group dataset" in said
+    assert rh.missing_modules({"json": "json"}) == []
+    # The packages asked for are the ones pyproject.toml's dataset group lists.
+    assert rh.dataset_modules() == {
+        "datasets": "datasets",
+        "huggingface_hub": "huggingface_hub",
+        "yaml": "pyyaml",
+    }
+
+    need = rh.checkout_bytes(toy, work)
+    assert need == sum(len((toy / f).read_bytes()) for f in _git(toy, "ls-files").splitlines())
+    code, said = _preflight(toy, free_bytes=lambda where: need - 1)
+    assert code == 1 and f"{need - 1} bytes free" in said and f"is {need} bytes" in said
+    assert _preflight(toy, free_bytes=lambda where: need)[0] == 0
+
+    answers = {"the Hub's listing": None, "GitHub's refs": "OSError: no route"}
+    code, said = _preflight(toy, network=True, probe=lambda: answers)
+    assert code == 1 and "GitHub's refs did not answer: OSError: no route" in said
+    assert "the Hub's listing: answered" in said
+    asked = []
+    assert _preflight(toy, probe=lambda: asked.append(1) or answers)[0] == 0 and asked == []
+    limited = {"GitHub's API, asked with no token": "HTTPError: HTTP Error 403: rate limit"}
+    code, said = _preflight(toy, network=True, probe=lambda: limited)
+    assert code == 1 and "GH_TOKEN or GITHUB_TOKEN" in said and "records that it did" in said
+
+    lock = Path(_git(toy, "rev-parse", "--absolute-git-dir")) / rh.LOCK_NAME
+    lock.write_text(json.dumps({"pid": os.getpid(), "started_utc": "then"}))
+    code, said = _preflight(toy)
+    assert code == 1 and f"process {os.getpid()}" in said and lock.exists()
+    lock.unlink()
+
+    (toy / "stray.txt").write_text("x\n")
+    code, said = _preflight(toy)
+    assert code == 1 and "stray.txt" in said and "would not get to a holder" in said
+
+
+def test_preflight_says_a_commit_cannot_be_made_as_no_one(toy: Path, monkeypatch):
+    _commit(toy, {"a.txt": "A\n"})
+    for v in ("GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME", "GIT_COMMITTER_EMAIL"):
+        monkeypatch.delenv(v)
+    monkeypatch.setenv("EMAIL", "")
+    _git(toy, "config", "user.useConfigOnly", "true")
+    code, said = _preflight(toy)
+    assert code == 1 and "no name and email to commit as" in said
+
+
+def test_preflight_at_a_holder_that_passes_says_nothing_would_be_built(toy: Path):
+    _commit(toy, {"a.txt": "A\n"})
+    assert _make(toy)[0] == 0
+    code, said = _preflight(toy, modules={"lacuna_no_such_module": "its-package"})
+    assert code == 0 and "would build nothing" in said and "release-holder-verify" in said
+
+
+def test_a_run_leaves_a_note_in_the_git_directory_and_none_in_the_working_copy(toy: Path):
+    work = _commit(toy, {"a.txt": "A\n"})
+    assert _make(toy)[0] == 0
+    holder = _git(toy, "rev-parse", "HEAD")
+    note = _note(toy)
+    assert rh.progress_path(toy).parent == Path(_git(toy, "rev-parse", "--absolute-git-dir"))
+    assert note["schema"] == rh.PROGRESS_SCHEMA and note["release_commit"] == work
+    assert note["head"] == work and note["branch"] == "main"
+    assert tuple(s for s in rh.STAGES if s in note["stages"]) == rh.STAGES
+    assert note["ended"]["holder"] == holder == note["stages"]["committed"]["commit"]
+    assert "running" not in note and "stopped" not in note
+    assert note["stages"]["manifest"]["sha256"] == rh.manifest_digest(toy)
+    assert note["stages"]["dry_run"] == note["stages"]["dry_run"] | {
+        "sha256": rh.dry_run_digest(toy),
+        "would_upload": True,
+    }
+    assert _git(toy, "status", "--porcelain", "--untracked-files=all") == ""
+    assert sorted(_git(toy, "diff", "--name-only", work, holder).splitlines()) == sorted(
+        rh.RECORD_PATHS
+    )
+
+
+def test_a_run_killed_in_the_rehearsal_is_resumed_from_its_manifest(toy: Path):
+    work = _commit(toy, {"a.txt": "A\n"})
+    b = Builders()
+
+    def killed(repo: Path, keep: bool) -> int:
+        raise KeyboardInterrupt
+
+    with pytest.raises(KeyboardInterrupt):
+        rh.make(toy, manifest=b.manifest, rehearsal=killed, say=lambda s: None)
+    note = _note(toy)
+    assert note["running"]["stage"] == "dry_run" and list(note["stages"]) == ["manifest"]
+    assert _git(toy, "rev-parse", "HEAD") == work
+    code, said = _preflight(toy)
+    assert code == 0 and "did not end: it was in the stage `dry_run`" in said
+    assert "manifest: kept" in said and "dry run: not finished" in said
+
+    built = (toy / rh.MANIFEST_PATH).read_bytes()
+    b = Builders()
+    code, said = _make(toy, b, resume=True)
+    assert code == 0, said
+    assert b.calls == [("rehearsal", False)] and "manifest: kept" in said
+    assert (toy / rh.MANIFEST_PATH).read_bytes() == built
+    assert _note(toy)["stages"]["manifest"]["kept"] is True
+    assert _git(toy, "rev-parse", "HEAD^") == work and rh.holder_problems(toy, work, work) == []
+
+
+def test_the_dry_run_is_on_disk_before_a_lookup_and_a_failed_lookup_is_resumed_past_it(toy: Path):
+    work = _commit(toy, {"a.txt": "A\n"})
+    b = TwoHalves()
+    said: list[str] = []
+    code = rh.make(
+        toy, manifest=b.manifest, rehearsal=lambda repo, keep: 1, dry_run=b.dry_run, say=said.append
+    )
+    assert code == 1 and b.calls == [("manifest", work), ("dry_run",)]
+    assert "the rehearsal was not written" in "\n".join(said)
+    note = _note(toy)
+    assert note["stopped"]["stage"] == "public_state"
+    assert set(note["stages"]) == {"manifest", "dry_run"}
+    assert note["stages"]["dry_run"]["would_upload"] is True
+    on_disk = json.loads((toy / rh.REHEARSAL_PATH).read_text())
+    assert "hub" not in on_disk and "github" not in on_disk
+    assert rh.record_problems(toy, work) != []  # half a rehearsal is never one to commit
+
+    b = TwoHalves()
+    code, text = _make(toy, b, resume=True, dry_run=b.dry_run)
+    assert code == 0, text
+    assert b.calls == [("rehearsal", True)]
+    assert "manifest: kept" in text and "dry run: kept" in text and "read anew" in text
+    held = json.loads(_git(toy, "show", f"HEAD:{rh.REHEARSAL_PATH}"))
+    assert held["dry_run"]["stderr_last_line"] == "made by the first half"
+    assert held["hub"] and held["github"] is not None
+    assert _git(toy, "rev-parse", "HEAD^") == work and rh.holder_problems(toy, work, work) == []
+
+
+def test_the_two_halves_end_in_the_holder_one_half_ends_in(toy: Path):
+    work = _commit(toy, {"a.txt": "A\n"})
+    b = TwoHalves()
+    code, said = _make(toy, b, dry_run=b.dry_run)
+    assert code == 0, said
+    assert b.calls == [("manifest", work), ("dry_run",), ("rehearsal", True)]
+    two = json.loads(_git(toy, "show", f"HEAD:{rh.REHEARSAL_PATH}"))
+    _git(toy, "reset", "-q", "--hard", work)
+    assert _make(toy, Builders())[0] == 0
+    one = json.loads(_git(toy, "show", f"HEAD:{rh.REHEARSAL_PATH}"))
+    two["dry_run"].pop("stderr_last_line")
+    assert one == two
+    # --keep-dry-run is the person's word for the same thing: the first half is not run.
+    b = TwoHalves()
+    code, _ = _make(toy, b, dry_run=b.dry_run, keep_dry_run=True, again=True)
+    assert code == 0 and b.calls == [("manifest", work), ("rehearsal", True)]
+
+
+def test_resume_keeps_only_the_files_the_last_run_wrote_for_the_same_commit(toy: Path):
+    work = _commit(toy, {"a.txt": "A\n"})
+    b = TwoHalves()
+    assert _make(toy, b, dry_run=b.dry_run, commit=False)[0] == 0
+    assert rh.resume_plan(toy, work)["manifest"] and rh.resume_plan(toy, work)["dry_run"]
+
+    # A manifest written since, though it is a good one, is not the one that run made.
+    path = toy / rh.MANIFEST_PATH
+    m = json.loads(path.read_text())
+    path.write_bytes(rm.manifest_bytes(m | {"hub": {"revision": "v2", "changed": []}}))
+    plan = rh.resume_plan(toy, work)
+    assert not plan["manifest"] and plan["dry_run"]
+    assert any("is not the file that run wrote" in n for n in plan["notes"])
+    b = TwoHalves()
+    code, said = _make(toy, b, dry_run=b.dry_run, resume=True, commit=False)
+    assert code == 0 and b.calls == [("manifest", work), ("rehearsal", True)], said
+
+    # A dry run edited since is run again.
+    path = toy / rh.REHEARSAL_PATH
+    r = json.loads(path.read_text())
+    r["dry_run"]["tests"] = "edited"
+    path.write_bytes(rm.manifest_bytes(r))
+    plan = rh.resume_plan(toy, work)
+    assert plan["manifest"] and not plan["dry_run"]
+    b = TwoHalves()
+    code, said = _make(toy, b, dry_run=b.dry_run, resume=True, commit=False)
+    assert code == 0 and b.calls == [("dry_run",), ("rehearsal", True)], said
+
+    # A note of another commit keeps nothing, and neither does no note: --resume is `make`.
+    other = _commit(toy, {"a.txt": "AA\n"})
+    plan = rh.resume_plan(toy, other)
+    assert not plan["manifest"] and not plan["dry_run"]
+    assert any(f"not of {other[:12]}" in n for n in plan["notes"])
+    b = TwoHalves()
+    code, said = _make(toy, b, dry_run=b.dry_run, resume=True, commit=False)
+    assert code == 0 and b.calls == [("manifest", other), ("dry_run",), ("rehearsal", True)]
+    rh.progress_path(toy).unlink()
+    assert rh.resume_plan(toy, other) == {
+        "manifest": False,
+        "dry_run": False,
+        "stages": {},
+        "notes": ["no run of `make` left a note in this clone: nothing to keep"],
+    }
+    rh.progress_path(toy).write_text("not a note\n")
+    assert rh.read_progress(toy) is None and not rh.resume_plan(toy, other)["manifest"]
+
+
+def test_resume_does_not_keep_a_refused_manifest_or_a_dry_run_that_would_not_upload(toy: Path):
+    work = _commit(toy, {"a.txt": "A\n"})
+    b = TwoHalves(manifest_over={"hub": {"error": "OSError: no route"}})
+    code, said = _make(toy, b, dry_run=b.dry_run)
+    assert code == 1 and "did not answer" in said and "--resume" in said
+    assert _note(toy)["stopped"]["stage"] == "checked"
+    plan = rh.resume_plan(toy, work)
+    assert not plan["manifest"] and plan["dry_run"]
+    assert any("is refused" in n and "did not answer" in n for n in plan["notes"])
+
+    b = TwoHalves(stdout=GREEN.replace("TESTS: PASS", "TESTS: FAIL"))
+    code, said = _make(toy, b, dry_run=b.dry_run)
+    assert code == 1 and "would not upload" in said
+    plan = rh.resume_plan(toy, work)
+    assert plan["manifest"] and not plan["dry_run"]
+    assert any("would not upload; it is run again" in n for n in plan["notes"])
+    b = TwoHalves()
+    code, said = _make(toy, b, dry_run=b.dry_run, resume=True)
+    assert code == 0 and b.calls == [("dry_run",), ("rehearsal", True)], said
+    assert _git(toy, "rev-parse", "HEAD^") == work
+
+
+def test_resume_changes_no_check_of_the_records_the_commit_or_the_taking_back(toy: Path):
+    work = _commit(toy, {"a.txt": "A\n"})
+    b = TwoHalves()
+    assert _make(toy, b, dry_run=b.dry_run, commit=False)[0] == 0
+    # The public state read on resume is refused as any is.
+    b = TwoHalves(rehearsal_over={"github": {"error": "OSError: no route"}})
+    code, said = _make(toy, b, dry_run=b.dry_run, resume=True)
+    assert code == 1 and "did not answer" in said and "are not committed" in said
+    assert _git(toy, "rev-parse", "HEAD") == work
+    # A commit made meanwhile stops the commit of the records.
+    b = TwoHalves(during=lambda repo: _commit(repo, {"c.txt": "c\n"}))
+    code, said = _make(toy, b, dry_run=b.dry_run, resume=True)
+    assert code == 1 and "no longer the tip" in said
+    _git(toy, "reset", "-q", "--hard", work)
+    # A commit that fails the records' tests is taken back, and the next resume keeps both.
+    b = TwoHalves()
+    code, said = _make(toy, b, dry_run=b.dry_run, resume=True, tests=lambda repo: ["1 failed"])
+    assert code == 1 and "taken back" in said and _git(toy, "rev-parse", "HEAD") == work
+    assert _note(toy)["stopped"]["stage"] == "tested"
+    b = TwoHalves()
+    code, said = _make(toy, b, dry_run=b.dry_run, resume=True)
+    assert code == 0 and b.calls == [("rehearsal", True)], said
+    assert sorted(_git(toy, "diff", "--name-only", work, "HEAD").splitlines()) == sorted(
+        rh.RECORD_PATHS
+    )
+    # Dirt is refused before the note is read.
+    _git(toy, "reset", "-q", "--hard", work)
+    (toy / "stray.txt").write_text("x\n")
+    b = TwoHalves()
+    code, said = _make(toy, b, dry_run=b.dry_run, resume=True)
+    assert code == 1 and b.calls == [] and "nothing was built or written" in said
+
+
+def test_verify_passes_at_a_holder_and_prints_the_steps_after_it_and_runs_none(toy: Path):
+    work = _commit(toy, {"a.txt": "A\n"})
+    code, said = _verify(toy)
+    assert code == 1 and "nothing to verify yet" in said and "release-holder-preflight" in said
+    assert _make(toy)[0] == 0
+    holder = _git(toy, "rev-parse", "HEAD")
+    before = _everything(toy)
+    ran = []
+    code, said = _verify(toy, tests=lambda repo: ran.append(repo) or [])
+    assert code == 0 and ran == [toy], said
+    assert _everything(toy) == before
+    assert f"holder {holder}" in said and f"release commit {work}" in said
+    assert "this clone's own run made it" in said and "has no upstream" in said
+    order = [
+        "git push origin main",
+        f"expect {holder}",
+        "make validate",
+        "make release-manifest-check",
+        "make release-drift",
+        "make ci-runs",
+        "Not to be done at a holder",
+    ]
+    at = [said.index(w) for w in order]
+    assert at == sorted(at) and "runs none of them" in said
+    assert rh.after_steps(holder, work, None)[5].endswith("git push origin <branch>")
+
+
+def test_verify_refuses_a_holder_that_does_not_check_or_a_working_copy_that_is_not_it(toy: Path):
+    work = _commit(toy, {"a.txt": "A\n"})
+    assert _make(toy)[0] == 0
+    code, said = _verify(toy, tests=lambda repo: ["tests/test_release_manifest.py exited 1:"])
+    assert code == 1 and "exited 1" in said and "git push" not in said
+    (toy / "stray.txt").write_text("x\n")
+    ran = []
+    code, said = _verify(toy, tests=lambda repo: ran.append(1) or [])
+    assert code == 1 and "stray.txt" in said and ran == [] and "git push" not in said
+    (toy / "stray.txt").unlink()
+    path = toy / rh.REHEARSAL_PATH
+    path.write_bytes(rm.manifest_bytes(json.loads(path.read_text()) | {"uploaded": True}))
+    code, said = _verify(toy)
+    assert code == 1 and "is not the file HEAD holds" in said
+    _git(toy, "checkout", "-q", "HEAD", "--", rh.REHEARSAL_PATH)
+    _commit(toy, {"a.txt": "AA\n"})
+    assert _verify(toy)[0] == 1
+    assert work != _git(toy, "rev-parse", "HEAD")
+
+
+def test_verify_checks_a_holder_whose_run_was_killed_after_the_commit_or_made_elsewhere(
+    toy: Path, tmp_path: Path
+):
+    work = _commit(toy, {"a.txt": "A\n"})
+
+    def killed(repo: Path) -> list[str]:
+        raise KeyboardInterrupt
+
+    b = Builders()
+    with pytest.raises(KeyboardInterrupt):
+        rh.make(toy, manifest=b.manifest, rehearsal=b.rehearsal, tests=killed, say=lambda s: None)
+    holder = _git(toy, "rev-parse", "HEAD")
+    assert _git(toy, "rev-parse", "HEAD^") == work and _note(toy)["running"]["stage"] == "tested"
+    ran = []
+    code, said = _verify(toy, tests=lambda repo: ran.append(1) or [])
+    assert code == 0 and ran == [1] and "did not end after it" in said
+    # At the holder --resume builds nothing: there is nothing left to resume but the tests.
+    b = Builders()
+    code, said = _make(toy, b, resume=True)
+    assert code == 0 and b.calls == [] and "`verify` runs the records' tests" in said
+
+    clone = tmp_path / "clone"
+    _git(tmp_path, "clone", "-q", str(toy), str(clone))
+    code, said = _verify(clone)
+    assert code == 0 and "made elsewhere or by hand" in said
+    assert "origin/main was at the holder when this clone last read it" in said
+    _git(clone, "update-ref", "refs/remotes/origin/main", work)
+    code, said = _verify(clone)
+    assert code == 0 and f"origin/main was at {work[:12]}" in said and "not sent" in said
+    assert holder == _git(clone, "rev-parse", "HEAD")
+
+
+def test_the_probe_asks_githubs_api_as_the_rehearsal_does_and_reports_each_failure(monkeypatch):
+    seen = []
+
+    def get_json(url: str, headers: dict) -> object:
+        seen.append((url, headers.get("Authorization")))
+        raise OSError("no route")
+
+    monkeypatch.setattr(rr, "_get_json", get_json)
+    monkeypatch.setattr(rr, "_ls_remote", lambda url: "")
+    monkeypatch.setattr(rm, "hub_listing", lambda repo, revision: {})
+    out = rh.probe_public({})
+    assert out == {
+        "the Hub's listing": None,
+        "GitHub's refs": None,
+        "GitHub's API, asked with no token": "OSError: no route",
+    }
+    out = rh.probe_public({"GITHUB_TOKEN": "not-a-real-token"})
+    assert list(out)[-1] == "GitHub's API, asked with a token"
+    assert [auth for _, auth in seen] == [None, "Bearer not-a-real-token"]
+    assert all(url == f"{rr.GITHUB_API}/repos/{rr.GITHUB_REPO}" for url, _ in seen)
+    assert "not-a-real-token" not in json.dumps(out)
+
+
+def test_the_rehearsal_scripts_own_two_halves_write_the_file_its_one_run_writes(
+    toy: Path, tmp_path: Path, monkeypatch, capsys
+):
+    """scripts/release_rehearsal.py itself, with its dry run and its lookups stood in for:
+    --no-remote and then --no-dry-run give the bytes one run gives."""
+    work = _commit(toy, {"a.txt": "A\n"})
+    mpath = tmp_path / "manifest.json"
+    manifest = _manifest(toy, work)
+    mpath.write_bytes(rm.manifest_bytes(manifest))
+    ran = []
+
+    def dry_run_at(repo: Path, commit: str) -> dict:
+        ran.append(commit)
+        d = {"exit_code": 0, **rr.parse_dry_run(GREEN)}
+        return d | {"built_digest": manifest["dataset"]["digest"]}
+
+    hub = {"revision": "v1", "against_build": {"counts": {}}}
+    monkeypatch.setattr(rr, "MANIFEST", mpath)
+    monkeypatch.setattr(rr, "dry_run_at", dry_run_at)
+    monkeypatch.setattr(rr, "hub_state", lambda listing, repo, revision: dict(hub))
+    monkeypatch.setattr(rr, "github_state", lambda commit, archives: {"releases": []})
+    one, two = tmp_path / "one.json", tmp_path / "two.json"
+    assert rr.main(["--out", str(one)]) == 0 and ran == [work]
+    assert rr.main(["--out", str(two), "--no-remote"]) == 0 and ran == [work, work]
+    half = json.loads(two.read_text())
+    assert "dry_run" in half and "hub" not in half and "github" not in half
+    assert rr.main(["--out", str(two), "--no-dry-run"]) == 0 and ran == [work, work]
+    assert one.read_bytes() == two.read_bytes()
+    capsys.readouterr()
+
+
+def test_the_first_half_of_the_rehearsal_refuses_any_repository_but_its_own(toy: Path):
+    with pytest.raises(rh.HolderError):
+        rh.write_dry_run(toy)
+
+
+def test_the_command_line_runs_the_two_halves_and_names_the_three_commands(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(rh, "make", lambda **kw: seen.update(kw) or 0)
+    assert rh.main(["make", "--resume"]) == 0
+    assert seen["resume"] is True and seen["dry_run"] is rh.write_dry_run
+    assert seen["commit"] is True and seen["keep_dry_run"] is False and seen["again"] is False
+    monkeypatch.setattr(rh, "preflight", lambda **kw: seen.update(kw) or 0)
+    assert rh.main(["preflight", "--network"]) == 0 and seen["network"] is True
+    assert rh.main(["preflight"]) == 0 and seen["network"] is False
+    monkeypatch.setattr(rh, "verify", lambda: 7)
+    assert rh.main(["verify"]) == 7
+
+
+def test_the_makefile_and_the_page_name_the_three_commands_of_d187():
+    makefile = (ROOT / "Makefile").read_text()
+    phony = next(ln for ln in makefile.splitlines() if ln.startswith(".PHONY:")).split()
+    for target, command in (
+        ("release-holder-preflight", "scripts/release_holder.py preflight --network"),
+        ("release-holder-resume", "scripts/release_holder.py make --resume"),
+        ("release-holder-verify", "scripts/release_holder.py verify"),
+    ):
+        assert f"\n{target}:" in makefile and command in makefile and target in phony
+    assert "scripts/release_holder.py make\n" in makefile  # the first target is as it was
+    page = (ROOT / "docs" / "RELEASE.md").read_text()
+    for word in (
+        "make release-holder-preflight",
+        "make release-holder-resume",
+        "make release-holder-verify",
+        "D191",
+    ):
+        assert word in page, word
+    assert rh.PROGRESS_NAME in page

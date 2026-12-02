@@ -311,6 +311,95 @@ off. The records of the merged tip are made after the last merge, once.
 It does not run `make validate` or `make release-manifest-check`; they are the next
 steps at the holder.
 
+### Before the hour, a run that stopped, and after the holder
+
+Three commands of the same script (D191). None uploads, pushes or tags, and the two that
+are not `make` write nothing.
+
+**Before: `make release-holder-preflight`.** It builds nothing. It lists everything
+`make release-holder` refuses before it builds (above), and what that command would
+otherwise find out only by failing, some of it at the end of the hour:
+
+- this interpreter cannot import a package of the `dataset` group of `pyproject.toml`,
+  which the builders need (the Makefile's targets run under `uv run --group dataset`);
+- git has no name and email to commit as, so the last step would fail;
+- the folder the builds are made in has less room than the files of one worktree of the
+  release commit. That is a lower bound of what is needed, not the need;
+- a public source the rehearsal reads does not answer one question now: the Hub's
+  listing of the published revision, GitHub's refs, GitHub's API
+  (`scripts/release_holder.py preflight` without `--network` asks none). GitHub's API
+  is asked as the rehearsal asks it, with the token of `GH_TOKEN` or `GITHUB_TOKEN` when
+  one is set: without one the host allows few questions an hour from one address, and a
+  rehearsal whose list of releases did not answer is not committed;
+- another run holds the lock.
+
+It prints the load average and the processor count, the worktrees git still lists whose
+folder is gone, and what a run that stopped left behind. Exit 0 says nothing in the way
+was found. It is not a statement that the run will end in a holder: the builds, the
+dataset tests and the full lookups are not run by it.
+
+**A run that stopped: `make release-holder-resume`.** `make release-holder` keeps a note
+of its progress in the git directory, `lacuna-release-holder.progress.json`, beside its
+lock: the release commit, the stage that is running (`manifest`, `dry_run`,
+`public_state`, `checked`, `committed`, `tested`), and for each stage that ended the
+hash of what it wrote. The note is never in the working copy, a commit or an archive,
+and is not a record of the release. The rehearsal is now written in two halves: the
+publisher's dry run first, with no lookup, and then the public state. So the dry run,
+which is most of the hour, is on disk before the network is asked anything, and a
+lookup that fails or a process killed after it costs the lookups alone.
+
+`make release-holder-resume` (`make --resume`) reads the note and prints what it keeps
+before it builds:
+
+| Kept | Only if |
+|---|---|
+| the manifest | the note is of the same release commit; `artifacts/release/manifest.json` on disk has the hash the note has; and it passes every check a new manifest must (`manifest_record_problems`) |
+| the dry run | the note is of the same release commit; the dry run in `artifacts/release/rehearsal.json` on disk has the hash the note has; that rehearsal is of the commit; and the dry run would upload. Its verdict is worked out again against the manifest, as `--keep-dry-run`'s is |
+| the public state | never: it is read anew by every run |
+
+A kept manifest carries the Hub's listing as it was read when it was built, which the
+file's own comparison with the Hub is of; the rehearsal's reading of the Hub is the new
+one. Everything after the stages is what `make release-holder` does: the same checks of
+the records, of HEAD and of the working copy, the same commit of two paths, the same
+tests, the same taking back. With no note, a note of another commit, or files that are
+not the ones the note names, `--resume` builds everything and says so. Where the run
+stopped tells which command is next:
+
+| The run stopped | What is on disk | Next |
+|---|---|---|
+| before or in the manifest | HEAD's records, or nothing new | `make release-holder` |
+| in the dry run | the new manifest | `make release-holder-resume` keeps the manifest |
+| in or after the lookups, or at a check of the records | the manifest and a rehearsal with the dry run | `make release-holder-resume` keeps both and reads the public state again |
+| after the commit, in its tests | the holder is HEAD | `make release-holder-verify` runs the checks and the tests the run did not finish |
+| the commit was taken back | the records, uncommitted; HEAD as it was | read the reasons printed; `make release-holder-resume` if they were of the public state |
+
+A dry run cannot be resumed inside itself: stopped in the dry run, the dataset tests
+run again from their start.
+
+**After: `make release-holder-verify`.** At a holder, made by this clone or another: the
+script's checks of the holder (`holder_problems`), a working copy that is the commit,
+and `tests/test_release_manifest.py` and `tests/test_release_rehearsal.py`, with no
+build and no network. Exit 1 unless all pass. It then prints, with the holder's and the
+release commit's ids in them, the steps that follow, and runs none:
+
+1. Send the holder and nothing after it: `git push origin <branch>`, then
+   `git ls-remote origin refs/heads/<branch>` gives the holder's id. A commit of ordinary
+   work after the holder is a release commit with no holder, and the records are made
+   again.
+2. `make validate`, in a clone that has the history and the tags. It is the exit
+   condition and passes at a holder.
+3. `make release-manifest-check`: the commit the manifest names is rebuilt and its hashes
+   are the manifest's. No network.
+4. `make release-drift`: what is public has not moved since the rehearsal read it.
+5. The hosted workflow's run at the holder ends green. It is recorded with
+   `make ci-runs RUNS="<id>"` and `make ci-runs-check`, since a document cites a run only
+   from its record (D178). The record is a commit of ordinary work, so it goes on a
+   later branch or before a holder, not on top of one.
+6. Not at a holder: amending it, rebasing it, squashing it into its parent, merging a
+   branch that carries its own records (see below, and `release-commit`).
+
+Publishing is not among them: `make release-runbook TAG=...` writes those commands.
+
 `make dataset` ends in `scripts/publish_dataset.py --dry-run`, which runs the dataset
 tests, the validator and the privacy scan itself, lists every file that would go up, and
 exits 1 if a real upload would refuse (a card not built from a clean HEAD).
@@ -431,6 +520,17 @@ reads today, which no test derives from the script.
   during: a change made and undone while it runs is not seen. Its lock is per clone; two
   clones of one branch can each make a holder, and the second push is refused by the
   host, not by the script.
+- `make release-holder-preflight` asks each public source one question, at the time it
+  is run; the rehearsal reads more (every published file, the list of releases) and
+  later. Its disk figure is the bytes of the commit's files, less than a build uses. It
+  does not build, import the builders or run a test. D191 did not run it, `--resume` or
+  `verify` with the real builders: `tests/test_release_holder.py` runs them on toy
+  repositories with stand-ins for the two scripts.
+- `--resume` trusts the note in the git directory as far as the hashes in it: a manifest
+  or a dry run on disk with the note's hash is taken to be the one that run built. A
+  person who edits both the file and the note is not stopped by `--resume`; the records'
+  own checks and tests still run on what is committed. A kept manifest's two builds were
+  made before the stop and are not made again.
 - Which commit is the holder is not written in any file: it is the commit that adds the
   two records, and `git show <holder>:...` followed by the hash line fails if the wrong
   one is given.
