@@ -353,7 +353,7 @@ id in its path and the commit's time as its mtime. The dataset's card names the 
 So after any commit, making the holder again moves every hash of the bundle and the
 dataset's digest, whether or not a file of that part changed. Two manifests side by side
 say that everything moved and not what did. `make release-movement`
-(`scripts/release_movement.py`, D187) reads it from git instead: for the release commit
+(`scripts/release_movement.py`, D190) reads it from git instead: for the release commit
 and the commit that the manifest in its own tree names (the release before it), each
 component moved in content if a member was added, removed or changed, and in label
 alone if not. It prints the members that moved. It builds no dataset, makes no gzip,

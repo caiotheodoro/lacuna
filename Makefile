@@ -175,10 +175,10 @@ release-holder: ## The whole of the holder (D148, D174): refuse a working copy t
 release-holder-status: ## Which commit HEAD releases, the commits of records after it, and whether HEAD is a holder whose records check. No build, no network, writes nothing. Exit 1 unless it is.
 	uv run python scripts/release_holder.py status
 
-release-movement: ## What moved since the last holder, read from git (D187): which components of the bundle moved in content and which in label alone. At a holder, also every check that the records are not stale ones: the tars packed again, the last manifest's hashes, the dataset's files, the lookups' times, the rehearsal's parts. No gzip, no dataset, no network, writes nothing. Exit 1 if a check does not hold. `make test` holds the same (tests/test_release_movement.py). RELEASE_MOVEMENT_ARGS="--ref REF" reads another commit.
+release-movement: ## What moved since the last holder, read from git (D190): which components of the bundle moved in content and which in label alone. At a holder, also every check that the records are not stale ones: the tars packed again, the last manifest's hashes, the dataset's files, the lookups' times, the rehearsal's parts. No gzip, no dataset, no network, writes nothing. Exit 1 if a check does not hold. `make test` holds the same (tests/test_release_movement.py). RELEASE_MOVEMENT_ARGS="--ref REF" reads another commit.
 	uv run python scripts/release_movement.py $(RELEASE_MOVEMENT_ARGS)
 
-release-movement-chain-check: ## Make tests/fixtures/release/holder_chain_7e63ea4.json again from the history and fail if it differs (D187). Needs the history. No network. `make test` holds the same.
+release-movement-chain-check: ## Make tests/fixtures/release/holder_chain_7e63ea4.json again from the history and fail if it differs (D190). Needs the history. No network. `make test` holds the same.
 	uv run python scripts/release_movement.py chain --check tests/fixtures/release/holder_chain_7e63ea4.json
 
 release-drift: ## Read what is public now (the Hub's listings, GitHub's refs and releases) and say what has moved since artifacts/release/rehearsal.json was read (D180). Exit 0 nothing blocks, 1 something does or the records are not of the commit HEAD releases, 2 a lookup did not answer. RELEASE_DRIFT_ARGS="--record FILE" writes what was read. Needs the network; no Hub key; downloads no file. Uploads nothing. Not part of validate.

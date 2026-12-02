@@ -75,7 +75,7 @@ What it does then, in order:
 6. checks the commit (`holder_problems`): its parent is the HEAD it started from, it
    changes the two records and nothing else, every check of the tip passes, the rehearsal
    agrees with the manifest; then runs tests/test_release_manifest.py,
-   tests/test_release_rehearsal.py and tests/test_release_movement.py (D187: the tars of
+   tests/test_release_rehearsal.py and tests/test_release_movement.py (D190: the tars of
    the bundle packed again, the records held against the last holder's), the tests
    `make validate` holds the records to. If
    any of this fails and HEAD is still the commit it made, the commit is taken back
@@ -111,7 +111,7 @@ DECISIONS = "D148, D174"
 RECORD_TESTS = (
     "tests/test_release_manifest.py",
     "tests/test_release_rehearsal.py",
-    # What moved since the last holder, and that the records are not stale ones (D187).
+    # What moved since the last holder, and that the records are not stale ones (D190).
     "tests/test_release_movement.py",
 )
 # What git leaves in its directory while an operation that moves HEAD is unfinished.

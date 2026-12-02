@@ -1,6 +1,6 @@
 """What moves between two holders is read from git, and a stale holder is refused.
 
-`scripts/release_movement.py` (D187). Every archive of the bundle carries the release
+`scripts/release_movement.py` (D190). Every archive of the bundle carries the release
 commit's id and time, so every hash moves when the holder is made again; these tests hold
 the script to telling a change of content from a change of label, and to refusing records
 that were copied from the last holder, made at another commit, edited in part, or read
@@ -521,7 +521,7 @@ def test_the_holder_runs_these_tests_and_the_makefile_and_the_page_name_the_comm
     phony = next(ln for ln in makefile.splitlines() if ln.startswith(".PHONY:")).split()
     assert "release-movement" in phony and "release-movement-chain-check" in phony
     page = (ROOT / "docs" / "RELEASE.md").read_text()
-    for word in ("make release-movement", "scripts/release_movement.py", "D187", CHAIN.name):
+    for word in ("make release-movement", "scripts/release_movement.py", "D190", CHAIN.name):
         assert word in page, word
 
 
