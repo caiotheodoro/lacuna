@@ -775,6 +775,39 @@ its guarantee given any two list sizes, and holds the profile's rows to D183's a
 being under nominal. The full `--check` is not in `make validate`. The listing moves with
 no seed; the draws are compared within a stated slack of covered draws (D169).
 
+## Those other intervals when the two lists depend on each other (D222, post hoc)
+
+D208's page says it shows nothing where the two lists depend on each other, and D193 lists
+only the profile interval there. `scripts/two_list_alt_dependence.py` lists D208's four
+intervals and the profile's cutoff multiplied by a fixed dispersion in D193's kind of
+world: study 5's two rates held as margins and an odds ratio between the lists moved over
+a part of D193's grid, at study 5's count and two smaller ones, and the simulator's three
+scenarios in which the env diff is not independent of the rest. The intervals and their
+table verdicts are imported from D208's script; only the probability of a table changes.
+At one small count both ends of every interval are computed on every table, which gives
+exact widths and lower ends for any world and checks the listing. Then tables are drawn
+at a seed the script holds and every interval is computed in full on each. Every world
+carries the floor and `lacuna.floor`'s reading of each interval against `union_bound`. It
+reads `artifacts/robustness/two-list-exact-coverage.json`,
+`artifacts/robustness/two-list-dependence.json` and
+`artifacts/robustness/two-list-alt-intervals.json`, edits none, and writes
+`artifacts/robustness/two-list-alt-dependence.json`, `docs/TWO-LIST-ALT-DEPENDENCE.md`,
+where the figures are, and the lines between two markers under point 5 of
+`docs/SIM-FINDINGS.md`. No estimator is added or changed, and none of the intervals is
+adopted. A clone reruns it:
+
+```bash
+make two-list-alt-dependence-check  # every part again; tens of minutes of one processor
+PYTHONPATH=src uv run python scripts/two_list_alt_dependence.py --check --quick   # pins, page, quoted lines, D193's and D208's rows, one small world; seconds
+```
+
+`tests/test_two_list_alt_dependence.py` runs the quick check, holds the listing with
+dependent cells to the intervals computed in full on every table of a small count and to
+D208's listing when the cells are independent, holds the profile's rows to D193's, and
+holds the summary and the page's conditional sentences to the rows. The full `--check` is
+not in `make validate`. The listing moves with no seed; the draws are compared within a
+stated slack of covered draws (D169).
+
 ## Two figures of D159's artifact that a BLAS kernel moves (D169, post hoc)
 
 `artifacts/robustness/study5-dependence-setaside.json` (D159) is the file one OpenBLAS
