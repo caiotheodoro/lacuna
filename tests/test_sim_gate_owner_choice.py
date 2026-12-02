@@ -1,6 +1,6 @@
 """`scripts/sim_gate_owner_choice.py`: the two options D182 left for the gate that compares
-a 0/0 (D165), run as functions on the sweep's tables (D187). The page is the record's,
-nothing is adopted, the sentences D187 states are held to the record, and the functions
+a 0/0 (D165), run as functions on the sweep's tables (D195). The page is the record's,
+nothing is adopted, the sentences D195 states are held to the record, and the functions
 are run here on a few of the listed tables. No sweep is run."""
 
 from __future__ import annotations
@@ -77,7 +77,7 @@ def test_the_candidates_are_not_in_src():
 def test_the_sweep_is_either_held_to_the_prediction_or_said_not_to_have_run(doc, source):
     page = oc.PAGE.read_text()
     if doc["sweep"] is None:
-        # the record of D187: the sweep's part was stopped, and no number of it is given
+        # the record of D195: the sweep's part was stopped, and no number of it is given
         assert doc["sweep_not_run"] == oc.NOT_RUN and "**Not run.**" in page
         assert doc["limits"][0] == oc.NOT_RUN
         assert "sweep_summary" not in doc and "four_witnesses" not in doc

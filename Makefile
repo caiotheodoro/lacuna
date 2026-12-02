@@ -61,10 +61,10 @@ sim-gate-owner-decision: ## The owner's decision on that gate, laid out from the
 sim-gate-owner-decision-check: ## Both files made again from the record and compared byte for byte.
 	uv run python scripts/sim_gate_owner_decision.py --check
 
-sim-gate-owner-choice: ## The two options sim-gate-owner-decision left, as functions (D187): each with lc_gated's signature, run on the tables the source record lists; what the registered gate does with a 0/0 handed to it as a NaN, and what the full-table likelihood says of the same model; what holds an lc_gated row. No sweep. Adopts none; changes no estimator, artifact or table. Writes tests/fixtures/repro/sim_gate_owner_choice.json and docs/SIM-GATE-OWNER-CHOICE.md.
+sim-gate-owner-choice: ## The two options sim-gate-owner-decision left, as functions (D195): each with lc_gated's signature, run on the tables the source record lists; what the registered gate does with a 0/0 handed to it as a NaN, and what the full-table likelihood says of the same model; what holds an lc_gated row. No sweep. Adopts none; changes no estimator, artifact or table. Writes tests/fixtures/repro/sim_gate_owner_choice.json and docs/SIM-GATE-OWNER-CHOICE.md.
 	uv run python scripts/sim_gate_owner_choice.py --listed
 
-sim-gate-owner-choice-sweep: ## The same with the part D187 did not finish: each function handed to coverage.run_once on every replicate of the sweep at the artifact's seed and held to the summary predicted for it, and a test for a 0/0 that needs no closed form on the three- and four-witness tables. Two workers. Replaces the record and the page of sim-gate-owner-choice.
+sim-gate-owner-choice-sweep: ## The same with the part D195 did not finish: each function handed to coverage.run_once on every replicate of the sweep at the artifact's seed and held to the summary predicted for it, and a test for a 0/0 that needs no closed form on the three- and four-witness tables. Two workers. Replaces the record and the page of sim-gate-owner-choice.
 	uv run python scripts/sim_gate_owner_choice.py --jobs 2
 
 sim-gate-owner-choice-check: ## The parts of that record that take a minute, made again: the pinned files, the page, the listed tables, what holds a row. No sweep is run.
