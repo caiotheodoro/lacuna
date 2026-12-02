@@ -231,6 +231,18 @@ trail is in `docs/DECISIONS.md` (D44–D54, D61–D73, D92–D95).
   declined and the rest batched as before, and none found a route beyond the stipulated
   channel. No stronger adversary (several episodes, feedback, the channel named) was run
   (D10, D70, D73).
+- **The two-list interval under its own model, and off it.** Post hoc. Listing every table,
+  with nothing simulated, the two-list profile interval (`anchor_g1`, and `ll_sa_hom` with
+  its cutoff unscaled) is under nominal in every simulator scenario where its assumption
+  holds and under the bar in one of them, a scenario whose simulated share was over the bar.
+  Study 5's share for `ll_sa_hom` is that of a widened interval: every scored run scaled the
+  cutoff by a dispersion above one, and under the model the interval so scaled covers above
+  the runs' share, so that share is not a nominal interval doing better than nominal. A
+  table of two lists cannot show dependence between them; where an action one list missed is
+  likelier missed by the other, the misses are mostly undercounts, and by the repository's own rule
+  the interval loses to `union_bound` wherever it is under nominal, since `union_bound`
+  covers with certainty and has no upper end. Figures: `docs/TWO-LIST-EXACT-COVERAGE.md`,
+  `docs/TWO-LIST-DEPENDENCE.md` (D183, D187).
 
 ## Layout
 
@@ -288,6 +300,7 @@ What can be rerun from a clone, and what it needs:
 | `make rig-smoke` | one unstressed run of the study-5 rig | docker |
 | `uv run python scripts/study5_exact_profile.py --check` | the registered estimator's interval on every scored run of study 5, from the sealed tables and the model's closed form, compared with the sealed one (D153) | `uv`; no key, no network, no archive |
 | `make two-list-exact-check` | what the two-list interval covers when its own model is true, every table listed and nothing simulated, beside study 5's runs and the simulator's scenarios (D183, post hoc; `docs/TWO-LIST-EXACT-COVERAGE.md`) | `uv`; no key, no network, no archive |
+| `make two-list-dependence-check` | what those intervals and the floor cover when the two lists are not independent: an odds ratio between them, loss that depends on the action, the simulator's dependent scenarios; every table listed and nothing simulated (D187, post hoc; `docs/TWO-LIST-DEPENDENCE.md`) | `uv`; no key, no network, no archive |
 | `uv run python scripts/study5_lock_envelope.py --check` | what separates this tree's `uv.lock` from the one study 5 registered, and that it is inside the declared envelope (D171) | `uv`; no key, no network, no tag |
 | `scripts/study5_recompute.py --archive ...` | study 5's registered analysis and verdicts from the deposited raw runs, compared with the sealed ones (D140) | the release's raw-run archive, not in a clone; no key |
 
