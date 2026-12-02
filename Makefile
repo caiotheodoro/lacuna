@@ -7,7 +7,7 @@ export COPYFILE_DISABLE := 1
 # What privacy-gate greps for. scripts/hygiene.py holds the same shapes, and
 # tests/test_hygiene.py holds both to one planted corpus.
 KEY_SHAPES := (sk-[A-Za-z0-9]{20,}|sk-(ant|proj|or-v1|svcacct|admin)-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{20,}|A[KS]IA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abposr]-[A-Za-z0-9-]{10,}|gsk_[A-Za-z0-9]{40,}|xai-[A-Za-z0-9]{40,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)
-.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares rig-smoke-record rig-status release-holder release-holder-status sim-gate-decision sim-gate-decision-check ci-runs ci-runs-check ci-runs-live release-drift release-runbook bibliography-record sim-gate-owner-decision sim-gate-owner-decision-check two-list-exact two-list-exact-check release-movement release-movement-chain-check release-holder-preflight release-holder-resume release-holder-verify two-list-exact-surface two-list-exact-surface-check two-list-dependence two-list-dependence-check availability availability-drift
+.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares rig-smoke-record rig-status release-holder release-holder-status sim-gate-decision sim-gate-decision-check ci-runs ci-runs-check ci-runs-live release-drift release-runbook bibliography-record sim-gate-owner-decision sim-gate-owner-decision-check two-list-exact two-list-exact-check release-movement release-movement-chain-check release-holder-preflight release-holder-resume release-holder-verify two-list-exact-surface two-list-exact-surface-check two-list-dependence two-list-dependence-check availability availability-drift sim-gate-owner-choice sim-gate-owner-choice-sweep sim-gate-owner-choice-check
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -60,6 +60,15 @@ sim-gate-owner-decision: ## The owner's decision on that gate, laid out from the
 
 sim-gate-owner-decision-check: ## Both files made again from the record and compared byte for byte.
 	uv run python scripts/sim_gate_owner_decision.py --check
+
+sim-gate-owner-choice: ## The two options sim-gate-owner-decision left, as functions (D195): each with lc_gated's signature, run on the tables the source record lists; what the registered gate does with a 0/0 handed to it as a NaN, and what the full-table likelihood says of the same model; what holds an lc_gated row. No sweep. Adopts none; changes no estimator, artifact or table. Writes tests/fixtures/repro/sim_gate_owner_choice.json and docs/SIM-GATE-OWNER-CHOICE.md.
+	uv run python scripts/sim_gate_owner_choice.py --listed
+
+sim-gate-owner-choice-sweep: ## The same with the part D195 did not finish: each function handed to coverage.run_once on every replicate of the sweep at the artifact's seed and held to the summary predicted for it, and a test for a 0/0 that needs no closed form on the three- and four-witness tables. Two workers. Replaces the record and the page of sim-gate-owner-choice.
+	uv run python scripts/sim_gate_owner_choice.py --jobs 2
+
+sim-gate-owner-choice-check: ## The parts of that record that take a minute, made again: the pinned files, the page, the listed tables, what holds a row. No sweep is run.
+	uv run python scripts/sim_gate_owner_choice.py --check
 
 two-list-exact: ## What the two-list profile interval (`ll_sa_hom`, `anchor_g1`) and Chapman's cover when their own model is true, by listing every table: no simulation (D183, post hoc). Writes artifacts/robustness/two-list-exact-coverage.json and docs/TWO-LIST-EXACT-COVERAGE.md. Changes no estimator and no table. Minutes of processor time.
 	PYTHONPATH=src uv run python scripts/two_list_exact_coverage.py

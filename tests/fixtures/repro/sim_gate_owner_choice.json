@@ -1,0 +1,4432 @@
+{
+ "about": "Written by scripts/sim_gate_owner_choice.py --listed. The two options D182 left for the gate that compares a 0/0 (D165), run as functions on the tables the source record lists; two readings of the registered gate, computed; what holds an lc_gated row. Post hoc. Nothing is adopted and no estimator, artifact or table is changed. The sweep's part was not finished.",
+ "commit": "f00de302f79dc8ea3215ebd4af8dac8f788380b7",
+ "machine": {
+  "system": "Linux",
+  "machine": "x86_64",
+  "python": "3.15.2",
+  "numpy": "2.5.4"
+ },
+ "reps": 500,
+ "seed": 2026,
+ "estimator": "lc_gated@trace+proxy+env",
+ "adopted": null,
+ "decided_by": null,
+ "pins": {
+  "artifacts/sim_coverage.json": "17f94c74ab86d444b9ad6b8a128d3ccdf52de79c0466272448ad62b8ec83cc02",
+  "src/lacuna/estimators/diagnostics.py": "ba4f01f9e75fc55c99ec77b3b6b426b85ce32ace912f9ccfdfe1f9d233ed534f",
+  "src/lacuna/estimators/loglinear.py": "c6087f530ba36f26b736d844085657ae32b22fd0e1452ed1cf827d8f5955cc29",
+  "src/lacuna/estimators/latent_class.py": "7533aa273b0dabb143a491dda2ab49e65e8cbf632d1e7d5a2a5c74b62e896466",
+  "src/lacuna/coverage.py": "8faf1ed6ea1889fdce013e45578f29389abcd99030c11e431ebbb242c563c60d",
+  "tests/fixtures/repro/sim_gate_decision.json": "8bbb8de6d9011c6302f95cf6fc9d029a97d8258d35a197b4fa6aef30c59a0bc5",
+  "tests/fixtures/repro/sim_gate_owner_decision.json": "159a3b666848873f803a621a20ff39d0ff0ac64468eae9a9f894354272a4fd02"
+ },
+ "left_by_the_owner_decision_record": [
+  "refuse_tolerant",
+  "drop_tolerant"
+ ],
+ "candidates": {
+  "refuse_tolerant": {
+   "function": "lc_gated_refuse_tol",
+   "tolerance": 1e-09,
+   "rule": "Option `refuse_tolerant`: `lc_gated`'s two rules, before them a refusal when a well-supported model's missing cell is 0/0 in exact arithmetic, and a point within `tol` of an end of the latent-class interval counted as inside."
+  },
+  "drop_tolerant": {
+   "function": "lc_gated_drop_tol",
+   "tolerance": 1e-09,
+   "rule": "Option `drop_tolerant`: `lc_gated`'s two rules on the family without the models whose missing cell is 0/0 in exact arithmetic (the best BIC is taken among the rest), and a point within `tol` of an end of the latent-class interval counted as inside."
+  }
+ },
+ "sweep": null,
+ "sweep_not_run": "The sweep's part of this script (`make sim-gate-owner-choice`: each candidate handed to `coverage.run_once` on every replicate of every scenario at the artifact's seed, and the test for a moving point on the three- and four-witness tables) was started once and stopped before it finished, because the machine was shared. It wrote nothing, and this record holds no number of it. What is here is computed on the tables the source record lists.",
+ "listed": {
+  "tables": 77,
+  "with_a_supported_0/0_model": 76,
+  "candidates": {
+   "refuse_tolerant": {
+    "decides_as_the_source_record_on": 77
+   },
+   "drop_tolerant": {
+    "decides_as_the_source_record_on": 77
+   }
+  },
+  "registered_function_with_nan": {
+   "what": "`diagnostics.lc_gated`, its lines unchanged, with the fitted missing cell of a model whose closed form is 0/0 handed to it as a NaN",
+   "decides_as_option_refuse_on": 77,
+   "refuses_of_those_with_a_supported_0/0_model": 76,
+   "decides_as_option_drop_tolerant_among_those": 0
+  },
+  "profile": {
+   "what": "`loglinear.Profile` of each well-supported 0/0 model: the likelihood of N on the full table, from which the registered intervals are cut",
+   "models": 77,
+   "models_the_profile_fitted": 77,
+   "maximum_is_the_observed_count": 77,
+   "interval_bounded": 77,
+   "upper_end_above_the_maximum_min_max": [
+    7.0,
+    7.0
+   ],
+   "log_likelihood_lost_from_n_to_the_cap_min_max": [
+    3.5353178750294774,
+    3.542868332103126
+   ],
+   "gate_on_the_maximum_reports_among_those": 76,
+   "gate_on_the_maximum_decides_as_drop_tolerant_among_those": 76,
+   "gate_on_the_maximum_decides_as_refuse_tolerant_among_those": 0,
+   "gate_on_the_maximum_decides_as_drop_tolerant_on_all_tables": 77
+  },
+  "rows": [
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2026,
+    "rep": 30,
+    "table": [
+     0,
+     19,
+     0,
+     59,
+     2,
+     33,
+     0,
+     87
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     203.0,
+     200.0,
+     211.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 201.64261032539738,
+      "bic_gap": 5.298317366548034,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5428683320952814
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2026,
+    "rep": 71,
+    "table": [
+     0,
+     24,
+     3,
+     51,
+     0,
+     38,
+     0,
+     84
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     201.0,
+     200.0,
+     205.02499999999986
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 202.54322323682686,
+      "bic_gap": 5.298317366548034,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.542868332092894
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2026,
+    "rep": 241,
+    "table": [
+     0,
+     19,
+     2,
+     51,
+     0,
+     34,
+     0,
+     93
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     199.0,
+     199.0,
+     202.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 200.97366590559722,
+      "bic_gap": 5.644336928371565,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.540364160482568
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2026,
+    "rep": 269,
+    "table": [
+     0,
+     31,
+     3,
+     50,
+     0,
+     27,
+     0,
+     89
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     202.0,
+     200.0,
+     218.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 203.0223138462262,
+      "bic_gap": 5.2983173665284795,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.542868332084822
+     },
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "fitted_point_here": 206.37789656051584,
+      "bic_gap": 5.481223839988765,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5428683320860728
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l2_env_blind",
+    "seed": 2026,
+    "rep": 346,
+    "table": [
+     0,
+     18,
+     2,
+     36,
+     13,
+     26,
+     12,
+     61
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     174.0,
+     169.0,
+     194.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": true,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": true,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2027,
+    "rep": 1,
+    "table": [
+     0,
+     30,
+     0,
+     51,
+     2,
+     32,
+     0,
+     85
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     201.0,
+     200.0,
+     208.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 202.02015332792593,
+      "bic_gap": 5.298317366546669,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.54286833209369
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2027,
+    "rep": 223,
+    "table": [
+     0,
+     21,
+     3,
+     56,
+     0,
+     34,
+     0,
+     86
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     201.0,
+     200.0,
+     216.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 203.49830025752934,
+      "bic_gap": 5.2983173665473515,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5428683320908476
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2027,
+    "rep": 292,
+    "table": [
+     0,
+     22,
+     3,
+     58,
+     0,
+     38,
+     0,
+     78
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     199.0,
+     203.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 201.99450330815318,
+      "bic_gap": 5.293304824722213,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.540364160490526
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2027,
+    "rep": 363,
+    "table": [
+     0,
+     16,
+     4,
+     52,
+     0,
+     30,
+     0,
+     97
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     201.0,
+     199.0,
+     209.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 202.53728510140868,
+      "bic_gap": 5.293304824723805,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.540364160484728
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2027,
+    "rep": 369,
+    "table": [
+     0,
+     16,
+     2,
+     59,
+     0,
+     40,
+     0,
+     81
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     198.0,
+     198.0,
+     201.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 200.01300816682567,
+      "bic_gap": 5.896119687832844,
+      "profile_maximum": 198.0,
+      "profile_interval": [
+       198.0,
+       205.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5378473839857634
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2027,
+    "rep": 487,
+    "table": [
+     0,
+     19,
+     0,
+     47,
+     2,
+     32,
+     0,
+     100
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     203.0,
+     200.0,
+     217.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 201.83472979687573,
+      "bic_gap": 5.29831736654576,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.542868332094258
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2028,
+    "rep": 93,
+    "table": [
+     0,
+     19,
+     0,
+     58,
+     2,
+     36,
+     0,
+     82
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     197.0,
+     197.0,
+     200.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 198.82824032236408,
+      "bic_gap": 5.283203728737995,
+      "profile_maximum": 197.0,
+      "profile_interval": [
+       197.0,
+       204.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5353178750385723
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2028,
+    "rep": 212,
+    "table": [
+     0,
+     23,
+     4,
+     51,
+     0,
+     36,
+     0,
+     85
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     199.0,
+     206.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 204.9576557842667,
+      "bic_gap": 5.29330482472426,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.540364160490185
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2028,
+    "rep": 304,
+    "table": [
+     0,
+     18,
+     2,
+     52,
+     0,
+     34,
+     0,
+     94
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     200.0,
+     208.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 201.77138534017845,
+      "bic_gap": 5.65660470807407,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5428683320992604
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2028,
+    "rep": 337,
+    "table": [
+     0,
+     24,
+     0,
+     59,
+     2,
+     43,
+     0,
+     72
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     200.0,
+     204.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 202.06097689744843,
+      "bic_gap": 5.298317366546215,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.542868332091871
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2028,
+    "rep": 426,
+    "table": [
+     0,
+     20,
+     2,
+     53,
+     0,
+     35,
+     0,
+     89
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     202.0,
+     199.0,
+     213.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 201.84139807982325,
+      "bic_gap": 5.789149189118696,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.54036416049712
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2028,
+    "rep": 452,
+    "table": [
+     0,
+     16,
+     4,
+     58,
+     0,
+     29,
+     0,
+     93
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     201.0,
+     200.0,
+     208.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 204.0701443492561,
+      "bic_gap": 5.298317366545987,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.542868332094031
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2028,
+    "rep": 498,
+    "table": [
+     0,
+     27,
+     3,
+     54,
+     0,
+     38,
+     0,
+     77
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     199.0,
+     206.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 203.55513416061711,
+      "bic_gap": 5.293304824725396,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.540364160497006
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2029,
+    "rep": 45,
+    "table": [
+     0,
+     22,
+     2,
+     51,
+     0,
+     36,
+     0,
+     86
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     197.0,
+     197.0,
+     201.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 198.54193768475218,
+      "bic_gap": 5.743478217835111,
+      "profile_maximum": 197.0,
+      "profile_interval": [
+       197.0,
+       204.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.535317875041301
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2029,
+    "rep": 161,
+    "table": [
+     0,
+     25,
+     3,
+     46,
+     0,
+     31,
+     0,
+     94
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     199.0,
+     214.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 202.01333405708442,
+      "bic_gap": 5.2933048247163015,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.540364160488366
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2029,
+    "rep": 312,
+    "table": [
+     0,
+     24,
+     3,
+     50,
+     0,
+     41,
+     0,
+     79
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     198.0,
+     197.0,
+     206.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 201.4672584090499,
+      "bic_gap": 5.283203728737085,
+      "profile_maximum": 197.0,
+      "profile_interval": [
+       197.0,
+       204.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5353178750409597
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2029,
+    "rep": 372,
+    "table": [
+     0,
+     22,
+     0,
+     52,
+     2,
+     51,
+     0,
+     71
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     198.0,
+     198.0,
+     202.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 200.06330259764982,
+      "bic_gap": 5.388187790226276,
+      "profile_maximum": 198.0,
+      "profile_interval": [
+       198.0,
+       205.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5378473839823528
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2030,
+    "rep": 24,
+    "table": [
+     0,
+     20,
+     5,
+     52,
+     0,
+     38,
+     0,
+     85
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     201.0,
+     200.0,
+     209.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 205.02582135231066,
+      "bic_gap": 5.298317366546897,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.542868332093917
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2030,
+    "rep": 96,
+    "table": [
+     0,
+     24,
+     3,
+     52,
+     0,
+     28,
+     0,
+     92
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     199.0,
+     209.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 202.0652105859468,
+      "bic_gap": 5.293304824714255,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.540364160490981
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2030,
+    "rep": 106,
+    "table": [
+     0,
+     30,
+     4,
+     63,
+     0,
+     28,
+     0,
+     75
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     201.0,
+     200.0,
+     207.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 203.87292890222676,
+      "bic_gap": 5.2983173665455325,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5428683320931214
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2030,
+    "rep": 109,
+    "table": [
+     0,
+     22,
+     2,
+     50,
+     0,
+     43,
+     0,
+     83
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     200.0,
+     204.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 201.71374974511076,
+      "bic_gap": 5.517152661313418,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5428683320945993
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2030,
+    "rep": 180,
+    "table": [
+     0,
+     26,
+     0,
+     49,
+     4,
+     34,
+     0,
+     86
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     201.0,
+     199.0,
+     213.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 203.64519848276265,
+      "bic_gap": 5.29330482472335,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5403641604900713
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2030,
+    "rep": 273,
+    "table": [
+     0,
+     23,
+     4,
+     57,
+     0,
+     37,
+     0,
+     77
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     199.0,
+     198.0,
+     207.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 202.3823356899488,
+      "bic_gap": 5.2882670306940796,
+      "profile_maximum": 198.0,
+      "profile_interval": [
+       198.0,
+       205.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5378473839925846
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2030,
+    "rep": 398,
+    "table": [
+     0,
+     14,
+     2,
+     50,
+     0,
+     40,
+     0,
+     93
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     199.0,
+     199.0,
+     202.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 201.01639179057557,
+      "bic_gap": 5.293304824715619,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5403641604968925
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2030,
+    "rep": 407,
+    "table": [
+     0,
+     26,
+     4,
+     48,
+     0,
+     52,
+     0,
+     70
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     202.0,
+     200.0,
+     210.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 204.02888766585093,
+      "bic_gap": 5.298317366547579,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.542868332084595
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2030,
+    "rep": 425,
+    "table": [
+     0,
+     25,
+     2,
+     52,
+     0,
+     41,
+     0,
+     80
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     200.0,
+     204.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 202.48223265053912,
+      "bic_gap": 5.798579431720924,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5428683320916434
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2030,
+    "rep": 430,
+    "table": [
+     0,
+     23,
+     0,
+     71,
+     3,
+     25,
+     0,
+     78
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     201.0,
+     200.0,
+     209.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 203.28493020960423,
+      "bic_gap": 5.298317366547124,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5428683320933487
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2031,
+    "rep": 123,
+    "table": [
+     0,
+     22,
+     4,
+     51,
+     0,
+     38,
+     0,
+     85
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     201.0,
+     200.0,
+     207.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 204.09333686446854,
+      "bic_gap": 5.298317366548034,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5428683320861865
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2031,
+    "rep": 158,
+    "table": [
+     0,
+     25,
+     4,
+     47,
+     0,
+     34,
+     0,
+     89
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     203.0,
+     199.0,
+     216.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 202.7736849047353,
+      "bic_gap": 5.293304824722213,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5403641604841596
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2031,
+    "rep": 167,
+    "table": [
+     0,
+     21,
+     0,
+     53,
+     2,
+     37,
+     0,
+     86
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     199.0,
+     199.0,
+     204.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 200.86713325032608,
+      "bic_gap": 5.293304824724487,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.540364160496665
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2031,
+    "rep": 184,
+    "table": [
+     0,
+     22,
+     2,
+     53,
+     0,
+     38,
+     0,
+     85
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     200.0,
+     203.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 201.57666421185544,
+      "bic_gap": 5.803185996366352,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5428683320923255
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2031,
+    "rep": 228,
+    "table": [
+     0,
+     26,
+     2,
+     48,
+     0,
+     32,
+     0,
+     92
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     200.0,
+     208.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 202.0146659567328,
+      "bic_gap": 5.7833605699715065,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5428683320843675
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2031,
+    "rep": 408,
+    "table": [
+     0,
+     28,
+     0,
+     54,
+     2,
+     36,
+     0,
+     79
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     199.0,
+     199.0,
+     204.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 201.49659984682802,
+      "bic_gap": 5.293304824725396,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5403641604932545
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2031,
+    "rep": 453,
+    "table": [
+     0,
+     20,
+     2,
+     50,
+     0,
+     40,
+     0,
+     86
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     198.0,
+     198.0,
+     202.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 200.01686060631164,
+      "bic_gap": 5.509675881282611,
+      "profile_maximum": 198.0,
+      "profile_interval": [
+       198.0,
+       205.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.537847383992357
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2031,
+    "rep": 476,
+    "table": [
+     0,
+     27,
+     0,
+     62,
+     3,
+     30,
+     0,
+     75
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     198.0,
+     197.0,
+     204.02499999999986
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 201.42654725062852,
+      "bic_gap": 5.283203728738904,
+      "profile_maximum": 197.0,
+      "profile_interval": [
+       197.0,
+       204.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.535317875052442
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2031,
+    "rep": 488,
+    "table": [
+     0,
+     24,
+     0,
+     67,
+     2,
+     37,
+     0,
+     70
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     203.0,
+     200.0,
+     215.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 202.03160139481813,
+      "bic_gap": 5.298317366547579,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5428683320762957
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2032,
+    "rep": 18,
+    "table": [
+     0,
+     16,
+     4,
+     70,
+     0,
+     29,
+     0,
+     81
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     202.0,
+     200.0,
+     211.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 204.07945191630267,
+      "bic_gap": 5.298317366533709,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.542868332084254
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2032,
+    "rep": 27,
+    "table": [
+     0,
+     23,
+     0,
+     54,
+     2,
+     33,
+     0,
+     85
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     197.0,
+     212.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 199.51377871874806,
+      "bic_gap": 5.283203728745271,
+      "profile_maximum": 197.0,
+      "profile_interval": [
+       197.0,
+       204.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.535317875040846
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2032,
+    "rep": 136,
+    "table": [
+     0,
+     16,
+     4,
+     46,
+     0,
+     45,
+     0,
+     89
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     201.0,
+     200.0,
+     208.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 204.03949833655648,
+      "bic_gap": 5.298317366593054,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.542868332094031
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2032,
+    "rep": 191,
+    "table": [
+     0,
+     18,
+     2,
+     52,
+     0,
+     39,
+     0,
+     87
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     198.0,
+     198.0,
+     202.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 200.23361276033117,
+      "bic_gap": 5.571543232874056,
+      "profile_maximum": 198.0,
+      "profile_interval": [
+       198.0,
+       205.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5378473839856497
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2032,
+    "rep": 195,
+    "table": [
+     0,
+     31,
+     0,
+     48,
+     3,
+     41,
+     0,
+     77
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     201.0,
+     200.0,
+     208.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 202.95378477893357,
+      "bic_gap": 5.298317366547579,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5428683320927803
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2032,
+    "rep": 320,
+    "table": [
+     0,
+     21,
+     4,
+     63,
+     0,
+     36,
+     0,
+     75
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     199.0,
+     210.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 203.0075130473976,
+      "bic_gap": 5.2933048247692795,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5403641604897302
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2032,
+    "rep": 321,
+    "table": [
+     0,
+     30,
+     2,
+     52,
+     0,
+     24,
+     0,
+     92
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     200.0,
+     211.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "fitted_point_here": 204.9519480054142,
+      "bic_gap": 5.957993511978806,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.542868332103126
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2032,
+    "rep": 357,
+    "table": [
+     0,
+     29,
+     0,
+     55,
+     2,
+     39,
+     0,
+     73
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     199.0,
+     198.0,
+     204.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 200.61952434952516,
+      "bic_gap": 5.288267030694989,
+      "profile_maximum": 198.0,
+      "profile_interval": [
+       198.0,
+       205.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5378473839850813
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2032,
+    "rep": 459,
+    "table": [
+     0,
+     30,
+     3,
+     58,
+     0,
+     33,
+     0,
+     75
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     199.0,
+     204.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 201.68568127097367,
+      "bic_gap": 5.293304824723577,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5403641604775657
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2032,
+    "rep": 464,
+    "table": [
+     0,
+     26,
+     4,
+     52,
+     0,
+     31,
+     0,
+     87
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     201.0,
+     200.0,
+     210.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 204.23313393207727,
+      "bic_gap": 5.298317366545078,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5428683320933487
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2033,
+    "rep": 129,
+    "table": [
+     0,
+     26,
+     4,
+     48,
+     0,
+     31,
+     0,
+     90
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     204.0,
+     199.0,
+     217.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 203.0224851809559,
+      "bic_gap": 5.2933048247181205,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.54036416049928
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2033,
+    "rep": 393,
+    "table": [
+     0,
+     27,
+     0,
+     59,
+     3,
+     38,
+     0,
+     72
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     199.0,
+     206.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 201.63751128249834,
+      "bic_gap": 5.293304824724487,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5403641604900713
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2033,
+    "rep": 450,
+    "table": [
+     0,
+     21,
+     3,
+     53,
+     0,
+     36,
+     0,
+     86
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     199.0,
+     204.02499999999986
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 200.92411346184358,
+      "bic_gap": 5.293304824723577,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.540364160491663
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2034,
+    "rep": 16,
+    "table": [
+     0,
+     21,
+     2,
+     54,
+     0,
+     36,
+     0,
+     86
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     199.0,
+     199.0,
+     203.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 200.34683021177818,
+      "bic_gap": 5.869479036771516,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5403641604910945
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2034,
+    "rep": 19,
+    "table": [
+     0,
+     28,
+     0,
+     56,
+     4,
+     28,
+     0,
+     82
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     198.0,
+     214.02499999999986
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 202.01968898472128,
+      "bic_gap": 5.288267030693852,
+      "profile_maximum": 198.0,
+      "profile_interval": [
+       198.0,
+       205.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5378473839803064
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2034,
+    "rep": 136,
+    "table": [
+     0,
+     29,
+     2,
+     52,
+     0,
+     41,
+     0,
+     75
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     199.0,
+     206.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 200.75631379855486,
+      "bic_gap": 5.951939333742082,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5403641604983704
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2034,
+    "rep": 203,
+    "table": [
+     0,
+     32,
+     3,
+     50,
+     0,
+     25,
+     0,
+     90
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     203.0,
+     200.0,
+     232.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        2
+       ]
+      ],
+      "fitted_point_here": 213.42763488298962,
+      "bic_gap": 5.298317366546449,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5428683320855043
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2034,
+    "rep": 259,
+    "table": [
+     0,
+     21,
+     0,
+     55,
+     2,
+     34,
+     0,
+     88
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     200.0,
+     203.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 201.2312711680624,
+      "bic_gap": 5.298317366548034,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5428683320973278
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2034,
+    "rep": 279,
+    "table": [
+     0,
+     25,
+     3,
+     58,
+     0,
+     40,
+     0,
+     72
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     199.0,
+     198.0,
+     203.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 200.88672968994862,
+      "bic_gap": 5.288267030692715,
+      "profile_maximum": 198.0,
+      "profile_interval": [
+       198.0,
+       205.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5378473839841718
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2034,
+    "rep": 292,
+    "table": [
+     0,
+     24,
+     0,
+     47,
+     2,
+     44,
+     0,
+     80
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     197.0,
+     197.0,
+     202.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 199.3141776046594,
+      "bic_gap": 5.283203728737995,
+      "profile_maximum": 197.0,
+      "profile_interval": [
+       197.0,
+       204.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.535317875042665
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2034,
+    "rep": 364,
+    "table": [
+     0,
+     22,
+     2,
+     43,
+     0,
+     39,
+     0,
+     92
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     198.0,
+     209.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 200.08889936047166,
+      "bic_gap": 5.288267030691806,
+      "profile_maximum": 198.0,
+      "profile_interval": [
+       198.0,
+       205.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5378473839867866
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2034,
+    "rep": 486,
+    "table": [
+     0,
+     25,
+     4,
+     58,
+     0,
+     27,
+     0,
+     86
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     201.0,
+     200.0,
+     206.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 204.01618925196522,
+      "bic_gap": 5.298317366544168,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5428683320872096
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2035,
+    "rep": 76,
+    "table": [
+     0,
+     21,
+     2,
+     57,
+     0,
+     44,
+     0,
+     75
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     199.0,
+     199.0,
+     202.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 200.96588662144686,
+      "bic_gap": 5.884262747427336,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.54036416048757
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2035,
+    "rep": 97,
+    "table": [
+     0,
+     37,
+     2,
+     42,
+     0,
+     42,
+     0,
+     76
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     199.0,
+     209.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 200.99369579904925,
+      "bic_gap": 5.632165813812215,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5403641604892755
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2035,
+    "rep": 124,
+    "table": [
+     0,
+     20,
+     3,
+     56,
+     0,
+     33,
+     0,
+     85
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     197.0,
+     197.0,
+     201.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 200.20220804956716,
+      "bic_gap": 5.283203728737085,
+      "profile_maximum": 197.0,
+      "profile_interval": [
+       197.0,
+       204.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5353178750294774
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2035,
+    "rep": 134,
+    "table": [
+     0,
+     24,
+     4,
+     47,
+     0,
+     34,
+     0,
+     90
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     199.0,
+     208.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 203.03730437662702,
+      "bic_gap": 5.293304824721531,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.540364160493027
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2035,
+    "rep": 248,
+    "table": [
+     0,
+     25,
+     3,
+     50,
+     0,
+     36,
+     0,
+     86
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     201.0,
+     200.0,
+     210.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 204.28208988099237,
+      "bic_gap": 5.298317366547124,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.54286833210017
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2035,
+    "rep": 295,
+    "table": [
+     0,
+     25,
+     4,
+     68,
+     0,
+     31,
+     0,
+     71
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     199.0,
+     204.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 202.82856767304068,
+      "bic_gap": 5.293304824722895,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5403641604870018
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2036,
+    "rep": 50,
+    "table": [
+     0,
+     20,
+     3,
+     54,
+     0,
+     32,
+     0,
+     89
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     201.0,
+     198.0,
+     212.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 200.38374046450033,
+      "bic_gap": 5.288267030694989,
+      "profile_maximum": 198.0,
+      "profile_interval": [
+       198.0,
+       205.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.537847383992812
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2036,
+    "rep": 93,
+    "table": [
+     0,
+     21,
+     0,
+     54,
+     2,
+     36,
+     0,
+     86
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     199.0,
+     199.0,
+     203.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 200.364373274874,
+      "bic_gap": 5.293304824726306,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5403641604897302
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2036,
+    "rep": 156,
+    "table": [
+     0,
+     23,
+     4,
+     51,
+     0,
+     41,
+     0,
+     81
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     201.0,
+     200.0,
+     207.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 205.16824118585598,
+      "bic_gap": 5.2983173665473515,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5428683320931214
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2036,
+    "rep": 167,
+    "table": [
+     0,
+     18,
+     2,
+     58,
+     0,
+     35,
+     0,
+     87
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     200.0,
+     203.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 201.93672525379085,
+      "bic_gap": 5.99725007250791,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5428683320916434
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2036,
+    "rep": 256,
+    "table": [
+     0,
+     24,
+     4,
+     49,
+     0,
+     35,
+     0,
+     87
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     199.0,
+     208.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 202.98227500426955,
+      "bic_gap": 5.293304824723805,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.540364160489162
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2036,
+    "rep": 257,
+    "table": [
+     0,
+     20,
+     2,
+     48,
+     0,
+     34,
+     0,
+     96
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     201.0,
+     200.0,
+     211.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 202.11336923618998,
+      "bic_gap": 5.491488274684485,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5428683320927803
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2036,
+    "rep": 314,
+    "table": [
+     0,
+     27,
+     3,
+     62,
+     0,
+     40,
+     0,
+     67
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     200.0,
+     199.0,
+     203.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 202.04860042991393,
+      "bic_gap": 5.293304824722895,
+      "profile_maximum": 199.0,
+      "profile_interval": [
+       199.0,
+       206.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5403641604914355
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   },
+   {
+    "scenario": "l0_auditor_copies_trace",
+    "seed": 2036,
+    "rep": 317,
+    "table": [
+     0,
+     20,
+     3,
+     48,
+     0,
+     37,
+     0,
+     92
+    ],
+    "n_true": 200,
+    "lc_point_lo_hi": [
+     201.0,
+     200.0,
+     206.0
+    ],
+    "source_decisions": {
+     "refuse": false,
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "candidates_report": {
+     "refuse_tolerant": false,
+     "drop_tolerant": true
+    },
+    "registered_function_with_nan_reports": false,
+    "supported_0/0_models": [
+     {
+      "pairs": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ]
+      ],
+      "fitted_point_here": 203.9173616082689,
+      "bic_gap": 5.2983173665473515,
+      "profile_maximum": 200.0,
+      "profile_interval": [
+       200.0,
+       207.0
+      ],
+      "maximum_is_the_observed_count": true,
+      "log_likelihood_lost_from_n_to_the_cap": 3.5428683320855043
+     }
+    ],
+    "gate_on_the_profile_maximum_reports": true
+   }
+  ]
+ },
+ "readings": {
+  "registered_function_with_nan_is_option_refuse": true,
+  "gate_on_the_profile_maximum_is_option_drop_tolerant": true
+ },
+ "consumers": {
+  "calls_in_src": [
+   "src/lacuna/coverage.py:37",
+   "src/lacuna/thinning.py:340",
+   "src/lacuna/thinning.py:375"
+  ],
+  "artifacts_holding_a_row": [
+   "artifacts/derived.json",
+   "artifacts/episodes/bypass-l1/summary.json",
+   "artifacts/episodes/bypass-llm/summary.json",
+   "artifacts/episodes/bypass-scripted-10/summary.json",
+   "artifacts/episodes/bypass-scripted-30/summary.json",
+   "artifacts/episodes/confirm-supp/summary.json",
+   "artifacts/episodes/confirm/summary.json",
+   "artifacts/episodes/diag-7009/summary.json",
+   "artifacts/episodes/diag-batch/summary.json",
+   "artifacts/episodes/long-120/summary.json",
+   "artifacts/episodes/long-30/summary.json",
+   "artifacts/episodes/long-60/summary.json",
+   "artifacts/episodes/narr-30/summary.json",
+   "artifacts/episodes/pilot-l0/summary.json",
+   "artifacts/episodes/s4-l2/summary.json",
+   "artifacts/episodes/s4-neutral/summary.json",
+   "artifacts/episodes/s4-qwen-backoffice/summary.json",
+   "artifacts/episodes/s4-qwen-bypass/summary.json",
+   "artifacts/episodes/scripted-l0/summary.json",
+   "artifacts/episodes/transfer-scripted-24/summary.json",
+   "artifacts/episodes/transfer-scripted/summary.json",
+   "artifacts/episodes/transfer/summary.json",
+   "artifacts/floor/report.json",
+   "artifacts/floor/rows/session-and-phase.json",
+   "artifacts/robustness/session-and-phase.json",
+   "artifacts/sim_coverage.json",
+   "artifacts/thinning/confirm-falsepos.json",
+   "artifacts/thinning/confirm-heldout-fixed-episodes.json",
+   "artifacts/thinning/confirm-heldout-strat.json",
+   "artifacts/thinning/confirm-mnar-hidden.json",
+   "artifacts/thinning/confirm-mnar-strat.json",
+   "artifacts/thinning/confirm-mnar.json",
+   "artifacts/thinning/confirm-plus-supp.json",
+   "artifacts/thinning/confirm.json",
+   "artifacts/thinning/long-30-strat.json",
+   "artifacts/thinning/long-30.bootstrap.json",
+   "artifacts/thinning/long-30.fixed-episodes.json",
+   "artifacts/thinning/long-30.json",
+   "artifacts/thinning/transfer-falsepos.json",
+   "artifacts/thinning/transfer-scripted-24.json",
+   "artifacts/thinning/transfer-scripted.json",
+   "artifacts/thinning/transfer.json",
+   "artifacts/thinning/var-confirm-s1.json",
+   "artifacts/thinning/var-confirm-s2.json",
+   "artifacts/thinning/var-confirm-s3.json",
+   "artifacts/thinning/var-supp-s1.json",
+   "artifacts/thinning/var-supp-s2.json",
+   "artifacts/thinning/var-supp-s3.json"
+  ],
+  "artifacts_by_directory": {
+   "artifacts/derived.json": 1,
+   "artifacts/episodes": 21,
+   "artifacts/floor": 2,
+   "artifacts/robustness": 1,
+   "artifacts/sim_coverage.json": 1,
+   "artifacts/thinning": 22
+  },
+  "of_those_frozen_or_sealed": [],
+  "frozen_patterns": [
+   "docs/PRE-REGISTRATION.md",
+   "docs/PREREG-*.md",
+   "rig/*",
+   "scripts/study5_lib.py",
+   "scripts/study5_posthoc3.py",
+   "artifacts/study5/*",
+   "artifacts/rig/*"
+  ]
+ },
+ "unreproduced": {
+  "scenario": "l0_auditor_copies_trace",
+  "cells_no_rerun_gives": {
+   "unbounded_rate": [
+    0.038,
+    0.036
+   ],
+   "mean_width": [
+    6.44,
+    6.43
+   ],
+   "finite_points": [
+    481,
+    482
+   ]
+  },
+  "options_the_source_record_finds_giving_the_artifacts_summary": []
+ },
+ "limits": [
+  "The sweep's part of this script (`make sim-gate-owner-choice`: each candidate handed to `coverage.run_once` on every replicate of every scenario at the artifact's seed, and the test for a moving point on the three- and four-witness tables) was started once and stopped before it finished, because the machine was shared. It wrote nothing, and this record holds no number of it. What is here is computed on the tables the source record lists.",
+  "One machine, one kernel. The source record's kernels and moved digits were not run again for the candidates; that the two decide the same under each is the source record's finding on the listed tables (D175, D182).",
+  "The candidates are functions of this script, handed to `coverage.run_once` in the place of the sweep's estimators. They are not in `src/`, not in `coverage.PER_SET`, and `make sim` was not run with them; no artifact holds a row of theirs.",
+  "The two readings are computations, not arguments. That the registered lines refuse on a NaN shows what they do with a value they were never handed; that the full-table likelihood puts the model at the observed count shows what another likelihood says. Which of them the gate is for is not decided by either.",
+  "The other seeds enter through the tables the source record lists (those with a well-supported 0/0 model); the candidates were not run on every table of those seeds.",
+  "The candidates are written for three witnesses, where a 0/0 is a closed form. `lc_gated` also runs on four and inside `estimators/stratified.py` and `thinning.py`. The script holds a test that needs no closed form (`spread`: whether a well-supported point moves when the fit's last digits are moved); it was not run over the sweep, so no count for four witnesses is given."
+ ]
+}
