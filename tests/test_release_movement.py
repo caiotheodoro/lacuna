@@ -35,6 +35,8 @@ import release_rehearsal as rr  # noqa: E402
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="no git on this machine")
 
 CHAIN = ROOT / "tests" / "fixtures" / "release" / "holder_chain_7e63ea4.json"
+# The same record made later, through the holder of the wave-8 tree (D201).
+CHAIN_LATER = CHAIN.with_name("holder_chain_2e8523e.json")
 T0 = 1_800_000_000
 FILES = {
     "README.md": "readme\n",
@@ -564,3 +566,26 @@ def test_the_chain_on_record_is_what_the_history_gives():
     if _head() is None:
         pytest.skip("this copy is not a git checkout")
     assert mv.chain_check(CHAIN) == []
+
+
+def test_the_later_chain_keeps_the_earlier_one_and_is_what_the_history_gives():
+    """D201: the record that ends at `7e63ea4` does not hold the holder made after it. The
+    later record is the earlier one, row for row, and then the holders since; it is held
+    to the history like the earlier, and to naming no holder with a problem."""
+    early, late = json.loads(CHAIN.read_text()), json.loads(CHAIN_LATER.read_text())
+    assert late["schema"] == mv.SCHEMA and CHAIN_LATER.read_bytes() == rm.manifest_bytes(late)
+    assert late["through"].startswith(CHAIN_LATER.stem.rsplit("_", 1)[1])
+    n = len(early["holders"])
+    assert late["holders"][:n] == early["holders"] and len(late["holders"]) > n
+    assert late["left_out"] == early["left_out"] and late["about"] == early["about"]
+    assert late["holders"][-1]["holder"] == late["through"]
+    assert late["holders_with_problems"] == sum(1 for r in late["holders"] if r["problems"]) == 0
+    for row in late["holders"][n:]:
+        assert row["previous_is"] == "ancestor" and row["components"] is not None
+        assert row["problems"] == [] and row["not_checked"] == []
+    # each holder releases the commit after the one the holder before it released
+    released = [row["commit"] for row in late["holders"]]
+    assert [row["previous"] for row in late["holders"][1:]] == released[:-1]
+    if _head() is None:
+        pytest.skip("this copy is not a git checkout")
+    assert mv.chain_check(CHAIN_LATER) == []
