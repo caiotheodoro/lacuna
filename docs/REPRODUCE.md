@@ -611,6 +611,14 @@ project's (D179, post hoc): `tests/fixtures/repro/study5_dependence2_envs.json` 
 record, `scripts/study5_dependence2_envs.py --check` reads it, and
 `.github/workflows/kernel-envelope.yml`, which is no gate, makes the runs again.
 
+One of those environments gave two values of one figure in one process. Why, and what it
+does to the pin (D189, post hoc): `tests/fixtures/repro/study5_dependence2_repeat.json` is
+the record, `scripts/study5_dependence2_repeat.py --check` reads it, `--observe` makes the
+measurement in the interpreter at hand, and `.github/workflows/kernel-repeat.yml`, started
+by hand and no gate, makes the hosted runs again. On Accelerate and on MKL not told a
+code path the figure follows where the buffers begin in memory and cannot be pinned; on
+OpenBLAS it does not move, and the committed record's pin stands.
+
 ## `uv.lock` against the lock file study 5 registered (D171, post hoc)
 
 The registration gives a SHA-256 for `uv.lock`, and this tree's file has another: the
