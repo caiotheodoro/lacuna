@@ -1,0 +1,97 @@
+# Runs of the workflow on GitHub's machines
+
+Written by `scripts/ci_runs.py --report` from the records under `tests/fixtures/ci/runs/`, one file per run; `--check` fails if this page is not what they give. Not edited by hand. Each record was read once from GitHub's API, the jobs' logs and the reports the shares uploaded, and says when. A time is of one run on machines this repository does not control, and is not effort. `tests/fixtures/ci/shares_runs.json` is an older file of the first two runs, made by a script that is not in the tree; `--check` holds it to these records wherever both speak.
+
+| run | commit | branch | started (UTC) | conclusion | share jobs, wall s | pytest, s | tests, s (sum) | first start to last end, s | passed | skipped | failed | collected |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 46630516146 | `2dfc2ca` | `hillclimb/w6/lacuna-ci-runtime-deep-optimization` | 2026-12-01T10:50:07Z | failure | 672, 1055, 358, 555 | 658.41, 1041.22, 342.05, 541.79 | 2558.7 | 1076 | 1822 | 20 | 4 | 1846 |
+| 46635011823 | `963f2ba` | `hillclimb/w6/lacuna-ci-runtime-deep-optimization` | 2026-12-01T11:17:34Z | failure | 387, 291, 435, 156 | 369.46, 280.8, 424.56, 143.93 | 1185.9 | 459 | 1828 | 20 | 5 | 1853 |
+| 46640853134 | `613a562` | `hillclimb/w6-integrated-lacuna` | 2026-12-01T11:53:55Z | failure | 295, 387, 324, 470 | 284.1, 374.95, 314.4, 458.41 | 1410.4 | 495 | 1945 | 20 | 3 | 1968 |
+| 46647756538 | `5ab91b2` | `hillclimb/w6-integrated-lacuna` | 2026-12-01T12:36:09Z | failure | 384, 395, 447, 316 | 369.67, 379.62, 434.28, 306.14 | 1451.5 | 468 | 1958 | 20 | 2 | 1980 |
+| 46649753505 | `7e63ea4` | `hillclimb/w6-integrated-lacuna` | 2026-12-01T12:48:05Z | success | 379, 301, 351, 321 | 367.35, 286.23, 339.9, 306.63 | 1277.4 | 410 | 1960 | 20 | 0 | 1980 |
+
+## Run 46630516146
+
+Commit `2dfc2ca11f2ec10d5c7d20817b4834f41a0cd325`, `push` to `hillclimb/w6/lacuna-ci-runtime-deep-optimization`, attempt 1, conclusion failure; read 2026-12-02T04:07:55Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | success | 672 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `457 passed, 5 skipped, 1384 deselected, 4 warnings in 658.41s (0:10:58)` |
+| tests (share 1) | failure | 1055 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `2 failed, 455 passed, 5 skipped, 1384 deselected, 4 warnings in 1041.22s (0:17:21)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 294 s` |
+| tests (share 2) | failure | 358 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `1 failed, 454 passed, 6 skipped, 1385 deselected, 5 warnings in 342.05s (0:05:42)` |
+| tests (share 3) | failure | 555 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `1 failed, 456 passed, 4 skipped, 1385 deselected, 2 warnings in 541.79s (0:09:01)` |
+| validate | failure | 18 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `TEST SHARES: FAIL (7 found)` |
+
+Failed:
+
+- `tests/test_ci_shares.py::test_the_check_is_the_publishers_and_starts_no_test`
+- `tests/test_decisions_cited.py::test_no_file_cites_a_decision_the_log_does_not_hold`
+- `tests/test_release_manifest.py::test_the_committed_manifest_is_the_tips`
+- `tests/test_release_manifest.py::test_the_committed_manifest_names_a_commit_of_this_history_and_is_the_file_head_holds`
+
+## Run 46635011823
+
+Commit `963f2ba9a500accdbc97f41898bbec21dc32e602`, `push` to `hillclimb/w6/lacuna-ci-runtime-deep-optimization`, attempt 1, conclusion failure; read 2026-12-02T04:08:04Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | success | 387 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `498 passed, 7 skipped, 1348 deselected, 3 warnings in 369.46s (0:06:09)` |
+| tests (share 1) | failure | 291 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `2 failed, 533 passed, 8 skipped, 1310 deselected, 1 warning in 280.80s (0:04:40)` |
+| tests (share 2) | failure | 435 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `3 failed, 383 passed, 1 skipped, 1466 deselected, 4 warnings in 424.56s (0:07:04)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 212 s` |
+| tests (share 3) | success | 156 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `414 passed, 4 skipped, 1435 deselected in 143.93s (0:02:23)` |
+| validate | failure | 21 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `TEST SHARES: FAIL (7 found)` |
+
+Failed:
+
+- `tests/test_study5_dependence2.py::test_the_artifact_and_the_document_are_what_the_script_writes`
+- `tests/test_study5_dependence2.py::test_the_decision_entry_quotes_the_artifact`
+- `tests/test_decisions_cited.py::test_no_file_cites_a_decision_the_log_does_not_hold`
+- `tests/test_release_manifest.py::test_the_committed_manifest_is_the_tips`
+- `tests/test_release_manifest.py::test_the_committed_manifest_names_a_commit_of_this_history_and_is_the_file_head_holds`
+
+## Run 46640853134
+
+Commit `613a5626c941450ce6fd33596dfe21a828e71f90`, `push` to `hillclimb/w6-integrated-lacuna`, attempt 1, conclusion failure; read 2026-12-02T04:06:54Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | failure | 295 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `2 failed, 512 passed, 9 skipped, 1445 deselected, 2 warnings in 284.10s (0:04:44)` |
+| tests (share 1) | success | 387 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `558 passed, 6 skipped, 1404 deselected, 1 warning in 374.95s (0:06:14)` |
+| tests (share 2) | failure | 324 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `1 failed, 412 passed, 2 skipped, 1553 deselected, 2 warnings in 314.40s (0:05:14)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 159 s` |
+| tests (share 3) | success | 470 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `463 passed, 3 skipped, 1502 deselected, 4 warnings in 458.41s (0:07:38)` |
+| validate | failure | 22 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `TEST SHARES: FAIL (5 found)` |
+
+Failed:
+
+- `tests/test_release_manifest.py::test_the_committed_manifest_is_the_tips`
+- `tests/test_release_manifest.py::test_the_committed_manifest_names_a_commit_of_this_history_and_is_the_file_head_holds`
+- `tests/test_decisions_cited.py::test_no_file_cites_a_decision_the_log_does_not_hold`
+
+## Run 46647756538
+
+Commit `5ab91b2990745fd8f1fce7ae4f58bd8fe4d8909a`, `push` to `hillclimb/w6-integrated-lacuna`, attempt 1, conclusion failure; read 2026-12-02T04:07:02Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | failure | 384 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `2 failed, 514 passed, 9 skipped, 1455 deselected, 2 warnings in 369.67s (0:06:09)` |
+| tests (share 1) | success | 395 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `558 passed, 6 skipped, 1416 deselected, 1 warning in 379.62s (0:06:19)` |
+| tests (share 2) | success | 447 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `413 passed, 2 skipped, 1565 deselected, 2 warnings in 434.28s (0:07:14)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 215 s` |
+| tests (share 3) | success | 316 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `473 passed, 3 skipped, 1504 deselected, 1 warning in 306.14s (0:05:06)` |
+| validate | failure | 18 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `TEST SHARES: FAIL (3 found)` |
+
+Failed:
+
+- `tests/test_release_manifest.py::test_the_committed_manifest_is_the_tips`
+- `tests/test_release_manifest.py::test_the_committed_manifest_names_a_commit_of_this_history_and_is_the_file_head_holds`
+
+## Run 46649753505
+
+Commit `7e63ea482df512e4ef76669184e34e2967ad5e83`, `push` to `hillclimb/w6-integrated-lacuna`, attempt 1, conclusion success; read 2026-12-02T04:07:10Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | success | 379 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `516 passed, 9 skipped, 1455 deselected, 2 warnings in 367.35s (0:06:07)` |
+| tests (share 1) | success | 301 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `558 passed, 6 skipped, 1416 deselected, 1 warning in 286.23s (0:04:46)` |
+| tests (share 2) | success | 351 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `413 passed, 2 skipped, 1565 deselected, 2 warnings in 339.90s (0:05:39)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 178 s` |
+| tests (share 3) | success | 321 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `473 passed, 3 skipped, 1504 deselected, 1 warning in 306.63s (0:05:06)` |
+| validate | success | 27 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `TEST SHARES: PASS (1960 passed, 20 skipped, all 1980 collected, each run once, in 4 shares)` |
