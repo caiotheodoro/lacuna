@@ -3098,6 +3098,17 @@ Every verdict is on the {c5["runs"]} `s1` runs left of {a5["planned"]} planned;
   baseline built after the results were seen, the point is closer in
   {s5["posthoc_gap"]["wins"]} of {s5["posthoc_gap"]["runs"]} runs
   (`results/study5/posthoc.json`).
+- **Coverage is not placement, and the interval is not a nominal one (D129, D183, D193;
+  post hoc, no criterion; in the code repository, not shipped).** An interval of the
+  registered one's width hung on `union_count`, with no estimate in it, is scored beside
+  the registered interval on the same `s1` runs in `artifacts/robustness/study5-posthoc5.json`,
+  and the code repository's README gives both counts: read P1 with that file, since a
+  count of runs covered does not by itself separate an estimator from its width. With
+  nothing widened by the dispersion between sessions, what the two-list profile interval
+  covers when its own model is true is listed table by table in
+  `docs/TWO-LIST-EXACT-COVERAGE.md`, and with the two lists dependent in
+  `docs/TWO-LIST-DEPENDENCE.md`. No figure of those files is in this dataset or on this
+  card.
 - **Not in this dataset.** The raw runs are an asset of the GitHub release
   `{STUDY5_RELEASE}`; `results/study5/runs-sha256.json` holds each run folder's hash. The
   session pools are model output and stay in the code repository under its notice's
