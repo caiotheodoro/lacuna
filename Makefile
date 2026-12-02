@@ -7,7 +7,7 @@ export COPYFILE_DISABLE := 1
 # What privacy-gate greps for. scripts/hygiene.py holds the same shapes, and
 # tests/test_hygiene.py holds both to one planted corpus.
 KEY_SHAPES := (sk-[A-Za-z0-9]{20,}|sk-(ant|proj|or-v1|svcacct|admin)-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{20,}|A[KS]IA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abposr]-[A-Za-z0-9-]{10,}|gsk_[A-Za-z0-9]{40,}|xai-[A-Za-z0-9]{40,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)
-.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares rig-smoke-record rig-status release-holder release-holder-status sim-gate-decision sim-gate-decision-check
+.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares rig-smoke-record rig-status release-holder release-holder-status sim-gate-decision sim-gate-decision-check dataset-tests-profile-check dataset-tests-profile-doc
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -106,8 +106,15 @@ dataset: ## Run the tests of the publisher's own sharding (tests/test_dataset_sh
 	uv run --group dataset python scripts/build_dataset.py
 	uv run --group dataset python scripts/publish_dataset.py --dry-run
 
-dataset-tests-profile: ## Time the dataset tests as the publish dry-run runs them (in shares), with and without the tests' memo, and rewrite artifacts/dataset_tests/profile.json; fail if a test's outcome differs between the two. Long on a busy machine: LACUNA_DATASET_TESTS_TIMEOUT lengthens the wait, and DATASET_TESTS_PROFILE_ARGS=--memo-only times the publisher's own run alone and says so in the file. Not part of validate.
+dataset-tests-profile: ## Time the dataset tests as the publish dry-run runs them (in shares), with and without the tests' memo, and rewrite artifacts/dataset_tests/profile.json; fail if a test's outcome differs between the two. Needs a clean commit that nobody edits while it runs (a clone of its own): it refuses a dirty tree and writes nothing if HEAD moved. Long on a busy machine: LACUNA_DATASET_TESTS_TIMEOUT lengthens the wait, and DATASET_TESTS_PROFILE_ARGS=--memo-only times the publisher's own run alone and says so in the file. Not part of validate. Then `make dataset-tests-profile-doc`.
 	uv run --group dataset python scripts/dataset_tests_profile.py $(DATASET_TESTS_PROFILE_ARGS)
+
+dataset-tests-profile-check: ## Run nothing: fail if artifacts/dataset_tests/profile.json contradicts itself, if a file it holds a hash of is no longer the one it was made with (the record is then of another tree, and the file is named), or if the lines on it in docs/REPRODUCE.md are not the record's. `make test` holds the record to itself and to the document and does not fail on a changed input; this does.
+	uv run python scripts/dataset_tests_profile.py --check
+	uv run python scripts/dataset_tests_profile_doc.py --check
+
+dataset-tests-profile-doc: ## Rewrite the lines on the dataset tests in docs/REPRODUCE.md from artifacts/dataset_tests/profile.json, the arithmetic on the publisher's limit included. Runs no test.
+	uv run python scripts/dataset_tests_profile_doc.py
 
 repro-headline: ## Rerun the registered held-out replay and H1-H4 into a temp dir; fail if H1-H4, fin_mid or an estimator with no W1:W2 term differ, or a solver-sensitive cell at fin_mid_rho100 leaves its declared envelope (D121; --strict fails on any difference). No key, no network.
 	uv run python scripts/repro_headline.py

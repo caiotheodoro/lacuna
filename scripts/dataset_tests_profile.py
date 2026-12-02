@@ -24,17 +24,39 @@ summed over tests, and move far less with load; they leave out each pytest's sta
 collection. Give the runs room with LACUNA_DATASET_TESTS_TIMEOUT on a busy machine: this
 script measures, and `finished_inside_default_timeout` says whether the publisher's own
 limit would have held.
+
+The file is a record of one commit on one machine. `inputs` holds the SHA-256 of
+the files that decide which tests there are and what they cost, and each run holds the
+machine's three load averages before and after it. `--check` reads the committed file,
+runs nothing, and exits 1 if the record contradicts itself (`record_problems`) or if an
+input has changed since it was made (`moved_inputs`): a changed input does not make the
+record false, it makes it a record of another tree. `--check --allow-moved` holds the
+record to itself alone, which is what `tests/test_dataset_profile.py` does in
+`make validate`.
+
+The script refuses to start in a tree that is not a clean commit, and writes nothing if
+HEAD or an input moved while it ran: the clean build it validates is stamped with the
+commit, and a tree that changes under it fails the validator's own check of that stamp.
+So the record is made in a clone nobody is editing, and committed afterwards; the commit
+it names is an ancestor of the one that holds it. While a run goes, the machine's
+one-minute load average is read every LOAD_EVERY_S seconds and its least, median and
+greatest value kept (`load_average_1m_during`): the load before and after says nothing
+of a job that came and went in between. `--progress PATH` writes what has been measured
+so far after each stage, for a run that is stopped; it is not the record.
 """
 
 from __future__ import annotations
 
 import argparse
 import datetime
+import hashlib
 import json
 import os
 import platform
+import statistics
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -47,6 +69,117 @@ import validate_dataset as gate  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "artifacts" / "dataset_tests" / "profile.json"
 TIMED = ("privacy_findings", "infer_tickets")
+# What decides which tests there are, how they are dealt, and what one of them costs.
+INPUTS = (
+    *publish.TESTS,
+    "scripts/build_dataset.py",
+    "scripts/dataset_tests_profile.py",
+    "scripts/publish_dataset.py",
+    "scripts/pytest_shard.py",
+    "scripts/validate_dataset.py",
+)
+
+
+# What of the environment changes what the publisher's run does.
+ENVIRONMENT = ("LACUNA_DATASET_TESTS_TIMEOUT", "LACUNA_DATASET_TESTS_SHARDS")
+LOAD_EVERY_S = 15.0
+
+
+def _load() -> list[float] | None:
+    return [round(x, 2) for x in os.getloadavg()] if hasattr(os, "getloadavg") else None
+
+
+def input_hashes() -> dict[str, str]:
+    return {rel: hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() for rel in INPUTS}
+
+
+def moved_inputs(body: dict) -> list[str]:
+    """The inputs whose bytes are not the ones the record was made with."""
+    now, then = input_hashes(), body.get("inputs") or {}
+    return sorted(rel for rel in set(now) | set(then) if now.get(rel) != then.get(rel))
+
+
+def _run_problems(name: str, run: dict, default_timeout: int) -> list[str]:
+    found = []
+    per_test = run.get("per_test") or {}
+    outcomes = [row.get("outcome") for row in per_test.values()]
+    n = run.get("collected")
+    if run.get("ok") is not True:
+        found.append(f"{name}: the run is not recorded as passed")
+    if run.get("problems") != []:
+        found.append(f"{name}: the shares' own check found problems, or was not reached")
+    if not n or len(per_test) != n:
+        found.append(f"{name}: {len(per_test)} tests have a row, {n} were collected")
+    if run.get("passed") != outcomes.count("passed") or run.get("skipped") != outcomes.count(
+        "skipped"
+    ):
+        found.append(f"{name}: the counts of passed and skipped are not those of the rows")
+    if outcomes.count("passed") + outcomes.count("skipped") != len(outcomes):
+        found.append(f"{name}: a test is neither passed nor skipped")
+    shards = run.get("per_shard") or []
+    if len(shards) != run.get("shards") or sum(s.get("tests", 0) for s in shards) != n:
+        found.append(f"{name}: the shares do not add up to the collection")
+    if any(s.get("exit") != 0 or not s.get("finished") for s in shards):
+        found.append(f"{name}: a share did not finish with exit 0")
+    total = sum(row.get("cpu_s", 0.0) for row in per_test.values())
+    if abs(total - (run.get("cpu_s") or 0.0)) > 0.06:
+        found.append(f"{name}: cpu_s is not the sum of the tests' own")
+    if run.get("finished_inside_timeout") is not True:
+        found.append(f"{name}: the run outlasted its wait")
+    inside = bool(run.get("finished_inside_timeout")) and run.get("wall_s", 1e99) <= default_timeout
+    if run.get("finished_inside_default_timeout") is not inside:
+        found.append(f"{name}: finished_inside_default_timeout is not what wall_s says")
+    for key in ("load_average_before", "load_average_after"):
+        if not (isinstance(run.get(key), list) and len(run[key]) == 3):
+            found.append(f"{name}: {key} is not three load averages")
+    during = run.get("load_average_1m_during")
+    if not (
+        isinstance(during, dict)
+        and isinstance(during.get("samples"), int)
+        and during["samples"] >= 1
+        and all(isinstance(during.get(k), (int, float)) for k in ("min", "median", "max"))
+        and during["min"] <= during["median"] <= during["max"]
+    ):
+        found.append(f"{name}: the load during the run is not recorded")
+    return found
+
+
+def record_problems(body: dict) -> list[str]:
+    """Why the record contradicts itself; empty if it does not. Reads the record alone."""
+    found = []
+    if body.get("written_by") != "scripts/dataset_tests_profile.py":
+        found.append("written_by is not this script")
+    commit = str(body.get("commit", ""))
+    if not commit or commit == "unknown" or commit.endswith("-dirty"):
+        found.append(f"made at {commit!r}, which is not a clean commit")
+    if body.get("commit_at_start") != body.get("commit"):
+        found.append("HEAD at the start is not the commit the record names")
+    if set(body.get("environment") or {}) != set(ENVIRONMENT):
+        found.append("environment does not name the variables this script names")
+    if set(body.get("inputs") or {}) != set(INPUTS):
+        found.append("inputs does not name the files this script names")
+    if (body.get("validator") or {}).get("failed") != []:
+        found.append("the validator failed a check on the clean build, or was not timed")
+    runs = body.get("runs") or {}
+    memo, no_memo = runs.get("memo"), runs.get("no_memo")
+    default = body.get("default_timeout_s")
+    if not isinstance(memo, dict) or not isinstance(default, int):
+        return [*found, "no run with the memo, or no default limit, is recorded"]
+    found += _run_problems("memo", memo, default)
+    if no_memo is None:
+        if not body.get("no_memo_not_run") or body.get("comparison") is not None:
+            found.append("no run without the memo, and the record does not say so alone")
+        return found
+    if body.get("no_memo_not_run") is not None:
+        found.append("a run without the memo is recorded beside a reason for not running it")
+    found += _run_problems("no_memo", no_memo, default)
+    if body.get("comparison") != compare(memo, no_memo):
+        found.append("comparison is not what the two runs' rows give")
+    else:
+        cmp = body["comparison"]
+        if not (cmp["same_outcomes"] and cmp["same_tests_in_the_same_order"]):
+            found.append("the two runs differ in a test or an outcome")
+    return found
 
 
 def validator_profile() -> dict:
@@ -99,12 +232,43 @@ def one_run(no_memo: bool) -> dict:
         os.environ["LACUNA_DATASET_TESTS_NO_MEMO"] = "1"
     else:
         os.environ.pop("LACUNA_DATASET_TESTS_NO_MEMO", None)
+    before = _load()
+    samples: list[float] = []
+    stop = threading.Event()
+
+    def sample() -> None:
+        while True:
+            now = _load()
+            if now is not None:
+                samples.append(now[0])
+            if stop.wait(LOAD_EVERY_S):
+                return
+
+    watcher = threading.Thread(target=sample, daemon=True)
+    watcher.start()
     try:
         ok, tail = publish.run_tests()
     finally:
         os.environ.pop("LACUNA_DATASET_TESTS_NO_MEMO", None)
+        stop.set()
+        watcher.join()
     run = dict(publish.LAST_TESTS)
     run["ok"], run["tail"] = ok, tail
+    # 1, 5 and 15 minute load averages of the whole machine, other jobs included.
+    run["load_average_before"], run["load_average_after"] = before, _load()
+    # The 1 minute average again, read every LOAD_EVERY_S seconds while the run went. It
+    # counts this run's own processes: K shares on K idle processors read about K.
+    run["load_average_1m_during"] = (
+        {
+            "every_s": LOAD_EVERY_S,
+            "samples": len(samples),
+            "min": min(samples),
+            "median": round(statistics.median(samples), 2),
+            "max": max(samples),
+        }
+        if samples
+        else None
+    )
     run["finished_inside_default_timeout"] = bool(
         run.get("finished_inside_timeout") and run["wall_s"] <= publish.TESTS_TIMEOUT_S
     )
@@ -172,12 +336,62 @@ def main(argv: list[str] | None = None) -> int:
         help="time the phase as the publisher runs it and leave the run without the memo "
         "out, said so in the file; for a machine too busy for both",
     )
+    ap.add_argument(
+        "--check",
+        action="store_true",
+        help="run nothing: fail if the file at --out contradicts itself, or was made with "
+        "other inputs than the tree's",
+    )
+    ap.add_argument(
+        "--allow-moved",
+        action="store_true",
+        help="with --check: name the inputs changed since the record, and do not fail on them",
+    )
+    ap.add_argument(
+        "--progress",
+        type=Path,
+        help="write what has been measured so far to this file after each stage; it is "
+        "not the record, and belongs outside the tree, which must stay clean",
+    )
     args = ap.parse_args(argv)
+    if args.check:
+        body = json.loads(args.out.read_text())
+        problems, moved = record_problems(body), moved_inputs(body)
+        for line in problems:
+            print(f"profile: {line}")
+        for rel in moved:
+            print(f"profile: {rel} is not the file the record was made with")
+        if problems or (moved and not args.allow_moved):
+            return 1
+        print(
+            f"profile: the record of {body['commit']} agrees with itself"
+            + ("" if moved else " and with the tree's inputs")
+        )
+        return 0
+    inputs, commit = input_hashes(), build_dataset.git_commit()
+    if commit == "unknown" or commit.endswith("-dirty"):
+        print(
+            f"the tree is at {commit!r}, not a clean commit: the clean build would carry "
+            "that stamp and the record would be of no commit. Nothing was run."
+        )
+        return 2
+    environment = {name: os.environ.get(name) for name in ENVIRONMENT}
+
+    def progress(**stages: dict | None) -> None:
+        if args.progress:
+            args.progress.write_text(
+                json.dumps({"not_the_record": True, "commit": commit, **stages}, indent=1) + "\n"
+            )
 
     validator = validator_profile()
     print(f"validator: {validator['validate_cpu_s']} processor s for one validation", flush=True)
+    progress(validator=validator)
+    if validator["failed"]:
+        print(f"the validator failed on the clean build: {validator['failed']}. No test was run.")
+        return 1
     memo = one_run(no_memo=False)
     print(f"memo:    {memo['tail']}", flush=True)
+    progress(validator=validator, memo=memo)
     if args.memo_only:
         no_memo, comparison = None, None
         print(f"no memo: {NOT_RUN}", flush=True)
@@ -189,6 +403,8 @@ def main(argv: list[str] | None = None) -> int:
         "written_by": "scripts/dataset_tests_profile.py",
         "written_utc": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "commit": build_dataset.git_commit(),
+        "commit_at_start": commit,
+        "environment": environment,
         "python": platform.python_version(),
         "machine": {
             "system": platform.system(),
@@ -201,11 +417,18 @@ def main(argv: list[str] | None = None) -> int:
             "start and collection."
         ),
         "default_timeout_s": publish.TESTS_TIMEOUT_S,
+        "inputs": inputs,
         "validator": validator,
         "runs": {"memo": memo, "no_memo": no_memo},
         "no_memo_not_run": NOT_RUN if args.memo_only else None,
         "comparison": comparison,
     }
+    if input_hashes() != inputs or body["commit"] != commit:
+        print(
+            f"an input or the tree changed while the runs were going (started at {commit}, "
+            f"ended at {body['commit']}): no record is written"
+        )
+        return 1
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(body, indent=1) + "\n")
     print(f"wrote {args.out}")
