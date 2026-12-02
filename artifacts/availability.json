@@ -1,11 +1,15 @@
 {
- "about": "Written by scripts/check_availability.py from public registries, with no key. An entry with an `error` is a check that could not be made, not an answer.",
+ "about": "Written by scripts/check_availability.py from public registries, with no key. An entry with an `error` is a check that could not be made, not an answer. An entry with `carried` is the answer of an earlier lookup, kept because the registry could not be read this time: `from_checked_utc` is when it was read.",
  "arxiv": {
+  "carried": {
+   "error_now": "HTTP 403",
+   "from_checked_utc": "2026-11-30T18:55:56Z"
+  },
   "http_status": 200,
   "query_title": "Estimating the agent actions that no log recorded",
   "records": []
  },
- "checked_utc": "2026-11-30T18:55:56Z",
+ "checked_utc": "2026-12-02T07:11:43Z",
  "git": {
   "remote": "https://github.com/caiotheodoro/lacuna",
   "tags": {
@@ -85,12 +89,13 @@
     "has_version": [
      "10.5281/zenodo.24453638",
      "10.5281/zenodo.24469213",
-     "10.5281/zenodo.24484013"
+     "10.5281/zenodo.24484013",
+     "10.5281/zenodo.24693360"
     ],
     "http_status": 200,
     "is_version_of": [],
     "issued": [
-     "2026-11-16"
+     "2026-11-30"
     ],
     "registered": "2026-11-23T03:46:05.000Z",
     "rights": [
@@ -99,7 +104,63 @@
     "state": "findable",
     "title": "Estimating the agent actions that no log recorded: six conditions for capture-recapture over incomplete logs",
     "url": "https://zenodo.org/doi/10.5281/zenodo.24453637",
-    "version": "paper-v2.1"
+    "version": "paper-v2.2"
+   },
+   "handle": {
+    "http_status": 200,
+    "registered": true
+   },
+   "zenodo_api": {
+    "http_status": 200,
+    "read": false
+   }
+  },
+  "10.5281/zenodo.24453638": {
+   "datacite": {
+    "has_version": [],
+    "http_status": 200,
+    "is_version_of": [
+     "10.5281/zenodo.24453637"
+    ],
+    "issued": [
+     "2026-11-17"
+    ],
+    "registered": "2026-11-23T03:46:05.000Z",
+    "rights": [
+     "cc-by-4.0"
+    ],
+    "state": "findable",
+    "title": "When the completeness of an agent's log is estimable: five pre-registered studies of capture-recapture over agent logs",
+    "url": "https://zenodo.org/doi/10.5281/zenodo.24453638",
+    "version": "paper-v1.2"
+   },
+   "handle": {
+    "http_status": 200,
+    "registered": true
+   },
+   "zenodo_api": {
+    "http_status": 200,
+    "read": false
+   }
+  },
+  "10.5281/zenodo.24469213": {
+   "datacite": {
+    "has_version": [],
+    "http_status": 200,
+    "is_version_of": [
+     "10.5281/zenodo.24453637"
+    ],
+    "issued": [
+     "2026-11-16"
+    ],
+    "registered": "2026-11-23T15:21:20.000Z",
+    "rights": [
+     "cc-by-4.0"
+    ],
+    "state": "findable",
+    "title": "Estimating the agent actions that no log recorded: six conditions for capture-recapture over incomplete logs",
+    "url": "https://zenodo.org/doi/10.5281/zenodo.24469213",
+    "version": "paper-v2.0"
    },
    "handle": {
     "http_status": 200,
@@ -128,6 +189,34 @@
     "title": "Estimating the agent actions that no log recorded: six conditions for capture-recapture over incomplete logs",
     "url": "https://zenodo.org/doi/10.5281/zenodo.24484013",
     "version": "paper-v2.1"
+   },
+   "handle": {
+    "http_status": 200,
+    "registered": true
+   },
+   "zenodo_api": {
+    "http_status": 200,
+    "read": false
+   }
+  },
+  "10.5281/zenodo.24693360": {
+   "datacite": {
+    "has_version": [],
+    "http_status": 200,
+    "is_version_of": [
+     "10.5281/zenodo.24453637"
+    ],
+    "issued": [
+     "2026-11-30"
+    ],
+    "registered": "2026-11-30T21:14:06.000Z",
+    "rights": [
+     "cc-by-4.0"
+    ],
+    "state": "findable",
+    "title": "Estimating the agent actions that no log recorded: six conditions for capture-recapture over incomplete logs",
+    "url": "https://zenodo.org/doi/10.5281/zenodo.24693360",
+    "version": "paper-v2.2"
    },
    "handle": {
     "http_status": 200,

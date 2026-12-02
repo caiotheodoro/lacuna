@@ -7,7 +7,7 @@ export COPYFILE_DISABLE := 1
 # What privacy-gate greps for. scripts/hygiene.py holds the same shapes, and
 # tests/test_hygiene.py holds both to one planted corpus.
 KEY_SHAPES := (sk-[A-Za-z0-9]{20,}|sk-(ant|proj|or-v1|svcacct|admin)-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{20,}|A[KS]IA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abposr]-[A-Za-z0-9-]{10,}|gsk_[A-Za-z0-9]{40,}|xai-[A-Za-z0-9]{40,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)
-.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares rig-smoke-record rig-status release-holder release-holder-status sim-gate-decision sim-gate-decision-check ci-runs ci-runs-check ci-runs-live release-drift release-runbook bibliography-record sim-gate-owner-decision sim-gate-owner-decision-check two-list-exact two-list-exact-check
+.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares rig-smoke-record rig-status release-holder release-holder-status sim-gate-decision sim-gate-decision-check availability availability-drift ci-runs ci-runs-check ci-runs-live release-drift release-runbook bibliography-record sim-gate-owner-decision sim-gate-owner-decision-check two-list-exact two-list-exact-check
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -185,6 +185,12 @@ release-runbook: ## Write .release-build-runbook/PUBLISH.sh (ignored) from the r
 paper-versions: ## Rewrite artifacts/paper_versions.json from the paper-v* tags (needs git and the tags), then fail if the tree's label names a tag with other sources. Moves no tag. Not part of validate.
 	uv run python scripts/paper_versions.py
 	uv run python scripts/paper_versions.py --check
+
+availability: ## Ask the public registries (DataCite, doi.org, PyPI, Hugging Face, the Git remote, arXiv; no key) what is available and rewrite artifacts/availability.json, every version DataCite lists under a named DOI included; a registry that refuses keeps the file's earlier answer, marked `carried` (D124, D187). Needs the network. Not part of validate.
+	uv run python scripts/check_availability.py
+
+availability-drift: ## Ask the same registries again, write nothing, and fail if an answer differs from artifacts/availability.json (exit 1), or if nothing differs and a lookup failed (exit 2). Run before a deposit, a release or a citation of a row (D187). Needs the network. Not part of validate.
+	uv run python scripts/check_availability.py --drift
 
 ci-runs: ## Read runs of the workflow from GitHub (RUNS="id id ...", a token with read access in GITHUB_TOKEN; it is written nowhere) into tests/fixtures/ci/runs/<id>.json, one record a run: jobs, steps, the lines of the logs that say what ran, each share's report as counts and times; then write docs/CI-RUNS.md from the records (D178). Needs the network. Not part of validate.
 	uv run python scripts/ci_runs.py --fetch $(RUNS) --report

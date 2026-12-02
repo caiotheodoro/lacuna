@@ -9,8 +9,10 @@ the lookup is still current; the artifact carries its time.
 
 from __future__ import annotations
 
+import copy
 import json
 import re
+import sys
 import tomllib
 from pathlib import Path
 
@@ -24,6 +26,10 @@ NOT_DEPOSITED = re.compile(r"(?i)\bnot(?: yet)? deposited\b")
 # The documents that tell a reader where things are. .zenodo.json is the metadata of a
 # deposit to be made and is read apart.
 PROSE = ("README.md", "CITATION.cff", "llms.txt")
+
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import check_availability  # noqa: E402
 
 
 def _docs() -> dict[str, str]:
@@ -71,6 +77,16 @@ def availability_problems(
     for part in ("git", "huggingface", "arxiv"):
         if "error" in lookup[part]:
             problems.append(f"the lookup of {part} failed: {lookup[part]['error']}")
+    # An answer kept from an earlier lookup (D187) is said to be one where it is quoted,
+    # with the day it was read: the README's table is headed "state at the lookup".
+    for part, mark in check_availability.carried(lookup).items():
+        day = mark["from_checked_utc"][:10]
+        if "carried" not in docs["README.md"] or day not in docs["README.md"]:
+            problems.append(
+                f"the answer for {part} is carried from {day}; README.md does not say so"
+            )
+        if mark["from_checked_utc"] >= lookup["checked_utc"]:
+            problems.append(f"the answer for {part} is carried from no earlier lookup")
     records = _records(lookup)
     for doi, entry in lookup["zenodo"].items():
         if "error" in entry["datacite"] or entry["datacite"].get("state") != "findable":
@@ -285,3 +301,206 @@ def test_an_arxiv_identifier_the_search_did_not_find_is_reported():
     docs = _docs()
     docs["llms.txt"] += "\n- arXiv:2611.01234\n"
     assert "arXiv identifier" in _problems(docs)
+
+
+# --- D187: versions the documents do not name yet, refusals, and drift --------
+
+
+def test_every_version_datacite_lists_under_a_looked_up_doi_is_looked_up_too():
+    """The state D187 found: a version deposited after the documents were written. The
+    file must hold a record for every version listed, so `_deposited` sees it."""
+    records = _records(_lookup())
+    listed = {d for r in records.values() for d in r.get("has_version", [])}
+    assert listed, "no all-versions record in the lookup"
+    assert not sorted(listed - records.keys())
+
+
+def test_the_latest_deposit_is_registered_on_the_day_the_readme_gives():
+    lookup, meta = _lookup(), _meta()
+    _, concept_record = _concept(lookup, meta["title"])
+    latest = concept_record["version"]
+    doi = _deposited(lookup, meta["title"])[latest]
+    registered = lookup["zenodo"][doi]["datacite"]["registered"][:10]
+    year, month, day = registered.split("-")
+    months = "January February March April May June July August September October".split()
+    months += ["November", "December"]
+    said = f"DataCite registered it on {int(day)} {months[int(month) - 1]} {year}"
+    readme = " ".join((ROOT / "README.md").read_text().split())
+    assert f"`{latest}`, [{doi}]" in readme
+    assert said in readme, f"README.md does not say: {said}"
+
+
+def _stand_in(versions: dict[str, list[str]]):
+    asked: list[str] = []
+
+    def datacite(doi, timeout):
+        asked.append(doi)
+        return {"http_status": 200, "state": "findable", "has_version": versions.get(doi, [])}
+
+    return asked, {"datacite": datacite, "handle": lambda doi, timeout: {"registered": True}}
+
+
+def test_a_version_no_document_names_is_followed_from_the_record_that_lists_it():
+    asked, ask = _stand_in({"10.5281/zenodo.1": ["10.5281/zenodo.3", "10.5281/zenodo.2"]})
+    out = check_availability.zenodo_records(["10.5281/zenodo.2", "10.5281/zenodo.1"], 1.0, ask)
+    assert list(out) == ["10.5281/zenodo.1", "10.5281/zenodo.2", "10.5281/zenodo.3"]
+    assert sorted(asked) == list(out), "a DOI was asked twice or not at all"
+    # A listed identifier that is not a Zenodo DOI is not followed.
+    asked, ask = _stand_in({"10.5281/zenodo.1": ["10.1234/other"]})
+    assert list(check_availability.zenodo_records(["10.5281/zenodo.1"], 1.0, ask)) == [
+        "10.5281/zenodo.1"
+    ]
+
+
+@pytest.mark.parametrize("fn", ["arxiv", "huggingface"])
+def test_a_registry_that_refuses_is_a_failed_check_and_not_an_answer(fn, monkeypatch):
+    monkeypatch.setattr(check_availability, "_get", lambda url, timeout: (403, ""))
+    args = ("A title: with a subtitle", 1.0) if fn == "arxiv" else (1.0,)
+    answer = getattr(check_availability, fn)(*args)
+    assert check_availability.failed(answer) == "HTTP 403"
+    lookup = _lookup()
+    lookup[fn] = answer
+    assert f"the lookup of {fn} failed" in _problems(lookup=lookup)
+
+
+def test_a_doi_datacite_does_not_hold_is_an_answer_and_a_refusal_is_not(monkeypatch):
+    monkeypatch.setattr(check_availability, "_get", lambda url, timeout: (404, ""))
+    assert check_availability.failed(check_availability.datacite("10.5281/zenodo.1", 1.0)) is None
+    monkeypatch.setattr(check_availability, "_get", lambda url, timeout: (429, ""))
+    assert check_availability.failed(check_availability.datacite("10.5281/zenodo.1", 1.0))
+    assert check_availability.failed(check_availability.handle("10.5281/zenodo.1", 1.0))
+    assert check_availability.failed(check_availability.pypi("lacuna-mse", 1.0))
+
+
+def _refused(lookup: dict, part: str = "arxiv") -> dict:
+    now = copy.deepcopy(lookup)
+    now["checked_utc"] = "2099-01-01T00:00:00Z"
+    now[part] = {"http_status": 403, "error": "HTTP 403"}
+    return now
+
+
+def test_a_part_that_could_not_be_read_keeps_the_earlier_answer_with_its_time():
+    previous = _lookup()
+    previous["arxiv"] = {"http_status": 200, "query_title": "t", "records": []}
+    previous["checked_utc"] = "2026-01-01T00:00:00Z"
+    once = check_availability.carry(_refused(previous), previous)
+    assert once["arxiv"] == {
+        "http_status": 200,
+        "query_title": "t",
+        "records": [],
+        "carried": {"from_checked_utc": "2026-01-01T00:00:00Z", "error_now": "HTTP 403"},
+    }
+    assert once["checked_utc"] == "2099-01-01T00:00:00Z"
+    # Carried a second time, the answer keeps the time it was read, not the time between.
+    twice = check_availability.carry(_refused(once), once)
+    assert twice["arxiv"]["carried"]["from_checked_utc"] == "2026-01-01T00:00:00Z"
+    assert set(check_availability.carried(twice)) == {"arxiv"}
+
+
+def test_a_failure_with_no_earlier_answer_stays_a_failure():
+    failed = _refused(_lookup())
+    assert "error" in check_availability.carry(copy.deepcopy(failed), None)["arxiv"]
+    assert "error" in check_availability.carry(copy.deepcopy(failed), failed)["arxiv"]
+    assert "the lookup of arxiv failed" in _problems(lookup=failed)
+
+
+def test_a_carried_answer_the_readme_does_not_date_is_reported():
+    lookup = _lookup()
+    lookup["huggingface"]["carried"] = {
+        "from_checked_utc": "2026-10-09T00:00:00Z",
+        "error_now": "HTTP 503",
+    }
+    assert "huggingface is carried from 2026-10-09; README.md does not say so" in _problems(
+        lookup=lookup
+    )
+    lookup["huggingface"]["carried"]["from_checked_utc"] = "2099-01-01T00:00:00Z"
+    assert "carried from no earlier lookup" in _problems(lookup=lookup)
+
+
+def test_what_the_committed_lookup_carries_is_dated_in_the_readme_and_nowhere_else():
+    marks = check_availability.carried(_lookup())
+    readme = (ROOT / "README.md").read_text()
+    tail = readme.split("### Availability, as the registries answered", 1)[1]
+    rows = [line for line in tail.splitlines() if line.startswith("|") and "carried" in line]
+    assert len(rows) == len(marks), "the README's rows marked carried are not the file's"
+    for part, mark in marks.items():
+        assert any(mark["from_checked_utc"][:10] in row for row in rows), part
+
+
+def test_drift_is_empty_on_the_same_answers_and_names_what_moved():
+    committed = _lookup()
+    now = copy.deepcopy(committed)
+    now["checked_utc"] = "2099-01-01T00:00:00Z"
+    for holder, key in check_availability._slots(now).values():
+        holder[key].pop("carried", None)  # a fresh answer carries no mark
+    assert check_availability.drift(committed, now) == ([], [])
+
+    # The state D187 found: one more version under the all-versions DOI, with its label.
+    concept, record = _concept(now, _meta()["title"])
+    record["has_version"] = [*record["has_version"], "10.5281/zenodo.1"]
+    record["version"] = "paper-v9.9"
+    now["zenodo"]["10.5281/zenodo.1"] = {
+        "datacite": {"version": "paper-v9.9", "state": "findable", "is_version_of": [concept]},
+        "handle": {"registered": True},
+    }
+    moved, unread = check_availability.drift(committed, now)
+    assert unread == []
+    assert any(m.startswith("zenodo/10.5281/zenodo.1: not in the file") for m in moved)
+    assert any(m.startswith(f"zenodo/{concept}/datacite/version:") for m in moved)
+    assert any(m.startswith(f"zenodo/{concept}/datacite/has_version:") for m in moved)
+
+    # A tag put on the remote, the dataset's head, a release on PyPI.
+    for path, value in (
+        (("git", "tags", "paper-v9.9"), "0" * 40),
+        (("huggingface", "head"), "0" * 40),
+        (("pypi", "lacuna-mse", "latest"), "9.9.9"),
+    ):
+        now = copy.deepcopy(committed)
+        holder = now
+        for key in path[:-1]:
+            holder = holder[key]
+        holder[path[-1]] = value
+        moved, _ = check_availability.drift(committed, now)
+        assert moved, f"a change at {path} is not reported"
+
+
+def test_a_lookup_that_fails_is_unknown_and_never_the_same():
+    committed = _lookup()
+    moved, unread = check_availability.drift(committed, _refused(committed, "huggingface"))
+    assert moved == []
+    assert unread == ["huggingface: could not be read now (HTTP 403)"]
+
+
+@pytest.mark.parametrize(
+    ("change", "code", "word"),
+    [("none", 0, "same"), ("moved", 1, "moved"), ("refused", 2, "unknown")],
+)
+def test_the_drift_command_writes_nothing_and_its_exit_says_which(
+    change, code, word, tmp_path, monkeypatch, capsys
+):
+    committed = _lookup()
+    for holder, key in check_availability._slots(committed).values():
+        holder[key].pop("carried", None)
+    file = tmp_path / "availability.json"
+    file.write_text(json.dumps(committed))
+    before = file.read_bytes()
+    now = copy.deepcopy(committed)
+    if change == "moved":
+        now["huggingface"]["head"] = "0" * 40
+    if change == "refused":
+        now = _refused(now)
+    monkeypatch.setattr(check_availability, "collect", lambda timeout: now)
+    assert check_availability.main(["--drift", "--out", str(file)]) == code
+    assert file.read_bytes() == before
+    out = capsys.readouterr().out
+    assert f"availability-drift: {word}" in out and "nothing was written" in out
+
+
+def test_the_makefile_has_the_two_targets_and_validate_runs_neither():
+    make = (ROOT / "Makefile").read_text()
+    assert re.search(r"(?m)^availability:.*\n\tuv run python scripts/check_availability.py$", make)
+    assert re.search(
+        r"(?m)^availability-drift:.*\n\tuv run python scripts/check_availability.py --drift$", make
+    )
+    validate = make.split("\nvalidate:", 1)[1].split("\n\n", 1)[0]
+    assert "availability" not in validate
