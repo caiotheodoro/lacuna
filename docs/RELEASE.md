@@ -436,6 +436,56 @@ what is released:
   against GitHub after the host stops serving the run (`make post-holder-live` while it
   does). `docs/CI-RUNS.md` lists none of these runs: the page is a file of the release.
 
+### The last link (D214)
+
+The commit that holds a record is sent, and the host runs the workflow at it. A record of
+that run is one more commit, with one more run. So at a tip that is a holder, the run at
+the tip is in no file of the tip's tree. This is how the rule of D201 is built, not a
+step left out, and nothing below changes it. `scripts/post_holder_chain.py` says it,
+reads the run, and carries it to the next release:
+
+- **`make post-holder-chain`** (no network, writes nothing; `JSON=1` for one object on
+  standard output). For each release commit with a folder of observations, and for the
+  commit HEAD releases, the commits on top of it that release it, what each added, the
+  runs recorded at each, and one word:
+  `recorded` (a record of a run at it is in this tree);
+  `noted` (none in the tree; a note of this clone holds one);
+  `open-inherent` (the last link, and HEAD is on the chain: a commit that recorded its
+  run would be the new last link);
+  `open-carriable` (the last link of a chain that work has followed: its run can be
+  recorded now, with `CARRIED=1`);
+  `open-earlier` (not the last link, no run recorded: commits sent together get one run,
+  at the newest, so there may be none).
+  A chain is closed when its last link is `recorded`. A chain HEAD is on is never
+  closed, and a test holds that for this repository at every commit.
+- **`make post-holder-last-link`** (GITHUB_TOKEN). What the host says ran at each last
+  link the tree does not record: the run's id, attempt, status and conclusion. It
+  writes nothing, and exits 1 unless each has one run and it succeeded. The report
+  written outside the tree at the end of a release quotes this output and the JSON of
+  the chain; neither can be a file of the release.
+- **`make post-holder-note RUN="<id>"`.** The record of the run, kept as a git note on
+  the commit the run was of, under `refs/notes/lacuna-post-holder`. A note is in no
+  tree and changes no commit id: the tip is the tip it was and a holder still, and no
+  commit is made for the host to run. `make post-holder-notes-check` holds a note to
+  the script's bytes, to a holder of the release commit it names, and to having been
+  added once.
+- **`make post-holder-carry RUN="<id>"`.** The first step of the next release's work:
+  with a commit of work on top, the noted record goes into the tree as ordinary work,
+  by the rule of `CARRIED=1` above. The next release's content hash holds it, and the
+  old chain is closed, one release late.
+
+What a note is worth. Less than a file. It is outside every content hash and every
+archive; a clone has it only after
+`git fetch origin 'refs/notes/lacuna-post-holder:refs/notes/lacuna-post-holder'`; it is
+on the host only if someone sends that ref, and the script never does; whoever can send
+the ref can replace it, and the check sees only the history of the ref that the clone
+has. `make validate`, the holder checks and the manifest do not read notes: a holder is
+not made or unmade by a ref outside its history. Whether sending a notes ref starts the
+workflow was not tried (GitHub documents the push event for branches and tags). Without
+a note, the same run is recorded from the host with
+`make post-holder-record RUN="<id>" CARRIED=1` while the host serves it; the note only
+removes the dependence on the host's retention and on someone remembering the id.
+
 `make dataset` ends in `scripts/publish_dataset.py --dry-run`, which runs the dataset
 tests, the validator and the privacy scan itself, lists every file that would go up, and
 exits 1 if a real upload would refuse (a card not built from a clean HEAD).

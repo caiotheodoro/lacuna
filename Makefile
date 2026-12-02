@@ -7,7 +7,7 @@ export COPYFILE_DISABLE := 1
 # What privacy-gate greps for. scripts/hygiene.py holds the same shapes, and
 # tests/test_hygiene.py holds both to one planted corpus.
 KEY_SHAPES := (sk-[A-Za-z0-9]{20,}|sk-(ant|proj|or-v1|svcacct|admin)-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{20,}|A[KS]IA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abposr]-[A-Za-z0-9-]{10,}|gsk_[A-Za-z0-9]{40,}|xai-[A-Za-z0-9]{40,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)
-.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares rig-smoke-record rig-status release-holder release-holder-status sim-gate-decision sim-gate-decision-check ci-runs ci-runs-check ci-runs-live release-drift release-runbook bibliography-record sim-gate-owner-decision sim-gate-owner-decision-check two-list-exact two-list-exact-check release-movement release-movement-chain-check release-holder-preflight release-holder-resume release-holder-verify two-list-exact-surface two-list-exact-surface-check two-list-dependence two-list-dependence-check availability availability-drift sim-gate-owner-choice sim-gate-owner-choice-sweep sim-gate-owner-choice-check dataset-tests-profile-check dataset-tests-profile-doc post-holder-record post-holder-check post-holder-status post-holder-live release-evidence-status release-evidence-plan release-evidence-run release-evidence-collect release-evidence-commit dataset-tests-profile-status sim-gate-owner-package sim-gate-owner-package-check two-list-alt-intervals two-list-alt-intervals-check two-list-blocks-mnar two-list-blocks-mnar-check
+.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares rig-smoke-record rig-status release-holder release-holder-status sim-gate-decision sim-gate-decision-check ci-runs ci-runs-check ci-runs-live release-drift release-runbook bibliography-record sim-gate-owner-decision sim-gate-owner-decision-check two-list-exact two-list-exact-check release-movement release-movement-chain-check release-holder-preflight release-holder-resume release-holder-verify two-list-exact-surface two-list-exact-surface-check two-list-dependence two-list-dependence-check availability availability-drift sim-gate-owner-choice sim-gate-owner-choice-sweep sim-gate-owner-choice-check dataset-tests-profile-check dataset-tests-profile-doc post-holder-record post-holder-check post-holder-status post-holder-live post-holder-chain post-holder-last-link post-holder-note post-holder-carry post-holder-notes-check release-evidence-status release-evidence-plan release-evidence-run release-evidence-collect release-evidence-commit dataset-tests-profile-status sim-gate-owner-package sim-gate-owner-package-check two-list-alt-intervals two-list-alt-intervals-check two-list-blocks-mnar two-list-blocks-mnar-check
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -286,11 +286,26 @@ post-holder-record: ## At a release holder, after it is sent: read the hosted ru
 post-holder-check: ## Fail unless every observation in HEAD's tree is a record in the script's bytes, chained to the one before, of a run at a holder of its folder's release commit, added once after that holder and never changed (D201). No network. tests/test_post_holder_record.py and the tests of the tip run the same inside `make test`.
 	uv run python scripts/post_holder_record.py check
 
-post-holder-status: ## The observations in HEAD's tree in order, each run's conclusion and counts, and every problem. No network, writes nothing.
+post-holder-status: ## The observations in HEAD's tree in order, each run's conclusion and counts, and every problem. No network, writes nothing. `make post-holder-chain` says which link each is of.
 	uv run python scripts/post_holder_record.py status
 
 post-holder-live: ## Read every observed run from GitHub again (GITHUB_TOKEN) and fail if a record is not what the host gives now. Only while GitHub keeps the run. Not part of validate.
 	uv run python scripts/post_holder_record.py live
+
+post-holder-chain: ## For each release commit with observations, and the one HEAD releases: the commits on top that release it, the runs recorded at each, and one word per link (recorded, noted, open-inherent, open-carriable, open-earlier). The last link of a chain HEAD is on is never recorded in HEAD's tree (D214). No network, writes nothing. JSON=1 for one object on standard output.
+	uv run python scripts/post_holder_chain.py chain $(if $(JSON),--json)
+
+post-holder-last-link: ## Ask GitHub (GITHUB_TOKEN) what ran at each last link the tree does not record, and print it. Writes nothing; exit 1 unless each has one run and it succeeded. Not part of validate.
+	uv run python scripts/post_holder_chain.py last-link
+
+post-holder-note: ## Keep the hosted run RUN="<id>" at a holder as a git note on the commit it was of (refs/notes/lacuna-post-holder): no commit on the branch, HEAD and the holder unchanged, nothing sent. A note is in no tree, hash or archive (D214).
+	uv run python scripts/post_holder_chain.py note $(RUN)
+
+post-holder-carry: ## At a commit of work after the holder: put the noted run RUN="<id>" in the tree as ordinary work (post-holder-record with CARRIED=1, from the note), one commit, alone.
+	uv run python scripts/post_holder_chain.py carry $(RUN)
+
+post-holder-notes-check: ## Fail unless every note of this clone is the script's bytes, on a holder of the release commit it names, added once, and equal to the tree's record of the same run where there is one. No network. Not part of validate: a holder is not made or unmade by a ref outside its history.
+	uv run python scripts/post_holder_chain.py check
 
 ci-runs-live: ## Read every recorded run from GitHub again (GITHUB_TOKEN) and fail if a record is not what the host gives now. Only while GitHub keeps the run's logs and the shares' reports (14 days for the reports). Not part of validate.
 	uv run python scripts/ci_runs.py --live
