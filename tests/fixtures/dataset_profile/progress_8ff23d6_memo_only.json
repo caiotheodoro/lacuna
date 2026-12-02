@@ -1,0 +1,104 @@
+{
+ "not_the_record": true,
+ "commit": "8ff23d6",
+ "validator": {
+  "what": "one validate(heavy=False) of a clean build, processor seconds of this process",
+  "checks": 36,
+  "failed": [],
+  "build_cpu_s": 1.17,
+  "validate_cpu_s": 11.94,
+  "by_function_cpu_s": {
+   "check_privacy": 7.5,
+   "privacy_findings": 7.48,
+   "check_runs": 2.74,
+   "infer_tickets": 2.18,
+   "check_types": 0.48,
+   "check_release_content": 0.26,
+   "check_study5": 0.23,
+   "check_card_regenerates": 0.16,
+   "check_card_metadata": 0.11,
+   "check_configs": 0.09,
+   "check_study5_rows": 0.09,
+   "check_study4": 0.08,
+   "check_results": 0.07,
+   "check_figures": 0.05,
+   "check_supplement": 0.03,
+   "check_bypass": 0.03,
+   "check_spend": 0.01
+  }
+ },
+ "memo": {
+  "tests": [
+   "tests/test_dataset.py",
+   "tests/test_dataset_mutations.py"
+  ],
+  "collected": 619,
+  "shards": 1,
+  "split": "the test at position p of the collection runs in share p mod shards",
+  "timeout_s": 14400,
+  "finished_inside_timeout": true,
+  "cpus": 8,
+  "load_average_1m_at_start": 17.73095703125,
+  "collect_wall_s": 1.1,
+  "wall_s": 1669.9,
+  "cpu_s": 1028.4,
+  "passed": 619,
+  "skipped": 0,
+  "per_shard": [
+   {
+    "index": 0,
+    "exit": 0,
+    "finished": true,
+    "tests": 619,
+    "cpu_s": 1028.4,
+    "last_line": "619 passed in 1667.73s (0:27:47)"
+   }
+  ],
+  "problems": [],
+  "ok": true,
+  "tail": "619 passed, 0 skipped, all 619 collected, in 1 shares, 1670 s",
+  "children_cpu_s": 1030.2,
+  "waited_for_quiet": {
+   "asked_s": 120.0,
+   "waited_s": 120.0,
+   "load_1m_wanted": 2.0,
+   "load_1m_found": 17.73,
+   "found": false
+  },
+  "quiet": {
+   "what": "wall seconds over processor seconds of the tests, from the rows",
+   "max_wall_over_cpu": 2.0,
+   "tests_wall_s": 1667.3,
+   "wall_over_cpu": 1.62,
+   "share_wall_over_cpu": {
+    "least": 1.62,
+    "greatest": 1.62
+   },
+   "quiet_enough": true
+  },
+  "load_average_before": [
+   17.73,
+   16.06,
+   16.85
+  ],
+  "load_average_after": [
+   14.09,
+   14.87,
+   16.67
+  ],
+  "load_average_1m_during": {
+   "every_s": 15.0,
+   "samples": 112,
+   "min": 12.04,
+   "median": 18.05,
+   "max": 24.89
+  },
+  "finished_inside_default_timeout": true
+ },
+ "reduced": {
+  "what": "the profiler's --progress file of the stopped run, with runs.memo.per_test removed (one row per test; a test id in it holds a path-shaped parameter the hygiene scan counts); nothing else changed",
+  "per_test_rows_removed": 619,
+  "sha256_of_the_whole_file": "5d19c41104df1b430ffc65a8020691a65e25f8b8219af292208d77815b542fd7",
+  "stopped": "the run without the memo was stopped about a minute after it began; no record was written"
+ }
+}
