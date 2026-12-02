@@ -65,7 +65,7 @@ release commit is ordinary content of C: hashed, packed and held by C's manifest
 folder is not a place for anything else: `tip_problems` passes a tree that holds it only
 if scripts/post_holder_record.py finds every file of it to be an observation record in
 the script's own bytes, chained to the one before, of a run at a holder of C.
-Since D214 the tip is held to the same for the folder of every earlier release commit
+Since D215 the tip is held to the same for the folder of every earlier release commit
 too, which is content of C, and to a history git reads as stored: tried and refused
 ways round the folder are tests/test_post_holder_adversarial.py.
 
@@ -558,7 +558,7 @@ def all_tip_problems(path: Path = OUT, repo: Path | None = None) -> list[str]:
 
 def observation_history_problems(path: Path = OUT, repo: Path | None = None) -> list[str]:
     """What the files and the history say against every observation HEAD holds, of the
-    named commit's holders and of every earlier release commit's (D201, D214): each file a
+    named commit's holders and of every earlier release commit's (D201, D215): each file a
     record, the holder each names, the commit that added it, nothing changed since.
     A tree that holds none is read too: a record taken out again on top of the holder
     leaves HEAD's content the commit's, and only the history says it was there."""
@@ -569,7 +569,7 @@ def observation_history_problems(path: Path = OUT, repo: Path | None = None) -> 
             return []  # no folder could be named for it; said by the checks above
         import post_holder_record as ph
 
-        # Of every folder, not of this commit's alone (D214): the folder of an earlier
+        # Of every folder, not of this commit's alone (D215): the folder of an earlier
         # release commit is content of this one, and a record of it that the commit's
         # history changed or removed, or that is no record, was passed by a holder that
         # read its own folder only.

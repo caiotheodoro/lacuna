@@ -48,8 +48,8 @@ What the folder may hold, and nothing else (`tree_problems`, read from the tree 
 - `observed` has the keys scripts/ci_runs.py --fetch writes and no other, at every
   level, in the script's order at the top; every string is one line of printable
   characters, MAX_STRING at most; every number is finite; the file is MAX_BYTES at most
-  (`shape_problems`, D214). ci_runs' own check holds a record to agree with itself and
-  not to its keys, so until D214 a record with one more key, of any size and content,
+  (`shape_problems`, D215). ci_runs' own check holds a record to agree with itself and
+  not to its keys, so until D215 a record with one more key, of any size and content,
   was passed, and the folder left out of the hash could carry a file of source in it.
   The two bounds are conventions, set above the largest record committed at the time.
 release_manifest.tip_problems runs this whenever the tip holds a file of the folder left
@@ -71,20 +71,20 @@ and `status` says so):
   for a folder whose every file was taken out: the folders are read from the history
   as well as from the tree, so a tree with no observation is checked too;
 - each record after the first was added by a commit after the one that added the record
-  before it (D214): two records in one commit, or the second committed ahead of the
+  before it (D215): two records in one commit, or the second committed ahead of the
   first, are a chain in the tree and were never one written on top of the other;
-- the history read is the one stored (`clone_problems`, D214): a clone that holds a
+- the history read is the one stored (`clone_problems`, D215): a clone that holds a
   replacement (`git replace`) or a file of grafts shows git another history, in which
   the commit that removed a record need not appear. Such a clone is refused whole,
   with or without an observation in its tree. A push sends neither and a clone makes
   neither, so this is a check of the clone the command runs in and of no other.
-Since D214 a release holder is held to all of this for every folder in its tree and its
+Since D215 a release holder is held to all of this for every folder in its tree and its
 history, not for its own alone (release_manifest.observation_history_problems): the
 folder of an earlier release commit is content of the next, and a record of it removed
 or rewritten in a commit of ordinary work moved no hash the next holder compared.
 scripts/release_holder.py's preflight says the same before anything is built.
 
-Removal (D214). There is none. A commit that removes or changes a record is refused,
+Removal (D215). There is none. A commit that removes or changes a record is refused,
 and is never made good by a later commit: not by a revert, not by the same bytes added
 again (the file is then added twice), not by a new record in its place, not by a new
 release on top. Every holder of that history fails from then on, and so does `make
@@ -156,8 +156,8 @@ WHAT = (
     "release holds it. It says what a run did, green or not, and nothing about what was "
     "released."
 )
-HARDENING = "D214"
-# The bounds of a record (D214). Conventions of this script, not measurements: the largest
+HARDENING = "D215"
+# The bounds of a record (D215). Conventions of this script, not measurements: the largest
 # record committed when they were set was under 20 kB and its longest string under 900
 # characters.
 MAX_BYTES = 1 << 20
@@ -244,7 +244,7 @@ def folders(repo: Path, ref: str = "HEAD") -> list[str]:
     return sorted({m.group(1) for _, _, p in entries(repo, ref) if (m := _PATH.fullmatch(p))})
 
 
-# The shape of what scripts/ci_runs.py --fetch writes (D214). ci_runs.record_problems
+# The shape of what scripts/ci_runs.py --fetch writes (D215). ci_runs.record_problems
 # holds a record to agree with itself and does not hold it to these keys: a record with
 # one more key, of any size, agreed with itself, and the folder left out of the content
 # hash could carry it. Each name maps to (required keys, optional keys); a key's value is
@@ -415,7 +415,7 @@ def _shape(value: object, want: object, at: str, why: list[str]) -> None:
 
 
 def shape_problems(seen: object) -> list[str]:
-    """Why a record of a run is not of the shape scripts/ci_runs.py --fetch writes (D214).
+    """Why a record of a run is not of the shape scripts/ci_runs.py --fetch writes (D215).
 
     Keys, types and bounds only: every key is one the script writes, every string is one
     line of at most MAX_STRING characters, every number is finite. It does not say that
@@ -595,7 +595,7 @@ def touched(repo: Path, ref: str = "HEAD") -> list[str]:
 
 
 def clone_problems(repo: Path = ROOT) -> list[str]:
-    """Why the history git shows in this clone may not be the one its objects hold (D214).
+    """Why the history git shows in this clone may not be the one its objects hold (D215).
 
     A replacement (`git replace`, refs/replace/) or a graft (info/grafts) makes git read
     one commit as another: `git log` then never reaches the commit that removed or
@@ -725,7 +725,7 @@ def history_problems(repo: Path = ROOT, ref: str = "HEAD", only: str | None = No
                 ):
                     # The chain says what the folder held when a record was written. A
                     # record committed with the one before it, or ahead of it, was not
-                    # written on top of it: the tree in between was no chain (D214).
+                    # written on top of it: the tree in between was no chain (D215).
                     why.append(
                         f"{path}: added by {added[0][:12]}, which is not after "
                         f"{before[1][:12]}, the commit that added run {before[0]}, the "

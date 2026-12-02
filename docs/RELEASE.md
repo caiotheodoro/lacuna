@@ -436,13 +436,13 @@ what is released:
   against GitHub after the host stops serving the run (`make post-holder-live` while it
   does). `docs/CI-RUNS.md` lists none of these runs: the page is a file of the release.
 
-#### The folder, attacked (D214)
+#### The folder, attacked (D215)
 
 The folder is the one place a commit on top of a holder may write, so each way of
 writing something else there was tried on a toy repository
 (`tests/test_post_holder_adversarial.py`). The ones below passed as a holder that
-checks before D214 and are refused now. No check was loosened; every record committed
-before D214 passes as it is.
+checks before D215 and are refused now. No check was loosened; every record committed
+before D215 passes as it is.
 
 - **A record with one more key.** `scripts/ci_runs.py`'s check holds a record of a run to
   agree with itself, not to its keys: a record with a key the script never writes, of

@@ -1,9 +1,9 @@
-"""The folder of observations, attacked (D214).
+"""The folder of observations, attacked (D215).
 
 D201 leaves one folder out of the comparison of a tip with the commit it releases:
 artifacts/release/observations/<release commit>/. tests/test_post_holder_record.py holds
 the rule as it was written. Each test here is a way round it that was tried on a toy
-repository at the tree before D214 and passed there as a holder that checks; the reason
+repository at the tree before D215 and passed there as a holder that checks; the reason
 each is refused now is asserted, and so is that the committed records and the script's
 own writes still pass. What no check of a clone can refuse is at the end, asserted as
 passing, so that the limit is in the suite and not only in prose.
@@ -112,7 +112,7 @@ def test_every_record_this_repository_holds_is_of_the_shape(toy: Path):
 @pytest.mark.parametrize(
     ("where", "key", "value", "word"),
     [
-        # A key the script never writes, at every level of the record. Before D214 each
+        # A key the script never writes, at every level of the record. Before D215 each
         # of these agreed with itself and rode in the folder, whatever it held.
         ("", "payload", "import os\n" * 1000, "has the key 'payload'"),
         ("run", "note", "x", "`observed.run` has the key 'note'"),
@@ -174,7 +174,7 @@ def test_a_record_has_its_keys_in_the_scripts_order_and_a_bound_on_its_bytes(toy
 
 def test_an_entry_that_is_no_file_is_named_and_nothing_raises(toy: Path):
     """A commit of another repository filed under a record's name (mode 160000) has no
-    bytes to read. Before D214 `status` and `check` ended in an exception there."""
+    bytes to read. Before D215 `status` and `check` ended in an exception there."""
     work, holder = _held(toy)
     path = f"{rm.observation_prefix(work)}{RUN}.json"
     _git(toy, "update-index", "--add", "--cacheinfo", f"160000,{work},{path}")
@@ -269,7 +269,7 @@ def test_records_made_on_two_branches_do_not_chain_after_a_merge(toy: Path):
 
 def test_a_replacement_that_hides_a_removed_record_is_named(toy: Path):
     """`git replace` makes git read one commit as another. With the commit that removed a
-    record read as the holder, no command of git reaches the removal: before D214 every
+    record read as the holder, no command of git reaches the removal: before D215 every
     check passed in that clone."""
     work, holder = _held(toy)
     assert _record(toy, _seen(holder))[0] == 0
@@ -324,7 +324,7 @@ def test_this_clone_reads_its_own_history():
 def test_a_holder_is_not_made_over_an_earlier_releases_record_removed_as_work(toy: Path):
     """The folder of an earlier release commit is content of the next. Removed in a
     commit of ordinary work, it changed no hash that the next holder compared, and the
-    holder read the history of its own folder only: before D214 it was made and verified."""
+    holder read the history of its own folder only: before D215 it was made and verified."""
     old_work, old_holder = _held(toy)
     assert _record(toy, _seen(old_holder))[0] == 0
     path = toy / f"{rm.observation_prefix(old_work)}{RUN}.json"
@@ -462,7 +462,7 @@ def test_a_removed_record_is_never_made_good_by_a_later_commit(toy: Path):
 
 
 def test_what_no_check_of_a_clone_refuses():
-    """Asserted as passing, so that the limit is in the suite (D214).
+    """Asserted as passing, so that the limit is in the suite (D215).
 
     The last record of a folder is named by no later record, and a commit that was
     amended or dropped before it was sent is in no history: a last record rewritten that
