@@ -312,3 +312,16 @@ def test_the_unfinished_run_at_the_wave_7_tip_is_kept_and_is_not_a_report():
     assert marks["error_marks"] == 2 and marks["marks"] == ran + 2
     assert marks["failure_positions"][2:] == [ran, ran + 1]
     assert "/home/" not in path.read_text()
+
+
+def test_the_report_of_the_wave_7_tip_is_failed_and_agrees_with_its_state_file():
+    """D187: the run ended `failed` on `test` alone, and its report is in the tables as that."""
+    report = dict(rr.reports())["fresh_clone_lanes_f00de30.json"]
+    state = json.loads((rr.FIXTURES / "unfinished_lanes_f00de30.json").read_text())
+    assert report["verdict"] == "failed" and report["commit"] == state["commit"]
+    assert "resumed" not in report and "pending" not in report
+    by = {s["step"]: s for s in report["steps"]}
+    assert [n for n, s in by.items() if s["status"] != "passed"] == ["test"]
+    assert by["test"] == next(s for s in state["steps"] if s["step"] == "test")
+    assert by["repro-headline"]["headline"]["failures"] == []
+    assert "| `failed` |" in rr.row("fresh_clone_lanes_f00de30.json", report)

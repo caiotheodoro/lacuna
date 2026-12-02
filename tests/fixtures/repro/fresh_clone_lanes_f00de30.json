@@ -1,0 +1,276 @@
+{
+ "about": "Written by scripts/fresh_clone_repro.py. Seconds are wall-clock on this machine. `reproduced` covers the steps in `scope` and no others.",
+ "commit": "f00de302f79dc8ea3215ebd4af8dac8f788380b7",
+ "source_worktree_dirty": false,
+ "verdict": "failed",
+ "exit_status": 1,
+ "scope": [
+  "install",
+  "lint",
+  "test",
+  "privacy-gate",
+  "card",
+  "tables",
+  "figures",
+  "paper",
+  "paper-check",
+  "dist-check",
+  "repro-headline"
+ ],
+ "not_requested": [
+  "dataset"
+ ],
+ "lanes": true,
+ "lane_installs": [
+  {
+   "step": "install",
+   "command": "make install",
+   "log": "headline-install.log",
+   "seconds": 0.7,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "headline"
+  },
+  {
+   "step": "install",
+   "command": "make install",
+   "log": "test-install.log",
+   "seconds": 0.7,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "test"
+  }
+ ],
+ "declared_environment": {
+  "LACUNA_DATASET_TESTS_TIMEOUT": "10800",
+  "LACUNA_DATASET_TESTS_SHARDS": "2"
+ },
+ "steps": [
+  {
+   "step": "install",
+   "command": "make install",
+   "log": "build-install.log",
+   "seconds": 0.6,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "lint",
+   "command": "make lint",
+   "log": "build-lint.log",
+   "seconds": 0.4,
+   "exit_status": 0,
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "test",
+   "command": "make test",
+   "log": "test-test.log",
+   "seconds": 2584.9,
+   "exit_status": 2,
+   "status": "failed",
+   "output_tail": [
+    "tests/test_run_episodes_overwrite.py::test_first_run_writes_and_second_refuses",
+    "tests/test_run_episodes_overwrite.py::test_overwrite_replaces",
+    "tests/test_run_episodes_overwrite.py::test_a_new_run_name_is_unaffected",
+    "tests/test_study4_analysis.py::test_replication_pool_cells_and_loo",
+    "tests/test_study4_verdicts.py::test_end_to_end_dry_run",
+    "  <clone>/src/lacuna/estimators/loglinear.py:149: RuntimeWarning: invalid value encountered in matmul",
+    "    eta_new = x @ b_new + off",
+    "",
+    "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+    "dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 2 shares, 586 s",
+    "=========================== short test summary info ============================",
+    "FAILED tests/test_release_manifest.py::test_the_committed_manifest_is_the_tips",
+    "FAILED tests/test_release_manifest.py::test_the_committed_manifest_names_a_commit_of_this_history_and_is_the_file_head_holds",
+    "2 failed, 2119 passed, 20 skipped, 8 warnings in 2582.25s (0:43:02)",
+    "make: *** [Makefile:23: test] Error 1"
+   ],
+   "pytest": {
+    "marks": 2143,
+    "failure_marks": 2,
+    "error_marks": 2,
+    "failure_positions": [
+     1302,
+     1303,
+     2141,
+     2142
+    ],
+    "last_percent": 100,
+    "failed_ids": [
+     "tests/test_release_manifest.py::test_the_committed_manifest_is_the_tips",
+     "tests/test_release_manifest.py::test_the_committed_manifest_names_a_commit_of_this_history_and_is_the_file_head_holds"
+    ]
+   },
+   "lane": "test"
+  },
+  {
+   "step": "privacy-gate",
+   "command": "make privacy-gate",
+   "log": "build-privacy-gate.log",
+   "seconds": 0.2,
+   "exit_status": 0,
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "card",
+   "command": "make card",
+   "log": "build-card.log",
+   "seconds": 0.3,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "tables",
+   "command": "uv run python scripts/paper_tables.py",
+   "log": "build-tables.log",
+   "seconds": 1.0,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "figures",
+   "command": "uv run --group paper python scripts/paper_figures.py",
+   "log": "build-figures.log",
+   "seconds": 4.9,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "paper",
+   "command": "make paper",
+   "log": "build-paper.log",
+   "seconds": 13.3,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "paper-check",
+   "command": "make paper-check",
+   "log": "build-paper-check.log",
+   "seconds": 87.1,
+   "exit_status": 0,
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "dist-check",
+   "command": "make dist-check",
+   "log": "build-dist-check.log",
+   "seconds": 11.6,
+   "exit_status": 0,
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "repro-headline",
+   "command": "uv run python scripts/repro_headline.py --report <tmp>/headline.json",
+   "log": "headline-repro-headline.log",
+   "seconds": 2901.2,
+   "exit_status": 0,
+   "status": "passed",
+   "headline": {
+    "outcome": "envelope",
+    "exit_status": 0,
+    "strict": false,
+    "numerics": {
+     "python": "3.11.18",
+     "numpy": "2.4.6",
+     "machine": "x86_64",
+     "system": "Linux",
+     "blas_kernel": "Haswell"
+    },
+    "nonconverged_replicates": {
+     "fin_mid_rho100/oracle": {
+      "ll_bic": 1
+     },
+     "fin_mid_rho100/signature": {
+      "ll_bic": 1
+     }
+    },
+    "hypotheses_mismatches": [],
+    "failures": [],
+    "drift_within_envelope": [
+     "/configs/fin_mid_rho100/oracle/estimators/ll_average/bias: 3.41 != 3.36  (|diff| 0.05 <= 18.4)",
+     "/configs/fin_mid_rho100/oracle/estimators/ll_average/coverage: 0.95 != 0.96  (|diff| 0.01 <= 0.25)",
+     "/configs/fin_mid_rho100/oracle/estimators/ll_average/coverage_mcse: 0.0218 != 0.0196  (follows the rerun's coverage 0.95)",
+     "/configs/fin_mid_rho100/oracle/estimators/ll_average/mean_width: 74.0 != 76.06  (|diff| 2.06 <= 3.803)",
+     "/configs/fin_mid_rho100/oracle/estimators/ll_average/rmse: 18.5 != 18.4  (|diff| 0.1 <= 18.4)",
+     "/configs/fin_mid_rho100/oracle/estimators/ll_average/unbounded_rate: 0.65 != 0.64  (|diff| 0.01 <= 0.25)",
+     "/configs/fin_mid_rho100/oracle/estimators/ll_bic/bias: 1.97 != 2.02  (|diff| 0.05 <= 18.11)",
+     "/configs/fin_mid_rho100/oracle/estimators/ll_bic/detects_gap: 0.99 != 1.0  (|diff| 0.01 <= 0.05)",
+     "/configs/fin_mid_rho100/oracle/estimators/ll_bic/mean_width: 73.23 != 73.24  (|diff| 0.01 <= 3.662)",
+     "/configs/fin_mid_rho100/oracle/estimators/ll_bic/rmse: 18.18 != 18.11  (|diff| 0.07 <= 18.11)",
+     "/configs/fin_mid_rho100/oracle/estimators/ll_bic/unbounded_rate: 0.01 != 0.0  (|diff| 0.01 <= 0.05)",
+     "/configs/fin_mid_rho100/signature/estimators/lc_gated/bias: -65.78 != -65.62  (|diff| 0.16 <= 82.54)",
+     "/configs/fin_mid_rho100/signature/estimators/lc_gated/detects_gap: 0.92 != 0.91  (|diff| 0.01 <= 0.05)",
+     "/configs/fin_mid_rho100/signature/estimators/lc_gated/mean_width: 355.8 != 357.76  (|diff| 1.96 <= 17.89)",
+     "/configs/fin_mid_rho100/signature/estimators/lc_gated/rmse: 82.51 != 82.54  (|diff| 0.03 <= 82.54)",
+     "/configs/fin_mid_rho100/signature/estimators/lc_gated/unbounded_rate: 0.08 != 0.09  (|diff| 0.01 <= 0.05)",
+     "/configs/fin_mid_rho100/signature/estimators/ll_average/bias: 3.08 != 2.92  (|diff| 0.16 <= 19.83)",
+     "/configs/fin_mid_rho100/signature/estimators/ll_average/coverage: 0.94 != 0.95  (|diff| 0.01 <= 0.25)",
+     "/configs/fin_mid_rho100/signature/estimators/ll_average/coverage_mcse: 0.0237 != 0.0218  (follows the rerun's coverage 0.94)",
+     "/configs/fin_mid_rho100/signature/estimators/ll_average/mean_width: 75.25 != 73.76  (|diff| 1.49 <= 3.688)",
+     "/configs/fin_mid_rho100/signature/estimators/ll_average/rmse: 19.92 != 19.83  (|diff| 0.09 <= 19.83)",
+     "/configs/fin_mid_rho100/signature/estimators/ll_average/unbounded_rate: 0.72 != 0.63  (|diff| 0.09 <= 0.25)",
+     "/configs/fin_mid_rho100/signature/estimators/ll_bic/bias: 1.68 != 1.53  (|diff| 0.15 <= 19.53)",
+     "/configs/fin_mid_rho100/signature/estimators/ll_bic/detects_gap: 0.99 != 1.0  (|diff| 0.01 <= 0.05)",
+     "/configs/fin_mid_rho100/signature/estimators/ll_bic/mean_width: 73.13 != 72.99  (|diff| 0.14 <= 3.649)",
+     "/configs/fin_mid_rho100/signature/estimators/ll_bic/rmse: 19.57 != 19.53  (|diff| 0.04 <= 19.53)",
+     "/configs/fin_mid_rho100/signature/estimators/ll_bic/unbounded_rate: 0.01 != 0.0  (|diff| 0.01 <= 0.05)",
+     "/configs/fin_mid_rho100/signature/estimators/strat_lc_gated/detects_gap: 0.0 != 0.01  (|diff| 0.01 <= 0.05)"
+    ],
+    "envelope": {
+     "config": "fin_mid_rho100",
+     "estimators": [
+      "lc_gated",
+      "ll_average",
+      "ll_bic",
+      "strat_lc_gated"
+     ],
+     "max_moved_share": {
+      "ll_bic": 0.05,
+      "lc_gated": 0.05,
+      "strat_lc_gated": 0.05,
+      "ll_average": 0.25
+     },
+     "width_rel": 0.05,
+     "error_rmse": 1.0
+    }
+   },
+   "lane": "headline"
+  }
+ ],
+ "machine": {
+  "system": "Linux",
+  "machine": "x86_64",
+  "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35"
+ },
+ "python_requested": "3.11",
+ "environment": {
+  "python": "3.11.18",
+  "implementation": "CPython",
+  "numpy": "2.4.6"
+ },
+ "tools": {
+  "git": "git version 2.56.0",
+  "make": "GNU Make 4.3",
+  "uv": "uv 0.13.10 (x86_64-unknown-linux-gnu)",
+  "tectonic": "tectonic 0.15.0Tectonic 0.15.0",
+  "pdftotext": "pdftotext version 22.02.0"
+ }
+}
