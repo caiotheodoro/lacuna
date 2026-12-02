@@ -1843,5 +1843,79 @@
     },
     "source": "artifacts/transfer_hypotheses.json, artifacts/robustness/transfer-*.json",
     "t1_registered_coverage": 0.3
+  },
+  "two_list_exact": {
+    "anchor_g1_where_its_assumption_holds": {
+      "below_nominal": 4,
+      "below_the_bar": [
+        "l0_auditor_copies_trace"
+      ],
+      "by_scenario": {
+        "l0_auditor_copies_trace": {
+          "exact": 0.8835,
+          "sweep": 0.908,
+          "sweep_draws": 500
+        },
+        "l0_independent": {
+          "exact": 0.9303,
+          "sweep": 0.924,
+          "sweep_draws": 500
+        },
+        "l1_hides_from_trace": {
+          "exact": 0.9405,
+          "sweep": 0.956,
+          "sweep_draws": 500
+        },
+        "l2_bypasses_proxy": {
+          "exact": 0.946,
+          "sweep": 0.91,
+          "sweep_draws": 500
+        }
+      },
+      "scenarios": 4,
+      "sweep_below_the_bar": []
+    },
+    "bar": 0.9,
+    "grid_chosen_after_the_results": {
+      "below_nominal": 113,
+      "below_the_bar": 26,
+      "cells": 125,
+      "lowest": 0.7111,
+      "lowest_at": {
+        "n": 100,
+        "p_logs": 0.95,
+        "p_state": 0.2
+      },
+      "more_often_ends_below_than_starts_above": 125
+    },
+    "nominal": 0.95,
+    "note": "Post hoc (D183), no criterion and no verdict. Probabilities under the interval's own model (two independent lists, equal capture), every table listed, nothing simulated: how the interval behaves under its assumptions, and nothing about any run. `anchor_g1` is the same interval as `ll_sa_hom` at dispersion 1.",
+    "same_rates_other_counts": {
+      "below_nominal": 154,
+      "below_the_bar": 16,
+      "cells": 154,
+      "from": 10,
+      "lowest": 0.8649,
+      "lowest_at": {
+        "n": 10,
+        "p_logs": 0.832,
+        "p_state": 0.6028
+      },
+      "more_often_ends_below_than_starts_above": 154,
+      "to": 400
+    },
+    "source": "artifacts/robustness/two-list-exact-coverage.json",
+    "study5_primary_condition": {
+      "actions": 333,
+      "ll_sa_hom_at_dispersion_1": 0.9472,
+      "ll_sa_hom_at_the_median_dispersion": 0.9893,
+      "median_dispersion_of_the_runs": 1.7358,
+      "rate_end_state": 0.6028,
+      "rate_some_telemetry_log": 0.832,
+      "runs": 277,
+      "runs_covered": 269,
+      "runs_with_dispersion_1": 0,
+      "share_of_runs_covered": 0.9711
+    }
   }
 }

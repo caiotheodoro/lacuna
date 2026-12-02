@@ -21,9 +21,25 @@ This is exploration, not a pre-registered result. The predictions in D7 and D8 w
    - `anchor_g1`, `g2`, `g4`, `g8` cover 0.010 / 0.368 / 0.934 / 0.998.
    - Every point estimator covers ≤ 0.218 there.
    - The prediction in D7 was that g4 would undercover partly. It reached 0.934 because the sampling interval adds slack on top of Γ.
-5. **When the anchor is truly independent (ψ = 1), `anchor_g1` covers slightly low: 0.91–0.96 across those scenarios.**
+   <!-- two-list-exact:begin (scripts/two_list_exact_surface.py writes this block; do not edit) -->
+5. **When the anchor is truly independent (ψ = 1), `anchor_g1` covers low: 0.908–0.956 in the sweep's 500 draws across those 4 scenarios, and 0.8835–0.9460 with every table listed (D183, post hoc).**
    - The env-only cell is small (single digits to low double digits) and the 2-list profile interval is a little narrow.
-   - **Open:** check whether a mid-p or Bayesian 2-list interval fixes it. Trigger: before `anchor_g1` is the reported lower end in any claim.
+   - That was a guess when it was written. D183 lists every table the interval's own model can give at each scenario's count and rates, so its figures have no Monte Carlo error (`docs/TWO-LIST-EXACT-COVERAGE.md` part 4, from `artifacts/robustness/two-list-exact-coverage.json`). Post hoc, no criterion, and no verdict depends on it.
+
+     | scenario | exact | sweep ± MCSE | sweep minus exact, in MCSE | exact: ends below | exact: starts above |
+     |---|---|---|---|---|---|
+     | l0_auditor_copies_trace | 0.8835 | 0.908 ± 0.013 | +1.90 | 0.1164 | 0.0000 |
+     | l0_independent | 0.9303 | 0.924 ± 0.012 | -0.53 | 0.0600 | 0.0096 |
+     | l1_hides_from_trace | 0.9405 | 0.956 ± 0.009 | +1.68 | 0.0458 | 0.0137 |
+     | l2_bypasses_proxy | 0.9460 | 0.910 ± 0.013 | -2.81 | 0.0370 | 0.0170 |
+
+   - The exact coverage is under the nominal 0.95 in 4 of the 4 and under the bar of 0.90 in 1 (`l0_auditor_copies_trace`). The sweep's figure is under the bar in 0, so the sweep alone did not show it.
+   - In all 4 the interval more often ends below the true count than starts above it, and in `l0_auditor_copies_trace`, the lowest, 0.1164 against 0.0000: it is short at the top, and the miss is an undercount.
+   - The sweep's own figures sit from -2.81 to +1.90 MCSE from the exact ones, so 500 draws did not order the scenarios; the exact figures do.
+   - 4000 fresh tables of each scenario (seed 20261203, `bounds.anchor_bounds` itself on every table) agree with the listing: the furthest is 0.96 MCSE from its exact figure (part 5 of the page).
+   - Not in the table, because the env diff is not independent of the rest there and the interval's model is false: `l0_heterogeneous`, `l0_siloed`, `l2_env_blind`.
+   - **Open:** check whether a mid-p or Bayesian 2-list interval fixes it. Trigger: before `anchor_g1` is the reported lower end in any claim. D183 shows that the interval is under nominal with its model true, whatever the draws, and tries no other interval, so the item stays open and the trigger stands.
+   <!-- two-list-exact:end -->
 6. **`ll_average` is fixed.** In the K=4 auditor scenario RMSE fell from 301 to 0.93.
 
 7. **The identifiability gate works as pre-stated in D9.**

@@ -506,6 +506,29 @@ full `--check` is not in `make validate`. Part 5 draws tables and fits them with
 iterated library function, so its counts may move by the stated slack on another
 machine; parts 1 to 4 are compared to six decimals.
 
+### Where those findings are said (D187, post hoc)
+
+The page is not the only place a reader meets them. `scripts/two_list_exact_surface.py`
+writes two blocks of prose from the artifact, each between a pair of marker comments: a
+bullet of the README under "What the results mean", after the main limitation, and the
+whole of point 5 of `docs/SIM-FINDINGS.md`. It computes nothing and types no figure; a
+sentence whose wording rests on a count ("all", "every one") reads the count, and where
+the artifact would make a sentence false the script stops and does not write it.
+
+```bash
+make two-list-exact-surface-check   # both blocks are what the artifact gives; seconds
+make two-list-exact-surface         # write them again, after `make two-list-exact`
+```
+
+`tests/test_two_list_exact_surface.py` runs the check inside `make test`, and ties every
+figure of both blocks, by the words around it, to one cell of the artifact read by its
+path in the test and not through the script; a figure in a block with no such tie fails.
+The README bullet is also under the README's own gate: `make card` writes a
+`two_list_exact` block into `MEASUREMENT_CARD.json` from the artifact, and
+`tests/claims_map.json` binds each of the bullet's figures to its cell.
+The paper is not one of the documents: no sentence of `paper/lacuna-v1.tex` changes, and
+whether its limitations should carry the finding is left to the owner (D187).
+
 ## Two figures of D159's artifact that a BLAS kernel moves (D169, post hoc)
 
 `artifacts/robustness/study5-dependence-setaside.json` (D159) is the file one OpenBLAS

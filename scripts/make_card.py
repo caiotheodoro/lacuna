@@ -1099,6 +1099,70 @@ def main(argv: list[str] | None = None) -> None:
             },
         }
 
+    tle = rob / "two-list-exact-coverage.json"
+    if tle.exists():
+        # D183 and D187. Exact, not simulated: what the two-list interval covers when its
+        # own model is true. Only the cells the README's limitation quotes, to the decimals
+        # the generated page prints.
+        x = json.loads(tle.read_text())
+        w, ex = x["study5"]["world"], x["study5"]["exact"]
+
+        def summary(part: str) -> dict:
+            s = x[part]["summary"]["ll_sa_hom"]
+            return {
+                "cells": s["cells"],
+                "below_nominal": s["below_nominal"],
+                "below_the_bar": s["below_the_bar"],
+                "lowest": _round(s["min"], 4),
+                "lowest_at": s["min_at"],
+                "more_often_ends_below_than_starts_above": s["more_mass_below_than_above"],
+            }
+
+        card["two_list_exact"] = {
+            "source": "artifacts/robustness/two-list-exact-coverage.json",
+            "note": "Post hoc (D183), no criterion and no verdict. Probabilities under the "
+            "interval's own model (two independent lists, equal capture), every table listed, "
+            "nothing simulated: how the interval behaves under its assumptions, and nothing "
+            "about any run. `anchor_g1` is the same interval as `ll_sa_hom` at dispersion 1.",
+            "nominal": x["nominal"],
+            "bar": x["bar"],
+            "study5_primary_condition": {
+                "actions": w["n"],
+                "rate_some_telemetry_log": w["p_logs"],
+                "rate_end_state": w["p_state"],
+                "median_dispersion_of_the_runs": w["phi_median"],
+                "runs_with_dispersion_1": w["phi_runs_at_1"],
+                "ll_sa_hom_at_dispersion_1": _round(ex["phi_1"]["ll_sa_hom"]["coverage"], 4),
+                "ll_sa_hom_at_the_median_dispersion": _round(
+                    ex["phi_median"]["ll_sa_hom"]["coverage"], 4
+                ),
+                "runs": w["observed"]["ll_sa_hom"]["runs"],
+                "runs_covered": w["observed"]["ll_sa_hom"]["covered"],
+                "share_of_runs_covered": w["observed"]["ll_sa_hom"]["coverage"],
+            },
+            "same_rates_other_counts": {
+                "from": x["curve"]["counts"][0],
+                "to": x["curve"]["counts"][1],
+                **summary("curve"),
+            },
+            "grid_chosen_after_the_results": summary("grid"),
+            "anchor_g1_where_its_assumption_holds": {
+                "scenarios": x["sim_anchor_summary"]["independent"],
+                "below_nominal": x["sim_anchor_summary"]["exact_below_nominal"],
+                "below_the_bar": x["sim_anchor_summary"]["exact_below_the_bar"],
+                "sweep_below_the_bar": x["sim_anchor_summary"]["simulated_below_the_bar"],
+                "by_scenario": {
+                    r["scenario"]: {
+                        "exact": _round(r["exact"]["coverage"], 4),
+                        "sweep": r["simulated_coverage"],
+                        "sweep_draws": r["reps"],
+                    }
+                    for r in x["sim_anchor"]
+                    if r["independent"]
+                },
+            },
+        }
+
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(card, indent=2, sort_keys=True) + "\n")
     print(f"wrote {args.out} ({len(json.dumps(card))} bytes)")
