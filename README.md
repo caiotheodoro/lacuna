@@ -396,14 +396,18 @@ Each row was read from a public registry by `scripts/check_availability.py` into
 `llms.txt` to it. A lookup is of its moment: `make availability-drift` asks the
 registries again, writes nothing, and fails on any answer that has moved since the file
 was written (D194). A registry that refused at the last lookup keeps its earlier answer
-in the file, marked `carried` with the time it was read.
+in the file, marked `carried` with the time it was read. Such an answer is the last one
+read and not the state at the lookup: until D201 this table said that a search of arXiv
+found no record, an answer read on 30 November 2026 and carried since, while DataCite
+had registered the record below. arXiv is now asked by three roads, the file says which
+answered, and a carried answer more than seven days old fails the test.
 
 | What | Where | State at the lookup |
 |---|---|---|
 | Paper, `paper-v2.1` | Zenodo, [10.5281/zenodo.24484013](https://doi.org/10.5281/zenodo.24484013) | deposited; superseded by `paper-v2.2` |
 | Paper, `paper-v2.2` | Zenodo, [10.5281/zenodo.24693360](https://doi.org/10.5281/zenodo.24693360); tag `paper-v2.2` | deposited; the latest version under the all-versions DOI; the tag is on the public repository; an earlier text than this tree's |
 | Paper, `paper-v2.3-draft` (this tree) | `paper/lacuna-v1.tex`; no tag | not deposited; no DOI; the PDF is built by `make paper` and is not committed |
-| Paper on arXiv | | no identifier is recorded in this tree, and a search of arXiv by the title returned no record; that answer is carried from the lookup of 2026-11-30, arXiv having refused the one after it |
+| Paper on arXiv | arXiv, [`arXiv:2611.41784`](https://arxiv.org/abs/2611.41784) | one record under the paper's title, with one version, `v1`; its comment names `paper-v2.2`, an earlier text than this tree's; read from DataCite's index of the DOIs arXiv registers and confirmed by arXiv's OAI-PMH endpoint, arXiv's own title search having refused this machine (HTTP 403), so a second record under the title is not ruled out; no file of the record was read, and nothing was sent to arXiv (D201) |
 | Package `lacuna-mse` | [PyPI](https://pypi.org/project/lacuna-mse/) | the release is the version in `pyproject.toml` |
 | Dataset | [Hugging Face](https://huggingface.co/datasets/caiotheodoro/lacuna-capture-histories) | public, not gated, tagged `v1.0.0`; last changed before D118, so what D118 to D124 added is in this repository only |
 | Registrations | tags `prereg-bypass`, `prereg-study4`, `prereg-study5` | on the public repository |
