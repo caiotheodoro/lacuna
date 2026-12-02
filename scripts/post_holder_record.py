@@ -44,9 +44,18 @@ What the folder may hold, and nothing else (`tree_problems`, read from the tree 
 - `observed` is a record of scripts/ci_runs.py that agrees with itself (its own check),
   of this repository's validate workflow, at the commit `holder` names;
 - the records of one folder are a chain: `sequence` 1, 2, ... each once, and each after
-  the first names the run before it and the SHA-256 of that record's file.
+  the first names the run before it and the SHA-256 of that record's file;
+- `observed` has the keys scripts/ci_runs.py --fetch writes and no other, at every
+  level, in the script's order at the top; every string is one line of printable
+  characters, MAX_STRING at most; every number is finite; the file is MAX_BYTES at most
+  (`shape_problems`, D214). ci_runs' own check holds a record to agree with itself and
+  not to its keys, so until D214 a record with one more key, of any size and content,
+  was passed, and the folder left out of the hash could carry a file of source in it.
+  The two bounds are conventions, set above the largest record committed at the time.
 release_manifest.tip_problems runs this whenever the tip holds a file of the folder left
-out, so the folder cannot carry anything the content hash would have refused.
+out. What a record can still carry that the hash would have refused is what fits in the
+strings the script does write (names of jobs, steps and tests, the lines of a log), one
+line each and bounded; whether they are the host's is `live`'s question.
 
 What the history must say (`history_problems`; a clone cut off above C is not checked,
 and `status` says so):
@@ -60,7 +69,29 @@ and `status` says so):
 - no commit since has changed or removed a file of the folder. The chain says the same
   from the tree for every record but the last; the history says it for the last, and
   for a folder whose every file was taken out: the folders are read from the history
-  as well as from the tree, so a tree with no observation is checked too.
+  as well as from the tree, so a tree with no observation is checked too;
+- each record after the first was added by a commit after the one that added the record
+  before it (D214): two records in one commit, or the second committed ahead of the
+  first, are a chain in the tree and were never one written on top of the other;
+- the history read is the one stored (`clone_problems`, D214): a clone that holds a
+  replacement (`git replace`) or a file of grafts shows git another history, in which
+  the commit that removed a record need not appear. Such a clone is refused whole,
+  with or without an observation in its tree. A push sends neither and a clone makes
+  neither, so this is a check of the clone the command runs in and of no other.
+Since D214 a release holder is held to all of this for every folder in its tree and its
+history, not for its own alone (release_manifest.observation_history_problems): the
+folder of an earlier release commit is content of the next, and a record of it removed
+or rewritten in a commit of ordinary work moved no hash the next holder compared.
+scripts/release_holder.py's preflight says the same before anything is built.
+
+Removal (D214). There is none. A commit that removes or changes a record is refused,
+and is never made good by a later commit: not by a revert, not by the same bytes added
+again (the file is then added twice), not by a new record in its place, not by a new
+release on top. Every holder of that history fails from then on, and so does `make
+test`. The way back is a branch without the commit, which is possible until it is
+sent. A record that must go after that (a record should hold nothing private: it is
+counts, names of tests and times) needs the history rewritten, or a dated decision
+that changes this rule; the script has no switch for it.
 
 `record` refuses, before it writes: a HEAD on no branch, an operation in progress, any
 change in the working copy, a record of the run that already exists, a run that is not
@@ -75,7 +106,12 @@ would unmake one. After the commit the checks are run again on it, and it is tak
 stays on disk and is named.
 
 What it does not show. That a record is what GitHub held: `live` asks again while the
-host keeps the run (14 days for the shares' reports). That the run was green: a red run
+host keeps the run (14 days for the shares' reports); a record forged whole, in the
+script's bytes and of a run that never was, passes every check that reads the clone.
+That the last record of a folder is the one first written: no later record names it,
+and a commit amended or dropped before it was sent is in no history, so a last record
+rewritten that way passes; the next record, or the next release's content hash, is what
+fixes it. That the run was green: a red run
 is recorded as it was, and `status` prints each conclusion. The run of the commit that
 holds an observation is, again, a run after it: the last link of the chain is always
 unrecorded, and `status` says which commit that is. A tree of observations says nothing
@@ -120,6 +156,12 @@ WHAT = (
     "release holds it. It says what a run did, green or not, and nothing about what was "
     "released."
 )
+HARDENING = "D214"
+# The bounds of a record (D214). Conventions of this script, not measurements: the largest
+# record committed when they were set was under 20 kB and its longest string under 900
+# characters.
+MAX_BYTES = 1 << 20
+MAX_STRING = 1024
 _PATH = re.compile(re.escape(FOLDER) + r"/([0-9a-f]{40})/([1-9][0-9]*)\.json")
 _FOLDER = re.compile(re.escape(FOLDER) + r"/([0-9a-f]{40})/")
 _ID = re.compile(r"[0-9a-f]{40}")
@@ -160,14 +202,24 @@ def entries(repo: Path, ref: str = "HEAD") -> list[tuple[str, str, str]]:
     return out
 
 
+def _blob(repo: Path, mode: str, blob: str) -> bytes | None:
+    """The bytes of a tree's entry, or None for one that is no file: a commit of another
+    repository (mode 160000) has no bytes here."""
+    if mode == "160000":
+        return None
+    return rb._git(repo, "cat-file", "blob", blob)
+
+
 def read_folder(repo: Path, ref: str, commit: str) -> dict[int, tuple[dict, bytes]]:
     """run id -> (record, bytes) of the well-named files of one release commit's folder.
     A file that does not parse to an object is left out; `tree_problems` names it."""
     out = {}
-    for _, blob, path in entries(repo, ref):
+    for mode, blob, path in entries(repo, ref):
         m = _PATH.fullmatch(path)
         if m and m.group(1) == commit:
-            data = rb._git(repo, "cat-file", "blob", blob)
+            data = _blob(repo, mode, blob)
+            if data is None:
+                continue
             try:
                 rec = json.loads(data)
             except ValueError:
@@ -192,12 +244,198 @@ def folders(repo: Path, ref: str = "HEAD") -> list[str]:
     return sorted({m.group(1) for _, _, p in entries(repo, ref) if (m := _PATH.fullmatch(p))})
 
 
+# The shape of what scripts/ci_runs.py --fetch writes (D214). ci_runs.record_problems
+# holds a record to agree with itself and does not hold it to these keys: a record with
+# one more key, of any size, agreed with itself, and the folder left out of the content
+# hash could carry it. Each name maps to (required keys, optional keys); a key's value is
+# a type, a tuple of types, a list of one type, or the name of another shape.
+_INT, _NUM, _STR, _OPT_STR = "int", "number", "string", "string or null"
+_TIME, _OPT_INT, _OPT_NUM = "time", "int or null", "number or null"
+_OPT_TIME = "time or null"
+_SHAPES: dict[str, tuple[dict, dict]] = {
+    "record": (
+        {
+            "schema": _STR,
+            "what": _STR,
+            "read_at": _TIME,
+            "repository": _STR,
+            "workflow": _STR,
+            "run": "run",
+            "jobs": ["job"],
+            "shares": ["share"],
+            "totals": "totals",
+        },
+        {},
+    ),
+    "run": (
+        {
+            "id": _INT,
+            "attempt": _INT,
+            "event": _STR,
+            "branch": _OPT_STR,
+            "commit": _STR,
+            "started": _TIME,
+            "conclusion": _STR,
+        },
+        {},
+    ),
+    "job": (
+        {
+            "name": _STR,
+            "conclusion": _OPT_STR,
+            "started": _OPT_TIME,
+            "completed": _OPT_TIME,
+            "wall_s": _OPT_INT,
+            "steps": ["step"],
+            "log": _STR,
+        },
+        {
+            "image": _STR,
+            "image_version": _STR,
+            "python": _STR,
+            "lines": "lines",
+            "pytest_wall_s": _NUM,
+        },
+    ),
+    "step": ({"name": _STR, "conclusion": _OPT_STR, "wall_s": _OPT_INT}, {}),
+    "lines": ({}, {"pytest": _STR, "mutation_gate": _STR, "test_shares": _STR}),
+    "share": (
+        {"index": _INT, "artifact": "artifact"},
+        {
+            "of": _INT,
+            "by": _OPT_STR,
+            "finished": "bool",
+            "exit": _OPT_INT,
+            "collected": _INT,
+            "collected_sha256": _STR,
+            "tests": _INT,
+            "passed": _INT,
+            "skipped": [_STR],
+            "failed": [_STR],
+            "not_run": [_STR],
+            "wall_s_in_tests": _NUM,
+            "cpu_s_in_tests": _NUM,
+            "report_bytes": _INT,
+            "report_sha256": _STR,
+            "mutation_gate": "gate",
+            "report": _STR,
+        },
+    ),
+    "artifact": (
+        {
+            "name": _STR,
+            "id": _INT,
+            "digest": _OPT_STR,
+            "bytes": _OPT_INT,
+            "created": _OPT_STR,
+            "expires": _OPT_STR,
+        },
+        {},
+    ),
+    "gate": ({"outcome": _OPT_STR, "wall_s": _OPT_NUM, "cpu_s": _OPT_NUM}, {}),
+    "totals": (
+        {
+            "wall_s_first_job_start_to_last_job_end": _OPT_INT,
+            "share_job_wall_s_min": _OPT_INT,
+            "share_job_wall_s_max": _OPT_INT,
+            "share_job_wall_s_sum": _OPT_INT,
+            "pytest_wall_s_min": _OPT_NUM,
+            "pytest_wall_s_max": _OPT_NUM,
+        },
+        {
+            "shares": _INT,
+            "collected": _INT,
+            "tests": _INT,
+            "passed": _INT,
+            "skipped": _INT,
+            "failed": _INT,
+            "wall_s_in_tests_all_shares": _NUM,
+            "cpu_s_in_tests_all_shares": _NUM,
+            "wall_s_in_tests_min": _NUM,
+            "wall_s_in_tests_max": _NUM,
+        },
+    ),
+}
+_TIMESTAMP = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ")
+
+
+def _is_int(v: object) -> bool:
+    return isinstance(v, int) and not isinstance(v, bool) and 0 <= v < 1 << 63
+
+
+def _is_number(v: object) -> bool:
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return False
+    return v == v and abs(v) < 1e15  # not a NaN and not an infinity, which JSON has no word for
+
+
+def _is_string(v: object) -> bool:
+    # One line of text: no character that ends a line or that a terminal acts on.
+    return isinstance(v, str) and len(v) <= MAX_STRING and v.isprintable()
+
+
+_LEAF: dict[str, Callable[[object], bool]] = {
+    _INT: _is_int,
+    _NUM: _is_number,
+    _STR: _is_string,
+    _TIME: lambda v: isinstance(v, str) and _TIMESTAMP.fullmatch(v) is not None,
+    _OPT_TIME: lambda v: v is None or (isinstance(v, str) and _TIMESTAMP.fullmatch(v) is not None),
+    "bool": lambda v: isinstance(v, bool),
+    _OPT_STR: lambda v: v is None or _is_string(v),
+    _OPT_INT: lambda v: v is None or _is_int(v),
+    _OPT_NUM: lambda v: v is None or _is_number(v),
+}
+
+
+def _shape(value: object, want: object, at: str, why: list[str]) -> None:
+    if isinstance(want, list):
+        if not isinstance(value, list):
+            why.append(f"`{at}` is not a list")
+            return
+        for i, v in enumerate(value):
+            _shape(v, want[0], f"{at}[{i}]", why)
+    elif want in _LEAF:
+        if not _LEAF[want](value):
+            shown = repr(value) if len(repr(value)) <= 40 else repr(value)[:37] + "..."
+            why.append(f"`{at}` is {shown}, not {want}")
+    else:
+        if not isinstance(value, dict):
+            why.append(f"`{at}` is not an object")
+            return
+        need, may = _SHAPES[want]
+        for key in value:
+            if key not in need and key not in may:
+                why.append(f"`{at}` has the key {str(key)[:40]!r}, which the script never writes")
+        for key in need:
+            if key not in value:
+                why.append(f"`{at}` has no `{key}`")
+        for key, sub in (need | may).items():
+            if key in value:
+                _shape(value[key], sub, f"{at}.{key}" if at else key, why)
+
+
+def shape_problems(seen: object) -> list[str]:
+    """Why a record of a run is not of the shape scripts/ci_runs.py --fetch writes (D214).
+
+    Keys, types and bounds only: every key is one the script writes, every string is one
+    line of at most MAX_STRING characters, every number is finite. It does not say that
+    a string is what the host gave; `live` asks the host.
+    """
+    why: list[str] = []
+    _shape(seen, "record", "observed", why)
+    if not why and isinstance(seen, dict) and list(seen) != list(_SHAPES["record"][0]):
+        why.append("the keys of `observed` are not in the order the script writes them")
+    return why
+
+
 def record_problems(run_id: int, commit: str, rec: dict, data: bytes) -> list[str]:
     """Why one file is not an observation record of its folder's commit. Reads no history."""
     where = f"{FOLDER}/{commit[:12]}../{run_id}.json"
     if rec.get("schema") != SCHEMA:
         return [f"{where}: schema {rec.get('schema')!r}, not {SCHEMA!r}"]
     why = []
+    if len(data) > MAX_BYTES:
+        return [f"{where}: {len(data)} bytes, and a record is {MAX_BYTES} at most"]
     if tuple(rec) != KEYS:
         why.append(f"{where}: its keys are {list(rec)}, not {list(KEYS)}")
     if data != dump(rec):
@@ -214,6 +452,10 @@ def record_problems(run_id: int, commit: str, rec: dict, data: bytes) -> list[st
     seen = rec.get("observed")
     if not isinstance(seen, dict):
         return [*why, f"{where}: no record of a run under `observed`"]
+    shape = shape_problems(seen)
+    if shape:
+        # ci_runs' own check reads the keys it needs and raises on a record without them.
+        return [*why, *(f"{where}: {w}" for w in shape)]
     why += [f"{where}: {w}" for w in ci.record_problems(run_id, seen)]
     if seen.get("repository") != ci.REPOSITORY:
         why.append(f"{where}: a run of {seen.get('repository')!r}, not of {ci.REPOSITORY}")
@@ -277,7 +519,9 @@ def tree_problems(repo: Path = ROOT, ref: str = "HEAD", only: str | None = None)
         named.add(commit)
         if mode != "100644":
             why.append(f"{path}: mode {mode}, not a plain file")
-        data = rb._git(repo, "cat-file", "blob", blob)
+        data = _blob(repo, mode, blob)
+        if data is None:
+            continue
         try:
             rec = json.loads(data)
         except ValueError as e:
@@ -350,6 +594,41 @@ def touched(repo: Path, ref: str = "HEAD") -> list[str]:
     return sorted({m.group(1) for m in found if m})
 
 
+def clone_problems(repo: Path = ROOT) -> list[str]:
+    """Why the history git shows in this clone may not be the one its objects hold (D214).
+
+    A replacement (`git replace`, refs/replace/) or a graft (info/grafts) makes git read
+    one commit as another: `git log` then never reaches the commit that removed or
+    changed a record, and every check of the history passes. Neither is sent by a push or
+    made by a clone, so a new clone does not have them; here they are named, not read
+    around, and the history is not called checked while one is there.
+    """
+    why = []
+    try:
+        # Asked of the refs and not of `git replace -l`: the names are the same, and this
+        # answers when GIT_NO_REPLACE_OBJECTS is set too.
+        base = os.environ.get("GIT_REPLACE_REF_BASE") or "refs/replace/"
+        refs = rb._git(repo, "for-each-ref", "--format=%(refname)", base).decode().split()
+        if refs:
+            why.append(
+                f"{FOLDER}: this clone holds {len(refs)} replacement(s) ({refs[0]}"
+                + (", ..." if len(refs) > 1 else "")
+                + "): git reads one commit as another here, so its history is not what "
+                "the objects say and was not trusted. `git replace -d` removes one"
+            )
+        common = rb._git(repo, "rev-parse", "--git-common-dir").decode().strip()
+        grafts = (repo / common) / "info" / "grafts"
+        if grafts.is_file() and grafts.read_text(errors="replace").strip():
+            why.append(
+                f"{FOLDER}: this clone has a file of grafts ({grafts.name} under "
+                "info/): git reads other parents than the commits name, so its history "
+                "was not trusted"
+            )
+    except (rb.BundleError, OSError) as e:
+        why.append(f"{FOLDER}: {e}")
+    return why
+
+
 def history_state(repo: Path, ref: str, commit: str) -> str:
     """Where a release commit is for a ref: `ancestor`, `not-ancestor`, `absent`, `shallow`."""
     if not rm._has_commit(repo, commit):
@@ -397,7 +676,9 @@ def history_problems(repo: Path = ROOT, ref: str = "HEAD", only: str | None = No
     try:
         ref = rh.head_of(repo, ref)
         names = [only] if only is not None else sorted({*folders(repo, ref), *touched(repo, ref)})
-        why = []
+        why = clone_problems(repo)
+        if why:
+            return why  # what follows would read a history that is not the stored one
         for commit in names:
             folder = read_folder(repo, ref, commit)
             if not folder:
@@ -419,6 +700,7 @@ def history_problems(repo: Path = ROOT, ref: str = "HEAD", only: str | None = No
                 continue
             touches = _touches(repo, ref, commit)
             why += _undone(touches)
+            before: tuple[int, str] | None = None  # the record before, and its commit
             for run in in_order(folder):
                 rec = folder[run][0]
                 path, holder = f"{rm.observation_prefix(commit)}{run}.json", rec.get("holder")
@@ -438,6 +720,20 @@ def history_problems(repo: Path = ROOT, ref: str = "HEAD", only: str | None = No
                         f"{path}: added by {added[0][:12]}, which is not after the holder "
                         f"{holder[:12]} it observes"
                     )
+                elif before is not None and (
+                    added[0] == before[1] or not _is_ancestor(repo, before[1], added[0])
+                ):
+                    # The chain says what the folder held when a record was written. A
+                    # record committed with the one before it, or ahead of it, was not
+                    # written on top of it: the tree in between was no chain (D214).
+                    why.append(
+                        f"{path}: added by {added[0][:12]}, which is not after "
+                        f"{before[1][:12]}, the commit that added run {before[0]}, the "
+                        "record before it: each record is committed alone, on top of the "
+                        "one it names"
+                    )
+                if len(added) == 1:
+                    before = (run, added[0])
         return why
     except (rb.BundleError, rm.ManifestError, rh.HolderError, OSError) as e:
         return [f"{FOLDER}: {e}"]
@@ -530,10 +826,12 @@ def refusals(repo: Path, run_id: int, seen: dict, carried: bool) -> tuple[str, l
             f"the working copy is not HEAD: {', '.join(changed[:5])}"
             + (f" and {len(changed) - 5} more" if len(changed) > 5 else "")
         )
-    bad = ci.record_problems(run_id, seen) if seen.get("schema") == ci.SCHEMA else None
-    if bad is None:
+    if not isinstance(seen, dict) or seen.get("schema") != ci.SCHEMA:
         return "", [*why, f"not a record of schema {ci.SCHEMA}"]
-    why += bad
+    shape = shape_problems(seen)
+    if shape:
+        return "", [*why, *shape]
+    why += ci.record_problems(run_id, seen)
     if seen.get("repository") != ci.REPOSITORY:
         why.append(f"a run of {seen.get('repository')!r}, not of {ci.REPOSITORY}")
     if seen.get("workflow") != WORKFLOW:

@@ -368,6 +368,12 @@ def preflight_problems(repo: Path, env: dict[str, str] | None = None) -> list[st
                 f"tag {name} is at {at[:12]}, which has the files of the release commit "
                 f"{commit[:12]} and is not it: a release is tagged at the release commit"
             )
+    # Before the build and not after it (D214): a holder made over a history in which an
+    # observation was changed or removed, or over a clone that reads another history, is
+    # refused by its own checks, hours later.
+    import post_holder_record as ph
+
+    why += [f"the observations do not check: {w}" for w in ph.problems(repo)]
     return why
 
 

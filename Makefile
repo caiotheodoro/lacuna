@@ -283,7 +283,7 @@ ci-runs-check: ## Fail unless each record of a CI run agrees with itself and wit
 post-holder-record: ## At a release holder, after it is sent: read the hosted run RUN="<id>" at it from GitHub (GITHUB_TOKEN, written nowhere), write its record under artifacts/release/observations/<the release commit's id>/ and commit that file alone. The folder is the one the manifest's content hash leaves out for that release commit, so HEAD is a holder of it still (D201). Refuses a run of a commit that is not one of HEAD's commits of records: CARRIED=1 records a run at a holder of an earlier release commit as ordinary work, before the next holder. Needs the network. Not part of validate.
 	uv run python scripts/post_holder_record.py record $(RUN) $(if $(CARRIED),--carried)
 
-post-holder-check: ## Fail unless every observation in HEAD's tree is a record in the script's bytes, chained to the one before, of a run at a holder of its folder's release commit, added once after that holder and never changed (D201). No network. tests/test_post_holder_record.py and the tests of the tip run the same inside `make test`.
+post-holder-check: ## Fail unless every observation in HEAD's tree is a record in the script's bytes, chained to the one before, of a run at a holder of its folder's release commit, added once after that holder and after the record before it, and never changed, with no key the script does not write and in a clone that reads its own history (D201, D214). No network. tests/test_post_holder_record.py and the tests of the tip run the same inside `make test`.
 	uv run python scripts/post_holder_record.py check
 
 post-holder-status: ## The observations in HEAD's tree in order, each run's conclusion and counts, and every problem. No network, writes nothing.
