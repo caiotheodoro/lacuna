@@ -348,6 +348,8 @@ NOT_SHIPPED = {
     "placement/design.json",
     # That design attacked on made-up runs (D157): no study read, not a result.
     "placement/refutation.json",
+    # Exact coverage of the two-list interval under its own model (D183): post hoc, not a result.
+    "robustness/two-list-exact-coverage.json",
     # The rehearsal of a release beside that manifest (D149).
     "release/rehearsal.json",
     *STUDY4_RESULTS,

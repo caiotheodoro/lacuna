@@ -578,6 +578,11 @@ NOT_SHIPPED = {
         "candidate tests on rows drawn from a seed, no study read and nothing run, not a "
         "result; in the code repository"
     ),
+    "robustness/two-list-exact-coverage.json": (
+        "exact coverage of the two-list profile interval when its own model is true, by "
+        "listing every table (D183): post hoc, a property of the interval and not of any run, "
+        "not a result; it reads study 5's analysis, which is not shipped; in the code repository"
+    ),
     "release/manifest.json": (
         "the hashes of a release bundle and of a build of this dataset at one commit, with "
         "a comparison against the published revision (D138): a record about the release, not "

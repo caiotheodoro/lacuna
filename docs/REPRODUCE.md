@@ -425,6 +425,30 @@ Not checked by it: `ll_sa_hom_sig` (the record does not hold its tables), the
 dispersion, and the estimators that choose a model, which have no closed form here and
 which the section above found to move.
 
+## What the two-list interval covers when its own model is true (D183, post hoc)
+
+Every coverage figure elsewhere in this repository is a share of draws or of runs, and
+mixes how the interval behaves under its assumptions with how far the data are from
+them. `scripts/two_list_exact_coverage.py` computes the first alone. Under the model
+(two lists, each action caught by each with the same chance, independently) a table is
+one multinomial draw, so at a true count every table is listed, the interval decided on
+each, and the probabilities added. Nothing is simulated in parts 1 to 4. It reads
+`artifacts/study5/confirm.json` and `artifacts/sim_coverage.json`, edits neither, and
+writes `artifacts/robustness/two-list-exact-coverage.json` and, from it,
+`docs/TWO-LIST-EXACT-COVERAGE.md`, where the figures are. A clone reruns it:
+
+```bash
+make two-list-exact-check       # every part again; minutes
+PYTHONPATH=src uv run python scripts/two_list_exact_coverage.py --check --quick   # pins, page, part 1; seconds
+```
+
+`tests/test_two_list_exact_coverage.py` runs the quick check, holds the listing to
+`sa_hom.sa_hom` itself on every table of a small count, and holds the artifact's own
+comparison with the library (no verdict differs) and with fresh draws (part 5). The
+full `--check` is not in `make validate`. Part 5 draws tables and fits them with the
+iterated library function, so its counts may move by the stated slack on another
+machine; parts 1 to 4 are compared to six decimals.
+
 ## Two figures of D159's artifact that a BLAS kernel moves (D169, post hoc)
 
 `artifacts/robustness/study5-dependence-setaside.json` (D159) is the file one OpenBLAS
