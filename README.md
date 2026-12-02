@@ -292,6 +292,23 @@ trail is in `docs/DECISIONS.md` (D44–D54, D61–D73, D92–D95).
   changes, and the choice of interval is the owner's. Figures:
   `docs/TWO-LIST-ALT-INTERVALS.md` (D208).
 
+- **Blocks, bursts and a class both lists lose; and one sentence of the dependence page,
+  read again.** Post hoc, no criterion. `docs/TWO-LIST-DEPENDENCE.md` says under "Not
+  shown" that blocks and bursts are not listed, and ends its second part by saying that
+  dependence of the size study 5's record shows does not by itself put the model's
+  figures where the runs' shares are. Both were so when that page was written, and the
+  page is not edited. A later page lists them: a burst or blocks in the first list alone
+  move the intervals little while the lists are independent; blocks in both lists, or a
+  small class of action both lists miss, put every interval listed under the bar as
+  undercounts, and `union_bound` covers in every world listed. It also takes the scored
+  runs one by one, each with its own margins, where the earlier sentence is of one world
+  at the average rates: so taken, the plain Chapman interval's count of covered runs is
+  below its range at independence, and the counts are inside their ranges at a small
+  odds ratio above one that the record's own interval holds, as it holds one. A count
+  inside a range is not evidence for the model that gave the range, and why the recorded
+  dispersion is above one in every scored run is stated there as not explained. No
+  estimator, table or verdict changes. Figures: `docs/TWO-LIST-BLOCKS-MNAR.md` (D209).
+
 ## Layout
 
 - `src/lacuna/sim.py`: capture-history simulator across the threat ladder
@@ -349,7 +366,6 @@ What can be rerun from a clone, and what it needs:
 | `uv run python scripts/study5_exact_profile.py --check` | the registered estimator's interval on every scored run of study 5, from the sealed tables and the model's closed form, compared with the sealed one (D153) | `uv`; no key, no network, no archive |
 | `make two-list-exact-check` | what the two-list interval covers when its own model is true, every table listed and nothing simulated, beside study 5's runs and the simulator's scenarios (D183, post hoc; `docs/TWO-LIST-EXACT-COVERAGE.md`) | `uv`; no key, no network, no archive |
 | `make two-list-exact-surface-check` | that the README's limitation on the two-list interval and point 5 of `docs/SIM-FINDINGS.md` are what that record gives, figure for figure (D192, post hoc) | `uv`; no key, no network, no archive |
-
 | `make two-list-dependence-check` | what those intervals and the floor cover when the two lists are not independent: an odds ratio between them, loss that depends on the action, the simulator's dependent scenarios; every table listed and nothing simulated (D193, post hoc; `docs/TWO-LIST-DEPENDENCE.md`) | `uv`; no key, no network, no archive |
 | `make two-list-alt-intervals-check` | whether other two-list intervals (the hypergeometric test inverted, its mid-p form, two Bayesian ones) or a wider cutoff reach nominal where `anchor_g1` does not, with the model true: every table listed, then seeded draws for the widths; none is in the library and none is adopted (D208, post hoc; `docs/TWO-LIST-ALT-INTERVALS.md`) | `uv`; no key, no network, no archive |
 | `make two-list-alt-dependence-check` | what those other intervals and a wider cutoff cover when the two lists depend on each other (an odds ratio between them at three true counts, the simulator's dependent scenarios), beside the floor: every table listed, exact widths at one small count, then seeded draws; none is adopted (D222, post hoc; `docs/TWO-LIST-ALT-DEPENDENCE.md`) | `uv`; no key, no network, no archive |

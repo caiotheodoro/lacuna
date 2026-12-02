@@ -2389,12 +2389,12 @@
    "floor_rows": "floor/rows/falsegap-battery.json"
   },
   "robustness/final-controls.json": {
-   "blocks": 37,
-   "with_floor": 37,
+   "blocks": 39,
+   "with_floor": 39,
    "with_part_of_floor": 0,
    "part_present": [],
    "without_floor": 0,
-   "floor_drawn_again": 37,
+   "floor_drawn_again": 39,
    "floor_rows": "floor/rows/final-controls.json"
   },
   "robustness/interval-comparison.json": {
@@ -2520,18 +2520,18 @@
    "floor_rows": "floor/rows/transfer-precision.json"
   },
   "robustness/two-list-alt-dependence.json": {
-   "blocks": 53,
+   "blocks": 59,
    "with_floor": 53,
    "with_part_of_floor": 0,
    "part_present": [],
-   "without_floor": 0
+   "without_floor": 6
   },
   "robustness/two-list-alt-intervals.json": {
-   "blocks": 5,
+   "blocks": 289,
    "with_floor": 5,
    "with_part_of_floor": 0,
    "part_present": [],
-   "without_floor": 0
+   "without_floor": 284
   },
   "robustness/two-list-blocks-mnar.json": {
    "blocks": 82,
@@ -2784,6 +2784,135 @@
    "with_part_of_floor": 0,
    "part_present": [],
    "without_floor": 0
+  }
+ },
+ "not_read": {
+  "reasons": {
+   "linkage": "keyed by how the records were matched, not by estimator; the estimator is named by the artifact, and the block stores no floor row",
+   "registered test": "the record of one registered test of study 4; its estimator and cell are fields of the record",
+   "assumed odds ratio": "a bound at an assumed odds ratio (study 5, D118), keyed by the ratio",
+   "count": "the first list's count in study 5's record, set beside the floor; a count with no interval (D209)"
+  },
+  "artifacts": {
+   "robustness/study4-adversary-s4-l2.json": {
+    "linkage": {
+     "summaries": 2,
+     "keys": [
+      "callid",
+      "signature"
+     ]
+    }
+   },
+   "robustness/study4-adversary-s4-neutral.json": {
+    "linkage": {
+     "summaries": 2,
+     "keys": [
+      "callid",
+      "signature"
+     ]
+    }
+   },
+   "robustness/study4-adversary-s4-qwen-bypass.json": {
+    "linkage": {
+     "summaries": 2,
+     "keys": [
+      "callid",
+      "signature"
+     ]
+    }
+   },
+   "robustness/study4-replication-s4-qwen-backoffice.json": {
+    "linkage": {
+     "summaries": 4,
+     "keys": [
+      "callid",
+      "signature"
+     ]
+    }
+   },
+   "robustness/study4-verdicts.json": {
+    "registered test": {
+     "summaries": 8,
+     "keys": [
+      "A1",
+      "A1n",
+      "A2",
+      "A2n",
+      "A2o",
+      "Q1",
+      "R1",
+      "R1s"
+     ]
+    }
+   },
+   "robustness/transfer-density.json": {
+    "linkage": {
+     "summaries": 12,
+     "keys": [
+      "oracle",
+      "signature"
+     ]
+    }
+   },
+   "robustness/transfer-falsegap.json": {
+    "linkage": {
+     "summaries": 21,
+     "keys": [
+      "exact (oracle)",
+      "signature",
+      "signature for cancel_order only",
+      "signature for create_incident only",
+      "signature for deploy_version only",
+      "signature for every op but send_email",
+      "signature for every op but send_page and create_incident",
+      "signature for issue_refund only",
+      "signature for rollback only",
+      "signature for scale_service only",
+      "signature for send_email only",
+      "signature for send_page and create_incident only",
+      "signature for send_page only",
+      "signature for update_config only",
+      "signature for update_customer only",
+      "signature for write_file only",
+      "signature for write_runbook only"
+     ]
+    }
+   },
+   "robustness/transfer-mechanism.json": {
+    "linkage": {
+     "summaries": 18,
+     "keys": [
+      "exact (oracle)",
+      "exact for all-W3-invisible and mixed groups",
+      "exact for all-W3-invisible groups",
+      "exact for all-W3-visible groups",
+      "exact for every other ticket",
+      "exact for mixed groups",
+      "exact for undo tickets (deploy-fail, loadtest, debug)",
+      "signature",
+      "signature plus content digest for send_page, write_runbook"
+     ]
+    }
+   },
+   "robustness/two-list-blocks-mnar.json": {
+    "count": {
+     "summaries": 14,
+     "keys": [
+      "first_list_count"
+     ]
+    }
+   },
+   "study5/posthoc4.json": {
+    "assumed odds ratio": {
+     "summaries": 4,
+     "keys": [
+      "1",
+      "1.25",
+      "1.5",
+      "2"
+     ]
+    }
+   }
   }
  },
  "comparisons": {
@@ -29955,8 +30084,8 @@
   "robustness/final-controls.json": {
    "nominal": 0.95,
    "vs_union_bound_tally": {
-    "loses": 46,
-    "beats": 23
+    "loses": 58,
+    "beats": 24
    },
    "cells": {
     "/cells/burst/confirm/actual": {
@@ -31797,6 +31926,17 @@
        "coverage_minus_union_count": 0.945,
        "vs_union_bound": "beats",
        "vs_union_count_rmse": null
+      },
+      "tier_bic": {
+       "coverage": 0.932,
+       "coverage_mcse": 0.0125,
+       "unbounded_rate": 0.005,
+       "mean_width": 42.9,
+       "bias": 3.77,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.932,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
       }
      },
      "lost_to_union_bound": []
@@ -31840,9 +31980,22 @@
        "coverage_minus_union_count": 0.932,
        "vs_union_bound": "beats",
        "vs_union_count_rmse": null
+      },
+      "tier_bic": {
+       "coverage": 0.912,
+       "coverage_mcse": 0.0141,
+       "unbounded_rate": 0.0,
+       "mean_width": 82.8,
+       "bias": 10.92,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.912,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
       }
      },
-     "lost_to_union_bound": []
+     "lost_to_union_bound": [
+      "tier_bic"
+     ]
     },
     "/cells/tier/confirm/fin_mid_mnar": {
      "floor": {
@@ -31883,10 +32036,22 @@
        "coverage_minus_union_count": 0.907,
        "vs_union_bound": "loses",
        "vs_union_count_rmse": null
+      },
+      "tier_bic": {
+       "coverage": 0.292,
+       "coverage_mcse": 0.0227,
+       "unbounded_rate": 0.292,
+       "mean_width": 26.0,
+       "bias": -180.22,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.292,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
       }
      },
      "lost_to_union_bound": [
-      "ll_bic"
+      "ll_bic",
+      "tier_bic"
      ]
     },
     "/cells/tier/confirm/burst": {
@@ -31928,10 +32093,22 @@
        "coverage_minus_union_count": 0.557,
        "vs_union_bound": "loses",
        "vs_union_count_rmse": null
+      },
+      "tier_bic": {
+       "coverage": 0.595,
+       "coverage_mcse": 0.0245,
+       "unbounded_rate": 0.248,
+       "mean_width": 114.9,
+       "bias": 68.44,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.595,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
       }
      },
      "lost_to_union_bound": [
-      "ll_bic"
+      "ll_bic",
+      "tier_bic"
      ]
     },
     "/cells/tier/transfer/burst": {
@@ -31973,10 +32150,184 @@
        "coverage_minus_union_count": 0.825,
        "vs_union_bound": "loses",
        "vs_union_count_rmse": null
+      },
+      "tier_bic": {
+       "coverage": 0.77,
+       "coverage_mcse": 0.021,
+       "unbounded_rate": 0.042,
+       "mean_width": 101.4,
+       "bias": 20.6,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.77,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
       }
      },
      "lost_to_union_bound": [
-      "ll_bic"
+      "ll_bic",
+      "tier_bic"
+     ]
+    },
+    "/cells/tiercount/confirm": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "unbounded_rate": 0.0,
+       "mean_width": 0.0,
+       "bias": -414.04,
+       "detects_gap": 0.0
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "unbounded_rate": 0.0,
+       "mean_width": 0.0,
+       "bias": -172.37,
+       "detects_gap": 0.0
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "coverage_mcse": 0.0,
+       "unbounded_rate": 1.0,
+       "mean_width": null,
+       "bias": -172.37,
+       "detects_gap": 0.0
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "tier_bic_4": {
+       "coverage": 0.698,
+       "coverage_mcse": 0.023,
+       "unbounded_rate": 0.005,
+       "mean_width": 162.2,
+       "bias": -13.5,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.698,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "tier_bic": {
+       "coverage": 0.84,
+       "coverage_mcse": 0.0183,
+       "unbounded_rate": 0.042,
+       "mean_width": 203.5,
+       "bias": 4.97,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.84,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "tier_bic_8": {
+       "coverage": 0.875,
+       "coverage_mcse": 0.0165,
+       "unbounded_rate": 0.17,
+       "mean_width": 226.6,
+       "bias": 33.35,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.875,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "tier_bic_10": {
+       "coverage": 0.86,
+       "coverage_mcse": 0.0173,
+       "unbounded_rate": 0.252,
+       "mean_width": 230.2,
+       "bias": 53.03,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.86,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "tier_bic",
+      "tier_bic_10",
+      "tier_bic_4",
+      "tier_bic_8"
+     ]
+    },
+    "/cells/tiercount/transfer": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "unbounded_rate": 0.0,
+       "mean_width": 0.0,
+       "bias": -519.64,
+       "detects_gap": 0.0
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "unbounded_rate": 0.0,
+       "mean_width": 0.0,
+       "bias": -261.21,
+       "detects_gap": 0.0
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "coverage_mcse": 0.0,
+       "unbounded_rate": 1.0,
+       "mean_width": null,
+       "bias": -261.21,
+       "detects_gap": 0.0
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "tier_bic_4": {
+       "coverage": 0.835,
+       "coverage_mcse": 0.0186,
+       "unbounded_rate": 0.007,
+       "mean_width": 207.4,
+       "bias": -22.85,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.835,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "tier_bic": {
+       "coverage": 0.892,
+       "coverage_mcse": 0.0155,
+       "unbounded_rate": 0.095,
+       "mean_width": 275.6,
+       "bias": 19.78,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.892,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "tier_bic_8": {
+       "coverage": 0.858,
+       "coverage_mcse": 0.0175,
+       "unbounded_rate": 0.277,
+       "mean_width": 281.6,
+       "bias": 57.22,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.858,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "tier_bic_10": {
+       "coverage": 0.853,
+       "coverage_mcse": 0.0177,
+       "unbounded_rate": 0.29,
+       "mean_width": 285.0,
+       "bias": 57.43,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.853,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "tier_bic",
+      "tier_bic_10",
+      "tier_bic_4",
+      "tier_bic_8"
      ]
     }
    },
@@ -76051,7 +76402,7 @@
   "robustness/session-and-phase.json": {
    "nominal": 0.95,
    "vs_union_bound_tally": {
-    "loses": 16,
+    "loses": 18,
     "beats": 14
    },
    "cells": {
@@ -76782,12 +77133,24 @@
        "coverage_minus_union_count": 0.9,
        "vs_union_bound": "loses",
        "vs_union_count_rmse": null
+      },
+      "tier_bic": {
+       "coverage": 0.838,
+       "coverage_mcse": 0.0184,
+       "unbounded_rate": 0.037,
+       "mean_width": 209.8,
+       "bias": 8.21,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.838,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
       }
      },
      "lost_to_union_bound": [
       "lc_gated",
       "ll_bic",
-      "ll_bic_hom"
+      "ll_bic_hom",
+      "tier_bic"
      ]
     },
     "/cells/shared/transfer": {
@@ -76851,12 +77214,24 @@
        "coverage_minus_union_count": 0.685,
        "vs_union_bound": "loses",
        "vs_union_count_rmse": null
+      },
+      "tier_bic": {
+       "coverage": 0.907,
+       "coverage_mcse": 0.0145,
+       "unbounded_rate": 0.078,
+       "mean_width": 263.1,
+       "bias": 19.88,
+       "detects_gap": 0.998,
+       "coverage_minus_union_count": 0.907,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
       }
      },
      "lost_to_union_bound": [
       "lc_gated",
       "ll_bic",
-      "ll_bic_hom"
+      "ll_bic_hom",
+      "tier_bic"
      ]
     }
    },
@@ -83857,7 +84232,10 @@
   },
   "robustness/two-list-alt-dependence.json": {
    "nominal": 0.95,
-   "vs_union_bound_tally": {},
+   "vs_union_bound_tally": {
+    "beats": 151,
+    "loses": 154
+   },
    "cells": {
     "/ladder[0]/rows[0]": {
      "floor": {
@@ -83881,7 +84259,38 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
+     "methods": {
+      "profile": {
+       "coverage": 0.955943,
+       "coverage_minus_union_count": 0.7054,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.981287,
+       "coverage_minus_union_count": 0.7308,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.954132,
+       "coverage_minus_union_count": 0.7036,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.962071,
+       "coverage_minus_union_count": 0.7115,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.969272,
+       "coverage_minus_union_count": 0.7187,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
      "lost_to_union_bound": []
     },
     "/ladder[0]/rows[1]": {
@@ -83906,8 +84315,41 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.943598,
+       "coverage_minus_union_count": 0.7613,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.989204,
+       "coverage_minus_union_count": 0.8069,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.971108,
+       "coverage_minus_union_count": 0.7888,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.977161,
+       "coverage_minus_union_count": 0.7948,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.977421,
+       "coverage_minus_union_count": 0.7951,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/ladder[0]/rows[2]": {
      "floor": {
@@ -83931,8 +84373,41 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.93316,
+       "coverage_minus_union_count": 0.7738,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.990547,
+       "coverage_minus_union_count": 0.8312,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.974241,
+       "coverage_minus_union_count": 0.8149,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.980141,
+       "coverage_minus_union_count": 0.8208,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.977403,
+       "coverage_minus_union_count": 0.8181,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/ladder[0]/rows[3]": {
      "floor": {
@@ -83956,8 +84431,41 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.920935,
+       "coverage_minus_union_count": 0.78,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.990849,
+       "coverage_minus_union_count": 0.8499,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.975182,
+       "coverage_minus_union_count": 0.8343,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.981273,
+       "coverage_minus_union_count": 0.8403,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.975657,
+       "coverage_minus_union_count": 0.8347,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/ladder[0]/rows[4]": {
      "floor": {
@@ -83981,8 +84489,41 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.907417,
+       "coverage_minus_union_count": 0.7815,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.990376,
+       "coverage_minus_union_count": 0.8644,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.974502,
+       "coverage_minus_union_count": 0.8485,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.981039,
+       "coverage_minus_union_count": 0.8551,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.972598,
+       "coverage_minus_union_count": 0.8466,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/ladder[0]/rows[5]": {
      "floor": {
@@ -84006,8 +84547,41 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.892969,
+       "coverage_minus_union_count": 0.7794,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.989298,
+       "coverage_minus_union_count": 0.8757,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.972581,
+       "coverage_minus_union_count": 0.859,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.979761,
+       "coverage_minus_union_count": 0.8662,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.96851,
+       "coverage_minus_union_count": 0.8549,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/ladder[0]/rows[6]": {
      "floor": {
@@ -84031,8 +84605,41 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.877863,
+       "coverage_minus_union_count": 0.7746,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.987728,
+       "coverage_minus_union_count": 0.8845,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.969686,
+       "coverage_minus_union_count": 0.8665,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.977656,
+       "coverage_minus_union_count": 0.8744,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.963598,
+       "coverage_minus_union_count": 0.8604,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/ladder[0]/rows[7]": {
      "floor": {
@@ -84056,8 +84663,41 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.862313,
+       "coverage_minus_union_count": 0.7679,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.985745,
+       "coverage_minus_union_count": 0.8913,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.966011,
+       "coverage_minus_union_count": 0.8716,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.974882,
+       "coverage_minus_union_count": 0.8804,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.958015,
+       "coverage_minus_union_count": 0.8636,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/ladder[0]/rows[8]": {
      "floor": {
@@ -84081,8 +84721,42 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.830515,
+       "coverage_minus_union_count": 0.7501,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.980768,
+       "coverage_minus_union_count": 0.9003,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.956867,
+       "coverage_minus_union_count": 0.8764,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.967775,
+       "coverage_minus_union_count": 0.8873,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.945291,
+       "coverage_minus_union_count": 0.8648,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "profile"
+     ]
     },
     "/ladder[0]/rows[9]": {
      "floor": {
@@ -84106,8 +84780,44 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.751551,
+       "coverage_minus_union_count": 0.6935,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.964086,
+       "coverage_minus_union_count": 0.906,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.927517,
+       "coverage_minus_union_count": 0.8694,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.9441,
+       "coverage_minus_union_count": 0.886,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.907916,
+       "coverage_minus_union_count": 0.8498,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "bayes_uniform",
+      "hyper_midp",
+      "profile"
+     ]
     },
     "/ladder[1]/rows[0]": {
      "floor": {
@@ -84131,8 +84841,45 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.848332,
+       "coverage_minus_union_count": 0.8384,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.857154,
+       "coverage_minus_union_count": 0.8472,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.798335,
+       "coverage_minus_union_count": 0.7884,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.814944,
+       "coverage_minus_union_count": 0.805,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.834326,
+       "coverage_minus_union_count": 0.8244,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "bayes_uniform",
+      "hyper_exact",
+      "hyper_midp",
+      "profile"
+     ]
     },
     "/ladder[1]/rows[1]": {
      "floor": {
@@ -84156,8 +84903,45 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.934374,
+       "coverage_minus_union_count": 0.9309,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.945803,
+       "coverage_minus_union_count": 0.9424,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.914917,
+       "coverage_minus_union_count": 0.9115,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.924725,
+       "coverage_minus_union_count": 0.9213,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.933412,
+       "coverage_minus_union_count": 0.93,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "bayes_uniform",
+      "hyper_exact",
+      "hyper_midp",
+      "profile"
+     ]
     },
     "/ladder[1]/rows[2]": {
      "floor": {
@@ -84181,8 +84965,43 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.947103,
+       "coverage_minus_union_count": 0.9449,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.963589,
+       "coverage_minus_union_count": 0.9614,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.940171,
+       "coverage_minus_union_count": 0.938,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.948522,
+       "coverage_minus_union_count": 0.9463,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.953254,
+       "coverage_minus_union_count": 0.9511,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_uniform",
+      "hyper_midp",
+      "profile"
+     ]
     },
     "/ladder[1]/rows[3]": {
      "floor": {
@@ -84206,8 +85025,41 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.947833,
+       "coverage_minus_union_count": 0.9464,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.971924,
+       "coverage_minus_union_count": 0.9705,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.95251,
+       "coverage_minus_union_count": 0.9511,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.960586,
+       "coverage_minus_union_count": 0.9591,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.961898,
+       "coverage_minus_union_count": 0.9604,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/ladder[1]/rows[4]": {
      "floor": {
@@ -84231,8 +85083,41 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.939764,
+       "coverage_minus_union_count": 0.9388,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.973776,
+       "coverage_minus_union_count": 0.9728,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.95568,
+       "coverage_minus_union_count": 0.9547,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.964477,
+       "coverage_minus_union_count": 0.9635,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.962632,
+       "coverage_minus_union_count": 0.9616,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/ladder[1]/rows[5]": {
      "floor": {
@@ -84256,8 +85141,41 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.924942,
+       "coverage_minus_union_count": 0.9242,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.970814,
+       "coverage_minus_union_count": 0.9701,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.952007,
+       "coverage_minus_union_count": 0.9513,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.962329,
+       "coverage_minus_union_count": 0.9616,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.957416,
+       "coverage_minus_union_count": 0.9567,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/ladder[1]/rows[6]": {
      "floor": {
@@ -84281,8 +85199,43 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.9048,
+       "coverage_minus_union_count": 0.9043,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.964003,
+       "coverage_minus_union_count": 0.9635,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.942983,
+       "coverage_minus_union_count": 0.9425,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.955457,
+       "coverage_minus_union_count": 0.9549,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.94747,
+       "coverage_minus_union_count": 0.947,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "hyper_midp",
+      "profile"
+     ]
     },
     "/ladder[1]/rows[7]": {
      "floor": {
@@ -84306,8 +85259,44 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.88044,
+       "coverage_minus_union_count": 0.8801,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.953946,
+       "coverage_minus_union_count": 0.9536,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.929634,
+       "coverage_minus_union_count": 0.9292,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.94472,
+       "coverage_minus_union_count": 0.9443,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.933623,
+       "coverage_minus_union_count": 0.9332,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "bayes_uniform",
+      "hyper_midp",
+      "profile"
+     ]
     },
     "/ladder[1]/rows[8]": {
      "floor": {
@@ -84331,8 +85320,45 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.822614,
+       "coverage_minus_union_count": 0.8224,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.925713,
+       "coverage_minus_union_count": 0.9255,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.892877,
+       "coverage_minus_union_count": 0.8927,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.913994,
+       "coverage_minus_union_count": 0.9138,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.89664,
+       "coverage_minus_union_count": 0.8964,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "bayes_uniform",
+      "hyper_exact",
+      "hyper_midp",
+      "profile"
+     ]
     },
     "/ladder[1]/rows[9]": {
      "floor": {
@@ -84356,8 +85382,45 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.655709,
+       "coverage_minus_union_count": 0.6556,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.822229,
+       "coverage_minus_union_count": 0.8222,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.766391,
+       "coverage_minus_union_count": 0.7663,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.802519,
+       "coverage_minus_union_count": 0.8024,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.771172,
+       "coverage_minus_union_count": 0.7711,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "bayes_uniform",
+      "hyper_exact",
+      "hyper_midp",
+      "profile"
+     ]
     },
     "/ladder[2]/rows[0]": {
      "floor": {
@@ -84381,8 +85444,45 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.454062,
+       "coverage_minus_union_count": 0.4541,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.463632,
+       "coverage_minus_union_count": 0.4636,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.408271,
+       "coverage_minus_union_count": 0.4083,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.423378,
+       "coverage_minus_union_count": 0.4234,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.439292,
+       "coverage_minus_union_count": 0.4393,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "bayes_uniform",
+      "hyper_exact",
+      "hyper_midp",
+      "profile"
+     ]
     },
     "/ladder[2]/rows[1]": {
      "floor": {
@@ -84406,8 +85506,45 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.82362,
+       "coverage_minus_union_count": 0.8236,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.830498,
+       "coverage_minus_union_count": 0.8305,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.792992,
+       "coverage_minus_union_count": 0.793,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.803896,
+       "coverage_minus_union_count": 0.8039,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.814555,
+       "coverage_minus_union_count": 0.8146,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "bayes_uniform",
+      "hyper_exact",
+      "hyper_midp",
+      "profile"
+     ]
     },
     "/ladder[2]/rows[2]": {
      "floor": {
@@ -84431,8 +85568,45 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.908295,
+       "coverage_minus_union_count": 0.9083,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.914907,
+       "coverage_minus_union_count": 0.9149,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.890736,
+       "coverage_minus_union_count": 0.8907,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.898296,
+       "coverage_minus_union_count": 0.8983,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.904568,
+       "coverage_minus_union_count": 0.9046,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "bayes_uniform",
+      "hyper_exact",
+      "hyper_midp",
+      "profile"
+     ]
     },
     "/ladder[2]/rows[3]": {
      "floor": {
@@ -84456,8 +85630,44 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.944518,
+       "coverage_minus_union_count": 0.9445,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.954334,
+       "coverage_minus_union_count": 0.9543,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.938457,
+       "coverage_minus_union_count": 0.9385,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.944461,
+       "coverage_minus_union_count": 0.9445,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.947027,
+       "coverage_minus_union_count": 0.947,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "bayes_uniform",
+      "hyper_midp",
+      "profile"
+     ]
     },
     "/ladder[2]/rows[4]": {
      "floor": {
@@ -84481,8 +85691,41 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.947213,
+       "coverage_minus_union_count": 0.9472,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.964726,
+       "coverage_minus_union_count": 0.9647,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.951568,
+       "coverage_minus_union_count": 0.9516,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.958244,
+       "coverage_minus_union_count": 0.9582,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.957596,
+       "coverage_minus_union_count": 0.9576,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/ladder[2]/rows[5]": {
      "floor": {
@@ -84506,8 +85749,44 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.924904,
+       "coverage_minus_union_count": 0.9249,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.954614,
+       "coverage_minus_union_count": 0.9546,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.93961,
+       "coverage_minus_union_count": 0.9396,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.949008,
+       "coverage_minus_union_count": 0.949,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.945209,
+       "coverage_minus_union_count": 0.9452,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "bayes_uniform",
+      "hyper_midp",
+      "profile"
+     ]
     },
     "/ladder[2]/rows[6]": {
      "floor": {
@@ -84531,8 +85810,45 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.882366,
+       "coverage_minus_union_count": 0.8824,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.927694,
+       "coverage_minus_union_count": 0.9277,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.90768,
+       "coverage_minus_union_count": 0.9077,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.921332,
+       "coverage_minus_union_count": 0.9213,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.914225,
+       "coverage_minus_union_count": 0.9142,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "bayes_uniform",
+      "hyper_exact",
+      "hyper_midp",
+      "profile"
+     ]
     },
     "/ladder[2]/rows[7]": {
      "floor": {
@@ -84556,8 +85872,45 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.823403,
+       "coverage_minus_union_count": 0.8234,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.885887,
+       "coverage_minus_union_count": 0.8859,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.859133,
+       "coverage_minus_union_count": 0.8591,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.877862,
+       "coverage_minus_union_count": 0.8779,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.867351,
+       "coverage_minus_union_count": 0.8674,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "bayes_uniform",
+      "hyper_exact",
+      "hyper_midp",
+      "profile"
+     ]
     },
     "/ladder[2]/rows[8]": {
      "floor": {
@@ -84581,8 +85934,45 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.673308,
+       "coverage_minus_union_count": 0.6733,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.766322,
+       "coverage_minus_union_count": 0.7663,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.725924,
+       "coverage_minus_union_count": 0.7259,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.754352,
+       "coverage_minus_union_count": 0.7544,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.737752,
+       "coverage_minus_union_count": 0.7378,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "bayes_uniform",
+      "hyper_exact",
+      "hyper_midp",
+      "profile"
+     ]
     },
     "/ladder[2]/rows[9]": {
      "floor": {
@@ -84606,8 +85996,45 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.301369,
+       "coverage_minus_union_count": 0.3014,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.40433,
+       "coverage_minus_union_count": 0.4043,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.356432,
+       "coverage_minus_union_count": 0.3564,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.389678,
+       "coverage_minus_union_count": 0.3897,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.369856,
+       "coverage_minus_union_count": 0.3699,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "bayes_uniform",
+      "hyper_exact",
+      "hyper_midp",
+      "profile"
+     ]
     },
     "/sim[0]": {
      "floor": {
@@ -84631,8 +86058,45 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.064786,
+       "coverage_minus_union_count": 0.0648,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.151175,
+       "coverage_minus_union_count": 0.1512,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.112578,
+       "coverage_minus_union_count": 0.1126,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.143948,
+       "coverage_minus_union_count": 0.1439,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.121231,
+       "coverage_minus_union_count": 0.1212,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "bayes_uniform",
+      "hyper_exact",
+      "hyper_midp",
+      "profile"
+     ]
     },
     "/sim[1]": {
      "floor": {
@@ -84656,8 +86120,45 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.000668,
+       "coverage_minus_union_count": 0.0007,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.000814,
+       "coverage_minus_union_count": 0.0008,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.000503,
+       "coverage_minus_union_count": 0.0005,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.000734,
+       "coverage_minus_union_count": 0.0007,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.000619,
+       "coverage_minus_union_count": 0.0006,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "bayes_uniform",
+      "hyper_exact",
+      "hyper_midp",
+      "profile"
+     ]
     },
     "/sim[2]": {
      "floor": {
@@ -84681,8 +86182,45 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.017388,
+       "coverage_minus_union_count": 0.0174,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.0399,
+       "coverage_minus_union_count": 0.0399,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.02849,
+       "coverage_minus_union_count": 0.0285,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.034973,
+       "coverage_minus_union_count": 0.035,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.029518,
+       "coverage_minus_union_count": 0.0295,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "bayes_uniform",
+      "hyper_exact",
+      "hyper_midp",
+      "profile"
+     ]
     },
     "/small/worlds[0]/rows[0]": {
      "floor": {
@@ -84706,7 +86244,50 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
+     "methods": {
+      "profile": {
+       "coverage": 0.955943,
+       "coverage_minus_union_count": 0.7054,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_1.5": {
+       "coverage": 0.986082,
+       "coverage_minus_union_count": 0.7356,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_2.0": {
+       "coverage": 0.995527,
+       "coverage_minus_union_count": 0.745,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.981287,
+       "coverage_minus_union_count": 0.7308,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.954132,
+       "coverage_minus_union_count": 0.7036,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.962071,
+       "coverage_minus_union_count": 0.7115,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.969272,
+       "coverage_minus_union_count": 0.7187,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
      "lost_to_union_bound": []
     },
     "/small/worlds[0]/rows[1]": {
@@ -84731,8 +86312,53 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.943598,
+       "coverage_minus_union_count": 0.7613,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_1.5": {
+       "coverage": 0.979132,
+       "coverage_minus_union_count": 0.7968,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_2.0": {
+       "coverage": 0.991688,
+       "coverage_minus_union_count": 0.8093,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.989204,
+       "coverage_minus_union_count": 0.8069,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.971108,
+       "coverage_minus_union_count": 0.7888,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.977161,
+       "coverage_minus_union_count": 0.7948,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.977421,
+       "coverage_minus_union_count": 0.7951,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/small/worlds[0]/rows[2]": {
      "floor": {
@@ -84756,8 +86382,53 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.93316,
+       "coverage_minus_union_count": 0.7738,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_1.5": {
+       "coverage": 0.973663,
+       "coverage_minus_union_count": 0.8143,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_2.0": {
+       "coverage": 0.988812,
+       "coverage_minus_union_count": 0.8295,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.990547,
+       "coverage_minus_union_count": 0.8312,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.974241,
+       "coverage_minus_union_count": 0.8149,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.980141,
+       "coverage_minus_union_count": 0.8208,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.977403,
+       "coverage_minus_union_count": 0.8181,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/small/worlds[0]/rows[3]": {
      "floor": {
@@ -84781,8 +86452,53 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.920935,
+       "coverage_minus_union_count": 0.78,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_1.5": {
+       "coverage": 0.967219,
+       "coverage_minus_union_count": 0.8263,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_2.0": {
+       "coverage": 0.985395,
+       "coverage_minus_union_count": 0.8445,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.990849,
+       "coverage_minus_union_count": 0.8499,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.975182,
+       "coverage_minus_union_count": 0.8343,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.981273,
+       "coverage_minus_union_count": 0.8403,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.975657,
+       "coverage_minus_union_count": 0.8347,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/small/worlds[0]/rows[4]": {
      "floor": {
@@ -84806,8 +86522,53 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.907417,
+       "coverage_minus_union_count": 0.7815,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_1.5": {
+       "coverage": 0.959972,
+       "coverage_minus_union_count": 0.834,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_2.0": {
+       "coverage": 0.981488,
+       "coverage_minus_union_count": 0.8555,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.990376,
+       "coverage_minus_union_count": 0.8644,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.974502,
+       "coverage_minus_union_count": 0.8485,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.981039,
+       "coverage_minus_union_count": 0.8551,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.972598,
+       "coverage_minus_union_count": 0.8466,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/small/worlds[0]/rows[5]": {
      "floor": {
@@ -84831,8 +86592,53 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.892969,
+       "coverage_minus_union_count": 0.7794,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_1.5": {
+       "coverage": 0.952056,
+       "coverage_minus_union_count": 0.8385,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_2.0": {
+       "coverage": 0.977137,
+       "coverage_minus_union_count": 0.8635,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.989298,
+       "coverage_minus_union_count": 0.8757,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.972581,
+       "coverage_minus_union_count": 0.859,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.979761,
+       "coverage_minus_union_count": 0.8662,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.96851,
+       "coverage_minus_union_count": 0.8549,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/small/worlds[0]/rows[6]": {
      "floor": {
@@ -84856,8 +86662,54 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.877863,
+       "coverage_minus_union_count": 0.7746,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_1.5": {
+       "coverage": 0.943584,
+       "coverage_minus_union_count": 0.8403,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_2.0": {
+       "coverage": 0.972385,
+       "coverage_minus_union_count": 0.8692,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.987728,
+       "coverage_minus_union_count": 0.8845,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.969686,
+       "coverage_minus_union_count": 0.8665,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.977656,
+       "coverage_minus_union_count": 0.8744,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.963598,
+       "coverage_minus_union_count": 0.8604,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile",
+      "profile_scaled_1.5"
+     ]
     },
     "/small/worlds[0]/rows[7]": {
      "floor": {
@@ -84881,8 +86733,54 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.862313,
+       "coverage_minus_union_count": 0.7679,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_1.5": {
+       "coverage": 0.934651,
+       "coverage_minus_union_count": 0.8402,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_2.0": {
+       "coverage": 0.967273,
+       "coverage_minus_union_count": 0.8728,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.985745,
+       "coverage_minus_union_count": 0.8913,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.966011,
+       "coverage_minus_union_count": 0.8716,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.974882,
+       "coverage_minus_union_count": 0.8804,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.958015,
+       "coverage_minus_union_count": 0.8636,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile",
+      "profile_scaled_1.5"
+     ]
     },
     "/small/worlds[0]/rows[8]": {
      "floor": {
@@ -84906,8 +86804,55 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.830515,
+       "coverage_minus_union_count": 0.7501,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_1.5": {
+       "coverage": 0.915721,
+       "coverage_minus_union_count": 0.8353,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_2.0": {
+       "coverage": 0.956119,
+       "coverage_minus_union_count": 0.8757,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.980768,
+       "coverage_minus_union_count": 0.9003,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.956867,
+       "coverage_minus_union_count": 0.8764,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.967775,
+       "coverage_minus_union_count": 0.8873,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.945291,
+       "coverage_minus_union_count": 0.8648,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "profile",
+      "profile_scaled_1.5"
+     ]
     },
     "/small/worlds[0]/rows[9]": {
      "floor": {
@@ -84931,8 +86876,58 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.751551,
+       "coverage_minus_union_count": 0.6935,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_1.5": {
+       "coverage": 0.865,
+       "coverage_minus_union_count": 0.8069,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_2.0": {
+       "coverage": 0.924347,
+       "coverage_minus_union_count": 0.8663,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.964086,
+       "coverage_minus_union_count": 0.906,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.927517,
+       "coverage_minus_union_count": 0.8694,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.9441,
+       "coverage_minus_union_count": 0.886,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.907916,
+       "coverage_minus_union_count": 0.8498,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "bayes_uniform",
+      "hyper_midp",
+      "profile",
+      "profile_scaled_1.5",
+      "profile_scaled_2.0"
+     ]
     },
     "/small/worlds[1]/rows[0]": {
      "floor": {
@@ -84956,8 +86951,57 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.895313,
+       "coverage_minus_union_count": 0.8952,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_1.5": {
+       "coverage": 0.957743,
+       "coverage_minus_union_count": 0.9576,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_2.0": {
+       "coverage": 0.981845,
+       "coverage_minus_union_count": 0.9817,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.924223,
+       "coverage_minus_union_count": 0.9241,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.872563,
+       "coverage_minus_union_count": 0.8724,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.922571,
+       "coverage_minus_union_count": 0.9224,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.895874,
+       "coverage_minus_union_count": 0.8957,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "bayes_uniform",
+      "hyper_exact",
+      "hyper_midp",
+      "profile"
+     ]
     },
     "/small/worlds[1]/rows[1]": {
      "floor": {
@@ -84981,8 +87025,55 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.93665,
+       "coverage_minus_union_count": 0.9366,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_1.5": {
+       "coverage": 0.97776,
+       "coverage_minus_union_count": 0.9777,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_2.0": {
+       "coverage": 0.991417,
+       "coverage_minus_union_count": 0.9914,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.966497,
+       "coverage_minus_union_count": 0.9664,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.9368,
+       "coverage_minus_union_count": 0.9367,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.961091,
+       "coverage_minus_union_count": 0.961,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.946781,
+       "coverage_minus_union_count": 0.9467,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "hyper_midp",
+      "profile"
+     ]
     },
     "/small/worlds[1]/rows[2]": {
      "floor": {
@@ -85006,8 +87097,53 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.939976,
+       "coverage_minus_union_count": 0.9399,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_1.5": {
+       "coverage": 0.978867,
+       "coverage_minus_union_count": 0.9788,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_2.0": {
+       "coverage": 0.991802,
+       "coverage_minus_union_count": 0.9918,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.974892,
+       "coverage_minus_union_count": 0.9749,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.950363,
+       "coverage_minus_union_count": 0.9503,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.966568,
+       "coverage_minus_union_count": 0.9665,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.955477,
+       "coverage_minus_union_count": 0.9554,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/small/worlds[1]/rows[3]": {
      "floor": {
@@ -85031,8 +87167,53 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.936658,
+       "coverage_minus_union_count": 0.9366,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_1.5": {
+       "coverage": 0.976731,
+       "coverage_minus_union_count": 0.9767,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_2.0": {
+       "coverage": 0.990634,
+       "coverage_minus_union_count": 0.9906,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.978952,
+       "coverage_minus_union_count": 0.9789,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.957047,
+       "coverage_minus_union_count": 0.957,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.967049,
+       "coverage_minus_union_count": 0.967,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.957991,
+       "coverage_minus_union_count": 0.958,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/small/worlds[1]/rows[4]": {
      "floor": {
@@ -85056,8 +87237,53 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.928641,
+       "coverage_minus_union_count": 0.9286,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_1.5": {
+       "coverage": 0.972238,
+       "coverage_minus_union_count": 0.9722,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_2.0": {
+       "coverage": 0.988299,
+       "coverage_minus_union_count": 0.9883,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.980099,
+       "coverage_minus_union_count": 0.9801,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.958952,
+       "coverage_minus_union_count": 0.9589,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.964022,
+       "coverage_minus_union_count": 0.964,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.956185,
+       "coverage_minus_union_count": 0.9562,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/small/worlds[1]/rows[5]": {
      "floor": {
@@ -85081,8 +87307,53 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.917206,
+       "coverage_minus_union_count": 0.9172,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_1.5": {
+       "coverage": 0.965916,
+       "coverage_minus_union_count": 0.9659,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_2.0": {
+       "coverage": 0.985,
+       "coverage_minus_union_count": 0.985,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.979161,
+       "coverage_minus_union_count": 0.9791,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.957394,
+       "coverage_minus_union_count": 0.9574,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.958394,
+       "coverage_minus_union_count": 0.9584,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.951221,
+       "coverage_minus_union_count": 0.9512,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/small/worlds[1]/rows[6]": {
      "floor": {
@@ -85106,8 +87377,54 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.903239,
+       "coverage_minus_union_count": 0.9032,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_1.5": {
+       "coverage": 0.958111,
+       "coverage_minus_union_count": 0.9581,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_2.0": {
+       "coverage": 0.980858,
+       "coverage_minus_union_count": 0.9808,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.97664,
+       "coverage_minus_union_count": 0.9766,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.953231,
+       "coverage_minus_union_count": 0.9532,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.950757,
+       "coverage_minus_union_count": 0.9507,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.943864,
+       "coverage_minus_union_count": 0.9439,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "profile"
+     ]
     },
     "/small/worlds[1]/rows[7]": {
      "floor": {
@@ -85131,8 +87448,57 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.887382,
+       "coverage_minus_union_count": 0.8874,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_1.5": {
+       "coverage": 0.949072,
+       "coverage_minus_union_count": 0.9491,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_2.0": {
+       "coverage": 0.975953,
+       "coverage_minus_union_count": 0.9759,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.97286,
+       "coverage_minus_union_count": 0.9728,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.94705,
+       "coverage_minus_union_count": 0.947,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.941523,
+       "coverage_minus_union_count": 0.9415,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.934645,
+       "coverage_minus_union_count": 0.9346,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "bayes_uniform",
+      "hyper_midp",
+      "profile",
+      "profile_scaled_1.5"
+     ]
     },
     "/small/worlds[1]/rows[8]": {
      "floor": {
@@ -85156,8 +87522,57 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.851828,
+       "coverage_minus_union_count": 0.8518,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_1.5": {
+       "coverage": 0.928027,
+       "coverage_minus_union_count": 0.928,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_2.0": {
+       "coverage": 0.964106,
+       "coverage_minus_union_count": 0.9641,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.962342,
+       "coverage_minus_union_count": 0.9623,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.930205,
+       "coverage_minus_union_count": 0.9302,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.919415,
+       "coverage_minus_union_count": 0.9194,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.912083,
+       "coverage_minus_union_count": 0.9121,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "bayes_uniform",
+      "hyper_midp",
+      "profile",
+      "profile_scaled_1.5"
+     ]
     },
     "/small/worlds[1]/rows[9]": {
      "floor": {
@@ -85181,14 +87596,68 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.753563,
+       "coverage_minus_union_count": 0.7536,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_1.5": {
+       "coverage": 0.864212,
+       "coverage_minus_union_count": 0.8642,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "profile_scaled_2.0": {
+       "coverage": 0.925048,
+       "coverage_minus_union_count": 0.925,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.924223,
+       "coverage_minus_union_count": 0.9242,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.872563,
+       "coverage_minus_union_count": 0.8726,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.85144,
+       "coverage_minus_union_count": 0.8514,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.841955,
+       "coverage_minus_union_count": 0.842,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "bayes_jeffreys",
+      "bayes_uniform",
+      "hyper_exact",
+      "hyper_midp",
+      "profile",
+      "profile_scaled_1.5",
+      "profile_scaled_2.0"
+     ]
     }
    }
   },
   "robustness/two-list-alt-intervals.json": {
    "nominal": 0.95,
-   "vs_union_bound_tally": {},
+   "vs_union_bound_tally": {
+    "loses": 5,
+    "beats": 20
+   },
    "cells": {
     "/scenarios[0]": {
      "floor": {
@@ -85212,8 +87681,41 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.883543,
+       "coverage_minus_union_count": 0.3909,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.998955,
+       "coverage_minus_union_count": 0.5063,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.996045,
+       "coverage_minus_union_count": 0.5034,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.998674,
+       "coverage_minus_union_count": 0.506,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.992187,
+       "coverage_minus_union_count": 0.4995,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/scenarios[1]": {
      "floor": {
@@ -85237,8 +87739,41 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.930321,
+       "coverage_minus_union_count": 0.9039,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.98025,
+       "coverage_minus_union_count": 0.9538,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.961304,
+       "coverage_minus_union_count": 0.9349,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.972426,
+       "coverage_minus_union_count": 0.946,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.968205,
+       "coverage_minus_union_count": 0.9418,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/scenarios[2]": {
      "floor": {
@@ -85262,8 +87797,41 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.940505,
+       "coverage_minus_union_count": 0.9394,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.973343,
+       "coverage_minus_union_count": 0.9722,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.955607,
+       "coverage_minus_union_count": 0.9545,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.965705,
+       "coverage_minus_union_count": 0.9646,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.963211,
+       "coverage_minus_union_count": 0.9621,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/scenarios[3]": {
      "floor": {
@@ -85287,8 +87855,41 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.946018,
+       "coverage_minus_union_count": 0.946,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.967438,
+       "coverage_minus_union_count": 0.9674,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.952579,
+       "coverage_minus_union_count": 0.9526,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.959796,
+       "coverage_minus_union_count": 0.9598,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.958809,
+       "coverage_minus_union_count": 0.9588,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/study5": {
      "floor": {
@@ -85312,8 +87913,41 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.947213,
+       "coverage_minus_union_count": 0.9472,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.964726,
+       "coverage_minus_union_count": 0.9647,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.951568,
+       "coverage_minus_union_count": 0.9516,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.958244,
+       "coverage_minus_union_count": 0.9582,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.957596,
+       "coverage_minus_union_count": 0.9576,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     }
    }
   },
