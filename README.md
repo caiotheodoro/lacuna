@@ -52,6 +52,15 @@ telemetry pipeline, in one rig, at those outage lengths. What goes with the row:
 - The point is the two-list estimate. A plain Chapman interval on the same two lists
   (`chapman_te`, no criterion registered) covers 250 of the 277 runs: what the registered
   estimator adds on these runs is its interval.
+- That interval is not a nominal interval doing better than nominal (D183, post hoc; no
+  criterion). Every scored run of the primary condition had its cutoff widened by a
+  dispersion above one, and with nothing widened the two-list profile interval, listed
+  table by table with its own model held true, covers under its nominal level at every
+  true count tried. In the simulator the same interval as `anchor_g1` is under the bar,
+  exactly, in one of the scenarios where its assumption holds, though the sweep's
+  estimate there was over it; its misses there are almost all intervals that end below
+  the true count. Figures: `docs/TWO-LIST-EXACT-COVERAGE.md`. The paper's text does not
+  say this yet.
 - Further sensitivity checks on these estimators, all post hoc (D126; no criterion):
   other intervals on the share covered, the runs set aside as a tipping point,
   resampling, paired comparisons and the intervals' slack, as generated tables in
@@ -346,15 +355,20 @@ condition of the check (D172).
   [`caiotheodoro/lacuna-capture-histories`](https://huggingface.co/datasets/caiotheodoro/lacuna-capture-histories),
   built by `scripts/build_dataset.py`. It withholds the episode transcripts.
 - The paper is deposited on Zenodo under `CC BY 4.0`. The latest deposited version is
-  `paper-v2.1`, [10.5281/zenodo.24484013](https://doi.org/10.5281/zenodo.24484013)
-  (D110, D116, D117); earlier versions are separate records under the all-versions DOI
+  `paper-v2.2`, [10.5281/zenodo.24693360](https://doi.org/10.5281/zenodo.24693360):
+  DataCite registered it on 30 November 2026, after the lookup D124 records, and D118 to
+  D134 and this section went on saying it was not deposited until D194 read the
+  registry again. The label is DataCite's for the record; the file the record holds was
+  not read. `paper-v2.1`,
+  [10.5281/zenodo.24484013](https://doi.org/10.5281/zenodo.24484013) (D110, D116, D117),
+  and the versions before it are separate records under the all-versions DOI
   [10.5281/zenodo.24453637](https://doi.org/10.5281/zenodo.24453637). The text in this
   tree is `paper-v2.3-draft` (D118 to D134). It is not deposited and no DOI names it:
   `CITATION.cff` and `.zenodo.json` describe it as prepared for a deposit and give the
-  all-versions DOI, which resolves to `paper-v2.1` until that deposit is made. The tag
+  all-versions DOI, which resolves to `paper-v2.2` until that deposit is made. The tag
   `paper-v2.2` is on the public repository (D124 corrects D121, which says it was not
-  pushed). It marks an earlier text, which is not deposited either, and it is not
-  moved: the paper's source changed after it (D128, D129), so this tree carries a
+  pushed). It marks an earlier text than this tree's and it is not
+  moved: the paper's source changed after it (D128, D129, D181), so this tree carries a
   draft label and no tag (D134). `scripts/paper_versions.py` writes the sources each
   paper tag names into `artifacts/paper_versions.json`, and
   `tests/test_paper_versions.py` fails when a tree is labelled with the name of a tag
@@ -379,14 +393,17 @@ condition of the check (D172).
 Each row was read from a public registry by `scripts/check_availability.py` into
 `artifacts/availability.json`, which carries the time of the lookup;
 `tests/test_availability.py` holds this file, `CITATION.cff`, `.zenodo.json` and
-`llms.txt` to it. A lookup is of its moment: rerun the script before relying on a row.
+`llms.txt` to it. A lookup is of its moment: `make availability-drift` asks the
+registries again, writes nothing, and fails on any answer that has moved since the file
+was written (D194). A registry that refused at the last lookup keeps its earlier answer
+in the file, marked `carried` with the time it was read.
 
 | What | Where | State at the lookup |
 |---|---|---|
-| Paper, `paper-v2.1` | Zenodo, [10.5281/zenodo.24484013](https://doi.org/10.5281/zenodo.24484013) | deposited; the latest version under the all-versions DOI |
-| Paper, `paper-v2.2` | tag `paper-v2.2` | on the public repository; not deposited; no DOI; an earlier text than this tree's |
+| Paper, `paper-v2.1` | Zenodo, [10.5281/zenodo.24484013](https://doi.org/10.5281/zenodo.24484013) | deposited; superseded by `paper-v2.2` |
+| Paper, `paper-v2.2` | Zenodo, [10.5281/zenodo.24693360](https://doi.org/10.5281/zenodo.24693360); tag `paper-v2.2` | deposited; the latest version under the all-versions DOI; the tag is on the public repository; an earlier text than this tree's |
 | Paper, `paper-v2.3-draft` (this tree) | `paper/lacuna-v1.tex`; no tag | not deposited; no DOI; the PDF is built by `make paper` and is not committed |
-| Paper on arXiv | | no identifier is recorded in this tree, and a search of arXiv by the title returned no record |
+| Paper on arXiv | | no identifier is recorded in this tree, and a search of arXiv by the title returned no record; that answer is carried from the lookup of 2026-11-30, arXiv having refused the one after it |
 | Package `lacuna-mse` | [PyPI](https://pypi.org/project/lacuna-mse/) | the release is the version in `pyproject.toml` |
 | Dataset | [Hugging Face](https://huggingface.co/datasets/caiotheodoro/lacuna-capture-histories) | public, not gated, tagged `v1.0.0`; last changed before D118, so what D118 to D124 added is in this repository only |
 | Registrations | tags `prereg-bypass`, `prereg-study4`, `prereg-study5` | on the public repository |

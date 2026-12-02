@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -131,3 +132,63 @@ def test_the_artifact_and_page_are_outside_the_sealed_directory():
     assert "study5" not in ARTIFACT.relative_to(ROOT / "artifacts").parts[0]
     text = (ROOT / "scripts" / "two_list_exact_coverage.py").read_text()
     assert "study5_lib" not in text and "study5_posthoc3" not in text
+
+
+# --- D194: the README and docs/SIM-FINDINGS.md say what the record found, in words ---
+
+
+def test_the_readme_and_the_simulator_page_say_what_the_record_found(art):
+    """The two sentences carry no figure (the README's Status figures are the card's), so
+    each word of them that counts something is held to the record here."""
+    readme = " ".join((ROOT / "README.md").read_text().split())
+    status = readme.split("## Status", 1)[1].split("## Quickstart", 1)[0]
+    assert "is not a nominal interval doing better than nominal (D183, post hoc" in status
+    assert "docs/TWO-LIST-EXACT-COVERAGE.md" in status
+
+    world = art["study5"]["world"]
+    # "Every scored run ... had its cutoff widened by a dispersion above one".
+    assert "Every scored run of the primary condition" in status
+    assert world["condition"] == "s1" and world["phi_runs_at_1"] == 0
+    # "covers under its nominal level at every true count tried".
+    assert "under its nominal level at every true count tried" in status
+    curve = art["curve"]["summary"]["ll_sa_hom"]
+    assert curve["below_nominal"] == curve["cells"] > 0
+    assert art["study5"]["exact"]["phi_1"]["ll_sa_hom"]["coverage"] < art["nominal"]
+    # "under the bar, exactly, in one of the scenarios where its assumption holds, though
+    # the sweep's estimate there was over it".
+    assert "under the bar, exactly, in one of the scenarios" in status
+    summary = art["sim_anchor_summary"]
+    assert len(summary["exact_below_the_bar"]) == 1
+    assert summary["simulated_below_the_bar"] == []
+    # "its misses there are almost all intervals that end below the true count".
+    assert "its misses there are almost all intervals that end below the true count" in status
+    low = next(r for r in art["sim_anchor"] if r["scenario"] == summary["exact_below_the_bar"][0])
+    assert (
+        low["exact"]["ends_below_the_true_count"]
+        > 100 * low["exact"]["starts_above_the_true_count"]
+    )
+    assert art["curve"]["summary"]["anchor_g1"]["more_mass_below_than_above"] == curve["cells"]
+
+    # Point 5 of docs/SIM-FINDINGS.md: the branch that wrote this test added one line of
+    # words there. In the integrated tree the whole of point 5 is the block that
+    # scripts/two_list_exact_surface.py writes from the same record (D192), figure for
+    # figure, and tests/test_two_list_exact_surface.py holds it; the line would have said
+    # the same a third time and was not merged (D196). What it said is asked of the block.
+    page = (ROOT / "docs" / "SIM-FINDINGS.md").read_text()
+    block = page.split("<!-- two-list-exact:begin", 1)[1].split("<!-- two-list-exact:end -->", 1)[0]
+    assert summary["exact_below_nominal"] == summary["independent"]
+    n = summary["independent"]
+    assert f"under the nominal 0.95 in {n} of the {n}" in block
+    assert f"under the bar of 0.90 in 1 (`{summary['exact_below_the_bar'][0]}`)" in block
+    assert "so the item stays open" in block
+
+
+def test_the_paper_is_said_not_to_carry_it_only_while_it_does_not():
+    """The README says the paper does not say this yet. The paper would have to name the
+    interval's own model or the listing to say it; while it names neither, the sentence
+    stands, and when it does the sentence must go."""
+    readme = " ".join((ROOT / "README.md").read_text().split())
+    tex = " ".join((ROOT / "paper" / "lacuna-v1.tex").read_text().split())
+    says_absent = "The paper's text does not say this yet." in readme
+    in_paper = bool(re.search(r"(?i)exact coverage|its own model|anchor\\_g1", tex))
+    assert says_absent != in_paper, "the README's sentence on the paper is out of date"
