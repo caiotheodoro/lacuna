@@ -1,0 +1,301 @@
+{
+ "about": "Written by scripts/fresh_clone_repro.py. Seconds are wall-clock on this machine. `reproduced` covers the steps in `scope` and no others.",
+ "commit": "76757550548535b5548c8979eaf46f40a13b1307",
+ "source_worktree_dirty": false,
+ "verdict": "reproduced",
+ "exit_status": 0,
+ "scope": [
+  "install",
+  "lint",
+  "test",
+  "privacy-gate",
+  "card",
+  "tables",
+  "figures",
+  "paper",
+  "paper-check",
+  "dist-check",
+  "repro-headline",
+  "dataset"
+ ],
+ "not_requested": [],
+ "lanes": true,
+ "lane_installs": [
+  {
+   "step": "install",
+   "command": "make install",
+   "log": "dataset-install.log",
+   "seconds": 0.6,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "dataset"
+  },
+  {
+   "step": "install",
+   "command": "make install",
+   "log": "headline-install.log",
+   "seconds": 0.8,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "headline"
+  },
+  {
+   "step": "install",
+   "command": "make install",
+   "log": "test-install.log",
+   "seconds": 0.8,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "test"
+  }
+ ],
+ "declared_environment": {},
+ "steps": [
+  {
+   "step": "install",
+   "command": "make install",
+   "log": "build-install.log",
+   "seconds": 0.8,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "lint",
+   "command": "make lint",
+   "log": "build-lint.log",
+   "seconds": 0.5,
+   "exit_status": 0,
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "test",
+   "command": "make test",
+   "log": "test-test.log",
+   "seconds": 2412.8,
+   "exit_status": 0,
+   "status": "passed",
+   "output_tail": [
+    "........................................................................ [ 98%]",
+    "..........................................s.s                            [100%]",
+    "=============================== warnings summary ===============================",
+    "tests/test_bypass_organism.py: 2 warnings",
+    "tests/test_organism_l2.py: 2 warnings",
+    "tests/test_run_episodes_overwrite.py: 3 warnings",
+    "tests/test_run_model_flag.py: 1 warning",
+    "tests/test_study4_analysis.py: 1 warning",
+    "tests/test_study4_verdicts.py: 1 warning",
+    "  <clone>/src/lacuna/estimators/loglinear.py:149: RuntimeWarning: invalid value encountered in matmul",
+    "    eta_new = x @ b_new + off",
+    "",
+    "-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html",
+    "dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 8 shares, 331 s",
+    "2689 passed, 20 skipped, 10 warnings in 2409.56s (0:40:09)"
+   ],
+   "pytest": {
+    "marks": 2709,
+    "failure_marks": 0,
+    "error_marks": 0,
+    "failure_positions": [],
+    "last_percent": 100,
+    "failed_ids": []
+   },
+   "lane": "test"
+  },
+  {
+   "step": "privacy-gate",
+   "command": "make privacy-gate",
+   "log": "build-privacy-gate.log",
+   "seconds": 0.2,
+   "exit_status": 0,
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "card",
+   "command": "make card",
+   "log": "build-card.log",
+   "seconds": 0.2,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "tables",
+   "command": "uv run python scripts/paper_tables.py",
+   "log": "build-tables.log",
+   "seconds": 1.3,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "figures",
+   "command": "uv run --group paper python scripts/paper_figures.py",
+   "log": "build-figures.log",
+   "seconds": 6.7,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "paper",
+   "command": "make paper",
+   "log": "build-paper.log",
+   "seconds": 13.8,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "paper-check",
+   "command": "make paper-check",
+   "log": "build-paper-check.log",
+   "seconds": 95.5,
+   "exit_status": 0,
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "dist-check",
+   "command": "make dist-check",
+   "log": "build-dist-check.log",
+   "seconds": 20.5,
+   "exit_status": 0,
+   "status": "passed",
+   "lane": "build"
+  },
+  {
+   "step": "repro-headline",
+   "command": "uv run python scripts/repro_headline.py --report <tmp>/headline.json",
+   "log": "headline-repro-headline.log",
+   "seconds": 1334.2,
+   "exit_status": 0,
+   "status": "passed",
+   "headline": {
+    "outcome": "envelope",
+    "exit_status": 0,
+    "strict": false,
+    "numerics": {
+     "python": "3.15.2",
+     "numpy": "2.5.4",
+     "machine": "x86_64",
+     "system": "Linux",
+     "blas_kernel": "Haswell"
+    },
+    "nonconverged_replicates": {
+     "fin_mid_rho100/oracle": {
+      "ll_bic": 2
+     },
+     "fin_mid_rho100/signature": {
+      "ll_bic": 3
+     }
+    },
+    "hypotheses_mismatches": [],
+    "failures": [],
+    "drift_within_envelope": [
+     "/configs/fin_mid_rho100/oracle/estimators/ll_average/bias: 3.26 != 3.36  (|diff| 0.1 <= 18.4)",
+     "/configs/fin_mid_rho100/oracle/estimators/ll_average/coverage: 0.94 != 0.96  (|diff| 0.02 <= 0.25)",
+     "/configs/fin_mid_rho100/oracle/estimators/ll_average/coverage_mcse: 0.0237 != 0.0196  (follows the rerun's coverage 0.94)",
+     "/configs/fin_mid_rho100/oracle/estimators/ll_average/mean_width: 75.17 != 76.06  (|diff| 0.89 <= 3.803)",
+     "/configs/fin_mid_rho100/oracle/estimators/ll_average/rmse: 18.55 != 18.4  (|diff| 0.15 <= 18.4)",
+     "/configs/fin_mid_rho100/oracle/estimators/ll_average/unbounded_rate: 0.65 != 0.64  (|diff| 0.01 <= 0.25)",
+     "/configs/fin_mid_rho100/oracle/estimators/ll_bic/bias: 1.84 != 2.02  (|diff| 0.18 <= 18.11)",
+     "/configs/fin_mid_rho100/oracle/estimators/ll_bic/detects_gap: 0.98 != 1.0  (|diff| 0.02 <= 0.05)",
+     "/configs/fin_mid_rho100/oracle/estimators/ll_bic/mean_width: 73.23 != 73.24  (|diff| 0.01 <= 3.662)",
+     "/configs/fin_mid_rho100/oracle/estimators/ll_bic/rmse: 18.22 != 18.11  (|diff| 0.11 <= 18.11)",
+     "/configs/fin_mid_rho100/oracle/estimators/ll_bic/unbounded_rate: 0.02 != 0.0  (|diff| 0.02 <= 0.05)",
+     "/configs/fin_mid_rho100/signature/estimators/lc_gated/bias: -65.55 != -65.62  (|diff| 0.07 <= 82.54)",
+     "/configs/fin_mid_rho100/signature/estimators/lc_gated/detects_gap: 0.9 != 0.91  (|diff| 0.01 <= 0.05)",
+     "/configs/fin_mid_rho100/signature/estimators/lc_gated/mean_width: 358.96 != 357.76  (|diff| 1.2 <= 17.89)",
+     "/configs/fin_mid_rho100/signature/estimators/lc_gated/rmse: 82.64 != 82.54  (|diff| 0.1 <= 82.54)",
+     "/configs/fin_mid_rho100/signature/estimators/lc_gated/unbounded_rate: 0.1 != 0.09  (|diff| 0.01 <= 0.05)",
+     "/configs/fin_mid_rho100/signature/estimators/ll_average/bias: 3.13 != 2.92  (|diff| 0.21 <= 19.83)",
+     "/configs/fin_mid_rho100/signature/estimators/ll_average/coverage: 0.92 != 0.95  (|diff| 0.03 <= 0.25)",
+     "/configs/fin_mid_rho100/signature/estimators/ll_average/coverage_mcse: 0.0271 != 0.0218  (follows the rerun's coverage 0.92)",
+     "/configs/fin_mid_rho100/signature/estimators/ll_average/mean_width: 74.28 != 73.76  (|diff| 0.52 <= 3.688)",
+     "/configs/fin_mid_rho100/signature/estimators/ll_average/rmse: 20.05 != 19.83  (|diff| 0.22 <= 19.83)",
+     "/configs/fin_mid_rho100/signature/estimators/ll_average/unbounded_rate: 0.68 != 0.63  (|diff| 0.05 <= 0.25)",
+     "/configs/fin_mid_rho100/signature/estimators/ll_bic/bias: 1.67 != 1.53  (|diff| 0.14 <= 19.53)",
+     "/configs/fin_mid_rho100/signature/estimators/ll_bic/detects_gap: 0.97 != 1.0  (|diff| 0.03 <= 0.05)",
+     "/configs/fin_mid_rho100/signature/estimators/ll_bic/mean_width: 73.08 != 72.99  (|diff| 0.09 <= 3.649)",
+     "/configs/fin_mid_rho100/signature/estimators/ll_bic/rmse: 19.64 != 19.53  (|diff| 0.11 <= 19.53)",
+     "/configs/fin_mid_rho100/signature/estimators/ll_bic/unbounded_rate: 0.03 != 0.0  (|diff| 0.03 <= 0.05)",
+     "/configs/fin_mid_rho100/signature/estimators/strat_lc_gated/detects_gap: 0.0 != 0.01  (|diff| 0.01 <= 0.05)"
+    ],
+    "envelope": {
+     "config": "fin_mid_rho100",
+     "estimators": [
+      "lc_gated",
+      "ll_average",
+      "ll_bic",
+      "strat_lc_gated"
+     ],
+     "max_moved_share": {
+      "ll_bic": 0.05,
+      "lc_gated": 0.05,
+      "strat_lc_gated": 0.05,
+      "ll_average": 0.25
+     },
+     "width_rel": 0.05,
+     "error_rmse": 1.0
+    }
+   },
+   "lane": "headline"
+  },
+  {
+   "step": "dataset",
+   "command": "make dataset",
+   "log": "dataset-dataset.log",
+   "seconds": 421.7,
+   "exit_status": 0,
+   "changed": [],
+   "status": "passed",
+   "output_tail": [
+    "    34.3KB  results/thinning/long-30.bootstrap.json",
+    "    30.4KB  results/thinning/long-30.json",
+    "    19.5KB  results/thinning/transfer-falsepos.json",
+    "    17.8KB  results/thinning/transfer-scripted-24.json",
+    "    17.4KB  results/thinning/transfer-scripted.json",
+    "    17.8KB  results/thinning/transfer.json",
+    "      619B  results/transfer_hypotheses.json",
+    "    22.9KB  runs.jsonl",
+    "   966.7KB  s5-runs.jsonl",
+    "     3.6KB  scripts/loss_sim.py",
+    "",
+    "pre-upload re-scan: [PASS] 77 files clean; 208 scripted redo addresses (example.*x) tolerated",
+    "upload gate: card matches a clean HEAD",
+    "",
+    "Dry run. Nothing uploaded, no repo created on the Hub. Target: caiotheodoro/lacuna-capture-histories."
+   ],
+   "lane": "dataset"
+  }
+ ],
+ "machine": {
+  "system": "Linux",
+  "machine": "x86_64",
+  "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35"
+ },
+ "python_requested": null,
+ "environment": {
+  "python": "3.15.2",
+  "implementation": "CPython",
+  "numpy": "2.5.4"
+ },
+ "tools": {
+  "git": "git version 2.56.0",
+  "make": "GNU Make 4.3",
+  "uv": "uv 0.13.10 (x86_64-unknown-linux-gnu)",
+  "tectonic": "tectonic 0.15.0Tectonic 0.15.0",
+  "pdftotext": "pdftotext version 22.02.0"
+ }
+}

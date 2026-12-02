@@ -342,3 +342,20 @@ def test_the_report_of_the_first_wave_9_holder_is_reproduced_and_says_what_it_wa
     assert "| `reproduced` |" in rr.row("fresh_clone_lanes_a729ad9.json", report)
     path = rr.FIXTURES / "fresh_clone_lanes_a729ad9.json"
     assert "/home/" not in path.read_text()
+
+
+def test_the_report_of_the_first_wave_10_holder_is_reproduced_with_the_dataset_step():
+    """D226: the report of a clone made at a release holder (D202's order) that was asked
+    for every step, `dataset` among them (D216). Every step passed, the two holder tests
+    among the tests, and nothing was left unasked."""
+    report = dict(rr.reports())["fresh_clone_lanes_7675755.json"]
+    assert report["verdict"] == "reproduced" and report["exit_status"] == 0
+    assert report["commit"].startswith("7675755") and report["source_worktree_dirty"] is False
+    assert report["not_requested"] == []
+    assert "resumed" not in report and "pending" not in report
+    by = {s["step"]: s for s in report["steps"]}
+    assert len(by) == 12 and all(s["status"] == "passed" for s in by.values())
+    assert by["repro-headline"]["headline"]["failures"] == []
+    assert "| `reproduced` |" in rr.row("fresh_clone_lanes_7675755.json", report)
+    path = rr.FIXTURES / "fresh_clone_lanes_7675755.json"
+    assert "/home/" not in path.read_text()
