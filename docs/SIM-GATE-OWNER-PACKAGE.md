@@ -1,6 +1,6 @@
 # The indeterminate gate: the sweep read exactly, and the owner's choice as commands
 
-Written by `scripts/sim_gate_owner_package.py` from `tests/fixtures/repro/sim_gate_owner_package.json`; not edited by hand (`tests/test_sim_gate_owner_package.py` builds it again). Post hoc. **No option is adopted**: `adopted` is `null` here and in the records this one follows, and no estimator, artifact, table or frozen file is changed. It follows `docs/SIM-GATE-OWNER-CHOICE.md`, which left two options and nothing on four witnesses. The entry is D201 of `docs/DECISIONS.md`.
+Written by `scripts/sim_gate_owner_package.py` from `tests/fixtures/repro/sim_gate_owner_package.json`; not edited by hand (`tests/test_sim_gate_owner_package.py` builds it again). Post hoc. **No option is adopted**: `adopted` is `null` here and in the records this one follows, and no estimator, artifact, table or frozen file is changed. It follows `docs/SIM-GATE-OWNER-CHOICE.md`, which left two options and nothing on four witnesses. The entry is D206 of `docs/DECISIONS.md`.
 
 500 replicates per scenario, seed 2026; commit `735183a`, Linux x86_64, Python 3.15.2, numpy 2.5.4, one kernel.
 

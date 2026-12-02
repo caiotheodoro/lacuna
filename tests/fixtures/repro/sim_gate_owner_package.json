@@ -1,5 +1,5 @@
 {
- "about": "Written by scripts/sim_gate_owner_package.py (D201). An exact test for a missing cell that is 0/0, for any number of witnesses; the sweep's three- and four-witness tables under it; what refusing gives up against dropping; the owner's choices as commands. Post hoc. Adopts none: no estimator, artifact, table or frozen file is changed.",
+ "about": "Written by scripts/sim_gate_owner_package.py (D206). An exact test for a missing cell that is 0/0, for any number of witnesses; the sweep's three- and four-witness tables under it; what refusing gives up against dropping; the owner's choices as commands. Post hoc. Adopts none: no estimator, artifact, table or frozen file is changed.",
  "commit": "735183ad5a67de45e8c2cbcba4540eff93f8e760",
  "machine": {
   "system": "Linux",
@@ -18,7 +18,7 @@
   "src/lacuna/estimators/latent_class.py": "7533aa273b0dabb143a491dda2ab49e65e8cbf632d1e7d5a2a5c74b62e896466",
   "src/lacuna/coverage.py": "8faf1ed6ea1889fdce013e45578f29389abcd99030c11e431ebbb242c563c60d",
   "scripts/sim_gate_exact_cell.py": "f1650d6276d5f992b4504cf44c2bead4f063825e24b575d75076c559034f9ef7",
-  "scripts/sim_gate_exact_gate.py": "f7ce30820dc6d93f91e0277cd4d57d236a521b8a993b0ebe156c9bb23e8503fc",
+  "scripts/sim_gate_exact_gate.py": "49bec591d39e211f991d561c771cfccea0357c4a0ddbc6f25b2518868b6182bf",
   "tests/fixtures/repro/sim_gate_owner_choice.json": "42475fbbab379457fb92c86b991c8baaff85d53b248afd5af00bb5ce4c5ec786"
  },
  "exact_test": {

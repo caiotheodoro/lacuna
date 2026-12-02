@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The indeterminate gate: what the finished sweep and the four-witness tables say, and
-the owner's decision as something that can be run (D201).
+the owner's decision as something that can be run (D206).
 
 D195 and D196 left three things. Nothing was established about a 0/0 on four witnesses:
 the test tried there (a point that moves when the fit's last digits are moved) named one
@@ -499,7 +499,7 @@ def entry(choice: str, owner: str, doc: dict) -> str:
     if kind == "leave":
         body = [
             "- **Decided.** `lc_gated` stays as registered, with no rule for a 0/0 and no "
-            "tolerance. D165, D175, D182, D195, D196 and D201 are the disclosure.",
+            "tolerance. D165, D175, D182, D195, D196 and D206 are the disclosure.",
             "- **What that leaves.** On a table with a well-supported model whose missing "
             "cell is 0/0 the decision is the fit's last digits. "
             f"{n3} three-witness and {n4} four-witness tables of the sweep at the artifact's "
@@ -602,7 +602,7 @@ def build(choice: dict, three: dict, fours: dict, listed: dict) -> dict:
         v["a_report_of_refuse_tolerant_that_drop_tolerant_does_not_give"] for v in fours.values()
     )
     return {
-        "about": "Written by scripts/sim_gate_owner_package.py (D201). An exact test for a "
+        "about": "Written by scripts/sim_gate_owner_package.py (D206). An exact test for a "
         "missing cell that is 0/0, for any number of witnesses; the sweep's three- and "
         "four-witness tables under it; what refusing gives up against dropping; the "
         "owner's choices as commands. Post hoc. Adopts none: no estimator, artifact, table "
@@ -725,7 +725,7 @@ def page(doc: dict) -> str:
         "adopted**: `adopted` is `null` here and in the records this one follows, and no "
         "estimator, artifact, table or frozen file is changed. It follows "
         "`docs/SIM-GATE-OWNER-CHOICE.md`, which left two options and nothing on four "
-        "witnesses. The entry is D201 of `docs/DECISIONS.md`.",
+        "witnesses. The entry is D206 of `docs/DECISIONS.md`.",
         "",
         f"{doc['reps']} replicates per scenario, seed {doc['seed']}; commit "
         f"`{doc['commit'][:7]}`, {m['system']} {m['machine']}, Python {m['python']}, numpy "

@@ -1,4 +1,4 @@
-"""The owner's package for the indeterminate gate (D201): the exact test for a 0/0, the
+"""The owner's package for the indeterminate gate (D206): the exact test for a 0/0, the
 two options on any number of witnesses, the record and its page, and `--apply`.
 
 No sweep is run here. The record is the committed one; what is made again is what takes

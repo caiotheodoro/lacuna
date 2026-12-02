@@ -7,7 +7,7 @@ witnesses they decide as those functions do (tests/test_sim_gate_owner_package.p
 
 Neither is the registered estimator, neither is in `coverage.PER_SET`, and no artifact
 holds a row of theirs. This file reads no record and no artifact, so that it can be copied
-into `src/lacuna/estimators/` as it is if the owner chooses a new name (D201).
+into `src/lacuna/estimators/` as it is if the owner chooses a new name (D206).
 """
 
 from __future__ import annotations
