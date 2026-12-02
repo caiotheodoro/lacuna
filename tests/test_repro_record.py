@@ -102,6 +102,7 @@ def test_the_rig_records_on_file_are_the_ones_the_documents_name():
         "rig_smoke.json",
         "rig_smoke_61f205b.json",
         "rig_smoke_7e63ea4.json",
+        "rig_smoke_a729ad9.json",
         "rig_smoke_ef56b0e.json",
         "rig_smoke_f00de30.json",
     ]
@@ -232,6 +233,19 @@ def test_the_record_of_the_wave_7_tip_ran_what_the_one_of_the_wave_6_tip_ran():
     assert b["timing"]["command"] == "make rig-smoke" and b["timing"]["exit_status"] == 0
     assert "One attempt" in b["note"] and "not a release holder" in b["note"]
     assert not (FIXTURES / "rig_failed_f00de30.json").exists()
+
+
+def test_the_record_of_the_first_wave_9_holder_ran_what_the_one_of_the_wave_7_tip_ran():
+    # What D213 says: between the two nothing a run hashes moved, and the image built
+    # and the counts printed are the same. One attempt at this holder, kept.
+    a, b = _load("rig_smoke_f00de30.json"), _load("rig_smoke_a729ad9.json")
+    assert a["commit"] != b["commit"] and b["commit"].startswith("a729ad9")
+    keys = ("source_sha256", "driver_sha256", "lock_sha256", "configs", "images", "params")
+    for key in (*keys, "headline", "integrity", "agent_exit_codes"):
+        assert a[key] == b[key], key
+    assert b["source_worktree_dirty"] is False
+    assert b["timing"]["command"] == "make rig-smoke" and b["timing"]["exit_status"] == 0
+    assert not (FIXTURES / "rig_failed_a729ad9.json").exists()
 
 
 def test_a_release_holder_moves_nothing_a_rig_record_is_compared_on():

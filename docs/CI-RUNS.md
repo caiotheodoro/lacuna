@@ -15,6 +15,7 @@ Written by `scripts/ci_runs.py --report` from the records under `tests/fixtures/
 | 46823267696 | `9328b77` | `hillclimb/w7-integrated-lacuna` | 2026-12-02T06:15:43Z | failure | 428, 223, 471, 273 | 413.94, 208.71, 457.06, 262.18 | 1319.6 | 490 | 2116 | 20 | 2 | 2138 |
 | 46824139436 | `f00de30` | `hillclimb/w7-integrated-lacuna` | 2026-12-02T06:22:34Z | failure | 423, 156, 480, 241 | 411.93, 136.46, 464.5, 232.55 | 1219.7 | 499 | 2119 | 20 | 2 | 2141 |
 | 46851635938 | `2e8523e` | `hillclimb/w8-integrated-lacuna` | 2026-12-02T09:30:14Z | success | 253, 509, 133, 437 | 241.07, 495.43, 122.2, 422.93 | 1255.0 | 530 | 2334 | 20 | 0 | 2354 |
+| 46920403750 | `a729ad9` | `hillclimb/w9-integrated-lacuna` | 2026-12-02T15:54:54Z | success | 177, 592, 392, 536 | 163.42, 576.36, 376.53, 522.59 | 1608.5 | 614 | 2503 | 20 | 0 | 2523 |
 
 ## Run 46630516146
 
@@ -207,3 +208,15 @@ Commit `2e8523e12e0a450f849073f2e2d8e3a4e0ef4a4f`, `push` to `hillclimb/w8-integ
 | tests (share 2) | success | 133 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `702 passed, 3 skipped, 1649 deselected in 122.20s (0:02:02)` |
 | tests (share 3) | success | 437 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `542 passed, 8 skipped, 1804 deselected, 5 warnings in 422.93s (0:07:02)` |
 | validate | success | 18 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `TEST SHARES: PASS (2334 passed, 20 skipped, all 2354 collected, each run once, in 4 shares)` |
+
+## Run 46920403750
+
+Commit `a729ad9349d9169d77cd382ce8c55c48bafd7478`, `push` to `hillclimb/w9-integrated-lacuna`, attempt 1, conclusion success; read 2026-12-02T16:55:11Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | success | 177 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `693 passed, 4 skipped, 1826 deselected, 1 warning in 163.42s (0:02:43)` |
+| tests (share 1) | success | 592 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `516 passed, 7 skipped, 2000 deselected, 5 warnings in 576.36s (0:09:36)` |
+| tests (share 2) | success | 392 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `751 passed, 8 skipped, 1764 deselected, 1 warning in 376.53s (0:06:16)` |
+| tests (share 3) | success | 536 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `543 passed, 1 skipped, 1979 deselected, 3 warnings in 522.59s (0:08:42)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 225 s` |
+| validate | success | 17 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `TEST SHARES: PASS (2503 passed, 20 skipped, all 2523 collected, each run once, in 4 shares)` |
