@@ -605,6 +605,35 @@ The README bullet is also under the README's own gate: `make card` writes a
 The paper is not one of the documents: no sentence of `paper/lacuna-v1.tex` changes, and
 whether its limitations should carry the finding is left to the owner (D192).
 
+## What the two-list interval covers when the lists are not independent (D193, post hoc)
+
+The section above holds the two-list model true. `scripts/two_list_dependence.py` holds it
+false in ways a table of two lists cannot show, and lists every table again: the four cell
+probabilities need not be a product for the table to be one multinomial draw. Its parts:
+what the sealed record shows of the dependence between "some telemetry log holds it" and
+"the end state shows it" in the scored runs of study 5's primary condition; study 5's count
+and rates with an odds ratio between the lists moved over a grid; two classes of action
+with their own rates, and a class no list can hold; every three-witness scenario of the
+simulator, the dependent ones included. Every block carries the floor (`union_bound`,
+`union_count`, the first list alone) with its exact coverage and `lacuna.floor`'s reading
+of each interval beside it. It reads `artifacts/study5/confirm.json`,
+`artifacts/sim_coverage.json` and the artifact of the section above, edits none, and
+writes `artifacts/robustness/two-list-dependence.json`, `docs/TWO-LIST-DEPENDENCE.md`,
+where the figures are, and the lines between two markers under point 5 of
+`docs/SIM-FINDINGS.md`. A clone reruns it:
+
+```bash
+make two-list-dependence-check  # every part again; minutes
+PYTHONPATH=src uv run python scripts/two_list_dependence.py --check --quick   # pins, page, quoted lines, part 1; seconds
+```
+
+`tests/test_two_list_dependence.py` runs the quick check, holds the listing under
+dependence to `sa_hom.sa_hom` and `baselines.chapman` themselves on every table of a small
+count, holds the row at independence to the figures of the section above, and holds each
+phrase of the README's limitation on the two-list interval to the two artifacts. The full
+`--check` is not in `make validate`. Nothing is drawn, so nothing moves with a seed; a
+table at the cutoff is the library's to decide, as above.
+
 ## Two figures of D159's artifact that a BLAS kernel moves (D169, post hoc)
 
 `artifacts/robustness/study5-dependence-setaside.json` (D159) is the file one OpenBLAS
