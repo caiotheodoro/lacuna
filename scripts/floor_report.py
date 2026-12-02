@@ -58,10 +58,43 @@ BUILT = "lacuna-v1.tex"  # the one paper `make paper` builds; the rest are archi
 DEBT = ROOT / "tests" / "floor_debt.json"
 FLOOR_ROWS = ART / "floor" / "rows"  # written by scripts/floor_rows.py (D144)
 
-# A summary is an estimator's only if its key reads as one of these.
+# A summary is an estimator's only if its key reads as one of these. The last line of
+# names was added by D214: `tier_bic` (a repair the README quotes) and the intervals of
+# artifacts/robustness/two-list-alt-intervals.json had a coverage beside the floor and
+# were counted as nothing, so their verdicts were in no tally.
 ESTIMATOR = re.compile(
-    r"^(trust_trace|auditor_count|union_|ll_|lc($|_|@)|anchor_|chapman|strat_|seq_gap|canary)"
+    r"^(trust_trace|auditor_count|union_|ll_|lc($|_|@)|anchor_|chapman|strat_|seq_gap|canary"
+    r"|tier_bic|profile|hyper_|bayes_)"
 )
+# A key that holds a coverage and is not read as an estimator's is one of these, with the
+# reason the census gives for leaving it out. A key that is neither fails
+# tests/test_floor.py: a new name cannot leave the census by being unknown to it (D214).
+NOT_READ = (
+    (
+        re.compile(r"^(signature|callid|oracle|exact)\b"),
+        "linkage",
+        "keyed by how the records were matched, not by estimator; the estimator is named "
+        "by the artifact, and the block stores no floor row",
+    ),
+    (
+        re.compile(r"^[A-Z]\d[a-z]?$"),
+        "registered test",
+        "the record of one registered test of study 4; its estimator and cell are fields "
+        "of the record",
+    ),
+    (
+        re.compile(r"^\d+(\.\d+)?$"),
+        "assumed odds ratio",
+        "a bound at an assumed odds ratio (study 5, D118), keyed by the ratio",
+    ),
+    (
+        re.compile(r"^first_list_count$"),
+        "count",
+        "the first list's count in study 5's record, set beside the floor; a count with no "
+        "interval (D209)",
+    ),
+)
+UNCLASSIFIED = "not classified"
 # The same names as LaTeX prints them (\texttt{ll\_bic}); floor names are matched apart.
 # `ll\_` is not matched inside a longer word: `full\_mid` is a loss configuration's name.
 TEX_METHOD = re.compile(
@@ -89,6 +122,40 @@ def _blocks(obj: object) -> list[tuple[str, dict]]:
         }
         if rows:
             out.append((path, rows))
+    return out
+
+
+def _has_coverage(v: object) -> bool:
+    return (
+        isinstance(v, dict)
+        and isinstance(v.get("coverage"), (int, float))
+        and not isinstance(v.get("coverage"), bool)
+    )
+
+
+def not_read() -> dict:
+    """Every key of a block of summaries that holds a coverage and that the census does not
+    read as an estimator's, by artifact and by the reason in NOT_READ. The census counts
+    by name, so this is what it cannot see; it is listed and not counted."""
+    out: dict[str, dict] = {}
+    for p in artifacts():
+        rel = p.relative_to(ART).as_posix()
+        try:
+            doc = json.loads(p.read_text())
+        except json.JSONDecodeError:
+            continue
+        for _path, block in floor.floor_cells(doc):
+            for key, v in block.items():
+                if not _has_coverage(v) or ESTIMATOR.match(key):
+                    continue
+                kind = next((k for rx, k, _why in NOT_READ if rx.match(key)), UNCLASSIFIED)
+                row = out.setdefault(rel, {}).setdefault(kind, {"summaries": 0, "keys": []})
+                row["summaries"] += 1
+                if key not in row["keys"]:
+                    row["keys"].append(key)
+    for kinds in out.values():
+        for row in kinds.values():
+            row["keys"].sort()
     return out
 
 
@@ -476,6 +543,10 @@ def build() -> dict:
         "sim_capture": sim_capture(),
         "episode_capture": episode_capture(),
         "census": census,
+        "not_read": {
+            "reasons": {kind: why for _rx, kind, why in NOT_READ},
+            "artifacts": not_read(),
+        },
         "comparisons": comparisons,
         "paper_tables": tables,
         "debt": debt_ledger(tables, census),
@@ -655,6 +726,30 @@ def markdown(r: dict) -> str:
         f"{whole} of {len(r['census'])} artifacts with estimator blocks carry the floor in "
         f"all, {drawn} of them through rows drawn again."
     )
+
+    nr = r["not_read"]
+    w("")
+    w("### Summaries the census does not read")
+    w("")
+    w(
+        "The census knows an estimator by the name of its key. A key that holds a coverage "
+        "under another kind of name is in no count above or in section 3; these are all of "
+        "them, with the reason. None is read against the floor here. A key of no kind "
+        "listed fails `tests/test_floor.py`, so a method under a new name is either read "
+        "or listed (`docs/DECISIONS.md` D214)."
+    )
+    w("")
+    w("| artifact | kind of key | summaries | distinct keys | for example |")
+    w("|---|---|---|---|---|")
+    for rel, kinds in nr["artifacts"].items():
+        for kind, row in kinds.items():
+            w(
+                f"| `artifacts/{rel}` | {kind} | {row['summaries']} | {len(row['keys'])} "
+                f"| `{row['keys'][0]}` |"
+            )
+    w("")
+    for kind, why in nr["reasons"].items():
+        w(f"- **{kind}**: {why}.")
 
     w("")
     w("## 5. The paper's tables")

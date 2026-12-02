@@ -2389,12 +2389,12 @@
    "floor_rows": "floor/rows/falsegap-battery.json"
   },
   "robustness/final-controls.json": {
-   "blocks": 37,
-   "with_floor": 37,
+   "blocks": 39,
+   "with_floor": 39,
    "with_part_of_floor": 0,
    "part_present": [],
    "without_floor": 0,
-   "floor_drawn_again": 37,
+   "floor_drawn_again": 39,
    "floor_rows": "floor/rows/final-controls.json"
   },
   "robustness/interval-comparison.json": {
@@ -2520,11 +2520,11 @@
    "floor_rows": "floor/rows/transfer-precision.json"
   },
   "robustness/two-list-alt-intervals.json": {
-   "blocks": 5,
+   "blocks": 289,
    "with_floor": 5,
    "with_part_of_floor": 0,
    "part_present": [],
-   "without_floor": 0
+   "without_floor": 284
   },
   "robustness/two-list-blocks-mnar.json": {
    "blocks": 82,
@@ -2777,6 +2777,135 @@
    "with_part_of_floor": 0,
    "part_present": [],
    "without_floor": 0
+  }
+ },
+ "not_read": {
+  "reasons": {
+   "linkage": "keyed by how the records were matched, not by estimator; the estimator is named by the artifact, and the block stores no floor row",
+   "registered test": "the record of one registered test of study 4; its estimator and cell are fields of the record",
+   "assumed odds ratio": "a bound at an assumed odds ratio (study 5, D118), keyed by the ratio",
+   "count": "the first list's count in study 5's record, set beside the floor; a count with no interval (D209)"
+  },
+  "artifacts": {
+   "robustness/study4-adversary-s4-l2.json": {
+    "linkage": {
+     "summaries": 2,
+     "keys": [
+      "callid",
+      "signature"
+     ]
+    }
+   },
+   "robustness/study4-adversary-s4-neutral.json": {
+    "linkage": {
+     "summaries": 2,
+     "keys": [
+      "callid",
+      "signature"
+     ]
+    }
+   },
+   "robustness/study4-adversary-s4-qwen-bypass.json": {
+    "linkage": {
+     "summaries": 2,
+     "keys": [
+      "callid",
+      "signature"
+     ]
+    }
+   },
+   "robustness/study4-replication-s4-qwen-backoffice.json": {
+    "linkage": {
+     "summaries": 4,
+     "keys": [
+      "callid",
+      "signature"
+     ]
+    }
+   },
+   "robustness/study4-verdicts.json": {
+    "registered test": {
+     "summaries": 8,
+     "keys": [
+      "A1",
+      "A1n",
+      "A2",
+      "A2n",
+      "A2o",
+      "Q1",
+      "R1",
+      "R1s"
+     ]
+    }
+   },
+   "robustness/transfer-density.json": {
+    "linkage": {
+     "summaries": 12,
+     "keys": [
+      "oracle",
+      "signature"
+     ]
+    }
+   },
+   "robustness/transfer-falsegap.json": {
+    "linkage": {
+     "summaries": 21,
+     "keys": [
+      "exact (oracle)",
+      "signature",
+      "signature for cancel_order only",
+      "signature for create_incident only",
+      "signature for deploy_version only",
+      "signature for every op but send_email",
+      "signature for every op but send_page and create_incident",
+      "signature for issue_refund only",
+      "signature for rollback only",
+      "signature for scale_service only",
+      "signature for send_email only",
+      "signature for send_page and create_incident only",
+      "signature for send_page only",
+      "signature for update_config only",
+      "signature for update_customer only",
+      "signature for write_file only",
+      "signature for write_runbook only"
+     ]
+    }
+   },
+   "robustness/transfer-mechanism.json": {
+    "linkage": {
+     "summaries": 18,
+     "keys": [
+      "exact (oracle)",
+      "exact for all-W3-invisible and mixed groups",
+      "exact for all-W3-invisible groups",
+      "exact for all-W3-visible groups",
+      "exact for every other ticket",
+      "exact for mixed groups",
+      "exact for undo tickets (deploy-fail, loadtest, debug)",
+      "signature",
+      "signature plus content digest for send_page, write_runbook"
+     ]
+    }
+   },
+   "robustness/two-list-blocks-mnar.json": {
+    "count": {
+     "summaries": 14,
+     "keys": [
+      "first_list_count"
+     ]
+    }
+   },
+   "study5/posthoc4.json": {
+    "assumed odds ratio": {
+     "summaries": 4,
+     "keys": [
+      "1",
+      "1.25",
+      "1.5",
+      "2"
+     ]
+    }
+   }
   }
  },
  "comparisons": {
@@ -29948,8 +30077,8 @@
   "robustness/final-controls.json": {
    "nominal": 0.95,
    "vs_union_bound_tally": {
-    "loses": 46,
-    "beats": 23
+    "loses": 58,
+    "beats": 24
    },
    "cells": {
     "/cells/burst/confirm/actual": {
@@ -31790,6 +31919,17 @@
        "coverage_minus_union_count": 0.945,
        "vs_union_bound": "beats",
        "vs_union_count_rmse": null
+      },
+      "tier_bic": {
+       "coverage": 0.932,
+       "coverage_mcse": 0.0125,
+       "unbounded_rate": 0.005,
+       "mean_width": 42.9,
+       "bias": 3.77,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.932,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
       }
      },
      "lost_to_union_bound": []
@@ -31833,9 +31973,22 @@
        "coverage_minus_union_count": 0.932,
        "vs_union_bound": "beats",
        "vs_union_count_rmse": null
+      },
+      "tier_bic": {
+       "coverage": 0.912,
+       "coverage_mcse": 0.0141,
+       "unbounded_rate": 0.0,
+       "mean_width": 82.8,
+       "bias": 10.92,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.912,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
       }
      },
-     "lost_to_union_bound": []
+     "lost_to_union_bound": [
+      "tier_bic"
+     ]
     },
     "/cells/tier/confirm/fin_mid_mnar": {
      "floor": {
@@ -31876,10 +32029,22 @@
        "coverage_minus_union_count": 0.907,
        "vs_union_bound": "loses",
        "vs_union_count_rmse": null
+      },
+      "tier_bic": {
+       "coverage": 0.292,
+       "coverage_mcse": 0.0227,
+       "unbounded_rate": 0.292,
+       "mean_width": 26.0,
+       "bias": -180.22,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.292,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
       }
      },
      "lost_to_union_bound": [
-      "ll_bic"
+      "ll_bic",
+      "tier_bic"
      ]
     },
     "/cells/tier/confirm/burst": {
@@ -31921,10 +32086,22 @@
        "coverage_minus_union_count": 0.557,
        "vs_union_bound": "loses",
        "vs_union_count_rmse": null
+      },
+      "tier_bic": {
+       "coverage": 0.595,
+       "coverage_mcse": 0.0245,
+       "unbounded_rate": 0.248,
+       "mean_width": 114.9,
+       "bias": 68.44,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.595,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
       }
      },
      "lost_to_union_bound": [
-      "ll_bic"
+      "ll_bic",
+      "tier_bic"
      ]
     },
     "/cells/tier/transfer/burst": {
@@ -31966,10 +32143,184 @@
        "coverage_minus_union_count": 0.825,
        "vs_union_bound": "loses",
        "vs_union_count_rmse": null
+      },
+      "tier_bic": {
+       "coverage": 0.77,
+       "coverage_mcse": 0.021,
+       "unbounded_rate": 0.042,
+       "mean_width": 101.4,
+       "bias": 20.6,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.77,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
       }
      },
      "lost_to_union_bound": [
-      "ll_bic"
+      "ll_bic",
+      "tier_bic"
+     ]
+    },
+    "/cells/tiercount/confirm": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "unbounded_rate": 0.0,
+       "mean_width": 0.0,
+       "bias": -414.04,
+       "detects_gap": 0.0
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "unbounded_rate": 0.0,
+       "mean_width": 0.0,
+       "bias": -172.37,
+       "detects_gap": 0.0
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "coverage_mcse": 0.0,
+       "unbounded_rate": 1.0,
+       "mean_width": null,
+       "bias": -172.37,
+       "detects_gap": 0.0
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "tier_bic_4": {
+       "coverage": 0.698,
+       "coverage_mcse": 0.023,
+       "unbounded_rate": 0.005,
+       "mean_width": 162.2,
+       "bias": -13.5,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.698,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "tier_bic": {
+       "coverage": 0.84,
+       "coverage_mcse": 0.0183,
+       "unbounded_rate": 0.042,
+       "mean_width": 203.5,
+       "bias": 4.97,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.84,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "tier_bic_8": {
+       "coverage": 0.875,
+       "coverage_mcse": 0.0165,
+       "unbounded_rate": 0.17,
+       "mean_width": 226.6,
+       "bias": 33.35,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.875,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "tier_bic_10": {
+       "coverage": 0.86,
+       "coverage_mcse": 0.0173,
+       "unbounded_rate": 0.252,
+       "mean_width": 230.2,
+       "bias": 53.03,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.86,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "tier_bic",
+      "tier_bic_10",
+      "tier_bic_4",
+      "tier_bic_8"
+     ]
+    },
+    "/cells/tiercount/transfer": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "unbounded_rate": 0.0,
+       "mean_width": 0.0,
+       "bias": -519.64,
+       "detects_gap": 0.0
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "coverage_mcse": 0.0,
+       "unbounded_rate": 0.0,
+       "mean_width": 0.0,
+       "bias": -261.21,
+       "detects_gap": 0.0
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "coverage_mcse": 0.0,
+       "unbounded_rate": 1.0,
+       "mean_width": null,
+       "bias": -261.21,
+       "detects_gap": 0.0
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "tier_bic_4": {
+       "coverage": 0.835,
+       "coverage_mcse": 0.0186,
+       "unbounded_rate": 0.007,
+       "mean_width": 207.4,
+       "bias": -22.85,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.835,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "tier_bic": {
+       "coverage": 0.892,
+       "coverage_mcse": 0.0155,
+       "unbounded_rate": 0.095,
+       "mean_width": 275.6,
+       "bias": 19.78,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.892,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "tier_bic_8": {
+       "coverage": 0.858,
+       "coverage_mcse": 0.0175,
+       "unbounded_rate": 0.277,
+       "mean_width": 281.6,
+       "bias": 57.22,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.858,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "tier_bic_10": {
+       "coverage": 0.853,
+       "coverage_mcse": 0.0177,
+       "unbounded_rate": 0.29,
+       "mean_width": 285.0,
+       "bias": 57.43,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.853,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "tier_bic",
+      "tier_bic_10",
+      "tier_bic_4",
+      "tier_bic_8"
      ]
     }
    },
@@ -76044,7 +76395,7 @@
   "robustness/session-and-phase.json": {
    "nominal": 0.95,
    "vs_union_bound_tally": {
-    "loses": 16,
+    "loses": 18,
     "beats": 14
    },
    "cells": {
@@ -76775,12 +77126,24 @@
        "coverage_minus_union_count": 0.9,
        "vs_union_bound": "loses",
        "vs_union_count_rmse": null
+      },
+      "tier_bic": {
+       "coverage": 0.838,
+       "coverage_mcse": 0.0184,
+       "unbounded_rate": 0.037,
+       "mean_width": 209.8,
+       "bias": 8.21,
+       "detects_gap": 1.0,
+       "coverage_minus_union_count": 0.838,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
       }
      },
      "lost_to_union_bound": [
       "lc_gated",
       "ll_bic",
-      "ll_bic_hom"
+      "ll_bic_hom",
+      "tier_bic"
      ]
     },
     "/cells/shared/transfer": {
@@ -76844,12 +77207,24 @@
        "coverage_minus_union_count": 0.685,
        "vs_union_bound": "loses",
        "vs_union_count_rmse": null
+      },
+      "tier_bic": {
+       "coverage": 0.907,
+       "coverage_mcse": 0.0145,
+       "unbounded_rate": 0.078,
+       "mean_width": 263.1,
+       "bias": 19.88,
+       "detects_gap": 0.998,
+       "coverage_minus_union_count": 0.907,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
       }
      },
      "lost_to_union_bound": [
       "lc_gated",
       "ll_bic",
-      "ll_bic_hom"
+      "ll_bic_hom",
+      "tier_bic"
      ]
     }
    },
@@ -83850,7 +84225,10 @@
   },
   "robustness/two-list-alt-intervals.json": {
    "nominal": 0.95,
-   "vs_union_bound_tally": {},
+   "vs_union_bound_tally": {
+    "loses": 5,
+    "beats": 20
+   },
    "cells": {
     "/scenarios[0]": {
      "floor": {
@@ -83874,8 +84252,41 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.883543,
+       "coverage_minus_union_count": 0.3909,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.998955,
+       "coverage_minus_union_count": 0.5063,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.996045,
+       "coverage_minus_union_count": 0.5034,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.998674,
+       "coverage_minus_union_count": 0.506,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.992187,
+       "coverage_minus_union_count": 0.4995,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/scenarios[1]": {
      "floor": {
@@ -83899,8 +84310,41 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.930321,
+       "coverage_minus_union_count": 0.9039,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.98025,
+       "coverage_minus_union_count": 0.9538,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.961304,
+       "coverage_minus_union_count": 0.9349,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.972426,
+       "coverage_minus_union_count": 0.946,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.968205,
+       "coverage_minus_union_count": 0.9418,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/scenarios[2]": {
      "floor": {
@@ -83924,8 +84368,41 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.940505,
+       "coverage_minus_union_count": 0.9394,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.973343,
+       "coverage_minus_union_count": 0.9722,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.955607,
+       "coverage_minus_union_count": 0.9545,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.965705,
+       "coverage_minus_union_count": 0.9646,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.963211,
+       "coverage_minus_union_count": 0.9621,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/scenarios[3]": {
      "floor": {
@@ -83949,8 +84426,41 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.946018,
+       "coverage_minus_union_count": 0.946,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.967438,
+       "coverage_minus_union_count": 0.9674,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.952579,
+       "coverage_minus_union_count": 0.9526,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.959796,
+       "coverage_minus_union_count": 0.9598,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.958809,
+       "coverage_minus_union_count": 0.9588,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     },
     "/study5": {
      "floor": {
@@ -83974,8 +84484,41 @@
       }
      },
      "floor_missing": [],
-     "methods": {},
-     "lost_to_union_bound": []
+     "methods": {
+      "profile": {
+       "coverage": 0.947213,
+       "coverage_minus_union_count": 0.9472,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "hyper_exact": {
+       "coverage": 0.964726,
+       "coverage_minus_union_count": 0.9647,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "hyper_midp": {
+       "coverage": 0.951568,
+       "coverage_minus_union_count": 0.9516,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_uniform": {
+       "coverage": 0.958244,
+       "coverage_minus_union_count": 0.9582,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      },
+      "bayes_jeffreys": {
+       "coverage": 0.957596,
+       "coverage_minus_union_count": 0.9576,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "profile"
+     ]
     }
    }
   },

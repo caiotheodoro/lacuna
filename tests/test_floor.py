@@ -383,3 +383,85 @@ def test_env_findings_floor_table_is_the_scripts_output(capsys):
     floor_table = capsys.readouterr().out.split("\n\n")[-1]
     assert floor_table.startswith("| configuration | `trust_trace` coverage")
     assert floor_table in (ROOT / "docs" / "ENV-FINDINGS.md").read_text()
+
+
+# --- the census knows a method by its name: what it does not know is listed (D214) -------
+
+
+def test_no_summary_leaves_the_census_by_its_name(report, report_mod):
+    """A key with a coverage is read as an estimator's or is listed with a reason. Before
+    D214 a name the pattern did not know was dropped in silence: `tier_bic` and the five
+    intervals of two-list-alt-intervals.json sat beside the floor and were in no tally."""
+    listed = report["not_read"]
+    assert listed["artifacts"] == report_mod.not_read()
+    kinds = {kind for _rx, kind, _why in report_mod.NOT_READ}
+    assert set(listed["reasons"]) == kinds and report_mod.UNCLASSIFIED not in kinds
+    md = report_mod.OUT_MD.read_text()
+    for rel, rows in listed["artifacts"].items():
+        assert set(rows) <= kinds, (rel, sorted(set(rows) - kinds))
+        assert f"`artifacts/{rel}`" in md, rel
+        for row in rows.values():
+            assert row["summaries"] >= len(row["keys"]) >= 1
+            assert not any(report_mod.ESTIMATOR.match(k) for k in row["keys"])
+    # Nothing a reason covers is also a name the census reads: a pattern of NOT_READ that
+    # swallowed an estimator's name would hide it again.
+    read = {
+        name
+        for c in report["comparisons"].values()
+        for cell in c["cells"].values()
+        for name in (*cell["methods"], *cell["floor"])
+    }
+    assert read
+    for name in read:
+        assert not any(rx.match(name.split("@")[0]) for rx, _kind, _why in report_mod.NOT_READ)
+
+
+def test_a_method_under_an_unknown_name_is_named_as_unclassified(report_mod, tmp_path, monkeypatch):
+    art = tmp_path / "artifacts"
+    art.mkdir()
+    floor_rows = {n: {"coverage": 1.0, "unbounded_rate": 1.0} for n in floor.FLOOR}
+    (art / "new.json").write_text(
+        json.dumps({"cell": {**floor_rows, "wald_new": {"coverage": 0.5}, "note": {"x": 1}}})
+    )
+    monkeypatch.setattr(report_mod, "ART", art)
+    got = report_mod.not_read()
+    assert got == {"new.json": {report_mod.UNCLASSIFIED: {"summaries": 1, "keys": ["wald_new"]}}}
+
+
+def test_the_other_two_list_intervals_and_the_tier_repair_are_read_against_the_floor(report):
+    """The page of D208 says `anchor_g1`'s interval loses to `union_bound` in every world it
+    lists and the four others beat it; the floor report printed no verdict for that
+    artifact. Its tally is now the artifact's own reading, world by world."""
+    rel = "robustness/two-list-alt-intervals.json"
+    stored = json.loads((ROOT / "artifacts" / rel).read_text())
+    cmp = report["comparisons"][rel]
+    worlds = [*stored["scenarios"], stored["study5"]]
+    assert len(cmp["cells"]) == len(worlds) == stored["summary"]["worlds"]
+    own = stored["summary"]["against_union_bound"]
+    for cell in cmp["cells"].values():
+        assert cell["floor_missing"] == []
+        for name, verdicts in own.items():
+            assert [cell["methods"][name]["vs_union_bound"]] == verdicts, name
+    assert cmp["vs_union_bound_tally"] == {
+        floor.LOSES: len(worlds),
+        floor.BEATS: len(worlds) * (len(own) - 1),
+    }
+    # Its grid, its curve and its draws store no floor row, as D183's record does not, and
+    # are listed as without it.
+    census = report["census"][rel]
+    assert census["with_floor"] == len(worlds) and census["without_floor"] > 0
+    assert report["census"]["robustness/two-list-exact-coverage.json"]["with_floor"] == 0
+    # `tier_bic`, the repair the README quotes as not a default, is read where it is stored.
+    tiers = {
+        (rel2, path, name): m["vs_union_bound"]
+        for rel2 in ("robustness/final-controls.json", "robustness/session-and-phase.json")
+        for path, cell in report["comparisons"][rel2]["cells"].items()
+        for name, m in cell["methods"].items()
+        if name.startswith("tier_bic")
+    }
+    shared = "robustness/session-and-phase.json"
+    assert tiers[(shared, "/cells/shared/confirm", "tier_bic")] == floor.LOSES
+    assert tiers[(shared, "/cells/shared/transfer", "tier_bic")] == floor.LOSES
+    # D214 says it loses in every cell that stores it but one.
+    assert sorted(set(tiers.values())) == sorted([floor.BEATS, floor.LOSES])
+    assert list(tiers.values()).count(floor.BEATS) == 1

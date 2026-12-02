@@ -69,21 +69,21 @@ Count of method cells by verdict against `union_bound`, per artifact that carrie
 | `artifacts/robustness/bypass-counterfactuals.json` | 42 | 45 | 0 | 0 | 81 | drawn again |
 | `artifacts/robustness/episode-dispersion.json` | 20 | 36 | 0 | 0 | 44 | drawn again |
 | `artifacts/robustness/falsegap-battery.json` | 88 | 108 | 0 | 0 | 68 | drawn again |
-| `artifacts/robustness/final-controls.json` | 37 | 23 | 0 | 0 | 46 | drawn again |
+| `artifacts/robustness/final-controls.json` | 39 | 24 | 0 | 0 | 58 | drawn again |
 | `artifacts/robustness/interval-comparison.json` | 15 | 27 | 0 | 0 | 18 | drawn again |
 | `artifacts/robustness/linkage-arms.json` | 132 | 95 | 0 | 10 | 159 | drawn again |
 | `artifacts/robustness/mnar-dose.json` | 21 | 16 | 2 | 0 | 45 | drawn again |
 | `artifacts/robustness/new-loss.json` | 576 | 335 | 0 | 188 | 629 | drawn again |
 | `artifacts/robustness/overdispersion.json` | 21 | 32 | 0 | 0 | 52 | drawn again |
 | `artifacts/robustness/precision.json` | 8 | 10 | 0 | 0 | 6 | drawn again |
-| `artifacts/robustness/session-and-phase.json` | 14 | 14 | 0 | 0 | 16 | drawn again |
+| `artifacts/robustness/session-and-phase.json` | 14 | 14 | 0 | 0 | 18 | drawn again |
 | `artifacts/robustness/study4-adversary-s4-l2.json` | 23 | 5 | 0 | 0 | 91 | drawn again |
 | `artifacts/robustness/study4-adversary-s4-neutral.json` | 23 | 26 | 0 | 0 | 70 | drawn again |
 | `artifacts/robustness/study4-adversary-s4-qwen-bypass.json` | 23 | 11 | 0 | 0 | 85 | drawn again |
 | `artifacts/robustness/study4-replication-s4-qwen-backoffice.json` | 2 | 3 | 0 | 0 | 1 | drawn again |
 | `artifacts/robustness/study5-estimator-sensitivity.json` | 2 | 7 | 0 | 0 | 15 | stored |
 | `artifacts/robustness/transfer-precision.json` | 8 | 5 | 0 | 0 | 11 | drawn again |
-| `artifacts/robustness/two-list-alt-intervals.json` | 5 | 0 | 0 | 0 | 0 | stored |
+| `artifacts/robustness/two-list-alt-intervals.json` | 5 | 20 | 0 | 0 | 5 | stored |
 | `artifacts/robustness/two-list-blocks-mnar.json` | 82 | 60 | 0 | 0 | 267 | stored |
 | `artifacts/robustness/two-list-dependence.json` | 37 | 11 | 0 | 0 | 130 | stored |
 | `artifacts/sim_coverage.json` | 8 | 39 | 0 | 0 | 29 | stored |
@@ -120,7 +120,7 @@ Count of method cells by verdict against `union_bound`, per artifact that carrie
 | `artifacts/thinning/var-supp-s2.json` | 4 | 30 | 4 | 0 | 2 | stored |
 | `artifacts/thinning/var-supp-s3.json` | 4 | 26 | 4 | 0 | 6 | stored |
 
-"Drawn again" (20 artifacts): the run stored its methods and not all three floor rows, and the rows it lacks were drawn afterwards on the same replicates into `artifacts/floor/rows/` (`docs/DECISIONS.md` D144; the files drawn later, D158). `scripts/floor_rows.py` matched each cell to the stored method blocks on replicate count and mean hidden count; `scripts/floor_rows_bypass.py`, for the bypass and study 4 analyses, on the whole stored `union_count` block. The method numbers are the stored ones; nothing was refit. Over these artifacts: 858 beats, 2 says no more, 198 under nominal, not below the floor, 1597 loses.
+"Drawn again" (20 artifacts): the run stored its methods and not all three floor rows, and the rows it lacks were drawn afterwards on the same replicates into `artifacts/floor/rows/` (`docs/DECISIONS.md` D144; the files drawn later, D158). `scripts/floor_rows.py` matched each cell to the stored method blocks on replicate count and mean hidden count; `scripts/floor_rows_bypass.py`, for the bypass and study 4 analyses, on the whole stored `union_count` block. The method numbers are the stored ones; nothing was refit. Over these artifacts: 859 beats, 2 says no more, 198 under nominal, not below the floor, 1611 loses.
 
 ### `artifacts/sim_coverage.json`
 
@@ -350,9 +350,32 @@ A block is a set of estimator summaries for one cell. These artifacts report a m
 | `artifacts/robustness/bypass-analysis-bypass-scripted-10.json` | 9 | 0 | 9 | `union_count` | 0 |
 | `artifacts/robustness/bypass-analysis-bypass-scripted-30.json` | 9 | 0 | 9 | `union_count` | 0 |
 | `artifacts/robustness/selection-coverage.json` | 6 | 0 | 0 | — | 6 |
+| `artifacts/robustness/two-list-alt-intervals.json` | 289 | 5 | 0 | — | 284 |
 | `artifacts/robustness/two-list-exact-coverage.json` | 281 | 0 | 0 | — | 281 |
 
-59 of 63 artifacts with estimator blocks carry the floor in all, 20 of them through rows drawn again.
+58 of 63 artifacts with estimator blocks carry the floor in all, 20 of them through rows drawn again.
+
+### Summaries the census does not read
+
+The census knows an estimator by the name of its key. A key that holds a coverage under another kind of name is in no count above or in section 3; these are all of them, with the reason. None is read against the floor here. A key of no kind listed fails `tests/test_floor.py`, so a method under a new name is either read or listed (`docs/DECISIONS.md` D214).
+
+| artifact | kind of key | summaries | distinct keys | for example |
+|---|---|---|---|---|
+| `artifacts/robustness/study4-adversary-s4-l2.json` | linkage | 2 | 2 | `callid` |
+| `artifacts/robustness/study4-adversary-s4-neutral.json` | linkage | 2 | 2 | `callid` |
+| `artifacts/robustness/study4-adversary-s4-qwen-bypass.json` | linkage | 2 | 2 | `callid` |
+| `artifacts/robustness/study4-replication-s4-qwen-backoffice.json` | linkage | 4 | 2 | `callid` |
+| `artifacts/robustness/study4-verdicts.json` | registered test | 8 | 8 | `A1` |
+| `artifacts/robustness/transfer-density.json` | linkage | 12 | 2 | `oracle` |
+| `artifacts/robustness/transfer-falsegap.json` | linkage | 21 | 17 | `exact (oracle)` |
+| `artifacts/robustness/transfer-mechanism.json` | linkage | 18 | 9 | `exact (oracle)` |
+| `artifacts/robustness/two-list-blocks-mnar.json` | count | 14 | 1 | `first_list_count` |
+| `artifacts/study5/posthoc4.json` | assumed odds ratio | 4 | 4 | `1` |
+
+- **linkage**: keyed by how the records were matched, not by estimator; the estimator is named by the artifact, and the block stores no floor row.
+- **registered test**: the record of one registered test of study 4; its estimator and cell are fields of the record.
+- **assumed odds ratio**: a bound at an assumed odds ratio (study 5, D118), keyed by the ratio.
+- **count**: the first list's count in study 5's record, set beside the floor; a count with no interval (D209).
 
 ## 5. The paper's tables
 
