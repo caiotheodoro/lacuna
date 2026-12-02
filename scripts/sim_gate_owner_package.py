@@ -65,6 +65,10 @@ SIM = ROOT / "artifacts" / "sim_coverage.json"
 CHOICE = ROOT / "tests" / "fixtures" / "repro" / "sim_gate_owner_choice.json"
 OUT = ROOT / "tests" / "fixtures" / "repro" / "sim_gate_owner_package.json"
 PAGE = ROOT / "docs" / "SIM-GATE-OWNER-PACKAGE.md"
+# The record of scripts/sim_gate_owner_attack.py (D214): the two options on worlds built
+# against each. Read for the draft entry and for `--criterion`; nothing of this record or
+# of its page's numbers is computed from it.
+ATTACK = ROOT / "tests" / "fixtures" / "repro" / "sim_gate_owner_attack.json"
 KEY3 = "lc_gated@trace+proxy+env"
 KEY4 = "lc_gated@trace+proxy+env+auditor"
 PINNED = (
@@ -411,7 +415,7 @@ def pin_holders() -> dict:
     file is edited, which is what choosing to edit it costs."""
     out: dict[str, list[str]] = {}
     for path in sorted((ROOT / "tests" / "fixtures" / "repro").glob("*.json")):
-        if path == OUT:
+        if path in (OUT, ATTACK):  # the attack record came after this one: `_also_pinned`
             continue
         try:
             pins = json.loads(path.read_text()).get("pins")
@@ -423,6 +427,17 @@ def pin_holders() -> dict:
             if rel.startswith("src/"):
                 out.setdefault(rel, []).append(path.relative_to(ROOT).as_posix())
     return dict(sorted(out.items()))
+
+
+def _also_pinned(rel: str) -> str:
+    """A sentence for a step, if the attack record (D214) pins `rel`. That record was
+    written after this one and is not in this record's list of holders."""
+    if not ATTACK.is_file() or rel not in json.loads(ATTACK.read_text()).get("pins", {}):
+        return ""
+    return (
+        f" `{ATTACK.relative_to(ROOT).as_posix()}` (D214), written after this record, pins "
+        "it too and is not in that count."
+    )
 
 
 def steps(choice: str, doc: dict) -> list[str]:
@@ -456,8 +471,9 @@ def steps(choice: str, doc: dict) -> list[str]:
             "import beside the others. `src/lacuna/coverage.py` is pinned by "
             f"{len(holders.get('src/lacuna/coverage.py', []))} record(s) "
             f"({', '.join('`' + h + '`' for h in holders.get('src/lacuna/coverage.py', []))}); "
-            "each is a record of the tree before the edit and its `--check` says so after. "
-            "`lc_gated` and `diagnostics.py` are not edited.",
+            "each is a record of the tree before the edit and its `--check` says so after."
+            + _also_pinned("src/lacuna/coverage.py")
+            + " `lc_gated` and `diagnostics.py` are not edited.",
             "`make sim` on a named machine adds the rows `"
             f"{fn}@...` to `artifacts/sim_coverage.json`. Every other row is compared with "
             "the committed one. The three cells of `l0_auditor_copies_trace` under "
@@ -474,7 +490,8 @@ def steps(choice: str, doc: dict) -> list[str]:
         "(`scripts/sim_gate_exact_gate.py`), keeping the name `lc_gated` in the estimate.",
         "`src/lacuna/estimators/diagnostics.py` is pinned by "
         f"{len(holders.get('src/lacuna/estimators/diagnostics.py', []))} record(s); each is "
-        "made again or kept as a record of the registered gate.",
+        "made again or kept as a record of the registered gate."
+        + _also_pinned("src/lacuna/estimators/diagnostics.py"),
         f"{rows['artifacts']} tracked artifacts hold an `lc_gated` row "
         f"({rows['frozen_or_sealed']} of them under a frozen or sealed path). Each is made "
         "again or named as kept under the registered gate; the sealed ones are not touched.",
@@ -484,9 +501,63 @@ def steps(choice: str, doc: dict) -> list[str]:
     ]
 
 
-def entry(choice: str, owner: str, doc: dict) -> str:
+def attack_criteria() -> dict:
+    """The criteria of the attack record (D214), each with the choice it leads to and the
+    worlds on record for it and against it; empty if that record is not in the tree."""
+    return json.loads(ATTACK.read_text())["criteria"] if ATTACK.is_file() else {}
+
+
+def _world_counts(c: dict) -> str:
+    return (
+        f"`{c['world']}`: `refuse_tolerant` refuses "
+        f"{c['refuse_tolerant_refuses_for_a_0/0']} tables for a 0/0, `drop_tolerant` reports "
+        f"{c['of_those_drop_tolerant_reports']} of them, with the truth inside "
+        f"{c['of_those_the_truth_is_inside']} and outside {c['of_those_the_truth_is_outside']}"
+    )
+
+
+def criterion_lines(choice: str, criterion: str | None) -> list[str]:
+    """The lines of a draft entry that say what the gate is for, and what the attack record
+    holds for and against the criterion that leads to `choice`."""
+    crit = attack_criteria()
+    if criterion is not None:
+        if criterion not in crit:
+            raise SystemExit(f"--criterion takes one of: {', '.join(crit) or 'none on record'}")
+        if crit[criterion]["choice"] != choice:
+            raise SystemExit(
+                f"the criterion `{criterion}` leads to `{crit[criterion]['choice']}`, not to "
+                f"`{choice}`: nothing written"
+            )
+    names = [criterion] if criterion else [k for k, c in crit.items() if c["choice"] == choice]
+    if not names:
+        return [
+            "- **Criterion.** What the owner holds the gate to be for: ___. "
+            "(`scripts/sim_gate_owner_attack.py --criterion NAME` prints, for a criterion, "
+            "the worlds on record for it and against it.)"
+        ]
+    c = crit[names[0]]
+    said = (
+        f"{c['says']} (`{names[0]}`)"
+        if criterion
+        else f"___ (the one that leads here: {c['says']})"
+    )
+    lines = [f"- **Criterion.** What the owner holds the gate to be for: {said}."]
+    worlds = ([("for", c["for"])] if c["for"] else []) + [("against", a) for a in c["against"]]
+    if worlds:
+        lines.append(
+            "- **On worlds built to attack the options** (D214, "
+            "`docs/SIM-GATE-OWNER-ATTACK.md`; the worlds are not the registered scenarios). "
+            + " ".join(f"On record {side} this choice, {_world_counts(w)}." for side, w in worlds)
+            + " The worlds for and against hand the gate tables of the same law; the owner's "
+            "reason for holding that the gate meets the one and not the other: ___."
+        )
+    return lines
+
+
+def entry(choice: str, owner: str, doc: dict, criterion: str | None = None) -> str:
     """The entry for the owner to read, correct and sign. A draft: it is not in the log."""
     kind, _, rule = choice.partition(":")
+    about = criterion_lines(choice, criterion)
     c3 = doc["consequences"]["three_witnesses"]
     head = (
         f"**D___. The indeterminate gate: decided by {owner} (DATE UTC).** Drafted by "
@@ -504,6 +575,7 @@ def entry(choice: str, owner: str, doc: dict) -> str:
             "cell is 0/0 the decision is the fit's last digits. "
             f"{n3} three-witness and {n4} four-witness tables of the sweep at the artifact's "
             "seed are such tables.",
+            *about,
             "- **Reversal.** A later entry that chooses a rule; the package still runs.",
         ]
     else:
@@ -515,7 +587,8 @@ def entry(choice: str, owner: str, doc: dict) -> str:
             "three-witness tables on record with a well-supported 0/0 model, "
             f"`drop_tolerant` reports {c3['of_those_drop_tolerant_reports']} and the truth is "
             f"inside {c3['of_those_the_truth_is_inside']}; `refuse_tolerant` reports none. "
-            "The owner's reason for the one chosen: ___.",
+            "That count is one scenario's.",
+            *about,
             "- **Run.** `make sim` on MACHINE at COMMIT; the registered rows compared with "
             "the committed ones: ___.",
             "- **Reversal.** Remove the two files, the line of `coverage.PER_SET` and the "
@@ -524,8 +597,12 @@ def entry(choice: str, owner: str, doc: dict) -> str:
     return head + "\n".join(body) + "\n"
 
 
-def apply(choice: str, owner: str, dest: Path, doc: dict) -> list[str]:
-    """Write what `choice` needs under `dest`. Returns the files written."""
+def apply(
+    choice: str, owner: str, dest: Path, doc: dict, criterion: str | None = None
+) -> list[str]:
+    """Write what `choice` needs under `dest`. Returns the files written. With a
+    `criterion` of the attack record the draft states it; one that leads to another choice
+    is refused before anything is written."""
     if choice not in CHOICES:
         raise SystemExit(f"--apply takes one of: {', '.join(CHOICES)}")
     if not owner or not owner.strip():
@@ -539,6 +616,7 @@ def apply(choice: str, owner: str, dest: Path, doc: dict) -> list[str]:
     problems = check_pins(doc)
     if problems:
         raise SystemExit("the tree is not the record's: " + "; ".join(problems))
+    text_of_entry = entry(choice, owner.strip(), doc, criterion)  # refuses before any write
     written = []
     if kind == "new_name":
         targets = {src: dest / rel for src, rel in APPLIED.items()}
@@ -555,7 +633,7 @@ def apply(choice: str, owner: str, dest: Path, doc: dict) -> list[str]:
             target.write_text(text)
             written.append(str(target))
     dest.mkdir(parents=True, exist_ok=True)
-    (dest / ENTRY).write_text(entry(choice, owner.strip(), doc))
+    (dest / ENTRY).write_text(text_of_entry)
     written.append(str(dest / ENTRY))
     return written
 
@@ -979,6 +1057,16 @@ def page(doc: dict) -> str:
         "number, and this page does not choose: `conservative.is_a_choice` is `false` in the "
         "record.",
         "",
+        "The table of section 4 is one scenario's. `docs/SIM-GATE-OWNER-ATTACK.md` (D214), "
+        "written after this record, runs both options on worlds built against each: on one "
+        "of them most of the reports `drop_tolerant` gives where `refuse_tolerant` refuses "
+        "have the truth outside, on another most have it inside, and the two worlds hand the gate "
+        "tables of the same law. So the count of section 4 is evidence about "
+        "`l0_auditor_copies_trace` and not about the rule, and neither criterion is settled "
+        "by a count. `--apply CHOICE --criterion NAME` writes the criterion into the draft "
+        "entry with what that record holds for it and against it, and refuses a criterion "
+        "that leads to another choice.",
+        "",
         "## 6. The choices, as commands",
         "",
         f"Until the owner signs one, `{doc['default']}` holds: nothing is changed.",
@@ -1061,6 +1149,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--plan", metavar="CHOICE", help="print the steps of one choice")
     ap.add_argument("--apply", metavar="CHOICE", help="write the files of one choice")
     ap.add_argument("--owner", help="who chooses; --apply refuses without it")
+    ap.add_argument(
+        "--criterion",
+        help="with --apply: what the owner holds the gate to be for, a criterion of "
+        "scripts/sim_gate_owner_attack.py; one that leads to another choice is refused",
+    )
     ap.add_argument("--dest", type=Path, help="where --apply writes; it has no default")
     ap.add_argument("--scenario", action="append", help="for a trial run; writes nothing")
     ap.add_argument("--reps", type=int, help="for a trial run; writes nothing")
@@ -1083,7 +1176,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.apply:
         if args.dest is None:
             raise SystemExit("--apply needs --dest: it writes nowhere by default")
-        for path in apply(args.apply, args.owner or "", args.dest, json.loads(OUT.read_text())):
+        doc = json.loads(OUT.read_text())
+        for path in apply(args.apply, args.owner or "", args.dest, doc, args.criterion):
             print(f"wrote {path}")
         print("nothing is adopted until the entry is in docs/DECISIONS.md, signed")
         return 0
