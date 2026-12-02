@@ -213,6 +213,35 @@ def test_a_home_path_is_a_finding_except_the_known_count_in_the_sealed_file():
     assert hygiene.key_findings("", sealed), "a stale allowance is a finding too"
 
 
+def test_a_record_of_a_hosted_run_may_name_the_two_tests_that_plant_a_path_and_no_other_path():
+    record = "tests/fixtures/ci/hosted_run_1.json"
+    names = hygiene.TEST_NAMES_WITH_A_PLANTED_PATH
+    assert len(names) == 2 and all(len(hygiene.HOME_PATH.findall(n)) == 1 for n in names)
+    for name in names:  # each is a test this tree has, with that parameter
+        test, param = name.split("[", 1)
+        assert test == "tests/test_dataset.py::test_privacy_gate_catches_paths_ips_and_names"
+        assert "/someone/x.json" in param
+    text = "".join(f' "{n}",\n "{n}": {{}},\n' for n in names)
+    assert hygiene.key_findings(text, record) == []
+    # the same names anywhere else are findings, and so is a record under another name
+    for where in (
+        "docs/x.md",
+        "tests/fixtures/ci/shares_runs.json",
+        record + ".bak",
+        "x/" + record,
+    ):
+        assert hygiene.key_findings(text, where), where
+    # any other path in a record is a finding: another user, a path outside a whole name,
+    # another test's name, another parameter
+    user = "/" + "home" + "/runner/work/"
+    assert hygiene.key_findings(text + user, record)
+    assert hygiene.key_findings(text + names[1].split("-", 1)[1], record)
+    assert hygiene.key_findings(text + names[1].replace("test_privacy", "test_x"), record)
+    assert hygiene.key_findings(text + names[1].replace("x.json", "y.json"), record)
+    # and a key in a record is a finding as anywhere
+    assert hygiene.key_findings(text + PLANTED["Bearer token"], record)
+
+
 def test_the_command_scans_a_folder_that_is_not_a_checkout(tmp_path, capsys):
     assert hygiene.main(["--root", str(tmp_path)]) == 2  # nothing to scan is not a pass
     (tmp_path / "run").mkdir()

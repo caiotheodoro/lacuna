@@ -13,6 +13,7 @@ What this adds to the grep:
 
 - keys: the shapes the grep has, plus a path under a home directory, which the grep
   cannot allow by file. The one known file is listed in `HOME_PATHS_KNOWN` with its count.
+  A record of a hosted run may hold the two test names of `TEST_NAMES_WITH_A_PLANTED_PATH`.
 - sidecars: no `._*`, `.DS_Store` or other Finder or Explorer residue among the files git
   sees, none that begins with the AppleDouble magic number, and the ignore files name them.
   `scripts/clean_sidecars.py` removes them from a copy of the raw runs; this refuses them.
@@ -75,6 +76,17 @@ HOME_PATH = re.compile(r"/(?:Users|home)/[A-Za-z0-9._-]+/")
 # with the owner's public handle in it (docs/DECISIONS.md, the deposit of the raw runs).
 # The count is exact: a third path in that file is a finding.
 HOME_PATHS_KNOWN = {"artifacts/study5/confirm.json": 2}
+# A record of a run of CI on the host (scripts/hosted_run_record.py, D178) holds the name of
+# every test the run took, so that its reports can be written again byte for byte. Two tests
+# of the dataset's privacy gate are parametrized by a path they plant, under a user called
+# `someone`, and so the path is in their names. In such a record, and in no other file, a
+# path inside one of these two whole names is not counted; any other path there is a finding.
+RUN_RECORD = re.compile(r"tests/fixtures/ci/hosted_run_[0-9]+\.json")
+_PLANTED_TEST = (
+    "tests/test_dataset.py::test_privacy_gate_catches_paths_ips_and_names"
+    "[local filesystem path-/{}/someone/x.json]"
+)
+TEST_NAMES_WITH_A_PLANTED_PATH = tuple(_PLANTED_TEST.format(top) for top in ("Users", "home"))
 
 
 def key_findings(text: str, where: str) -> list[str]:
@@ -85,6 +97,8 @@ def key_findings(text: str, where: str) -> list[str]:
         if (hits := rx.findall(text))
     ]
     homes = len(HOME_PATH.findall(text))
+    if RUN_RECORD.fullmatch(where):
+        homes -= sum(text.count(name) for name in TEST_NAMES_WITH_A_PLANTED_PATH)
     if homes != HOME_PATHS_KNOWN.get(where, 0):
         found.append(
             f"{where}: {homes} paths under a home directory, {HOME_PATHS_KNOWN.get(where, 0)} known"
