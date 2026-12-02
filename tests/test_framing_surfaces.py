@@ -100,7 +100,7 @@ def test_the_readme_says_what_the_later_page_changes_in_the_dependence_page():
     """`docs/TWO-LIST-DEPENDENCE.md` still says blocks and bursts are not listed and that
     the record's dependence does not by itself put the model's figures where the runs'
     shares are. D209 lists the first and qualifies the second and left the page as it was;
-    until D214 only a row of the README's table of commands named D209's page."""
+    until D224 only a row of the README's table of commands named D209's page."""
     readme = (ROOT / "README.md").read_text()
     item = _bullet(readme, "- **Blocks, bursts and a class both lists lose;")
     assert "Post hoc, no criterion" in item and "`docs/TWO-LIST-BLOCKS-MNAR.md` (D209)" in item
@@ -172,7 +172,7 @@ def _rows_outside_a_table(text: str) -> list[int]:
 
 
 def test_no_row_of_a_table_is_cut_off_from_its_header():
-    """Until D214 a blank line stood inside the README's table of what can be rerun, after
+    """Until D224 a blank line stood inside the README's table of what can be rerun, after
     the row D192 added, and the five rows under it (the dependence, alternative-interval
     and blocks checks among them) were printed as running text."""
     assert _rows_outside_a_table("| a | b |\n|---|---|\n| 1 | 2 |\n\n| 3 | 4 |\n") == [5]

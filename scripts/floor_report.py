@@ -59,7 +59,7 @@ DEBT = ROOT / "tests" / "floor_debt.json"
 FLOOR_ROWS = ART / "floor" / "rows"  # written by scripts/floor_rows.py (D144)
 
 # A summary is an estimator's only if its key reads as one of these. The last line of
-# names was added by D214: `tier_bic` (a repair the README quotes) and the intervals of
+# names was added by D224: `tier_bic` (a repair the README quotes) and the intervals of
 # artifacts/robustness/two-list-alt-intervals.json had a coverage beside the floor and
 # were counted as nothing, so their verdicts were in no tally.
 ESTIMATOR = re.compile(
@@ -68,7 +68,7 @@ ESTIMATOR = re.compile(
 )
 # A key that holds a coverage and is not read as an estimator's is one of these, with the
 # reason the census gives for leaving it out. A key that is neither fails
-# tests/test_floor.py: a new name cannot leave the census by being unknown to it (D214).
+# tests/test_floor.py: a new name cannot leave the census by being unknown to it (D224).
 NOT_READ = (
     (
         re.compile(r"^(signature|callid|oracle|exact)\b"),
@@ -736,7 +736,7 @@ def markdown(r: dict) -> str:
         "under another kind of name is in no count above or in section 3; these are all of "
         "them, with the reason. None is read against the floor here. A key of no kind "
         "listed fails `tests/test_floor.py`, so a method under a new name is either read "
-        "or listed (`docs/DECISIONS.md` D214)."
+        "or listed (`docs/DECISIONS.md` D224)."
     )
     w("")
     w("| artifact | kind of key | summaries | distinct keys | for example |")

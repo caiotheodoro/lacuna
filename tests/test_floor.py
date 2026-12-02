@@ -385,12 +385,12 @@ def test_env_findings_floor_table_is_the_scripts_output(capsys):
     assert floor_table in (ROOT / "docs" / "ENV-FINDINGS.md").read_text()
 
 
-# --- the census knows a method by its name: what it does not know is listed (D214) -------
+# --- the census knows a method by its name: what it does not know is listed (D224) -------
 
 
 def test_no_summary_leaves_the_census_by_its_name(report, report_mod):
     """A key with a coverage is read as an estimator's or is listed with a reason. Before
-    D214 a name the pattern did not know was dropped in silence: `tier_bic` and the five
+    D224 a name the pattern did not know was dropped in silence: `tier_bic` and the five
     intervals of two-list-alt-intervals.json sat beside the floor and were in no tally."""
     listed = report["not_read"]
     assert listed["artifacts"] == report_mod.not_read()
@@ -462,6 +462,6 @@ def test_the_other_two_list_intervals_and_the_tier_repair_are_read_against_the_f
     shared = "robustness/session-and-phase.json"
     assert tiers[(shared, "/cells/shared/confirm", "tier_bic")] == floor.LOSES
     assert tiers[(shared, "/cells/shared/transfer", "tier_bic")] == floor.LOSES
-    # D214 says it loses in every cell that stores it but one.
+    # D224 says it loses in every cell that stores it but one.
     assert sorted(set(tiers.values())) == sorted([floor.BEATS, floor.LOSES])
     assert list(tiers.values()).count(floor.BEATS) == 1

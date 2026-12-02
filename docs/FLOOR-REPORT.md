@@ -357,7 +357,7 @@ A block is a set of estimator summaries for one cell. These artifacts report a m
 
 ### Summaries the census does not read
 
-The census knows an estimator by the name of its key. A key that holds a coverage under another kind of name is in no count above or in section 3; these are all of them, with the reason. None is read against the floor here. A key of no kind listed fails `tests/test_floor.py`, so a method under a new name is either read or listed (`docs/DECISIONS.md` D214).
+The census knows an estimator by the name of its key. A key that holds a coverage under another kind of name is in no count above or in section 3; these are all of them, with the reason. None is read against the floor here. A key of no kind listed fails `tests/test_floor.py`, so a method under a new name is either read or listed (`docs/DECISIONS.md` D224).
 
 | artifact | kind of key | summaries | distinct keys | for example |
 |---|---|---|---|---|
