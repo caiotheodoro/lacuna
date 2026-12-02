@@ -158,17 +158,17 @@ are not covered until the script is run again; a commit that records a report is
 itself after the commit the report names. `uv run python scripts/repro_runs.py --since`
 lists, for each report, the files that differ between its commit and `HEAD`.
 
-### The wave-6 tip `7e63ea4`: no report (D178)
+### The wave-6 tip `7e63ea4`: no report (D185)
 
 No run of `make repro-fresh` at `7e63ea4` finished. Two records are kept, and neither is
 a report or has a row in the tables: `tests/fixtures/repro/unfinished_notest_7e63ea4.json`
 is the state file of a one-clone run that was stopped (its `steps` passed, its `pending`
 step was running, its `not_requested` steps were not asked for), and
 `tests/fixtures/repro/stopped_lanes_7e63ea4.json` is a `--lanes` run whose side lanes
-were killed by SIGTERM, with the output tails removed. D178 says what each establishes
+were killed by SIGTERM, with the output tails removed. D185 says what each establishes
 and the command that would finish the run.
 
-### The reports beside one another (D178)
+### The reports beside one another (D185)
 
 Written by `scripts/repro_runs.py` from the same reports, and held by the same test.
 

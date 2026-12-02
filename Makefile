@@ -115,7 +115,7 @@ repro-headline: ## Rerun the registered held-out replay and H1-H4 into a temp di
 repro-fresh: ## Clone HEAD into an empty temp dir and reproduce it there: install, validate, card, tables, figures, paper, paper-check, dist-check, repro-headline; fail if a regenerated file differs from the committed one. REPRO_FRESH_ARGS=--lanes runs test, repro-headline and dataset each in a clone of their own beside the rest, so the wall-clock is the longest of them (D176); with --report, a stopped run leaves FILE.partial, which is never a pass. Needs tectonic and pdftotext (absent: exit 2, never a pass) and the network for packages and the TeX bundle. Most of an hour. Not part of validate.
 	uv run python scripts/fresh_clone_repro.py $(REPRO_FRESH_ARGS)
 
-repro-runs: ## Rewrite the table of recorded repro-fresh runs in docs/REPRODUCE.md, and the table that sets them beside one another (D178), from tests/fixtures/repro/fresh_clone*.json. `make test` fails if it is stale.
+repro-runs: ## Rewrite the table of recorded repro-fresh runs in docs/REPRODUCE.md, and the table that sets them beside one another (D185), from tests/fixtures/repro/fresh_clone*.json. `make test` fails if it is stale.
 	uv run python scripts/repro_runs.py
 
 rig-smoke: ## One unstressed run of the study-5 rig (docker; ~1 min). Prints counts, loss per witness and the integrity check. Not part of validate.

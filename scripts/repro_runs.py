@@ -15,7 +15,7 @@ are `tests/fixtures/repro/fresh_clone*.json`. This reads them and nothing else:
 The first table carries no wall-clock seconds. Every cell is read from a report, so a
 report that is replaced without the table being rewritten fails the check.
 
-The second table sets the reports beside one another (D178): how many of the twelve
+The second table sets the reports beside one another (D185): how many of the twelve
 steps each passed, the count the dataset mutation tests printed inside `test`, the cells
 of `repro-headline` that differ from the artifact inside the envelope and which other
 reports list the same cells with the same values, the BLAS kernel, and two sums of the

@@ -162,7 +162,7 @@ def test_since_says_when_a_commit_is_not_in_the_history():
     assert rr.since({"commit": "0" * 40}) == {"commit": "0" * 40, "known": False}
 
 
-# The reports set beside one another (D178).
+# The reports set beside one another (D185).
 
 
 def _whole(lanes: bool, drift: list[str], test_s: float, tail: list[str] | None = None) -> dict:
@@ -263,7 +263,7 @@ def test_the_count_of_steps_is_the_scripts():
 
 
 def test_the_stopped_run_at_the_tip_is_kept_and_is_not_a_report():
-    """D178: lanes killed by SIGTERM say nothing about the commit; the record stays visible."""
+    """D185: lanes killed by SIGTERM say nothing about the commit; the record stays visible."""
     path = rr.FIXTURES / "stopped_lanes_7e63ea4.json"
     record = json.loads(path.read_text())
     assert path.name not in [name for name, _ in rr.reports()]
