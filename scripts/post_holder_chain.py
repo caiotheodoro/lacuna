@@ -26,7 +26,7 @@ Uploads nothing, pushes nothing and makes no tag, and has no code that could. `l
 and `note` read GitHub with scripts/ci_runs.py; the token is read from the environment
 and written nowhere.
 
-What it is for (docs/DECISIONS.md D214). scripts/post_holder_record.py (D201) records the
+What it is for (docs/DECISIONS.md D217). scripts/post_holder_record.py (D201) records the
 hosted run at a release holder in a commit on top of the holder, and the tip stays a
 holder. That commit is sent, and the host runs the workflow at it too. A record of that
 run would be one more commit, with one more run. So at any tip that is a holder, the run
@@ -97,14 +97,14 @@ import release_bundle as rb  # noqa: E402
 import release_holder as rh  # noqa: E402
 import release_manifest as rm  # noqa: E402
 
-DECISION = "D214"
+DECISION = "D217"
 CHAIN_SCHEMA = "lacuna-post-holder-chain/1"
 NOTE_SCHEMA = "lacuna-post-holder-note/1"
 NOTES_REF = "refs/notes/lacuna-post-holder"
 NOTE_KEYS = ("schema", "what", "release_commit", "holder", "tree_tip", "observed")
 NOTE_WHAT = (
     "One run of this repository's validate workflow at a release holder, kept by "
-    "scripts/post_holder_chain.py (docs/DECISIONS.md D214) as a git note on the commit the "
+    "scripts/post_holder_chain.py (docs/DECISIONS.md D217) as a git note on the commit the "
     "run was of, because a file that recorded it would be a later commit with a run of "
     "its own. `release_commit` is the commit the holder releases; `holder` is the commit "
     "the run was of and the commit this note is attached to; `tree_tip` names the last "

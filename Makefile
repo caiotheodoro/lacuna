@@ -292,13 +292,13 @@ post-holder-status: ## The observations in HEAD's tree in order, each run's conc
 post-holder-live: ## Read every observed run from GitHub again (GITHUB_TOKEN) and fail if a record is not what the host gives now. Only while GitHub keeps the run. Not part of validate.
 	uv run python scripts/post_holder_record.py live
 
-post-holder-chain: ## For each release commit with observations, and the one HEAD releases: the commits on top that release it, the runs recorded at each, and one word per link (recorded, noted, open-inherent, open-carriable, open-earlier). The last link of a chain HEAD is on is never recorded in HEAD's tree (D214). No network, writes nothing. JSON=1 for one object on standard output.
+post-holder-chain: ## For each release commit with observations, and the one HEAD releases: the commits on top that release it, the runs recorded at each, and one word per link (recorded, noted, open-inherent, open-carriable, open-earlier). The last link of a chain HEAD is on is never recorded in HEAD's tree (D217). No network, writes nothing. JSON=1 for one object on standard output.
 	uv run python scripts/post_holder_chain.py chain $(if $(JSON),--json)
 
 post-holder-last-link: ## Ask GitHub (GITHUB_TOKEN) what ran at each last link the tree does not record, and print it. Writes nothing; exit 1 unless each has one run and it succeeded. Not part of validate.
 	uv run python scripts/post_holder_chain.py last-link
 
-post-holder-note: ## Keep the hosted run RUN="<id>" at a holder as a git note on the commit it was of (refs/notes/lacuna-post-holder): no commit on the branch, HEAD and the holder unchanged, nothing sent. A note is in no tree, hash or archive (D214).
+post-holder-note: ## Keep the hosted run RUN="<id>" at a holder as a git note on the commit it was of (refs/notes/lacuna-post-holder): no commit on the branch, HEAD and the holder unchanged, nothing sent. A note is in no tree, hash or archive (D217).
 	uv run python scripts/post_holder_chain.py note $(RUN)
 
 post-holder-carry: ## At a commit of work after the holder: put the noted run RUN="<id>" in the tree as ordinary work (post-holder-record with CARRIED=1, from the note), one commit, alone.

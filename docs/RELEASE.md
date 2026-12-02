@@ -436,7 +436,7 @@ what is released:
   against GitHub after the host stops serving the run (`make post-holder-live` while it
   does). `docs/CI-RUNS.md` lists none of these runs: the page is a file of the release.
 
-### The last link (D214)
+### The last link (D217)
 
 The commit that holds a record is sent, and the host runs the workflow at it. A record of
 that run is one more commit, with one more run. So at a tip that is a holder, the run at

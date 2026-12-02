@@ -1,4 +1,4 @@
-"""The chain on top of a release commit, its last link, and the note that carries it (D214).
+"""The chain on top of a release commit, its last link, and the note that carries it (D217).
 
 `scripts/post_holder_chain.py` reads which commits release a release commit, which of
 their hosted runs the tree records, and gives each link one word; it keeps the run at the
@@ -420,7 +420,7 @@ def test_the_rule_is_in_the_documents_and_the_makefile():
     ):
         assert f"\n{target}:" in make and command in make and f" {target} " in f"{phony} "
     release = (ROOT / "docs" / "RELEASE.md").read_text()
-    assert "### The last link (D214)" in release
+    assert "### The last link (D217)" in release
     for word in pc.STATES:
         assert f"`{word}`" in release
     assert pc.NOTES_REF in release
