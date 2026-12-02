@@ -7,7 +7,7 @@ export COPYFILE_DISABLE := 1
 # What privacy-gate greps for. scripts/hygiene.py holds the same shapes, and
 # tests/test_hygiene.py holds both to one planted corpus.
 KEY_SHAPES := (sk-[A-Za-z0-9]{20,}|sk-(ant|proj|or-v1|svcacct|admin)-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{20,}|A[KS]IA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abposr]-[A-Za-z0-9-]{10,}|gsk_[A-Za-z0-9]{40,}|xai-[A-Za-z0-9]{40,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)
-.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares rig-smoke-record rig-status release-holder release-holder-status sim-gate-decision sim-gate-decision-check
+.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares rig-smoke-record rig-status release-holder release-holder-status release-drift release-runbook sim-gate-decision sim-gate-decision-check
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -159,6 +159,13 @@ release-holder: ## The whole of the holder (D148, D174): refuse a working copy t
 
 release-holder-status: ## Which commit HEAD releases, the commits of records after it, and whether HEAD is a holder whose records check. No build, no network, writes nothing. Exit 1 unless it is.
 	uv run python scripts/release_holder.py status
+
+release-drift: ## Read what is public now (the Hub's listings, GitHub's refs and releases) and say what has moved since artifacts/release/rehearsal.json was read (D178). Exit 0 nothing blocks, 1 something does or the records are not of the commit HEAD releases, 2 a lookup did not answer. RELEASE_DRIFT_ARGS="--record FILE" writes what was read. Needs the network; no Hub key; downloads no file. Uploads nothing. Not part of validate.
+	uv run python scripts/release_drift.py $(RELEASE_DRIFT_ARGS)
+
+release-runbook: ## Write .release-build-runbook/PUBLISH.sh (ignored) from the records HEAD holds, for a release named TAG=...: the rehearsal's commands with every hash in them, in stages check, dataset, github. Refuses unless HEAD is a holder. Runs none of it, reads no network, uploads nothing (D178). Not part of validate.
+	@test -n "$(TAG)" || { echo "release-runbook: TAG=<name of the release> is needed" >&2; exit 2; }
+	uv run python scripts/release_drift.py --runbook --tag "$(TAG)" $(if $(HUB_TAG),--hub-tag "$(HUB_TAG)")
 
 paper-versions: ## Rewrite artifacts/paper_versions.json from the paper-v* tags (needs git and the tags), then fail if the tree's label names a tag with other sources. Moves no tag. Not part of validate.
 	uv run python scripts/paper_versions.py

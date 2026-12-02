@@ -1,7 +1,7 @@
 # Release: what is built, how it is checked, and the commands that would publish it
 
-Nothing here uploads anything. `scripts/release_bundle.py`, `scripts/release_manifest.py`
-and `scripts/release_rehearsal.py` have no code that could; `scripts/publish_dataset.py` uploads only with `--yes-upload`,
+Nothing here uploads anything. `scripts/release_bundle.py`, `scripts/release_manifest.py`,
+`scripts/release_rehearsal.py` and `scripts/release_drift.py` have no code that could; `scripts/publish_dataset.py` uploads only with `--yes-upload`,
 typed by the person who decided to publish. Publishing is the owner's step.
 
 No hash, count or size is written in this file. They are in
@@ -155,6 +155,66 @@ build, and `tests/test_release_rehearsal.py` holds what this section says to the
 the dry run would upload, the Hub serves the build but for the card, no file is on one
 side only, no tag is at the commit and none of its archives is released.
 
+## After the rehearsal: what has moved, and the runbook
+
+The rehearsal is true at the times it records. `make release-drift`
+(`scripts/release_drift.py`, D178) reads the public state again and holds it to the
+rehearsal, so that a publish is not carried out against a state other than the one it
+was rehearsed against. It needs the network and no Hub key, downloads no file and
+uploads nothing.
+
+- **What it reads.** The dataset repository's head, tags, branches and visibility and its
+  listings at the published revision and at `main`; the code repository's branches and
+  tags (`git ls-remote`) and its releases with their assets, as the rehearsal reads them.
+  The dataset is compared by the hashes the Hub lists: the listing of now is held to the
+  hashes of the bytes the rehearsal downloaded.
+- **What blocks.** On the Hub: `main` at another commit; a tag moved or gone; the
+  visibility changed; the published revision listing other files than were downloaded;
+  `main` holding or no longer holding that revision's files; an upload of the build
+  changing other files on `main` than the rehearsal found. On GitHub: a tag at the
+  release commit that the rehearsal did not see; a tag at a commit that holds the
+  release commit's records (the rule of D152, here read from the remote); a new or moved
+  tag at a commit the clone does not hold, which cannot be told from a holder until it
+  is fetched; a tag the rehearsal saw moved or gone; an archive of this commit's name
+  attached to a release, with the manifest's bytes or with others; an asset of a release
+  the rehearsal saw replaced or removed; a release gone; the visibility changed. And the
+  records themselves: they name another commit than the one HEAD releases.
+- **What is a note.** A branch that moved (the branch the release commit was on goes on
+  to its holder), a new branch, a new tag at a commit that is not a holder, a new
+  release, a new asset that is not an archive of this commit.
+- **A lookup that fails** is neither. The verdict is `unknown` and the exit status 2.
+  Exit 0 is `unmoved`, exit 1 `moved`.
+- `RELEASE_DRIFT_ARGS="--record FILE"` writes what was read and found;
+  `scripts/release_drift.py --check FILE` makes the findings again from the states in
+  the file and the two records of the commit it was read at, with no network.
+  `tests/fixtures/release/` holds the records that are committed, each named for the
+  release commit and the commit it was read at; `tests/test_release_drift.py` checks
+  them. A record is of its time and replaces no rehearsal.
+
+`make release-runbook TAG=<name>` writes `.release-build-runbook/PUBLISH.sh`, which git
+ignores, from the two records HEAD holds: the lines of the next section with the
+holder, the tag, the commit and every hash in them. It refuses unless HEAD is a holder
+of the commit its manifest names, the rehearsal's dry run would upload, both lookups of
+the rehearsal answered, no tag is at the commit, none of its archives is released, and
+the tag is a new name with no character a shell reads. It runs nothing. The script has
+three stages:
+
+- `sh PUBLISH.sh check` runs the checks at the holder, `make release-drift`, and the
+  build and its checks at the release commit. It uploads nothing.
+- `LACUNA_PUBLISH=<first twelve digits of the release commit> sh PUBLISH.sh dataset`
+  uploads the dataset. Without that word, typed by the person who decided to publish, or
+  when HEAD is not the release commit or what is built is not what the manifest names,
+  it stops before any command that sends. The upload line carries
+  `--expect-hub-head <the Hub's head the rehearsal read>`: the publisher reads the
+  Hub's head and refuses if it is another, and gives the head to the Hub as the parent
+  of the commit, so the Hub refuses if the repository moves between the two.
+- `LACUNA_PUBLISH=... sh PUBLISH.sh github` makes the tag, pushes it and makes the
+  release, behind the same two checks.
+
+No stage was run against a host. `tests/test_release_drift.py` runs each against
+stand-in programs that record what was called, and runs the publisher's upload against a
+stand-in for the Hub's client.
+
 ## Commands
 
 The checks are in two places, because the records are committed after the commit they
@@ -294,7 +354,18 @@ not needed.
   downloads the published revision and hashes it, at the time it records; what the Hub
   serves after that was not seen.
 - The dry run stops before the upload: `create_repo`, the visibility check and
-  `upload_folder` of `scripts/publish_dataset.py` were not exercised.
+  `upload_folder` of `scripts/publish_dataset.py` were not exercised against the Hub.
+  Since D178 they are run against a stand-in for the Hub's client
+  (`tests/test_release_drift.py`), which shows the order of the calls and what is passed,
+  not what the Hub does with them. That the Hub refuses a commit whose named parent is
+  not the head is the documented behaviour of `upload_folder(parent_commit=...)` in the
+  `huggingface_hub` that `uv.lock` pins, and was not seen.
+- `make release-drift` compares listings and refs at the time it prints. It downloads
+  no file, so a file the Hub serves with other bytes than it lists is seen by the
+  rehearsal and not by it. It does not read the Hub's or GitHub's history: a state that
+  moved and was moved back between two readings is not seen.
+- The runbook was run against stand-in programs only. Its `check` stage has not been
+  run in a clone, and its upload stages have not been run at all.
 - The `gh` and `hf` lines were not run, with or without a credential, and neither was
   `git tag` or `git push` of a tag.
 - `make release-holder` reads the working copy and HEAD before and after it builds, not
@@ -307,6 +378,8 @@ not needed.
 - The tags the tag check reads are the clone's. A tag on GitHub that the clone has not
   fetched is not seen by it; the rehearsal lists the remote's tags at the release commit
   at the time it records, and not those at a holder, which did not exist yet.
+  `make release-drift` reads the remote's tags when it is run and holds each to the
+  holders (D178).
 - The history check does not run in a shallow clone that stops short of the release
   commit, which is what this repository's CI checked out until D170.
 - Byte equality was shown on one machine. Another zlib may give other `.tar.gz` bytes
