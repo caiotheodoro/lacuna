@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The arXiv record, the citation files and the day on the draft: what the tree's own
-files say, where they disagree, and the owner's choices as edits that can be tried (D214).
+files say, where they disagree, and the owner's choices as edits that can be tried (D218).
 
 The record on arXiv is of `paper-v2.2`; the tree is a later draft. CITATION.cff,
 .zenodo.json and the paper do not name that record. The paper's date line, CITATION.cff
@@ -47,7 +47,7 @@ import paper_versions  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = Path("tests/fixtures/repro/availability_owner_decision.json")
 PAGE = Path("docs/AVAILABILITY-OWNER-DECISION.md")
-DECISION = "D214"
+DECISION = "D218"
 TEX = "paper/lacuna-v1.tex"
 FILES = (
     "artifacts/availability.json",

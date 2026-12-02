@@ -221,7 +221,7 @@ def arxiv_problems(lookup: dict, docs: dict[str, str], meta: dict) -> list[str]:
                     f"arXiv's own search did not answer; README.md's row does not say `{word}`"
                 )
     else:
-        # arXiv's own search answered (D214): a line that still says it refused and not
+        # arXiv's own search answered (D218): a line that still says it refused and not
         # that it answered, or that a second record under the title is not ruled out,
         # describes an earlier lookup. What a title search cannot reach is another matter
         # (a record under another title) and may be said.
@@ -958,7 +958,7 @@ def test_the_documents_are_held_to_the_arxiv_answer_whichever_road_gave_it():
 
 
 def test_a_line_that_says_the_search_refused_after_it_answered_is_reported():
-    """D214: the lookup the file holds was answered by arXiv's own search. The words of
+    """D218: the lookup the file holds was answered by arXiv's own search. The words of
     the lookup before it, kept in the README's row or the line of llms.txt, are reported."""
     answered = _found(_lookup(), searched=("api", "datacite"))
     assert answered["arxiv"]["search_complete"] is True

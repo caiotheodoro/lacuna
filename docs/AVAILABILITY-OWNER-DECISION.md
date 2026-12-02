@@ -1,6 +1,6 @@
 # The arXiv record, the citation files and the day on the draft: what the files say, and the owner's choices
 
-Written by `scripts/availability_owner_decision.py` from `tests/fixtures/repro/availability_owner_decision.json`; not edited by hand (`tests/test_availability_owner_decision.py` builds it again). Post hoc (D214). Read from committed files only, with no network: the registries' answers are those of the lookup of 2026-12-02T19:50:25Z in `artifacts/availability.json`. **No option is adopted**: `adopted` is `null`, the default is `leave`, and no edit below is made in the tree. Nothing was submitted, replaced or withdrawn at arXiv or Zenodo.
+Written by `scripts/availability_owner_decision.py` from `tests/fixtures/repro/availability_owner_decision.json`; not edited by hand (`tests/test_availability_owner_decision.py` builds it again). Post hoc (D218). Read from committed files only, with no network: the registries' answers are those of the lookup of 2026-12-02T19:50:25Z in `artifacts/availability.json`. **No option is adopted**: `adopted` is `null`, the default is `leave`, and no edit below is made in the tree. Nothing was submitted, replaced or withdrawn at arXiv or Zenodo.
 
 ## 1. Three texts and what names each
 

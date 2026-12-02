@@ -418,14 +418,14 @@ read and not the state at the lookup: until D210 this table said that a search o
 found no record, an answer read on 30 November 2026 and carried since, while DataCite
 had registered the record below. arXiv is now asked by three roads, the file says which
 answered, and a carried answer more than seven days old fails the test.
-At the lookup the file now holds, all three roads answered (D214).
+At the lookup the file now holds, all three roads answered (D218).
 
 | What | Where | State at the lookup |
 |---|---|---|
 | Paper, `paper-v2.1` | Zenodo, [10.5281/zenodo.24484013](https://doi.org/10.5281/zenodo.24484013) | deposited; superseded by `paper-v2.2` |
 | Paper, `paper-v2.2` | Zenodo, [10.5281/zenodo.24693360](https://doi.org/10.5281/zenodo.24693360); tag `paper-v2.2` | deposited; the latest version under the all-versions DOI; the tag is on the public repository; an earlier text than this tree's |
 | Paper, `paper-v2.3-draft` (this tree) | `paper/lacuna-v1.tex`; no tag | not deposited; no DOI; the PDF is built by `make paper` and is not committed |
-| Paper on arXiv | arXiv, [`arXiv:2611.41784`](https://arxiv.org/abs/2611.41784) | one record under the paper's title, with one version, `v1`; its comment names `paper-v2.2`, an earlier text than this tree's; arXiv's own title search answered this lookup and gave this record and no other, as did DataCite's index of the DOIs arXiv registers, and arXiv's OAI-PMH endpoint confirmed it (the search had refused this machine with HTTP 403 at the lookup D210 records); a search by title does not find a record under another title, and none was looked for; no file of the record was read, and nothing was sent to arXiv (D210, D214); what the citation files should say of this record is the owner's and is laid out in `docs/AVAILABILITY-OWNER-DECISION.md` |
+| Paper on arXiv | arXiv, [`arXiv:2611.41784`](https://arxiv.org/abs/2611.41784) | one record under the paper's title, with one version, `v1`; its comment names `paper-v2.2`, an earlier text than this tree's; arXiv's own title search answered this lookup and gave this record and no other, as did DataCite's index of the DOIs arXiv registers, and arXiv's OAI-PMH endpoint confirmed it (the search had refused this machine with HTTP 403 at the lookup D210 records); a search by title does not find a record under another title, and none was looked for; no file of the record was read, and nothing was sent to arXiv (D210, D218); what the citation files should say of this record is the owner's and is laid out in `docs/AVAILABILITY-OWNER-DECISION.md` |
 | Package `lacuna-mse` | [PyPI](https://pypi.org/project/lacuna-mse/) | the release is the version in `pyproject.toml` |
 | Dataset | [Hugging Face](https://huggingface.co/datasets/caiotheodoro/lacuna-capture-histories) | public, not gated, tagged `v1.0.0`; last changed before D118, so what D118 to D124 added is in this repository only |
 | Registrations | tags `prereg-bypass`, `prereg-study4`, `prereg-study5` | on the public repository |

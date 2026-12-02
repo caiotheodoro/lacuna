@@ -1,5 +1,5 @@
 """scripts/availability_owner_decision.py: the arXiv record, the citation files and the
-day on the draft, as facts read from committed files and choices left to the owner (D214).
+day on the draft, as facts read from committed files and choices left to the owner (D218).
 
 The record and its page are built again here, with no network. Each option that has
 edits is made on a copy of the files, never in the tree, and the copy is held to the
@@ -128,7 +128,7 @@ def test_the_findings_of_the_tree_as_it_stands():
 
 
 def test_the_four_surfaces_that_date_and_label_the_text_agree():
-    """The gate this adds (D214): the paper's date line, CITATION.cff and .zenodo.json
+    """The gate this adds (D218): the paper's date line, CITATION.cff and .zenodo.json
     (its date and its notes) give one day and one label, whatever day the owner chooses.
     tests/test_zenodo_and_bib.py compared two of the four and not the paper."""
     f = _facts(aod.read())
