@@ -331,6 +331,10 @@ TRANSFER_FLOOR_DRAWS = {
     "floor/rows/transfer-precision.json": "robustness/transfer-precision.json",
     "floor/summary/transfer-mechanism.json": "robustness/transfer-mechanism.json",
 }
+# The records of hosted runs at a release's holders (D201): placed by the shape of the
+# name, since each release and each run makes a new one; pinned here apart from the
+# builder's rule, as the lists are.
+NOT_SHIPPED_OBSERVATION = re.compile(r"release/observations/[0-9a-f]{40}/[0-9]+\.json")
 NOT_SHIPPED = {
     *POST_REVISION_NOT_SHIPPED,
     *FLOOR_ROWS_NOT_SHIPPED,
@@ -1492,7 +1496,11 @@ def check_results(dataset_dir: Path, artifacts: Path) -> Check:
     skipped = tracked_local_only()
     if skipped:
         problems.append(f"tracked files are skipped as local only: {skipped[:3]}")
-    unplaced = set(sources) - SHIPPED_RESULTS - NOT_SHIPPED
+    unplaced = {
+        n
+        for n in set(sources) - SHIPPED_RESULTS - NOT_SHIPPED
+        if not NOT_SHIPPED_OBSERVATION.fullmatch(n)
+    }
     if unplaced:
         problems.append(f"artifacts placed nowhere: {sorted(unplaced)}")
     problems += transfer_placement_problems(sources)

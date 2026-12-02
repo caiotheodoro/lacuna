@@ -740,6 +740,16 @@ NOT_SHIPPED = {
     "thinning/long-30-strat.json": "not in this release",
     "thinning/mnar-diagnostics.json": "not in this release",
 }
+# The records of hosted runs at a release's holders (D201) have a name each release and
+# each run makes anew, `release/observations/<the release commit's full id>/<run id>.json`,
+# so no list of names can hold the next one, and a record is made on top of a holder,
+# where this file cannot change. They are placed by the shape of the name, and by nothing
+# wider: any other file in that folder is unplaced and fails the build.
+NOT_SHIPPED_OBSERVATION = re.compile(r"release/observations/[0-9a-f]{40}/[0-9]+\.json")
+NOT_SHIPPED_OBSERVATION_WHY = (
+    "the record of a run of the hosted workflow at a release holder (D201): a record about "
+    "the release, not a result, made after the commit it is of; in the code repository"
+)
 # A doc ships byte for byte or not at all, as a result does (D72). Two docs the card cites
 # are refused by the privacy gate as they stand, and neither may be edited: the decision log
 # is append-only and the registration is frozen. They stay in the code repository.
@@ -1520,7 +1530,11 @@ def transfer_placement_problems(artifacts: Path, names: list[str] | set[str]) ->
 def check_results_accounted(artifacts: Path) -> None:
     """Every artifact is shipped or excluded with a reason; a new one fails the build."""
     found = set(result_artifacts(artifacts))
-    unplaced = found - set(SHIPPED_RESULTS) - set(NOT_SHIPPED)
+    unplaced = {
+        n
+        for n in found - set(SHIPPED_RESULTS) - set(NOT_SHIPPED)
+        if not NOT_SHIPPED_OBSERVATION.fullmatch(n)
+    }
     if unplaced:
         raise BuildError(
             f"unplaced artifacts {sorted(unplaced)}: add to SHIPPED_RESULTS or NOT_SHIPPED"

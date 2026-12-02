@@ -159,6 +159,39 @@ def test_an_unplaced_artifact_fails_the_build(tmp_path):
         build.check_results_accounted(tmp_path)
 
 
+def test_a_record_of_a_run_at_a_holder_is_placed_by_its_name_and_nothing_beside_it_is(tmp_path):
+    """D201 writes a record on top of a holder under a name no list can hold beforehand.
+    Found at the wave-9 integration: with the one record of that folder in the tree the
+    build refused it as unplaced. The rule is the shape of the name alone."""
+    for name in build.SHIPPED_RESULTS:
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text("{}")
+    folder = tmp_path / "release" / "observations" / ("a" * 40)
+    folder.mkdir(parents=True)
+    (folder / "123.json").write_text("{}")
+    build.check_results_accounted(tmp_path)
+    assert "D201" in build.NOT_SHIPPED_OBSERVATION_WHY
+    assert "in the code repository" in build.NOT_SHIPPED_OBSERVATION_WHY
+    for other in ("notes.json", "123.txt", "sub/123.json"):
+        path = folder / other
+        path.parent.mkdir(exist_ok=True)
+        path.write_text("{}")
+        with pytest.raises(build.BuildError, match="unplaced"):
+            build.check_results_accounted(tmp_path)
+        path.unlink()
+    short = tmp_path / "release" / "observations" / "abc"
+    short.mkdir()
+    (short / "123.json").write_text("{}")
+    with pytest.raises(build.BuildError, match="unplaced"):
+        build.check_results_accounted(tmp_path)
+    # every such file of the tree is one the rule places, and none is in a list
+    held = [n for n in build.result_artifacts(ARTIFACTS) if n.startswith("release/observations/")]
+    assert held and all(build.NOT_SHIPPED_OBSERVATION.fullmatch(n) for n in held)
+    assert not set(held) & (set(build.NOT_SHIPPED) | set(build.SHIPPED_RESULTS))
+    # the validator pins the same rule apart from the builder's
+    assert gate.NOT_SHIPPED_OBSERVATION.pattern == build.NOT_SHIPPED_OBSERVATION.pattern
+
+
 def test_builder_and_validator_place_results_the_same_way():
     assert set(build.SHIPPED_RESULTS) == gate.SHIPPED_RESULTS
     assert set(build.NOT_SHIPPED) == gate.NOT_SHIPPED
