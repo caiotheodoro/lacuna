@@ -141,7 +141,7 @@ REQUIREMENTS = [
     "changes the gate says whether those two are left as they are.",
     "The pins in this record (`pins`) are updated with the change, in the same commit as "
     "the entry; until then tests/test_sim_gate_decision.py fails on the changed file.",
-    "`make manifests`-style records that carry hashes of `src/` (the release manifest, the "
+    "`make release-manifest`-style records that carry hashes of `src/` (the release manifest, the "
     "recompute records) are remade after the change, alone (D148).",
 ]
 
