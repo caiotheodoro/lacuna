@@ -37,7 +37,8 @@ def records() -> dict[int, dict]:
 
 @pytest.fixture(scope="module")
 def known(records) -> dict[int, dict]:
-    return cr.load_legacy() | records
+    # What `prose_problems` reads by default: the observations at a holder too (D201).
+    return cr.load_legacy() | cr.load_observations() | records
 
 
 @pytest.fixture(autouse=True)
