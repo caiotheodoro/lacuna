@@ -35,7 +35,7 @@ import release_rehearsal as rr  # noqa: E402
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="no git on this machine")
 
 CHAIN = ROOT / "tests" / "fixtures" / "release" / "holder_chain_7e63ea4.json"
-# The same record made later, through the holder of the wave-8 tree (D201).
+# The same record made later, through the holder of the wave-8 tree (D211).
 CHAIN_LATER = CHAIN.with_name("holder_chain_2e8523e.json")
 T0 = 1_800_000_000
 FILES = {
@@ -569,7 +569,7 @@ def test_the_chain_on_record_is_what_the_history_gives():
 
 
 def test_the_later_chain_keeps_the_earlier_one_and_is_what_the_history_gives():
-    """D201: the record that ends at `7e63ea4` does not hold the holder made after it. The
+    """D211: the record that ends at `7e63ea4` does not hold the holder made after it. The
     later record is the earlier one, row for row, and then the holders since; it is held
     to the history like the earlier, and to naming no holder with a problem."""
     early, late = json.loads(CHAIN.read_text()), json.loads(CHAIN_LATER.read_text())

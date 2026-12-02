@@ -256,7 +256,7 @@ def test_a_moving_point_is_found_without_the_closed_form(source):
 
 
 def test_the_two_predictions_d196_replaced_are_held_here_as_failed(doc):
-    """D201. D196 replaced two assertions that the sweep contradicted with ones the record
+    """D211. D196 replaced two assertions that the sweep contradicted with ones the record
     passes, so a green suite no longer showed that anything had been predicted and had
     failed, and the replacement holds for any number of extra replicates. This test states
     the two predictions as they were written (D195) and holds the committed record to

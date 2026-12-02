@@ -490,7 +490,7 @@ record ends at a named commit, so a holder made later does not change it.
 A holder made later is in no record until one is written that ends at it, and that is a
 commit of ordinary work after the holder, since a holder holds the two release records
 alone. `tests/fixtures/release/holder_chain_2e8523e.json` is the record through the
-holder of the wave-8 tree (D201): its first rows are the earlier record's, unchanged, and
+holder of the wave-8 tree (D211): its first rows are the earlier record's, unchanged, and
 the same target and `make test` make it again from the history.
 
 Not shown by any of this: the gzip bytes and the dataset are not built, so

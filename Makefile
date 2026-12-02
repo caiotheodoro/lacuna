@@ -206,7 +206,7 @@ release-holder-status: ## Which commit HEAD releases, the commits of records aft
 release-movement: ## What moved since the last holder, read from git (D190): which components of the bundle moved in content and which in label alone. At a holder, also every check that the records are not stale ones: the tars packed again, the last manifest's hashes, the dataset's files, the lookups' times, the rehearsal's parts. No gzip, no dataset, no network, writes nothing. Exit 1 if a check does not hold. `make test` holds the same (tests/test_release_movement.py). RELEASE_MOVEMENT_ARGS="--ref REF" reads another commit.
 	uv run python scripts/release_movement.py $(RELEASE_MOVEMENT_ARGS)
 
-release-movement-chain-check: ## Make tests/fixtures/release/holder_chain_7e63ea4.json and holder_chain_2e8523e.json (the holders up to the wave-8 one, D201) again from the history and fail if either differs (D190). Needs the history. No network. `make test` holds the same.
+release-movement-chain-check: ## Make tests/fixtures/release/holder_chain_7e63ea4.json and holder_chain_2e8523e.json (the holders up to the wave-8 one, D211) again from the history and fail if either differs (D190). Needs the history. No network. `make test` holds the same.
 	uv run python scripts/release_movement.py chain --check tests/fixtures/release/holder_chain_7e63ea4.json
 	uv run python scripts/release_movement.py chain --check tests/fixtures/release/holder_chain_2e8523e.json
 

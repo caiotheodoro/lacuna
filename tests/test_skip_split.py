@@ -1,6 +1,6 @@
 """Why each test that a clean clone skips is skipped, read from the record and the source.
 
-Post hoc; D201. The wave-8 integration reported `make test` with two fewer skips than a
+Post hoc; D211. The wave-8 integration reported `make test` with two fewer skips than a
 fresh clone and the hosted run of the same commit gave, the total being the same, and
 neither figure came with a reason (the verifier's report of that wave, nonblocking 1).
 pytest prints no reason under `-q`, and the recipe of `make test` is held as it is.

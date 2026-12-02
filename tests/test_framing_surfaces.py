@@ -1,7 +1,7 @@
 """The index a model reads and the card of the dataset say what the README says of
 study 5's interval, and say no more than the artifacts hold.
 
-Post hoc; D201. D183 and D193 were written into the README and `docs/SIM-FINDINGS.md`
+Post hoc; D211. D183 and D193 were written into the README and `docs/SIM-FINDINGS.md`
 (D192 to D194). Two other places a reader meets first were left as they were: `llms.txt`,
 whose section on how to read the results named the placebo and not the nominal level, and
 the dataset card, which says that what the registered estimator adds on study 5's runs is
