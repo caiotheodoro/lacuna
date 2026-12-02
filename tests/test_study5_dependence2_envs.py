@@ -1,4 +1,4 @@
-"""scripts/study5_dependence2_envs.py: D169's envelope in other environments (D178)."""
+"""scripts/study5_dependence2_envs.py: D169's envelope in other environments (D179)."""
 
 from __future__ import annotations
 
@@ -300,7 +300,7 @@ def test_every_environment_of_another_machine_is_a_job_of_the_workflow(rec):
 
 
 def test_the_figures_d178_quotes_are_the_record_s(rec):
-    """docs/DECISIONS.md D178 quotes these; a record made again that moves one fails here."""
+    """docs/DECISIONS.md D179 quotes these; a record made again that moves one fails here."""
     s = rec["summary"]
     assert (s["environments"], s["runs"], s["runs_that_ran"]) == (34, 162, 157)
     assert s["runs_on_another_machine"] == 157 and s["runs_emulated"] == 0

@@ -1,4 +1,4 @@
-"""D169's envelope tried in other environments, and a bound for the ones not tried. Post hoc; D178.
+"""D169's envelope tried in other environments, and a bound for the ones not tried. Post hoc; D179.
 
 Not registered, no criterion, written knowing the results, and no verdict depends on it.
 
@@ -112,7 +112,7 @@ THREADS = ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS", "BLIS_N
 # What a setting may name: the variables by which a BLAS is told which arithmetic to use.
 KNOBS = ("OPENBLAS_CORETYPE", "MKL_CBWR", "MKL_ENABLE_INSTRUCTIONS", "BLIS_ARCH_TYPE", "THREADS")
 NOTE = (
-    "Post hoc (docs/DECISIONS.md D178): written after the verdicts of study 5 were read and "
+    "Post hoc (docs/DECISIONS.md D179): written after the verdicts of study 5 were read and "
     "after D169's envelope was written. No verdict depends on it, and it changes no figure: "
     "D159's and D145's artifacts are as committed. It is a record of the environments named "
     "in it, made on the dates it gives, and a bound computed from the committed data."

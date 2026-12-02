@@ -1,5 +1,5 @@
 {
- "note": "Post hoc (docs/DECISIONS.md D178): written after the verdicts of study 5 were read and after D169's envelope was written. No verdict depends on it, and it changes no figure: D159's and D145's artifacts are as committed. It is a record of the environments named in it, made on the dates it gives, and a bound computed from the committed data.",
+ "note": "Post hoc (docs/DECISIONS.md D179): written after the verdicts of study 5 were read and after D169's envelope was written. No verdict depends on it, and it changes no figure: D159's and D145's artifacts are as committed. It is a record of the environments named in it, made on the dates it gives, and a bound computed from the committed data.",
  "post_hoc": true,
  "what_is_examined": "the p_one_sided cells that come from study5_posthoc3.dependence, in D159's artifact, D145's artifact and the sealed artifacts/study5/posthoc3.json, and every other cell of D159's and D145's artifacts as each environment makes them",
  "envelopes_from": "tests/fixtures/repro/study5_dependence2_kernels.json",

@@ -1,6 +1,6 @@
 name: kernel-envelope
 
-# D169's envelope on other machines (D178). Each job makes D159's and D145's artifacts
+# D169's envelope on other machines (D179). Each job makes D159's and D145's artifacts
 # again on one of GitHub's machines, once per setting, with
 # `scripts/study5_dependence2_envs.py --add`, and uploads what came back. Nothing here is
 # a gate: a job that cannot run its interpreter fails and decides nothing, and a figure

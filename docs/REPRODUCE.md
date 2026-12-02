@@ -415,7 +415,7 @@ single tie and that no kernel tried has moved. Not checked: an arm64 machine, ma
 another numpy, a BLAS that is not OpenBLAS, and CI.
 
 Those were tried afterwards, on GitHub's hosted runners and not on a machine of the
-project's (D178, post hoc): `tests/fixtures/repro/study5_dependence2_envs.json` is the
+project's (D179, post hoc): `tests/fixtures/repro/study5_dependence2_envs.json` is the
 record, `scripts/study5_dependence2_envs.py --check` reads it, and
 `.github/workflows/kernel-envelope.yml`, which is no gate, makes the runs again.
 
