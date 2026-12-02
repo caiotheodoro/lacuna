@@ -5,16 +5,11 @@ name: kernel-repeat
 # once per setting, and uploads what came back. Nothing here is a gate: a job that cannot
 # run its interpreter fails and decides nothing, and a process that gives two figures is
 # a finding that is written down, by `--take` in the tree, not a red run. Started by hand.
-# The branch that wrote it also started it on a push of that branch that changed this
-# file or the script; that trigger was taken out before the branch closed.
+# The branch that wrote it started the first run on a push of that branch that changed
+# this file or the script, and the second by hand; the push trigger was taken out before
+# the branch closed, so a push of a branch that carries the script starts nothing.
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - hillclimb/w8/lacuna-accelerate-kernel-owner-decision
-    paths:
-      - .github/workflows/kernel-repeat.yml
-      - scripts/study5_dependence2_repeat.py
 
 permissions:
   contents: read
