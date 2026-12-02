@@ -7,7 +7,7 @@ export COPYFILE_DISABLE := 1
 # What privacy-gate greps for. scripts/hygiene.py holds the same shapes, and
 # tests/test_hygiene.py holds both to one planted corpus.
 KEY_SHAPES := (sk-[A-Za-z0-9]{20,}|sk-(ant|proj|or-v1|svcacct|admin)-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{20,}|A[KS]IA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abposr]-[A-Za-z0-9-]{10,}|gsk_[A-Za-z0-9]{40,}|xai-[A-Za-z0-9]{40,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)
-.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares rig-smoke-record rig-status release-holder release-holder-status sim-gate-decision sim-gate-decision-check ci-runs ci-runs-check ci-runs-live release-drift release-runbook
+.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares rig-smoke-record rig-status release-holder release-holder-status sim-gate-decision sim-gate-decision-check ci-runs ci-runs-check ci-runs-live release-drift release-runbook bibliography-record
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -100,6 +100,9 @@ paper: ## Regenerate the tables and figures from artifacts, build paper/lacuna-v
 
 paper-check: ## Fail on any unsourced number, pending section or missing-artifact table, and on a paper that is not built from these sources (needs the PDF, its log and pdftotext: nothing about the built paper is skipped).
 	PAPER_FINAL=1 uv run pytest -q tests/test_paper.py tests/test_paper_number_ledger.py tests/test_zenodo_and_bib.py
+
+bibliography-record: ## Ask DataCite and Crossref, with no key, for the record of every entry of paper/refs.bib and rewrite tests/fixtures/paper/bibliography.json: what each answered beside what the entry says, field by field (D181). Needs the network; about a minute. Not part of validate: `make test` holds refs.bib to the stored record offline (tests/test_bibliography.py) and fails on an entry edited since its lookup.
+	uv run python scripts/check_bibliography.py
 
 dataset: ## Run the tests of the publisher's own sharding (tests/test_dataset_shards.py, here in the dataset group; `make test` runs it too since D154), build dataset/ and dry-run the HF publish, which runs the tests (every one, in parallel shares; LACUNA_DATASET_TESTS_SHARDS sets how many; `make test` runs the mutation tests the same way since D163) and validator itself. Uploads nothing.
 	uv run --group dataset pytest -q tests/test_dataset_shards.py
