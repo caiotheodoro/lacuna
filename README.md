@@ -257,6 +257,12 @@ runners stayed inside the envelope, though not with the same cells each time, so
 not a fixed reference either (D144). CI reports both runs on every pull request and gates
 on neither.
 
+Which fits are the fragile ones is now decided exactly: `lacuna.estimators.existence` says,
+in rational arithmetic, whether a model's maximum-likelihood fit exists on a table, and
+`best_bic_extended` is an opt-in estimator that fits only where it does. It is post hoc,
+is measured on one machine, and replaces nothing: every table here still uses `ll_bic`
+(D145; `tests/fixtures/repro/boundary_existence.json`).
+
 ```bash
 uv run python scripts/thin_episodes.py --run confirm --pool heldout --bootstrap-episodes
 uv run python scripts/test_hypotheses.py --run confirm

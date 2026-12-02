@@ -1,0 +1,2462 @@
+{
+ "what": "Post hoc (docs/DECISIONS.md D145). ll_bic and the opt-in ll_bic_interior and ll_bic_extended on the boundary table of D121 (hard table 0), on seeded synthetic sparse tables, and on the per-plane tables of study 5's analysed runs, under each OpenBLAS kernel one x86-64 Linux machine could run. The IRLS step cap is varied on the hard tables only (null is the shipped cap). Written by scripts/boundary_existence_probe.py. A record of that machine: no hosted SkylakeX runner is in it, and no registered verdict reads it.",
+ "post_hoc": true,
+ "seed": 20261202,
+ "confirm_sha256": "5c0b19b85143a4979556d062a8219c903cd248cec2113d4498ef5b7c67a7fdb5",
+ "summary": {
+  "kernels_run": [
+   "Haswell",
+   "Katmai",
+   "Nehalem",
+   "Sandybridge"
+  ],
+  "interpreters_run": 7,
+  "caps": [
+   null,
+   20,
+   60,
+   100,
+   400
+  ],
+  "nonconverged_ll_bic_fits_recorded": 7423,
+  "of_them_where_the_mle_exists": 0,
+  "nonconverged_ll_bic_extended_fits_recorded": 0,
+  "hard_tables": {
+   "tables": 201,
+   "with_a_boundary_model": 197,
+   "where_every_model_is_boundary": 63,
+   "estimate_differs_across_kernels_or_caps": {
+    "ll_bic": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39,
+     40,
+     41,
+     42,
+     43,
+     44,
+     45,
+     46,
+     47,
+     48,
+     49,
+     50,
+     51,
+     52,
+     53,
+     54,
+     55,
+     56,
+     57,
+     58,
+     59,
+     60,
+     61,
+     62,
+     63,
+     64,
+     65,
+     66,
+     67,
+     68,
+     70,
+     71,
+     72,
+     73,
+     74,
+     75,
+     76,
+     77,
+     78,
+     79,
+     80,
+     81,
+     82,
+     83,
+     84,
+     85,
+     86,
+     87,
+     88,
+     89,
+     90,
+     91,
+     92,
+     93,
+     94,
+     95,
+     96,
+     97,
+     98,
+     99,
+     100,
+     101,
+     102,
+     103,
+     104,
+     105,
+     106,
+     107,
+     108,
+     109,
+     110,
+     111,
+     112,
+     113,
+     114,
+     115,
+     117,
+     118,
+     119,
+     120,
+     121,
+     122,
+     123,
+     124,
+     125,
+     126,
+     127,
+     128,
+     131,
+     132,
+     133,
+     134,
+     135,
+     136,
+     138,
+     139,
+     140,
+     141,
+     142,
+     143,
+     144,
+     145,
+     146,
+     147,
+     148,
+     149,
+     150,
+     152,
+     153,
+     154,
+     155,
+     156,
+     157,
+     159,
+     160,
+     162,
+     163,
+     164,
+     166,
+     167,
+     168,
+     169,
+     170,
+     171,
+     172,
+     173,
+     175,
+     176,
+     177,
+     178,
+     179,
+     180,
+     181,
+     182,
+     183,
+     184,
+     185,
+     186,
+     187,
+     188,
+     189,
+     190,
+     191,
+     192,
+     193,
+     194,
+     195,
+     196,
+     197,
+     198,
+     199,
+     200
+    ],
+    "ll_bic_interior": [],
+    "ll_bic_extended": []
+   },
+   "estimate_differs_across_kernels_at_the_shipped_cap": {
+    "ll_bic": [
+     8,
+     12,
+     17,
+     36,
+     47,
+     49,
+     57,
+     61,
+     79,
+     84,
+     99,
+     100,
+     107,
+     125,
+     138,
+     140,
+     154,
+     162,
+     167,
+     180,
+     181,
+     182,
+     191
+    ],
+    "ll_bic_interior": [],
+    "ll_bic_extended": []
+   },
+   "ll_bic_extended_equals_ll_bic_first_interpreter_shipped_cap": 143,
+   "no_estimate_first_interpreter_shipped_cap": {
+    "ll_bic": 55,
+    "ll_bic_interior": 63,
+    "ll_bic_extended": 7
+   }
+  },
+  "study5_tables": {
+   "source": "artifacts/study5/confirm.json, runs[*].tables and actions_by_plane",
+   "tables": 772,
+   "with_a_boundary_model": 455,
+   "estimate_differs_across_kernels_at_the_shipped_cap": {
+    "ll_bic": [],
+    "ll_bic_interior": [],
+    "ll_bic_extended": []
+   },
+   "ll_bic_extended_equals_ll_bic_first_interpreter": 763,
+   "interval_holds_the_true_count_first_interpreter": {
+    "ll_bic": 690,
+    "ll_bic_interior": 605,
+    "ll_bic_extended": 689
+   },
+   "interval_bounded_first_interpreter": {
+    "ll_bic": 763,
+    "ll_bic_interior": 635,
+    "ll_bic_extended": 772
+   },
+   "where_ll_bic_is_unbounded_ll_bic_extended_holds_the_true_count": [
+    8,
+    9
+   ],
+   "ll_bic_extended_fits_the_never_seen_cell_as_zero": 164,
+   "charge_rank_in_this_process": {
+    "what": "ll_bic_extended with charge='rank', computed by the parent process on the kernel OpenBLAS picks here; the variant tried first and not kept",
+    "interval_holds_the_true_count": 618,
+    "interval_bounded": 772
+   }
+  }
+ },
+ "study5_every_8th_table": {
+  "what": "ll_bic_extended on every 8th study-5 table, first interpreter",
+  "ll_bic_extended_holds_the_true_count": 84,
+  "lo": [
+   176,
+   168,
+   167,
+   175,
+   172,
+   180,
+   178,
+   177,
+   169,
+   186,
+   182,
+   170,
+   174,
+   169,
+   177,
+   173,
+   168,
+   171,
+   173,
+   156,
+   162,
+   171,
+   156,
+   146,
+   162,
+   174,
+   171,
+   165,
+   157,
+   172,
+   167,
+   166,
+   166,
+   163,
+   171,
+   166,
+   160,
+   168,
+   160,
+   162,
+   146,
+   172,
+   172,
+   157,
+   169,
+   166,
+   156,
+   157,
+   173,
+   173,
+   171,
+   162,
+   148,
+   164,
+   167,
+   170,
+   171,
+   173,
+   159,
+   168,
+   150,
+   172,
+   168,
+   175,
+   173,
+   169,
+   154,
+   169,
+   173,
+   158,
+   175,
+   162,
+   161,
+   167,
+   157,
+   166,
+   175,
+   149,
+   155,
+   164,
+   167,
+   168,
+   177,
+   164,
+   181,
+   77,
+   170,
+   97,
+   50,
+   168,
+   166,
+   173,
+   172,
+   77,
+   47,
+   166,
+   113
+  ],
+  "hi": [
+   176,
+   168,
+   167,
+   175,
+   172,
+   180,
+   178,
+   177,
+   169,
+   186,
+   182,
+   170,
+   174,
+   169,
+   177,
+   469,
+   192,
+   182,
+   179,
+   170,
+   192,
+   172,
+   176,
+   171,
+   184,
+   188,
+   176,
+   174,
+   180,
+   173,
+   192,
+   175,
+   175,
+   223,
+   191,
+   193,
+   175,
+   178,
+   167,
+   193,
+   159,
+   174,
+   193,
+   178,
+   188,
+   191,
+   179,
+   180,
+   173,
+   177,
+   189,
+   176,
+   177,
+   164,
+   191,
+   208,
+   189,
+   193,
+   187,
+   185,
+   164,
+   192,
+   168,
+   185,
+   206,
+   182,
+   170,
+   183,
+   177,
+   168,
+   177,
+   175,
+   174,
+   185,
+   185,
+   193,
+   176,
+   174,
+   169,
+   195,
+   187,
+   182,
+   179,
+   183,
+   184,
+   97,
+   170,
+   114,
+   50,
+   169,
+   166,
+   184,
+   172,
+   106,
+   47,
+   172,
+   129
+  ]
+ },
+ "boundary_table": {
+  "table": [
+   0,
+   0,
+   0,
+   130,
+   279,
+   0,
+   0,
+   289
+  ],
+  "by_kernel_and_cap": [
+   {
+    "openblas_coretype_requested": null,
+    "blas_kernel": "Haswell",
+    "irls_step_cap": null,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    ],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": null,
+    "blas_kernel": "Haswell",
+    "irls_step_cap": 20,
+    "ll_bic": [
+     [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     698.0,
+     698.0,
+     698.0
+    ],
+    "nonconverged": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    ],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": null,
+    "blas_kernel": "Haswell",
+    "irls_step_cap": 60,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     null,
+     698.0,
+     null
+    ],
+    "nonconverged": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    ],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": null,
+    "blas_kernel": "Haswell",
+    "irls_step_cap": 100,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    ],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": null,
+    "blas_kernel": "Haswell",
+    "irls_step_cap": 400,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Haswell",
+    "blas_kernel": "Haswell",
+    "irls_step_cap": null,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    ],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Haswell",
+    "blas_kernel": "Haswell",
+    "irls_step_cap": 20,
+    "ll_bic": [
+     [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     698.0,
+     698.0,
+     698.0
+    ],
+    "nonconverged": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    ],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Haswell",
+    "blas_kernel": "Haswell",
+    "irls_step_cap": 60,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     null,
+     698.0,
+     null
+    ],
+    "nonconverged": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    ],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Haswell",
+    "blas_kernel": "Haswell",
+    "irls_step_cap": 100,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    ],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Haswell",
+    "blas_kernel": "Haswell",
+    "irls_step_cap": 400,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Zen",
+    "blas_kernel": "Haswell",
+    "irls_step_cap": null,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    ],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Zen",
+    "blas_kernel": "Haswell",
+    "irls_step_cap": 20,
+    "ll_bic": [
+     [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     698.0,
+     698.0,
+     698.0
+    ],
+    "nonconverged": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    ],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Zen",
+    "blas_kernel": "Haswell",
+    "irls_step_cap": 60,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     null,
+     698.0,
+     null
+    ],
+    "nonconverged": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    ],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Zen",
+    "blas_kernel": "Haswell",
+    "irls_step_cap": 100,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    ],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Zen",
+    "blas_kernel": "Haswell",
+    "irls_step_cap": 400,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Sandybridge",
+    "blas_kernel": "Sandybridge",
+    "irls_step_cap": null,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    ],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Sandybridge",
+    "blas_kernel": "Sandybridge",
+    "irls_step_cap": 20,
+    "ll_bic": [
+     [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     698.0,
+     698.0,
+     698.0
+    ],
+    "nonconverged": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    ],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Sandybridge",
+    "blas_kernel": "Sandybridge",
+    "irls_step_cap": 60,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    ],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Sandybridge",
+    "blas_kernel": "Sandybridge",
+    "irls_step_cap": 100,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    ],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Sandybridge",
+    "blas_kernel": "Sandybridge",
+    "irls_step_cap": 400,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    ],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Nehalem",
+    "blas_kernel": "Nehalem",
+    "irls_step_cap": null,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Nehalem",
+    "blas_kernel": "Nehalem",
+    "irls_step_cap": 20,
+    "ll_bic": [
+     [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     698.0,
+     698.0,
+     698.0
+    ],
+    "nonconverged": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    ],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Nehalem",
+    "blas_kernel": "Nehalem",
+    "irls_step_cap": 60,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Nehalem",
+    "blas_kernel": "Nehalem",
+    "irls_step_cap": 100,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Nehalem",
+    "blas_kernel": "Nehalem",
+    "irls_step_cap": 400,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Core2",
+    "blas_kernel": "Katmai",
+    "irls_step_cap": null,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Core2",
+    "blas_kernel": "Katmai",
+    "irls_step_cap": 20,
+    "ll_bic": [
+     [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     698.0,
+     698.0,
+     698.0
+    ],
+    "nonconverged": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    ],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Core2",
+    "blas_kernel": "Katmai",
+    "irls_step_cap": 60,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Core2",
+    "blas_kernel": "Katmai",
+    "irls_step_cap": 100,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Core2",
+    "blas_kernel": "Katmai",
+    "irls_step_cap": 400,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Prescott",
+    "blas_kernel": "Katmai",
+    "irls_step_cap": null,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Prescott",
+    "blas_kernel": "Katmai",
+    "irls_step_cap": 20,
+    "ll_bic": [
+     [
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     698.0,
+     698.0,
+     698.0
+    ],
+    "nonconverged": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       2
+      ]
+     ],
+     [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       1,
+       2
+      ]
+     ]
+    ],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Prescott",
+    "blas_kernel": "Katmai",
+    "irls_step_cap": 60,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Prescott",
+    "blas_kernel": "Katmai",
+    "irls_step_cap": 100,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   },
+   {
+    "openblas_coretype_requested": "Prescott",
+    "blas_kernel": "Katmai",
+    "irls_step_cap": 400,
+    "ll_bic": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "nonconverged": [],
+    "ll_bic_interior": [
+     [],
+     726.353614,
+     715.0,
+     739.0
+    ],
+    "ll_bic_extended": [
+     [
+      [
+       0,
+       1
+      ]
+     ],
+     823.50173,
+     789.0,
+     862.0
+    ],
+    "extended_nonconverged": 0
+   }
+  ]
+ },
+ "stack": [
+  {
+   "openblas_coretype_requested": null,
+   "blas_kernel": "Haswell",
+   "python": "3.11.18",
+   "numpy": "2.4.6"
+  },
+  {
+   "openblas_coretype_requested": "Haswell",
+   "blas_kernel": "Haswell",
+   "python": "3.11.18",
+   "numpy": "2.4.6"
+  },
+  {
+   "openblas_coretype_requested": "Zen",
+   "blas_kernel": "Haswell",
+   "python": "3.11.18",
+   "numpy": "2.4.6"
+  },
+  {
+   "openblas_coretype_requested": "Sandybridge",
+   "blas_kernel": "Sandybridge",
+   "python": "3.11.18",
+   "numpy": "2.4.6"
+  },
+  {
+   "openblas_coretype_requested": "Nehalem",
+   "blas_kernel": "Nehalem",
+   "python": "3.11.18",
+   "numpy": "2.4.6"
+  },
+  {
+   "openblas_coretype_requested": "Core2",
+   "blas_kernel": "Katmai",
+   "python": "3.11.18",
+   "numpy": "2.4.6"
+  },
+  {
+   "openblas_coretype_requested": "Prescott",
+   "blas_kernel": "Katmai",
+   "python": "3.11.18",
+   "numpy": "2.4.6"
+  }
+ ],
+ "not_run": [
+  {
+   "openblas_coretype_requested": "SkylakeX",
+   "returncode": -4
+  }
+ ]
+}
