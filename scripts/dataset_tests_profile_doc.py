@@ -21,6 +21,9 @@ it is the phase's on that machine; not quiet enough and inside the publisher's l
 is an upper bound and the limit held; not quiet enough and outside, it says nothing about
 the tests. The lines say which, from the record.
 
+The record holds a test id with the name of a home directory left out (D189); the lines
+say how many ids are written so, from the record.
+
 `timeout_analysis` is arithmetic on the record: how much of the publisher's limit the
 phase used, how far it was slowed against the processor seconds of its longest share,
 and how much slowing the limit would bear. It measures nothing and predicts nothing about
@@ -347,6 +350,22 @@ def _quiet_lines(body: dict) -> list[str]:
     return [" ".join(out), ""]
 
 
+def _ids_lines(body: dict) -> list[str]:
+    """What the record says of its test ids (D189); nothing for a record that does not."""
+    runs = [(n, r) for n, r in body["runs"].items() if r is not None]
+    counts = [(r.get("test_ids") or {}).get("renamed") for _, r in runs]
+    if any(c is None for c in counts):
+        return []
+    said = ", ".join(f"{c} in `runs.{n}`" for (n, _), c in zip(runs, counts, strict=True))
+    return [
+        "The ids of the rows are pytest's, but for a path under a home directory that a "
+        "test is parametrized by: the record holds the directory's name as `<name>`, since "
+        "`scripts/hygiene.py` counts such a path in any committed file whoever planted it. "
+        f"Ids written so: {said}. The row is the test's; the id as written selects no test.",
+        "",
+    ]
+
+
 def lines(body: dict) -> list[str]:
     """The generated lines for one record: a function of the record and of nothing else."""
     default = body["default_timeout_s"]
@@ -386,6 +405,7 @@ def lines(body: dict) -> list[str]:
         out.append(_run("runs.no_memo", no_memo, default))
     out.append("")
     out += _quiet_lines(body)
+    out += _ids_lines(body)
     if body.get("comparison"):
         cmp = body["comparison"]
         same = (

@@ -1,7 +1,7 @@
 """The committed profile of the dataset tests, held to itself and to what is said of it.
 
 `artifacts/dataset_tests/profile.json` is a record of one commit on one machine
-(`scripts/dataset_tests_profile.py`, D141, D154, D187, D188). Nothing here runs the dataset
+(`scripts/dataset_tests_profile.py`, D141, D154, D187, D188, D189). Nothing here runs the dataset
 tests or needs the `dataset` dependency group, so `make validate` runs this file, and no
 test here is skipped for want of the record: a tree without it fails.
 
@@ -10,6 +10,8 @@ test here is skipped for want of the record: a tree without it fails.
   give, the tree it was made at was a clean commit and stayed one;
 - each run's verdict on quiet is what its rows give under the rule the record names, and
   the lines read each wall time by that verdict (D188);
+- the record holds no path under a home directory, a test id included, and passes the
+  tree's own check of such paths with no allowance there (D189);
 - the checker refuses each way the record could be made to say more than was seen;
 - the sentences on it in docs/REPRODUCE.md are generated from it, to the character, and
   the arithmetic on the limit in them is the record's.
@@ -216,6 +218,15 @@ MUTATIONS = {
             "found": False,
         },
     ),
+    "the count of ids written without a directory's name is wrong": _set(
+        "runs.memo.test_ids.renamed", 10**6
+    ),
+    "the count of ids written without a directory's name is dropped": _set(
+        "runs.no_memo.test_ids", None
+    ),
+    "a path under a home directory is in the record": _set(
+        "runs.memo.tail", "/" + "home" + "/someone/x.json"
+    ),
     "the comparison is dropped": _set("comparison", None),
     "a reason for not running stands beside the run": _set("no_memo_not_run", "not run"),
 }
@@ -320,6 +331,51 @@ def test_the_profiler_stops_before_the_tests_if_the_validator_fails_the_clean_bu
     out = tmp_path / "profile.json"
     assert profile.main(["--out", str(out)]) == 1
     assert ran == [] and not out.exists()
+
+
+def _planted(top: str) -> str:
+    # Built here, not written: this file is scanned by scripts/hygiene.py like any other.
+    return f"/{top}/someone/x.json"
+
+
+def test_a_home_directorys_name_is_left_out_of_every_string_and_no_row_is_lost():
+    """D189. Two tests of the privacy check are parametrized by such a path and pytest puts
+    it in their ids; the record must pass scripts/hygiene.py with no allowance there."""
+    hygiene = _load("hygiene")
+    assert profile.HOME_PATH.pattern == hygiene.HOME_PATH.pattern
+    assert not hygiene.HOME_PATH.search(f"/home/{profile.HOME_NAME}/")
+    row = {"outcome": "passed", "cpu_s": 1.0, "wall_s": 1.0}
+    ids = [
+        f"t.py::test_p[{_planted('Users')}]",
+        "t.py::test_q",
+        f"t.py::test_p[{_planted('home')}]",
+    ]
+    run = {"per_test": {i: dict(row) for i in ids}, "tail": f"saw {_planted('home')}", "n": [1]}
+    out = profile.without_home_paths(run)
+    assert not hygiene.HOME_PATH.search(json.dumps(out))
+    # The rows are the same rows in the same order; the two ids stay two.
+    assert list(out["per_test"].values()) == list(run["per_test"].values())
+    assert list(out["per_test"]) == [
+        f"t.py::test_p[/Users/{profile.HOME_NAME}/x.json]",
+        "t.py::test_q",
+        f"t.py::test_p[/home/{profile.HOME_NAME}/x.json]",
+    ]
+    assert out["tail"] == f"saw /home/{profile.HOME_NAME}/x.json" and out["n"] == [1]
+    assert profile.renamed_ids(out) == 2 and profile.renamed_ids(run) == 0
+    # Two ids that differ in the directory's name alone would become one row: refused.
+    with pytest.raises(ValueError):
+        profile.without_home_paths(
+            {_planted("home"): 1, _planted("home").replace("some", "any"): 2}
+        )
+
+
+def test_the_committed_record_passes_the_trees_check_of_private_paths(body):
+    hygiene = _load("hygiene")
+    assert REL not in hygiene.HOME_PATHS_KNOWN, "the record needs no allowance, and has none"
+    assert hygiene.key_findings(RECORD.read_text(), REL) == []
+    for name, run in body["runs"].items():
+        assert run["test_ids"]["renamed"] == profile.renamed_ids(run), name
+        assert f"{run['test_ids']['renamed']} in `runs.{name}`" in doc.block(body)
 
 
 def _rows(*pairs: tuple[float, float]) -> dict:
