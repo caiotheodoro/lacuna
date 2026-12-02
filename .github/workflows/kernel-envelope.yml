@@ -1,0 +1,107 @@
+name: kernel-envelope
+
+# D169's envelope on other machines (D178). Each job makes D159's and D145's artifacts
+# again on one of GitHub's machines, once per setting, with
+# `scripts/study5_dependence2_envs.py --add`, and uploads what came back. Nothing here is
+# a gate: a job that cannot run its interpreter fails and decides nothing, and a figure
+# outside an envelope is a finding that is written down, by `--take` in the tree, not a
+# red run. Started by hand, or by a push that changes this file or the script.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/kernel-envelope.yml
+      - scripts/study5_dependence2_envs.py
+
+permissions:
+  contents: read
+
+jobs:
+  observe:
+    name: ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: hosted-linux-x86-64-np2.4.6
+            os: ubuntu-latest
+            python: "3.11"
+            numpy: "2.4.6"
+            what: numpy's wheel and its OpenBLAS on a hosted x86-64 Linux runner, the interpreter and numpy CI uses, one run per kernel asked for
+            settings: >-
+              --setting THREADS=1 --setting OPENBLAS_CORETYPE=Prescott
+              --setting OPENBLAS_CORETYPE=Nehalem --setting OPENBLAS_CORETYPE=Sandybridge
+              --setting OPENBLAS_CORETYPE=Haswell --setting OPENBLAS_CORETYPE=Zen
+              --setting OPENBLAS_CORETYPE=SkylakeX --setting THREADS=4
+          - label: hosted-linux-aarch64-np2.5.4
+            os: ubuntu-24.04-arm
+            python: "3.12"
+            numpy: "2.5.4"
+            what: numpy's wheel and its OpenBLAS on a hosted aarch64 Linux runner, an arm64 processor and not an emulator, one run per kernel asked for
+            settings: >-
+              --setting THREADS=1 --setting OPENBLAS_CORETYPE=ARMV8
+              --setting OPENBLAS_CORETYPE=CORTEXA57 --setting OPENBLAS_CORETYPE=NEOVERSEN1
+              --setting OPENBLAS_CORETYPE=NEOVERSEV1 --setting OPENBLAS_CORETYPE=NEOVERSEN2
+              --setting OPENBLAS_CORETYPE=THUNDERX2T99 --setting THREADS=4
+          - label: hosted-macos-arm64-np2.5.4
+            os: macos-latest
+            python: "3.12"
+            numpy: "2.5.4"
+            what: numpy's wheel as it comes for macOS on a hosted Apple arm64 runner, with whatever BLAS that wheel is built against
+            settings: --setting THREADS=1 --setting THREADS=3
+          - label: hosted-macos-arm64-np1.26.4
+            os: macos-latest
+            python: "3.11"
+            numpy: "1.26.4"
+            what: the oldest numpy the project allows, as its wheel comes for macOS on a hosted Apple arm64 runner
+            settings: >-
+              --setting THREADS=1 --setting OPENBLAS_CORETYPE=ARMV8
+              --setting OPENBLAS_CORETYPE=VORTEX --setting THREADS=3
+          - label: hosted-macos-x86-64-np2.5.4
+            os: macos-15-intel
+            python: "3.12"
+            numpy: "2.5.4"
+            what: numpy's wheel as it comes for macOS on a hosted Intel runner
+            settings: --setting THREADS=1 --setting THREADS=4
+          - label: hosted-windows-x86-64-np2.5.4
+            os: windows-latest
+            python: "3.12"
+            numpy: "2.5.4"
+            what: numpy's wheel and its OpenBLAS on a hosted x86-64 Windows runner, one run per kernel asked for
+            settings: >-
+              --setting THREADS=1 --setting OPENBLAS_CORETYPE=Nehalem
+              --setting OPENBLAS_CORETYPE=Sandybridge --setting OPENBLAS_CORETYPE=Haswell
+              --setting OPENBLAS_CORETYPE=SkylakeX --setting THREADS=4
+          - label: hosted-windows-arm64-np2.5.4
+            os: windows-11-arm
+            python: "3.12"
+            numpy: "2.5.4"
+            what: numpy's wheel as it comes for Windows on a hosted arm64 runner
+            settings: --setting THREADS=1 --setting THREADS=4
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Make the two artifacts again, once per setting
+        shell: bash
+        env:
+          PYTHONPATH: src
+        run: >-
+          uv run --no-project --python ${{ matrix.python }} --with numpy==${{ matrix.numpy }}
+          python scripts/study5_dependence2_envs.py
+          --add ${{ matrix.label }}
+          --what "${{ matrix.what }}"
+          --host "GitHub-hosted runner ${{ matrix.os }}, run ${{ github.run_id }}"
+          ${{ matrix.settings }}
+          --jobs 3
+          --out ${{ matrix.label }}.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.label }}
+          path: ${{ matrix.label }}.json
+          if-no-files-found: warn
