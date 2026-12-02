@@ -210,7 +210,7 @@ def test_the_records_of_the_two_integrated_tips_ran_one_set_of_containers():
 
 
 def test_the_record_of_the_wave_6_tip_ran_what_the_one_of_the_wave_5_tip_ran():
-    # What D178 says: between the two tips nothing a run hashes moved, the lock file
+    # What D184 says: between the two tips nothing a run hashes moved, the lock file
     # included, and the image built and the counts printed are the same.
     a, b = _load("rig_smoke_61f205b.json"), _load("rig_smoke_7e63ea4.json")
     assert a["commit"] != b["commit"]
@@ -291,7 +291,7 @@ def test_the_failed_runs_on_file_are_the_ones_the_documents_name():
 
 
 def test_the_failed_attempt_at_the_wave_6_tip_is_of_the_inputs_that_then_passed():
-    # D178: the first attempt stopped before its start, the second passed, and nothing
+    # D184: the first attempt stopped before its start, the second passed, and nothing
     # a run hashes differs between them. So the failure is not of a changed input.
     failed, passed = _load("rig_failed_7e63ea4.json"), _load("rig_smoke_7e63ea4.json")
     keys = ("commit", "source_sha256", "driver_sha256", "lock_sha256", "configs", "images")

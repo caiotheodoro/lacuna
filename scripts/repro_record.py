@@ -23,7 +23,7 @@ rerun of each gave on the machine that made it, read from the rerun's own files:
                as `rig_failed_*.json`, which `rig-status` does not read: a failed run
                is not a record that the rig ran. `make rig-smoke-record` writes none
                of these; the command is run by hand on the run directory and log the
-               failed target leaves (D178)
+               failed target leaves (D184)
     rig-status for each rig-smoke record under tests/fixtures/repro, whether the four
                things the run's manifest hashes are the ones this tree holds, and where
                each sits. Two go into the containers: the source the image is built
