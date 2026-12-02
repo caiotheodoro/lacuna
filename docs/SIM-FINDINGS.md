@@ -24,6 +24,7 @@ This is exploration, not a pre-registered result. The predictions in D7 and D8 w
 5. **When the anchor is truly independent (ψ = 1), `anchor_g1` covers slightly low: 0.91–0.96 across those scenarios.**
    - The env-only cell is small (single digits to low double digits) and the 2-list profile interval is a little narrow.
    - **Open:** check whether a mid-p or Bayesian 2-list interval fixes it. Trigger: before `anchor_g1` is the reported lower end in any claim.
+   - **Later, post hoc (D183, D187):** the range above is the sweep's estimate. Listed exactly, with no draw, `anchor_g1` is under nominal in every one of those scenarios and under the bar in one of them, `l0_auditor_copies_trace`, where the sweep's figure was over the bar; the figures are in part 4 of `docs/TWO-LIST-EXACT-COVERAGE.md`. No other interval was tried, so the item stays open.
 6. **`ll_average` is fixed.** In the K=4 auditor scenario RMSE fell from 301 to 0.93.
 
 7. **The identifiability gate works as pre-stated in D9.**

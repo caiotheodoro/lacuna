@@ -52,6 +52,15 @@ telemetry pipeline, in one rig, at those outage lengths. What goes with the row:
 - The point is the two-list estimate. A plain Chapman interval on the same two lists
   (`chapman_te`, no criterion registered) covers 250 of the 277 runs: what the registered
   estimator adds on these runs is its interval.
+- That interval is not a nominal interval doing better than nominal (D183, post hoc; no
+  criterion). Every scored run of the primary condition had its cutoff widened by a
+  dispersion above one, and with nothing widened the two-list profile interval, listed
+  table by table with its own model held true, covers under its nominal level at every
+  true count tried. In the simulator the same interval as `anchor_g1` is under the bar,
+  exactly, in one of the scenarios where its assumption holds, though the sweep's
+  estimate there was over it; its misses there are almost all intervals that end below
+  the true count. Figures: `docs/TWO-LIST-EXACT-COVERAGE.md`. The paper's text does not
+  say this yet.
 - Further sensitivity checks on these estimators, all post hoc (D126; no criterion):
   other intervals on the share covered, the runs set aside as a tipping point,
   resampling, paired comparisons and the intervals' slack, as generated tables in
