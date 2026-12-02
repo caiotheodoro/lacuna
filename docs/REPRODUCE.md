@@ -222,6 +222,27 @@ Friction that is the machine's, not the repository's:
   another PDF than the one recorded (the `full` copy of the record below). The epoch is
   no longer read from the history: see the next section.
 
+## The bibliography against the registries (D178)
+
+`tests/fixtures/paper/bibliography.json` is what DataCite (for arXiv's and Zenodo's DOIs)
+and Crossref answered, with no key, for each entry of `paper/refs.bib`, beside what the
+entry says: title, authors' family names in order, year, and for an article the volume,
+issue and pages. `make bibliography-record` (`scripts/check_bibliography.py`) writes it
+and needs the network; it is not part of `make validate`. `tests/test_bibliography.py`
+reads it offline: it makes every comparison again from the stored answer, fails on an
+entry of `refs.bib` edited since its lookup, fails on any field that differs or any
+lookup that failed, and names the cited entries the record does not verify.
+
+What the record does not say. An entry with no DOI and no arXiv number that is not an
+article or a proceedings paper (a book, a report, a regulation, a web page) is not
+looked up at all, and one article is in neither registry; the file marks them
+`not_looked_up` and `not_found`, and neither is a pass. `agrees_in_part` is an entry
+whose registry record gives a first page only, a main title without the subtitle, or a
+compound family name cut in two; the registry's answer does not decide those. The record
+is of the day in its `checked_utc`: a registry may change its answer afterwards. It
+checks that an entry describes the work it names, not that the paper's sentence about
+that work is what the work says.
+
 ## Which `SOURCE_DATE_EPOCH` `make paper` takes (D162)
 
 The PDF's bytes depend on `SOURCE_DATE_EPOCH`, and `paper/lacuna-v1.build.json` records

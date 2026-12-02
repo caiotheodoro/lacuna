@@ -1,0 +1,2185 @@
+{
+ "about": "Written by scripts/check_bibliography.py from DataCite and Crossref, with no key. `record` is what the registry answered and `bib` what paper/refs.bib says. A lookup with an `error` could not be made and is not an answer; `not_looked_up` is an entry neither registry was asked about, which is not a pass.",
+ "checked_utc": "2026-12-02T04:14:25Z",
+ "cited_status_counts": {
+  "agrees": 11,
+  "agrees_in_part": 8,
+  "not_found": 1,
+  "not_looked_up": 5
+ },
+ "entries": {
+  "aleshinguendel2020": {
+   "cited": false,
+   "differences": [],
+   "entry_sha256": "d2e0a389bd011607d0078be681e00f539b92c603ab393d4b0e17a107d3fe2600",
+   "identifiers": {
+    "arxiv": "2008.09865",
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Aleshin-Guendel"
+       ],
+       "record": [
+        "Aleshin-Guendel"
+       ],
+       "relation": "same"
+      },
+      "title": {
+       "bib": "On the Identifiability of Latent Class Models for Multiple-Systems Estimation",
+       "record": "On the Identifiability of Latent Class Models for Multiple-Systems Estimation",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "2020",
+       "record": "2020",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "doi": "10.48550/arXiv.2008.09865",
+      "families": [
+       "Aleshin-Guendel"
+      ],
+      "found": true,
+      "http_status": 200,
+      "registry": "datacite",
+      "title": "On the Identifiability of Latent Class Models for Multiple-Systems Estimation",
+      "year": "2020"
+     },
+     "what": "arxiv"
+    }
+   ],
+   "status": "agrees",
+   "type": "misc"
+  },
+  "aleshinguendel2024": {
+   "cited": true,
+   "differences": [],
+   "entry_sha256": "8ab2de9d113ab402c51bd7abc02fe7b959974cc7572014306a94ac06fb6111d6",
+   "identifiers": {
+    "arxiv": "2101.09304",
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Aleshin-Guendel",
+        "Sadinle",
+        "Wakefield"
+       ],
+       "record": [
+        "Aleshin-Guendel",
+        "Sadinle",
+        "Wakefield"
+       ],
+       "relation": "same"
+      }
+     },
+     "record": {
+      "doi": "10.48550/arXiv.2101.09304",
+      "families": [
+       "Aleshin-Guendel",
+       "Sadinle",
+       "Wakefield"
+      ],
+      "found": true,
+      "http_status": 200,
+      "registry": "datacite",
+      "title": "The Central Role of the Identifying Assumption in Population Size Estimation",
+      "year": "2021"
+     },
+     "what": "arxiv"
+    },
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Aleshin-Guendel",
+        "Sadinle",
+        "Wakefield"
+       ],
+       "record": [
+        "Aleshin-Guendel",
+        "Sadinle",
+        "Wakefield"
+       ],
+       "relation": "same"
+      },
+      "number": {
+       "bib": "1",
+       "record": "1",
+       "relation": "same"
+      },
+      "title": {
+       "bib": "The Central Role of the Identifying Assumption in Population Size Estimation",
+       "record": "The central role of the identifying assumption in population size estimation",
+       "relation": "same"
+      },
+      "volume": {
+       "bib": "80",
+       "record": "80",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "2024",
+       "record": "2024",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "by": "search",
+      "container": "Biometrics",
+      "doi": "10.1093/biomtc/ujad028",
+      "families": [
+       "Aleshin-Guendel",
+       "Sadinle",
+       "Wakefield"
+      ],
+      "found": true,
+      "http_status": 200,
+      "number": "1",
+      "other_records": [],
+      "pages": null,
+      "registry": "crossref",
+      "title": "The central role of the identifying assumption in population size estimation",
+      "type": "journal-article",
+      "volume": "80",
+      "year": "2024"
+     },
+     "what": "search"
+    }
+   ],
+   "status": "agrees",
+   "type": "article"
+  },
+  "anderson1994overdispersed": {
+   "cited": false,
+   "differences": [],
+   "entry_sha256": "50b4fb4c10af134f4bf1118ae937bf9b63aa16ea8a7b01b2b25426c061bb184b",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Anderson",
+        "Burnham",
+        "White"
+       ],
+       "record": [
+        "Anderson",
+        "Burnham",
+        "White"
+       ],
+       "relation": "same"
+      },
+      "number": {
+       "bib": "6",
+       "record": "6",
+       "relation": "same"
+      },
+      "pages": {
+       "bib": "1780-1793",
+       "record": "1780-1793",
+       "relation": "same"
+      },
+      "title": {
+       "bib": "AIC model selection in overdispersed capture-recapture data",
+       "record": "AIC Model Selection in Overdispersed Capture‐Recapture Data",
+       "relation": "same"
+      },
+      "volume": {
+       "bib": "75",
+       "record": "75",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "1994",
+       "record": "1994",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "by": "search",
+      "container": "Ecology",
+      "doi": "10.2307/1939637",
+      "families": [
+       "Anderson",
+       "Burnham",
+       "White"
+      ],
+      "found": true,
+      "http_status": 200,
+      "number": "6",
+      "other_records": [],
+      "pages": "1780-1793",
+      "registry": "crossref",
+      "title": "AIC Model Selection in Overdispersed Capture‐Recapture Data",
+      "type": "journal-article",
+      "volume": "75",
+      "year": "1994"
+     },
+     "what": "search"
+    }
+   ],
+   "status": "agrees",
+   "type": "article"
+  },
+  "arslan2026audit": {
+   "cited": false,
+   "differences": [],
+   "entry_sha256": "5446c60ae564f53108aff2e37b909095bcbd502d2ba3089cb0a3aa5c6263572e",
+   "identifiers": {
+    "arxiv": "2609.07680",
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Arslan"
+       ],
+       "record": [
+        "Arslan"
+       ],
+       "relation": "same"
+      },
+      "title": {
+       "bib": "Audit Without Verification: When LLM Accountability Layers Relay Rather Than Check",
+       "record": "Audit Without Verification: When LLM Accountability Layers Relay Rather Than Check",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "2026",
+       "record": "2026",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "doi": "10.48550/arXiv.2609.07680",
+      "families": [
+       "Arslan"
+      ],
+      "found": true,
+      "http_status": 200,
+      "registry": "datacite",
+      "title": "Audit Without Verification: When LLM Accountability Layers Relay Rather Than Check",
+      "year": "2026"
+     },
+     "what": "arxiv"
+    }
+   ],
+   "status": "agrees",
+   "type": "misc"
+  },
+  "bird2018mse": {
+   "cited": true,
+   "differences": [],
+   "entry_sha256": "7e2aa1d27eb57d157e54cb6f5f97821bbf3eb860abdadd0a63a83362d663607a",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Bird",
+        "King"
+       ],
+       "record": [
+        "Bird",
+        "King"
+       ],
+       "relation": "same"
+      },
+      "pages": {
+       "bib": "95-118",
+       "record": "95-118",
+       "relation": "same"
+      },
+      "title": {
+       "bib": "Multiple Systems Estimation (or Capture-Recapture Estimation) to Inform Public Policy",
+       "record": "Multiple Systems Estimation (or Capture-Recapture Estimation) to Inform Public Policy",
+       "relation": "same"
+      },
+      "volume": {
+       "bib": "5",
+       "record": "5",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "2018",
+       "record": "2018",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "by": "search",
+      "container": "Annual Review of Statistics and Its Application",
+      "doi": "10.1146/annurev-statistics-031017-100641",
+      "families": [
+       "Bird",
+       "King"
+      ],
+      "found": true,
+      "http_status": 200,
+      "number": "1",
+      "other_records": [],
+      "pages": "95-118",
+      "registry": "crossref",
+      "title": "Multiple Systems Estimation (or Capture-Recapture Estimation) to Inform Public Policy",
+      "type": "journal-article",
+      "volume": "5",
+      "year": "2018"
+     },
+     "what": "search"
+    }
+   ],
+   "status": "agrees",
+   "type": "article"
+  },
+  "bohme2018stads": {
+   "cited": false,
+   "differences": [
+    "search:title:record_is_main_title"
+   ],
+   "entry_sha256": "841cf4d237727f4f4cfaac744094cf8b661d49cf26a107973225d7f28eea427a",
+   "identifiers": {
+    "arxiv": "1803.02130",
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Bohme"
+       ],
+       "record": [
+        "Böhme"
+       ],
+       "relation": "same"
+      }
+     },
+     "record": {
+      "doi": "10.48550/arXiv.1803.02130",
+      "families": [
+       "Böhme"
+      ],
+      "found": true,
+      "http_status": 200,
+      "registry": "datacite",
+      "title": "STADS: Software Testing as Species Discovery",
+      "year": "2018"
+     },
+     "what": "arxiv"
+    },
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Bohme"
+       ],
+       "record": [
+        "Böhme"
+       ],
+       "relation": "same"
+      },
+      "title": {
+       "bib": "STADS: Software Testing as Species Discovery",
+       "record": "STADS",
+       "relation": "record_is_main_title"
+      },
+      "year": {
+       "bib": "2018",
+       "record": "2018",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "by": "search",
+      "container": "ACM Transactions on Software Engineering and Methodology",
+      "doi": "10.1145/3210309",
+      "families": [
+       "Böhme"
+      ],
+      "found": true,
+      "http_status": 200,
+      "number": "2",
+      "other_records": [],
+      "pages": "1-52",
+      "registry": "crossref",
+      "title": "STADS",
+      "type": "journal-article",
+      "volume": "27",
+      "year": "2018"
+     },
+     "what": "search"
+    }
+   ],
+   "status": "agrees_in_part",
+   "type": "article"
+  },
+  "brier1980cluster": {
+   "cited": false,
+   "differences": [
+    "search:pages:first_page_only"
+   ],
+   "entry_sha256": "23ca7e073c5ca44205f29f22f64d87a4b7af754d6285bef13e76d89c01dedd45",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Brier"
+       ],
+       "record": [
+        "Brier"
+       ],
+       "relation": "same"
+      },
+      "number": {
+       "bib": "3",
+       "record": "3",
+       "relation": "same"
+      },
+      "pages": {
+       "bib": "591-596",
+       "record": "591",
+       "relation": "first_page_only"
+      },
+      "title": {
+       "bib": "Analysis of contingency tables under cluster sampling",
+       "record": "Analysis of Contingency Tables Under Cluster Sampling",
+       "relation": "same"
+      },
+      "volume": {
+       "bib": "67",
+       "record": "67",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "1980",
+       "record": "1980",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "by": "search",
+      "container": "Biometrika",
+      "doi": "10.2307/2335128",
+      "families": [
+       "Brier"
+      ],
+      "found": true,
+      "http_status": 200,
+      "number": "3",
+      "other_records": [
+       "10.1093/biomet/67.3.591"
+      ],
+      "pages": "591",
+      "registry": "crossref",
+      "title": "Analysis of Contingency Tables Under Cluster Sampling",
+      "type": "journal-article",
+      "volume": "67",
+      "year": "1980"
+     },
+     "what": "search"
+    }
+   ],
+   "status": "agrees_in_part",
+   "type": "article"
+  },
+  "burnham2002model": {
+   "cited": false,
+   "differences": [],
+   "entry_sha256": "0fe2b157d6656e7b6f12bc5d177cf2be2441fa6254be272b8656d73c41a7b942",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [],
+   "not_looked_up": "an @book with no arXiv number and no DOI; neither registry is asked",
+   "status": "not_looked_up",
+   "type": "book"
+  },
+  "chao1987": {
+   "cited": true,
+   "differences": [
+    "doi:pages:first_page_only"
+   ],
+   "entry_sha256": "653a1a56eb4dab3930d84fad87f269633ae155c6def2b85e4129575fd0296e07",
+   "identifiers": {
+    "arxiv": null,
+    "doi": "10.2307/2531532"
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Chao"
+       ],
+       "record": [
+        "Chao"
+       ],
+       "relation": "same"
+      },
+      "number": {
+       "bib": "4",
+       "record": "4",
+       "relation": "same"
+      },
+      "pages": {
+       "bib": "783-791",
+       "record": "783",
+       "relation": "first_page_only"
+      },
+      "title": {
+       "bib": "Estimating the Population Size for Capture-Recapture Data with Unequal Catchability",
+       "record": "Estimating the Population Size for Capture-Recapture Data with Unequal Catchability",
+       "relation": "same"
+      },
+      "volume": {
+       "bib": "43",
+       "record": "43",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "1987",
+       "record": "1987",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "container": "Biometrics",
+      "doi": "10.2307/2531532",
+      "families": [
+       "Chao"
+      ],
+      "found": true,
+      "http_status": 200,
+      "number": "4",
+      "pages": "783",
+      "registry": "crossref",
+      "title": "Estimating the Population Size for Capture-Recapture Data with Unequal Catchability",
+      "type": "journal-article",
+      "volume": "43",
+      "year": "1987"
+     },
+     "what": "doi"
+    }
+   ],
+   "status": "agrees_in_part",
+   "type": "article"
+  },
+  "chapman1951": {
+   "cited": true,
+   "differences": [],
+   "entry_sha256": "a3559cfb430a8b2756959650ecee4a29fc475eca01e58073a74bad16b68a6ebb",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [
+    {
+     "record": {
+      "by": "search",
+      "found": false,
+      "http_status": 200,
+      "registry": "crossref",
+      "titles_returned": [
+       "INVERSE, MULTIPLE AND SEQUENTIAL SAMPLE CENSUSES",
+       "Inverse, Multiple and Sequential Sample Censuses",
+       "Some Distribution Properties of the Sample Species-Diversity Indices and Their Applications",
+       "The Bivariate Confluent Hypergeometric Series Distribution and Some of Its Properties",
+       "Some properties of the negative hypergeometric distribution and its limit distributions",
+       "SOME PROPERTIES OF CONVOLUTION FOR HYPERGEOMETRIC DISTRIBUTION TYPE SERIES ON CERTAIN ANALYTIC UNIVALENT FUNCTIONS",
+       "I. Compound Confluent Hypergeometric Distribution",
+       "Applications of Hypergeometric Functions with Distribution Theory"
+      ]
+     },
+     "what": "search"
+    }
+   ],
+   "status": "not_found",
+   "type": "article"
+  },
+  "cormack1989loglinear": {
+   "cited": true,
+   "differences": [
+    "search:pages:first_page_only"
+   ],
+   "entry_sha256": "2f9a23d3daf3f8dba9221b809ccb5b0e52283692df46e02e8afec8c59c12701e",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Cormack"
+       ],
+       "record": [
+        "Cormack"
+       ],
+       "relation": "same"
+      },
+      "number": {
+       "bib": "2",
+       "record": "2",
+       "relation": "same"
+      },
+      "pages": {
+       "bib": "395-413",
+       "record": "395",
+       "relation": "first_page_only"
+      },
+      "title": {
+       "bib": "Log-Linear Models for Capture-Recapture",
+       "record": "Log-Linear Models for Capture-Recapture",
+       "relation": "same"
+      },
+      "volume": {
+       "bib": "45",
+       "record": "45",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "1989",
+       "record": "1989",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "by": "search",
+      "container": "Biometrics",
+      "doi": "10.2307/2531485",
+      "families": [
+       "Cormack"
+      ],
+      "found": true,
+      "http_status": 200,
+      "number": "2",
+      "other_records": [],
+      "pages": "395",
+      "registry": "crossref",
+      "title": "Log-Linear Models for Capture-Recapture",
+      "type": "journal-article",
+      "volume": "45",
+      "year": "1989"
+     },
+     "what": "search"
+    }
+   ],
+   "status": "agrees_in_part",
+   "type": "article"
+  },
+  "cormack1992interval": {
+   "cited": true,
+   "differences": [
+    "search:pages:first_page_only"
+   ],
+   "entry_sha256": "e7e4bd640ef72cb4ce8a3e4bb56bd68ddd54aa5e939b991a7faf96668011f93a",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Cormack"
+       ],
+       "record": [
+        "Cormack"
+       ],
+       "relation": "same"
+      },
+      "number": {
+       "bib": "2",
+       "record": "2",
+       "relation": "same"
+      },
+      "pages": {
+       "bib": "567-576",
+       "record": "567",
+       "relation": "first_page_only"
+      },
+      "title": {
+       "bib": "Interval Estimation for Mark-Recapture Studies of Closed Populations",
+       "record": "Interval Estimation for Mark-Recapture Studies of Closed Populations",
+       "relation": "same"
+      },
+      "volume": {
+       "bib": "48",
+       "record": "48",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "1992",
+       "record": "1992",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "by": "search",
+      "container": "Biometrics",
+      "doi": "10.2307/2532310",
+      "families": [
+       "Cormack"
+      ],
+      "found": true,
+      "http_status": 200,
+      "number": "2",
+      "other_records": [],
+      "pages": "567",
+      "registry": "crossref",
+      "title": "Interval Estimation for Mark-Recapture Studies of Closed Populations",
+      "type": "journal-article",
+      "volume": "48",
+      "year": "1992"
+     },
+     "what": "search"
+    }
+   ],
+   "status": "agrees_in_part",
+   "type": "article"
+  },
+  "dulcerubio2024": {
+   "cited": true,
+   "differences": [
+    "arxiv:author:family_name_split"
+   ],
+   "entry_sha256": "9d1799d694d7dc3cda5f5e3bf4fae97a35b8377b0e85bdd200ce701ade1de0af",
+   "identifiers": {
+    "arxiv": "2407.03539",
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Dulce Rubio",
+        "Kennedy"
+       ],
+       "record": [
+        "Rubio",
+        "Kennedy"
+       ],
+       "relation": "family_name_split"
+      },
+      "title": {
+       "bib": "Population Size Estimation with Many Lists and Heterogeneity: A Conditional Log-Linear Model Among the Unobserved",
+       "record": "Population Size Estimation with Many Lists and Heterogeneity: A Conditional Log-Linear Model Among the Unobserved",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "2024",
+       "record": "2024",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "doi": "10.48550/arXiv.2407.03539",
+      "families": [
+       "Rubio",
+       "Kennedy"
+      ],
+      "found": true,
+      "http_status": 200,
+      "registry": "datacite",
+      "title": "Population Size Estimation with Many Lists and Heterogeneity: A Conditional Log-Linear Model Among the Unobserved",
+      "year": "2024"
+     },
+     "what": "arxiv"
+    }
+   ],
+   "status": "agrees_in_part",
+   "type": "misc"
+  },
+  "eick1992inspection": {
+   "cited": true,
+   "differences": [],
+   "entry_sha256": "add6e8247fd7f089507b120aa1fd1167245a3de523f7ed52bd72ddd83086413b",
+   "identifiers": {
+    "arxiv": null,
+    "doi": "10.1145/143062.143090"
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Eick",
+        "Loader",
+        "Long",
+        "Votta",
+        "Vander Wiel"
+       ],
+       "record": [
+        "Eick",
+        "Loader",
+        "Long",
+        "Votta",
+        "Vander Wiel"
+       ],
+       "relation": "same"
+      },
+      "pages": {
+       "bib": "59-65",
+       "record": "59-65",
+       "relation": "same"
+      },
+      "title": {
+       "bib": "Estimating Software Fault Content Before Coding",
+       "record": "Estimating software fault content before coding",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "1992",
+       "record": "1992",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "container": "0897915046/International Conference on Software Engineering",
+      "doi": "10.1145/143062.143090",
+      "families": [
+       "Eick",
+       "Loader",
+       "Long",
+       "Votta",
+       "Vander Wiel"
+      ],
+      "found": true,
+      "http_status": 200,
+      "number": null,
+      "pages": "59-65",
+      "registry": "crossref",
+      "title": "Estimating software fault content before coding",
+      "type": "proceedings-article",
+      "volume": null,
+      "year": "1992"
+     },
+     "what": "doi"
+    }
+   ],
+   "status": "agrees",
+   "type": "inproceedings"
+  },
+  "euaiact": {
+   "cited": true,
+   "differences": [],
+   "entry_sha256": "cb3f0434b90915d15d75025847011b9310e04d886fbbe8dd1745cf0746c2e32e",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [],
+   "not_looked_up": "an @misc with no arXiv number and no DOI; neither registry is asked",
+   "status": "not_looked_up",
+   "type": "misc"
+  },
+  "fienberg1972": {
+   "cited": true,
+   "differences": [
+    "search:pages:first_page_only"
+   ],
+   "entry_sha256": "40165e6e61258b8ab0402753710b84e0faaa05c15853bd8c055b1dad7baa29a0",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Fienberg"
+       ],
+       "record": [
+        "Fienberg"
+       ],
+       "relation": "same"
+      },
+      "number": {
+       "bib": "3",
+       "record": "3",
+       "relation": "same"
+      },
+      "pages": {
+       "bib": "591-603",
+       "record": "591",
+       "relation": "first_page_only"
+      },
+      "title": {
+       "bib": "The Multiple Recapture Census for Closed Populations and Incomplete 2k Contingency Tables",
+       "record": "The Multiple Recapture Census for Closed Populations and Incomplete 2 k Contingency Tables",
+       "relation": "same"
+      },
+      "volume": {
+       "bib": "59",
+       "record": "59",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "1972",
+       "record": "1972",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "by": "search",
+      "container": "Biometrika",
+      "doi": "10.2307/2334810",
+      "families": [
+       "Fienberg"
+      ],
+      "found": true,
+      "http_status": 200,
+      "number": "3",
+      "other_records": [
+       "10.1093/biomet/59.3.591"
+      ],
+      "pages": "591",
+      "registry": "crossref",
+      "title": "The Multiple Recapture Census for Closed Populations and Incomplete 2 k Contingency Tables",
+      "type": "journal-article",
+      "volume": "59",
+      "year": "1972"
+     },
+     "what": "search"
+    }
+   ],
+   "status": "agrees_in_part",
+   "type": "article"
+  },
+  "flightrecorder2026": {
+   "cited": true,
+   "differences": [],
+   "entry_sha256": "67422c8c5ae1053486c79a4030a97ad95aa242c5aa39c674bdd7937b5195a622",
+   "identifiers": {
+    "arxiv": "2609.01931",
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Bindschaedler",
+        "Botha",
+        "Siebenbrunner"
+       ],
+       "record": [
+        "Bindschaedler",
+        "Botha",
+        "Siebenbrunner"
+       ],
+       "relation": "same"
+      },
+      "title": {
+       "bib": "Agent Flight Recorder: Tamper-Evident Audit Trails with On-Chain Anchoring for Long-Horizon Tool-Using Agents",
+       "record": "Agent Flight Recorder: Tamper-Evident Audit Trails with On-Chain Anchoring for Long-Horizon Tool-Using Agents",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "2026",
+       "record": "2026",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "doi": "10.48550/arXiv.2609.01931",
+      "families": [
+       "Bindschaedler",
+       "Botha",
+       "Siebenbrunner"
+      ],
+      "found": true,
+      "http_status": 200,
+      "registry": "datacite",
+      "title": "Agent Flight Recorder: Tamper-Evident Audit Trails with On-Chain Anchoring for Long-Horizon Tool-Using Agents",
+      "year": "2026"
+     },
+     "what": "arxiv"
+    }
+   ],
+   "status": "agrees",
+   "type": "misc"
+  },
+  "gneiting2007strictly": {
+   "cited": true,
+   "differences": [],
+   "entry_sha256": "58c99150d6cf976dd0596cc171c647951c929e9c7431ad8d88d7d3e765d6037d",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Gneiting",
+        "Raftery"
+       ],
+       "record": [
+        "Gneiting",
+        "Raftery"
+       ],
+       "relation": "same"
+      },
+      "number": {
+       "bib": "477",
+       "record": "477",
+       "relation": "same"
+      },
+      "pages": {
+       "bib": "359-378",
+       "record": "359-378",
+       "relation": "same"
+      },
+      "title": {
+       "bib": "Strictly Proper Scoring Rules, Prediction, and Estimation",
+       "record": "Strictly Proper Scoring Rules, Prediction, and Estimation",
+       "relation": "same"
+      },
+      "volume": {
+       "bib": "102",
+       "record": "102",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "2007",
+       "record": "2007",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "by": "search",
+      "container": "Journal of the American Statistical Association",
+      "doi": "10.1198/016214506000001437",
+      "families": [
+       "Gneiting",
+       "Raftery"
+      ],
+      "found": true,
+      "http_status": 200,
+      "number": "477",
+      "other_records": [
+       "10.21236/ada454828",
+       "10.21236/ada459827"
+      ],
+      "pages": "359-378",
+      "registry": "crossref",
+      "title": "Strictly Proper Scoring Rules, Prediction, and Estimation",
+      "type": "journal-article",
+      "volume": "102",
+      "year": "2007"
+     },
+     "what": "search"
+    }
+   ],
+   "status": "agrees",
+   "type": "article"
+  },
+  "haeberlen2007peerreview": {
+   "cited": true,
+   "differences": [
+    "search:title:record_is_main_title"
+   ],
+   "entry_sha256": "2886acb1da66449c68e537ac0135bc8b1a78b2a262975ba7233af046c0b36092",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Haeberlen",
+        "Kouznetsov",
+        "Druschel"
+       ],
+       "record": [
+        "Haeberlen",
+        "Kouznetsov",
+        "Druschel"
+       ],
+       "relation": "same"
+      },
+      "pages": {
+       "bib": "175-188",
+       "record": "175-188",
+       "relation": "same"
+      },
+      "title": {
+       "bib": "PeerReview: Practical Accountability for Distributed Systems",
+       "record": "PeerReview",
+       "relation": "record_is_main_title"
+      },
+      "year": {
+       "bib": "2007",
+       "record": "2007",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "by": "search",
+      "container": "Proceedings of twenty-first ACM SIGOPS symposium on Operating systems principles",
+      "doi": "10.1145/1294261.1294279",
+      "families": [
+       "Haeberlen",
+       "Kouznetsov",
+       "Druschel"
+      ],
+      "found": true,
+      "http_status": 200,
+      "number": null,
+      "other_records": [
+       "10.1145/1323293.1294279"
+      ],
+      "pages": "175-188",
+      "registry": "crossref",
+      "title": "PeerReview",
+      "type": "proceedings-article",
+      "volume": null,
+      "year": "2007"
+     },
+     "what": "search"
+    }
+   ],
+   "status": "agrees_in_part",
+   "type": "inproceedings"
+  },
+  "hirashima2026vsat": {
+   "cited": true,
+   "differences": [],
+   "entry_sha256": "1fee0627675da58162e9a98b6859e05cca81a4742b12afd2bfc1de20e3fb2132",
+   "identifiers": {
+    "arxiv": null,
+    "doi": "10.5281/zenodo.22929082"
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Hirashima"
+       ],
+       "record": [
+        "Hirashima"
+       ],
+       "relation": "same"
+      },
+      "title": {
+       "bib": "VSAT: Estimating the Completeness of Multi-Lens LLM Security Audits of Web Applications via Capture-Recapture",
+       "record": "VSAT: Estimating the Completeness of Multi-Lens LLM Security Audits of Web Applications via Capture-Recapture",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "2026",
+       "record": "2026",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "doi": "10.5281/zenodo.22929082",
+      "families": [
+       "Hirashima"
+      ],
+      "found": true,
+      "http_status": 200,
+      "registry": "datacite",
+      "title": "VSAT: Estimating the Completeness of Multi-Lens LLM Security Audits of Web Applications via Capture-Recapture",
+      "year": "2026"
+     },
+     "what": "doi"
+    }
+   ],
+   "status": "agrees",
+   "type": "misc"
+  },
+  "hua2025monitors": {
+   "cited": false,
+   "differences": [],
+   "entry_sha256": "e9eec57793d3a99c631cd46a66344af5af443b3f026a4be32b3c6bf96ff3d7e9",
+   "identifiers": {
+    "arxiv": "2507.15886",
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Hua",
+        "others"
+       ],
+       "record": [
+        "Hua",
+        "Baskerville",
+        "Lemoine",
+        "Hopman",
+        "Bhatt",
+        "Tracy"
+       ],
+       "relation": "same"
+      }
+     },
+     "record": {
+      "doi": "10.48550/arXiv.2507.15886",
+      "families": [
+       "Hua",
+       "Baskerville",
+       "Lemoine",
+       "Hopman",
+       "Bhatt",
+       "Tracy"
+      ],
+      "found": true,
+      "http_status": 200,
+      "registry": "datacite",
+      "title": "Combining Cost-Constrained Runtime Monitors for AI Safety",
+      "year": "2025"
+     },
+     "what": "arxiv"
+    },
+    {
+     "record": {
+      "by": "search",
+      "found": false,
+      "http_status": 200,
+      "registry": "crossref",
+      "titles_returned": [
+       "Combining Cost Constrained Runtime Monitors for AI Safety",
+       "MARS: Safely Instrumenting Runtime Monitors in Real-Time Resource-Constrained Distributed Systems",
+       "Combining Monitors for Runtime System Verification",
+       "Synthesising Correct Concurrent Runtime Monitors",
+       null,
+       "Review of &amp;amp;#8216;Combining low-cost, surface-based aerosol monitors with size-resolved satellite data for air quality applications&amp;amp;#8217; by Priyanka de Souza",
+       "Clara: Partially Evaluating Runtime Monitors at Compile Time",
+       "Derivation of runtime monitors and semantics: Lifting design-time contracts into realizable temporal reasoning for aerospace systems"
+      ]
+     },
+     "what": "search"
+    }
+   ],
+   "status": "agrees",
+   "type": "inproceedings"
+  },
+  "kansal2026labels": {
+   "cited": true,
+   "differences": [],
+   "entry_sha256": "52bb308f951777878f2aa9cbc967ee26e5a6f08d75fe34006fab1967c227fb9c",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [],
+   "not_looked_up": "an @misc with no arXiv number and no DOI; neither registry is asked",
+   "status": "not_looked_up",
+   "type": "misc"
+  },
+  "lebreton1992marked": {
+   "cited": false,
+   "differences": [],
+   "entry_sha256": "cb17667b449f5e968bc9c6fd226d59296804b9464c456070811e3486976237e3",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Lebreton",
+        "Burnham",
+        "Clobert",
+        "Anderson"
+       ],
+       "record": [
+        "Lebreton",
+        "Burnham",
+        "Clobert",
+        "Anderson"
+       ],
+       "relation": "same"
+      },
+      "number": {
+       "bib": "1",
+       "record": "1",
+       "relation": "same"
+      },
+      "pages": {
+       "bib": "67-118",
+       "record": "67-118",
+       "relation": "same"
+      },
+      "title": {
+       "bib": "Modeling survival and testing biological hypotheses using marked animals: a unified approach with case studies",
+       "record": "Modeling Survival and Testing Biological Hypotheses Using Marked Animals: A Unified Approach with Case Studies",
+       "relation": "same"
+      },
+      "volume": {
+       "bib": "62",
+       "record": "62",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "1992",
+       "record": "1992",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "by": "search",
+      "container": "Ecological Monographs",
+      "doi": "10.2307/2937171",
+      "families": [
+       "Lebreton",
+       "Burnham",
+       "Clobert",
+       "Anderson"
+      ],
+      "found": true,
+      "http_status": 200,
+      "number": "1",
+      "other_records": [],
+      "pages": "67-118",
+      "registry": "crossref",
+      "title": "Modeling Survival and Testing Biological Hypotheses Using Marked Animals: A Unified Approach with Case Studies",
+      "type": "journal-article",
+      "volume": "62",
+      "year": "1992"
+     },
+     "what": "search"
+    }
+   ],
+   "status": "agrees",
+   "type": "article"
+  },
+  "manriquevallier2016lcmcr": {
+   "cited": true,
+   "differences": [],
+   "entry_sha256": "9c3474c384926809820fc8f25626fb03357dc1e1e86ebd0788a0ffa1d67010a8",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Manrique-Vallier"
+       ],
+       "record": [
+        "Manrique-Vallier"
+       ],
+       "relation": "same"
+      },
+      "number": {
+       "bib": "4",
+       "record": "4",
+       "relation": "same"
+      },
+      "pages": {
+       "bib": "1246-1254",
+       "record": "1246-1254",
+       "relation": "same"
+      },
+      "title": {
+       "bib": "Bayesian Population Size Estimation Using Dirichlet Process Mixtures",
+       "record": "Bayesian Population Size Estimation Using Dirichlet Process Mixtures",
+       "relation": "same"
+      },
+      "volume": {
+       "bib": "72",
+       "record": "72",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "2016",
+       "record": "2016",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "by": "search",
+      "container": "Biometrics",
+      "doi": "10.1111/biom.12502",
+      "families": [
+       "Manrique-Vallier"
+      ],
+      "found": true,
+      "http_status": 200,
+      "number": "4",
+      "other_records": [],
+      "pages": "1246-1254",
+      "registry": "crossref",
+      "title": "Bayesian Population Size Estimation Using Dirichlet Process Mixtures",
+      "type": "journal-article",
+      "volume": "72",
+      "year": "2016"
+     },
+     "what": "search"
+    }
+   ],
+   "status": "agrees",
+   "type": "article"
+  },
+  "mccullagh1989glm": {
+   "cited": true,
+   "differences": [],
+   "entry_sha256": "15841853f7ee6c0fb532d3ba33cdbf04b71e394dd5e668c53c0fd73ec2355f6d",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [],
+   "not_looked_up": "an @book with no arXiv number and no DOI; neither registry is asked",
+   "status": "not_looked_up",
+   "type": "book"
+  },
+  "moore2007phish": {
+   "cited": false,
+   "differences": [],
+   "entry_sha256": "34ff7c2959ab0feaf5f8ceb834bf44f3180500c388ac558a71ba354fe86cce4e",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [],
+   "not_looked_up": "an @techreport with no arXiv number and no DOI; neither registry is asked",
+   "status": "not_looked_up",
+   "type": "techreport"
+  },
+  "paccagnella2020custos": {
+   "cited": false,
+   "differences": [],
+   "entry_sha256": "59018d6b1d8c4218e207f6e9c6cede28d1eb0d09c60e02ed63539e4220821b42",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Paccagnella",
+        "others"
+       ],
+       "record": [
+        "Paccagnella",
+        "Datta",
+        "Hassan",
+        "Bates",
+        "Fletcher",
+        "Miller",
+        "Tian"
+       ],
+       "relation": "same"
+      },
+      "title": {
+       "bib": "Custos: Practical Tamper-Evident Auditing of Operating Systems Using Trusted Execution",
+       "record": "Custos: Practical Tamper-Evident Auditing of Operating Systems Using Trusted Execution",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "2020",
+       "record": "2020",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "by": "search",
+      "container": "Proceedings 2020 Network and Distributed System Security Symposium",
+      "doi": "10.14722/ndss.2020.24065",
+      "families": [
+       "Paccagnella",
+       "Datta",
+       "Hassan",
+       "Bates",
+       "Fletcher",
+       "Miller",
+       "Tian"
+      ],
+      "found": true,
+      "http_status": 200,
+      "number": null,
+      "other_records": [],
+      "pages": null,
+      "registry": "crossref",
+      "title": "Custos: Practical Tamper-Evident Auditing of Operating Systems Using Trusted Execution",
+      "type": "proceedings-article",
+      "volume": null,
+      "year": "2020"
+     },
+     "what": "search"
+    }
+   ],
+   "status": "agrees",
+   "type": "inproceedings"
+  },
+  "paccagnella2020kenny": {
+   "cited": false,
+   "differences": [],
+   "entry_sha256": "900fc6a64856e8a2da2ea7f5f1cf9cd2147e405a6bf0bd3cbc146d54c9ef5891",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Paccagnella",
+        "others"
+       ],
+       "record": [
+        "Paccagnella",
+        "Liao",
+        "Tian",
+        "Bates"
+       ],
+       "relation": "same"
+      },
+      "title": {
+       "bib": "Logging to the Danger Zone: Race Condition Attacks and Defenses on System Audit Frameworks",
+       "record": "Logging to the Danger Zone: Race Condition Attacks and Defenses on System Audit Frameworks",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "2020",
+       "record": "2020",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "by": "search",
+      "container": "Proceedings of the 2020 ACM SIGSAC Conference on Computer and Communications Security",
+      "doi": "10.1145/3372297.3417862",
+      "families": [
+       "Paccagnella",
+       "Liao",
+       "Tian",
+       "Bates"
+      ],
+      "found": true,
+      "http_status": 200,
+      "number": null,
+      "other_records": [],
+      "pages": "1551-1574",
+      "registry": "crossref",
+      "title": "Logging to the Danger Zone: Race Condition Attacks and Defenses on System Audit Frameworks",
+      "type": "proceedings-article",
+      "volume": null,
+      "year": "2020"
+     },
+     "what": "search"
+    }
+   ],
+   "status": "agrees",
+   "type": "inproceedings"
+  },
+  "petersson2004inspection": {
+   "cited": true,
+   "differences": [],
+   "entry_sha256": "8015d057c54eed656c9d83e6356e8f3fd3139abc17b3e5277ea747790077118c",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Petersson",
+        "Thelin",
+        "Runeson",
+        "Wohlin"
+       ],
+       "record": [
+        "Petersson",
+        "Thelin",
+        "Runeson",
+        "Wohlin"
+       ],
+       "relation": "same"
+      },
+      "number": {
+       "bib": "2",
+       "record": "2",
+       "relation": "same"
+      },
+      "pages": {
+       "bib": "249-264",
+       "record": "249-264",
+       "relation": "same"
+      },
+      "title": {
+       "bib": "Capture-Recapture in Software Inspections after 10 Years Research---Theory, Evaluation and Application",
+       "record": "Capture–recapture in software inspections after 10 years research––theory, evaluation and application",
+       "relation": "same"
+      },
+      "volume": {
+       "bib": "72",
+       "record": "72",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "2004",
+       "record": "2004",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "by": "search",
+      "container": "Journal of Systems and Software",
+      "doi": "10.1016/s0164-1212(03)00090-6",
+      "families": [
+       "Petersson",
+       "Thelin",
+       "Runeson",
+       "Wohlin"
+      ],
+      "found": true,
+      "http_status": 200,
+      "number": "2",
+      "other_records": [],
+      "pages": "249-264",
+      "registry": "crossref",
+      "title": "Capture–recapture in software inspections after 10 years research––theory, evaluation and application",
+      "type": "journal-article",
+      "volume": "72",
+      "year": "2004"
+     },
+     "what": "search"
+    }
+   ],
+   "status": "agrees",
+   "type": "article"
+  },
+  "qin2026tamper": {
+   "cited": true,
+   "differences": [],
+   "entry_sha256": "8b587022ae0d09a612648d069fde2edd8df283ecbe75f8adea0b86980227edf9",
+   "identifiers": {
+    "arxiv": "2609.30266",
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Qin",
+        "Schmotz",
+        "Prinzhorn",
+        "Beurer-Kellner",
+        "Prabhu",
+        "Andriushchenko"
+       ],
+       "record": [
+        "Qin",
+        "Schmotz",
+        "Prinzhorn",
+        "Beurer-Kellner",
+        "Prabhu",
+        "Andriushchenko"
+       ],
+       "relation": "same"
+      },
+      "title": {
+       "bib": "LLM Agents Can Easily Tamper With Their Own Traces",
+       "record": "LLM Agents Can Easily Tamper With Their Own Traces",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "2026",
+       "record": "2026",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "doi": "10.48550/arXiv.2609.30266",
+      "families": [
+       "Qin",
+       "Schmotz",
+       "Prinzhorn",
+       "Beurer-Kellner",
+       "Prabhu",
+       "Andriushchenko"
+      ],
+      "found": true,
+      "http_status": 200,
+      "registry": "datacite",
+      "title": "LLM Agents Can Easily Tamper With Their Own Traces",
+      "year": "2026"
+     },
+     "what": "arxiv"
+    }
+   ],
+   "status": "agrees",
+   "type": "misc"
+  },
+  "rao1981complex": {
+   "cited": false,
+   "differences": [],
+   "entry_sha256": "d5b021e6f4f842e15dd161f86cc225fe188d0ca5d641145edb0abf17a2588538",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Rao",
+        "Scott"
+       ],
+       "record": [
+        "Rao",
+        "Scott"
+       ],
+       "relation": "same"
+      },
+      "number": {
+       "bib": "374",
+       "record": "374",
+       "relation": "same"
+      },
+      "pages": {
+       "bib": "221-230",
+       "record": "221-230",
+       "relation": "same"
+      },
+      "title": {
+       "bib": "The analysis of categorical data from complex sample surveys: chi-squared tests for goodness of fit and independence in two-way tables",
+       "record": "The Analysis of Categorical Data from Complex Sample Surveys: Chi-Squared Tests for Goodness of Fit and Independence in Two-Way Tables",
+       "relation": "same"
+      },
+      "volume": {
+       "bib": "76",
+       "record": "76",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "1981",
+       "record": "1981",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "by": "search",
+      "container": "Journal of the American Statistical Association",
+      "doi": "10.1080/01621459.1981.10477633",
+      "families": [
+       "Rao",
+       "Scott"
+      ],
+      "found": true,
+      "http_status": 200,
+      "number": "374",
+      "other_records": [],
+      "pages": "221-230",
+      "registry": "crossref",
+      "title": "The Analysis of Categorical Data from Complex Sample Surveys: Chi-Squared Tests for Goodness of Fit and Independence in Two-Way Tables",
+      "type": "journal-article",
+      "volume": "76",
+      "year": "1981"
+     },
+     "what": "search"
+    }
+   ],
+   "status": "agrees",
+   "type": "article"
+  },
+  "seber1982estimation": {
+   "cited": true,
+   "differences": [],
+   "entry_sha256": "c805dbff49276de5dac87ef493ac4f84833b2a3f7fd003d81179e63fb2dc17bd",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [],
+   "not_looked_up": "an @book with no arXiv number and no DOI; neither registry is asked",
+   "status": "not_looked_up",
+   "type": "book"
+  },
+  "sun2020bounds": {
+   "cited": true,
+   "differences": [],
+   "entry_sha256": "acbbe4d9ae16fb9ab0b4631f22d62182cd2d5503ebe6fcc2547630c870eb6699",
+   "identifiers": {
+    "arxiv": "2008.00127",
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Sun",
+        "Van Baelen",
+        "Plettinckx",
+        "Crawford"
+       ],
+       "record": [
+        "Sun",
+        "Van Baelen",
+        "Plettinckx",
+        "Crawford"
+       ],
+       "relation": "same"
+      }
+     },
+     "record": {
+      "doi": "10.48550/arXiv.2008.00127",
+      "families": [
+       "Sun",
+       "Van Baelen",
+       "Plettinckx",
+       "Crawford"
+      ],
+      "found": true,
+      "http_status": 200,
+      "registry": "datacite",
+      "title": "Dependence-robust confidence intervals for capture-recapture surveys",
+      "year": "2020"
+     },
+     "what": "arxiv"
+    },
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Sun",
+        "Van Baelen",
+        "Plettinckx",
+        "Crawford"
+       ],
+       "record": [
+        "Sun",
+        "Van Baelen",
+        "Plettinckx",
+        "Crawford"
+       ],
+       "relation": "same"
+      },
+      "number": {
+       "bib": "5",
+       "record": "5",
+       "relation": "same"
+      },
+      "pages": {
+       "bib": "1133-1154",
+       "record": "1133-1154",
+       "relation": "same"
+      },
+      "title": {
+       "bib": "Dependence-Robust Confidence Intervals for Capture-Recapture Surveys",
+       "record": "Dependence-Robust Confidence Intervals for Capture–Recapture Surveys",
+       "relation": "same"
+      },
+      "volume": {
+       "bib": "11",
+       "record": "11",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "2023",
+       "record": "2023",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "by": "search",
+      "container": "Journal of Survey Statistics and Methodology",
+      "doi": "10.1093/jssam/smac031",
+      "families": [
+       "Sun",
+       "Van Baelen",
+       "Plettinckx",
+       "Crawford"
+      ],
+      "found": true,
+      "http_status": 200,
+      "number": "5",
+      "other_records": [],
+      "pages": "1133-1154",
+      "registry": "crossref",
+      "title": "Dependence-Robust Confidence Intervals for Capture–Recapture Surveys",
+      "type": "journal-article",
+      "volume": "11",
+      "year": "2023"
+     },
+     "what": "search"
+    }
+   ],
+   "status": "agrees",
+   "type": "article"
+  },
+  "transluce2025o3": {
+   "cited": false,
+   "differences": [],
+   "entry_sha256": "37a1379947df529168c43df4e465ffe7197b2ca58506dac355f1b39346f5e85f",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [],
+   "not_looked_up": "an @misc with no arXiv number and no DOI; neither registry is asked",
+   "status": "not_looked_up",
+   "type": "misc"
+  },
+  "vet2025": {
+   "cited": true,
+   "differences": [
+    "arxiv:author:family_name_split"
+   ],
+   "entry_sha256": "0f88b991452938a23e23dc06e20b6f795538f162f4a503093d011b6ec858c116",
+   "identifiers": {
+    "arxiv": "2512.15892",
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Grigor",
+        "Schroeder de Witt",
+        "Birnbach",
+        "Martinovic"
+       ],
+       "record": [
+        "Grigor",
+        "de Witt",
+        "Birnbach",
+        "Martinovic"
+       ],
+       "relation": "family_name_split"
+      },
+      "title": {
+       "bib": "VET Your Agent: Towards Host-Independent Autonomy via Verifiable Execution Traces",
+       "record": "VET Your Agent: Towards Host-Independent Autonomy via Verifiable Execution Traces",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "2025",
+       "record": "2025",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "doi": "10.48550/arXiv.2512.15892",
+      "families": [
+       "Grigor",
+       "de Witt",
+       "Birnbach",
+       "Martinovic"
+      ],
+      "found": true,
+      "http_status": 200,
+      "registry": "datacite",
+      "title": "VET Your Agent: Towards Host-Independent Autonomy via Verifiable Execution Traces",
+      "year": "2025"
+     },
+     "what": "arxiv"
+    }
+   ],
+   "status": "agrees_in_part",
+   "type": "misc"
+  },
+  "wedderburn1974quasi": {
+   "cited": true,
+   "differences": [
+    "search:pages:first_page_only"
+   ],
+   "entry_sha256": "6d9fcfa50c6d863abed3ac5a3c1fa8dea9181b771e5ecb9e3f6366633292f6d3",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Wedderburn"
+       ],
+       "record": [
+        "Wedderburn"
+       ],
+       "relation": "same"
+      },
+      "number": {
+       "bib": "3",
+       "record": "3",
+       "relation": "same"
+      },
+      "pages": {
+       "bib": "439-447",
+       "record": "439",
+       "relation": "first_page_only"
+      },
+      "title": {
+       "bib": "Quasi-likelihood functions, generalized linear models, and the Gauss--Newton method",
+       "record": "Quasi-Likelihood Functions, Generalized Linear Models, and the Gauss-Newton Method",
+       "relation": "same"
+      },
+      "volume": {
+       "bib": "61",
+       "record": "61",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "1974",
+       "record": "1974",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "by": "search",
+      "container": "Biometrika",
+      "doi": "10.2307/2334725",
+      "families": [
+       "Wedderburn"
+      ],
+      "found": true,
+      "http_status": 200,
+      "number": "3",
+      "other_records": [
+       "10.1093/biomet/61.3.439"
+      ],
+      "pages": "439",
+      "registry": "crossref",
+      "title": "Quasi-Likelihood Functions, Generalized Linear Models, and the Gauss-Newton Method",
+      "type": "journal-article",
+      "volume": "61",
+      "year": "1974"
+     },
+     "what": "search"
+    }
+   ],
+   "status": "agrees_in_part",
+   "type": "article"
+  },
+  "wilson1927probable": {
+   "cited": true,
+   "differences": [],
+   "entry_sha256": "9979f192638af072a96d23fece79eb843ae281c180a995c114a01d40c8310174",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [
+    {
+     "compared": {
+      "author": {
+       "bib": [
+        "Wilson"
+       ],
+       "record": [
+        "Wilson"
+       ],
+       "relation": "same"
+      },
+      "number": {
+       "bib": "158",
+       "record": "158",
+       "relation": "same"
+      },
+      "pages": {
+       "bib": "209-212",
+       "record": "209-212",
+       "relation": "same"
+      },
+      "title": {
+       "bib": "Probable Inference, the Law of Succession, and Statistical Inference",
+       "record": "Probable Inference, the Law of Succession, and Statistical Inference",
+       "relation": "same"
+      },
+      "volume": {
+       "bib": "22",
+       "record": "22",
+       "relation": "same"
+      },
+      "year": {
+       "bib": "1927",
+       "record": "1927",
+       "relation": "same"
+      }
+     },
+     "record": {
+      "by": "search",
+      "container": "Journal of the American Statistical Association",
+      "doi": "10.1080/01621459.1927.10502953",
+      "families": [
+       "Wilson"
+      ],
+      "found": true,
+      "http_status": 200,
+      "number": "158",
+      "other_records": [],
+      "pages": "209-212",
+      "registry": "crossref",
+      "title": "Probable Inference, the Law of Succession, and Statistical Inference",
+      "type": "journal-article",
+      "volume": "22",
+      "year": "1927"
+     },
+     "what": "search"
+    }
+   ],
+   "status": "agrees",
+   "type": "article"
+  },
+  "yang2012completeness": {
+   "cited": true,
+   "differences": [],
+   "entry_sha256": "a3d91665d09bf8fadbfda3913d2059d4d487971c39114a1cce277f387fb801cc",
+   "identifiers": {
+    "arxiv": null,
+    "doi": null
+   },
+   "lookups": [],
+   "not_looked_up": "an @techreport with no arXiv number and no DOI; neither registry is asked",
+   "status": "not_looked_up",
+   "type": "techreport"
+  }
+ },
+ "refs_bib_sha256": "4b91a99e4728a97c8b17b34c125fa578b7f2ee3fb4506b4d9411ee8c4723a976",
+ "schema": "lacuna-bibliography/1"
+}
