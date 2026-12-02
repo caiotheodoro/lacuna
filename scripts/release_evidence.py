@@ -10,7 +10,7 @@
                                              # that holds and passed
   uv run python scripts/release_evidence.py plan      # where HEAD is in the order, and the
                                                       # next step
-  uv run python scripts/release_evidence.py run KIND [--again] [--dry-run]
+  uv run python scripts/release_evidence.py run KIND [--again] [--dry-run] [--with-dataset]
                                              # one run, with a note of it kept in the git
                                              # directory; a run that stopped is taken up
   uv run python scripts/release_evidence.py collect   # copy what the runs wrote into the tree
@@ -716,10 +716,17 @@ class Ledger:
         return bool(f) and Path(f).is_file() and _sha256(Path(f)) == attempt.get("sha256")
 
 
-def command(kind: str, out: Path, scratch: Path, n: int) -> list[str]:
-    """The command of one run. Every path it writes is under `scratch`, outside the tree."""
+def command(kind: str, out: Path, scratch: Path, n: int, with_dataset: bool = False) -> list[str]:
+    """The command of one run. Every path it writes is under `scratch`, outside the tree.
+
+    `with_dataset` asks the clone for every step it has, `dataset` included, which is not
+    one of its defaults (D216): the report then says nothing under `not_requested`."""
     if kind == "repro-fresh":
         cmd = ["uv", "run", "python", "scripts/fresh_clone_repro.py", "--lanes"]
+        if with_dataset:
+            import fresh_clone_repro
+
+            cmd += ["--steps", ",".join(fresh_clone_repro.NAMES)]
         cmd += ["--keep", str(scratch / f"clone-{n}"), "--report", str(out)]
         cmd += ["--logs", str(scratch / f"logs-{n}")]
         if out.with_name(out.name + ".partial").exists():
@@ -773,8 +780,11 @@ def run(
     dry_run: bool = False,
     runner: Callable[[list[str], Path], int] | None = None,
     say: Callable[[str], None] = print,
+    with_dataset: bool = False,
 ) -> int:
     problems = run_problems(repo, kind)
+    if with_dataset and kind != "repro-fresh":
+        problems.append("--with-dataset is a step of the clone: it goes with repro-fresh alone")
     if problems:
         for line in problems:
             say(f"evidence: {line}")
@@ -796,9 +806,19 @@ def run(
     else:
         attempt = {"n": len(ledger.attempts(kind)) + 1, "state": "running", "started_utc": _utc()}
         attempt["commit"] = head
+        if kind == "repro-fresh":
+            attempt["with_dataset"] = with_dataset
         ledger.attempts(kind).append(attempt)
+    # A run that is taken up keeps the steps it was started with: the report's own
+    # --resume refuses another list, and a step is not added to a run that began without.
+    asked = bool(attempt.get("with_dataset"))
+    if kind == "repro-fresh" and asked != with_dataset:
+        say(
+            f"evidence: attempt {attempt['n']} was started "
+            f"{'with' if asked else 'without'} the dataset step and is taken up so"
+        )
     out = ledger.scratch / f"{kind}-{attempt['n']}.json"
-    cmd = command(kind, out, ledger.scratch, attempt["n"])
+    cmd = command(kind, out, ledger.scratch, attempt["n"], asked)
     attempt["command"] = cmd
     say(f"evidence: {' '.join(cmd)}")
     if dry_run:
@@ -1016,6 +1036,11 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--again", action="store_true", help="another attempt at a kind that ended")
     r.add_argument("--new", action="store_true", help="move the note of another tree aside")
     r.add_argument("--dry-run", action="store_true", help="print the command, run nothing")
+    r.add_argument(
+        "--with-dataset",
+        action="store_true",
+        help="repro-fresh alone: ask the clone for its `dataset` step as well (D216)",
+    )
     sub.add_parser("collect")
     sub.add_parser("commit")
     args = ap.parse_args(argv)
@@ -1028,7 +1053,9 @@ def main(argv: list[str] | None = None) -> int:
             print("\n".join(plan_lines(ROOT)))
             return 0
         if args.what == "run":
-            return run(ROOT, args.kind, args.again, args.new, args.dry_run)
+            return run(
+                ROOT, args.kind, args.again, args.new, args.dry_run, with_dataset=args.with_dataset
+            )
         if args.what == "collect":
             return collect(ROOT)
         return commit(ROOT)
