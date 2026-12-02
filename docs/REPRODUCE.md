@@ -138,6 +138,17 @@ of `make test`, each once, and a clone runs `make validate` as before. The check
 takes the history and the tags, which the dataset validator's freeze check reads.
 `tests/fixtures/ci/shares_runs.json` holds what the first runs took.
 
+A run on the host is written down by `make hosted-run-record RUN=<run id>` (D178), while
+GitHub still has its share reports (14 days): `tests/fixtures/ci/hosted_run_<id>.json`
+holds the run and its jobs as the API gave them, the digest of each report's archive, the
+reports without loss, and named lines of each job's log. `make hosted-run-record-check`
+needs no network: it writes each report again, holds it to its SHA-256, and runs the
+check of CI's last job on them. `scripts/hosted_run_record.py reports PATH DIR` writes
+the reports out as they were uploaded. Three runs are recorded: 46649753505 at
+`7e63ea4`, green, and 46640853134 at `613a562` and 46647756538 at `5ab91b2`, both red.
+The record is what this script read from the host; once the host has dropped the
+reports, nothing outside the tree confirms them.
+
 `fresh_clone_py311.json` is the report of a run at `bc8a1a6`, the integrated wave-3
 tip, with `--python 3.11` and all twelve steps (D156). The run was made by the
 integration of that wave on a machine shared with many other jobs and ended after the
