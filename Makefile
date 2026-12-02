@@ -7,7 +7,7 @@ export COPYFILE_DISABLE := 1
 # What privacy-gate greps for. scripts/hygiene.py holds the same shapes, and
 # tests/test_hygiene.py holds both to one planted corpus.
 KEY_SHAPES := (sk-[A-Za-z0-9]{20,}|sk-(ant|proj|or-v1|svcacct|admin)-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{20,}|A[KS]IA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abposr]-[A-Za-z0-9-]{10,}|gsk_[A-Za-z0-9]{40,}|xai-[A-Za-z0-9]{40,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)
-.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares rig-smoke-record rig-status release-holder release-holder-status sim-gate-decision sim-gate-decision-check ci-runs ci-runs-check ci-runs-live release-drift release-runbook bibliography-record sim-gate-owner-decision sim-gate-owner-decision-check two-list-exact two-list-exact-check
+.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares rig-smoke-record rig-status release-holder release-holder-status sim-gate-decision sim-gate-decision-check ci-runs ci-runs-check ci-runs-live release-drift release-runbook bibliography-record sim-gate-owner-decision sim-gate-owner-decision-check two-list-exact two-list-exact-check release-movement release-movement-chain-check
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -174,6 +174,12 @@ release-holder: ## The whole of the holder (D148, D174): refuse a working copy t
 
 release-holder-status: ## Which commit HEAD releases, the commits of records after it, and whether HEAD is a holder whose records check. No build, no network, writes nothing. Exit 1 unless it is.
 	uv run python scripts/release_holder.py status
+
+release-movement: ## What moved since the last holder, read from git (D187): which components of the bundle moved in content and which in label alone. At a holder, also every check that the records are not stale ones: the tars packed again, the last manifest's hashes, the dataset's files, the lookups' times, the rehearsal's parts. No gzip, no dataset, no network, writes nothing. Exit 1 if a check does not hold. `make test` holds the same (tests/test_release_movement.py). RELEASE_MOVEMENT_ARGS="--ref REF" reads another commit.
+	uv run python scripts/release_movement.py $(RELEASE_MOVEMENT_ARGS)
+
+release-movement-chain-check: ## Make tests/fixtures/release/holder_chain_7e63ea4.json again from the history and fail if it differs (D187). Needs the history. No network. `make test` holds the same.
+	uv run python scripts/release_movement.py chain --check tests/fixtures/release/holder_chain_7e63ea4.json
 
 release-drift: ## Read what is public now (the Hub's listings, GitHub's refs and releases) and say what has moved since artifacts/release/rehearsal.json was read (D180). Exit 0 nothing blocks, 1 something does or the records are not of the commit HEAD releases, 2 a lookup did not answer. RELEASE_DRIFT_ARGS="--record FILE" writes what was read. Needs the network; no Hub key; downloads no file. Uploads nothing. Not part of validate.
 	uv run python scripts/release_drift.py $(RELEASE_DRIFT_ARGS)

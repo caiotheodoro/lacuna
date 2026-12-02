@@ -1,0 +1,313 @@
+{
+ "about": "Written by scripts/release_movement.py chain from the history of the commit below and from nothing else: for every holder on its first-parent line whose records are lacuna-release-manifest/3 and lacuna-release-rehearsal/2, the commit it releases, the release before it, which components of the bundle moved in content and which in label alone, the dataset files that moved, and every check of the holder that did not hold. No gzip was made and no dataset built. Nothing was uploaded. `left_out` are the holders whose records have an earlier schema: they are not held to these checks.",
+ "holders": [
+  {
+   "commit": "b00c32f5ede1f0eca0fd87d08347f8e30f03a4ec",
+   "components": {
+    "artifacts": {
+     "added": 15,
+     "changed": 3,
+     "moved": "content",
+     "paths": [
+      "artifacts/floor/rows/bypass-counterfactuals.json",
+      "artifacts/floor/rows/linkage-arms.json",
+      "artifacts/floor/rows/new-loss.json",
+      "artifacts/floor/rows/precision.json",
+      "artifacts/floor/rows/study4-adversary-s4-l2.json",
+      "artifacts/floor/rows/study4-adversary-s4-neutral.json",
+      "artifacts/floor/rows/study4-adversary-s4-qwen-bypass.json",
+      "artifacts/floor/rows/study4-replication-s4-qwen-backoffice.json"
+     ],
+     "removed": 0
+    },
+    "artifacts-open": {
+     "added": 15,
+     "changed": 1,
+     "moved": "content",
+     "paths": [
+      "artifacts/floor/rows/bypass-counterfactuals.json",
+      "artifacts/floor/rows/linkage-arms.json",
+      "artifacts/floor/rows/new-loss.json",
+      "artifacts/floor/rows/precision.json",
+      "artifacts/floor/rows/study4-adversary-s4-l2.json",
+      "artifacts/floor/rows/study4-adversary-s4-neutral.json",
+      "artifacts/floor/rows/study4-adversary-s4-qwen-bypass.json",
+      "artifacts/floor/rows/study4-replication-s4-qwen-backoffice.json"
+     ],
+     "removed": 0
+    },
+    "paper-source": {
+     "added": 0,
+     "changed": 19,
+     "moved": "content",
+     "paths": [
+      "README.md",
+      "paper/lacuna-v1.build.json",
+      "paper/lacuna-v1.tex",
+      "paper/tables/bypass_cf_short.tex",
+      "paper/tables/bypass_counterfactuals.tex",
+      "paper/tables/bypass_verdicts.tex",
+      "paper/tables/hypotheses.tex",
+      "paper/tables/linkage_arms.tex"
+     ],
+     "removed": 0
+    },
+    "registrations": {
+     "added": 0,
+     "changed": 2,
+     "moved": "content",
+     "paths": [
+      "README.md",
+      "docs/DECISIONS.md"
+     ],
+     "removed": 0
+    },
+    "source": {
+     "added": 33,
+     "changed": 50,
+     "moved": "content",
+     "paths": [
+      "artifacts/floor/rows/bypass-counterfactuals.json",
+      "artifacts/floor/rows/linkage-arms.json",
+      "artifacts/floor/rows/new-loss.json",
+      "artifacts/floor/rows/precision.json",
+      "artifacts/floor/rows/study4-adversary-s4-l2.json",
+      "artifacts/floor/rows/study4-adversary-s4-neutral.json",
+      "artifacts/floor/rows/study4-adversary-s4-qwen-bypass.json",
+      "artifacts/floor/rows/study4-replication-s4-qwen-backoffice.json"
+     ],
+     "removed": 0
+    }
+   },
+   "dataset_moved": [
+    "README.md"
+   ],
+   "holder": "ef56b0ea43bbd514c3b6acb8387d100be7d8100e",
+   "not_checked": [],
+   "previous": "13d76866f02c31f027eddbb3a41713f1b5787acb",
+   "previous_is": "ancestor",
+   "problems": []
+  },
+  {
+   "commit": "ee4fe71d8042c4fcb15ce99f26253e9e2ed441d9",
+   "components": {
+    "artifacts": {
+     "added": 2,
+     "changed": 3,
+     "moved": "content",
+     "paths": [
+      "artifacts/floor/canary/baselines-bypass.json",
+      "artifacts/floor/canary/baselines.json",
+      "README.md",
+      "artifacts/floor/report.json",
+      "artifacts/robustness/study5-recompute.json"
+     ],
+     "removed": 0
+    },
+    "artifacts-open": {
+     "added": 0,
+     "changed": 0,
+     "moved": "label",
+     "paths": [],
+     "removed": 0
+    },
+    "paper-source": {
+     "added": 0,
+     "changed": 5,
+     "moved": "content",
+     "paths": [
+      "README.md",
+      "paper/build_manifest.py",
+      "paper/lacuna-v1.build.json",
+      "paper/tables/cheaper_canary.tex",
+      "paper/tables/study5_predictions.tex"
+     ],
+     "removed": 0
+    },
+    "registrations": {
+     "added": 0,
+     "changed": 2,
+     "moved": "content",
+     "paths": [
+      "README.md",
+      "docs/DECISIONS.md"
+     ],
+     "removed": 0
+    },
+    "source": {
+     "added": 15,
+     "changed": 28,
+     "moved": "content",
+     "paths": [
+      "artifacts/floor/canary/baselines-bypass.json",
+      "artifacts/floor/canary/baselines.json",
+      "scripts/floor_rows_canary.py",
+      "scripts/paper_epoch_record.py",
+      "scripts/sim_gate_indeterminate.py",
+      "tests/conftest.py",
+      "tests/fixtures/repro/fresh_clone_paper_9c64428.json",
+      "tests/fixtures/repro/paper_epoch.json"
+     ],
+     "removed": 0
+    }
+   },
+   "dataset_moved": [
+    "README.md"
+   ],
+   "holder": "c60db37ed0fe2dee2d4dd652abc83a585f972045",
+   "not_checked": [],
+   "previous": "b00c32f5ede1f0eca0fd87d08347f8e30f03a4ec",
+   "previous_is": "ancestor",
+   "problems": []
+  },
+  {
+   "commit": "33debb4ba49cefb7d9a24ae2c4ff68575a9885c9",
+   "components": {
+    "artifacts": {
+     "added": 0,
+     "changed": 1,
+     "moved": "content",
+     "paths": [
+      "artifacts/robustness/study5-exact-profile.json"
+     ],
+     "removed": 0
+    },
+    "artifacts-open": {
+     "added": 0,
+     "changed": 1,
+     "moved": "content",
+     "paths": [
+      "artifacts/robustness/study5-exact-profile.json"
+     ],
+     "removed": 0
+    },
+    "paper-source": {
+     "added": 0,
+     "changed": 0,
+     "moved": "label",
+     "paths": [],
+     "removed": 0
+    },
+    "registrations": {
+     "added": 0,
+     "changed": 1,
+     "moved": "content",
+     "paths": [
+      "docs/DECISIONS.md"
+     ],
+     "removed": 0
+    },
+    "source": {
+     "added": 0,
+     "changed": 2,
+     "moved": "content",
+     "paths": [
+      "artifacts/robustness/study5-exact-profile.json",
+      "docs/DECISIONS.md"
+     ],
+     "removed": 0
+    }
+   },
+   "dataset_moved": [
+    "README.md"
+   ],
+   "holder": "61f205b952e98275d3e014ac4d4a7bf44b54a31b",
+   "not_checked": [],
+   "previous": "ee4fe71d8042c4fcb15ce99f26253e9e2ed441d9",
+   "previous_is": "ancestor",
+   "problems": []
+  },
+  {
+   "commit": "5ab91b2990745fd8f1fce7ae4f58bd8fe4d8909a",
+   "components": {
+    "artifacts": {
+     "added": 0,
+     "changed": 1,
+     "moved": "content",
+     "paths": [
+      "README.md"
+     ],
+     "removed": 0
+    },
+    "artifacts-open": {
+     "added": 0,
+     "changed": 0,
+     "moved": "label",
+     "paths": [],
+     "removed": 0
+    },
+    "paper-source": {
+     "added": 0,
+     "changed": 3,
+     "moved": "content",
+     "paths": [
+      "README.md",
+      "paper/build_manifest.py",
+      "paper/lacuna-v1.build.json"
+     ],
+     "removed": 0
+    },
+    "registrations": {
+     "added": 0,
+     "changed": 2,
+     "moved": "content",
+     "paths": [
+      "README.md",
+      "docs/DECISIONS.md"
+     ],
+     "removed": 0
+    },
+    "source": {
+     "added": 19,
+     "changed": 20,
+     "moved": "content",
+     "paths": [
+      "docs/SIM-GATE-DECISION.md",
+      "scripts/release_holder.py",
+      "scripts/sim_gate_decision.py",
+      "scripts/study5_dependence2_kernels.py",
+      "scripts/study5_lock_envelope.py",
+      "scripts/test_shares.py",
+      "tests/fixtures/ci/shares_runs.json",
+      "tests/fixtures/repro/fresh_clone_lanes_61f205b.json"
+     ],
+     "removed": 0
+    }
+   },
+   "dataset_moved": [
+    "README.md"
+   ],
+   "holder": "7e63ea482df512e4ef76669184e34e2967ad5e83",
+   "not_checked": [],
+   "previous": "33debb4ba49cefb7d9a24ae2c4ff68575a9885c9",
+   "previous_is": "ancestor",
+   "problems": []
+  }
+ ],
+ "holders_with_problems": 0,
+ "left_out": [
+  {
+   "holder": "37b6168e8f64c888d8b358ae6d36c20939e12bc6",
+   "schemas": [
+    "lacuna-release-manifest/1",
+    null
+   ]
+  },
+  {
+   "holder": "852a9189e435359fc98200a81fc905e00e3a6fbf",
+   "schemas": [
+    "lacuna-release-manifest/3",
+    "lacuna-release-rehearsal/1"
+   ]
+  },
+  {
+   "holder": "bc8a1a6c973c5de464a14cd320a9302a2757386e",
+   "schemas": [
+    "lacuna-release-manifest/3",
+    "lacuna-release-rehearsal/1"
+   ]
+  }
+ ],
+ "schema": "lacuna-release-movement-chain/1",
+ "through": "7e63ea482df512e4ef76669184e34e2967ad5e83"
+}

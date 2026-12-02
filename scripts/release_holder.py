@@ -74,8 +74,10 @@ What it does then, in order:
 5. commits the two paths and nothing else, by path, so a file staged meanwhile stays out;
 6. checks the commit (`holder_problems`): its parent is the HEAD it started from, it
    changes the two records and nothing else, every check of the tip passes, the rehearsal
-   agrees with the manifest; then runs tests/test_release_manifest.py and
-   tests/test_release_rehearsal.py, the tests `make validate` holds the records to. If
+   agrees with the manifest; then runs tests/test_release_manifest.py,
+   tests/test_release_rehearsal.py and tests/test_release_movement.py (D187: the tars of
+   the bundle packed again, the records held against the last holder's), the tests
+   `make validate` holds the records to. If
    any of this fails and HEAD is still the commit it made, the commit is taken back
    (`git reset --soft`), the records stay on disk and the branch is where it was.
 
@@ -106,7 +108,12 @@ MANIFEST_PATH, REHEARSAL_PATH = RECORD_PATHS
 LOCK_NAME = "lacuna-release-holder.lock"
 # The decision that holds the rule, and the one that holds this script.
 DECISIONS = "D148, D174"
-RECORD_TESTS = ("tests/test_release_manifest.py", "tests/test_release_rehearsal.py")
+RECORD_TESTS = (
+    "tests/test_release_manifest.py",
+    "tests/test_release_rehearsal.py",
+    # What moved since the last holder, and that the records are not stale ones (D187).
+    "tests/test_release_movement.py",
+)
 # What git leaves in its directory while an operation that moves HEAD is unfinished.
 IN_PROGRESS = {
     "MERGE_HEAD": "a merge",
