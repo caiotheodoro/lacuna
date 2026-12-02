@@ -27,7 +27,7 @@ and each lane was slowed by the others; in one clone the wait is the sum.
 The `Clones` column says whether the steps ran one after another in one clone or, with
 `--lanes`, in a clone per lane at once; the report names each step's lane. A report
 of a run that was stopped and taken up with `--resume` says so there, with how many
-times: its steps did not all run in one go (D187).
+times: its steps did not all run in one go (D188).
 
 The `test` column is the count pytest printed at the end of the clone's `make test`, as
 the report kept it: a step that passed says nothing about how many tests ran, and a

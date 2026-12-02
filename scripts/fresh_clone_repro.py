@@ -54,7 +54,7 @@ pass and is not a report (`tests/test_fresh_clone_repro.py`).
 
 A step that a signal from outside ended (SIGTERM, SIGINT, SIGHUP, SIGKILL: the command's
 own exit, or make's last line naming it) is `stopped`, not `failed`: what the step would
-have done is not known from that run (D187). It is listed under `stopped` with what it
+have done is not known from that run (D188). It is listed under `stopped` with what it
 printed, stays pending, and its lane runs nothing after it; the run then ends
 `unfinished` with exit status 3, writes no report and leaves `<report>.partial`. A test
 that fails because a process it started was killed is not told apart from any other

@@ -276,7 +276,7 @@ def test_the_stopped_run_at_the_tip_is_kept_and_is_not_a_report():
 
 
 def test_a_report_of_a_run_taken_up_again_says_so_in_both_tables():
-    """D187: a resumed run's steps did not all run in one go, and the tables do not hide it."""
+    """D188: a resumed run's steps did not all run in one go, and the tables do not hide it."""
     plain = _report()
     again = _report(resumed={"times": 2, "carried_steps": ["install"], "states_sha256": ["a", "b"]})
     assert "taken up" not in rr.row("r.json", plain)
@@ -290,7 +290,7 @@ def test_a_report_of_a_run_taken_up_again_says_so_in_both_tables():
 
 
 def test_the_unfinished_run_at_the_wave_7_tip_is_kept_and_is_not_a_report():
-    """D187: `test` failed on the two release-holder tests; `repro-headline` had not ended."""
+    """D188: `test` failed on the two release-holder tests; `repro-headline` had not ended."""
     path = rr.FIXTURES / "unfinished_lanes_f00de30.json"
     record = json.loads(path.read_text())
     assert path.name not in [name for name, _ in rr.reports()]
@@ -306,7 +306,7 @@ def test_the_unfinished_run_at_the_wave_7_tip_is_kept_and_is_not_a_report():
         == ["tests/test_release_manifest.py"] * 2
     )
     assert marks["failure_marks"] == 2 == len(marks["failed_ids"])
-    # The fault D187 names: two lines of the failure section were counted as E marks.
+    # The fault D188 names: two lines of the failure section were counted as E marks.
     last = [ln for ln in test["output_tail"] if " passed" in ln and " failed" in ln][-1]
     ran = sum(int(n) for n, w in re.findall(r"(\d+) (failed|passed|skipped)", last))
     assert marks["error_marks"] == 2 and marks["marks"] == ran + 2
@@ -315,7 +315,7 @@ def test_the_unfinished_run_at_the_wave_7_tip_is_kept_and_is_not_a_report():
 
 
 def test_the_report_of_the_wave_7_tip_is_failed_and_agrees_with_its_state_file():
-    """D187: the run ended `failed` on `test` alone, and its report is in the tables as that."""
+    """D188: the run ended `failed` on `test` alone, and its report is in the tables as that."""
     report = dict(rr.reports())["fresh_clone_lanes_f00de30.json"]
     state = json.loads((rr.FIXTURES / "unfinished_lanes_f00de30.json").read_text())
     assert report["verdict"] == "failed" and report["commit"] == state["commit"]

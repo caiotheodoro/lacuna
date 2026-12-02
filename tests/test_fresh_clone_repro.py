@@ -309,7 +309,7 @@ def test_a_recorded_report_made_in_lanes_says_which_and_shows_their_installs(pat
             assert i["exit_status"] == 0 and not i["changed"]
 
 
-# A step ended by a signal from outside, --resume, --logs and pytest's marks (D187).
+# A step ended by a signal from outside, --resume, --logs and pytest's marks (D188).
 
 _KILL = "import os, signal; print('..F. [ 43%]', flush=True); os.kill(os.getpid(), signal.{})"
 

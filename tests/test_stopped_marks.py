@@ -1,4 +1,4 @@
-"""D187: the window the stopped run's failure marks can have been in follows from its record."""
+"""D188: the window the stopped run's failure marks can have been in follows from its record."""
 
 from __future__ import annotations
 

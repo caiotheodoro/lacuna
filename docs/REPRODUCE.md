@@ -75,7 +75,7 @@ steps still pending: a run that is stopped leaves what it had established, and t
 never a pass and not a report (`tests/test_fresh_clone_repro.py` fails on one committed
 as a report).
 
-A step that a signal from outside ended is recorded as `stopped`, not `failed` (D187):
+A step that a signal from outside ended is recorded as `stopped`, not `failed` (D188):
 SIGTERM, SIGINT, SIGHUP or SIGKILL, read from the command's exit status or from make's
 last line. Nothing is known of the commit from such a step. It is listed under `stopped`
 with what it printed, it stays in `pending`, and its lane runs nothing after it. The run
@@ -216,7 +216,7 @@ step was running, its `not_requested` steps were not asked for), and
 were killed by SIGTERM, with the output tails removed. D185 says what each establishes
 and the command that would finish the run.
 
-### The wave-7 tip `f00de30`: a report with verdict `failed` (D187)
+### The wave-7 tip `f00de30`: a report with verdict `failed` (D188)
 
 `tests/fixtures/repro/fresh_clone_lanes_f00de30.json` is the report of a `--lanes` run
 at `f00de30` (Python 3.11, the dataset step not asked for), and has a row in each table
@@ -228,19 +228,19 @@ nothing changed and `repro-headline` passed. `test` **failed**: the two tests of
 2142 that are not marks: they are two lines of pytest's failure section, read by the
 script as it was at `94ada77`, and corrected after.
 `tests/fixtures/repro/unfinished_lanes_f00de30.json` is the same run's state file as it
-stood while `repro-headline` was running, kept because D187 was written from it. D187
+stood while `repro-headline` was running, kept because D188 was written from it. D188
 says how the run was made, including that the `repro-headline` lane was paused while
 `test` ran, so its seconds are not those of an ordinary run. The report is preliminary:
 it says nothing of any commit after `f00de30`, and a run at the head the integration
 ends on is still to be made.
 
-### The 13 failure marks of the stopped run at `7e63ea4` (D187)
+### The 13 failure marks of the stopped run at `7e63ea4` (D188)
 
 `tests/fixtures/repro/stopped_marks_7e63ea4.json`, written by
 `scripts/stopped_marks.py` and held by `tests/test_stopped_marks.py`, bounds them from
 the three numbers the record kept and the collection of `7e63ea4`: the tail that was
 removed was the whole of what `make test` printed, and the marks were among the tests
-at positions 0 to 935 of that collection, whose files it lists. It names no test. D187
+at positions 0 to 935 of that collection, whose files it lists. It names no test. D188
 says what else is known and that the cause is not established.
 
 ### The reports beside one another (D185)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Where the failure marks of the stopped lanes run at `7e63ea4` can have been (D187).
+"""Where the failure marks of the stopped lanes run at `7e63ea4` can have been (D188).
 
 `tests/fixtures/repro/stopped_lanes_7e63ea4.json` (D185) is a `--lanes` run whose `test`
 lane was killed by SIGTERM. Its output tail was removed before it was committed; what
