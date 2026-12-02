@@ -624,6 +624,21 @@ NOT_SHIPPED = {
         "outcomes with and without the tests' memo (D141): a record about the checks, not a "
         "result; in the code repository"
     ),
+    "dataset_tests/profile_eight_shares.json": (
+        "the record of the dataset tests, timed, as it was at an earlier commit, kept under "
+        "its own name so that the comparison below has both of its records after a later "
+        "profile takes the first one's place (D225): a record about the checks, not a "
+        "result; in the code repository"
+    ),
+    "dataset_tests/profile_one_share.json": (
+        "a second record of the dataset tests, timed, of the same files in one share "
+        "(D220): a record about the checks, not a result; in the code repository"
+    ),
+    "dataset_tests/repeat.json": (
+        "arithmetic on those two records of the dataset tests, one repeat on one shared "
+        "machine with no verdict (D220): a record about the checks, not a result; in the "
+        "code repository"
+    ),
     "release/rehearsal.json": (
         "the publisher's dry run of a build of this dataset at one commit, and what was "
         "public when it ran (D149): a record about the release, not a result; "

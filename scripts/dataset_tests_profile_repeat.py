@@ -8,8 +8,12 @@
 
 Runs no test and measures nothing. D220.
 
-`artifacts/dataset_tests/profile.json` is the record `make dataset-tests-profile` writes:
-the publisher's phase in the publisher's own count of shares. Its document says of itself
+`artifacts/dataset_tests/profile_eight_shares.json` is the record `make
+dataset-tests-profile` wrote at `a729ad9`, byte for byte as it was on file as
+`artifacts/dataset_tests/profile.json` when the second record was made (D225: the
+integration of the wave moved two hashed inputs, so the profile was run again and that
+name now holds a record of other files, which this comparison would refuse). It is
+the publisher's phase in the publisher's own count of shares. Its document said of itself
 "one run of each kind, no repeat", and deals its rows again to other counts of shares by
 arithmetic (`other_share_counts` of `scripts/dataset_tests_profile_doc.py`), with the
 words "not run". `artifacts/dataset_tests/profile_one_share.json` is a second record by
@@ -61,7 +65,7 @@ import dataset_tests_profile as profile  # noqa: E402
 import dataset_tests_profile_doc as doc  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-FIRST = ROOT / "artifacts" / "dataset_tests" / "profile.json"
+FIRST = ROOT / "artifacts" / "dataset_tests" / "profile_eight_shares.json"
 SECOND = ROOT / "artifacts" / "dataset_tests" / "profile_one_share.json"
 OUT = ROOT / "artifacts" / "dataset_tests" / "repeat.json"
 KINDS = ("memo", "no_memo")

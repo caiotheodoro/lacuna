@@ -2,7 +2,7 @@
  "written_by": "scripts/dataset_tests_profile_repeat.py",
  "what": "arithmetic on two records of scripts/dataset_tests_profile.py; nothing is measured here. One repeat, on one machine that was doing other work: wall seconds are that machine's at the recorded load, and no verdict is drawn from a ratio",
  "first": {
-  "path": "artifacts/dataset_tests/profile.json",
+  "path": "artifacts/dataset_tests/profile_eight_shares.json",
   "sha256": "87d9fa89189f6e1d475ef11d1a465aea946c5b2f202ad2e8592af704c58d57c8",
   "commit": "a729ad9",
   "written_utc": "2026-12-02T16:54:21Z",

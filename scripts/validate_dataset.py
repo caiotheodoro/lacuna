@@ -348,6 +348,10 @@ NOT_SHIPPED = {
     "release/manifest.json",
     # Timings of the dataset tests (D141): a record about the checks, not a result.
     "dataset_tests/profile.json",
+    # Two earlier records of the same timings and the arithmetic on them (D220, D225).
+    "dataset_tests/profile_eight_shares.json",
+    "dataset_tests/profile_one_share.json",
+    "dataset_tests/repeat.json",
     # Design arithmetic for a test of placement that is not registered and has no run (D147).
     "placement/design.json",
     # That design attacked on made-up runs (D157): no study read, not a result.

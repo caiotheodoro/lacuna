@@ -360,6 +360,10 @@ A second record by the same profiler, of the same hashed inputs, made in one sha
 nothing above. `make dataset-tests-profile-repeat` reads the two against each other into
 `artifacts/dataset_tests/repeat.json`, which holds the figures; it is arithmetic on the
 two records, one repeat on one shared machine, and draws no verdict.
+The first of the two is the record of `a729ad9`, kept as
+`artifacts/dataset_tests/profile_eight_shares.json` (D225): the profile above is a later
+one, of files that have since moved, and neither of the two compared is a record of this
+tree.
 
 Friction that is the machine's, not the repository's:
 
