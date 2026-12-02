@@ -9,6 +9,9 @@ Written by `scripts/ci_runs.py --report` from the records under `tests/fixtures/
 | 46640853134 | `613a562` | `hillclimb/w6-integrated-lacuna` | 2026-12-01T11:53:55Z | failure | 295, 387, 324, 470 | 284.1, 374.95, 314.4, 458.41 | 1410.4 | 495 | 1945 | 20 | 3 | 1968 |
 | 46647756538 | `5ab91b2` | `hillclimb/w6-integrated-lacuna` | 2026-12-01T12:36:09Z | failure | 384, 395, 447, 316 | 369.67, 379.62, 434.28, 306.14 | 1451.5 | 468 | 1958 | 20 | 2 | 1980 |
 | 46649753505 | `7e63ea4` | `hillclimb/w6-integrated-lacuna` | 2026-12-01T12:48:05Z | success | 379, 301, 351, 321 | 367.35, 286.23, 339.9, 306.63 | 1277.4 | 410 | 1960 | 20 | 0 | 1980 |
+| 46811868271 | `aeb9860` | `hillclimb/w7/lacuna-kernel-envelope-second-machine` | 2026-12-02T04:43:10Z | failure |  |  | None | 177 | None | None | None | None |
+| 46812348174 | `1f2e5e0` | `hillclimb/w7/lacuna-kernel-envelope-second-machine` | 2026-12-02T04:47:10Z | success |  |  | None | 201 | None | None | None | None |
+| 46813050769 | `fb3c5d4` | `hillclimb/w7/lacuna-kernel-envelope-second-machine` | 2026-12-02T04:53:06Z | success |  |  | None | 196 | None | None | None | None |
 
 ## Run 46630516146
 
@@ -95,3 +98,63 @@ Commit `7e63ea482df512e4ef76669184e34e2967ad5e83`, `push` to `hillclimb/w6-integ
 | tests (share 2) | success | 351 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `413 passed, 2 skipped, 1565 deselected, 2 warnings in 339.90s (0:05:39)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 178 s` |
 | tests (share 3) | success | 321 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `473 passed, 3 skipped, 1504 deselected, 1 warning in 306.63s (0:05:06)` |
 | validate | success | 27 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `TEST SHARES: PASS (1960 passed, 20 skipped, all 1980 collected, each run once, in 4 shares)` |
+
+## Run 46811868271
+
+Commit `aeb9860fb9f81eeebd95a2fd2743324e48de9728`, `push` to `hillclimb/w7/lacuna-kernel-envelope-second-machine`, attempt 1, conclusion failure; read 2026-12-02T05:14:46Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| hosted-linux-aarch64-np2.5.4 | success | 157 | ubuntu-24.04-arm 20261122.193.1 |  |  |
+| hosted-linux-x86-64-np2.4.6 | success | 113 | ubuntu-26.04 20261122.9.1 |  |  |
+| hosted-macos-arm64-np1.26.4 | success | 136 | macos-26-arm64 20261123.0526.1 |  |  |
+| hosted-macos-arm64-np2.5.4 | success | 70 | macos-26-arm64 20261123.0526.1 |  |  |
+| hosted-macos-x86-64-np2.5.4 | success | 176 | macos-15 20260824.0482.1 |  |  |
+| hosted-windows-arm64-np2.5.4 | failure | 25 | windows-11-vs2026-arm64 20261123.225.2 |  |  |
+| hosted-windows-x86-64-np2.5.4 | failure | 15 | windows-2025-vs2026 20261123.321.1 |  |  |
+
+## Run 46812348174
+
+Commit `1f2e5e09684910f4ea6438f13fa7ccac447a7e4b`, `push` to `hillclimb/w7/lacuna-kernel-envelope-second-machine`, attempt 1, conclusion success; read 2026-12-02T05:14:40Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| hosted-linux-aarch64-conda-openblas | success | 103 | ubuntu-24.04-arm 20261122.193.1 |  |  |
+| hosted-linux-aarch64-np2.5.4 | success | 151 | ubuntu-24.04-arm 20261122.193.1 |  |  |
+| hosted-linux-x86-64-conda-blis | success | 89 | ubuntu-26.04 20261122.9.1 |  |  |
+| hosted-linux-x86-64-conda-mkl | success | 100 | ubuntu-26.04 20261122.9.1 |  |  |
+| hosted-linux-x86-64-conda-netlib | success | 61 | ubuntu-26.04 20261122.9.1 |  |  |
+| hosted-linux-x86-64-np1.26.4 | success | 144 | ubuntu-26.04 20261122.9.1 |  |  |
+| hosted-linux-x86-64-np2.0.2 | success | 141 | ubuntu-26.04 20261122.9.1 |  |  |
+| hosted-linux-x86-64-np2.2.6 | success | 104 | ubuntu-26.04 20261122.9.1 |  |  |
+| hosted-linux-x86-64-np2.4.6 | success | 167 | ubuntu-26.04 20261122.9.1 |  |  |
+| hosted-linux-x86-64-np2.5.4 | success | 100 | ubuntu-26.04 20261129.15.1 |  |  |
+| hosted-macos-arm64-conda-openblas | success | 128 | macos-26-arm64 20261123.0526.1 |  |  |
+| hosted-macos-arm64-np1.26.4 | success | 122 | macos-26-arm64 20261123.0526.1 |  |  |
+| hosted-macos-arm64-np2.5.4 | success | 67 | macos-26-arm64 20261123.0526.1 |  |  |
+| hosted-macos-x86-64-np2.5.4 | success | 170 | macos-15 20260824.0482.1 |  |  |
+| hosted-windows-arm64-np2.5.4 | success | 83 | windows-11-vs2026-arm64 20261123.225.2 |  |  |
+| hosted-windows-x86-64-np2.5.4 | success | 201 | windows-2025-vs2026 20261123.321.1 |  |  |
+
+## Run 46813050769
+
+Commit `fb3c5d463baef78cf8190fcfa0b180c68014e0de`, `push` to `hillclimb/w7/lacuna-kernel-envelope-second-machine`, attempt 1, conclusion success; read 2026-12-02T05:14:28Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| hosted-linux-aarch64-conda-openblas | success | 99 | ubuntu-24.04-arm 20261122.193.1 |  |  |
+| hosted-linux-aarch64-np2.5.4 | success | 156 | ubuntu-24.04-arm 20261122.193.1 |  |  |
+| hosted-linux-x86-64-conda-blis | success | 111 | ubuntu-26.04 20261129.15.1 |  |  |
+| hosted-linux-x86-64-conda-mkl | success | 132 | ubuntu-26.04 20261122.9.1 |  |  |
+| hosted-linux-x86-64-conda-netlib | success | 48 | ubuntu-26.04 20261122.9.1 |  |  |
+| hosted-linux-x86-64-np1.26.4 | success | 124 | ubuntu-26.04 20261122.9.1 |  |  |
+| hosted-linux-x86-64-np2.0.2 | success | 137 | ubuntu-26.04 20261122.9.1 |  |  |
+| hosted-linux-x86-64-np2.2.6 | success | 89 | ubuntu-26.04 20261122.9.1 |  |  |
+| hosted-linux-x86-64-np2.4.6 | success | 142 | ubuntu-26.04 20261122.9.1 |  |  |
+| hosted-linux-x86-64-np2.5.4 | success | 119 | ubuntu-26.04 20261122.9.1 |  |  |
+| hosted-macos-arm64-conda-openblas | success | 113 | macos-26-arm64 20261123.0526.1 |  |  |
+| hosted-macos-arm64-np1.26.4 | success | 131 | macos-26-arm64 20261123.0526.1 |  |  |
+| hosted-macos-arm64-np2.5.4 | success | 54 | macos-26-arm64 20261123.0526.1 |  |  |
+| hosted-macos-x86-64-np2.5.4 | success | 194 | macos-15 20260824.0482.1 |  |  |
+| hosted-windows-arm64-np2.5.4 | success | 94 | windows-11-vs2026-arm64 20261123.225.2 |  |  |
+| hosted-windows-x86-64-np2.5.4 | success | 173 | windows-2025-vs2026 20261123.321.1 |  |  |

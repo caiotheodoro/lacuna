@@ -1,0 +1,216 @@
+name: kernel-envelope
+
+# D169's envelope on other machines (D179). Each job makes D159's and D145's artifacts
+# again on one of GitHub's machines, once per setting, with
+# `scripts/study5_dependence2_envs.py --add`, and uploads what came back. Nothing here is
+# a gate: a job that cannot run its interpreter fails and decides nothing, and a figure
+# outside an envelope is a finding that is written down, by `--take` in the tree, not a
+# red run. Started by hand. The branch that wrote it also started it on a push that changed
+# this file or the script; the integration of wave 7 took that trigger out (D186), since a
+# push of any branch that carries the script would start sixteen jobs no record holds.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  observe:
+    name: ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: hosted-linux-x86-64-np2.4.6
+            os: ubuntu-latest
+            python: "3.11"
+            numpy: "2.4.6"
+            what: numpy's wheel and its OpenBLAS on a hosted x86-64 Linux runner, the interpreter and numpy CI uses, one run per kernel asked for
+            settings: >-
+              --setting THREADS=1 --setting OPENBLAS_CORETYPE=Prescott
+              --setting OPENBLAS_CORETYPE=Nehalem --setting OPENBLAS_CORETYPE=Sandybridge
+              --setting OPENBLAS_CORETYPE=Haswell --setting OPENBLAS_CORETYPE=Zen
+              --setting OPENBLAS_CORETYPE=SkylakeX --setting THREADS=4
+          - label: hosted-linux-x86-64-np1.26.4
+            os: ubuntu-latest
+            python: "3.11"
+            numpy: "1.26.4"
+            what: the oldest numpy the project allows, its wheel and its OpenBLAS on a hosted x86-64 Linux runner, one run per kernel asked for
+            settings: >-
+              --setting THREADS=1 --setting OPENBLAS_CORETYPE=Prescott
+              --setting OPENBLAS_CORETYPE=Nehalem --setting OPENBLAS_CORETYPE=Sandybridge
+              --setting OPENBLAS_CORETYPE=Haswell --setting OPENBLAS_CORETYPE=SkylakeX
+          - label: hosted-linux-x86-64-np2.0.2
+            os: ubuntu-latest
+            python: "3.12"
+            numpy: "2.0.2"
+            what: numpy 2.0.2's wheel and its OpenBLAS on a hosted x86-64 Linux runner, one run per kernel asked for
+            settings: >-
+              --setting THREADS=1 --setting OPENBLAS_CORETYPE=Prescott
+              --setting OPENBLAS_CORETYPE=Nehalem --setting OPENBLAS_CORETYPE=Sandybridge
+              --setting OPENBLAS_CORETYPE=Haswell --setting OPENBLAS_CORETYPE=SkylakeX
+          - label: hosted-linux-x86-64-np2.2.6
+            os: ubuntu-latest
+            python: "3.13"
+            numpy: "2.2.6"
+            what: numpy 2.2.6's wheel and its OpenBLAS on a hosted x86-64 Linux runner, one run per kernel asked for
+            settings: >-
+              --setting THREADS=1 --setting OPENBLAS_CORETYPE=Prescott
+              --setting OPENBLAS_CORETYPE=Nehalem --setting OPENBLAS_CORETYPE=Sandybridge
+              --setting OPENBLAS_CORETYPE=Haswell --setting OPENBLAS_CORETYPE=SkylakeX
+          - label: hosted-linux-x86-64-np2.5.4
+            os: ubuntu-latest
+            python: "3.14"
+            numpy: "2.5.4"
+            what: the numpy D169's record was made with, its wheel and its OpenBLAS on a hosted x86-64 Linux runner, one run per kernel asked for
+            settings: >-
+              --setting THREADS=1 --setting OPENBLAS_CORETYPE=Prescott
+              --setting OPENBLAS_CORETYPE=Nehalem --setting OPENBLAS_CORETYPE=Sandybridge
+              --setting OPENBLAS_CORETYPE=Haswell --setting OPENBLAS_CORETYPE=SkylakeX
+          - label: hosted-linux-aarch64-np2.5.4
+            os: ubuntu-24.04-arm
+            python: "3.12"
+            numpy: "2.5.4"
+            what: numpy's wheel and its OpenBLAS on a hosted aarch64 Linux runner, an arm64 processor and not an emulator, one run per kernel asked for
+            settings: >-
+              --setting THREADS=1 --setting OPENBLAS_CORETYPE=ARMV8
+              --setting OPENBLAS_CORETYPE=CORTEXA57 --setting OPENBLAS_CORETYPE=NEOVERSEN1
+              --setting OPENBLAS_CORETYPE=NEOVERSEV1 --setting OPENBLAS_CORETYPE=NEOVERSEN2
+              --setting OPENBLAS_CORETYPE=THUNDERX2T99 --setting THREADS=4
+          - label: hosted-macos-arm64-np2.5.4
+            os: macos-latest
+            python: "3.12"
+            numpy: "2.5.4"
+            what: numpy's wheel as it comes for macOS on a hosted Apple arm64 runner, with whatever BLAS that wheel is built against
+            settings: --setting THREADS=1 --setting THREADS=3
+          - label: hosted-macos-arm64-np1.26.4
+            os: macos-latest
+            python: "3.11"
+            numpy: "1.26.4"
+            what: the oldest numpy the project allows, as its wheel comes for macOS on a hosted Apple arm64 runner
+            settings: >-
+              --setting THREADS=1 --setting OPENBLAS_CORETYPE=ARMV8
+              --setting OPENBLAS_CORETYPE=VORTEX --setting THREADS=3
+          - label: hosted-macos-x86-64-np2.5.4
+            os: macos-15-intel
+            python: "3.12"
+            numpy: "2.5.4"
+            what: numpy's wheel as it comes for macOS on a hosted Intel runner
+            settings: --setting THREADS=1 --setting THREADS=4
+          - label: hosted-windows-x86-64-np2.5.4
+            os: windows-latest
+            python: "3.12"
+            numpy: "2.5.4"
+            what: numpy's wheel and its OpenBLAS on a hosted x86-64 Windows runner, one run per kernel asked for
+            settings: >-
+              --setting THREADS=1 --setting OPENBLAS_CORETYPE=Nehalem
+              --setting OPENBLAS_CORETYPE=Sandybridge --setting OPENBLAS_CORETYPE=Haswell
+              --setting OPENBLAS_CORETYPE=SkylakeX --setting THREADS=4
+          - label: hosted-windows-arm64-np2.5.4
+            os: windows-11-arm
+            python: "3.12"
+            numpy: "2.5.4"
+            what: numpy's wheel as it comes for Windows on a hosted arm64 runner
+            settings: --setting THREADS=1 --setting THREADS=4
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Make the two artifacts again, once per setting
+        shell: bash
+        env:
+          PYTHONPATH: src
+        run: >-
+          uv run --no-project --python ${{ matrix.python }} --with numpy==${{ matrix.numpy }}
+          python scripts/study5_dependence2_envs.py
+          --add ${{ matrix.label }}
+          --what "${{ matrix.what }}"
+          --host "GitHub-hosted runner ${{ matrix.os }}, run ${{ github.run_id }}"
+          ${{ matrix.settings }}
+          --jobs 3
+          --out ${{ matrix.label }}.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.label }}
+          path: ${{ matrix.label }}.json
+          if-no-files-found: warn
+
+  observe-conda:
+    # conda-forge's numpy linked to a BLAS that is not OpenBLAS. As above: no gate.
+    name: ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: hosted-linux-x86-64-conda-mkl
+            os: ubuntu-latest
+            blas: mkl
+            what: conda-forge's numpy linked to Intel MKL on a hosted x86-64 Linux runner, one run per MKL code path asked for
+            settings: >-
+              --setting THREADS=1 --setting MKL_CBWR=COMPATIBLE --setting MKL_CBWR=SSE4_2
+              --setting MKL_CBWR=AVX2 --setting MKL_CBWR=AVX512 --setting THREADS=4
+          - label: hosted-linux-x86-64-conda-blis
+            os: ubuntu-latest
+            blas: blis
+            what: conda-forge's numpy linked to BLIS on a hosted x86-64 Linux runner, one run per BLIS kernel set asked for
+            settings: >-
+              --setting THREADS=1 --setting BLIS_ARCH_TYPE=generic
+              --setting BLIS_ARCH_TYPE=haswell --setting BLIS_ARCH_TYPE=zen3 --setting THREADS=4
+          - label: hosted-linux-x86-64-conda-netlib
+            os: ubuntu-latest
+            blas: netlib
+            what: conda-forge's numpy linked to the reference BLAS of netlib on a hosted x86-64 Linux runner
+            settings: --setting THREADS=1
+          - label: hosted-linux-aarch64-conda-openblas
+            os: ubuntu-24.04-arm
+            blas: openblas
+            what: conda-forge's numpy linked to conda-forge's own build of OpenBLAS on a hosted aarch64 Linux runner
+            settings: >-
+              --setting THREADS=1 --setting OPENBLAS_CORETYPE=ARMV8
+              --setting OPENBLAS_CORETYPE=NEOVERSEN1 --setting THREADS=4
+          - label: hosted-macos-arm64-conda-openblas
+            os: macos-latest
+            blas: openblas
+            what: conda-forge's numpy linked to conda-forge's own build of OpenBLAS, not Accelerate, on a hosted Apple arm64 runner
+            settings: >-
+              --setting THREADS=1 --setting OPENBLAS_CORETYPE=ARMV8
+              --setting OPENBLAS_CORETYPE=VORTEX --setting THREADS=3
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: blas
+          create-args: >-
+            python=3.12
+            numpy
+            libblas=*=*${{ matrix.blas }}
+          channels: conda-forge
+          cache-environment: false
+
+      - name: Make the two artifacts again, once per setting
+        shell: bash -el {0}
+        env:
+          PYTHONPATH: src
+        run: >-
+          python scripts/study5_dependence2_envs.py
+          --add ${{ matrix.label }}
+          --what "${{ matrix.what }}"
+          --host "GitHub-hosted runner ${{ matrix.os }}, run ${{ github.run_id }}"
+          ${{ matrix.settings }}
+          --jobs 3
+          --out ${{ matrix.label }}.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.label }}
+          path: ${{ matrix.label }}.json
+          if-no-files-found: warn

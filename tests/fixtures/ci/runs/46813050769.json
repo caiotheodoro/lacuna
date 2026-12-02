@@ -1,0 +1,859 @@
+{
+ "schema": "lacuna-ci-run/1",
+ "what": "One run of a workflow of this repository on GitHub's machines, read once by scripts/ci_runs.py --fetch from GitHub's API (the run, its jobs and their steps), from each job's log (the lines under `lines`, the image and the interpreter) and from the report each share uploaded (scripts/pytest_shard.py: per test outcome, wall and processor seconds), reduced under `shares` to counts, sums and the names of what was skipped or failed. GitHub keeps the uploaded reports 14 days and the logs for its own retention; after that this file cannot be checked against them (--live says which it is). Times are of one run on machines shared with nothing this repository controls, and are not effort. A job's wall_s runs from its start to its end and includes checkout and install; wall_s_in_tests is the sum over the share's tests; pytest_wall_s is what pytest's last line says.",
+ "read_at": "2026-12-02T05:14:28Z",
+ "repository": "caiotheodoro/lacuna",
+ "workflow": ".github/workflows/kernel-envelope.yml",
+ "run": {
+  "id": 46813050769,
+  "attempt": 1,
+  "event": "push",
+  "branch": "hillclimb/w7/lacuna-kernel-envelope-second-machine",
+  "commit": "fb3c5d463baef78cf8190fcfa0b180c68014e0de",
+  "started": "2026-12-02T04:53:06Z",
+  "conclusion": "success"
+ },
+ "jobs": [
+  {
+   "name": "hosted-linux-aarch64-conda-openblas",
+   "conclusion": "success",
+   "started": "2026-12-02T04:53:12Z",
+   "completed": "2026-12-02T04:54:51Z",
+   "wall_s": 99,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Run mamba-org/setup-micromamba@v2",
+     "conclusion": "success",
+     "wall_s": 7
+    },
+    {
+     "name": "Make the two artifacts again, once per setting",
+     "conclusion": "success",
+     "wall_s": 87
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Post Run mamba-org/setup-micromamba@v2",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success",
+     "wall_s": 0
+    }
+   ],
+   "log": "read",
+   "image": "ubuntu-24.04-arm",
+   "image_version": "20261122.193.1"
+  },
+  {
+   "name": "hosted-linux-aarch64-np2.5.4",
+   "conclusion": "success",
+   "started": "2026-12-02T04:53:12Z",
+   "completed": "2026-12-02T04:55:48Z",
+   "wall_s": 156,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 2
+    },
+    {
+     "name": "Run astral-sh/setup-uv@v6",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Make the two artifacts again, once per setting",
+     "conclusion": "success",
+     "wall_s": 149
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Post Run astral-sh/setup-uv@v6",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success",
+     "wall_s": 0
+    }
+   ],
+   "log": "read",
+   "image": "ubuntu-24.04-arm",
+   "image_version": "20261122.193.1"
+  },
+  {
+   "name": "hosted-linux-x86-64-conda-blis",
+   "conclusion": "success",
+   "started": "2026-12-02T04:53:10Z",
+   "completed": "2026-12-02T04:55:01Z",
+   "wall_s": 111,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 2
+    },
+    {
+     "name": "Run mamba-org/setup-micromamba@v2",
+     "conclusion": "success",
+     "wall_s": 6
+    },
+    {
+     "name": "Make the two artifacts again, once per setting",
+     "conclusion": "success",
+     "wall_s": 97
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Post Run mamba-org/setup-micromamba@v2",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success",
+     "wall_s": 1
+    }
+   ],
+   "log": "read",
+   "image": "ubuntu-26.04",
+   "image_version": "20261129.15.1"
+  },
+  {
+   "name": "hosted-linux-x86-64-conda-mkl",
+   "conclusion": "success",
+   "started": "2026-12-02T04:53:10Z",
+   "completed": "2026-12-02T04:55:22Z",
+   "wall_s": 132,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success",
+     "wall_s": 2
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Run mamba-org/setup-micromamba@v2",
+     "conclusion": "success",
+     "wall_s": 7
+    },
+    {
+     "name": "Make the two artifacts again, once per setting",
+     "conclusion": "success",
+     "wall_s": 120
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Post Run mamba-org/setup-micromamba@v2",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success",
+     "wall_s": 0
+    }
+   ],
+   "log": "read",
+   "image": "ubuntu-26.04",
+   "image_version": "20261122.9.1"
+  },
+  {
+   "name": "hosted-linux-x86-64-conda-netlib",
+   "conclusion": "success",
+   "started": "2026-12-02T04:53:09Z",
+   "completed": "2026-12-02T04:53:57Z",
+   "wall_s": 48,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Run mamba-org/setup-micromamba@v2",
+     "conclusion": "success",
+     "wall_s": 5
+    },
+    {
+     "name": "Make the two artifacts again, once per setting",
+     "conclusion": "success",
+     "wall_s": 38
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Post Run mamba-org/setup-micromamba@v2",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success",
+     "wall_s": 0
+    }
+   ],
+   "log": "read",
+   "image": "ubuntu-26.04",
+   "image_version": "20261122.9.1"
+  },
+  {
+   "name": "hosted-linux-x86-64-np1.26.4",
+   "conclusion": "success",
+   "started": "2026-12-02T04:53:09Z",
+   "completed": "2026-12-02T04:55:13Z",
+   "wall_s": 124,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Run astral-sh/setup-uv@v6",
+     "conclusion": "success",
+     "wall_s": 2
+    },
+    {
+     "name": "Make the two artifacts again, once per setting",
+     "conclusion": "success",
+     "wall_s": 116
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Post Run astral-sh/setup-uv@v6",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success",
+     "wall_s": 0
+    }
+   ],
+   "log": "read",
+   "image": "ubuntu-26.04",
+   "image_version": "20261122.9.1"
+  },
+  {
+   "name": "hosted-linux-x86-64-np2.0.2",
+   "conclusion": "success",
+   "started": "2026-12-02T04:53:10Z",
+   "completed": "2026-12-02T04:55:27Z",
+   "wall_s": 137,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 2
+    },
+    {
+     "name": "Run astral-sh/setup-uv@v6",
+     "conclusion": "success",
+     "wall_s": 2
+    },
+    {
+     "name": "Make the two artifacts again, once per setting",
+     "conclusion": "success",
+     "wall_s": 126
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Post Run astral-sh/setup-uv@v6",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success",
+     "wall_s": 0
+    }
+   ],
+   "log": "read",
+   "image": "ubuntu-26.04",
+   "image_version": "20261122.9.1"
+  },
+  {
+   "name": "hosted-linux-x86-64-np2.2.6",
+   "conclusion": "success",
+   "started": "2026-12-02T04:53:10Z",
+   "completed": "2026-12-02T04:54:39Z",
+   "wall_s": 89,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Run astral-sh/setup-uv@v6",
+     "conclusion": "success",
+     "wall_s": 2
+    },
+    {
+     "name": "Make the two artifacts again, once per setting",
+     "conclusion": "success",
+     "wall_s": 80
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Post Run astral-sh/setup-uv@v6",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success",
+     "wall_s": 0
+    }
+   ],
+   "log": "read",
+   "image": "ubuntu-26.04",
+   "image_version": "20261122.9.1"
+  },
+  {
+   "name": "hosted-linux-x86-64-np2.4.6",
+   "conclusion": "success",
+   "started": "2026-12-02T04:53:10Z",
+   "completed": "2026-12-02T04:55:32Z",
+   "wall_s": 142,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success",
+     "wall_s": 2
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 2
+    },
+    {
+     "name": "Run astral-sh/setup-uv@v6",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Make the two artifacts again, once per setting",
+     "conclusion": "success",
+     "wall_s": 133
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Post Run astral-sh/setup-uv@v6",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success",
+     "wall_s": 0
+    }
+   ],
+   "log": "read",
+   "image": "ubuntu-26.04",
+   "image_version": "20261122.9.1"
+  },
+  {
+   "name": "hosted-linux-x86-64-np2.5.4",
+   "conclusion": "success",
+   "started": "2026-12-02T04:53:09Z",
+   "completed": "2026-12-02T04:55:08Z",
+   "wall_s": 119,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 2
+    },
+    {
+     "name": "Run astral-sh/setup-uv@v6",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Make the two artifacts again, once per setting",
+     "conclusion": "success",
+     "wall_s": 112
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Post Run astral-sh/setup-uv@v6",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success",
+     "wall_s": 0
+    }
+   ],
+   "log": "read",
+   "image": "ubuntu-26.04",
+   "image_version": "20261122.9.1"
+  },
+  {
+   "name": "hosted-macos-arm64-conda-openblas",
+   "conclusion": "success",
+   "started": "2026-12-02T04:53:10Z",
+   "completed": "2026-12-02T04:55:03Z",
+   "wall_s": 113,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 2
+    },
+    {
+     "name": "Run mamba-org/setup-micromamba@v2",
+     "conclusion": "success",
+     "wall_s": 13
+    },
+    {
+     "name": "Make the two artifacts again, once per setting",
+     "conclusion": "success",
+     "wall_s": 91
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "conclusion": "success",
+     "wall_s": 2
+    },
+    {
+     "name": "Post Run mamba-org/setup-micromamba@v2",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success",
+     "wall_s": 1
+    }
+   ],
+   "log": "read",
+   "image": "macos-26-arm64",
+   "image_version": "20261123.0526.1"
+  },
+  {
+   "name": "hosted-macos-arm64-np1.26.4",
+   "conclusion": "success",
+   "started": "2026-12-02T04:53:10Z",
+   "completed": "2026-12-02T04:55:21Z",
+   "wall_s": 131,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Run astral-sh/setup-uv@v6",
+     "conclusion": "success",
+     "wall_s": 8
+    },
+    {
+     "name": "Make the two artifacts again, once per setting",
+     "conclusion": "success",
+     "wall_s": 111
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "conclusion": "success",
+     "wall_s": 2
+    },
+    {
+     "name": "Post Run astral-sh/setup-uv@v6",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success",
+     "wall_s": 2
+    }
+   ],
+   "log": "read",
+   "image": "macos-26-arm64",
+   "image_version": "20261123.0526.1"
+  },
+  {
+   "name": "hosted-macos-arm64-np2.5.4",
+   "conclusion": "success",
+   "started": "2026-12-02T04:53:10Z",
+   "completed": "2026-12-02T04:54:04Z",
+   "wall_s": 54,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 3
+    },
+    {
+     "name": "Run astral-sh/setup-uv@v6",
+     "conclusion": "success",
+     "wall_s": 2
+    },
+    {
+     "name": "Make the two artifacts again, once per setting",
+     "conclusion": "success",
+     "wall_s": 44
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Post Run astral-sh/setup-uv@v6",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success",
+     "wall_s": 0
+    }
+   ],
+   "log": "read",
+   "image": "macos-26-arm64",
+   "image_version": "20261123.0526.1"
+  },
+  {
+   "name": "hosted-macos-x86-64-np2.5.4",
+   "conclusion": "success",
+   "started": "2026-12-02T04:53:11Z",
+   "completed": "2026-12-02T04:56:25Z",
+   "wall_s": 194,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success",
+     "wall_s": 2
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 5
+    },
+    {
+     "name": "Run astral-sh/setup-uv@v6",
+     "conclusion": "success",
+     "wall_s": 6
+    },
+    {
+     "name": "Make the two artifacts again, once per setting",
+     "conclusion": "success",
+     "wall_s": 172
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "conclusion": "success",
+     "wall_s": 2
+    },
+    {
+     "name": "Post Run astral-sh/setup-uv@v6",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success",
+     "wall_s": 0
+    }
+   ],
+   "log": "read",
+   "image": "macos-15",
+   "image_version": "20260824.0482.1"
+  },
+  {
+   "name": "hosted-windows-arm64-np2.5.4",
+   "conclusion": "success",
+   "started": "2026-12-02T04:53:10Z",
+   "completed": "2026-12-02T04:54:44Z",
+   "wall_s": 94,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success",
+     "wall_s": 2
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 13
+    },
+    {
+     "name": "Run astral-sh/setup-uv@v6",
+     "conclusion": "success",
+     "wall_s": 6
+    },
+    {
+     "name": "Make the two artifacts again, once per setting",
+     "conclusion": "success",
+     "wall_s": 63
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Post Run astral-sh/setup-uv@v6",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 5
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success",
+     "wall_s": 0
+    }
+   ],
+   "log": "read",
+   "image": "windows-11-vs2026-arm64",
+   "image_version": "20261123.225.2"
+  },
+  {
+   "name": "hosted-windows-x86-64-np2.5.4",
+   "conclusion": "success",
+   "started": "2026-12-02T04:53:10Z",
+   "completed": "2026-12-02T04:56:03Z",
+   "wall_s": 173,
+   "steps": [
+    {
+     "name": "Set up job",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 6
+    },
+    {
+     "name": "Run astral-sh/setup-uv@v6",
+     "conclusion": "success",
+     "wall_s": 4
+    },
+    {
+     "name": "Make the two artifacts again, once per setting",
+     "conclusion": "success",
+     "wall_s": 158
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "conclusion": "success",
+     "wall_s": 0
+    },
+    {
+     "name": "Post Run astral-sh/setup-uv@v6",
+     "conclusion": "success",
+     "wall_s": 1
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "conclusion": "success",
+     "wall_s": 2
+    },
+    {
+     "name": "Complete job",
+     "conclusion": "success",
+     "wall_s": 0
+    }
+   ],
+   "log": "read",
+   "image": "windows-2025-vs2026",
+   "image_version": "20261123.321.1"
+  }
+ ],
+ "shares": [],
+ "totals": {
+  "wall_s_first_job_start_to_last_job_end": 196,
+  "share_job_wall_s_min": null,
+  "share_job_wall_s_max": null,
+  "share_job_wall_s_sum": null,
+  "pytest_wall_s_min": null,
+  "pytest_wall_s_max": null
+ }
+}
