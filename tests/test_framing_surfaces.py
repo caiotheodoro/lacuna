@@ -5,9 +5,10 @@ Post hoc; D211. D183 and D193 were written into the README and `docs/SIM-FINDING
 (D192 to D194). Two other places a reader meets first were left as they were: `llms.txt`,
 whose section on how to read the results named the placebo and not the nominal level, and
 the dataset card, which says that what the registered estimator adds on study 5's runs is
-its interval and named neither. Both now carry a sentence in words, with no figure, that
-points at the pages; this file holds the words to the artifact so that a sentence that
-stopped being true would fail here. When this file was written the paper said neither
+its interval and named neither. Both now carry a sentence in words, with no figure;
+`llms.txt` points at the pages and the card, which has a word budget, at the README
+(D212); this file holds the words to the artifact so that a sentence that stopped being
+true would fail here. When this file was written the paper said neither
 and `llms.txt` said so; the paper's limitations carry both since D205, the integration
 changed the sentence of `llms.txt` to say that, and the test below holds it to the
 paper's source.
@@ -57,21 +58,33 @@ def test_llms_txt_says_it_and_points_at_both_pages():
     assert "Coverage is not placement." in text
 
 
-def test_the_dataset_card_names_the_placebo_and_the_pages_beside_the_pass():
+def test_the_dataset_card_names_the_placebo_and_the_nominal_level_beside_the_pass():
+    """One sentence, in the item marked post hoc, that sends the reader to the README.
+
+    The branch wrote a longer item that also named the two pages and the placebo's file. The
+    built card was then over the word budget the validator holds (D66, D72), which the
+    branch had not run; the budget is not raised (D212), and the sentence is what fits.
+    """
     source = (ROOT / "scripts" / "build_dataset.py").read_text()
-    item = _bullet(source, "- **Coverage is not placement, and the interval is not a nominal one")
-    assert "(D129, D183, D193; post hoc, no criterion; in the code repository, not shipped)" in item
-    assert "`artifacts/robustness/study5-posthoc5.json`" in item
-    assert (ROOT / "artifacts" / "robustness" / "study5-posthoc5.json").exists()
-    for page in PAGES:
-        assert f"`{page}`" in item
-    assert "No figure of those files is in this dataset or on this card." in item
-    # no figure and nothing filled in from a file: the item is words
-    assert "{" not in item and re.findall(r"\d+\.\d+", item) == []
-    # it sits in the section on study 5, after the sentence it qualifies
     section = source.split("\n## Study 5\n", 1)[1].split("\n## Known caveats\n", 1)[0]
+    item = _bullet(section, "- **Post hoc, after the verdicts were read")
+    said = (
+        "Coverage is not placement, and P1's interval is not a nominal one "
+        "(D129, D183, D193; code repository's README)."
+    )
+    assert item.endswith(said) and " ".join(section.split()).count(said) == 1
+    # words alone: no figure and nothing filled in from a file
+    assert "{" not in said and re.findall(r"\d+\.\d+", said) == []
+    # after the sentence it qualifies
     adds = "so what the registered estimator adds on"
-    assert adds in section and section.index(adds) < section.index("- **Coverage is not placement,")
-    # and the files it names as not shipped are not shipped
+    assert adds in section and section.index(adds) < section.index(
+        "Coverage is not placement, and P1's"
+    )
+    # the README it sends the reader to says both, with the numbers of the same entries
+    readme = (ROOT / "README.md").read_text()
+    assert "- Coverage is not placement. Post hoc" in readme and "D129" in readme
+    assert "That interval is not a nominal interval" in readme
+    assert "D183" in readme and "D193" in readme
+    # and the files the three entries made are not shipped
     for name in ("study5-posthoc5", "two-list-exact-coverage", "two-list-dependence"):
         assert f'"robustness/{name}.json"' in source.split("NOT_SHIPPED = {", 1)[1]
