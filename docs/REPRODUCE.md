@@ -138,6 +138,19 @@ of `make test`, each once, and a clone runs `make validate` as before. The check
 takes the history and the tags, which the dataset validator's freeze check reads.
 `tests/fixtures/ci/shares_runs.json` holds what the first runs took.
 
+What a run of the workflow on GitHub's machines showed is a record, not a sentence
+(D178). `tests/fixtures/ci/runs/<id>.json` is one run as `scripts/ci_runs.py --fetch`
+read it from GitHub's API, the jobs' logs and the reports the shares uploaded: each job's
+conclusion and seconds, the last line of its pytest, the mutation gate's line, the closing
+check's line, each share's counts and times, the SHA-256 of each report. `docs/CI-RUNS.md`
+is written from the records and lists them, the run that ended green among them.
+`make ci-runs-check`, which `tests/test_ci_runs.py` runs inside `make test`, fails if a
+record does not agree with itself, if the page is not what the records give, or if a
+document cites a run with no record, or a time or a quoted line of a run that its record
+does not hold. It reads no network. `make ci-runs RUNS="..."` adds a record and
+`make ci-runs-live` compares the records with the host, both with a token and only while
+GitHub keeps the run.
+
 `fresh_clone_py311.json` is the report of a run at `bc8a1a6`, the integrated wave-3
 tip, with `--python 3.11` and all twelve steps (D156). The run was made by the
 integration of that wave on a machine shared with many other jobs and ended after the
