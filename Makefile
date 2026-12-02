@@ -173,10 +173,10 @@ dataset-tests-profile-status: ## Run nothing: say whether artifacts/dataset_test
 
 # A pattern as `git for-each-ref` reads it: a prefix ending in / takes every branch under it.
 FORECAST_BRANCHES ?= refs/remotes/origin/hillclimb/w10/
-dataset-tests-profile-forecast: ## Run nothing, before an integration: ask D203's rule of every branch git lists for FORECAST_BRANCHES (default: the wave-10 branches of origin, as last fetched; a prefix ending in / takes all under it) and say which of them move a file the record holds a hash of, and what a merge of them leaves (D214). An inference from the branches, not a reading of a merged tree: `make dataset-tests-profile-status` at the final tree alone decides. Exits 4 if a branch moves a hashed input.
+dataset-tests-profile-forecast: ## Run nothing, before an integration: ask D203's rule of every branch git lists for FORECAST_BRANCHES (default: the wave-10 branches of origin, as last fetched; a prefix ending in / takes all under it) and say which of them move a file the record holds a hash of, and what a merge of them leaves (D219). An inference from the branches, not a reading of a merged tree: `make dataset-tests-profile-status` at the final tree alone decides. Exits 4 if a branch moves a hashed input.
 	uv run python scripts/dataset_tests_profile_staleness.py --branches '$(FORECAST_BRANCHES)'
 
-dataset-tests-profile-repeat: ## Run nothing: read artifacts/dataset_tests/profile_one_share.json (a second record of the profiler, made with LACUNA_DATASET_TESTS_SHARDS=1 and `--out`) against artifacts/dataset_tests/profile.json and rewrite artifacts/dataset_tests/repeat.json (D215). Refused if the two hash different files.
+dataset-tests-profile-repeat: ## Run nothing: read artifacts/dataset_tests/profile_one_share.json (a second record of the profiler, made with LACUNA_DATASET_TESTS_SHARDS=1 and `--out`) against artifacts/dataset_tests/profile.json and rewrite artifacts/dataset_tests/repeat.json (D220). Refused if the two hash different files.
 	uv run python scripts/dataset_tests_profile_repeat.py
 
 dataset-tests-profile-repeat-check: ## Run nothing: say whether the one-share record is a record of this tree (D203's rule; a stale one is said and does not fail here), and fail if artifacts/dataset_tests/repeat.json is not what the two records give.

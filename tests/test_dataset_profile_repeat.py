@@ -1,4 +1,4 @@
-"""Two records of the dataset tests read against each other (D215).
+"""Two records of the dataset tests read against each other (D220).
 
 `scripts/dataset_tests_profile_repeat.py` runs no test: it reads the committed record
 and a second one made in one share, and writes `artifacts/dataset_tests/repeat.json`.

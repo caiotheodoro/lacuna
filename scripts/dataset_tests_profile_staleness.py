@@ -8,7 +8,7 @@
     --json          print the whole answer as JSON
     --branches PAT  judge against each branch git lists for PAT (as `git for-each-ref`
                     reads it, e.g. 'refs/remotes/origin/hillclimb/w10/*'), one line each,
-                    and say what a merge of them leaves: before an integration (D214)
+                    and say what a merge of them leaves: before an integration (D219)
     --record PATH   another record of the profiler than the committed one
 
 Runs no test and writes nothing. The answer is computed each time and never stored: a
@@ -46,7 +46,7 @@ A merge that touches none of them leaves the record current, and nothing is to b
 again. Commits that follow the record and touch no input (the record's own commit, a
 release holder) do not make it stale.
 
-Before the merges (D214). `--branches PAT` asks the same rule of every branch at once and
+Before the merges (D219). `--branches PAT` asks the same rule of every branch at once and
 adds one sentence on their merge, which is an inference and not a reading: a branch for
 which the record is current holds every hashed input with the record's bytes and descends
 from the record's commit, so a merge of such branches alone has no side that changed one

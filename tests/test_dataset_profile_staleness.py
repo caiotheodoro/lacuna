@@ -225,7 +225,7 @@ def test_the_script_is_not_an_input_of_the_record_and_the_makefile_names_it():
     assert "dataset-tests-profile-status" in phony
 
 
-# The forecast: D203's rule asked of branches before they are merged (D214).
+# The forecast: D203's rule asked of branches before they are merged (D219).
 
 
 def _answer(verdict: str, moved=(), ancestor=True) -> dict:
