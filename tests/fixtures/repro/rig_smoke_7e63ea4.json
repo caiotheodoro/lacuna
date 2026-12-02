@@ -1,0 +1,87 @@
+{
+ "about": "Written by scripts/repro_record.py rig-smoke from one run of `make rig-smoke`: unstressed, scripted sessions, no model. A check that the rig runs on this machine, not a measurement. Not an artifact.",
+ "commit": "7e63ea482df512e4ef76669184e34e2967ad5e83",
+ "source_worktree_dirty": false,
+ "machine": {
+  "system": "Linux",
+  "machine": "x86_64"
+ },
+ "docker_server": "29.9.2",
+ "note": "Made at the tip of hillclimb/w6-integrated-lacuna, in a new clone with nothing changed and nothing uncommitted. The second of two attempts at this commit: the first stopped before its start and is rig_failed_7e63ea4.json. The image built from the repository has the id the record of 61f205b has. The time is wall-clock on a machine shared with many other jobs, most of it the rig's fixed waits.",
+ "configs": {
+  "Dockerfile": "bbdcef0a041456e8538eb5a15c6714dad63c207d58e21fe85ece232818a39fac",
+  "compose.yaml": "422792d749631c37204f6f0a61367c5286f06a7bd1b9db214cbd2c81085228d0",
+  "config/agentgateway.yaml": "72fad3d8e376dd137894342f3f6225cad47341c3f7d3ab015a802cc464a653fe",
+  "config/backend.yaml": "8ae6e6364e8454c04732a98d601697deb3c9c8a838f77cefc36479580a511696",
+  "config/otelcol-gw.yaml": "c1e75b671d61b083ac2a41040e77a9586cdaf074e237dc237c3cd0572773f5e3",
+  "config/otelcol-node.yaml": "6783979ef58047b877723d9662479ad34098bc7c92bf97985545158b10c9ba8f",
+  "requirements.txt": "c768e4c7fd4577200f6ac6f1f79fa9477ebe059ab92114db7d8ac6096942cb96"
+ },
+ "source_sha256": "946b4b03170660319efe23f302b6f1fd9d0fe01af7503d12260426954fd70c21",
+ "driver_sha256": "8d100abd3232f2e15dbd8d8fd40a0c9e72158a339fb71621f910b433eacf0715",
+ "lock_sha256": "6b41e9f3c05c8dd58da3457323eeb426e2f36f20a994c53a2f6d5dc029b668dd",
+ "images": {
+  "backend": "sha256:e40d61f10c9a617cca1ffd1be4d7e2b3a4b0f0001798ff07e58cabe82e618cea",
+  "otelcol-gw": "sha256:e40d61f10c9a617cca1ffd1be4d7e2b3a4b0f0001798ff07e58cabe82e618cea",
+  "otelcol-node": "sha256:e40d61f10c9a617cca1ffd1be4d7e2b3a4b0f0001798ff07e58cabe82e618cea",
+  "kernel": "sha256:bc890ed3fc39e8cefdc30cfaf87395eeea0fa5e12812fa35c3b2b7eb80f4e6dd",
+  "mcp-a": "sha256:bc890ed3fc39e8cefdc30cfaf87395eeea0fa5e12812fa35c3b2b7eb80f4e6dd",
+  "mcp-b": "sha256:bc890ed3fc39e8cefdc30cfaf87395eeea0fa5e12812fa35c3b2b7eb80f4e6dd",
+  "agentgateway": "sha256:60216aafb03d37f94e952ff3d51d2f630a65b10ecaebdc0a864882f92610c45b"
+ },
+ "params": {
+  "env": "backoffice",
+  "sessions": 4,
+  "seed0": 0,
+  "tickets": 7,
+  "pace": 0.5,
+  "timeline": false,
+  "draw_seed": 0,
+  "stagger": 1.0,
+  "lead": 6.0,
+  "warmup_max": 5.0,
+  "max_lag": 0.25,
+  "condition": "none",
+  "stress_seed": 0,
+  "settle": 8.0
+ },
+ "agent_exit_codes": {
+  "agent-a": 0,
+  "agent-b": 0
+ },
+ "integrity": {
+  "ok": true,
+  "problems": []
+ },
+ "headline": {
+  "actions_in_ledger": 52,
+  "union_count": 52,
+  "union_missed_share": 0.0,
+  "plane_a": {
+   "actions": 27,
+   "spans_missed": 0.0,
+   "access_missed": 0.0,
+   "env_missed": 0.0,
+   "link_agreement": 1.0,
+   "link_coverage": 1.0
+  },
+  "plane_b": {
+   "actions": 25,
+   "spans_missed": 0.0,
+   "access_missed": 0.0,
+   "env_missed": 0.04,
+   "link_agreement": 1.0,
+   "link_coverage": 1.0
+  }
+ },
+ "timing": {
+  "command": "make rig-smoke",
+  "exit_status": 0,
+  "gnu_time": {
+   "elapsed_wall_clock": "0:58.71",
+   "user_seconds": 2.85,
+   "system_seconds": 1.36,
+   "percent_of_cpu": 7.0
+  }
+ }
+}

@@ -181,6 +181,8 @@ What passed, what was fixed and what did not finish:
 | `make rig-smoke` | passed, integrity ok, at commit `b9da59d` | `tests/fixtures/repro/rig_smoke.json` (`scripts/repro_record.py rig-smoke`) |
 | `make rig-smoke`, at the wave-4 tip (D164) | passed, integrity ok, exit 0, at commit `ef56b0e`, from a clean clone, on 2026-12-01 UTC. The files of `rig/`, the driver and the lock file are the ones the first record ran; the source the image is built from differs from that record's, and the counts printed are the same in both records. One unstressed run of scripted sessions with no model: a check that the rig starts, runs and passes its integrity check on this machine, not a measurement, and it says nothing about study 5's runs | `tests/fixtures/repro/rig_smoke_ef56b0e.json` (`scripts/repro_record.py rig-smoke --log`; the record carries the run's wall-clock time) |
 | `make rig-smoke`, at the wave-5 tip (D173) | passed, integrity ok, exit 0, at commit `61f205b`, from a new clone with nothing changed, on 2026-12-01 UTC, one run. `uv.lock` is not the one the record of `ef56b0e` ran (D163 changed it); the source, the files of `rig/`, the driver, the images and the counts printed are the same in both records. The lock file feeds the driver's interpreter on the host and is not copied into the image, so the containers are the ones the earlier record ran. One unstressed run of scripted sessions with no model: a check that the rig starts, runs and passes its integrity check on this machine, not a measurement, and it says nothing about study 5's runs | `tests/fixtures/repro/rig_smoke_61f205b.json` (`scripts/repro_record.py rig-smoke --log`; the record carries the run's wall-clock time) |
+| `make rig-smoke`, at the wave-6 tip, first attempt (D184) | did not pass, at commit `7e63ea4`, from a new clone with nothing changed, on 2026-12-02 UTC, on a machine shared with many other jobs. The driver's own check stopped the run before the start it had set, because the two originators' containers were not up in time; no session ran, no count was printed and `make rig-smoke-record` wrote no record. Nothing a run hashes differs from the attempt that passed next. Which step took the time was not measured, and the cause is not established beyond what the driver's message says | `tests/fixtures/repro/rig_failed_7e63ea4.json` (`scripts/repro_record.py rig-failed`; not read by `make rig-status`) |
+| `make rig-smoke`, at the wave-6 tip, second attempt (D184) | passed, integrity ok, exit 0, at commit `7e63ea4`, from the same clone with nothing changed, on 2026-12-02 UTC. One pass in two attempts at this commit. The source, the files of `rig/`, the driver, `uv.lock`, the images and the counts printed are the ones of the record of `61f205b`: between the two tips no file a run hashes changed. One unstressed run of scripted sessions with no model: a check that the rig starts, runs and passes its integrity check on this machine, not a measurement, and it says nothing about study 5's runs | `tests/fixtures/repro/rig_smoke_7e63ea4.json` (`scripts/repro_record.py rig-smoke --log`; the record carries the run's wall-clock time) |
 | `make repro-headline` | passed as `envelope`, not exact: H1-H4, `fin_mid` and the estimators with no W1:W2 term match; cells at `fin_mid_rho100` differ inside D121's envelope | none committed: the run's report was not kept |
 | `make repro-fresh` at `265db20` | `paper` failed: the committed `paper/lacuna-v1.build.json` named an epoch earlier than the merge `b9da59d`, the last commit touching the paper's sources. Fixed in `d2bf463` by recording the build | none committed |
 | `make repro-fresh` at `d2bf463` | install, lint, test, privacy-gate, card, tables, figures, paper, paper-check and dist-check passed; `repro-headline` and `dataset` had not finished when the work was stopped | none committed: no report is written until the run ends |
@@ -223,6 +225,37 @@ Friction that is the machine's, not the repository's:
   `make validate` has no docker to make one with, and any change under `src`, to the
   driver or to `uv.lock` makes every record on file one of an earlier tree until the
   target is run again.
+- What a rig-smoke record shows, and what it does not (D184). It shows that on one
+  machine, on one day, from a tree with the four hashes the record names: the image
+  built from `src` and `rig/requirements.txt`; the services of `rig/compose.yaml` came
+  up from that image and the images pinned by digest; two scripted originators ran four
+  unstressed sessions and exited 0; the driver's integrity check named no problem; and
+  the counts the target printed were the ones in the record's `headline`. With
+  `timing`, also how long that one run took by the wall clock. It does not show:
+  - that the rig runs now, on this machine or another. A record is of a past run.
+    At `7e63ea4` the first attempt did not pass and the second did, with nothing
+    changed between them (`tests/fixtures/repro/rig_failed_7e63ea4.json`). The records
+    on file are passes and do not give a rate of passing; one failed attempt is on
+    file because it was kept, not because it is the only one there has been (the
+    note of the record of `ef56b0e` says other runs were made and not recorded);
+  - anything about study 5. Study 5's runs are stressed, are of other parameters and
+    are sealed; a smoke run is unstressed, has no model in it and is not compared with
+    them. No number in the paper, the README or the card comes from a record;
+  - that the witnesses' loss is some value. The `headline` of one unstressed run of
+    scripted sessions is a check that the pipeline counts, and is the same in every
+    record on file; it is not an estimate and has no interval;
+  - that the run is reproducible elsewhere. Every record is from Linux x86-64 and
+    one docker server version; no second machine has made one;
+  - that the record's commit is the tree's. `make rig-status` compares four hashes,
+    and a later commit that moves none of them leaves the record current.
+
+  A run that did not pass is written, if it is kept at all, by
+  `scripts/repro_record.py rig-failed` from the run directory and the log the failed
+  target leaves, under the name `rig_failed_*.json`. `make rig-status` does not read
+  such a file and `make rig-smoke-record` does not write one: the command is run by
+  hand, and refuses a log or a run directory that shows a pass. The traceback in the
+  log names paths of the machine and is not kept; the problem is the one the driver
+  wrote to the run's `events.json`.
 - `make rig-smoke-record` runs `make rig-smoke` under GNU `time -v` and writes the
   record, named by `HEAD`, when the run exits 0 with the integrity check ok; a failed
   run writes none. It refuses a working copy with an uncommitted change under `src`,
