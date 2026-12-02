@@ -290,8 +290,8 @@ local commit, or none.
   on disk, uncommitted, with the reasons printed.
 - **The commit** holds the two paths and nothing else, whatever else is staged. After it
   the script checks that its parent is the HEAD it started from, runs every check of the
-  tip, and runs `tests/test_release_manifest.py` and `tests/test_release_rehearsal.py`
-  at it. If one fails and HEAD is still that commit, the commit is taken back and the
+  tip, and runs `tests/test_release_manifest.py`, `tests/test_release_rehearsal.py` and
+  `tests/test_release_movement.py` (below) at it. If one fails and HEAD is still that commit, the commit is taken back and the
   branch is where it was.
 - `make release-holder-status` says which commit HEAD releases, how many commits of
   records are on it, and whether HEAD is a holder whose records check. It builds
@@ -345,6 +345,65 @@ the commit's hash and archive names filled in, are under `commands` in
 is true, `main` on the Hub still holds the files of the published revision, that
 revision's tag is the tag of the current state, and the `hf repos tag create` line is
 not needed.
+
+## What moves when the holder is made again, and a stale holder
+
+Every archive is named for the release commit, and every member of it has the commit's
+id in its path and the commit's time as its mtime. The dataset's card names the commit.
+So after any commit, making the holder again moves every hash of the bundle and the
+dataset's digest, whether or not a file of that part changed. Two manifests side by side
+say that everything moved and not what did. `make release-movement`
+(`scripts/release_movement.py`, D190) reads it from git instead: for the release commit
+and the commit that the manifest in its own tree names (the release before it), each
+component moved in content if a member was added, removed or changed, and in label
+alone if not. It prints the members that moved. It builds no dataset, makes no gzip,
+reads no network and writes nothing.
+
+Before this the tip was held to the manifest by `content_sha256` alone, which is read
+from HEAD's tree. The hashes of the bundle beside it were checked only by the rebuild
+(`make release-manifest-check`), which is not part of `make validate`. Records copied
+from the last holder with the new commit's id, tree and content hash written over them
+passed every check `make validate` ran; `tests/test_release_movement.py` builds that
+copy on a toy repository and shows it. At a holder the script now checks, and
+`make test` and `make release-holder` hold the records to:
+
+- **The bundle.** The tar of every component is packed again from the release commit and
+  its hash is the manifest's `tar_sha256`, with the number of members and the archive's
+  name.
+- **The label.** A component with no member moved, packed from this commit's files under
+  the last release commit's name and time, has the `tar_sha256` the last manifest
+  recorded. The two manifests are thereby held to agree on every byte they share.
+- **Two manifests.** No archive name or hash of the last manifest is in this one; the
+  dataset's digest and card differ; no frozen file's hash moved or left. Where the
+  records were made again for one commit, the bundle and the dataset are the same.
+- **The dataset.** A file that was a copy of a file of the last release commit, whose
+  source did not move while `scripts/build_dataset.py` and `src/` did not either, has
+  not moved; if nothing moved outside `tests/`, `paper/` and `.github/`, the card alone
+  moved. The other files that moved are listed with whether a source of theirs moved.
+- **The times.** Every lookup of a public state in the two records was made after the
+  release commit and before the holder, with five minutes allowed for two clocks.
+- **The rehearsal.** What `make release-rehearsal-check` holds, and: the dry run's card
+  line names the commit, the branches and tags "at the commit" and the archives "already
+  released" are what the recorded refs and releases give, and the lists of the comparison
+  with the Hub are the manifest's where the rehearsal says the two comparisons agree.
+
+At a commit with no holder the script says what will move when one is made and runs the
+label check and the bundle check of the manifest in the tree; it exits 0 if they hold.
+That the commit has no holder is `make release-holder-status`'s to say.
+
+`tests/fixtures/release/holder_chain_7e63ea4.json` is the same report for every holder on
+the first-parent line of `7e63ea4` whose two records have the present schemas, written by
+`scripts/release_movement.py chain --through 7e63ea4 --out` and made again from the
+history by `make release-movement-chain-check` and by `make test`. Its `left_out` names
+the holders with records of an earlier schema, which are not held to these checks. The
+record ends at a named commit, so a holder made later does not change it.
+
+Not shown by any of this: the gzip bytes and the dataset are not built, so
+`make release-manifest-check` is still the only check of them. The lookups cannot be made
+again. Records forged in every field, times included, by someone who also packed the tars
+pass; what is refused is a record that is stale, was edited in part, or was made at
+another commit. The two rules about the dataset rest on what `scripts/build_dataset.py`
+reads today, which no test derives from the script.
 
 ## Not checked
 
