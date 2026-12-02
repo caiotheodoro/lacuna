@@ -1,0 +1,785 @@
+{
+ "about": "Written by scripts/sim_gate_owner_decision.py from the record of scripts/sim_gate_decision.py and from nothing else. The owner's decision on the indeterminate gate of lc_gated@trace+proxy+env (D165, D175), laid out: criteria, the options they leave, what separates those, and the choices with their steps. No option is adopted. Not an artifact.",
+ "source": {
+  "path": "tests/fixtures/repro/sim_gate_decision.json",
+  "sha256": "8bbb8de6d9011c6302f95cf6fc9d029a97d8258d35a197b4fa6aef30c59a0bc5",
+  "commit": "83cc64f4adeeea621078193940eefb605266ec72",
+  "machine": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "python": "3.15.2",
+   "numpy": "2.5.4",
+   "OPENBLAS_CORETYPE": null
+  },
+  "reps": 500,
+  "seed": 2026,
+  "other_seeds": [
+   2027,
+   2028,
+   2029,
+   2030,
+   2031,
+   2032,
+   2033,
+   2034,
+   2035,
+   2036
+  ],
+  "kernels_run": [
+   null,
+   "Prescott",
+   "Core2",
+   "Nehalem",
+   "Sandybridge",
+   "Haswell",
+   "Zen"
+  ],
+  "tables_under_kernels": 77,
+  "moved_digit_trials": 20
+ },
+ "estimator": "lc_gated@trace+proxy+env",
+ "adopted": null,
+ "decided_by": null,
+ "criteria": {
+  "moved_digit": {
+   "gate": true,
+   "rule": "no replicate of any scenario at the artifact's seed is decided otherwise when the fit's last digits are moved (`replicates_a_moved_digit_decides_otherwise` empty everywhere)"
+  },
+  "kernels": {
+   "gate": true,
+   "rule": "no listed table is decided differently between the OpenBLAS kernels run (`kernels.count` is 0)"
+  },
+  "cells_moved": {
+   "gate": false,
+   "rule": "cells of the summary that differ from artifacts/sim_coverage.json, over all scenarios at the artifact's seed (`cells_differing_from_committed`)"
+  },
+  "tables_moved": {
+   "gate": false,
+   "rule": "tables of the paper and rows of docs/SIM-FINDINGS.md that would print another number (`downstream`)"
+  },
+  "reports_refused": {
+   "gate": false,
+   "rule": "replicates with a well-supported 0/0 model that the option refuses: at the artifact's seed, and over the other seeds (`replication.reported_under`), with how many of the refused had the truth inside the latent-class interval"
+  },
+  "coverage": {
+   "gate": false,
+   "rule": "scenarios whose coverage differs from the artifact's, and by which replicates"
+  }
+ },
+ "options": {
+  "as_is": {
+   "rule": "as_is",
+   "tolerance": 0.0,
+   "moved_digit": {
+    "pass": false,
+    "replicates": {
+     "l0_auditor_copies_trace": [
+      71,
+      241,
+      269
+     ],
+     "l2_env_blind": [
+      346
+     ]
+    }
+   },
+   "kernels": {
+    "pass": false,
+    "tables_decided_differently": 6
+   },
+   "cells_moved": {
+    "count": 7,
+    "by_scenario": {
+     "l0_auditor_copies_trace": {
+      "unbounded_rate": [
+       0.038,
+       0.036
+      ],
+      "mean_width": [
+       6.44,
+       6.43
+      ],
+      "finite_points": [
+       481,
+       482
+      ]
+     },
+     "l2_env_blind": {
+      "coverage": [
+       0.218,
+       0.22
+      ],
+      "unbounded_rate": [
+       0.002,
+       0.004
+      ],
+      "mean_width": [
+       21.05,
+       21.04
+      ],
+      "finite_points": [
+       499,
+       498
+      ]
+     }
+    },
+    "equals_the_artifact_everywhere": false
+   },
+   "tables_moved": {
+    "paper_tables": [
+     "sim.tex"
+    ],
+    "of_those_in_the_built_paper": [],
+    "sim_findings_rows": 2
+   },
+   "reports_refused": {
+    "at_the_artifacts_seed": {},
+    "at_the_artifacts_seed_count": 0,
+    "of_those_truth_inside_the_interval": 0,
+    "other_seeds_with_a_supported_indeterminate_model": 72,
+    "other_seeds_reported": 72,
+    "other_seeds_refused": 0,
+    "of_those_truth_inside_the_interval_other_seeds": 0
+   },
+   "coverage": {
+    "scenarios_differing_from_the_artifact": {
+     "l2_env_blind": {
+      "artifact": 0.218,
+      "option": 0.22
+     }
+    }
+   },
+   "decided_by_the_table_on_everything_tried": false
+  },
+  "as_is_tolerant": {
+   "rule": "as_is",
+   "tolerance": 1e-09,
+   "moved_digit": {
+    "pass": false,
+    "replicates": {
+     "l0_auditor_copies_trace": [
+      71,
+      241,
+      269
+     ]
+    }
+   },
+   "kernels": {
+    "pass": false,
+    "tables_decided_differently": 5
+   },
+   "cells_moved": {
+    "count": 3,
+    "by_scenario": {
+     "l0_auditor_copies_trace": {
+      "unbounded_rate": [
+       0.038,
+       0.036
+      ],
+      "mean_width": [
+       6.44,
+       6.43
+      ],
+      "finite_points": [
+       481,
+       482
+      ]
+     }
+    },
+    "equals_the_artifact_everywhere": false
+   },
+   "tables_moved": {
+    "paper_tables": [],
+    "of_those_in_the_built_paper": [],
+    "sim_findings_rows": 1
+   },
+   "reports_refused": {
+    "at_the_artifacts_seed": {},
+    "at_the_artifacts_seed_count": 0,
+    "of_those_truth_inside_the_interval": 0,
+    "other_seeds_with_a_supported_indeterminate_model": 72,
+    "other_seeds_reported": 72,
+    "other_seeds_refused": 0,
+    "of_those_truth_inside_the_interval_other_seeds": 0
+   },
+   "coverage": {
+    "scenarios_differing_from_the_artifact": {}
+   },
+   "decided_by_the_table_on_everything_tried": false
+  },
+  "refuse": {
+   "rule": "refuse",
+   "tolerance": 0.0,
+   "moved_digit": {
+    "pass": false,
+    "replicates": {
+     "l2_env_blind": [
+      346
+     ]
+    }
+   },
+   "kernels": {
+    "pass": false,
+    "tables_decided_differently": 1
+   },
+   "cells_moved": {
+    "count": 9,
+    "by_scenario": {
+     "l0_auditor_copies_trace": {
+      "unbounded_rate": [
+       0.038,
+       0.044
+      ],
+      "mean_width": [
+       6.44,
+       6.41
+      ],
+      "bias": [
+       0.39,
+       0.38
+      ],
+      "rmse": [
+       1.21,
+       1.2
+      ],
+      "finite_points": [
+       481,
+       478
+      ]
+     },
+     "l2_env_blind": {
+      "coverage": [
+       0.218,
+       0.22
+      ],
+      "unbounded_rate": [
+       0.002,
+       0.004
+      ],
+      "mean_width": [
+       21.05,
+       21.04
+      ],
+      "finite_points": [
+       499,
+       498
+      ]
+     }
+    },
+    "equals_the_artifact_everywhere": false
+   },
+   "tables_moved": {
+    "paper_tables": [
+     "sim.tex"
+    ],
+    "of_those_in_the_built_paper": [],
+    "sim_findings_rows": 2
+   },
+   "reports_refused": {
+    "at_the_artifacts_seed": {
+     "l0_auditor_copies_trace": [
+      30,
+      71,
+      241,
+      269
+     ]
+    },
+    "at_the_artifacts_seed_count": 4,
+    "of_those_truth_inside_the_interval": 4,
+    "other_seeds_with_a_supported_indeterminate_model": 72,
+    "other_seeds_reported": 0,
+    "other_seeds_refused": 72,
+    "of_those_truth_inside_the_interval_other_seeds": 72
+   },
+   "coverage": {
+    "scenarios_differing_from_the_artifact": {
+     "l2_env_blind": {
+      "artifact": 0.218,
+      "option": 0.22
+     }
+    }
+   },
+   "decided_by_the_table_on_everything_tried": false
+  },
+  "refuse_tolerant": {
+   "rule": "refuse",
+   "tolerance": 1e-09,
+   "moved_digit": {
+    "pass": true,
+    "replicates": {}
+   },
+   "kernels": {
+    "pass": true,
+    "tables_decided_differently": 0
+   },
+   "cells_moved": {
+    "count": 5,
+    "by_scenario": {
+     "l0_auditor_copies_trace": {
+      "unbounded_rate": [
+       0.038,
+       0.044
+      ],
+      "mean_width": [
+       6.44,
+       6.41
+      ],
+      "bias": [
+       0.39,
+       0.38
+      ],
+      "rmse": [
+       1.21,
+       1.2
+      ],
+      "finite_points": [
+       481,
+       478
+      ]
+     }
+    },
+    "equals_the_artifact_everywhere": false
+   },
+   "tables_moved": {
+    "paper_tables": [],
+    "of_those_in_the_built_paper": [],
+    "sim_findings_rows": 1
+   },
+   "reports_refused": {
+    "at_the_artifacts_seed": {
+     "l0_auditor_copies_trace": [
+      30,
+      71,
+      241,
+      269
+     ]
+    },
+    "at_the_artifacts_seed_count": 4,
+    "of_those_truth_inside_the_interval": 4,
+    "other_seeds_with_a_supported_indeterminate_model": 72,
+    "other_seeds_reported": 0,
+    "other_seeds_refused": 72,
+    "of_those_truth_inside_the_interval_other_seeds": 72
+   },
+   "coverage": {
+    "scenarios_differing_from_the_artifact": {}
+   },
+   "decided_by_the_table_on_everything_tried": true
+  },
+  "drop": {
+   "rule": "drop",
+   "tolerance": 0.0,
+   "moved_digit": {
+    "pass": false,
+    "replicates": {
+     "l2_env_blind": [
+      346
+     ]
+    }
+   },
+   "kernels": {
+    "pass": false,
+    "tables_decided_differently": 1
+   },
+   "cells_moved": {
+    "count": 7,
+    "by_scenario": {
+     "l0_auditor_copies_trace": {
+      "unbounded_rate": [
+       0.038,
+       0.036
+      ],
+      "mean_width": [
+       6.44,
+       6.43
+      ],
+      "finite_points": [
+       481,
+       482
+      ]
+     },
+     "l2_env_blind": {
+      "coverage": [
+       0.218,
+       0.22
+      ],
+      "unbounded_rate": [
+       0.002,
+       0.004
+      ],
+      "mean_width": [
+       21.05,
+       21.04
+      ],
+      "finite_points": [
+       499,
+       498
+      ]
+     }
+    },
+    "equals_the_artifact_everywhere": false
+   },
+   "tables_moved": {
+    "paper_tables": [
+     "sim.tex"
+    ],
+    "of_those_in_the_built_paper": [],
+    "sim_findings_rows": 2
+   },
+   "reports_refused": {
+    "at_the_artifacts_seed": {},
+    "at_the_artifacts_seed_count": 0,
+    "of_those_truth_inside_the_interval": 0,
+    "other_seeds_with_a_supported_indeterminate_model": 72,
+    "other_seeds_reported": 72,
+    "other_seeds_refused": 0,
+    "of_those_truth_inside_the_interval_other_seeds": 0
+   },
+   "coverage": {
+    "scenarios_differing_from_the_artifact": {
+     "l2_env_blind": {
+      "artifact": 0.218,
+      "option": 0.22
+     }
+    }
+   },
+   "decided_by_the_table_on_everything_tried": false
+  },
+  "drop_tolerant": {
+   "rule": "drop",
+   "tolerance": 1e-09,
+   "moved_digit": {
+    "pass": true,
+    "replicates": {}
+   },
+   "kernels": {
+    "pass": true,
+    "tables_decided_differently": 0
+   },
+   "cells_moved": {
+    "count": 3,
+    "by_scenario": {
+     "l0_auditor_copies_trace": {
+      "unbounded_rate": [
+       0.038,
+       0.036
+      ],
+      "mean_width": [
+       6.44,
+       6.43
+      ],
+      "finite_points": [
+       481,
+       482
+      ]
+     }
+    },
+    "equals_the_artifact_everywhere": false
+   },
+   "tables_moved": {
+    "paper_tables": [],
+    "of_those_in_the_built_paper": [],
+    "sim_findings_rows": 1
+   },
+   "reports_refused": {
+    "at_the_artifacts_seed": {},
+    "at_the_artifacts_seed_count": 0,
+    "of_those_truth_inside_the_interval": 0,
+    "other_seeds_with_a_supported_indeterminate_model": 72,
+    "other_seeds_reported": 72,
+    "other_seeds_refused": 0,
+    "of_those_truth_inside_the_interval_other_seeds": 0
+   },
+   "coverage": {
+    "scenarios_differing_from_the_artifact": {}
+   },
+   "decided_by_the_table_on_everything_tried": true
+  }
+ },
+ "left_by_the_two_gates": [
+  "refuse_tolerant",
+  "drop_tolerant"
+ ],
+ "not_left": {
+  "as_is": [
+   "moved_digit",
+   "kernels"
+  ],
+  "as_is_tolerant": [
+   "moved_digit",
+   "kernels"
+  ],
+  "refuse": [
+   "moved_digit",
+   "kernels"
+  ],
+  "drop": [
+   "moved_digit",
+   "kernels"
+  ]
+ },
+ "between_the_options_left": {
+  "refuse_tolerant / drop_tolerant": [
+   "cells_moved.by_scenario.l0_auditor_copies_trace.bias",
+   "cells_moved.by_scenario.l0_auditor_copies_trace.finite_points",
+   "cells_moved.by_scenario.l0_auditor_copies_trace.mean_width",
+   "cells_moved.by_scenario.l0_auditor_copies_trace.rmse",
+   "cells_moved.by_scenario.l0_auditor_copies_trace.unbounded_rate",
+   "cells_moved.count",
+   "reports_refused.at_the_artifacts_seed.l0_auditor_copies_trace",
+   "reports_refused.at_the_artifacts_seed_count",
+   "reports_refused.of_those_truth_inside_the_interval",
+   "reports_refused.of_those_truth_inside_the_interval_other_seeds",
+   "reports_refused.other_seeds_refused",
+   "reports_refused.other_seeds_reported"
+  ]
+ },
+ "fewest_cells_moved_among_those_left": [
+  "drop_tolerant"
+ ],
+ "unreproduced": {
+  "scenario": "l0_auditor_copies_trace",
+  "artifact": {
+   "bias": 0.39,
+   "coverage": 1.0,
+   "coverage_mcse": 0.0,
+   "finite_points": 481,
+   "mean_width": 6.44,
+   "rmse": 1.21,
+   "unbounded_rate": 0.038
+  },
+  "this_machine": {
+   "coverage": 1.0,
+   "coverage_mcse": 0.0,
+   "unbounded_rate": 0.036,
+   "mean_width": 6.43,
+   "bias": 0.39,
+   "rmse": 1.21,
+   "finite_points": 482
+  },
+  "cells_no_rerun_gives": {
+   "unbounded_rate": [
+    0.038,
+    0.036
+   ],
+   "mean_width": [
+    6.44,
+    6.43
+   ],
+   "finite_points": [
+    481,
+    482
+   ]
+  },
+  "options_that_give_the_artifacts_summary": [],
+  "by_option": {
+   "as_is": {
+    "unbounded_rate": [
+     0.038,
+     0.036
+    ],
+    "mean_width": [
+     6.44,
+     6.43
+    ],
+    "finite_points": [
+     481,
+     482
+    ]
+   },
+   "as_is_tolerant": {
+    "unbounded_rate": [
+     0.038,
+     0.036
+    ],
+    "mean_width": [
+     6.44,
+     6.43
+    ],
+    "finite_points": [
+     481,
+     482
+    ]
+   },
+   "refuse": {
+    "unbounded_rate": [
+     0.038,
+     0.044
+    ],
+    "mean_width": [
+     6.44,
+     6.41
+    ],
+    "bias": [
+     0.39,
+     0.38
+    ],
+    "rmse": [
+     1.21,
+     1.2
+    ],
+    "finite_points": [
+     481,
+     478
+    ]
+   },
+   "refuse_tolerant": {
+    "unbounded_rate": [
+     0.038,
+     0.044
+    ],
+    "mean_width": [
+     6.44,
+     6.41
+    ],
+    "bias": [
+     0.39,
+     0.38
+    ],
+    "rmse": [
+     1.21,
+     1.2
+    ],
+    "finite_points": [
+     481,
+     478
+    ]
+   },
+   "drop": {
+    "unbounded_rate": [
+     0.038,
+     0.036
+    ],
+    "mean_width": [
+     6.44,
+     6.43
+    ],
+    "finite_points": [
+     481,
+     482
+    ]
+   },
+   "drop_tolerant": {
+    "unbounded_rate": [
+     0.038,
+     0.036
+    ],
+    "mean_width": [
+     6.44,
+     6.43
+    ],
+    "finite_points": [
+     481,
+     482
+    ]
+   }
+  }
+ },
+ "options_equal_to_the_artifact_in_every_scenario": [],
+ "choices": {
+  "leave": {
+   "options": [
+    "as_is"
+   ],
+   "what": "Change nothing. `lc_gated` stays the registered estimator with no rule for a 0/0; the artifact stays; D165 and this page are the disclosure.",
+   "steps": [
+    "No edit to `src/`, the artifact or a table.",
+    "An entry of docs/DECISIONS.md that says the gate is left, so that the question is closed and not open; `adopted` stays null in both records.",
+    "The paper's limitation on this estimator (if the owner wants one) cites the kernel count of this page; no number of the paper moves."
+   ],
+   "requirements": []
+  },
+  "new_name": {
+   "options": [
+    "refuse_tolerant",
+    "drop_tolerant"
+   ],
+   "what": "Add the rule as a second estimator under a new name beside `lc_gated`, which stays as registered. Every registered row keeps its number; the new rows are post hoc.",
+   "steps": [
+    "A new function in `src/lacuna/estimators/diagnostics.py` and a new key in the sweep; `lc_gated` is not edited.",
+    "`make sim` on a named machine adds the new rows to the artifact; the old rows are compared with the committed ones and must not move.",
+    "The new rows are marked post hoc wherever printed."
+   ],
+   "requirements": [
+    {
+     "line": 1,
+     "text": "A dated docs/DECISIONS.md entry naming the option, the tolerance if any, and a reversal; AGENTS.md rule 1 and the last line of 'What not to do'."
+    },
+    {
+     "line": 2,
+     "text": "`lc_gated` is a registered estimator (docs/PRE-REGISTRATION.md and docs/PREREG-TRANSFER.md name it). Those files are not edited. A changed gate is either a new estimator under a new name beside `lc_gated`, or `lc_gated` itself changed with every table that prints it marked post hoc."
+    },
+    {
+     "line": 4,
+     "text": "The rule is written here for three witnesses, where the missing cell has a closed form. `lc_gated` also runs on four (`trace+proxy+env+auditor`) and in `estimators/stratified.py` and `thinning.py`. An adopted rule has to say what indeterminate means there; this record does not assess those tables."
+    },
+    {
+     "line": 5,
+     "text": "artifacts/sim_coverage.json is regenerated by `make sim` under the adopted gate, on a machine that is named, and the cells that move are the ones `committed_seed` lists for the option, or the entry says why not."
+    },
+    {
+     "line": 7,
+     "text": "The pins in this record (`pins`) are updated with the change, in the same commit as the entry; until then tests/test_sim_gate_decision.py fails on the changed file."
+    },
+    {
+     "line": 8,
+     "text": "`make release-manifest`-style records that carry hashes of `src/` (the release manifest, the recompute records) are remade after the change, alone (D148)."
+    }
+   ]
+  },
+  "change_in_place": {
+   "options": [
+    "refuse_tolerant",
+    "drop_tolerant"
+   ],
+   "what": "Change `lc_gated` itself. Every table that prints it is marked post hoc, and the registered rule is no longer the one that runs.",
+   "steps": [
+    "The gate in `src/lacuna/estimators/diagnostics.py` is changed.",
+    "Every artifact with an `lc_gated` row that is not sealed is recomputed or named as kept under the old gate; the sealed ones are not touched.",
+    "Every table that prints `lc_gated` is marked post hoc."
+   ],
+   "requirements": [
+    {
+     "line": 1,
+     "text": "A dated docs/DECISIONS.md entry naming the option, the tolerance if any, and a reversal; AGENTS.md rule 1 and the last line of 'What not to do'."
+    },
+    {
+     "line": 2,
+     "text": "`lc_gated` is a registered estimator (docs/PRE-REGISTRATION.md and docs/PREREG-TRANSFER.md name it). Those files are not edited. A changed gate is either a new estimator under a new name beside `lc_gated`, or `lc_gated` itself changed with every table that prints it marked post hoc."
+    },
+    {
+     "line": 3,
+     "text": "Every artifact that holds an `lc_gated` row was computed by the gate as it is. Sealed ones (artifacts/study5, artifacts/rig) are not recomputed; for the others the entry says which were recomputed and which keep the old gate."
+    },
+    {
+     "line": 4,
+     "text": "The rule is written here for three witnesses, where the missing cell has a closed form. `lc_gated` also runs on four (`trace+proxy+env+auditor`) and in `estimators/stratified.py` and `thinning.py`. An adopted rule has to say what indeterminate means there; this record does not assess those tables."
+    },
+    {
+     "line": 5,
+     "text": "artifacts/sim_coverage.json is regenerated by `make sim` under the adopted gate, on a machine that is named, and the cells that move are the ones `committed_seed` lists for the option, or the entry says why not."
+    },
+    {
+     "line": 6,
+     "text": "`ll_average` weights every model's point by its BIC, an indeterminate one included, and `ll_bic` reports the best model's point. No replicate here has an indeterminate best model; the weight an average gives to one is in `replication`. An entry that changes the gate says whether those two are left as they are."
+    },
+    {
+     "line": 7,
+     "text": "The pins in this record (`pins`) are updated with the change, in the same commit as the entry; until then tests/test_sim_gate_decision.py fails on the changed file."
+    },
+    {
+     "line": 8,
+     "text": "`make release-manifest`-style records that carry hashes of `src/` (the release manifest, the recompute records) are remade after the change, alone (D148)."
+    }
+   ]
+  }
+ },
+ "limits": [
+  "One machine. The kernels are OpenBLAS's on one x86-64 processor; the artifact's machine was not available, and no other libm or architecture was tried (D165, D175).",
+  "Three witnesses only. `lc_gated` also runs on four witnesses and inside `estimators/stratified.py` and `thinning.py`; no closed form for 0/0 is written there and no table of theirs is classified. A rule adopted for all of `lc_gated` goes beyond this evidence.",
+  "A decision that no moved digit and no kernel changed is not proved fixed: the trials move the fit by one unit in the last place, and the kernels are the ones one processor runs.",
+  "Under the other kernels only the listed tables were decided again, not the sweep.",
+  "The options are computed outside `src/`. None has been run as an estimator inside `make sim`, so the cells an adoption would move are a prediction of the record.",
+  "Coverage does not separate refusing from dropping in this record: section 3 counts, among the replicates one refuses and the other reports, how many have the truth inside the interval, and the scenario's coverage is the same under both. Which is right is a judgement on what the gate is for, which no table of this record makes."
+ ]
+}
