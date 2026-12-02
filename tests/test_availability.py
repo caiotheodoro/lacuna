@@ -23,6 +23,9 @@ ARTIFACT = ROOT / "artifacts" / "availability.json"
 ZENODO_DOI = re.compile(r"10\.5281/zenodo\.\d+")
 TAG = re.compile(r"`((?:paper-v|prereg-)[\w.-]+|v\d+\.\d+\.\d+\w*)`")
 NOT_DEPOSITED = re.compile(r"(?i)\bnot(?: yet)? deposited\b")
+# An arXiv identifier a document gives the paper, and a document's denial that it has one.
+ARXIV_GIVEN = re.compile(r"(?i)arxiv[:.]\s*(\d{4}\.\d{4,5})|arxiv\.org/abs/(\d{4}\.\d{4,5})")
+ARXIV_DENIED = re.compile(r"(?i)no identifier is recorded|returned no record")
 # The documents that tell a reader where things are. .zenodo.json is the metadata of a
 # deposit to be made and is read apart.
 PROSE = ("README.md", "CITATION.cff", "llms.txt")
@@ -87,6 +90,12 @@ def availability_problems(
             )
         if mark["from_checked_utc"] >= lookup["checked_utc"]:
             problems.append(f"the answer for {part} is carried from no earlier lookup")
+    # Carried too long, an answer is not quoted at all (D210).
+    for part_name, days in check_availability.stale(lookup).items():
+        problems.append(
+            f"the answer for {part_name} was carried {days} days at the lookup, more than "
+            f"{check_availability.CARRY_MAX_DAYS}: it is stale, ask again from another address"
+        )
     records = _records(lookup)
     for doi, entry in lookup["zenodo"].items():
         if "error" in entry["datacite"] or entry["datacite"].get("state") != "findable":
@@ -130,11 +139,7 @@ def availability_problems(
     if version not in deposited and cff.get("doi") != concept:
         problems.append(f"CITATION.cff gives doi {cff.get('doi')} to a version not deposited")
 
-    if lookup["arxiv"].get("records") == [] and any(
-        re.search(r"(?i)arxiv[:.]\s*\d{4}\.\d{4,5}|arxiv\.org/abs/", docs[n])
-        for n in ("CITATION.cff", "llms.txt")
-    ):
-        problems.append("a document gives the paper an arXiv identifier; the search found none")
+    problems += arxiv_problems(lookup, docs, meta)
 
     releases = next(iter(lookup["pypi"].values())).get("releases", [])
     if package_version not in releases:
@@ -156,6 +161,69 @@ def availability_problems(
     pushed = sorted(t for t in remote if t.startswith("paper-v") and f"`{t}`" in docs["README.md"])
     if pushed and re.search(r"(?i)owner's to push|not pushed\b(?!\))", docs["README.md"]):
         problems.append(f"README.md says the tag {pushed[-1]} is not pushed; the remote has it")
+    return problems
+
+
+def _arxiv_row(readme: str) -> str:
+    rows = [line for line in readme.splitlines() if line.startswith("| Paper on arXiv")]
+    return rows[0] if len(rows) == 1 else ""
+
+
+def arxiv_problems(lookup: dict, docs: dict[str, str], meta: dict) -> list[str]:
+    """What the documents say of arXiv that the lookup does not support (D210).
+
+    The lookup's answer is its identifiers, read by whichever road answered. The
+    documents give exactly those, deny none of them, name each version, and say so
+    where the answer rests on a road that is not arXiv's own search.
+    """
+    problems: list[str] = []
+    part = lookup["arxiv"]
+    ids = part.get("records") or []
+    for name in ("README.md", "CITATION.cff", "llms.txt"):
+        given = {a or b for a, b in ARXIV_GIVEN.findall(docs[name])}
+        for ident in sorted(given - set(ids)):
+            found = "the search found none" if not ids else f"the lookup found {ids}"
+            problems.append(f"{name} gives the paper an arXiv identifier, {ident}; {found}")
+    row = _arxiv_row(docs["README.md"])
+    if not row:
+        problems.append("README.md has not one row `Paper on arXiv`")
+    for name in ("README.md", "llms.txt"):
+        for ident in ids:
+            if ident not in docs[name]:
+                problems.append(f"{name} does not give the arXiv identifier {ident} looked up")
+        if ids and ARXIV_DENIED.search(docs[name]):
+            problems.append(
+                f"{name} says the paper has no arXiv identifier; the lookup found {ids}"
+            )
+    if "searches" not in part:  # a file of the one-search shape: nothing more is known
+        return problems
+    for ident in ids:
+        record = part["confirmed"].get(ident, {"error": "not asked"})
+        if record.get("exists") is not True:
+            problems.append(f"arXiv's OAI-PMH did not confirm {ident}: {record.get('error')}")
+            continue
+        if not check_availability._same_title(record.get("title"), part["query_title"]):
+            problems.append(f"arXiv's title for {ident} is not the paper's: {record.get('title')}")
+        for v in record["versions"]:
+            if f"`{v['version']}`" not in row:
+                problems.append(f"README.md does not name the version {v['version']} of {ident}")
+        for label in re.findall(r"`(paper-v[\w.-]+)`", row):
+            if label not in (record.get("comments") or "") and label != meta["version"]:
+                problems.append(
+                    f"README.md puts {label} beside {ident}; arXiv's comment does not name it"
+                )
+    if not part["search_complete"]:
+        # The answer does not rest on arXiv's own search: the row says which road it
+        # was read by and that the search refused.
+        for word in ("refused", *(w for w in ("DataCite",) if "datacite" in part["searched"])):
+            if word not in row:
+                problems.append(
+                    f"arXiv's own search did not answer; README.md's row does not say `{word}`"
+                )
+    if not ids and not part["search_complete"] and "not ruled out" not in row:
+        problems.append(
+            "none found by DataCite alone; README.md's row does not say a record is not ruled out"
+        )
     return problems
 
 
@@ -489,11 +557,405 @@ def test_the_drift_command_writes_nothing_and_its_exit_says_which(
         now["huggingface"]["head"] = "0" * 40
     if change == "refused":
         now = _refused(now)
-    monkeypatch.setattr(check_availability, "collect", lambda timeout: now)
+    monkeypatch.setattr(check_availability, "collect", lambda timeout, previous=None: now)
     assert check_availability.main(["--drift", "--out", str(file)]) == code
     assert file.read_bytes() == before
     out = capsys.readouterr().out
     assert f"availability-drift: {word}" in out and "nothing was written" in out
+
+
+# --- D210: arXiv by more than one road, what a carried answer is, and drift -----
+
+TITLE = "A title: with a subtitle"
+IDENT = "2611.01234"
+
+
+def _oai_record(ident: str = IDENT, title: str = TITLE, versions=("v1",)) -> dict:
+    return {
+        "http_status": 200,
+        "exists": True,
+        "title": title,
+        "versions": [{"version": v, "submitted_utc": "2026-01-01T00:00:00Z"} for v in versions],
+        "categories": "cs.AI",
+        "comments": "Version paper-v2.2",
+        "license": None,
+    }
+
+
+def _roads(api=None, datacite=None, oai=None) -> dict:
+    """Stand-ins for the three roads. None is a refusal with HTTP 403."""
+    refusal = {"http_status": 403, "error": "HTTP 403"}
+
+    def search(answer):
+        return lambda phrase, timeout: copy.deepcopy(
+            refusal if answer is None else {"http_status": 200, "records": answer}
+        )
+
+    def confirm(ident, timeout):
+        if oai is None:
+            return copy.deepcopy(refusal)
+        return copy.deepcopy(oai.get(ident, {"http_status": 200, "exists": False}))
+
+    return {"arxiv_api": search(api), "datacite": search(datacite), "oai_pmh": confirm}
+
+
+def test_arxiv_s_refusal_is_no_failure_when_datacite_finds_the_record_and_arxiv_confirms_it():
+    """The state D210 found: 403 from arXiv's search, the record in DataCite's index."""
+    answer = check_availability.arxiv(
+        TITLE, 1.0, ask=_roads(datacite=[IDENT], oai={IDENT: _oai_record()})
+    )
+    assert check_availability.failed(answer) is None
+    assert answer["records"] == [IDENT]
+    assert answer["searched"] == ["datacite"] and answer["search_complete"] is False
+    assert answer["searches"]["arxiv_api"] == {"http_status": 403, "error": "HTTP 403"}
+    assert answer["confirmed"][IDENT]["exists"] is True
+    assert check_availability.arxiv_unread(answer) == []
+    # Nothing is carried: the part was read, so the earlier answer is replaced.
+    previous = _lookup()
+    previous["arxiv"] = {"http_status": 200, "query_title": "t", "records": []}
+    now = copy.deepcopy(previous)
+    now["checked_utc"], now["arxiv"] = "2099-01-01T00:00:00Z", answer
+    assert "carried" not in check_availability.carry(now, previous)["arxiv"]
+
+
+def test_arxiv_s_own_search_answers_both_ways_and_is_complete():
+    found = check_availability.arxiv(
+        TITLE, 1.0, ask=_roads(api=[IDENT], oai={IDENT: _oai_record()})
+    )
+    assert found["records"] == [IDENT] and found["search_complete"] is True
+    none = check_availability.arxiv(TITLE, 1.0, ask=_roads(api=[], datacite=[], oai={}))
+    assert none["records"] == [] and none["search_complete"] is True
+    assert check_availability.failed(none) is None
+    assert check_availability.arxiv_unread(none) == []
+
+
+def test_none_found_by_datacite_alone_is_an_answer_marked_as_not_arxiv_s():
+    """DataCite holds a record only after arXiv registers its DOI: "none" there is weak."""
+    answer = check_availability.arxiv(TITLE, 1.0, ask=_roads(datacite=[], oai={}))
+    assert check_availability.failed(answer) is None
+    assert answer["records"] == [] and answer["search_complete"] is False
+    (line,) = check_availability.arxiv_unread(answer)
+    assert "by DataCite alone" in line and "HTTP 403" in line
+    committed = _lookup()
+    committed["arxiv"] = copy.deepcopy(answer)
+    now = copy.deepcopy(committed)
+    moved, unread = check_availability.drift(committed, now)
+    assert moved == [] and unread == [line], "a weak `none` must not read as `same`"
+
+
+def test_a_known_identifier_is_confirmed_when_both_searches_refuse():
+    answer = check_availability.arxiv(
+        TITLE, 1.0, known=(IDENT,), ask=_roads(oai={IDENT: _oai_record()})
+    )
+    assert check_availability.failed(answer) is None
+    assert answer["records"] == [IDENT] and answer["searched"] == []
+    assert check_availability.arxiv_unread(answer) == []
+    assert check_availability.known_arxiv({"arxiv": {"records": [IDENT, "not an id"]}}) == (IDENT,)
+    assert check_availability.known_arxiv(None) == ()
+
+
+def test_every_road_refusing_is_a_failed_check_and_the_earlier_answer_is_carried():
+    answer = check_availability.arxiv(TITLE, 1.0, known=(IDENT,), ask=_roads())
+    assert check_availability.failed(answer) == "HTTP 403"
+    previous = _lookup()
+    previous["checked_utc"] = "2026-01-01T00:00:00Z"
+    previous["arxiv"] = check_availability.arxiv(
+        TITLE, 1.0, ask=_roads(api=[IDENT], oai={IDENT: _oai_record()})
+    )
+    now = copy.deepcopy(previous)
+    now["checked_utc"], now["arxiv"] = "2026-01-03T00:00:00Z", answer
+    kept = check_availability.carry(now, previous)["arxiv"]
+    assert kept["records"] == [IDENT]
+    assert kept["carried"] == {"from_checked_utc": "2026-01-01T00:00:00Z", "error_now": "HTTP 403"}
+
+
+def test_an_identifier_arxiv_says_does_not_exist_is_dropped_and_drift_names_it():
+    committed = _lookup()
+    committed["arxiv"] = check_availability.arxiv(
+        TITLE, 1.0, ask=_roads(api=[IDENT], oai={IDENT: _oai_record()})
+    )
+    now = copy.deepcopy(committed)
+    now["arxiv"] = check_availability.arxiv(TITLE, 1.0, known=(IDENT,), ask=_roads(api=[], oai={}))
+    assert now["arxiv"]["records"] == []
+    assert now["arxiv"]["confirmed"][IDENT] == {"http_status": 200, "exists": False}
+    moved, unread = check_availability.drift(committed, now)
+    assert unread == []
+    assert any(m.startswith("arxiv/records:") for m in moved)
+
+
+def test_drift_compares_arxiv_s_answer_and_not_the_road_it_came_by():
+    committed = _lookup()
+    committed["arxiv"] = check_availability.arxiv(
+        TITLE, 1.0, ask=_roads(datacite=[IDENT], oai={IDENT: _oai_record()})
+    )
+    now = copy.deepcopy(committed)
+    now["arxiv"] = check_availability.arxiv(
+        TITLE, 1.0, ask=_roads(api=[IDENT], datacite=None, oai={IDENT: _oai_record()})
+    )
+    assert check_availability.drift(committed, now) == ([], [])
+    (note,) = check_availability.drift_notes(now)
+    assert "`datacite` did not answer now (HTTP 403)" in note
+    assert len(check_availability.drift_notes(committed)) == 1  # arXiv's search refused
+    # A second version on arXiv has moved; so has a record under the title that is new.
+    now["arxiv"] = check_availability.arxiv(
+        TITLE, 1.0, ask=_roads(api=[IDENT], oai={IDENT: _oai_record(versions=("v1", "v2"))})
+    )
+    moved, _ = check_availability.drift(committed, now)
+    assert moved == [f"arxiv/{IDENT}/versions: the file has ['v1'], now ['v1', 'v2']"]
+    # A record OAI-PMH did not answer for is not read, and is not called moved.
+    now["arxiv"] = check_availability.arxiv(TITLE, 1.0, ask=_roads(api=[IDENT]))
+    moved, unread = check_availability.drift(committed, now)
+    assert moved == []
+    assert unread == [f"arxiv/{IDENT}: arXiv's OAI-PMH did not confirm it now (HTTP 403)"]
+
+
+def test_a_file_of_the_one_search_shape_that_held_none_has_moved_when_a_record_is_found():
+    """What `make availability-drift` said of the file D194 left: `[]`, carried."""
+    committed = _lookup()
+    committed["arxiv"] = {
+        "http_status": 200,
+        "query_title": check_availability._title_phrase(TITLE),
+        "records": [],
+        "carried": {"from_checked_utc": "2026-01-01T00:00:00Z", "error_now": "HTTP 403"},
+    }
+    now = copy.deepcopy(committed)
+    now["arxiv"] = check_availability.arxiv(
+        TITLE, 1.0, ask=_roads(datacite=[IDENT], oai={IDENT: _oai_record()})
+    )
+    moved, unread = check_availability.drift(committed, now)
+    assert unread == []
+    assert f"arxiv/records: the file has [], now ['{IDENT}']" in moved
+
+
+OAI_BODY = """<?xml version="1.0" encoding="UTF-8"?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/"><GetRecord><record><metadata>
+<arXivRaw xmlns="http://arxiv.org/OAI/arXivRaw/"><id>2611.01234</id>
+<version version="v1"><date>Mon, 30 Nov 2026 18:16:16 GMT</date><size>1kb</size></version>
+<version version="v2"><date>Tue, 01 Dec 2026 01:00:00 +0100</date><size>1kb</size></version>
+<title>A title: with
+  a subtitle</title><categories>cs.AI</categories><comments>Version paper-v2.2</comments>
+</arXivRaw></metadata></record></GetRecord></OAI-PMH>"""
+OAI_NONE = (
+    '<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">'
+    "<error code='idDoesNotExist'>Nothing found for this ID</error></OAI-PMH>"
+)
+OAI_BAD = OAI_NONE.replace("idDoesNotExist", "badArgument")
+
+
+def test_the_three_roads_parse_what_the_registries_give(monkeypatch):
+    urls: list[str] = []
+
+    def answers(body_of):
+        def get(url, timeout):
+            urls.append(url)
+            return 200, body_of(url)
+
+        monkeypatch.setattr(check_availability, "_get", get)
+
+    answers(lambda url: OAI_BODY)
+    record = check_availability.arxiv_oai(IDENT, 1.0)
+    assert record["exists"] is True and record["title"] == TITLE
+    assert record["versions"] == [
+        {"version": "v1", "submitted_utc": "2026-11-30T18:16:16Z"},
+        {"version": "v2", "submitted_utc": "2026-12-01T00:00:00Z"},
+    ]
+    assert record["comments"] == "Version paper-v2.2" and record["license"] is None
+    # The record of another identifier is not an answer for this one.
+    assert "error" in check_availability.arxiv_oai("2611.99999", 1.0)
+    answers(lambda url: OAI_NONE)
+    assert check_availability.arxiv_oai(IDENT, 1.0) == {"http_status": 200, "exists": False}
+    answers(lambda url: OAI_BAD)
+    assert check_availability.arxiv_oai(IDENT, 1.0)["error"] == "OAI-PMH badArgument"
+
+    def hit(doi, title):
+        return {"attributes": {"doi": doi, "titles": [{"title": title}], "state": "findable"}}
+
+    page = {
+        "data": [
+            hit("10.48550/arXiv.2611.01234", "a  TITLE: with a subtitle"),
+            hit("10.48550/arxiv.2611.05678", "Another paper with a title in it"),
+            hit("10.5281/zenodo.1", TITLE),
+        ],
+        "meta": {"total": 3},
+    }
+    answers(lambda url: json.dumps(page))
+    found = check_availability.arxiv_datacite("A title", 1.0)
+    assert found["records"] == [IDENT] and found["other_titles"] == 2
+    assert found["entries"][IDENT]["doi"] == "10.48550/arxiv.2611.01234"
+    assert check_availability.failed(found) is None
+    assert "client-id=arxiv.content" in urls[-1]
+    # A page that does not hold every hit is not the whole answer.
+    page["meta"]["total"] = 99
+    assert check_availability.failed(check_availability.arxiv_datacite("A title", 1.0))
+
+    answers(lambda url: "<id>http://arxiv.org/abs/2611.01234v2</id>")
+    assert check_availability.arxiv_api("A title", 1.0)["records"] == [IDENT]
+    assert urls[-1].startswith("https://export.arxiv.org/api/query?search_query=")
+
+
+def test_a_lookup_only_reads_no_request_carries_a_body_a_key_or_a_login():
+    """Nothing is submitted to arXiv or to any registry: every request is a GET built in
+    one place, with no body, to the hosts listed here; `git ls-remote` is the one command."""
+    source = (ROOT / "scripts" / "check_availability.py").read_text()
+    code = source.split('"""', 2)[2]
+    assert code.count("urllib.request.Request(") == 1 and code.count("urlopen(") == 1
+    request = code.split("urllib.request.Request(", 1)[1].split("\n", 1)[0]
+    assert "data" not in request and "method" not in request
+    for word in ("POST", "PUT", "DELETE", "PATCH", "Authorization", "token", "password", "sword"):
+        assert word not in code, word
+    hosts = set(re.findall(r"https://([\w.-]+)/", code))
+    assert hosts == {
+        "api.datacite.org",
+        "doi.org",
+        "zenodo.org",
+        "pypi.org",
+        "huggingface.co",
+        "export.arxiv.org",
+        "oaipmh.arxiv.org",
+        "github.com",
+    }
+    assert re.findall(r"subprocess\.run\(\s*\[([^\]]*)\]", code) == [
+        '"git", "ls-remote", "--tags", REPO'
+    ]
+    req = {}
+
+    class Reply:
+        status = 200
+
+        def read(self):
+            return b""
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def urlopen(request, timeout):
+        req["method"], req["data"] = request.get_method(), request.data
+        req["headers"] = {k.lower() for k in request.headers}
+        return Reply()
+
+    import urllib.request
+
+    real = urllib.request.urlopen
+    urllib.request.urlopen = urlopen
+    try:
+        check_availability._get("https://export.arxiv.org/api/query?search_query=x", 1.0)
+    finally:
+        urllib.request.urlopen = real
+    assert req == {"method": "GET", "data": None, "headers": {"user-agent", "accept"}}
+
+
+def test_an_answer_carried_too_long_is_stale_and_reported():
+    lookup = _lookup()
+    lookup["checked_utc"] = "2026-06-10T00:00:00Z"
+    lookup["huggingface"]["carried"] = {
+        "from_checked_utc": "2026-06-03T00:00:00Z",
+        "error_now": "HTTP 503",
+    }
+    assert check_availability.stale(lookup) == {}, "seven days is not more than seven"
+    lookup["huggingface"]["carried"]["from_checked_utc"] = "2026-06-02T23:00:00Z"
+    assert check_availability.stale(lookup) == {"huggingface": 7.0}
+    assert "huggingface was carried 7.0 days at the lookup" in _problems(lookup=lookup)
+    assert check_availability.stale(_lookup()) == {}
+
+
+def test_the_committed_arxiv_answer_is_confirmed_by_arxiv_and_says_which_roads_answered():
+    part = _lookup()["arxiv"]
+    assert check_availability.failed(part) is None
+    assert set(part["searches"]) == set(check_availability.ARXIV_SEARCHES)
+    assert part["searched"] == [n for n, a in part["searches"].items() if "error" not in a]
+    assert part["search_complete"] is ("arxiv_api" in part["searched"])
+    assert part["query_title"] == check_availability._title_phrase(_meta()["title"])
+    assert check_availability.arxiv_unread(part) == [], "rerun from an address arXiv answers"
+    for ident in part["records"]:
+        assert part["confirmed"][ident]["exists"] is True
+        assert part["confirmed"][ident]["title"] == _meta()["title"]
+
+
+def _found(lookup: dict, versions=("v1",), searched=("datacite",)) -> dict:
+    """The committed lookup with a stand-in arXiv record found by the roads named."""
+    title = _meta()["title"]
+    roads = {name: [IDENT] for name in searched}
+    lookup["arxiv"] = check_availability.arxiv(
+        title, 1.0, ask=_roads(oai={IDENT: _oai_record(title=title, versions=versions)}, **roads)
+    )
+    return lookup
+
+
+def _with_row(row: str, llms: str) -> dict[str, str]:
+    docs = _docs()
+    old = _arxiv_row(docs["README.md"])
+    assert old, "README.md has no row `Paper on arXiv`"
+    docs["README.md"] = docs["README.md"].replace(old, row)
+    lines = [line for line in docs["llms.txt"].splitlines() if line.startswith("- arXiv")]
+    assert len(lines) == 1
+    docs["llms.txt"] = docs["llms.txt"].replace(lines[0], llms)
+    return docs
+
+
+GOOD_ROW = (
+    f"| Paper on arXiv | `arXiv:{IDENT}` | one version, `v1`; its comment names `paper-v2.2`; "
+    "read from DataCite, arXiv's own search having refused |"
+)
+GOOD_LLMS = f"- arXiv: `arXiv:{IDENT}`."
+
+
+def test_the_documents_are_held_to_the_arxiv_answer_whichever_road_gave_it():
+    lookup = _found(_lookup())
+    assert _problems(_with_row(GOOD_ROW, GOOD_LLMS), lookup) == ""
+    # The documents as they stood before the record was found: they deny it.
+    denied = _with_row(
+        "| Paper on arXiv | | no identifier is recorded in this tree, refused, DataCite, `v1` |",
+        "- arXiv: no identifier is recorded in this tree.",
+    )
+    said = _problems(denied, lookup)
+    assert f"README.md does not give the arXiv identifier {IDENT}" in said
+    assert "llms.txt says the paper has no arXiv identifier" in said
+    # Another identifier than the one looked up, in any of the three documents.
+    for name in PROSE:
+        docs = _with_row(GOOD_ROW, GOOD_LLMS)
+        docs[name] += "\narXiv:2611.99999\n"
+        assert f"{name} gives the paper an arXiv identifier, 2611.99999" in _problems(docs, lookup)
+    # A version the row does not name, and a paper label arXiv's comment does not.
+    two = _found(_lookup(), versions=("v1", "v2"))
+    assert f"does not name the version v2 of {IDENT}" in _problems(
+        _with_row(GOOD_ROW, GOOD_LLMS), two
+    )
+    wrong = _with_row(GOOD_ROW.replace("paper-v2.2", "paper-v9.9"), GOOD_LLMS)
+    assert f"puts paper-v9.9 beside {IDENT}" in _problems(wrong, lookup)
+    # The road is said: a row that does not say arXiv's search refused, or which
+    # registry answered in its place, is reported; with arXiv's own answer it need not.
+    silent = _with_row(GOOD_ROW.split("; read from")[0] + " |", GOOD_LLMS)
+    said = _problems(silent, lookup)
+    assert "does not say `refused`" in said and "does not say `DataCite`" in said
+    assert _problems(silent, _found(_lookup(), searched=("api", "datacite"))) == ""
+    # A record arXiv did not confirm, and one whose title is another paper's.
+    dark = _found(_lookup())
+    dark["arxiv"]["confirmed"][IDENT] = {"http_status": 403, "error": "HTTP 403"}
+    assert f"OAI-PMH did not confirm {IDENT}" in _problems(_with_row(GOOD_ROW, GOOD_LLMS), dark)
+    other = _found(_lookup())
+    other["arxiv"]["confirmed"][IDENT]["title"] = "Another paper"
+    assert "is not the paper's" in _problems(_with_row(GOOD_ROW, GOOD_LLMS), other)
+
+
+def test_none_found_by_datacite_alone_is_not_written_as_none_on_arxiv():
+    lookup = _lookup()
+    lookup["arxiv"] = check_availability.arxiv(
+        _meta()["title"], 1.0, ask=_roads(datacite=[], oai={})
+    )
+    plain = _with_row(
+        "| Paper on arXiv | | DataCite lists none; arXiv's own search refused |",
+        "- arXiv: none found.",
+    )
+    assert "does not say a record is not ruled out" in _problems(plain, lookup)
+    careful = _with_row(
+        "| Paper on arXiv | | DataCite lists none; arXiv's own search refused, so a record "
+        "is not ruled out |",
+        "- arXiv: none found.",
+    )
+    assert _problems(careful, lookup) == ""
 
 
 def test_the_makefile_has_the_two_targets_and_validate_runs_neither():

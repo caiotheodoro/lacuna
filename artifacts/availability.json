@@ -1,15 +1,55 @@
 {
- "about": "Written by scripts/check_availability.py from public registries, with no key. An entry with an `error` is a check that could not be made, not an answer. An entry with `carried` is the answer of an earlier lookup, kept because the registry could not be read this time: `from_checked_utc` is when it was read.",
+ "about": "Written by scripts/check_availability.py from public registries, with no key. An entry with an `error` is a check that could not be made, not an answer. An entry with `carried` is the answer of an earlier lookup, kept because the registry could not be read this time: `from_checked_utc` is when it was read. It is not this lookup's answer, and a carried `none found` does not show there is none now; carried for more than 7 days it is stale (D210). `arxiv` is read by more than one road: `searched` names the searches that answered, `search_complete` is whether arXiv's own did, and `confirmed` is arXiv's OAI-PMH answer for each identifier.",
  "arxiv": {
-  "carried": {
-   "error_now": "HTTP 403",
-   "from_checked_utc": "2026-11-30T18:55:56Z"
+  "confirmed": {
+   "2611.41784": {
+    "categories": "cs.AI",
+    "comments": "18 pages, 2 figures. Five pre-registered studies. Code and replication artifacts are publicly available. Version paper-v2.2; not peer reviewed",
+    "exists": true,
+    "http_status": 200,
+    "license": "http://creativecommons.org/licenses/by/4.0/",
+    "title": "Estimating the agent actions that no log recorded: six conditions for capture-recapture over incomplete logs",
+    "versions": [
+     {
+      "submitted_utc": "2026-11-30T18:16:16Z",
+      "version": "v1"
+     }
+    ]
+   }
   },
-  "http_status": 200,
   "query_title": "Estimating the agent actions that no log recorded",
-  "records": []
+  "records": [
+   "2611.41784"
+  ],
+  "search_complete": false,
+  "searched": [
+   "datacite"
+  ],
+  "searches": {
+   "arxiv_api": {
+    "error": "HTTP 403",
+    "http_status": 403
+   },
+   "datacite": {
+    "entries": {
+     "2611.41784": {
+      "doi": "10.48550/arxiv.2611.41784",
+      "registered": "2026-12-01T10:59:23Z",
+      "state": "findable",
+      "title": "Estimating the agent actions that no log recorded: six conditions for capture-recapture over incomplete logs",
+      "url": "https://arxiv.org/abs/2611.41784",
+      "version": "1"
+     }
+    },
+    "http_status": 200,
+    "other_titles": 0,
+    "records": [
+     "2611.41784"
+    ]
+   }
+  }
  },
- "checked_utc": "2026-12-02T07:11:43Z",
+ "checked_utc": "2026-12-02T12:59:31Z",
  "git": {
   "remote": "https://github.com/caiotheodoro/lacuna",
   "tags": {
