@@ -789,7 +789,11 @@ def page(doc: dict) -> str:
     ]
     for name, v in doc["three_witnesses"].items():
         for r in v["moving_and_no_supported_0/0_model"]:
-            moved = [x for x in r["models"] if not x["spread"] <= oc.SPREAD_LINE]
+            moved = [
+                x
+                for x in r["models"]
+                if isinstance(x["spread"], str) or x["spread"] > oc.SPREAD_LINE
+            ]
             words = sorted({x["cell"] for x in moved})
             out += [
                 f"**Replicate {r['rep']} of `{name}`**, which the moving-point test named and "
@@ -953,8 +957,8 @@ def page(doc: dict) -> str:
             ]
         ),
         oc._row(["---"] * 7),
-        "| three witnesses, eleven seeds " + _forfeit_line(c3)[1:],
-        "| four witnesses, the artifact's seed " + _forfeit_line(c4)[1:],
+        "| three witnesses, eleven seeds |" + _forfeit_line(c3)[1:],
+        "| four witnesses, the artifact's seed |" + _forfeit_line(c4)[1:],
         "",
         "A refusal reports the floor, `union_bound`: at least the observed count and nothing "
         "more. So on these tables `refuse_tolerant` gives the floor where `drop_tolerant` "

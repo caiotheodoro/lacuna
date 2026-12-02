@@ -1,0 +1,1149 @@
+{
+ "about": "Written by scripts/sim_gate_owner_package.py (D201). An exact test for a missing cell that is 0/0, for any number of witnesses; the sweep's three- and four-witness tables under it; what refusing gives up against dropping; the owner's choices as commands. Post hoc. Adopts none: no estimator, artifact, table or frozen file is changed.",
+ "commit": "735183ad5a67de45e8c2cbcba4540eff93f8e760",
+ "machine": {
+  "system": "Linux",
+  "machine": "x86_64",
+  "python": "3.15.2",
+  "numpy": "2.5.4"
+ },
+ "reps": 500,
+ "seed": 2026,
+ "adopted": null,
+ "decided_by": null,
+ "pins": {
+  "artifacts/sim_coverage.json": "17f94c74ab86d444b9ad6b8a128d3ccdf52de79c0466272448ad62b8ec83cc02",
+  "src/lacuna/estimators/diagnostics.py": "ba4f01f9e75fc55c99ec77b3b6b426b85ce32ace912f9ccfdfe1f9d233ed534f",
+  "src/lacuna/estimators/loglinear.py": "c6087f530ba36f26b736d844085657ae32b22fd0e1452ed1cf827d8f5955cc29",
+  "src/lacuna/estimators/latent_class.py": "7533aa273b0dabb143a491dda2ab49e65e8cbf632d1e7d5a2a5c74b62e896466",
+  "src/lacuna/coverage.py": "8faf1ed6ea1889fdce013e45578f29389abcd99030c11e431ebbb242c563c60d",
+  "scripts/sim_gate_exact_cell.py": "f1650d6276d5f992b4504cf44c2bead4f063825e24b575d75076c559034f9ef7",
+  "scripts/sim_gate_exact_gate.py": "f7ce30820dc6d93f91e0277cd4d57d236a521b8a993b0ebe156c9bb23e8503fc",
+  "tests/fixtures/repro/sim_gate_owner_choice.json": "42475fbbab379457fb92c86b991c8baaff85d53b248afd5af00bb5ce4c5ec786"
+ },
+ "exact_test": {
+  "patterns": 127,
+  "models_with_a_closed_form": 7,
+  "comparisons": 889,
+  "agree": 889,
+  "disagreements": [],
+  "words": {
+   "defined": 196,
+   "zero": 348,
+   "inf": 76,
+   "0/0": 269
+  },
+  "independence": {
+   "defined": 86,
+   "zero": 34,
+   "inf": 4,
+   "0/0": 3
+  }
+ },
+ "three_witnesses": {
+  "l0_independent": {
+   "tables": 500,
+   "with_a_supported_0/0_model": [],
+   "equals_the_closed_forms_list": true,
+   "moving_point_replicates": [],
+   "moving_and_no_supported_0/0_model": [],
+   "a_supported_0/0_model_and_not_moving": [],
+   "independence_supported_and_0/0": [],
+   "tables_with_a_supported_model_of_each_word": {
+    "defined": 500,
+    "zero": 3,
+    "inf": 0,
+    "0/0": 0
+   }
+  },
+  "l0_heterogeneous": {
+   "tables": 500,
+   "with_a_supported_0/0_model": [],
+   "equals_the_closed_forms_list": true,
+   "moving_point_replicates": [],
+   "moving_and_no_supported_0/0_model": [],
+   "a_supported_0/0_model_and_not_moving": [],
+   "independence_supported_and_0/0": [],
+   "tables_with_a_supported_model_of_each_word": {
+    "defined": 500,
+    "zero": 3,
+    "inf": 1,
+    "0/0": 0
+   }
+  },
+  "l0_auditor_copies_trace": {
+   "tables": 500,
+   "with_a_supported_0/0_model": [
+    30,
+    71,
+    241,
+    269
+   ],
+   "equals_the_closed_forms_list": true,
+   "moving_point_replicates": [
+    30,
+    71,
+    241,
+    269,
+    471
+   ],
+   "moving_and_no_supported_0/0_model": [
+    {
+     "rep": 471,
+     "table": [
+      0,
+      33,
+      0,
+      44,
+      0,
+      32,
+      6,
+      84
+     ],
+     "models": [
+      {
+       "pairs": [],
+       "bic_gap": 1.1516652223359571,
+       "point": 199.8841445034471,
+       "cell": "defined",
+       "spread": 1.421909151474186e-16
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ]
+       ],
+       "bic_gap": 3.2447581310673286,
+       "point": 199.00000000008802,
+       "cell": "zero",
+       "spread": 6.141374399531818e-15
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ]
+       ],
+       "bic_gap": 2.0916498858823616,
+       "point": 199.00000000006747,
+       "cell": "zero",
+       "spread": 2.2851625672678893e-15
+      },
+      {
+       "pairs": [
+        [
+         1,
+         2
+        ]
+       ],
+       "bic_gap": 0.0,
+       "point": 200.23750000000004,
+       "cell": "defined",
+       "spread": 5.677599736393832e-16
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ]
+       ],
+       "bic_gap": 2.549366210890298,
+       "point": 199.0,
+       "cell": "zero",
+       "spread": 0.0
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "bic_gap": 2.6702987888764937,
+       "point": 199.00000000014305,
+       "cell": "zero",
+       "spread": 1.1854280817697674e-14
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "bic_gap": 1.5171905435171311,
+       "point": 199.0000000000383,
+       "cell": "zero",
+       "spread": 8.56935962725584e-15
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "bic_gap": 3.0508032436789634,
+       "point": 199.0,
+       "cell": "zero",
+       "spread": "inf"
+      }
+     ]
+    }
+   ],
+   "a_supported_0/0_model_and_not_moving": [],
+   "independence_supported_and_0/0": [],
+   "tables_with_a_supported_model_of_each_word": {
+    "defined": 497,
+    "zero": 229,
+    "inf": 18,
+    "0/0": 4
+   }
+  },
+  "l0_siloed": {
+   "tables": 500,
+   "with_a_supported_0/0_model": [],
+   "equals_the_closed_forms_list": true,
+   "moving_point_replicates": [],
+   "moving_and_no_supported_0/0_model": [],
+   "a_supported_0/0_model_and_not_moving": [],
+   "independence_supported_and_0/0": [],
+   "tables_with_a_supported_model_of_each_word": {
+    "defined": 356,
+    "zero": 0,
+    "inf": 170,
+    "0/0": 0
+   }
+  },
+  "l1_hides_from_trace": {
+   "tables": 500,
+   "with_a_supported_0/0_model": [],
+   "equals_the_closed_forms_list": true,
+   "moving_point_replicates": [],
+   "moving_and_no_supported_0/0_model": [],
+   "a_supported_0/0_model_and_not_moving": [],
+   "independence_supported_and_0/0": [],
+   "tables_with_a_supported_model_of_each_word": {
+    "defined": 500,
+    "zero": 0,
+    "inf": 0,
+    "0/0": 0
+   }
+  },
+  "l2_bypasses_proxy": {
+   "tables": 500,
+   "with_a_supported_0/0_model": [],
+   "equals_the_closed_forms_list": true,
+   "moving_point_replicates": [],
+   "moving_and_no_supported_0/0_model": [],
+   "a_supported_0/0_model_and_not_moving": [],
+   "independence_supported_and_0/0": [],
+   "tables_with_a_supported_model_of_each_word": {
+    "defined": 500,
+    "zero": 0,
+    "inf": 0,
+    "0/0": 0
+   }
+  },
+  "l2_env_blind": {
+   "tables": 500,
+   "with_a_supported_0/0_model": [],
+   "equals_the_closed_forms_list": true,
+   "moving_point_replicates": [],
+   "moving_and_no_supported_0/0_model": [],
+   "a_supported_0/0_model_and_not_moving": [],
+   "independence_supported_and_0/0": [],
+   "tables_with_a_supported_model_of_each_word": {
+    "defined": 500,
+    "zero": 0,
+    "inf": 0,
+    "0/0": 0
+   }
+  }
+ },
+ "three_witness_summary": {
+  "tables": 3500,
+  "the_exact_lists_equal_the_closed_forms_in_every_scenario": true,
+  "moving_and_no_supported_0/0_model": {
+   "l0_auditor_copies_trace": [
+    471
+   ]
+  },
+  "independence_supported_and_0/0": 0
+ },
+ "four_witnesses": {
+  "l0_auditor_copies_trace": {
+   "tables": 500,
+   "with_a_supported_0/0_model": [
+    30,
+    71,
+    241
+   ],
+   "moving_point_replicates": [
+    30,
+    71,
+    241
+   ],
+   "equals_the_moving_point_list": true,
+   "a_supported_0/0_model_and_not_moving": [],
+   "moving_and_no_supported_0/0_model": [],
+   "tables_with_a_supported_model_of_each_word": {
+    "defined": 497,
+    "zero": 212,
+    "inf": 6,
+    "0/0": 3
+   },
+   "artifact": {
+    "bias": -0.08,
+    "coverage": 0.99,
+    "coverage_mcse": 0.0044,
+    "finite_points": 493,
+    "mean_width": 4.49,
+    "rmse": 0.92,
+    "unbounded_rate": 0.014
+   },
+   "summaries": {
+    "registered": {
+     "summary": {
+      "coverage": 0.99,
+      "coverage_mcse": 0.0044,
+      "unbounded_rate": 0.014,
+      "mean_width": 4.49,
+      "bias": -0.08,
+      "rmse": 0.92,
+      "finite_points": 493
+     },
+     "cells_differing_from_the_artifact": {}
+    },
+    "refuse_tolerant": {
+     "summary": {
+      "coverage": 0.99,
+      "coverage_mcse": 0.0044,
+      "unbounded_rate": 0.02,
+      "mean_width": 4.49,
+      "bias": -0.08,
+      "rmse": 0.92,
+      "finite_points": 490
+     },
+     "cells_differing_from_the_artifact": {
+      "finite_points": [
+       493,
+       490
+      ],
+      "unbounded_rate": [
+       0.014,
+       0.02
+      ]
+     },
+     "cells_differing_from_the_registered_gate_here": {
+      "finite_points": [
+       493,
+       490
+      ],
+      "unbounded_rate": [
+       0.014,
+       0.02
+      ]
+     }
+    },
+    "drop_tolerant": {
+     "summary": {
+      "coverage": 0.99,
+      "coverage_mcse": 0.0044,
+      "unbounded_rate": 0.014,
+      "mean_width": 4.49,
+      "bias": -0.08,
+      "rmse": 0.92,
+      "finite_points": 493
+     },
+     "cells_differing_from_the_artifact": {},
+     "cells_differing_from_the_registered_gate_here": {}
+    },
+    "tolerance_alone": {
+     "summary": {
+      "coverage": 0.99,
+      "coverage_mcse": 0.0044,
+      "unbounded_rate": 0.014,
+      "mean_width": 4.49,
+      "bias": -0.08,
+      "rmse": 0.92,
+      "finite_points": 493
+     },
+     "cells_differing_from_the_artifact": {},
+     "cells_differing_from_the_registered_gate_here": {}
+    }
+   },
+   "replicates_an_option_decides_otherwise_than_the_registered_gate": {
+    "refuse_tolerant": [
+     30,
+     71,
+     241
+    ],
+    "drop_tolerant": [],
+    "tolerance_alone": []
+   },
+   "replicates_the_options_decide_differently": [
+    30,
+    71,
+    241
+   ],
+   "a_report_of_refuse_tolerant_that_drop_tolerant_does_not_give": [],
+   "listed": [
+    {
+     "rep": 30,
+     "table": [
+      0,
+      3,
+      0,
+      6,
+      2,
+      3,
+      0,
+      15,
+      0,
+      16,
+      0,
+      53,
+      0,
+      30,
+      0,
+      72
+     ],
+     "n_true": 200,
+     "supported": [
+      {
+       "pairs": [],
+       "bic_gap": 4.469364350519612,
+       "point": 200.03106020953533,
+       "cell": "defined"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ]
+       ],
+       "bic_gap": 4.30361801562087,
+       "point": 200.12045032752673,
+       "cell": "defined"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         3
+        ]
+       ],
+       "bic_gap": 1.5377863732164059,
+       "point": 200.23671587793544,
+       "cell": "defined"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         3
+        ]
+       ],
+       "bic_gap": 0.0,
+       "point": 201.30000000000032,
+       "cell": "defined"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         3
+        ]
+       ],
+       "bic_gap": 5.29227216807476,
+       "point": 200.0000000000374,
+       "cell": "zero"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         3
+        ]
+       ],
+       "bic_gap": 5.298317366547593,
+       "point": 201.0149267273177,
+       "cell": "0/0"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         3
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "bic_gap": 5.056037422195999,
+       "point": 201.1515151515156,
+       "cell": "defined"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         3
+        ],
+        [
+         1,
+         3
+        ]
+       ],
+       "bic_gap": 5.026681753266615,
+       "point": 201.29999999999978,
+       "cell": "defined"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         3
+        ],
+        [
+         2,
+         3
+        ]
+       ],
+       "bic_gap": 4.808718310194621,
+       "point": 201.00000000000057,
+       "cell": "defined"
+      }
+     ],
+     "registered": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "refuse_tolerant": [
+      "inf",
+      200.0,
+      "inf"
+     ],
+     "drop_tolerant": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "tolerance_alone": [
+      200.0,
+      200.0,
+      203.0
+     ],
+     "drop_tolerant_reports": true,
+     "drop_tolerant_covers": true
+    },
+    {
+     "rep": 71,
+     "table": [
+      0,
+      3,
+      3,
+      3,
+      0,
+      10,
+      0,
+      15,
+      0,
+      21,
+      0,
+      48,
+      0,
+      28,
+      0,
+      69
+     ],
+     "n_true": 200,
+     "supported": [
+      {
+       "pairs": [
+        [
+         0,
+         3
+        ]
+       ],
+       "bic_gap": 2.531445055074485,
+       "point": 200.41628664790127,
+       "cell": "defined"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         3
+        ]
+       ],
+       "bic_gap": 0.6379797370196059,
+       "point": 201.37777777777805,
+       "cell": "defined"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         3
+        ],
+        [
+         2,
+         3
+        ]
+       ],
+       "bic_gap": 5.26439771544247,
+       "point": 200.27564164363696,
+       "cell": "defined"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         3
+        ]
+       ],
+       "bic_gap": 5.936297103559582,
+       "point": 201.42959247636136,
+       "cell": "0/0"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         3
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "bic_gap": 5.920665110663094,
+       "point": 201.41176470588292,
+       "cell": "defined"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         3
+        ],
+        [
+         1,
+         3
+        ]
+       ],
+       "bic_gap": 4.140877781153449,
+       "point": 202.16666666666637,
+       "cell": "defined"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         3
+        ],
+        [
+         2,
+         3
+        ]
+       ],
+       "bic_gap": 0.0,
+       "point": 201.37777777777785,
+       "cell": "defined"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         3
+        ],
+        [
+         2,
+         3
+        ]
+       ],
+       "bic_gap": 5.298317366549384,
+       "point": 201.2453675327859,
+       "cell": "0/0"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         3
+        ],
+        [
+         1,
+         2
+        ],
+        [
+         2,
+         3
+        ]
+       ],
+       "bic_gap": 5.282685373642664,
+       "point": 201.41176470588348,
+       "cell": "defined"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         3
+        ],
+        [
+         1,
+         3
+        ],
+        [
+         2,
+         3
+        ]
+       ],
+       "bic_gap": 3.502898044356982,
+       "point": 202.16666666666754,
+       "cell": "defined"
+      }
+     ],
+     "registered": [
+      200.0,
+      200.0,
+      204.0
+     ],
+     "refuse_tolerant": [
+      "inf",
+      200.0,
+      "inf"
+     ],
+     "drop_tolerant": [
+      200.0,
+      200.0,
+      204.0
+     ],
+     "tolerance_alone": [
+      200.0,
+      200.0,
+      204.0
+     ],
+     "drop_tolerant_reports": true,
+     "drop_tolerant_covers": true
+    },
+    {
+     "rep": 241,
+     "table": [
+      0,
+      3,
+      2,
+      6,
+      0,
+      4,
+      0,
+      13,
+      0,
+      16,
+      0,
+      45,
+      0,
+      30,
+      0,
+      80
+     ],
+     "n_true": 200,
+     "supported": [
+      {
+       "pairs": [],
+       "bic_gap": 3.0290078476879216,
+       "point": 199.02753040958515,
+       "cell": "defined"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ]
+       ],
+       "bic_gap": 4.121446960769845,
+       "point": 199.07814718220638,
+       "cell": "defined"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         3
+        ]
+       ],
+       "bic_gap": 0.0,
+       "point": 199.214423529227,
+       "cell": "defined"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         3
+        ]
+       ],
+       "bic_gap": 4.453495969786559,
+       "point": 199.00000000001927,
+       "cell": "zero"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         3
+        ]
+       ],
+       "bic_gap": 0.35103210348768243,
+       "point": 199.73611111111148,
+       "cell": "defined"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         3
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "bic_gap": 5.292666913920243,
+       "point": 199.21348314606743,
+       "cell": "defined"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         3
+        ],
+        [
+         1,
+         3
+        ]
+       ],
+       "bic_gap": 5.270774543083803,
+       "point": 199.20405716060688,
+       "cell": "defined"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         3
+        ],
+        [
+         2,
+         3
+        ]
+       ],
+       "bic_gap": 5.1190295574111815,
+       "point": 199.23799236800585,
+       "cell": "defined"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         3
+        ]
+       ],
+       "bic_gap": 5.644336928213775,
+       "point": 199.86926938185675,
+       "cell": "0/0"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         3
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "bic_gap": 5.641177620640306,
+       "point": 199.74509803921555,
+       "cell": "defined"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         3
+        ],
+        [
+         1,
+         3
+        ]
+       ],
+       "bic_gap": 5.644331123214002,
+       "point": 199.73684210526352,
+       "cell": "defined"
+      },
+      {
+       "pairs": [
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         3
+        ],
+        [
+         2,
+         3
+        ]
+       ],
+       "bic_gap": 5.633289960424932,
+       "point": 199.73611111111126,
+       "cell": "defined"
+      }
+     ],
+     "registered": [
+      200.0,
+      199.0,
+      205.0
+     ],
+     "refuse_tolerant": [
+      "inf",
+      199.0,
+      "inf"
+     ],
+     "drop_tolerant": [
+      200.0,
+      199.0,
+      205.0
+     ],
+     "tolerance_alone": [
+      200.0,
+      199.0,
+      205.0
+     ],
+     "drop_tolerant_reports": true,
+     "drop_tolerant_covers": true
+    }
+   ]
+  }
+ },
+ "four_witness_summary": {
+  "tables": 500,
+  "the_exact_lists_equal_the_moving_point_lists": true
+ },
+ "listed_three_witness_tables": {
+  "tables": 77,
+  "decides_as_the_choice_records_function_on": {
+   "refuse_tolerant": 77,
+   "drop_tolerant": 77
+  },
+  "a_report_of_refuse_tolerant_is_a_report_of_drop_tolerant_on": 77
+ },
+ "consequences": {
+  "three_witnesses": {
+   "what": "the tables of the choice record with a well-supported 0/0 model: the artifact's seed and ten others",
+   "refuse_tolerant_refuses_every_one": true,
+   "tables_refuse_tolerant_refuses_for_a_0/0": 76,
+   "of_those_drop_tolerant_reports": 76,
+   "of_those_the_truth_is_inside": 76,
+   "of_those_the_truth_is_outside": 0,
+   "widths_min_median_max": [
+    3.0,
+    7.012499999999932,
+    32.0
+   ],
+   "upper_limit_of_the_rate_outside": 0.03865076672572549,
+   "level": 0.95
+  },
+  "four_witnesses": {
+   "what": "the four-witness tables of the sweep at the artifact's seed with a well-supported 0/0 model",
+   "tables_refuse_tolerant_refuses_for_a_0/0": 3,
+   "of_those_drop_tolerant_reports": 3,
+   "of_those_the_truth_is_inside": 3,
+   "of_those_the_truth_is_outside": 0,
+   "widths_min_median_max": [
+    3.0,
+    4.0,
+    6.0
+   ],
+   "upper_limit_of_the_rate_outside": 0.6315968501359612,
+   "level": 0.95
+  }
+ },
+ "conservative": {
+  "sense": "every table `refuse_tolerant` reports, `drop_tolerant` reports with the same interval; so it never reports where the other refuses, and no table can be missed by it and covered by the other",
+  "holds_on_the_listed_three_witness_tables": true,
+  "holds_on_the_four_witness_tables": true,
+  "rule": "refuse_tolerant",
+  "name": "new_name",
+  "is_a_choice": false
+ },
+ "what_holds_an_lc_gated_row": {
+  "artifacts": 48,
+  "frozen_or_sealed": 0,
+  "calls_in_src": [
+   "src/lacuna/coverage.py:37",
+   "src/lacuna/thinning.py:340",
+   "src/lacuna/thinning.py:375"
+  ]
+ },
+ "records_that_pin_a_file_of_src": {
+  "src/lacuna/coverage.py": [
+   "tests/fixtures/repro/sim_gate_owner_choice.json"
+  ],
+  "src/lacuna/estimators/diagnostics.py": [
+   "tests/fixtures/repro/sim_gate_decision.json",
+   "tests/fixtures/repro/sim_gate_owner_choice.json"
+  ],
+  "src/lacuna/estimators/latent_class.py": [
+   "tests/fixtures/repro/sim_gate_owner_choice.json"
+  ],
+  "src/lacuna/estimators/loglinear.py": [
+   "tests/fixtures/repro/sim_gate_decision.json",
+   "tests/fixtures/repro/sim_gate_owner_choice.json"
+  ]
+ },
+ "choices": [
+  "leave",
+  "new_name:refuse_tolerant",
+  "new_name:drop_tolerant",
+  "change_in_place:refuse_tolerant",
+  "change_in_place:drop_tolerant"
+ ],
+ "default": "leave",
+ "limits": [
+  "One machine, one kernel, one run. The fits that say which models are well supported are this machine's; the exact test itself fits nothing and is the same everywhere.",
+  "The exact test is compared with the closed form on three witnesses, on every pattern of zeros. On four there is no closed form to compare it with; that it is the same notion there rests on the argument in `scripts/sim_gate_exact_cell.py`, which nobody but its author has read.",
+  "The four-witness tables are those of the one scenario of the sweep that has a fourth witness, at the artifact's seed. No other seed and no kernel was run on four, and the moved digits on four are the choice record's, on its own three tables.",
+  "`estimators/stratified.py` and `thinning.py` call the gate on tables made from episodes; none of those tables is classified here.",
+  "The count of what refusing gives up is over tables selected for having a well-supported 0/0 model, in one scenario; the limit on the rate outside is for tables like those and is not a statement about any other.",
+  "The functions are in `scripts/`, not in `src/`, not in `coverage.PER_SET`; `make sim` was not run with them and no artifact holds a row of theirs. `--apply` was run into a temporary directory by the tests and nowhere else.",
+  "Which of the two rules a gate should follow is not decided by any number here. The page says which is the conservative one and in what sense, and what it costs."
+ ]
+}
