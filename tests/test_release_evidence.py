@@ -11,6 +11,7 @@ this repository's own tree.
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import os
@@ -24,8 +25,11 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import ci_runs as ci  # noqa: E402
+import post_holder_record as ph  # noqa: E402
 import release_evidence as ev  # noqa: E402
 import release_holder as rh  # noqa: E402
+import release_manifest as rm  # noqa: E402
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="no git on this machine")
 
@@ -94,6 +98,28 @@ def _profile(repo: Path, commit: str) -> str:
         "comparison": None,
     }
     return json.dumps(body) + "\n"
+
+
+GREEN_RUN = ROOT / "tests" / "fixtures" / "ci" / "runs" / "46649753505.json"
+
+
+def _observation(repo: Path, of: str, holder: str, run: int = 50000000001, **more: str) -> str:
+    """A commit that adds the record of a hosted run at `holder` under the folder of the
+    release commit `of`, as scripts/post_holder_record.py writes it, and `more` files."""
+    seen = copy.deepcopy(json.loads(GREEN_RUN.read_text()))
+    seen["run"]["id"], seen["run"]["commit"] = run, holder
+    assert ci.record_problems(run, seen) == []
+    path, rec = ph.new_record(repo, seen, of)
+    (repo / path).parent.mkdir(parents=True, exist_ok=True)
+    (repo / path).write_bytes(ph.dump(rec))
+    return _commit(repo, dict(more), "observation")
+
+
+def _words(report: dict) -> dict:
+    return {
+        kind: {p: (r["relation"]["class"], r["counts"]) for p, r in k["records"].items()}
+        for kind, k in report["kinds"].items()
+    }
 
 
 def _records(repo: Path, of: str, verdict: str = "reproduced") -> dict[str, str]:
@@ -225,6 +251,171 @@ def test_a_record_whose_commit_left_the_history_does_not_hold(order):
     report = ev.status(repo, squashed)
     assert not report["ok"] and "repro-fresh" in report["missing"]
     assert any("not in the history" in line for line in ev.status_lines(report))
+
+
+# Observations on top of a holder (D201, D214) ------------------------------------------
+
+
+def test_an_observation_on_top_of_the_second_holder_leaves_it_a_holder_with_the_same_words(order):
+    """The wave-9 tip: before D214 the walk stopped at this commit and called it work."""
+    repo = order["repo"]
+    before = ev.status(repo)
+    seen = _observation(repo, order["E"], order["H2"])
+    after = ev.status(repo)
+    assert before["ok"] and after["ok"] and after["is_holder"] and after["ref"] == seen
+    assert after["releases"] == order["E"] == rh.release_commit(repo)
+    assert [(s["commit"], s["role"], s.get("of")) for s in after["chain"]["steps"]] == [
+        (seen, "observation", order["E"]),
+        (order["H2"], "holder", order["E"]),
+        (order["E"], "evidence", None),
+        (order["H1"], "holder", order["C"]),
+    ]
+    assert after["chain"]["content_commit"] == order["C"]
+    # The steps are the holder's own, commit for commit.
+    assert [s["commit"] for s in after["chain"]["steps"][:2]] == rh.holders_of(repo)
+    assert _words(before) == _words(after)
+    assert after["observations"] == [seen] and after["observation_problems"] == []
+    assert ev.stage(repo)["stage"] == "final"
+    text = "\n".join(ev.status_lines(after))
+    assert f"{seen[:12]} observation of {order['E'][:12]}" in text
+    assert "1 commits of observations on top of the holder" in text and "check" in text
+    # A record of the commit under the observation is the same content, not a stale one.
+    rel = ev.relation(repo, order["H2"], seen)
+    assert rel["class"] == "same-content" and rel["holds"] and rel["observations_moved"] == []
+    # A second run joins the chain of the folder and changes nothing either.
+    second = _observation(repo, order["E"], seen, 50000000002)
+    again = ev.status(repo)
+    assert again["ok"] and again["observations"] == [second, seen]
+    assert _words(again) == _words(before)
+
+
+def test_an_observation_between_the_first_holder_and_the_records_is_listed_and_holds(repo):
+    """C, H1, an observation of H1, E, H2: the order a wave walks when the hosted run at
+    H1 ends before the records are committed. From E on the file is content."""
+    c = _commit(repo, WORK, "work")
+    h1 = _holder(repo, c)
+    digest = ev.tree_digest(repo)
+    seen = _observation(repo, c, h1)
+    # The note of the runs made at H1 is the note of this tree still.
+    assert ev.tree_digest(repo) == digest != rm.content_digest(repo, seen)
+    assert ev.status(repo)["is_holder"] and ev.stage(repo)["stage"] == "runs"
+    # Records of runs at H1 are committed here: its files are HEAD's but for the folder.
+    for rel, text in _records(repo, h1).items():
+        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+        (repo / rel).write_text(text)
+    assert ev.commit_problems(repo) == []
+    assert ev.commit(repo, say=lambda s: None) == 0
+    e = _git(repo, "rev-parse", "HEAD")
+    assert ev.evidence_only(repo, e) and ev.stage(repo)["stage"] == "evidence"
+    h2 = _holder(repo, e)
+    report = ev.status(repo)
+    assert report["ok"] and report["releases"] == e and report["observations"] == []
+    assert [(s["commit"], s["role"]) for s in report["chain"]["steps"]] == [
+        (h2, "holder"),
+        (e, "evidence"),
+        (seen, "observation"),
+        (h1, "holder"),
+    ]
+    rel = report["kinds"]["repro-fresh"]["records"][FRESH.format(h1[:7])]["relation"]
+    assert rel["class"] == "evidence-only" and rel["holds"] and rel["other_moved"] == 0
+    assert rel["observations_moved"] == [f"{rm.observation_prefix(c)}50000000001.json"]
+    assert "50000000001.json" in "\n".join(ev.status_lines(report))
+
+
+def test_an_observation_commit_that_changes_work_is_work(order):
+    repo = order["repo"]
+    mixed = _observation(repo, order["E"], order["H2"], **{"README.md": "read again\n"})
+    report = ev.status(repo)
+    assert rh.release_commit(repo) == mixed  # the holder's rule says the same
+    assert not report["is_holder"] and not report["ok"] and report["chain"]["steps"] == []
+    assert report["chain"]["content_commit"] == mixed
+    assert report["missing"] == ["repro-fresh"]
+    rel = ev.relation(repo, order["H1"], mixed)
+    assert rel["class"] == "stale" and rel["other_moved"] == 2
+    assert ev.stage(repo)["stage"] == "content"
+
+
+@pytest.mark.parametrize("which", ["another release commit", "no commit at all"])
+def test_a_file_in_the_folder_of_another_release_commit_is_work(order, which):
+    """Only the folder named for the commit the tip releases is left out."""
+    repo = order["repo"]
+    of = order["C"] if which == "another release commit" else "0" * 40
+    other = _commit(repo, {f"{rm.observation_prefix(of)}50000000001.json": "{}\n"})
+    report = ev.status(repo)
+    assert rh.release_commit(repo) == other
+    assert not report["is_holder"] and not report["ok"] and "repro-fresh" in report["missing"]
+    rel = ev.relation(repo, order["H1"], other)
+    assert rel["class"] == "stale" and rel["observations_moved"] == []
+    assert rel["other_moved_first"] == [f"{rm.observation_prefix(of)}50000000001.json"]
+
+
+def test_observations_with_no_holder_under_them_make_no_holder(order):
+    repo = order["repo"]
+    _git(repo, "checkout", "-q", "-b", "on-e", order["E"])
+    on_e = _observation(repo, order["E"], order["H1"])
+    report = ev.status(repo)
+    assert [s["role"] for s in report["chain"]["steps"]] == ["observation", "evidence", "holder"]
+    assert not report["is_holder"] and not report["ok"] and report["missing"] == []
+    assert rh.release_commit(repo) == order["E"] and rh.holders_of(repo) == [on_e]
+    assert ev.stage(repo)["stage"] == "content"
+    assert "is not a holder" in ev.status_lines(report)[0]
+
+
+@pytest.mark.parametrize(
+    "name, text",
+    [
+        ("50000000009.json", "{}\n"),  # a record that is not one
+        ("notes.py", "x = 1\n"),  # a file that is not a record
+        ("50000000001.json", None),  # the committed record, one word changed
+    ],
+)
+def test_a_folder_left_out_that_holds_anything_but_its_records_is_not_ok(order, name, text):
+    """The folder is outside every comparison, so what it holds is checked instead: by
+    scripts/post_holder_record.py, as at the holder. Each of these is a tip the content
+    hash would pass."""
+    repo = order["repo"]
+    seen = _observation(repo, order["E"], order["H2"])
+    assert ev.status(repo)["ok"]
+    path = repo / f"{rm.observation_prefix(order['E'])}{name}"
+    bad = _commit(repo, {str(path.relative_to(repo)): text or path.read_text().replace("at", "of")})
+    report = ev.status(repo)
+    assert report["is_holder"] and report["missing"] == [] and not report["ok"]
+    assert report["observations"] == [bad, seen] and report["observation_problems"]
+    assert report["observation_problems"] == ev.observation_problems(repo)
+    assert any("does not check" in line for line in ev.status_lines(report))
+    assert any("does not check" in line for line in ev.plan_lines(repo))
+    assert ev.stage(repo)["stage"] != "final"
+
+
+def test_the_only_observation_taken_out_again_is_not_ok(order):
+    repo = order["repo"]
+    _observation(repo, order["E"], order["H2"])
+    _git(repo, "rm", "-q", "-r", rm.observation_prefix(order["E"]))
+    _git(repo, "commit", "-q", "-m", "taken out")
+    report = ev.status(repo)
+    assert report["is_holder"] and not report["ok"]
+    assert any("never changed or removed" in w for w in report["observation_problems"])
+
+
+def test_a_file_that_is_no_record_among_an_earlier_holders_observations_is_work(repo):
+    c = _commit(repo, WORK, "work")
+    h1 = _holder(repo, c)
+    _commit(repo, {f"{rm.observation_prefix(c)}notes.txt": "n\n"})
+    e = _commit(repo, _records(repo, h1), "evidence")
+    _holder(repo, e)
+    report = ev.status(repo)
+    assert report["is_holder"] and not report["ok"] and "repro-fresh" in report["missing"]
+    rel = ev.relation(repo, h1, "HEAD")
+    assert rel["class"] == "stale" and rel["observations_moved"] == []
+
+
+def test_a_commit_of_the_lines_that_register_a_record_and_no_record_is_work(order):
+    """The log alone is not evidence: at the wave-9 tip the walk went on past the last
+    commit of work, which changed one line of docs/DECISIONS.md."""
+    repo = order["repo"]
+    log = _commit(repo, {"docs/DECISIONS.md": "log\nmore\n"})
+    assert not ev.evidence_only(repo, log)
+    assert ev.chain(repo) == {"ref": log, "steps": [], "content_commit": log}
 
 
 # The status ------------------------------------------------------------------------------
@@ -593,3 +784,39 @@ def test_what_docs_release_says_of_the_wave_8_tip_is_what_the_status_gives_there
     assert len(rig["counting"]) == 3
     assert {rig["records"][p]["relation"]["class"] for p in rig["counting"]} == {"inputs-equal"}
     assert W8_TIP[:7] in (ROOT / "docs" / "RELEASE.md").read_text()
+
+
+W9_TIP = "3dfca818e454c5cfa1d6e7ac7c72be40aba28691"
+W9_HOLDER = "97ef80e44ae1"
+W9_RUNS_AT = "a729ad9"
+
+
+def test_the_wave_9_tip_is_a_holder_whose_records_hold_as_the_holders_rule_says():
+    """The false negative D214 closes: this tip is the second holder plus one commit of
+    observations (D201), `release_holder.py status` passed there, and the status of the
+    evidence said `is not a holder` and exited 1."""
+    if ev.resolve(ROOT, W9_TIP) is None:
+        pytest.skip("the wave-9 tip is not in this clone")
+    if ev._try(ROOT, "rev-parse", "--is-shallow-repository") != "false\n":
+        pytest.skip("no git history here: the commits under the tip cannot be walked")
+    report = ev.status(ROOT, W9_TIP)
+    assert report["ok"] and report["is_holder"] and report["missing"] == []
+    assert report["releases"] == rh.release_commit(ROOT, W9_TIP)
+    steps = report["chain"]["steps"]
+    assert [s["role"] for s in steps] == ["observation", "holder", "evidence", "holder"]
+    assert [s["commit"] for s in steps[:2]] == rh.holders_of(ROOT, W9_TIP)
+    assert steps[1]["commit"].startswith(W9_HOLDER) and steps[3]["commit"].startswith(W9_RUNS_AT)
+    assert report["observations"] == [W9_TIP] and report["observation_problems"] == []
+    # The commit of observations changes no word and no count of the holder under it.
+    under = ev.status(ROOT, steps[1]["commit"])
+    assert under["ok"] and _words(under) == _words(report)
+    for kind in ev.RUNNABLE:
+        counting = report["kinds"][kind]["counting"]
+        assert counting, kind
+        named = {report["kinds"][kind]["records"][p]["relation"]["commit"] for p in counting}
+        assert steps[3]["commit"] in named, kind
+    fresh = report["kinds"]["repro-fresh"]
+    assert len(fresh["counting"]) == 1
+    rel = fresh["records"][fresh["counting"][0]]["relation"]
+    assert rel["class"] == "evidence-only" and rel["observations_moved"] == []
+    assert W9_TIP[:7] in (ROOT / "docs" / "RELEASE.md").read_text()

@@ -527,6 +527,43 @@ left out of every comparison, as `content_sha256` leaves them out.
 `tests/test_release_evidence.py` holds this. Any other commit after H2 makes the report
 of the clone `stale` and unmakes the holder, and both say so.
 
+**After a commit of observations (D201, D214).** `scripts/post_holder_record.py` records
+the hosted run at a holder in a commit on top of it that adds one file under
+`artifacts/release/observations/<the commit the holder releases>/`, and the holder's rule
+walks over that commit: the tip is a holder still. The walk here now takes the holder's
+word for it (`release_holder.release_commit` and `holders_of`, not a rule of its own):
+such a commit is printed with the role `observation`, and that one folder is left out of
+every comparison at a ref that releases the commit it is named for, as `content_sha256`
+leaves it out. So no word, count or verdict changes between a holder and a commit of
+observations on top of it. Three things keep this from being a hole:
+
+- only the folder named for the commit the ref releases is left out. A file under the
+  folder of any other commit is work, as it is for the holder, and makes the report of
+  the clone `stale`; so is a commit that adds an observation and changes anything else;
+- observations with no commit of the two release records under them make no holder;
+- since the folder is outside the comparison, what it holds is checked instead: the
+  status runs the checks of `scripts/post_holder_record.py` (the files, then the
+  history) on the folder and exits 1, naming each problem, when one fails: a file that
+  is not a record, a record changed after it was committed, a record taken out.
+
+An observation made between H1 and E (the hosted run at H1 ended before the records were
+committed) is, from E on, content of the release. A record of H1 is then `evidence-only`
+at H2 with the observation's path among those listed, and only for a file with a
+record's name in the folder of a commit that a holder in the ref's own chain releases;
+`run`'s note of the tree and `commit` treat H1 and the commit of observations on it as
+one tree. The status reads git and no network: whether an observation is what the host
+holds is `make post-holder-live`'s to say.
+
+Until D214 the walk did not know these commits. At `3dfca81`, the wave-9 tip (the second
+holder `97ef80e` and one commit of observations), `make release-evidence-status` said
+`is not a holder`, called the report of the clone `stale` for the one observation file,
+and exited 1, while `release_holder.py status` and `verify` passed there; `plan` placed
+that tip at C. Both now say what the holder says, and `tests/test_release_evidence.py`
+holds the status to that commit. The walk also took a commit that changed only a file
+that registers a record (one line of the log) for a commit of evidence, and so named a
+commit before `d56382e` as the last commit of work at that tip; a commit of evidence now
+needs a record of a run in it.
+
 **A record that holds says what its verdict says.** A `failed` report that holds is a
 failed report of this tree: the status names it and exits 1. Exit 0 needs a holder and,
 for each of the three kinds, a record that holds and passed. A report says which steps
@@ -556,8 +593,9 @@ What it does not do: the registration (the generated tables of `docs/REPRODUCE.m
 names in `tests/test_repro_record.py`, the entry in the log) is written by hand between
 `collect` and `commit`; whether a record's content is true is for the record's own tests;
 the pass rule of the dataset profile here is the run's own flags, and whether the record
-agrees with itself is `make dataset-tests-profile-check`'s. The order has been run on a
-toy repository by the tests and not yet on this one: no run was made for D202.
+agrees with itself is `make dataset-tests-profile-check`'s. No run was made for D202
+itself, which ran the order on a toy repository by the tests; D213 walked it on this
+repository for the first time.
 
 At `2e8523e`, the wave-8 tip, the status exits 1: of the records on file none of the
 reports of a clone and not the dataset profile hold, and three rig records are
