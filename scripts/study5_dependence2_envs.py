@@ -103,6 +103,8 @@ KERNELS = kern.OUT
 D145 = "artifacts/robustness/study5-dependence-sensitivity.json"
 SETASIDE = "artifacts/robustness/study5-dependence-setaside.json"
 LOCAL = "local"
+# This tree's code: where `round` is read. An environment kept under the tree is not it.
+OURS = (str(ROOT / "scripts") + os.sep, str(ROOT / "src") + os.sep)
 NEAREST = 5
 U = 2.0**-52
 THREADS = ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "OMP_NUM_THREADS", "BLIS_NUM_THREADS")
@@ -341,7 +343,7 @@ def _rounded(make) -> tuple[dict, dict]:
         m
         for m in list(sys.modules.values())
         if m is not sys.modules[__name__]
-        and str(getattr(m, "__file__", None) or "").startswith(str(ROOT))
+        and str(getattr(m, "__file__", None) or "").startswith(OURS)
         and "round" not in vars(m)
     ]
     for m in mine:
@@ -350,7 +352,7 @@ def _rounded(make) -> tuple[dict, dict]:
         out = make()
     finally:
         for m in mine:
-            del m.round
+            vars(m).pop("round", None)
     bits = hashlib.sha256()
     for _, digits, x in seen:
         bits.update(struct.pack("<id", digits, x))
