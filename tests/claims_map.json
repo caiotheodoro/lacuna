@@ -1338,6 +1338,278 @@
         "spearman_rho"
       ],
       "transform": "abs"
+    },
+    {
+      "context": "primary count and rates ([[333]] actions",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "study5",
+        "world",
+        "n"
+      ]
+    },
+    {
+      "context": "333 actions, [[0.832]] and",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "study5",
+        "world",
+        "p_logs"
+      ]
+    },
+    {
+      "context": "0.832 and [[0.6028]])",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "study5",
+        "world",
+        "p_state"
+      ]
+    },
+    {
+      "context": "plain profile interval covers [[0.9472]], under",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "study5",
+        "exact",
+        "phi_1",
+        "ll_sa_hom",
+        "coverage"
+      ]
+    },
+    {
+      "context": "under its nominal [[0.95]], and",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "nominal"
+      ]
+    },
+    {
+      "context": "median dispersion, [[1.7358]], it",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "study5",
+        "world",
+        "phi_median"
+      ]
+    },
+    {
+      "context": "it covers [[0.9893]]. All",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "study5",
+        "exact",
+        "phi_median",
+        "ll_sa_hom",
+        "coverage"
+      ]
+    },
+    {
+      "context": "All [[277]] runs had a dispersion",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "study5",
+        "world",
+        "observed",
+        "ll_sa_hom",
+        "runs"
+      ]
+    },
+    {
+      "context": "`ll_sa_hom`'s [[269]] of 277",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "study5",
+        "world",
+        "observed",
+        "ll_sa_hom",
+        "covered"
+      ]
+    },
+    {
+      "context": "269 of [[277]] (0.9711)",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "study5",
+        "world",
+        "observed",
+        "ll_sa_hom",
+        "runs"
+      ]
+    },
+    {
+      "context": "269 of 277 ([[0.9711]])",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "study5",
+        "world",
+        "observed",
+        "ll_sa_hom",
+        "coverage"
+      ]
+    },
+    {
+      "context": "not an interval at [[0.95]] doing better",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "nominal"
+      ]
+    },
+    {
+      "context": "under nominal at all [[154]] true counts",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "curve",
+        "summary",
+        "ll_sa_hom",
+        "below_nominal"
+      ]
+    },
+    {
+      "context": "true counts from [[10]] to 400",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "curve",
+        "counts",
+        0
+      ]
+    },
+    {
+      "context": "from 10 to [[400]] and under",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "curve",
+        "counts",
+        1
+      ]
+    },
+    {
+      "context": "under the [[0.90]] bar at",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "bar"
+      ]
+    },
+    {
+      "context": "bar at [[16]] of them",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "curve",
+        "summary",
+        "ll_sa_hom",
+        "below_the_bar"
+      ]
+    },
+    {
+      "context": "of them (lowest [[0.8649]], at",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "curve",
+        "summary",
+        "ll_sa_hom",
+        "min"
+      ]
+    },
+    {
+      "context": "lowest 0.8649, at [[10]])",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "curve",
+        "summary",
+        "ll_sa_hom",
+        "min_at",
+        "n"
+      ]
+    },
+    {
+      "context": "a grid of [[125]] counts and rates",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "grid",
+        "summary",
+        "ll_sa_hom",
+        "cells"
+      ]
+    },
+    {
+      "context": "under nominal in [[113]] cells",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "grid",
+        "summary",
+        "ll_sa_hom",
+        "below_nominal"
+      ]
+    },
+    {
+      "context": "under the bar in [[26]] (lowest",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "grid",
+        "summary",
+        "ll_sa_hom",
+        "below_the_bar"
+      ]
+    },
+    {
+      "context": "in 26 (lowest [[0.7111]], at",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "grid",
+        "summary",
+        "ll_sa_hom",
+        "min"
+      ]
+    },
+    {
+      "context": "actions and rates [[0.95]] and 0.2",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "grid",
+        "summary",
+        "ll_sa_hom",
+        "min_at",
+        "p_logs"
+      ]
+    },
+    {
+      "context": "rates 0.95 and [[0.2]])",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "grid",
+        "summary",
+        "ll_sa_hom",
+        "min_at",
+        "p_state"
+      ]
+    },
+    {
+      "context": "`l0_auditor_copies_trace` ([[0.8835]], where",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "sim_anchor",
+        0,
+        "exact",
+        "coverage"
+      ]
+    },
+    {
+      "context": "where the [[500]]-draw sweep",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "sim_anchor",
+        0,
+        "reps"
+      ]
+    },
+    {
+      "context": "sweep printed [[0.908]])",
+      "source": "artifacts/robustness/two-list-exact-coverage.json",
+      "path": [
+        "sim_anchor",
+        0,
+        "simulated_coverage"
+      ]
     }
   ],
   "paper_abstract": {

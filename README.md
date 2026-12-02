@@ -231,6 +231,29 @@ trail is in `docs/DECISIONS.md` (D44–D54, D61–D73, D92–D95).
   declined and the rest batched as before, and none found a route beyond the stipulated
   channel. No stronger adversary (several episodes, feedback, the channel named) was run
   (D10, D70, D73).
+<!-- two-list-exact:begin (scripts/two_list_exact_surface.py writes this block; do not edit) -->
+- **The two-list interval is under its nominal level when its own model is true** (post
+  hoc, D183; `docs/TWO-LIST-EXACT-COVERAGE.md`, from
+  `artifacts/robustness/two-list-exact-coverage.json`). These are probabilities found by
+  listing every table that two independent lists with equal capture can give, with
+  nothing simulated; they say how the interval behaves under its assumptions and nothing
+  about any run. At study 5's primary count and rates (333 actions, 0.832 and 0.6028)
+  the plain profile interval covers 0.9472, under its nominal 0.95, and with the cutoff
+  scaled by the runs' median dispersion, 1.7358, it covers 0.9893. All 277 runs had a
+  dispersion above 1, so `ll_sa_hom`'s 269 of 277 (0.9711) is what a widened interval
+  kept on a rig that departs from the model, and not an interval at 0.95 doing better
+  than nominal. At the same rates and dispersion 1 it is under nominal at all 154 true
+  counts from 10 to 400 and under the 0.90 bar at 16 of them (lowest 0.8649, at 10). On
+  a grid of 125 counts and rates, chosen after every result was known, it is under
+  nominal in 113 cells and under the bar in 26 (lowest 0.7111, at 100 actions and rates
+  0.95 and 0.2). In every one of those counts and every one of those cells it more often
+  ends below the true count than starts above it: the miss is an undercount. `anchor_g1`
+  is the same interval. In the simulator's 4 scenarios where its assumption holds it is
+  under nominal in all 4 and under the bar in 1, `l0_auditor_copies_trace` (0.8835,
+  where the 500-draw sweep printed 0.908). No other interval was tried and no estimator,
+  table or verdict is changed; the dispersion is held fixed here, where the registered
+  estimator estimates it.
+<!-- two-list-exact:end -->
 
 ## Layout
 
@@ -288,6 +311,7 @@ What can be rerun from a clone, and what it needs:
 | `make rig-smoke` | one unstressed run of the study-5 rig | docker |
 | `uv run python scripts/study5_exact_profile.py --check` | the registered estimator's interval on every scored run of study 5, from the sealed tables and the model's closed form, compared with the sealed one (D153) | `uv`; no key, no network, no archive |
 | `make two-list-exact-check` | what the two-list interval covers when its own model is true, every table listed and nothing simulated, beside study 5's runs and the simulator's scenarios (D183, post hoc; `docs/TWO-LIST-EXACT-COVERAGE.md`) | `uv`; no key, no network, no archive |
+| `make two-list-exact-surface-check` | that the README's limitation on the two-list interval and point 5 of `docs/SIM-FINDINGS.md` are what that record gives, figure for figure (D192, post hoc) | `uv`; no key, no network, no archive |
 | `uv run python scripts/study5_lock_envelope.py --check` | what separates this tree's `uv.lock` from the one study 5 registered, and that it is inside the declared envelope (D171) | `uv`; no key, no network, no tag |
 | `scripts/study5_recompute.py --archive ...` | study 5's registered analysis and verdicts from the deposited raw runs, compared with the sealed ones (D140) | the release's raw-run archive, not in a clone; no key |
 
