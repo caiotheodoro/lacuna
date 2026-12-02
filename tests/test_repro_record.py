@@ -98,7 +98,12 @@ RIG_RECORDS = sorted(p.name for p in FIXTURES.glob("rig_smoke*.json"))
 
 def test_the_rig_records_on_file_are_the_ones_the_documents_name():
     # docs/REPRODUCE.md names each by its file; a record added or removed is named there.
-    assert RIG_RECORDS == ["rig_smoke.json", "rig_smoke_61f205b.json", "rig_smoke_ef56b0e.json"]
+    assert RIG_RECORDS == [
+        "rig_smoke.json",
+        "rig_smoke_61f205b.json",
+        "rig_smoke_7e63ea4.json",
+        "rig_smoke_ef56b0e.json",
+    ]
     text = (ROOT / "docs" / "REPRODUCE.md").read_text()
     for name in RIG_RECORDS:
         rec = _load(name)
@@ -202,6 +207,105 @@ def test_the_records_of_the_two_integrated_tips_ran_one_set_of_containers():
     for key in ("source_sha256", "driver_sha256", "configs", "images", "params", "headline"):
         assert a[key] == b[key], key
     assert a["lock_sha256"] != b["lock_sha256"]
+
+
+def test_the_record_of_the_wave_6_tip_ran_what_the_one_of_the_wave_5_tip_ran():
+    # What D178 says: between the two tips nothing a run hashes moved, the lock file
+    # included, and the image built and the counts printed are the same.
+    a, b = _load("rig_smoke_61f205b.json"), _load("rig_smoke_7e63ea4.json")
+    assert a["commit"] != b["commit"]
+    keys = ("source_sha256", "driver_sha256", "lock_sha256", "configs", "images", "params")
+    for key in (*keys, "headline", "integrity", "agent_exit_codes"):
+        assert a[key] == b[key], key
+
+
+def test_a_failed_run_is_read_as_failed_and_a_passed_one_is_refused():
+    failed = "Traceback\nRuntimeError: x\nCommand exited with non-zero status 2\n"
+    failed += "\tUser time (seconds): 3.5\n"
+    failed += "\tElapsed (wall clock) time (h:mm:ss or m:ss): 6:00.00\n\tExit status: 2\n"
+    assert rr.rig_failure_from_log(failed) == {
+        "command": "make rig-smoke",
+        "exit_status": 2,
+        "gnu_time": {"elapsed_wall_clock": "6:00.00", "user_seconds": 3.5},
+    }
+    for passed in (
+        failed.replace("Exit status: 2", "Exit status: 0"),
+        ' "integrity": "ok"\n' + failed,
+        failed.replace("Elapsed (wall clock)", "Elapsed"),
+        failed.replace("\tExit status: 2\n", ""),
+    ):
+        with pytest.raises(SystemExit):
+            rr.rig_failure_from_log(passed)
+    # And the passing reader refuses the failed log: one log is one or the other.
+    with pytest.raises(SystemExit):
+        rr.rig_timing_from_log(failed)
+
+
+def test_a_failed_run_is_written_from_its_own_files_and_never_among_the_records(tmp_path):
+    run, log = tmp_path / "smoke", tmp_path / "smoke.log"
+    run.mkdir()
+    manifest = {
+        "commit": "c" * 40,
+        "dirty": False,
+        **rr.rig_tree(),
+        "images": {"kernel": "sha256:x"},
+        "params": {"condition": "none"},
+        "warmup_s": {"agent-a": 0.5},
+    }
+    (run / "manifest.json").write_text(json.dumps(manifest))
+    problems = {"ok": False, "problems": ["the run driver stopped: RuntimeError: x"]}
+    (run / "events.json").write_text(json.dumps({"integrity": problems}))
+    home = "/" + "home" + "/"  # a traceback's path, as a failed run's log holds one
+    log.write_text(
+        f'File "{home}someone/scripts/rig_run.py", line 1\n'
+        "\tElapsed (wall clock) time (h:mm:ss or m:ss): 1:00.00\n\tExit status: 2\n"
+    )
+    rec = rr.rig_failed_record(run, "a note", log)
+    assert rec["integrity"] == problems and rec["timing"]["exit_status"] == 2
+    assert rec["reached_the_start"] is False and rec["summary_written"] is False
+    assert "headline" not in rec and "agent_exit_codes" not in rec
+    assert "/home/" not in json.dumps(rec)  # the traceback's paths are not kept
+    # The status compares it with the tree as it would a record; it is not given one.
+    assert rr.rig_status(rec)["ran_this_tree"] is True
+    assert not any(name.startswith("rig_failed") for name in rr.rig_records())
+    # A run whose integrity check is ok is not a failed run, whatever the log says.
+    (run / "events.json").write_text(json.dumps({"integrity": {"ok": True, "problems": []}}))
+    with pytest.raises(SystemExit):
+        rr.rig_failed_record(run, None, log)
+    # The command writes only under the failed name.
+    with pytest.raises(SystemExit):
+        rr.main(["rig-failed", "--run", str(run), "--log", str(log), "--out", "rig_smoke_x.json"])
+
+
+FAILED_RUNS = sorted(p.name for p in FIXTURES.glob("rig_failed_*.json"))
+
+
+def test_the_failed_runs_on_file_are_the_ones_the_documents_name():
+    assert FAILED_RUNS == ["rig_failed_7e63ea4.json"]
+    text = (ROOT / "docs" / "REPRODUCE.md").read_text()
+    for name in FAILED_RUNS:
+        rec = _load(name)
+        row = next(ln for ln in text.splitlines() if f"`tests/fixtures/repro/{name}`" in ln)
+        assert "`make rig-smoke`" in row and f"`{rec['commit'][:7]}`" in row, name
+        assert "did not pass" in row, name
+
+
+def test_the_failed_attempt_at_the_wave_6_tip_is_of_the_inputs_that_then_passed():
+    # D178: the first attempt stopped before its start, the second passed, and nothing
+    # a run hashes differs between them. So the failure is not of a changed input.
+    failed, passed = _load("rig_failed_7e63ea4.json"), _load("rig_smoke_7e63ea4.json")
+    keys = ("commit", "source_sha256", "driver_sha256", "lock_sha256", "configs", "images")
+    for key in (*keys, "params", "source_worktree_dirty"):
+        assert failed[key] == passed[key], key
+    assert failed["integrity"]["ok"] is False and len(failed["integrity"]["problems"]) == 1
+    assert "originators were not up before the start" in failed["integrity"]["problems"][0]
+    # It stopped before any session: no start, no summary, so no count to report.
+    assert failed["reached_the_start"] is False and failed["summary_written"] is False
+    assert "headline" not in failed
+    assert failed["timing"]["command"] == "make rig-smoke"
+    assert failed["timing"]["exit_status"] != 0
+    assert "rig_failed_7e63ea4.json" in passed["note"]
+    assert "rig_smoke_7e63ea4.json" in failed["note"]
 
 
 def test_the_record_target_refuses_an_uncommitted_change_and_keeps_no_failed_run():

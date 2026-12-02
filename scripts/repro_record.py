@@ -16,6 +16,14 @@ rerun of each gave on the machine that made it, read from the rerun's own files:
                prints and the integrity check. With --log (the output of the target
                under GNU `time -v`) the record also says how long that run took:
                wall-clock on that machine, most of it waiting, not effort
+    rig-failed a run of `make rig-smoke` that did not pass, read from what it left: the
+               commit, the hashes and images of its manifest, the problems its
+               integrity check names and GNU `time -v`'s report. Refuses a log that
+               shows a pass, and a run directory whose integrity check is ok. Written
+               as `rig_failed_*.json`, which `rig-status` does not read: a failed run
+               is not a record that the rig ran. `make rig-smoke-record` writes none
+               of these; the command is run by hand on the run directory and log the
+               failed target leaves (D178)
     rig-status for each rig-smoke record under tests/fixtures/repro, whether the four
                things the run's manifest hashes are the ones this tree holds, and where
                each sits. Two go into the containers: the source the image is built
@@ -40,6 +48,8 @@ Usage: uv run python scripts/repro_record.py sim --rerun FILE [--timing FILE | -
                                                    [--note TEXT] [--out FILE]
        uv run python scripts/repro_record.py rig-smoke [--run DIR] [--log FILE] [--note TEXT]
                                                          [--out FILE]
+       uv run python scripts/repro_record.py rig-failed --log FILE --out FILE [--run DIR]
+                                                          [--note TEXT]
        uv run python scripts/repro_record.py rig-status
 """
 
@@ -282,6 +292,50 @@ def rig_record(run: Path, note: str | None, log: Path | None = None) -> dict:
     }
 
 
+def rig_failure_from_log(text: str) -> dict:
+    """What GNU `time -v` said of one `make rig-smoke` that did not pass. A log with the
+    target's 'integrity: ok' line or exit status 0 is refused: that run has a record."""
+    if re.search(r'^ "integrity": "ok"$', text, re.M):
+        raise SystemExit("the log holds the target's 'integrity: ok' line: not a failed run")
+    status = re.search(r"^\s*Exit status: ([0-9]+)$", text, re.M)
+    if not status or int(status.group(1)) == 0:
+        raise SystemExit("the log does not hold a non-zero GNU time 'Exit status' line")
+    gnu = gnu_time(text)
+    if "elapsed_wall_clock" not in gnu:
+        raise SystemExit("the log does not hold GNU time's elapsed line")
+    return {"command": "make rig-smoke", "exit_status": int(status.group(1)), "gnu_time": gnu}
+
+
+def rig_failed_record(run: Path, note: str | None, log: Path) -> dict:
+    """A failed run, from its own files. The log's traceback is not kept (it names paths
+    of the machine); the problems are the ones the driver wrote to events.json."""
+    took = rig_failure_from_log(log.read_text())
+    manifest = json.loads((run / "manifest.json").read_text())
+    events = json.loads((run / "events.json").read_text())
+    if events["integrity"]["ok"] or not events["integrity"]["problems"]:
+        raise SystemExit("the run's integrity check is ok or names no problem: not a failed run")
+    return {
+        "about": "Written by scripts/repro_record.py rig-failed from one run of "
+        "`make rig-smoke` that did not pass. Not a record that the rig ran, not a "
+        "measurement, not an artifact; `rig-status` does not read it.",
+        "commit": manifest["commit"],
+        "source_worktree_dirty": manifest["dirty"],
+        "machine": {"system": platform.system(), "machine": platform.machine()},
+        "note": note,
+        "configs": manifest["configs"],
+        "source_sha256": manifest["source_sha256"],
+        "driver_sha256": manifest["driver_sha256"],
+        "lock_sha256": manifest["lock_sha256"],
+        "images": manifest["images"],
+        "params": manifest["params"],
+        "warmup_s": manifest["warmup_s"],
+        "integrity": events["integrity"],
+        "reached_the_start": "started_unix" in events,
+        "summary_written": (run / "summary.json").exists(),
+        "timing": took,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="what", required=True)
@@ -297,13 +351,22 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--log", type=Path, help="the target's output under GNU `time -v`")
     r.add_argument("--note")
     r.add_argument("--out", type=Path, default=FIXTURES / "rig_smoke.json")
+    f = sub.add_parser("rig-failed")
+    f.add_argument("--run", type=Path, default=ROOT / "artifacts" / "rig" / "runs" / "smoke")
+    f.add_argument("--log", type=Path, required=True, help="the failed target's output")
+    f.add_argument("--note")
+    f.add_argument("--out", type=Path, required=True)
     sub.add_parser("rig-status")
     args = ap.parse_args(argv)
     if args.what == "rig-status":
         report = rig_status_report(rig_records(), rig_tree(), head())
         print(json.dumps(report, indent=1))
         return 0 if report["a_record_ran_this_tree"] else 1
-    if args.what == "sim":
+    if args.what == "rig-failed":
+        if not args.out.name.startswith("rig_failed_"):
+            raise SystemExit("a failed run is written as rig_failed_*.json, not among the records")
+        record = rig_failed_record(args.run, args.note, args.log)
+    elif args.what == "sim":
         record = sim_record(args.rerun, args.timing, args.log, args.note)
     else:
         record = rig_record(args.run, args.note, args.log)
