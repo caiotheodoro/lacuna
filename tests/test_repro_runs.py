@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -286,3 +287,28 @@ def test_a_report_of_a_run_taken_up_again_says_so_in_both_tables():
     # No report on record was made that way; one that is says so in its own text.
     for _name, report in rr.reports():
         assert ("resumed" in report) == any(s.get("carried") for s in report["steps"])
+
+
+def test_the_unfinished_run_at_the_wave_7_tip_is_kept_and_is_not_a_report():
+    """D187: `test` failed on the two release-holder tests; `repro-headline` had not ended."""
+    path = rr.FIXTURES / "unfinished_lanes_f00de30.json"
+    record = json.loads(path.read_text())
+    assert path.name not in [name for name, _ in rr.reports()]
+    assert record["commit"].startswith("f00de30") and record["verdict"] == "unfinished"
+    assert record["pending"] == ["repro-headline"] and record["not_requested"] == ["dataset"]
+    by = {s["step"]: s for s in record["steps"]}
+    assert [n for n, s in by.items() if s["status"] != "passed"] == ["test"]
+    test = by["test"]
+    assert test["status"] == "failed" and "signal" not in test
+    marks = test["pytest"]
+    assert (
+        sorted(i.split("::")[0] for i in marks["failed_ids"])
+        == ["tests/test_release_manifest.py"] * 2
+    )
+    assert marks["failure_marks"] == 2 == len(marks["failed_ids"])
+    # The fault D187 names: two lines of the failure section were counted as E marks.
+    last = [ln for ln in test["output_tail"] if " passed" in ln and " failed" in ln][-1]
+    ran = sum(int(n) for n, w in re.findall(r"(\d+) (failed|passed|skipped)", last))
+    assert marks["error_marks"] == 2 and marks["marks"] == ran + 2
+    assert marks["failure_positions"][2:] == [ran, ran + 1]
+    assert "/home/" not in path.read_text()

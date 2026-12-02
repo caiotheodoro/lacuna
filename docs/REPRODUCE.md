@@ -215,6 +215,32 @@ step was running, its `not_requested` steps were not asked for), and
 were killed by SIGTERM, with the output tails removed. D185 says what each establishes
 and the command that would finish the run.
 
+### The wave-7 tip `f00de30`: no report yet, and `test` failed (D187)
+
+`tests/fixtures/repro/unfinished_lanes_f00de30.json` is the state file of a `--lanes`
+run at `f00de30` (Python 3.11, the dataset step not asked for), copied as the script
+last wrote it while `repro-headline` was still running. It is not a report and has no
+row in the tables. The nine steps of the build lane passed with nothing changed. `test`
+ended and **failed**: the two tests of `tests/test_release_manifest.py` that hold the
+tip to its release holder, which `f00de30` is not (D186), and no other. The count and
+the ids are in the record's `output_tail`. `repro-headline` is pending: the record says
+nothing of it. A `--lanes` run with `test` failed cannot end `reproduced`, whatever
+`repro-headline` gives. The record's `pytest` object counts two `E` marks at positions
+2141 and 2142 that are not marks: they are two lines of pytest's failure section, read
+by the script as it was at `94ada77`, and corrected after. D187 says how the run was
+made, including that one lane was paused while another ran. It is preliminary: a run at
+the head the integration ends on is still to be made, and this one says nothing of any
+commit after `f00de30`.
+
+### The 13 failure marks of the stopped run at `7e63ea4` (D187)
+
+`tests/fixtures/repro/stopped_marks_7e63ea4.json`, written by
+`scripts/stopped_marks.py` and held by `tests/test_stopped_marks.py`, bounds them from
+the three numbers the record kept and the collection of `7e63ea4`: the tail that was
+removed was the whole of what `make test` printed, and the marks were among the tests
+at positions 0 to 935 of that collection, whose files it lists. It names no test. D187
+says what else is known and that the cause is not established.
+
 ### The reports beside one another (D185)
 
 Written by `scripts/repro_runs.py` from the same reports, and held by the same test.
