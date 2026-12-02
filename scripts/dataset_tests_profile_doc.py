@@ -16,10 +16,18 @@ there, and does not change these lines, so a merge that touches an input does no
 `make test`. Whether the tree's inputs are still the record's is a separate question with
 its own answer: `make dataset-tests-profile-check` fails on a changed input and names it.
 
+Each run's wall time is read by the record's own verdict on quiet (D179): quiet enough,
+it is the phase's on that machine; not quiet enough and inside the publisher's limit, it
+is an upper bound and the limit held; not quiet enough and outside, it says nothing about
+the tests. The lines say which, from the record.
+
 `timeout_analysis` is arithmetic on the record: how much of the publisher's limit the
 phase used, how far it was slowed against the processor seconds of its longest share,
 and how much slowing the limit would bear. It measures nothing and predicts nothing about
-another machine. This script reads; `scripts/dataset_tests_profile.py` measures, and is
+another machine. `other_share_counts` deals the record's rows again to other counts of
+shares, as the publisher deals tests, and gives the processor seconds of the fullest
+share: no such run was made, and its docstring says which of the two runs' rows bound
+what. This script reads; `scripts/dataset_tests_profile.py` measures, and is
 not edited to change a sentence: it is one of the files the record holds a hash of.
 
 Usage: uv run python scripts/dataset_tests_profile_doc.py [--check | --analysis]
@@ -144,6 +152,56 @@ def run_analysis(run: dict, default: int) -> dict:
     }
 
 
+# The counts of shares the rows are dealt to again, beside the machine's processors.
+DEALT_AGAIN = (1, 2, 4, 8)
+
+
+def _greatest_share_cpu(run: dict, count: int) -> float:
+    """Processor seconds of the fullest share, had the run's rows been dealt to `count`."""
+    cpu = [0.0] * count
+    for p, row in enumerate(run["per_test"].values()):
+        cpu[p % count] += row.get("cpu_s", 0.0)
+    return round(max(cpu), 1)
+
+
+def other_share_counts(body: dict) -> list[dict]:
+    """The run's rows dealt again to other counts of shares, as the publisher deals them.
+
+    Arithmetic on rows that were measured in the record's own count of shares: no run in
+    another count was made. The memo is kept by each pytest process for itself, so the
+    rows of `runs.memo` hold what a test cost after the tests before it in the same
+    process had filled the memo; dealt to more processes, a share would do again some of
+    what one process did once, and the figure from those rows is then too small. The rows
+    of `runs.no_memo` reuse nothing, so a test's processor seconds there do not depend on
+    which process ran it or what ran before, and the figure from them is not too small
+    for a run with the memo, so long as the memo only ever saves work. One thing is left
+    out of both: what a process sets up once for all its tests (a clean build) is in the
+    row of the test that first asked for it, and every further share pays it again.
+    """
+    runs = body["runs"]
+    memo, no_memo, default = runs["memo"], runs.get("no_memo"), body["default_timeout_s"]
+    counts = sorted({*DEALT_AGAIN, body["machine"]["cpus"], memo["shards"]})
+    out = []
+    for count in counts:
+        if count > memo["collected"]:
+            continue
+        row = {
+            "shares": count,
+            "run_in_the_record": count == memo["shards"],
+            "memo_rows_greatest_share_cpu_s": _greatest_share_cpu(memo, count),
+            "no_memo_rows_greatest_share_cpu_s": None,
+            "limit_over_collection_plus_no_memo_rows": None,
+        }
+        if no_memo:
+            most = _greatest_share_cpu(no_memo, count)
+            row["no_memo_rows_greatest_share_cpu_s"] = most
+            row["limit_over_collection_plus_no_memo_rows"] = round(
+                default / (no_memo["collect_wall_s"] + most), 2
+            )
+        out.append(row)
+    return out
+
+
 def timeout_analysis(body: dict) -> dict:
     default = body["default_timeout_s"]
     runs = body["runs"]
@@ -151,6 +209,7 @@ def timeout_analysis(body: dict) -> dict:
         "what": "arithmetic on the record; nothing is measured here",
         "memo": run_analysis(runs["memo"], default),
         "no_memo": run_analysis(runs["no_memo"], default) if runs.get("no_memo") else None,
+        "other_share_counts": other_share_counts(body),
     }
 
 
@@ -162,6 +221,47 @@ def _analysis_row(name: str, a: dict) -> str:
         f"| {a['critical_cpu_s']} | {a['slowdown']} | {a['slowdown_the_limit_bears']} "
         f"| {a['one_process_cpu_s']}, {a['one_process_share_of_the_limit']:.1%} of the limit |"
     )
+
+
+def _other_counts_lines(rows: list[dict], compared: bool) -> list[str]:
+    def cell(value) -> str:
+        return "not run" if value is None else str(value)
+
+    out = [
+        "Other counts of shares, not run: the rows of the record dealt again by position, "
+        "as the publisher deals them, and the processor seconds of the fullest share.",
+        "",
+        "| Shares | With the memo's rows | Without the memo's rows | Limit over collection "
+        "plus the second |",
+        "|---|---|---|---|",
+    ]
+    out += [
+        f"| {r['shares']}{' (the record)' if r['run_in_the_record'] else ''} "
+        f"| {r['memo_rows_greatest_share_cpu_s']} "
+        f"| {cell(r['no_memo_rows_greatest_share_cpu_s'])} "
+        f"| {cell(r['limit_over_collection_plus_no_memo_rows'])} |"
+        for r in rows
+    ]
+    out += [
+        "",
+        "Read: each pytest process keeps the memo for itself. The first column is from rows "
+        "in which a test found what the tests before it in its process had left, so for a "
+        "count greater than the record's it is less than such a share would use. "
+        + (
+            "The second is from rows that reuse no answer, where what a test costs depends "
+            "little on which process runs it. What a process sets up once for all its tests "
+            "(its own clean build) is charged in the rows to the test that first asked for "
+            "it, and every further share pays it again; that is not added here. With that "
+            "set aside, a share with the memo would use no more, so long as the memo only "
+            "saves work, and the last column is how far such a share could be slowed before "
+            "the limit. None of these counts but the record's was run, and no wall time is "
+            "given for them."
+            if compared
+            else "The record has no run without the memo, so it gives nothing that such a "
+            "share would not exceed."
+        ),
+    ]
+    return out
 
 
 def _analysis_lines(body: dict) -> list[str]:
@@ -194,8 +294,13 @@ def _analysis_lines(body: dict) -> list[str]:
             if fits
             else "So this run was outside the limit."
         )
-        + " The shares are dealt by count, not by time, and the two columns of shares "
-        "show how uneven that left them. The last column is what one process would have "
+        + (
+            " One share ran every test, so the two columns of shares are the whole run's."
+            if memo["shares"] == 1
+            else " The shares are dealt by count, not by time, and the two columns of "
+            "shares show how uneven that left them."
+        )
+        + " The last column is what one process would have "
         "to spend, as the publisher ran the tests before D141"
         + (
             "; without the memo, which is how they then ran, that is "
@@ -206,6 +311,8 @@ def _analysis_lines(body: dict) -> list[str]:
             if analysis["no_memo"]
             else "."
         ),
+        "",
+        *_other_counts_lines(analysis["other_share_counts"], bool(analysis["no_memo"])),
     ]
     return out
 
@@ -254,6 +361,12 @@ def lines(body: dict) -> list[str]:
         f"`{body['commit']}`, CPython {body['python']}, {machine['system']} {machine['arch']}, "
         f"{machine['cpus']} processors, by `scripts/dataset_tests_profile.py`"
         + (f", with {set_env}" if set_env else "")
+        + (
+            ". The count of shares is that variable's: without it the publisher takes the "
+            "count from the machine's processors, and no run in that count is in the record"
+            if env.get("LACUNA_DATASET_TESTS_SHARDS") is not None
+            else ""
+        )
         + ". One machine, one run of each kind, no repeat: the wall seconds are that "
         "machine's under the load shown, which includes whatever else it was running and "
         "the run's own processes, and are not a property of the tests.",
@@ -281,7 +394,9 @@ def lines(body: dict) -> list[str]:
             else f"the two runs DIFFER on {len(cmp['differing'])} tests"
         )
         out.append(
-            f"`runs.memo` is the phase as `make dataset` runs it; `runs.no_memo` is the same "
+            "`runs.memo` is the phase as `make dataset` runs it"
+            + (" with the variables above set" if set_env else "")
+            + "; `runs.no_memo` is the same "
             f"with the tests' memo off. Compared: {same}; the run without the memo used "
             f"{cmp['cpu_ratio_no_memo_over_memo']} times the processor seconds of the run "
             "with it."

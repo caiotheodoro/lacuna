@@ -1,13 +1,15 @@
 """The committed profile of the dataset tests, held to itself and to what is said of it.
 
 `artifacts/dataset_tests/profile.json` is a record of one commit on one machine
-(`scripts/dataset_tests_profile.py`, D141, D154, D178). Nothing here runs the dataset
+(`scripts/dataset_tests_profile.py`, D141, D154, D178, D179). Nothing here runs the dataset
 tests or needs the `dataset` dependency group, so `make validate` runs this file, and no
 test here is skipped for want of the record: a tree without it fails.
 
 - the record agrees with itself (`record_problems`): both runs passed every collected
   test, the shares add up, the totals are the rows' own, the comparison is what the rows
   give, the tree it was made at was a clean commit and stayed one;
+- each run's verdict on quiet is what its rows give under the rule the record names, and
+  the lines read each wall time by that verdict (D179);
 - the checker refuses each way the record could be made to say more than was seen;
 - the sentences on it in docs/REPRODUCE.md are generated from it, to the character, and
   the arithmetic on the limit in them is the record's.
@@ -76,13 +78,17 @@ def test_the_record_agrees_with_itself(body):
 
 
 def test_the_record_is_of_the_two_test_files_and_of_both_runs(body):
-    publish = _load("publish_dataset")
     memo = body["runs"]["memo"]
-    assert memo["tests"] == list(publish.TESTS)
     files = {nodeid.split("::", 1)[0] for nodeid in memo["per_test"]}
-    assert files == set(publish.TESTS)
+    assert files == set(memo["tests"])
     assert memo["ok"] is True and memo["passed"] + memo["skipped"] == memo["collected"]
-    assert body["default_timeout_s"] == publish.TESTS_TIMEOUT_S
+    # Against the tree's publisher only while the publisher is the file the record was
+    # made with: after a merge that edits it, the record is of another tree, which is
+    # `make dataset-tests-profile-check`'s to say and not this file's (D179).
+    if "scripts/publish_dataset.py" not in profile.moved_inputs(body):
+        publish = _load("publish_dataset")
+        assert memo["tests"] == list(publish.TESTS)
+        assert body["default_timeout_s"] == publish.TESTS_TIMEOUT_S
     # The committed record is the whole measurement, not the --memo-only one: the
     # comparison is what D141 said the artifact would hold.
     no_memo, cmp = body["runs"]["no_memo"], body["comparison"]
@@ -142,6 +148,11 @@ def _flip_the_limit(b):
     run["finished_inside_default_timeout"] = not run["finished_inside_default_timeout"]
 
 
+def _flip_quiet(b):
+    quiet = b["runs"]["memo"]["quiet"]
+    quiet["quiet_enough"] = not quiet["quiet_enough"]
+
+
 def _set(path: str, value):
     def change(b):
         *keys, last = path.split(".")
@@ -178,6 +189,33 @@ MUTATIONS = {
     "an input is not named": _set("inputs", {}),
     "the validator failed a check": _set("validator.failed", ["privacy"]),
     "another script wrote it": _set("written_by", "by hand"),
+    "a run is said quiet against its rows": _flip_quiet,
+    "the verdict on quiet is dropped": _set("runs.memo.quiet", None),
+    "the slowing is understated": _set("runs.no_memo.quiet.wall_over_cpu", 1.0),
+    "the rule on quiet is dropped": _set("quiet_rule", None),
+    "the rule on quiet is loosened after the run": _set("quiet_rule.max_wall_over_cpu", 1e6),
+    "the processes used less than their tests": _set("runs.memo.children_cpu_s", 0.0),
+    "the processes' processor seconds are dropped": _set("runs.no_memo.children_cpu_s", None),
+    "a wait is said to have found quiet above the load it wanted": _set(
+        "runs.memo.waited_for_quiet",
+        {
+            "asked_s": 60.0,
+            "waited_s": 1.0,
+            "load_1m_wanted": 2.0,
+            "load_1m_found": 9.0,
+            "found": True,
+        },
+    ),
+    "a wait gave up before the time it was given": _set(
+        "runs.memo.waited_for_quiet",
+        {
+            "asked_s": 60.0,
+            "waited_s": 1.0,
+            "load_1m_wanted": 2.0,
+            "load_1m_found": 9.0,
+            "found": False,
+        },
+    ),
     "the comparison is dropped": _set("comparison", None),
     "a reason for not running stands beside the run": _set("no_memo_not_run", "not run"),
 }
@@ -235,7 +273,7 @@ def test_the_profiler_runs_nothing_in_a_tree_that_is_not_a_clean_commit(monkeypa
     D168 lists a record that failed that way as the reason no profile was merged."""
     ran = []
     monkeypatch.setattr(profile, "validator_profile", lambda: ran.append("validator"))
-    monkeypatch.setattr(profile, "one_run", lambda no_memo: ran.append("tests"))
+    monkeypatch.setattr(profile, "one_run", lambda no_memo, **kw: ran.append("tests"))
     out = tmp_path / "profile.json"
     for stamp in ("abc1234-dirty", "unknown"):
         monkeypatch.setattr(profile.build_dataset, "git_commit", lambda stamp=stamp: stamp)
@@ -243,7 +281,7 @@ def test_the_profiler_runs_nothing_in_a_tree_that_is_not_a_clean_commit(monkeypa
     assert ran == [] and not out.exists()
 
 
-def _fake_run(no_memo: bool) -> dict:
+def _fake_run(no_memo: bool, wait_quiet_s: float | None = None) -> dict:
     row = {"outcome": "passed", "cpu_s": 1.0, "wall_s": 2.0}
     return {
         "ok": True,
@@ -278,10 +316,100 @@ def test_the_profiler_stops_before_the_tests_if_the_validator_fails_the_clean_bu
         "validator_profile",
         lambda: {"validate_cpu_s": 0.0, "failed": ["card regenerates"]},
     )
-    monkeypatch.setattr(profile, "one_run", lambda no_memo: ran.append("tests"))
+    monkeypatch.setattr(profile, "one_run", lambda no_memo, **kw: ran.append("tests"))
     out = tmp_path / "profile.json"
     assert profile.main(["--out", str(out)]) == 1
     assert ran == [] and not out.exists()
+
+
+def _rows(*pairs: tuple[float, float]) -> dict:
+    return {
+        "shards": 2,
+        "per_test": {str(i): {"cpu_s": c, "wall_s": w} for i, (c, w) in enumerate(pairs)},
+    }
+
+
+def test_quiet_enough_is_the_slowest_share_against_the_rule():
+    # Positions 0 and 2 are share 0, 1 and 3 are share 1: 20 over 10, and 9 over 6.
+    quiet = profile.quietness(_rows((4.0, 8.0), (2.0, 3.0), (6.0, 12.0), (4.0, 6.0)))
+    assert quiet["share_wall_over_cpu"] == {"least": 1.5, "greatest": 2.0}
+    assert quiet["wall_over_cpu"] == round(29.0 / 16.0, 2) and quiet["tests_wall_s"] == 29.0
+    assert quiet["max_wall_over_cpu"] == profile.QUIET_MAX_WALL_OVER_CPU == 2.0
+    assert quiet["quiet_enough"] is True
+    # One share slowed past the rule is enough, whatever the whole run's ratio is.
+    slowed = profile.quietness(_rows((4.0, 8.1), (2.0, 2.0), (6.0, 12.0), (4.0, 4.0)))
+    assert slowed["wall_over_cpu"] < 2.0 and slowed["quiet_enough"] is False
+    # The rule a record is judged by is the record's own, not a later constant.
+    assert profile.quietness(_rows((4.0, 8.1), (2.0, 2.0)), most=5.0)["quiet_enough"] is True
+    # Rows that cannot say are not quiet: no verdict, which the checker refuses.
+    assert profile.quietness({"shards": 2, "per_test": {}}) is None
+    assert profile.quietness(_rows((0.0, 1.0), (1.0, 1.0))) is None
+
+
+def test_the_committed_runs_verdicts_are_their_rows(body):
+    most = body["quiet_rule"]["max_wall_over_cpu"]
+    for name in ("memo", "no_memo"):
+        run = body["runs"][name]
+        assert run["quiet"] == profile.quietness(run, most), name
+        cpu = sum(row["cpu_s"] for row in run["per_test"].values())
+        wall = sum(row["wall_s"] for row in run["per_test"].values())
+        assert run["quiet"]["wall_over_cpu"] == round(wall / cpu, 2), name
+        # The processes' own processor seconds hold their tests' and what starts them.
+        assert run["children_cpu_s"] + 1.0 >= run["cpu_s"], name
+
+
+def test_waiting_for_quiet_stops_when_the_load_falls_or_the_time_is_up(monkeypatch):
+    monkeypatch.setattr(profile.publish, "_cpus", lambda: 8)
+    loads = iter([[30.0, 9.0, 9.0], [5.0, 9.0, 9.0], [1.9, 9.0, 9.0]])
+    slept = []
+    got = profile.wait_for_quiet(3600.0, sleep=slept.append, load=lambda: next(loads))
+    assert got["found"] is True and got["load_1m_found"] == 1.9 and len(slept) == 2
+    assert got["load_1m_wanted"] == 8 * profile.QUIET_START_LOAD_PER_CPU
+    gave_up = profile.wait_for_quiet(0.0, sleep=slept.append, load=lambda: [30.0, 9.0, 9.0])
+    assert gave_up["found"] is False and gave_up["load_1m_found"] == 30.0 and len(slept) == 2
+    # No load average to read (not every system has one) is not quiet.
+    assert profile.wait_for_quiet(0.0, sleep=slept.append, load=lambda: None)["found"] is False
+
+
+def test_require_quiet_runs_nothing_on_a_busy_machine(monkeypatch, tmp_path):
+    ran = []
+    monkeypatch.setattr(profile.build_dataset, "git_commit", lambda: "abc1234")
+    monkeypatch.setattr(profile, "validator_profile", lambda: {"validate_cpu_s": 0.0, "failed": []})
+    monkeypatch.setattr(profile, "one_run", lambda no_memo, **kw: ran.append("tests"))
+    monkeypatch.setattr(profile, "_load", lambda: [99.0, 99.0, 99.0])
+    out = tmp_path / "profile.json"
+    assert profile.main(["--out", str(out), "--wait-quiet", "0", "--require-quiet"]) == 3
+    assert ran == [] and not out.exists()
+    with pytest.raises(SystemExit):
+        profile.main(["--out", str(out), "--require-quiet"])
+
+
+def test_the_lines_read_a_wall_time_by_the_verdict_on_quiet(body):
+    changed = copy.deepcopy(body)
+    memo, no_memo = changed["runs"]["memo"], changed["runs"]["no_memo"]
+    memo["quiet"]["quiet_enough"], memo["finished_inside_default_timeout"] = True, True
+    no_memo["quiet"]["quiet_enough"], no_memo["finished_inside_default_timeout"] = False, False
+    no_memo["waited_for_quiet"] = {
+        "asked_s": 600.0,
+        "waited_s": 600.2,
+        "load_1m_wanted": 2.0,
+        "load_1m_found": 31.5,
+        "found": False,
+    }
+    text = "\n".join(doc.lines(changed))
+    assert "`runs.memo` was quiet enough: its wall time is the phase's on this machine" in text
+    assert "`runs.no_memo` was not quiet enough" in text
+    assert "being outside the limit says nothing about the tests" in text
+    assert "it did not (it was 31.5), and the run went ahead" in text
+    no_memo["finished_inside_default_timeout"] = True
+    assert "holds all the more on a quiet one" in "\n".join(doc.lines(changed))
+    # The committed lines carry each run's own verdict and ratios.
+    have = doc.block(body)
+    for run in body["runs"].values():
+        quiet = run["quiet"]
+        said = "quiet enough" if quiet["quiet_enough"] else "NOT quiet enough"
+        assert f"{said}: {quiet['wall_over_cpu']} over all tests" in have
+        assert str(run["children_cpu_s"]) in have
 
 
 def test_the_arithmetic_on_the_limit_is_the_records(body):
@@ -328,6 +456,74 @@ def test_the_arithmetic_on_a_made_up_run():
     assert a["critical_cpu_s"] == 160.0
     assert a["slowdown"] == 1.88 and a["slowdown_the_limit_bears"] == 7.5
     assert a["one_process_share_of_the_limit"] == 0.2
+
+
+def _dealt(cpus: list[float]) -> dict:
+    rows = {str(i): {"cpu_s": c, "wall_s": c} for i, c in enumerate(cpus)}
+    return {"shards": 1, "collected": len(cpus), "collect_wall_s": 2.0, "per_test": rows}
+
+
+def test_other_counts_of_shares_are_the_rows_dealt_again_and_are_not_runs():
+    made_up = {
+        "default_timeout_s": 100,
+        "machine": {"cpus": 3},
+        "runs": {
+            "memo": _dealt([1.0, 2.0, 3.0, 4.0, 5.0, 6.0]),
+            "no_memo": _dealt([10.0, 20.0, 30.0, 40.0, 50.0, 60.0]),
+        },
+    }
+    rows = {r["shares"]: r for r in doc.other_share_counts(made_up)}
+    # 1, 2 and 4 of the fixed counts and the machine's 3; 8 is more shares than tests.
+    assert sorted(rows) == [1, 2, 3, 4]
+    assert [r["run_in_the_record"] for r in rows.values()] == [True, False, False, False]
+    assert rows[1]["memo_rows_greatest_share_cpu_s"] == 21.0
+    assert rows[2]["memo_rows_greatest_share_cpu_s"] == 12.0  # positions 1, 3, 5
+    assert rows[3]["no_memo_rows_greatest_share_cpu_s"] == 90.0  # positions 2, 5
+    assert rows[4]["no_memo_rows_greatest_share_cpu_s"] == 80.0  # positions 1, 5
+    assert rows[2]["limit_over_collection_plus_no_memo_rows"] == round(100 / (2.0 + 120.0), 2)
+    # Without the comparator the record gives nothing a share would not exceed, and says so.
+    made_up["runs"]["no_memo"] = None
+    alone = doc.other_share_counts(made_up)
+    assert all(r["no_memo_rows_greatest_share_cpu_s"] is None for r in alone)
+    assert all(r["limit_over_collection_plus_no_memo_rows"] is None for r in alone)
+    text = "\n".join(doc._other_counts_lines(alone, compared=False))
+    assert "| not run | not run |" in text
+    assert "gives nothing that such a share would not exceed" in text
+
+
+def test_the_committed_records_own_count_of_shares_is_its_own_row(body):
+    rows = doc.timeout_analysis(body)["other_share_counts"]
+    assert [r["shares"] for r in rows] == sorted({r["shares"] for r in rows})
+    own = [r for r in rows if r["run_in_the_record"]]
+    assert len(own) == 1 and own[0]["shares"] == body["runs"]["memo"]["shards"]
+    for name in ("memo", "no_memo"):
+        most = max(s["cpu_s"] for s in body["runs"][name]["per_shard"])
+        assert abs(own[0][f"{name}_rows_greatest_share_cpu_s"] - most) <= 0.1, name
+    have = doc.block(body)
+    assert "Other counts of shares, not run" in have
+    assert "None of these counts but the record's was run" in have
+    for r in rows:
+        mark = " (the record)" if r["run_in_the_record"] else ""
+        assert (
+            f"| {r['shares']}{mark} | {r['memo_rows_greatest_share_cpu_s']} "
+            f"| {r['no_memo_rows_greatest_share_cpu_s']} "
+            f"| {r['limit_over_collection_plus_no_memo_rows']} |"
+        ) in have
+
+
+def test_a_count_of_shares_set_by_hand_is_said_to_be(body):
+    said = "no run in that count is in the record"
+    changed = copy.deepcopy(body)
+    changed["environment"]["LACUNA_DATASET_TESTS_SHARDS"] = "3"
+    text = "\n".join(doc.lines(changed))
+    assert said in text and "`LACUNA_DATASET_TESTS_SHARDS=3`" in text
+    assert "as `make dataset` runs it with the variables above set" in text
+    changed["environment"] = dict.fromkeys(changed["environment"])
+    text = "\n".join(doc.lines(changed))
+    assert said not in text and "as `make dataset` runs it;" in text
+    # The committed lines say it exactly when the committed record's run was so made.
+    by_hand = body["environment"].get("LACUNA_DATASET_TESTS_SHARDS") is not None
+    assert (said in doc.block(body)) is by_hand
 
 
 def test_the_lines_say_a_failure_and_a_missed_limit_as_such(body):
