@@ -350,11 +350,15 @@ def compare(
 # The record ----------------------------------------------------------------------------
 
 
-def _content_of(repo: Path) -> Callable[[str], str | None]:
+def _content_of(repo: Path, observed: str | None = None) -> Callable[[str], str | None]:
+    """`observed` is the release commit: a commit of observations on top of its holder
+    has its content too (D201), and a tag there is no more a release's than one at the
+    holder."""
+
     def f(sha: str) -> str | None:
         if not rm._has_commit(repo, sha):
             return None
-        return rm.content_digest(repo, sha)
+        return rm.content_digest(repo, sha, observed=observed)
 
     return f
 
@@ -376,7 +380,7 @@ def read(repo: Path = ROOT, hub=None, github=None) -> dict:
     hub = hub_now(rm.REPO, rm.HUB_REVISION) if hub is None else hub
     github = rr.github_state(manifest["commit"], archives) if github is None else github
     findings = record_drift(manifest, releases, holders, head)
-    findings += compare(manifest, rehearsal, hub, github, _content_of(repo))
+    findings += compare(manifest, rehearsal, hub, github, _content_of(repo, manifest.get("commit")))
     return {
         "schema": SCHEMA,
         "about": "Written by scripts/release_drift.py: the public state read at the times "
@@ -441,7 +445,13 @@ def record_problems(path: Path, repo: Path = ROOT) -> list[str]:
     if (manifest["commit"], releases) != (d["commit"], d["head_releases"]):
         why.append("the commits the file names are not the ones the history gives")
     again = record_drift(manifest, releases, rh.holders_of(repo, d["head"]), d["head"])
-    again += compare(manifest, json.loads(rbytes), d["hub"], d["github"], _content_of(repo))
+    again += compare(
+        manifest,
+        json.loads(rbytes),
+        d["hub"],
+        d["github"],
+        _content_of(repo, manifest.get("commit")),
+    )
     if again != d["findings"]:
         why.append("the findings are not what the stored states and the records give")
     return why

@@ -53,6 +53,19 @@ the clone has, and says so when it has too little.
   named for. `tag_problems` fails on a tag of this clone that is at a commit with C's
   content and is not C. It reads the clone's tags, not the remote's.
 
+What a commit on top of a holder may add and leave the holder a holder (D201). A run of
+the hosted workflow at a holder ends after the holder is sent, so its record cannot be in
+the holder, and until D201 it could be in no commit on top of it either: the record was a
+file of ordinary work and the tip stopped being C's. `observation_prefix(C)` is the one
+folder left out of the comparison with C: artifacts/release/observations/<C>/, named by
+C's full id. A commit that differs from C in the two records and in files of that folder
+has C's content still. C's own tree cannot hold the folder (it would have to carry its
+own id), so `content_sha256` of every manifest is what it was. The folder of an earlier
+release commit is ordinary content of C: hashed, packed and held by C's manifest. The
+folder is not a place for anything else: `tip_problems` passes a tree that holds it only
+if scripts/post_holder_record.py finds every file of it to be an observation record in
+the script's own bytes, chained to the one before, of a run at a holder of C.
+
 `--check` rebuilds C, which must be in the clone's history, and then checks the tip.
 `--bundle DIR` holds a built release folder to the manifest's list of the bundle's files,
 by name and hash: a folder built at the holder is named for the holder and is refused.
@@ -85,6 +98,9 @@ MANIFEST_PATH = "artifacts/release/manifest.json"
 # What a holder commit may add to the commit it describes: the manifest and the rehearsal
 # read against it. The same two paths are the ones no archive carries.
 RECORD_PATHS = rb.NOT_PACKED
+# Where the records of what was observed at a holder after it was sent are kept, one
+# folder for each release commit, named by its full id (D201; scripts/post_holder_record.py).
+OBSERVATIONS_DIR = "artifacts/release/observations"
 # /2 hashed the listing without the manifest alone; /3 leaves out both records (D150).
 SCHEMA = "lacuna-release-manifest/3"
 REPO = "caiotheodoro/lacuna-capture-histories"
@@ -126,12 +142,48 @@ def digest(files: dict[str, dict]) -> str:
     return _sha256("".join(f"{f['sha256']}  {p}\n" for p, f in files.items()).encode())
 
 
-def content_digest(repo: Path | None = None, ref: str = "HEAD") -> str:
-    """One hash for every file of a commit but the two records about it: mode, blob id, path."""
+def observation_prefix(commit: str) -> str:
+    """The folder of the observations made at the holders of one release commit (D201)."""
+    if len(commit) != 40 or set(commit) - set("0123456789abcdef"):
+        raise ManifestError(f"{commit!r} is not a commit's full id")
+    return f"{OBSERVATIONS_DIR}/{commit}/"
+
+
+def _prefix(commit: object) -> bytes | None:
+    """The folder left out for a release commit, or None for what is not a full id:
+    nothing is left out for a name that no folder could carry."""
+    try:
+        return observation_prefix(commit).encode() if isinstance(commit, str) else None
+    except ManifestError:
+        return None
+
+
+def content_digest(repo: Path | None = None, ref: str = "HEAD", observed: str | None = None) -> str:
+    """One hash for every file of a commit but the two records about it: mode, blob id, path.
+
+    `observed` is the full id of a release commit: the observations of its holders are
+    left out as well (`observation_prefix`), and no other folder of observations is. With
+    none given nothing but the two records is left out, which is how a manifest's own
+    `content_sha256` is made: a commit holds no observation of itself.
+    """
     listing = rb._git(repo or ROOT, "ls-tree", "-r", "-z", "--full-tree", f"{ref}^{{commit}}")
     skip = {p.encode() for p in RECORD_PATHS}
-    keep = [r for r in listing.split(b"\0") if r and r.split(b"\t", 1)[1] not in skip]
+    prefix = _prefix(observed)
+    keep = []
+    for r in listing.split(b"\0"):
+        path = r.split(b"\t", 1)[1] if r else b""
+        if r and path not in skip and not (prefix and path.startswith(prefix)):
+            keep.append(r)
     return _sha256(b"".join(r + b"\0" for r in keep))
+
+
+def observed_paths(repo: Path, ref: str, commit: str) -> list[str]:
+    """The files of `ref` in the folder of observations of the release commit `commit`."""
+    prefix = _prefix(commit)
+    if prefix is None:
+        return []
+    out = rb._git(repo, "ls-tree", "-r", "-z", "--name-only", "--full-tree", f"{ref}^{{commit}}")
+    return sorted(p.decode() for p in out.split(b"\0") if p.startswith(prefix))
 
 
 def bundle_record(index: dict, archives: dict[str, bytes]) -> dict:
@@ -300,14 +352,20 @@ def _changed(repo: Path, commit: str, head: str) -> list[str] | None:
     )
     if r.returncode != 0:
         return None
-    return sorted(p for p in r.stdout.decode().split("\0") if p and p not in RECORD_PATHS)
+    prefix = _prefix(commit)
+    return sorted(
+        p.decode()
+        for p in r.stdout.split(b"\0")
+        if p and p.decode() not in RECORD_PATHS and not (prefix and p.startswith(prefix))
+    )
 
 
 def tip_problems(path: Path = OUT, repo: Path | None = None) -> list[str]:
     """Why HEAD is not the commit the manifest names plus its records. Rebuilds nothing.
 
     Reads HEAD's tree and nothing older, so it answers in a shallow clone. The files that
-    differ are listed only when the named commit is in the clone.
+    differ are listed only when the named commit is in the clone. A tree that also holds
+    observations of that commit's holders is passed only if each is a record (D201).
     """
     repo = repo or ROOT
     try:
@@ -318,11 +376,18 @@ def tip_problems(path: Path = OUT, repo: Path | None = None) -> list[str]:
         if not isinstance(commit, str) or not isinstance(want, str):
             return [f"{path.name}: no commit or no content_sha256"]
         head = rb._git(repo, "rev-parse", "--verify", "HEAD^{commit}").decode().strip()
-        got = content_digest(repo, head)
+        got = content_digest(repo, head, observed=commit)
+        added = observed_paths(repo, head, commit) if got == want else []
     except (OSError, ValueError, rb.BundleError) as e:
         return [f"{path.name}: {e}"]
     if got == want:
-        return []
+        if not added:
+            return []
+        # HEAD has the commit's content and files in the one folder left out of it. They
+        # are held to be observation records and nothing else (D201).
+        import post_holder_record as ph
+
+        return ph.tree_problems(repo, head, only=commit)
     changed = _changed(repo, commit, head)
     if changed is None:
         what = "that commit is not in this clone, so the files that differ are not listed"
@@ -438,7 +503,7 @@ def tag_problems(path: Path = OUT, repo: Path | None = None) -> list[str]:
             at = r.stdout.strip()
             if r.returncode != 0 or at == commit:
                 continue  # a tag of a tree or a blob, or the tag of the release commit
-            if content_digest(repo, at) == want:
+            if content_digest(repo, at, observed=commit) == want:
                 why.append(
                     f"tag {name} is at {at[:12]}, which holds the manifest of {commit[:12]} "
                     f"and is not that commit: a release is tagged at {commit[:12]}, the "
@@ -484,7 +549,25 @@ def all_tip_problems(path: Path = OUT, repo: Path | None = None) -> list[str]:
         *history_problems(path, repo),
         *(worktree_problems(path, repo) if inside else []),
         *tag_problems(path, repo),
+        *observation_history_problems(path, repo),
     ]
+
+
+def observation_history_problems(path: Path = OUT, repo: Path | None = None) -> list[str]:
+    """What the history says against the observations HEAD holds of the named commit's
+    holders (D201): the holder each names, the commit that added it, nothing changed since.
+    A tree that holds none is read too: a record taken out again on top of the holder
+    leaves HEAD's content the commit's, and only the history says it was there."""
+    repo = repo or ROOT
+    try:
+        recorded, head = _named(path, repo)
+        if _prefix(recorded.get("commit")) is None:
+            return []  # no folder could be named for it; said by the checks above
+        import post_holder_record as ph
+
+        return ph.history_problems(repo, head, only=recorded["commit"])
+    except (OSError, ValueError, rb.BundleError, ManifestError) as e:
+        return [f"{path.name}: {e}"]
 
 
 def main(argv: list[str] | None = None) -> int:
