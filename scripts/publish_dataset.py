@@ -5,7 +5,10 @@
   uv run --group dataset python scripts/publish_dataset.py --dry-run    # the same
 
 A real upload needs --yes-upload, typed by the person who decided to publish.
-The repo is private unless --public is passed as well.
+The repo is private unless --public is passed as well. With --expect-hub-head COMMIT the
+upload is refused unless the Hub's `main` is at that commit, here before anything is sent
+and by the Hub when it takes the commit: a rehearsal read against one state of the Hub
+is not carried out against another (D180).
 
 Nothing from an earlier run is trusted. In order, and any failure stops it:
 1. this script's own release check (no transcript, no provider reasoning text),
@@ -52,6 +55,7 @@ SHARDS_MAX = 32
 # Written here, not imported: the release check must not share code with the
 # validator it backs up.
 _REASONING_KEY = re.compile(r'\\*"reasoning_content\\*"\s*:')
+_COMMIT = re.compile(r"[0-9a-f]{40}")
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -63,6 +67,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     vis.add_argument("--private", action="store_true", help="private repo (default)")
     vis.add_argument("--public", action="store_true", help="public repo")
     ap.add_argument("--repo", default=REPO)
+    ap.add_argument(
+        "--expect-hub-head",
+        metavar="COMMIT",
+        help="with --yes-upload: refuse unless the Hub's main is at this commit (40 hex)",
+    )
     ap.add_argument("--dataset-dir", type=Path, default=DATASET)
     ap.add_argument(
         "--tests-report",
@@ -72,6 +81,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     args = ap.parse_args(argv)
     args.dry_run = not args.yes_upload
     args.private = not args.public
+    if args.expect_hub_head is not None:
+        if args.dry_run:
+            ap.error("--expect-hub-head goes with --yes-upload: a dry run reads no Hub")
+        if not _COMMIT.fullmatch(args.expect_hub_head):
+            ap.error("--expect-hub-head takes a whole commit id of the Hub, 40 hex digits")
     return args
 
 
@@ -348,21 +362,39 @@ def upload_refusal(card: str, head: str) -> str | None:
     return None
 
 
-def upload(repo: str, folder: Path, private: bool, commit: str) -> None:
+def upload(
+    repo: str, folder: Path, private: bool, commit: str, expect_head: str | None = None
+) -> None:
+    """Create the repo if there is none, and send the folder as one commit.
+
+    `expect_head`, when given, is the commit the Hub's `main` must be at. It is read here
+    first, so that a repo that has moved is refused with nothing sent, and it is given to
+    the Hub as the commit's parent, so that a repo that moves between the reading and the
+    sending is refused there.
+    """
     from huggingface_hub import HfApi
 
     api = HfApi()
     api.create_repo(repo, repo_type="dataset", private=private, exist_ok=True)
     # create_repo(exist_ok=True) leaves an existing repo's visibility alone, so
     # a repo someone made public would silently receive a "private" upload.
-    actual = api.dataset_info(repo).private
-    if actual != private:
-        raise SystemExit(f"{repo} is {'private' if actual else 'public'}; refusing to upload")
+    info = api.dataset_info(repo)
+    if info.private != private:
+        raise SystemExit(f"{repo} is {'private' if info.private else 'public'}; refusing to upload")
+    extra = {}
+    if expect_head is not None:
+        if info.sha != expect_head:
+            raise SystemExit(
+                f"{repo} is at {info.sha} and --expect-hub-head is {expect_head}: the Hub "
+                "has moved since it was read; refusing to upload"
+            )
+        extra["parent_commit"] = expect_head
     api.upload_folder(
         repo_id=repo,
         repo_type="dataset",
         folder_path=str(folder),
         commit_message=f"lacuna capture histories from commit {commit}",
+        **extra,
     )
 
 
@@ -425,7 +457,7 @@ def main(argv: list[str] | None = None) -> int:
     if release_blockers(folder):
         print("\nTranscripts appeared after validation. Nothing uploaded.")
         return 1
-    upload(args.repo, folder, args.private, commit)
+    upload(args.repo, folder, args.private, commit, args.expect_hub_head)
     print(f"\nuploaded {len(files)} files to {args.repo} ({visibility})")
     return 0
 
