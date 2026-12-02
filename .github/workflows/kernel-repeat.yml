@@ -1,0 +1,154 @@
+name: kernel-repeat
+
+# Whether a figure of D169's envelope is a function of the process that makes it (D187).
+# Each job runs `scripts/study5_dependence2_repeat.py --add` on one of GitHub's machines,
+# once per setting, and uploads what came back. Nothing here is a gate: a job that cannot
+# run its interpreter fails and decides nothing, and a process that gives two figures is
+# a finding that is written down, by `--take` in the tree, not a red run. Started by hand.
+# The branch that wrote it also started it on a push of that branch that changed this
+# file or the script; that trigger was taken out before the branch closed.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - hillclimb/w8/lacuna-accelerate-kernel-owner-decision
+    paths:
+      - .github/workflows/kernel-repeat.yml
+      - scripts/study5_dependence2_repeat.py
+
+permissions:
+  contents: read
+
+jobs:
+  observe:
+    name: ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: hosted-macos-x86-64-accelerate
+            os: macos-15-intel
+            python: "3.12"
+            numpy: "2.5.4"
+            what: numpy 2.5.4's wheel as it comes for macOS on a hosted Intel runner, built against Accelerate, the environment in which D179 saw two figures in one process
+            settings: --setting THREADS=1 --setting THREADS=4
+          - label: hosted-macos-x86-64-accelerate-again
+            os: macos-15-intel
+            python: "3.12"
+            numpy: "2.5.4"
+            what: the same wheel on a second hosted Intel macOS runner
+            settings: --setting THREADS=1 --setting THREADS=4
+          - label: hosted-macos-x86-64-openblas
+            os: macos-15-intel
+            python: "3.11"
+            numpy: "1.26.4"
+            what: numpy 1.26.4's wheel for macOS on a hosted Intel runner, the same kind of machine with whatever BLAS that older wheel carries
+            settings: >-
+              --setting THREADS=1 --setting OPENBLAS_CORETYPE=Haswell
+              --setting OPENBLAS_CORETYPE=Nehalem
+          - label: hosted-macos-arm64-accelerate
+            os: macos-latest
+            python: "3.12"
+            numpy: "2.5.4"
+            what: numpy 2.5.4's wheel as it comes for macOS on a hosted Apple arm64 runner, built against Accelerate
+            settings: --setting THREADS=1 --setting THREADS=3
+          - label: hosted-linux-x86-64-openblas
+            os: ubuntu-latest
+            python: "3.14"
+            numpy: "2.5.4"
+            what: the numpy D169's record was made with, its wheel and its OpenBLAS on a hosted x86-64 Linux runner, one run per kernel asked for
+            settings: >-
+              --setting THREADS=1 --setting OPENBLAS_CORETYPE=Haswell
+              --setting OPENBLAS_CORETYPE=Nehalem --setting OPENBLAS_CORETYPE=SkylakeX
+              --setting THREADS=4
+          - label: hosted-linux-aarch64-openblas
+            os: ubuntu-24.04-arm
+            python: "3.12"
+            numpy: "2.5.4"
+            what: numpy 2.5.4's wheel and its OpenBLAS on a hosted aarch64 Linux runner
+            settings: --setting THREADS=1 --setting OPENBLAS_CORETYPE=NEOVERSEN1
+          - label: hosted-windows-x86-64-openblas
+            os: windows-latest
+            python: "3.12"
+            numpy: "2.5.4"
+            what: numpy 2.5.4's wheel and its OpenBLAS on a hosted x86-64 Windows runner
+            settings: --setting THREADS=1 --setting OPENBLAS_CORETYPE=Haswell
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Call the sealed function several times in one process, once per setting
+        shell: bash
+        env:
+          PYTHONPATH: src
+        run: >-
+          uv run --no-project --python ${{ matrix.python }} --with numpy==${{ matrix.numpy }}
+          python scripts/study5_dependence2_repeat.py
+          --add ${{ matrix.label }}
+          --what "${{ matrix.what }}"
+          --host "GitHub-hosted runner ${{ matrix.os }}, run ${{ github.run_id }}"
+          ${{ matrix.settings }}
+          --out ${{ matrix.label }}.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.label }}
+          path: ${{ matrix.label }}.json
+          if-no-files-found: warn
+
+  observe-conda:
+    # conda-forge's numpy linked to a BLAS that is not OpenBLAS. As above: no gate.
+    name: ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: hosted-linux-x86-64-conda-mkl
+            os: ubuntu-latest
+            blas: mkl
+            what: conda-forge's numpy linked to Intel MKL on a hosted x86-64 Linux runner, one run per MKL code path asked for
+            settings: >-
+              --setting THREADS=1 --setting MKL_CBWR=COMPATIBLE --setting MKL_CBWR=AVX2
+              --setting THREADS=4
+          - label: hosted-linux-x86-64-conda-blis
+            os: ubuntu-latest
+            blas: blis
+            what: conda-forge's numpy linked to BLIS on a hosted x86-64 Linux runner
+            settings: --setting THREADS=1 --setting BLIS_ARCH_TYPE=haswell
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: blas
+          create-args: >-
+            python=3.12
+            numpy
+            libblas=*=*${{ matrix.blas }}
+          channels: conda-forge
+          cache-environment: false
+
+      - name: Call the sealed function several times in one process, once per setting
+        shell: bash -el {0}
+        env:
+          PYTHONPATH: src
+        run: >-
+          python scripts/study5_dependence2_repeat.py
+          --add ${{ matrix.label }}
+          --what "${{ matrix.what }}"
+          --host "GitHub-hosted runner ${{ matrix.os }}, run ${{ github.run_id }}"
+          ${{ matrix.settings }}
+          --out ${{ matrix.label }}.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.label }}
+          path: ${{ matrix.label }}.json
+          if-no-files-found: warn
