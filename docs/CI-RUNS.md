@@ -12,6 +12,8 @@ Written by `scripts/ci_runs.py --report` from the records under `tests/fixtures/
 | 46811868271 | `aeb9860` | `hillclimb/w7/lacuna-kernel-envelope-second-machine` | 2026-12-02T04:43:10Z | failure |  |  | None | 177 | None | None | None | None |
 | 46812348174 | `1f2e5e0` | `hillclimb/w7/lacuna-kernel-envelope-second-machine` | 2026-12-02T04:47:10Z | success |  |  | None | 201 | None | None | None | None |
 | 46813050769 | `fb3c5d4` | `hillclimb/w7/lacuna-kernel-envelope-second-machine` | 2026-12-02T04:53:06Z | success |  |  | None | 196 | None | None | None | None |
+| 46823267696 | `9328b77` | `hillclimb/w7-integrated-lacuna` | 2026-12-02T06:15:43Z | failure | 428, 223, 471, 273 | 413.94, 208.71, 457.06, 262.18 | 1319.6 | 490 | 2116 | 20 | 2 | 2138 |
+| 46824139436 | `f00de30` | `hillclimb/w7-integrated-lacuna` | 2026-12-02T06:22:34Z | failure | 423, 156, 480, 241 | 411.93, 136.46, 464.5, 232.55 | 1219.7 | 499 | 2119 | 20 | 2 | 2141 |
 
 ## Run 46630516146
 
@@ -158,3 +160,37 @@ Commit `fb3c5d463baef78cf8190fcfa0b180c68014e0de`, `push` to `hillclimb/w7/lacun
 | hosted-macos-x86-64-np2.5.4 | success | 194 | macos-15 20260824.0482.1 |  |  |
 | hosted-windows-arm64-np2.5.4 | success | 94 | windows-11-vs2026-arm64 20261123.225.2 |  |  |
 | hosted-windows-x86-64-np2.5.4 | success | 173 | windows-2025-vs2026 20261123.321.1 |  |  |
+
+## Run 46823267696
+
+Commit `9328b77d769b18c852dfe5586ece3a950c36f0eb`, `push` to `hillclimb/w7-integrated-lacuna`, attempt 1, conclusion failure; read 2026-12-02T07:06:05Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | success | 428 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `493 passed, 2 skipped, 1643 deselected, 1 warning in 413.94s (0:06:53)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 188 s` |
+| tests (share 1) | success | 223 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `493 passed, 4 skipped, 1641 deselected, 1 warning in 208.71s (0:03:28)` |
+| tests (share 2) | success | 471 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `602 passed, 8 skipped, 1528 deselected, 5 warnings in 457.06s (0:07:37)` |
+| tests (share 3) | failure | 273 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `2 failed, 528 passed, 6 skipped, 1602 deselected, 4 warnings in 262.18s (0:04:22)` |
+| validate | failure | 16 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `TEST SHARES: FAIL (3 found)` |
+
+Failed:
+
+- `tests/test_release_manifest.py::test_the_committed_manifest_is_the_tips`
+- `tests/test_release_manifest.py::test_the_committed_manifest_names_a_commit_of_this_history_and_is_the_file_head_holds`
+
+## Run 46824139436
+
+Commit `f00de302f79dc8ea3215ebd4af8dac8f788380b7`, `push` to `hillclimb/w7-integrated-lacuna`, attempt 1, conclusion failure; read 2026-12-02T07:06:13Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | success | 423 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `493 passed, 2 skipped, 1646 deselected, 1 warning in 411.93s (0:06:51)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 185 s` |
+| tests (share 1) | success | 156 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `495 passed, 4 skipped, 1642 deselected, 1 warning in 136.46s (0:02:16)` |
+| tests (share 2) | success | 480 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `602 passed, 8 skipped, 1531 deselected, 5 warnings in 464.50s (0:07:44)` |
+| tests (share 3) | failure | 241 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `2 failed, 529 passed, 6 skipped, 1604 deselected, 4 warnings in 232.55s (0:03:52)` |
+| validate | failure | 17 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `TEST SHARES: FAIL (3 found)` |
+
+Failed:
+
+- `tests/test_release_manifest.py::test_the_committed_manifest_is_the_tips`
+- `tests/test_release_manifest.py::test_the_committed_manifest_names_a_commit_of_this_history_and_is_the_file_head_holds`
