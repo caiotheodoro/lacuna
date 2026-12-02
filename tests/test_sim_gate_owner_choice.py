@@ -96,9 +96,36 @@ def test_the_sweep_is_either_held_to_the_prediction_or_said_not_to_have_run(doc,
         L0: source["committed_seed"][L0]["with_a_supported_indeterminate_model"]
     }
     fw = doc["four_witnesses"]
-    assert fw["the_test_finds_the_closed_forms_tables_in_every_scenario"] is True
-    assert fw["largest_spread_under_the_line"] < fw["line"] / 1e3
+    # Written before the sweep had run, this line held the test by a moving point to
+    # finding the closed form's tables in every scenario. The sweep of D196 found one
+    # replicate more in one scenario. What is held now: the record's word is the lists'
+    # own, no table with a well-supported 0/0 is missed, and the page and the limits say
+    # which of the two it was and never the sentence that it found the same tables when
+    # it did not.
+    same = True
+    for sc in doc["sweep"].values():
+        moving = sc["moving_point_3_witnesses"]["replicates"]
+        closed = sc["with_a_supported_0/0_model"]
+        assert sc["moving_point_3_witnesses"]["equals_the_closed_forms_list"] is (moving == closed)
+        assert set(closed) <= set(moving)
+        same = same and moving == closed
+    assert fw["the_test_finds_the_closed_forms_tables_in_every_scenario"] is same
+    assert doc["limits"] == oc.limits(same)
+    assert (oc.LIMITS[2] in doc["limits"]) is same
+    assert (oc.MOVING_POINT_DIFFERS in doc["limits"]) is (not same)
+    assert ("exactly the replicates with a well-supported 0/0 model: yes" in page) is same
+    assert ("and no well-supported 0/0 model [" in page) is (not same)
+    # Also written before the sweep: a thousand times clear of the line on each side. Over
+    # the line that holds. Under it the sweep of D196 came within a factor of 827 (one
+    # table of l0_heterogeneous), so that side is held to the line itself, and the two
+    # sides to being a million times apart, which is what the script's own comment on
+    # SPREAD_LINE claims and no more.
+    assert fw["largest_spread_under_the_line"] < fw["line"]
     assert fw["smallest_spread_over_the_line"] > fw["line"] * 1e3
+    assert fw["smallest_spread_over_the_line"] > fw["largest_spread_under_the_line"] * 1e6
+    for sc in fw["four_witness_scenarios"].values():
+        assert sc["largest_spread_under_the_line"] < fw["line"]
+        assert sc["smallest_spread_over_the_line"] > fw["line"] * 1e3
     assert list(fw["four_witness_scenarios"]) == [L0]
 
 

@@ -575,6 +575,24 @@ LIMITS = [
 ]
 
 
+# LIMITS[2] was written before the sweep had run and says the test by a moving point finds
+# the closed form's tables. The sweep decides whether it does (D196): where it does not,
+# the record carries this sentence in its place.
+MOVING_POINT_DIFFERS = (
+    "The candidates are written for three witnesses, where a 0/0 is a closed form. The test "
+    "by a moving point does not find the same tables as the closed form on the three-witness "
+    "tables tried (section 3 and `sweep.*.moving_point_3_witnesses` give the replicates), so "
+    "nothing here supports reading it as the same thing on four, and the counts for four "
+    "witnesses are counts of that test and not of a 0/0. No rule for four witnesses is "
+    "written or run as an estimator here."
+)
+
+
+def limits(same_tables: bool) -> list[str]:
+    """The limits of a record that holds the sweep, by what the sweep found."""
+    return LIMITS if same_tables else [*LIMITS[:2], MOVING_POINT_DIFFERS, *LIMITS[3:]]
+
+
 NOT_RUN = (
     "The sweep's part of this script (`make sim-gate-owner-choice`: each candidate handed to "
     "`coverage.run_once` on every replicate of every scenario at the artifact's seed, and the "
@@ -775,7 +793,7 @@ def build(source: dict, owner: dict, sweep: dict, listed: dict) -> dict:
                 not un[c]["cells_differing_from_the_artifact"] for c in CANDIDATES
             ),
         },
-        "limits": LIMITS,
+        "limits": limits(all(v["equals_the_closed_forms_list"] for v in k3.values())),
     }
 
 
@@ -953,6 +971,26 @@ def page_listed(doc: dict) -> str:
     return "\n".join(out) + "\n"
 
 
+def _moving_and_closed(doc: dict) -> list[str]:
+    """Where the test by a moving point and the closed form name different replicates, the
+    two lists, scenario by scenario; nothing where they name the same ones (D196)."""
+    out = []
+    for name, sc in doc["sweep"].items():
+        moving = sc["moving_point_3_witnesses"]["replicates"]
+        closed = sc["with_a_supported_0/0_model"]
+        if moving == closed:
+            continue
+        only_moving = sorted(set(moving) - set(closed))
+        only_closed = sorted(set(closed) - set(moving))
+        out.append(
+            f"In `{name}` the test names replicates {moving} and the closed form {closed}: "
+            f"moving and no well-supported 0/0 model {only_moving}, a well-supported 0/0 "
+            f"model and not moving {only_closed}. Why a point moves on a table whose "
+            "well-supported models have no 0/0 was not looked into."
+        )
+    return ["", *out] if out else []
+
+
 def page(doc: dict) -> str:
     if doc["sweep"] is None:
         return page_listed(doc)
@@ -1097,6 +1135,7 @@ def page(doc: dict) -> str:
         f"({fw['three_witness_tables_with_a_moving_point']} tables; smallest spread over the "
         f"line {_g(fw['smallest_spread_over_the_line'])}, largest under it "
         f"{_g(fw['largest_spread_under_the_line'])}).",
+        *_moving_and_closed(doc),
         "",
         _row(["scenario with a fourth witness", "tables", "with a moving point",
               "also moving on three", "reported by `lc_gated` here",

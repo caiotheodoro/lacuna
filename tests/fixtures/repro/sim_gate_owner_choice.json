@@ -1,6 +1,6 @@
 {
- "about": "Written by scripts/sim_gate_owner_choice.py --listed. The two options D182 left for the gate that compares a 0/0 (D165), run as functions on the tables the source record lists; two readings of the registered gate, computed; what holds an lc_gated row. Post hoc. Nothing is adopted and no estimator, artifact or table is changed. The sweep's part was not finished.",
- "commit": "f00de302f79dc8ea3215ebd4af8dac8f788380b7",
+ "about": "Written by scripts/sim_gate_owner_choice.py. The two options D182 left for the gate that compares a 0/0 (D165), run as functions on the sweep's tables; two readings of the registered gate, computed; a test for four witnesses; what holds an lc_gated row. Post hoc. Nothing is adopted and no estimator, artifact or table is changed.",
+ "commit": "062516bf7be43da8407a7f2ddf337b7e219d2829",
  "machine": {
   "system": "Linux",
   "machine": "x86_64",
@@ -37,8 +37,498 @@
    "rule": "Option `drop_tolerant`: `lc_gated`'s two rules on the family without the models whose missing cell is 0/0 in exact arithmetic (the best BIC is taken among the rest), and a point within `tol` of an end of the latent-class interval counted as inside."
   }
  },
- "sweep": null,
- "sweep_not_run": "The sweep's part of this script (`make sim-gate-owner-choice`: each candidate handed to `coverage.run_once` on every replicate of every scenario at the artifact's seed, and the test for a moving point on the three- and four-witness tables) was started once and stopped before it finished, because the machine was shared. It wrote nothing, and this record holds no number of it. What is here is computed on the tables the source record lists.",
+ "sweep": {
+  "l0_independent": {
+   "replicates": 500,
+   "candidates": {
+    "refuse_tolerant": {
+     "summary": {
+      "coverage": 0.982,
+      "coverage_mcse": 0.0059,
+      "unbounded_rate": 0.004,
+      "mean_width": 15.27,
+      "bias": 0.79,
+      "rmse": 2.54,
+      "finite_points": 498
+     },
+     "equals_the_source_records_prediction": true,
+     "cells_differing_from_the_prediction": {},
+     "cells_differing_from_the_artifact": {}
+    },
+    "drop_tolerant": {
+     "summary": {
+      "coverage": 0.982,
+      "coverage_mcse": 0.0059,
+      "unbounded_rate": 0.004,
+      "mean_width": 15.27,
+      "bias": 0.79,
+      "rmse": 2.54,
+      "finite_points": 498
+     },
+     "equals_the_source_records_prediction": true,
+     "cells_differing_from_the_prediction": {},
+     "cells_differing_from_the_artifact": {}
+    }
+   },
+   "replicates_the_candidates_decide_differently": [],
+   "with_a_supported_0/0_model": [],
+   "equals_the_source_records_list": true,
+   "nan_changes_the_supported_points": [],
+   "moving_point_3_witnesses": {
+    "tables": 500,
+    "replicates": [],
+    "smallest_spread_over_the_line": null,
+    "largest_spread_under_the_line": 8.087053704132202e-14,
+    "equals_the_closed_forms_list": true
+   }
+  },
+  "l0_heterogeneous": {
+   "replicates": 500,
+   "candidates": {
+    "refuse_tolerant": {
+     "summary": {
+      "coverage": 0.962,
+      "coverage_mcse": 0.0086,
+      "unbounded_rate": 0.158,
+      "mean_width": 32.09,
+      "bias": -5.98,
+      "rmse": 7.76,
+      "finite_points": 421
+     },
+     "equals_the_source_records_prediction": true,
+     "cells_differing_from_the_prediction": {},
+     "cells_differing_from_the_artifact": {}
+    },
+    "drop_tolerant": {
+     "summary": {
+      "coverage": 0.962,
+      "coverage_mcse": 0.0086,
+      "unbounded_rate": 0.158,
+      "mean_width": 32.09,
+      "bias": -5.98,
+      "rmse": 7.76,
+      "finite_points": 421
+     },
+     "equals_the_source_records_prediction": true,
+     "cells_differing_from_the_prediction": {},
+     "cells_differing_from_the_artifact": {}
+    }
+   },
+   "replicates_the_candidates_decide_differently": [],
+   "with_a_supported_0/0_model": [],
+   "equals_the_source_records_list": true,
+   "nan_changes_the_supported_points": [],
+   "moving_point_3_witnesses": {
+    "tables": 500,
+    "replicates": [],
+    "smallest_spread_over_the_line": null,
+    "largest_spread_under_the_line": 1.2089285764881187e-12,
+    "equals_the_closed_forms_list": true
+   }
+  },
+  "l0_auditor_copies_trace": {
+   "replicates": 500,
+   "candidates": {
+    "refuse_tolerant": {
+     "summary": {
+      "coverage": 1.0,
+      "coverage_mcse": 0.0,
+      "unbounded_rate": 0.044,
+      "mean_width": 6.41,
+      "bias": 0.38,
+      "rmse": 1.2,
+      "finite_points": 478
+     },
+     "equals_the_source_records_prediction": true,
+     "cells_differing_from_the_prediction": {},
+     "cells_differing_from_the_artifact": {
+      "bias": [
+       0.39,
+       0.38
+      ],
+      "finite_points": [
+       481,
+       478
+      ],
+      "mean_width": [
+       6.44,
+       6.41
+      ],
+      "rmse": [
+       1.21,
+       1.2
+      ],
+      "unbounded_rate": [
+       0.038,
+       0.044
+      ]
+     }
+    },
+    "drop_tolerant": {
+     "summary": {
+      "coverage": 1.0,
+      "coverage_mcse": 0.0,
+      "unbounded_rate": 0.036,
+      "mean_width": 6.43,
+      "bias": 0.39,
+      "rmse": 1.21,
+      "finite_points": 482
+     },
+     "equals_the_source_records_prediction": true,
+     "cells_differing_from_the_prediction": {},
+     "cells_differing_from_the_artifact": {
+      "finite_points": [
+       481,
+       482
+      ],
+      "mean_width": [
+       6.44,
+       6.43
+      ],
+      "unbounded_rate": [
+       0.038,
+       0.036
+      ]
+     }
+    }
+   },
+   "replicates_the_candidates_decide_differently": [
+    30,
+    71,
+    241,
+    269
+   ],
+   "with_a_supported_0/0_model": [
+    30,
+    71,
+    241,
+    269
+   ],
+   "equals_the_source_records_list": true,
+   "nan_changes_the_supported_points": [
+    30,
+    71,
+    241,
+    269
+   ],
+   "moving_point_3_witnesses": {
+    "tables": 500,
+    "replicates": [
+     30,
+     71,
+     241,
+     269,
+     471
+    ],
+    "smallest_spread_over_the_line": 0.007168943511126869,
+    "largest_spread_under_the_line": 7.744915819780811e-14,
+    "equals_the_closed_forms_list": false
+   },
+   "moving_point_4_witnesses": {
+    "tables": 500,
+    "replicates": [
+     30,
+     71,
+     241
+    ],
+    "smallest_spread_over_the_line": 0.0008620168152614409,
+    "largest_spread_under_the_line": 2.519584541004949e-13,
+    "listed": [
+     {
+      "rep": 30,
+      "spread": 0.0008620168152614409,
+      "table": [
+       0,
+       3,
+       0,
+       6,
+       2,
+       3,
+       0,
+       15,
+       0,
+       16,
+       0,
+       53,
+       0,
+       30,
+       0,
+       72
+      ],
+      "n_true": 200,
+      "lc_point_lo_hi": [
+       200.0,
+       200.0,
+       203.0
+      ],
+      "covers_if_reported": true,
+      "reported_here": true,
+      "moved_digit_trials_deciding_otherwise": 0
+     },
+     {
+      "rep": 71,
+      "spread": 0.001167150627691694,
+      "table": [
+       0,
+       3,
+       3,
+       3,
+       0,
+       10,
+       0,
+       15,
+       0,
+       21,
+       0,
+       48,
+       0,
+       28,
+       0,
+       69
+      ],
+      "n_true": 200,
+      "lc_point_lo_hi": [
+       200.0,
+       200.0,
+       204.0
+      ],
+      "covers_if_reported": true,
+      "reported_here": true,
+      "moved_digit_trials_deciding_otherwise": 0
+     },
+     {
+      "rep": 241,
+      "spread": 0.003718406880770144,
+      "table": [
+       0,
+       3,
+       2,
+       6,
+       0,
+       4,
+       0,
+       13,
+       0,
+       16,
+       0,
+       45,
+       0,
+       30,
+       0,
+       80
+      ],
+      "n_true": 200,
+      "lc_point_lo_hi": [
+       200.0,
+       199.0,
+       205.0
+      ],
+      "covers_if_reported": true,
+      "reported_here": true,
+      "moved_digit_trials_deciding_otherwise": 0
+     }
+    ]
+   }
+  },
+  "l0_siloed": {
+   "replicates": 500,
+   "candidates": {
+    "refuse_tolerant": {
+     "summary": {
+      "coverage": 0.974,
+      "coverage_mcse": 0.0071,
+      "unbounded_rate": 0.974,
+      "mean_width": 775.74,
+      "bias": 296.31,
+      "rmse": 311.02,
+      "finite_points": 13
+     },
+     "equals_the_source_records_prediction": true,
+     "cells_differing_from_the_prediction": {},
+     "cells_differing_from_the_artifact": {}
+    },
+    "drop_tolerant": {
+     "summary": {
+      "coverage": 0.974,
+      "coverage_mcse": 0.0071,
+      "unbounded_rate": 0.974,
+      "mean_width": 775.74,
+      "bias": 296.31,
+      "rmse": 311.02,
+      "finite_points": 13
+     },
+     "equals_the_source_records_prediction": true,
+     "cells_differing_from_the_prediction": {},
+     "cells_differing_from_the_artifact": {}
+    }
+   },
+   "replicates_the_candidates_decide_differently": [],
+   "with_a_supported_0/0_model": [],
+   "equals_the_source_records_list": true,
+   "nan_changes_the_supported_points": [],
+   "moving_point_3_witnesses": {
+    "tables": 500,
+    "replicates": [],
+    "smallest_spread_over_the_line": null,
+    "largest_spread_under_the_line": 8.836801668396119e-13,
+    "equals_the_closed_forms_list": true
+   }
+  },
+  "l1_hides_from_trace": {
+   "replicates": 500,
+   "candidates": {
+    "refuse_tolerant": {
+     "summary": {
+      "coverage": 0.976,
+      "coverage_mcse": 0.0068,
+      "unbounded_rate": 0.0,
+      "mean_width": 21.7,
+      "bias": 1.64,
+      "rmse": 3.87,
+      "finite_points": 500
+     },
+     "equals_the_source_records_prediction": true,
+     "cells_differing_from_the_prediction": {},
+     "cells_differing_from_the_artifact": {}
+    },
+    "drop_tolerant": {
+     "summary": {
+      "coverage": 0.976,
+      "coverage_mcse": 0.0068,
+      "unbounded_rate": 0.0,
+      "mean_width": 21.7,
+      "bias": 1.64,
+      "rmse": 3.87,
+      "finite_points": 500
+     },
+     "equals_the_source_records_prediction": true,
+     "cells_differing_from_the_prediction": {},
+     "cells_differing_from_the_artifact": {}
+    }
+   },
+   "replicates_the_candidates_decide_differently": [],
+   "with_a_supported_0/0_model": [],
+   "equals_the_source_records_list": true,
+   "nan_changes_the_supported_points": [],
+   "moving_point_3_witnesses": {
+    "tables": 500,
+    "replicates": [],
+    "smallest_spread_over_the_line": null,
+    "largest_spread_under_the_line": 1.2224597506527596e-14,
+    "equals_the_closed_forms_list": true
+   }
+  },
+  "l2_bypasses_proxy": {
+   "replicates": 500,
+   "candidates": {
+    "refuse_tolerant": {
+     "summary": {
+      "coverage": 0.99,
+      "coverage_mcse": 0.0044,
+      "unbounded_rate": 0.026,
+      "mean_width": 41.02,
+      "bias": -3.08,
+      "rmse": 6.62,
+      "finite_points": 487
+     },
+     "equals_the_source_records_prediction": true,
+     "cells_differing_from_the_prediction": {},
+     "cells_differing_from_the_artifact": {}
+    },
+    "drop_tolerant": {
+     "summary": {
+      "coverage": 0.99,
+      "coverage_mcse": 0.0044,
+      "unbounded_rate": 0.026,
+      "mean_width": 41.02,
+      "bias": -3.08,
+      "rmse": 6.62,
+      "finite_points": 487
+     },
+     "equals_the_source_records_prediction": true,
+     "cells_differing_from_the_prediction": {},
+     "cells_differing_from_the_artifact": {}
+    }
+   },
+   "replicates_the_candidates_decide_differently": [],
+   "with_a_supported_0/0_model": [],
+   "equals_the_source_records_list": true,
+   "nan_changes_the_supported_points": [],
+   "moving_point_3_witnesses": {
+    "tables": 500,
+    "replicates": [],
+    "smallest_spread_over_the_line": null,
+    "largest_spread_under_the_line": 1.137544279937428e-13,
+    "equals_the_closed_forms_list": true
+   }
+  },
+  "l2_env_blind": {
+   "replicates": 500,
+   "candidates": {
+    "refuse_tolerant": {
+     "summary": {
+      "coverage": 0.218,
+      "coverage_mcse": 0.0185,
+      "unbounded_rate": 0.002,
+      "mean_width": 21.05,
+      "bias": -22.41,
+      "rmse": 23.0,
+      "finite_points": 499
+     },
+     "equals_the_source_records_prediction": true,
+     "cells_differing_from_the_prediction": {},
+     "cells_differing_from_the_artifact": {}
+    },
+    "drop_tolerant": {
+     "summary": {
+      "coverage": 0.218,
+      "coverage_mcse": 0.0185,
+      "unbounded_rate": 0.002,
+      "mean_width": 21.05,
+      "bias": -22.41,
+      "rmse": 23.0,
+      "finite_points": 499
+     },
+     "equals_the_source_records_prediction": true,
+     "cells_differing_from_the_prediction": {},
+     "cells_differing_from_the_artifact": {}
+    }
+   },
+   "replicates_the_candidates_decide_differently": [],
+   "with_a_supported_0/0_model": [],
+   "equals_the_source_records_list": true,
+   "nan_changes_the_supported_points": [],
+   "moving_point_3_witnesses": {
+    "tables": 500,
+    "replicates": [],
+    "smallest_spread_over_the_line": null,
+    "largest_spread_under_the_line": 6.818232278184366e-14,
+    "equals_the_closed_forms_list": true
+   }
+  }
+ },
+ "sweep_summary": {
+  "replicates": 3500,
+  "every_summary_equals_the_source_records_prediction": true,
+  "the_0/0_lists_equal_the_source_records": true,
+  "replicates_the_candidates_decide_differently": {
+   "l0_auditor_copies_trace": [
+    30,
+    71,
+    241,
+    269
+   ]
+  },
+  "scenarios_where_a_candidate_differs_from_the_artifact": {
+   "refuse_tolerant": [
+    "l0_auditor_copies_trace"
+   ],
+   "drop_tolerant": [
+    "l0_auditor_copies_trace"
+   ]
+  },
+  "nan_changes_the_supported_points_exactly_where_a_0/0_model_is_supported": true
+ },
  "listed": {
   "tables": 77,
   "with_a_supported_0/0_model": 76,
@@ -4328,6 +4818,30 @@
   "registered_function_with_nan_is_option_refuse": true,
   "gate_on_the_profile_maximum_is_option_drop_tolerant": true
  },
+ "four_witnesses": {
+  "line": 1e-09,
+  "trials": 6,
+  "decision_trials": 20,
+  "ulps": 1,
+  "seed": 2026,
+  "three_witness_tables": 3500,
+  "the_test_finds_the_closed_forms_tables_in_every_scenario": false,
+  "three_witness_tables_with_a_moving_point": 5,
+  "smallest_spread_over_the_line": 0.007168943511126869,
+  "largest_spread_under_the_line": 1.2089285764881187e-12,
+  "four_witness_scenarios": {
+   "l0_auditor_copies_trace": {
+    "tables": 500,
+    "with_a_moving_point": 3,
+    "of_those_also_moving_on_three_witnesses": 3,
+    "of_those_reported_here": 3,
+    "of_those_a_moved_digit_decides_otherwise": 0,
+    "of_those_reported_and_not_covering": 0,
+    "smallest_spread_over_the_line": 0.0008620168152614409,
+    "largest_spread_under_the_line": 2.519584541004949e-13
+   }
+  }
+ },
  "consumers": {
   "calls_in_src": [
    "src/lacuna/coverage.py:37",
@@ -4419,14 +4933,52 @@
     482
    ]
   },
-  "options_the_source_record_finds_giving_the_artifacts_summary": []
+  "candidates_measured_against_the_artifact": {
+   "refuse_tolerant": {
+    "bias": [
+     0.39,
+     0.38
+    ],
+    "finite_points": [
+     481,
+     478
+    ],
+    "mean_width": [
+     6.44,
+     6.41
+    ],
+    "rmse": [
+     1.21,
+     1.2
+    ],
+    "unbounded_rate": [
+     0.038,
+     0.044
+    ]
+   },
+   "drop_tolerant": {
+    "finite_points": [
+     481,
+     482
+    ],
+    "mean_width": [
+     6.44,
+     6.43
+    ],
+    "unbounded_rate": [
+     0.038,
+     0.036
+    ]
+   }
+  },
+  "a_candidate_gives_the_artifacts_summary": false
  },
  "limits": [
-  "The sweep's part of this script (`make sim-gate-owner-choice`: each candidate handed to `coverage.run_once` on every replicate of every scenario at the artifact's seed, and the test for a moving point on the three- and four-witness tables) was started once and stopped before it finished, because the machine was shared. It wrote nothing, and this record holds no number of it. What is here is computed on the tables the source record lists.",
   "One machine, one kernel. The source record's kernels and moved digits were not run again for the candidates; that the two decide the same under each is the source record's finding on the listed tables (D175, D182).",
   "The candidates are functions of this script, handed to `coverage.run_once` in the place of the sweep's estimators. They are not in `src/`, not in `coverage.PER_SET`, and `make sim` was not run with them; no artifact holds a row of theirs.",
+  "The candidates are written for three witnesses, where a 0/0 is a closed form. The test by a moving point does not find the same tables as the closed form on the three-witness tables tried (section 3 and `sweep.*.moving_point_3_witnesses` give the replicates), so nothing here supports reading it as the same thing on four, and the counts for four witnesses are counts of that test and not of a 0/0. No rule for four witnesses is written or run as an estimator here.",
+  "The four-witness tables are those of the one scenario of the sweep that has a fourth witness, at the artifact's seed. `estimators/stratified.py` and `thinning.py` call the gate on tables made from episodes; none of those tables was classified.",
   "The two readings are computations, not arguments. That the registered lines refuse on a NaN shows what they do with a value they were never handed; that the full-table likelihood puts the model at the observed count shows what another likelihood says. Which of them the gate is for is not decided by either.",
-  "The other seeds enter through the tables the source record lists (those with a well-supported 0/0 model); the candidates were not run on every table of those seeds.",
-  "The candidates are written for three witnesses, where a 0/0 is a closed form. `lc_gated` also runs on four and inside `estimators/stratified.py` and `thinning.py`. The script holds a test that needs no closed form (`spread`: whether a well-supported point moves when the fit's last digits are moved); it was not run over the sweep, so no count for four witnesses is given."
+  "The other seeds enter through the tables the source record lists (those with a well-supported 0/0 model); the candidates were not run on every table of those seeds."
  ]
 }
