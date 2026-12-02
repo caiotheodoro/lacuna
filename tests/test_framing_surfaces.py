@@ -7,8 +7,10 @@ whose section on how to read the results named the placebo and not the nominal l
 the dataset card, which says that what the registered estimator adds on study 5's runs is
 its interval and named neither. Both now carry a sentence in words, with no figure, that
 points at the pages; this file holds the words to the artifact so that a sentence that
-stopped being true would fail here. The paper's text is not changed and still says
-neither, which `llms.txt` and the README say.
+stopped being true would fail here. When this file was written the paper said neither
+and `llms.txt` said so; the paper's limitations carry both since D205, the integration
+changed the sentence of `llms.txt` to say that, and the test below holds it to the
+paper's source.
 """
 
 from __future__ import annotations
@@ -44,7 +46,9 @@ def test_llms_txt_says_it_and_points_at_both_pages():
     item = _bullet(text, "- Study 5's interval is not a nominal 95% interval")
     assert "Post hoc, with no criterion" in item
     assert "covers under its nominal level when its own model is true" in item
-    assert "The paper's text does not say either yet" in item
+    assert "The paper's limitations say both" in item
+    tex = (ROOT / "paper" / "lacuna-v1.tex").read_text()
+    assert "The interval under its own model, and with lists that are not" in tex
     for page in PAGES:
         assert f"`{page}`" in item and f"]({page})" in text and (ROOT / page).exists()
     # words and names of files alone: the index states no measurement
