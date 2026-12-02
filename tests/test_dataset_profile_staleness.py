@@ -86,6 +86,9 @@ def test_a_record_whose_inputs_are_the_trees_is_current(body, no_git):
     assert answer["what_to_do"] is None
     text = "\n".join(stale.said(answer))
     assert "CURRENT" in text and "STALE" not in text
+    # current is said with its condition, in words and in the JSON, and only then
+    assert stale.WHILE in text and answer["current_only_while"] == stale.WHILE
+    assert "run again at the final tree" in stale.WHILE
     assert f"the record of {body['commit']}" in text
 
 
@@ -104,6 +107,7 @@ def test_a_moved_test_file_makes_the_record_stale_and_is_named_as_measured(body,
     assert "make dataset-tests-profile" in answer["what_to_do"]
     text = "\n".join(stale.said(answer))
     assert "STALE" in text and "CURRENT" not in text
+    assert stale.WHILE not in text and answer["current_only_while"] is None
     assert "record of another tree" in text and "feed123" in text
     assert "clean clone" in text
 

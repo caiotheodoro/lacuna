@@ -68,6 +68,12 @@ RERUN = (
     "`make dataset-tests-profile-doc`, and commit the record after the commit it names"
 )
 
+# Said with every CURRENT, so the word is never read as a property the record keeps.
+WHILE = (
+    "it is current only while no hashed input moves: a merge or commit that moves one "
+    "makes it stale, and the profile is then run again at the final tree"
+)
+
 
 def kind(rel: str) -> str:
     return "measuring" if rel in MEASURING else "measured"
@@ -180,6 +186,7 @@ def status(body: dict, rev: str | None = None, tree_hashes: dict | None = None) 
         "reasons": reasons,
         "must_run_again": verdict != "current",
         "what_to_do": None if verdict == "current" else RERUN,
+        "current_only_while": WHILE if verdict == "current" else None,
     }
 
 
@@ -209,6 +216,7 @@ def said(answer: dict) -> list[str]:
         + ("" if not n else f"; {n} commits since touch none of them")
         + ("" if answer["ancestor"] is not None else "; git cannot say whether it is an ancestor")
     )
+    out.append(f"profile: {WHILE}.")
     if other:
         out.append(
             f"profile: {other} files the record holds no hash of ({', '.join(UNHASHED)}) "
