@@ -2146,6 +2146,47 @@ BODY_CLAIMS[S_WHEN] = [
     again("plain interval covered [[0.559]].", S_EARLIER, _BLOCKS_559),
 ]
 
+TWO_LIST = R + "two-list-exact-coverage.json"
+TWO_DEP = R + "two-list-dependence.json"
+_TL_PLAIN = ("study5", "exact", "phi_1", "ll_sa_hom")
+_TL_SCALED = ("study5", "exact", "phi_median", "ll_sa_hom")
+_TL_SIM = ("sim_anchor_summary",)
+_TD_PLAIN = ("dependence", "summary", "ll_sa_hom")
+_TD_SCALED = ("dependence", "summary", "ll_sa_hom_scaled")
+
+
+def _under_the_bar(*path):
+    """A cell of the one simulator scenario whose assumption holds and whose exact
+    coverage is under the bar; a second such scenario, or none, is no number."""
+
+    def how(d: dict):
+        (name,) = d["sim_anchor_summary"]["exact_below_the_bar"]
+        (row,) = [r for r in d["sim_anchor"] if r["scenario"] == name]
+        assert row["independent"] is True
+        for key in path:
+            row = row[key]
+        return row
+
+    return how
+
+
+def _at_twice(*path):
+    """A cell of the dependence grid's row at an odds ratio of 2, the row the paper
+    names. The paper's sentence on that row also says its misses end below the true
+    count; a row where they do not is no number."""
+
+    def how(d: dict):
+        (row,) = [r for r in d["dependence"]["rows"] if r["psi"] == 2.0]
+        for name in ("ll_sa_hom", "ll_sa_hom_scaled"):
+            ends = row[name]
+            assert ends["ends_below_the_true_count"] > 100 * ends["starts_above_the_true_count"]
+        for key in path:
+            row = row[key]
+        return row
+
+    return how
+
+
 BODY_CLAIMS[S_LIMITS] = [
     derived("on a run of [[113]] to 133 s", CONFIRM5, _run_length(min)),
     derived("run of 113 to [[133]] s", CONFIRM5, _run_length(max)),
@@ -2159,6 +2200,32 @@ BODY_CLAIMS[S_LIMITS] = [
     cell("it held [[50]] of 51 against 49", POST5, *_P5_S2_SAME, "covered"),
     cell("it held 50 of [[51]] against 49", POST5, *_P5_S2_SAME, "runs"),
     cell("50 of 51 against [[49]]", POST5, *_P5_S2, "registered_interval", "covered"),
+    # The item on the interval under its own model and with dependent lists (D183, D193,
+    # D205): each figure is one cell of the two artifacts the listings wrote.
+    cell("rates ([[333]] actions, 0.832 and 0.603)", TWO_LIST, "study5", "world", "n"),
+    cell("(333 actions, [[0.832]] and 0.603)", TWO_LIST, "study5", "world", "p_logs"),
+    cell("(333 actions, 0.832 and [[0.603]])", TWO_LIST, "study5", "world", "p_state"),
+    cell("with probability [[0.947]], under its", TWO_LIST, *_TL_PLAIN, "coverage"),
+    cell("scored run (median [[1.74]])", TWO_LIST, "study5", "world", "phi_median"),
+    cell("same listing gives [[0.989]].", TWO_LIST, *_TL_SCALED, "coverage"),
+    cell("way it is under [[0.95]] in 4 of the 4", TWO_LIST, "nominal"),
+    cell("under 0.95 in [[4]] of the 4 scenarios", TWO_LIST, *_TL_SIM, "exact_below_nominal"),
+    cell("under 0.95 in 4 of the [[4]] scenarios", TWO_LIST, *_TL_SIM, "independent"),
+    derived("it covers [[0.884]], under the bar", TWO_LIST, _under_the_bar("exact", "coverage")),
+    cell("under the bar of [[0.90]], where the sweep", TWO_LIST, "bar"),
+    derived("the sweep's [[500]] draws gave 0.908", TWO_LIST, _under_the_bar("reps")),
+    derived("500 draws gave [[0.908]].", TWO_LIST, _under_the_bar("simulated_coverage")),
+    cell("two lists is [[1.04]].", TWO_DEP, "record", "mantel_haenszel_odds_ratio"),
+    cell("only from [[0.8]] to 1.1 on", TWO_DEP, *_TD_PLAIN, "at_or_above_the_bar_from"),
+    cell("only from 0.8 to [[1.1]] on", TWO_DEP, *_TD_PLAIN, "at_or_above_the_bar_to"),
+    cell("only from [[0.7]] to 1.4;", TWO_DEP, *_TD_SCALED, "at_or_above_the_bar_from"),
+    cell("only from 0.7 to [[1.4]];", TWO_DEP, *_TD_SCALED, "at_or_above_the_bar_to"),
+    derived("odds ratio of [[2.0]] they cover", TWO_DEP, _at_twice("psi")),
+    derived("they cover [[0.301]] and 0.538", TWO_DEP, _at_twice("ll_sa_hom", "coverage")),
+    derived("cover 0.301 and [[0.538]],", TWO_DEP, _at_twice("ll_sa_hom_scaled", "coverage")),
+    cell("each of the [[37]] worlds listed", TWO_DEP, "floor", "blocks_where_union_bound_covers_1"),
+    cell("it: [[130]] of the 141 readings", TWO_DEP, "floor", "readings", "loses"),
+    cell("it: 130 of the [[141]] readings", TWO_DEP, "floor", "interval_readings"),
 ]
 
 BODY_CLAIMS[S_CONCLUSION] = [

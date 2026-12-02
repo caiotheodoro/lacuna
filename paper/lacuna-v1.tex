@@ -887,6 +887,33 @@ for the registered one; in the second stressed condition it held 50 of 51 agains
 (\S\ref{sec:s5results}). The study registered no criterion on width or on an interval
 score, so its verdict on coverage does not by itself show that the interval is
 well placed.
+\item \textbf{The interval under its own model, and with lists that are not
+independent.} Post hoc, with no criterion; no verdict, table or estimator depends on
+it. Listing every table two independent lists can give, with nothing simulated, at
+study 5's primary count and average rates (333 actions, 0.832 and 0.603), the two-list
+profile interval with its cutoff unscaled holds the true count with probability 0.947,
+under its 95\% level. The registered interval scales that cutoff by a dispersion, which
+was above one in every scored run (median 1.74), and at that median the same listing
+gives 0.989. The share of runs covered (\S\ref{sec:s5results}) is therefore that of a
+widened interval on a rig that departs from the model, and not of a nominal interval
+doing better than nominal. The repository's simulator, which this paper does not
+otherwise report, holds the unscaled interval as \texttt{anchor\_g1}: listed the same
+way it is under 0.95 in 4 of the 4 scenarios where its assumption holds, and in one of
+them it covers 0.884, under the bar of 0.90, where the sweep's 500 draws gave 0.908. A
+table of two lists cannot show dependence between them. In the scored runs the
+Mantel--Haenszel odds ratio between the two lists is 1.04. With an odds ratio put
+between the lists at the same count and rates, the unscaled interval covers at or
+above the bar only from 0.8 to 1.1 on the grid tried, and the interval scaled by the
+median dispersion only from 0.7 to 1.4; at an odds ratio of 2.0 they cover 0.301 and
+0.538, and the misses there end below the true count. \texttt{union\_bound}, which has
+no upper end, holds the true count with certainty in each of the 37 worlds listed, and
+by the repository's rule for reading an interval against that floor an interval under
+its level loses to it: 130 of the 141 readings. That does not make the floor the
+better answer, since it bounds nothing from above; it says that the upper end is bought
+with a chance of being wrong that the level understates. The grids were chosen after every
+result was known, no other interval was tried, the dispersion is held fixed where the
+estimator estimates it, and bursts and shared sessions are not tables of this kind and
+are not listed.
 \item \textbf{Runs share sessions.} The bound on coverage takes runs as independent.
 The dependence was estimated post hoc and too loosely to settle
 (\S\ref{sec:s5results}).
