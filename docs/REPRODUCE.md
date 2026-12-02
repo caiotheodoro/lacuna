@@ -353,6 +353,12 @@ moves a hashed input, and says what a merge of them leaves; that is an inference
 the branches and not a reading of a merged tree, and the status at the final tree still
 decides (D214).
 
+A second record by the same profiler, of the same hashed inputs, made in one share, is
+`artifacts/dataset_tests/profile_one_share.json` (D215). It is a repeat and replaces
+nothing above. `make dataset-tests-profile-repeat` reads the two against each other into
+`artifacts/dataset_tests/repeat.json`, which holds the figures; it is arithmetic on the
+two records, one repeat on one shared machine, and draws no verdict.
+
 Friction that is the machine's, not the repository's:
 
 - Docker Hub answered 429 to the machine's address. `rig/` pins its images by digest and
