@@ -2519,6 +2519,13 @@
    "floor_drawn_again": 8,
    "floor_rows": "floor/rows/transfer-precision.json"
   },
+  "robustness/two-list-exact-coverage.json": {
+   "blocks": 281,
+   "with_floor": 0,
+   "with_part_of_floor": 0,
+   "part_present": [],
+   "without_floor": 281
+  },
   "sim_coverage.json": {
    "blocks": 8,
    "with_floor": 8,

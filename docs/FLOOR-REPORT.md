@@ -347,8 +347,9 @@ A block is a set of estimator summaries for one cell. These artifacts report a m
 | `artifacts/robustness/bypass-analysis-bypass-scripted-10.json` | 9 | 0 | 9 | `union_count` | 0 |
 | `artifacts/robustness/bypass-analysis-bypass-scripted-30.json` | 9 | 0 | 9 | `union_count` | 0 |
 | `artifacts/robustness/selection-coverage.json` | 6 | 0 | 0 | — | 6 |
+| `artifacts/robustness/two-list-exact-coverage.json` | 281 | 0 | 0 | — | 281 |
 
-56 of 59 artifacts with estimator blocks carry the floor in all, 20 of them through rows drawn again.
+56 of 60 artifacts with estimator blocks carry the floor in all, 20 of them through rows drawn again.
 
 ## 5. The paper's tables
 
