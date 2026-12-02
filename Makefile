@@ -7,7 +7,7 @@ export COPYFILE_DISABLE := 1
 # What privacy-gate greps for. scripts/hygiene.py holds the same shapes, and
 # tests/test_hygiene.py holds both to one planted corpus.
 KEY_SHAPES := (sk-[A-Za-z0-9]{20,}|sk-(ant|proj|or-v1|svcacct|admin)-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{20,}|A[KS]IA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abposr]-[A-Za-z0-9-]{10,}|gsk_[A-Za-z0-9]{40,}|xai-[A-Za-z0-9]{40,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)
-.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares rig-smoke-record rig-status release-holder release-holder-status sim-gate-decision sim-gate-decision-check ci-runs ci-runs-check ci-runs-live release-drift release-runbook bibliography-record sim-gate-owner-decision sim-gate-owner-decision-check two-list-exact two-list-exact-check release-movement release-movement-chain-check release-holder-preflight release-holder-resume release-holder-verify two-list-exact-surface two-list-exact-surface-check two-list-dependence two-list-dependence-check availability availability-drift sim-gate-owner-choice sim-gate-owner-choice-sweep sim-gate-owner-choice-check dataset-tests-profile-check dataset-tests-profile-doc
+.PHONY: help install lint test sim sim-resume sim-knife-edge sim-gate-indeterminate sim-smoke privacy-gate hygiene validate repro-headline repro-fresh repro-runs card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check release-rehearsal release-rehearsal-check floor floor-check floor-rows floor-rows-check paper-versions dataset-tests-profile test-share test-shares-check validate-shares rig-smoke-record rig-status release-holder release-holder-status sim-gate-decision sim-gate-decision-check ci-runs ci-runs-check ci-runs-live release-drift release-runbook bibliography-record sim-gate-owner-decision sim-gate-owner-decision-check two-list-exact two-list-exact-check release-movement release-movement-chain-check release-holder-preflight release-holder-resume release-holder-verify two-list-exact-surface two-list-exact-surface-check two-list-dependence two-list-dependence-check two-list-alt-intervals two-list-alt-intervals-check availability availability-drift sim-gate-owner-choice sim-gate-owner-choice-sweep sim-gate-owner-choice-check dataset-tests-profile-check dataset-tests-profile-doc
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -87,6 +87,12 @@ two-list-dependence: ## What the same intervals and the floor cover when the two
 
 two-list-dependence-check: ## That record made again and compared, every part.
 	PYTHONPATH=src uv run python scripts/two_list_dependence.py --check
+
+two-list-alt-intervals: ## Whether other two-list intervals (the hypergeometric test inverted, its mid-p form, two Bayesian ones) or a wider cutoff reach nominal where the profile interval does not, with the model true: every table listed, then seeded draws for the widths (D201, post hoc). Writes artifacts/robustness/two-list-alt-intervals.json, docs/TWO-LIST-ALT-INTERVALS.md and the generated lines of docs/SIM-FINDINGS.md point 5. Changes no estimator and no table; none of the intervals is in the library. Tens of minutes of processor time.
+	PYTHONPATH=src uv run python scripts/two_list_alt_intervals.py
+
+two-list-alt-intervals-check: ## That record made again and compared, every part; the draws within a stated slack. `--check --quick` on the script takes seconds.
+	PYTHONPATH=src uv run python scripts/two_list_alt_intervals.py --check
 
 sim-smoke: ## 40-rep sweep to a scratch file, for iterating.
 	uv run python scripts/sim_coverage.py --reps 40 --out artifacts/smoke.json

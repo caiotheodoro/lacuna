@@ -682,6 +682,37 @@ phrase of the README's limitation on the two-list interval to the two artifacts.
 `--check` is not in `make validate`. Nothing is drawn, so nothing moves with a seed; a
 table at the cutoff is the library's to decide, as above.
 
+## Other two-list intervals where the profile interval is short (D201, post hoc)
+
+Point 5 of `docs/SIM-FINDINGS.md` left open whether a mid-p or Bayesian two-list interval
+fixes the shortfall of `anchor_g1` where its own assumption holds. `scripts/two_list_alt_intervals.py`
+tries four intervals that are not in the library (the hypergeometric test of the overlap
+inverted, its mid-p form, and the equal-tailed posterior interval under two priors) and
+the profile's cutoff multiplied by a fixed dispersion, in the simulator's independent
+scenarios, at study 5's count and rates, and on the grid and curve of D183. Coverage is by
+listing every table, as in the two sections above; then each scenario is drawn from
+`sim.Scenario.sample` at a seed the script holds, and every interval is computed in full
+on every draw by code that does not share the listing's, which checks the listing and
+gives the widths. The profile's rows are read from D183's record and are not changed: the
+interval is under nominal with its model true, and the page says so first. Every world
+carries the floor and `lacuna.floor`'s reading of each interval against `union_bound`. It
+reads `artifacts/robustness/two-list-exact-coverage.json`, edits none, and writes
+`artifacts/robustness/two-list-alt-intervals.json`, `docs/TWO-LIST-ALT-INTERVALS.md`,
+where the figures are, and the lines between two markers under point 5 of
+`docs/SIM-FINDINGS.md`. No estimator is added or changed, and none of the intervals is
+adopted. A clone reruns it:
+
+```bash
+make two-list-alt-intervals-check  # every part again; tens of minutes of one processor
+PYTHONPATH=src uv run python scripts/two_list_alt_intervals.py --check --quick   # pins, page, quoted lines, the first scenario; seconds
+```
+
+`tests/test_two_list_alt_intervals.py` runs the quick check, holds the listing to the
+intervals computed in full on every table of a small count, holds the inverted test to
+its guarantee given any two list sizes, and holds the profile's rows to D183's and to
+being under nominal. The full `--check` is not in `make validate`. The listing moves with
+no seed; the draws are compared within a stated slack of covered draws (D169).
+
 ## Two figures of D159's artifact that a BLAS kernel moves (D169, post hoc)
 
 `artifacts/robustness/study5-dependence-setaside.json` (D159) is the file one OpenBLAS
