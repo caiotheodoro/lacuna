@@ -1,5 +1,5 @@
 {
- "about": "Written by scripts/sim_gate_owner_attack.py (D214). The two options left for the indeterminate gate, run on small worlds built to attack each: seeded draws, and an exact enumeration of a family of worlds that hand the gate the same tables. Post hoc. Adopts none: no estimator, artifact, table or frozen file is changed.",
+ "about": "Written by scripts/sim_gate_owner_attack.py (D221). The two options left for the indeterminate gate, run on small worlds built to attack each: seeded draws, and an exact enumeration of a family of worlds that hand the gate the same tables. Post hoc. Adopts none: no estimator, artifact, table or frozen file is changed.",
  "commit": "3dfca818e454c5cfa1d6e7ac7c72be40aba28691",
  "machine": {
   "system": "Linux",

@@ -79,7 +79,7 @@ A refusal reports the floor, `union_bound`: at least the observed count and noth
 
 In one exact sense `refuse_tolerant` is the conservative rule: every table `refuse_tolerant` reports, `drop_tolerant` reports with the same interval; so it never reports where the other refuses, and no table can be missed by it and covered by the other. Under `new_name` no registered row moves. So if the owner's criterion is that the gate never reports a count while a well-supported model says nothing about the missing cell, the choice is `new_name:refuse_tolerant`, and it now runs on four witnesses as on three. If the criterion is that no report be given up without evidence it would have been wrong, the table of section 4 is the evidence and the choice is `new_name:drop_tolerant`. Which criterion a gate is for is not a number, and this page does not choose: `conservative.is_a_choice` is `false` in the record.
 
-The table of section 4 is one scenario's. `docs/SIM-GATE-OWNER-ATTACK.md` (D214), written after this record, runs both options on worlds built against each: on one of them most of the reports `drop_tolerant` gives where `refuse_tolerant` refuses have the truth outside, on another most have it inside, and the two worlds hand the gate tables of the same law. So the count of section 4 is evidence about `l0_auditor_copies_trace` and not about the rule, and neither criterion is settled by a count. `--apply CHOICE --criterion NAME` writes the criterion into the draft entry with what that record holds for it and against it, and refuses a criterion that leads to another choice.
+The table of section 4 is one scenario's. `docs/SIM-GATE-OWNER-ATTACK.md` (D221), written after this record, runs both options on worlds built against each: on one of them most of the reports `drop_tolerant` gives where `refuse_tolerant` refuses have the truth outside, on another most have it inside, and the two worlds hand the gate tables of the same law. So the count of section 4 is evidence about `l0_auditor_copies_trace` and not about the rule, and neither criterion is settled by a count. `--apply CHOICE --criterion NAME` writes the criterion into the draft entry with what that record holds for it and against it, and refuses a criterion that leads to another choice.
 
 ## 6. The choices, as commands
 
@@ -118,7 +118,7 @@ Until the owner signs one, `leave` holds: nothing is changed.
 ### `change_in_place:refuse_tolerant`
 
 1. Not written by this script: it does not edit a registered function. The owner replaces the body of `diagnostics.lc_gated` with the rule of `lc_gated_refuse_exact` (`scripts/sim_gate_exact_gate.py`), keeping the name `lc_gated` in the estimate.
-2. `src/lacuna/estimators/diagnostics.py` is pinned by 2 record(s); each is made again or kept as a record of the registered gate. `tests/fixtures/repro/sim_gate_owner_attack.json` (D214), written after this record, pins it too and is not in that count.
+2. `src/lacuna/estimators/diagnostics.py` is pinned by 2 record(s); each is made again or kept as a record of the registered gate. `tests/fixtures/repro/sim_gate_owner_attack.json` (D221), written after this record, pins it too and is not in that count.
 3. 48 tracked artifacts hold an `lc_gated` row (0 of them under a frozen or sealed path). Each is made again or named as kept under the registered gate; the sealed ones are not touched.
 4. Every table that prints `lc_gated` is marked post hoc, and the paper says the registered rule is not the one that ran.
 5. An entry of `docs/DECISIONS.md` with the reversal; `--apply` does not draft it.
@@ -128,7 +128,7 @@ Until the owner signs one, `leave` holds: nothing is changed.
 ### `change_in_place:drop_tolerant`
 
 1. Not written by this script: it does not edit a registered function. The owner replaces the body of `diagnostics.lc_gated` with the rule of `lc_gated_drop_exact` (`scripts/sim_gate_exact_gate.py`), keeping the name `lc_gated` in the estimate.
-2. `src/lacuna/estimators/diagnostics.py` is pinned by 2 record(s); each is made again or kept as a record of the registered gate. `tests/fixtures/repro/sim_gate_owner_attack.json` (D214), written after this record, pins it too and is not in that count.
+2. `src/lacuna/estimators/diagnostics.py` is pinned by 2 record(s); each is made again or kept as a record of the registered gate. `tests/fixtures/repro/sim_gate_owner_attack.json` (D221), written after this record, pins it too and is not in that count.
 3. 48 tracked artifacts hold an `lc_gated` row (0 of them under a frozen or sealed path). Each is made again or named as kept under the registered gate; the sealed ones are not touched.
 4. Every table that prints `lc_gated` is marked post hoc, and the paper says the registered rule is not the one that ran.
 5. An entry of `docs/DECISIONS.md` with the reversal; `--apply` does not draft it.

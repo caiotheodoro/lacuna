@@ -1,4 +1,4 @@
-"""The two options for the indeterminate gate on worlds built to attack each (D214).
+"""The two options for the indeterminate gate on worlds built to attack each (D221).
 
 No world is run whole here. The record is the committed one; what is made again is what
 takes seconds: the worlds' laws in fractions, the draws, the summaries and the exact sums
@@ -223,7 +223,7 @@ def test_show_table_prints_and_writes_nothing(doc):
 
 
 def test_the_packages_draft_entry_states_the_criterion(doc, tmp_path):
-    """`sim_gate_owner_package.py --apply CHOICE --criterion NAME` (D214)."""
+    """`sim_gate_owner_package.py --apply CHOICE --criterion NAME` (D221)."""
     pdoc = json.loads(pkg.OUT.read_text())
     assert pkg.attack_criteria() == doc["criteria"]
     with pytest.raises(SystemExit):  # a criterion that leads to the other option
@@ -256,5 +256,5 @@ def test_the_packages_draft_entry_states_the_criterion(doc, tmp_path):
 def test_the_attack_record_is_not_counted_among_the_packages_holders():
     pdoc = json.loads(pkg.OUT.read_text())
     assert pkg.pin_holders() == pdoc["records_that_pin_a_file_of_src"]
-    assert "D214" in pkg._also_pinned("src/lacuna/estimators/diagnostics.py")
+    assert "D221" in pkg._also_pinned("src/lacuna/estimators/diagnostics.py")
     assert pkg._also_pinned("src/lacuna/sim.py") == ""

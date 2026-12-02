@@ -65,7 +65,7 @@ SIM = ROOT / "artifacts" / "sim_coverage.json"
 CHOICE = ROOT / "tests" / "fixtures" / "repro" / "sim_gate_owner_choice.json"
 OUT = ROOT / "tests" / "fixtures" / "repro" / "sim_gate_owner_package.json"
 PAGE = ROOT / "docs" / "SIM-GATE-OWNER-PACKAGE.md"
-# The record of scripts/sim_gate_owner_attack.py (D214): the two options on worlds built
+# The record of scripts/sim_gate_owner_attack.py (D221): the two options on worlds built
 # against each. Read for the draft entry and for `--criterion`; nothing of this record or
 # of its page's numbers is computed from it.
 ATTACK = ROOT / "tests" / "fixtures" / "repro" / "sim_gate_owner_attack.json"
@@ -430,12 +430,12 @@ def pin_holders() -> dict:
 
 
 def _also_pinned(rel: str) -> str:
-    """A sentence for a step, if the attack record (D214) pins `rel`. That record was
+    """A sentence for a step, if the attack record (D221) pins `rel`. That record was
     written after this one and is not in this record's list of holders."""
     if not ATTACK.is_file() or rel not in json.loads(ATTACK.read_text()).get("pins", {}):
         return ""
     return (
-        f" `{ATTACK.relative_to(ROOT).as_posix()}` (D214), written after this record, pins "
+        f" `{ATTACK.relative_to(ROOT).as_posix()}` (D221), written after this record, pins "
         "it too and is not in that count."
     )
 
@@ -502,7 +502,7 @@ def steps(choice: str, doc: dict) -> list[str]:
 
 
 def attack_criteria() -> dict:
-    """The criteria of the attack record (D214), each with the choice it leads to and the
+    """The criteria of the attack record (D221), each with the choice it leads to and the
     worlds on record for it and against it; empty if that record is not in the tree."""
     return json.loads(ATTACK.read_text())["criteria"] if ATTACK.is_file() else {}
 
@@ -545,7 +545,7 @@ def criterion_lines(choice: str, criterion: str | None) -> list[str]:
     worlds = ([("for", c["for"])] if c["for"] else []) + [("against", a) for a in c["against"]]
     if worlds:
         lines.append(
-            "- **On worlds built to attack the options** (D214, "
+            "- **On worlds built to attack the options** (D221, "
             "`docs/SIM-GATE-OWNER-ATTACK.md`; the worlds are not the registered scenarios). "
             + " ".join(f"On record {side} this choice, {_world_counts(w)}." for side, w in worlds)
             + " The worlds for and against hand the gate tables of the same law; the owner's "
@@ -1057,7 +1057,7 @@ def page(doc: dict) -> str:
         "number, and this page does not choose: `conservative.is_a_choice` is `false` in the "
         "record.",
         "",
-        "The table of section 4 is one scenario's. `docs/SIM-GATE-OWNER-ATTACK.md` (D214), "
+        "The table of section 4 is one scenario's. `docs/SIM-GATE-OWNER-ATTACK.md` (D221), "
         "written after this record, runs both options on worlds built against each: on one "
         "of them most of the reports `drop_tolerant` gives where `refuse_tolerant` refuses "
         "have the truth outside, on another most have it inside, and the two worlds hand the gate "

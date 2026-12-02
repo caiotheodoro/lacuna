@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The two options left for the indeterminate gate, attacked on worlds built for it (D214).
+"""The two options left for the indeterminate gate, attacked on worlds built for it (D221).
 
 `docs/SIM-GATE-OWNER-PACKAGE.md` counted what `refuse_tolerant` gives up against
 `drop_tolerant` on the tables on record: every interval given up had the truth inside. All
@@ -654,7 +654,7 @@ LIMITS = [
 
 def build(seeded: dict, exact: dict) -> dict:
     return {
-        "about": "Written by scripts/sim_gate_owner_attack.py (D214). The two options left "
+        "about": "Written by scripts/sim_gate_owner_attack.py (D221). The two options left "
         "for the indeterminate gate, run on small worlds built to attack each: seeded "
         "draws, and an exact enumeration of a family of worlds that hand the gate the same "
         "tables. Post hoc. Adopts none: no estimator, artifact, table or frozen file is "
@@ -785,7 +785,7 @@ def page(doc: dict) -> str:
         "adopted**: `adopted` is `null` here and in the records this one follows, and no "
         "estimator, artifact, table or frozen file is changed. It follows "
         "`docs/SIM-GATE-OWNER-PACKAGE.md`, whose count of what `refuse_tolerant` gives up "
-        "(no interval given up was wrong) is over one scenario's tables. The entry is D214 "
+        "(no interval given up was wrong) is over one scenario's tables. The entry is D221 "
         "of `docs/DECISIONS.md`.",
         "",
         f"{doc['reps']} tables per world, seed {doc['seed']}; commit `{doc['commit'][:7]}`, "

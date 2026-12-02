@@ -1,6 +1,6 @@
 # The indeterminate gate: the two options attacked on worlds built for it
 
-Written by `scripts/sim_gate_owner_attack.py` from `tests/fixtures/repro/sim_gate_owner_attack.json`; not edited by hand (`tests/test_sim_gate_owner_attack.py` builds it again). Post hoc. **No option is adopted**: `adopted` is `null` here and in the records this one follows, and no estimator, artifact, table or frozen file is changed. It follows `docs/SIM-GATE-OWNER-PACKAGE.md`, whose count of what `refuse_tolerant` gives up (no interval given up was wrong) is over one scenario's tables. The entry is D214 of `docs/DECISIONS.md`.
+Written by `scripts/sim_gate_owner_attack.py` from `tests/fixtures/repro/sim_gate_owner_attack.json`; not edited by hand (`tests/test_sim_gate_owner_attack.py` builds it again). Post hoc. **No option is adopted**: `adopted` is `null` here and in the records this one follows, and no estimator, artifact, table or frozen file is changed. It follows `docs/SIM-GATE-OWNER-PACKAGE.md`, whose count of what `refuse_tolerant` gives up (no interval given up was wrong) is over one scenario's tables. The entry is D221 of `docs/DECISIONS.md`.
 
 200 tables per world, seed 2026; commit `3dfca81`, Linux x86_64, Python 3.15.2, numpy 2.5.4, one kernel. The worlds are written in the script, in fractions; they are not the registered scenarios, they are in no sweep and no artifact, and they were built after the options were known, to attack them.
 
