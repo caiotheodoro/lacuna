@@ -172,7 +172,7 @@ def test_a_document_that_does_not_name_the_label_or_calls_it_a_tag_is_reported(n
 
 
 def test_no_file_says_this_version_of_another_label():
-    """D178: the notes of .zenodo.json said "This version, paper-v2.2" under D134's label."""
+    """D181: the notes of .zenodo.json said "This version, paper-v2.2" under D134's label."""
     texts = pv.stated_texts()
     assert ".zenodo.json notes" in texts and "paper/lacuna-v1.tex" in texts
     found = pv.stated_version_problems(pv.tree_label(), texts)

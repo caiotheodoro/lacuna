@@ -101,7 +101,7 @@ paper: ## Regenerate the tables and figures from artifacts, build paper/lacuna-v
 paper-check: ## Fail on any unsourced number, pending section or missing-artifact table, and on a paper that is not built from these sources (needs the PDF, its log and pdftotext: nothing about the built paper is skipped).
 	PAPER_FINAL=1 uv run pytest -q tests/test_paper.py tests/test_paper_number_ledger.py tests/test_zenodo_and_bib.py
 
-bibliography-record: ## Ask DataCite and Crossref, with no key, for the record of every entry of paper/refs.bib and rewrite tests/fixtures/paper/bibliography.json: what each answered beside what the entry says, field by field (D178). Needs the network; about a minute. Not part of validate: `make test` holds refs.bib to the stored record offline (tests/test_bibliography.py) and fails on an entry edited since its lookup.
+bibliography-record: ## Ask DataCite and Crossref, with no key, for the record of every entry of paper/refs.bib and rewrite tests/fixtures/paper/bibliography.json: what each answered beside what the entry says, field by field (D181). Needs the network; about a minute. Not part of validate: `make test` holds refs.bib to the stored record offline (tests/test_bibliography.py) and fails on an entry edited since its lookup.
 	uv run python scripts/check_bibliography.py
 
 dataset: ## Run the tests of the publisher's own sharding (tests/test_dataset_shards.py, here in the dataset group; `make test` runs it too since D154), build dataset/ and dry-run the HF publish, which runs the tests (every one, in parallel shares; LACUNA_DATASET_TESTS_SHARDS sets how many; `make test` runs the mutation tests the same way since D163) and validator itself. Uploads nothing.

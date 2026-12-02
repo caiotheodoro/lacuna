@@ -158,7 +158,7 @@ def version_problems(
 # A file saying which version it is: "This version, paper-vX.Y", "this version
 # (paper-vX.Y)", and the paper's date line, "this version 30 November 2026
 # (\\texttt{paper-vX.Y})". The notes of .zenodo.json said "This version, paper-v2.2"
-# beside `"version": "paper-v2.3-draft"` from D134 until D178.
+# beside `"version": "paper-v2.3-draft"` from D134 until D181.
 THIS_VERSION = re.compile(
     r"(?i)\bthis version\b(?:\s+\d{1,2}\s+[a-z]+\s+\d{4})?[\s,(:`]*(?:\\texttt\{)?"
     r"(paper-v\d+\.\d+(?:-draft)?)"

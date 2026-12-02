@@ -222,7 +222,7 @@ Friction that is the machine's, not the repository's:
   another PDF than the one recorded (the `full` copy of the record below). The epoch is
   no longer read from the history: see the next section.
 
-## The bibliography against the registries (D178)
+## The bibliography against the registries (D181)
 
 `tests/fixtures/paper/bibliography.json` is what DataCite (for arXiv's and Zenodo's DOIs)
 and Crossref answered, with no key, for each entry of `paper/refs.bib`, beside what the
