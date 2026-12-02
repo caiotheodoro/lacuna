@@ -347,6 +347,11 @@ STALE runs the profile again there, in a clean clone, and commits the new record
 lines; one whose final tree is CURRENT runs nothing. `STALENESS_ARGS='--rev origin/BRANCH'`
 asks the question of a branch before it is merged. The status target exits 0 on a stale
 record; `make dataset-tests-profile-check` asks the same rule first and fails (exit 4).
+`make dataset-tests-profile-forecast` asks it of every branch of a wave at once
+(`FORECAST_BRANCHES`, a pattern as `git for-each-ref` reads it), names each branch that
+moves a hashed input, and says what a merge of them leaves; that is an inference from
+the branches and not a reading of a merged tree, and the status at the final tree still
+decides (D214).
 
 Friction that is the machine's, not the repository's:
 
