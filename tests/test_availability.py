@@ -90,7 +90,7 @@ def availability_problems(
             )
         if mark["from_checked_utc"] >= lookup["checked_utc"]:
             problems.append(f"the answer for {part} is carried from no earlier lookup")
-    # Carried too long, an answer is not quoted at all (D201).
+    # Carried too long, an answer is not quoted at all (D210).
     for part_name, days in check_availability.stale(lookup).items():
         problems.append(
             f"the answer for {part_name} was carried {days} days at the lookup, more than "
@@ -170,7 +170,7 @@ def _arxiv_row(readme: str) -> str:
 
 
 def arxiv_problems(lookup: dict, docs: dict[str, str], meta: dict) -> list[str]:
-    """What the documents say of arXiv that the lookup does not support (D201).
+    """What the documents say of arXiv that the lookup does not support (D210).
 
     The lookup's answer is its identifiers, read by whichever road answered. The
     documents give exactly those, deny none of them, name each version, and say so
@@ -564,7 +564,7 @@ def test_the_drift_command_writes_nothing_and_its_exit_says_which(
     assert f"availability-drift: {word}" in out and "nothing was written" in out
 
 
-# --- D201: arXiv by more than one road, what a carried answer is, and drift -----
+# --- D210: arXiv by more than one road, what a carried answer is, and drift -----
 
 TITLE = "A title: with a subtitle"
 IDENT = "2611.01234"
@@ -600,7 +600,7 @@ def _roads(api=None, datacite=None, oai=None) -> dict:
 
 
 def test_arxiv_s_refusal_is_no_failure_when_datacite_finds_the_record_and_arxiv_confirms_it():
-    """The state D201 found: 403 from arXiv's search, the record in DataCite's index."""
+    """The state D210 found: 403 from arXiv's search, the record in DataCite's index."""
     answer = check_availability.arxiv(
         TITLE, 1.0, ask=_roads(datacite=[IDENT], oai={IDENT: _oai_record()})
     )

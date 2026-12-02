@@ -16,7 +16,7 @@ What it asks, with no key:
   - PyPI, for the releases of the distribution in pyproject.toml.
   - Hugging Face, for the dataset's visibility, head commit and tags.
   - The public Git remote, for the tags named paper-v*, prereg-* and v*.
-  - arXiv, for a record with the paper's title, by more than one road (D201), since
+  - arXiv, for a record with the paper's title, by more than one road (D210), since
     arXiv's search API refuses some addresses with HTTP 403: (1) that API's title search;
     (2) DataCite's index of the DOIs arXiv registers (10.48550/arXiv.*), searched by the
     same title; (3) arXiv's OAI-PMH endpoint, asked by identifier for each record a
@@ -30,7 +30,7 @@ the file being replaced holds an answer for a part that could not be read this t
 answer is kept and marked: `carried.from_checked_utc` is the time it was read and
 `carried.error_now` what stopped the reading, so an old answer is never dated as new.
 
-What a carried answer is, and is not (D201). It is the last answer read, with its time.
+What a carried answer is, and is not (D210). It is the last answer read, with its time.
 It is not an answer of the lookup whose time the file carries, and "no record", carried,
 does not show there is none now: the carried "no record" for arXiv was false when it was
 carried, the record having been registered between the two lookups. So (a) a part is
@@ -75,7 +75,7 @@ ZENODO_DOI = re.compile(r"10\.5281/zenodo\.\d+")
 REPO = "https://github.com/caiotheodoro/lacuna"
 DATASET = "caiotheodoro/lacuna-capture-histories"
 AGENT = "lacuna-check-availability (https://github.com/caiotheodoro/lacuna)"
-# A carried answer older than this at the lookup is stale (D201): reported, not quoted.
+# A carried answer older than this at the lookup is stale (D210): reported, not quoted.
 CARRY_MAX_DAYS = 7
 ARXIV_ID = re.compile(r"\d{4}\.\d{4,5}")
 ARXIV_DOI = "10.48550/arxiv."
@@ -322,7 +322,7 @@ ARXIV_SEARCHES = {"arxiv_api": arxiv_api, "datacite": arxiv_datacite}
 
 
 def arxiv(title: str, timeout: float, known: tuple[str, ...] = (), ask: dict | None = None) -> dict:
-    """arXiv's records with the paper's title, by every road that answers (D201).
+    """arXiv's records with the paper's title, by every road that answers (D210).
 
     `known` are identifiers an earlier lookup recorded; each is asked of arXiv's OAI-PMH
     with those the searches find, so a record already known is confirmed (or found gone)
@@ -402,7 +402,7 @@ def collect(timeout: float, previous: dict | None = None) -> dict:
             "entry with `carried` is the answer of an earlier lookup, kept because the "
             "registry could not be read this time: `from_checked_utc` is when it was read. "
             "It is not this lookup's answer, and a carried `none found` does not show there "
-            f"is none now; carried for more than {CARRY_MAX_DAYS} days it is stale (D201). "
+            f"is none now; carried for more than {CARRY_MAX_DAYS} days it is stale (D210). "
             "`arxiv` is read by more than one road: `searched` names the searches that "
             "answered, `search_complete` is whether arXiv's own did, and `confirmed` is "
             "arXiv's OAI-PMH answer for each identifier."
@@ -477,7 +477,7 @@ def _when(stamp: str) -> datetime:
 
 def stale(result: dict, max_days: int = CARRY_MAX_DAYS) -> dict[str, float]:
     """{part: days carried} for every carried answer read more than `max_days` before the
-    lookup. Such an answer is too old to be quoted as the state at the lookup (D201)."""
+    lookup. Such an answer is too old to be quoted as the state at the lookup (D210)."""
     at = _when(result["checked_utc"])
     out: dict[str, float] = {}
     for name, mark in carried(result).items():

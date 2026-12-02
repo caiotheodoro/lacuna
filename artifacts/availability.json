@@ -1,5 +1,5 @@
 {
- "about": "Written by scripts/check_availability.py from public registries, with no key. An entry with an `error` is a check that could not be made, not an answer. An entry with `carried` is the answer of an earlier lookup, kept because the registry could not be read this time: `from_checked_utc` is when it was read. It is not this lookup's answer, and a carried `none found` does not show there is none now; carried for more than 7 days it is stale (D201). `arxiv` is read by more than one road: `searched` names the searches that answered, `search_complete` is whether arXiv's own did, and `confirmed` is arXiv's OAI-PMH answer for each identifier.",
+ "about": "Written by scripts/check_availability.py from public registries, with no key. An entry with an `error` is a check that could not be made, not an answer. An entry with `carried` is the answer of an earlier lookup, kept because the registry could not be read this time: `from_checked_utc` is when it was read. It is not this lookup's answer, and a carried `none found` does not show there is none now; carried for more than 7 days it is stale (D210). `arxiv` is read by more than one road: `searched` names the searches that answered, `search_complete` is whether arXiv's own did, and `confirmed` is arXiv's OAI-PMH answer for each identifier.",
  "arxiv": {
   "confirmed": {
    "2611.41784": {
