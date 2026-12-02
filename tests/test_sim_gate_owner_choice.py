@@ -253,3 +253,47 @@ def test_a_moving_point_is_found_without_the_closed_form(source):
     from lacuna.estimators import loglinear
 
     assert loglinear.np is np  # the moved digits are put back
+
+
+def test_the_two_predictions_d196_replaced_are_held_here_as_failed(doc):
+    """D201. D196 replaced two assertions that the sweep contradicted with ones the record
+    passes, so a green suite no longer showed that anything had been predicted and had
+    failed, and the replacement holds for any number of extra replicates. This test states
+    the two predictions as they were written (D195) and holds the committed record to
+    failing both, by how much, so that the negative is a line of the suite and a record
+    made again that changes either one fails here and has to be read, not waved through.
+    Nothing is adopted by it and no number of the record is changed.
+    """
+    if doc["sweep"] is None:
+        return  # the record holds no sweep: neither prediction was put to it
+    fw = doc["four_witnesses"]
+    # 1. as written before the sweep: the test by a moving point finds the closed form's
+    # tables in every scenario. It did not.
+    assert fw["the_test_finds_the_closed_forms_tables_in_every_scenario"] is False
+    extra = {
+        name: sorted(
+            set(sc["moving_point_3_witnesses"]["replicates"])
+            - set(sc["with_a_supported_0/0_model"])
+        )
+        for name, sc in doc["sweep"].items()
+    }
+    moving = sum(len(sc["moving_point_3_witnesses"]["replicates"]) for sc in doc["sweep"].values())
+    closed = sum(len(sc["with_a_supported_0/0_model"]) for sc in doc["sweep"].values())
+    assert fw["three_witness_tables_with_a_moving_point"] == moving
+    # how far it failed: one scenario, and one replicate more than the closed form there
+    assert [name for name, more in extra.items() if more] == [L0]
+    assert len(extra[L0]) == moving - closed == 1
+    assert f"{extra[L0]}" in oc.PAGE.read_text()
+    # 2. as written before the sweep: the largest spread under the line is a thousandth of
+    # the line or less. It was more.
+    assert not fw["largest_spread_under_the_line"] < fw["line"] / 1e3
+    # and the factor the decision log gives for it (D196) is the record's
+    factor = int(fw["line"] / fw["largest_spread_under_the_line"])
+    entry = next(
+        line
+        for line in (ROOT / "docs" / "DECISIONS.md").read_text().splitlines()
+        if line.startswith("- **What did not hold, second.**")
+    )
+    assert f"the line is about {factor} times it" in entry
+    # neither failure moved a choice: none was made
+    assert doc["adopted"] is None and doc["decided_by"] is None
