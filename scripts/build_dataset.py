@@ -604,7 +604,7 @@ NOT_SHIPPED = {
     "robustness/study5-dispersion-law.json": (
         "why study 5's dispersion is above 1 in every scored run while the statistic between "
         "its two lists is near 1: each run's plan rebuilt from the pool and the seed, a burst "
-        "replayed and slid over every start (D214): post hoc, not a result; it reads study "
+        "replayed and slid over every start (D223): post hoc, not a result; it reads study "
         "5's analysis, which is not shipped; in the code repository"
     ),
     "release/manifest.json": (

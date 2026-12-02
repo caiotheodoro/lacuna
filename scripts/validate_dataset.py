@@ -360,7 +360,7 @@ NOT_SHIPPED = {
     "robustness/two-list-alt-intervals.json",
     # Blocks, bursts and a class both lists lose (D209): post hoc, not a result.
     "robustness/two-list-blocks-mnar.json",
-    # The dispersion and the statistic between the lists, from the plans (D214): post hoc.
+    # The dispersion and the statistic between the lists, from the plans (D223): post hoc.
     "robustness/study5-dispersion-law.json",
     # The rehearsal of a release beside that manifest (D149).
     "release/rehearsal.json",

@@ -731,7 +731,7 @@ table of a small count, holds each law to total mass 1 and its margins, and hold
 floor readings, the tipping points and the mixtures to the rows. The full `--check` is
 not in `make validate`. Nothing is drawn, so nothing moves with a seed.
 
-## The dispersion and the statistic between the lists (D214, post hoc)
+## The dispersion and the statistic between the lists (D223, post hoc)
 
 `docs/TWO-LIST-BLOCKS-MNAR.md` left one line as not explained: the dispersion is above 1 in
 every scored run of study 5's primary condition while the statistic between the two lists

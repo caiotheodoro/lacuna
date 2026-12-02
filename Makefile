@@ -106,7 +106,7 @@ two-list-blocks-mnar: ## What blocks, a burst and a class of action both lists l
 two-list-blocks-mnar-check: ## That record made again and compared, every part. Minutes.
 	PYTHONPATH=src uv run python scripts/two_list_blocks_mnar.py --check
 
-study5-dispersion-law: ## Why study 5's dispersion is above 1 in every scored run while the statistic between its two lists is near 1: each run's plan rebuilt from the pool and the seed and held to the sealed record, a burst replayed and slid over every start, the same counts lost one action at a time (D214, post hoc). Writes artifacts/robustness/study5-dispersion-law.json and docs/STUDY5-DISPERSION-LAW.md. Changes no estimator and no table. About a minute.
+study5-dispersion-law: ## Why study 5's dispersion is above 1 in every scored run while the statistic between its two lists is near 1: each run's plan rebuilt from the pool and the seed and held to the sealed record, a burst replayed and slid over every start, the same counts lost one action at a time (D223, post hoc). Writes artifacts/robustness/study5-dispersion-law.json and docs/STUDY5-DISPERSION-LAW.md. Changes no estimator and no table. About a minute.
 	PYTHONPATH=src uv run python scripts/study5_dispersion_law.py
 
 study5-dispersion-law-check: ## That record made again and compared, every part. About a minute.

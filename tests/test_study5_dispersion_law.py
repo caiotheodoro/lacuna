@@ -1,4 +1,4 @@
-"""scripts/study5_dispersion_law.py: the dispersion and the statistic between the lists (D214)."""
+"""scripts/study5_dispersion_law.py: the dispersion and the statistic between the lists (D223)."""
 
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ def test_the_quick_check_passes_on_the_committed_artifact_and_page(art):
 def test_the_page_is_the_artifacts_and_says_post_hoc(art):
     text = dl.PAGE.read_text()
     assert text == dl.page(art)
-    assert "Post hoc (D214)" in text and "no verdict depends on it" in text
+    assert "Post hoc (D223)" in text and "no verdict depends on it" in text
     assert "## Unidentified" in text
 
 
