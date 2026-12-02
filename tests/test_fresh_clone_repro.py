@@ -370,6 +370,21 @@ def test_the_marks_pytest_printed_are_counted_and_placed():
     got = fc.pytest_marks(cut)
     assert (got["marks"], got["failure_positions"], got["last_percent"]) == (8, [3, 6], 43)
     assert fc.stopped_by(2, cut[:2]) == "SIGTERM"
+    # Under a failure pytest prints lines of `E` and spaces, and lines of its own after the
+    # marks: neither is a mark. The first report made with `pytest` counted two such lines.
+    told = [
+        "..F. [ 50%]",
+        "..s.                                                              [100%]",
+        "=================================== FAILURES ===================================",
+        "E         ",
+        "E",
+        "....",
+        "FAILED tests/test_a.py::test_b - x",
+    ]
+    got = fc.pytest_marks(told)
+    assert (got["marks"], got["failure_marks"], got["error_marks"]) == (8, 1, 0)
+    assert got["failure_positions"] == [2] and got["failed_ids"] == ["tests/test_a.py::test_b"]
+    assert fc.pytest_marks(["E         ", "..F"])["failure_positions"] == [2]
 
 
 @needs_git

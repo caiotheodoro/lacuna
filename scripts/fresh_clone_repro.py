@@ -150,9 +150,13 @@ def stopped_by(returncode: int, tail: list[str]) -> str | None:
 
 def pytest_marks(lines: list[str]) -> dict | None:
     """What pytest's progress lines and FAILED lines say; None when there are no marks."""
-    stream, last, ids = "", None, []
+    stream, last, ids, progress = "", None, [], True
     for line in lines:
-        m = PROGRESS.match(line.rstrip())
+        # The marks end where pytest's first section begins. Under it, a failure's lines
+        # begin with `E` and spaces, and one of those with nothing after is not a mark:
+        # the line is read as printed, spaces and all.
+        progress = progress and not line.startswith("=====")
+        m = PROGRESS.match(line.rstrip("\r\n")) if progress else None
         if m:
             stream += m[1]
             last = int(m[2]) if m[2] else last
