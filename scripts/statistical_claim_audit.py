@@ -51,7 +51,7 @@ PROFILE, ALTDEP = ROB + "two-list-profile-peak-audit.json", ROB + "two-list-alt-
 FLOOR, LINK = "artifacts/floor/report.json", "artifacts/floor/linkage-ledger.json"
 CLAIMS, CARD = "tests/claims_map.json", "MEASUREMENT_CARD.json"
 README, PAPER, LLMS = "README.md", "paper/lacuna-v1.tex", "llms.txt"
-# D245's record: D183's worlds summed a third time, with neither audit's code (D249).
+# D245's record: D183's worlds summed a third time, with neither audit's code (D257).
 HELD = "tests/fixtures/repro/two_list_peak_audits_held.json"
 PINNED = (D183, PEAK, PROFILE, ALTDEP, FLOOR, LINK, CLAIMS, CARD, PAPER, HELD)
 OUT = ROOT / "tests" / "fixtures" / "repro" / "statistical_claim_audit.json"
@@ -346,7 +346,7 @@ def status_floor() -> dict:
     status = readme.split("## Status: what holds", 1)[1].split("\nTerms:", 1)[0]
     table = "\n".join(line for line in status.splitlines() if line.startswith("|"))
     tally = Counter(str(r["vs_union_bound"]) for r in rows if r["ledger"])
-    # A cell the section quotes twice is two printed figures and one reading (D249).
+    # A cell the section quotes twice is two printed figures and one reading (D257).
     cells = {
         (r["source"], r["method"], *r["cells"]): str(r["vs_union_bound"])
         for r in rows
@@ -406,7 +406,7 @@ def _third_sum_words(t: dict) -> str:
         f"{t['d245_summed_once']:.6f} summed once. At the places a surface prints, "
         f"{t['rows_apart_at_the_places_the_surface_prints']} of the {t['rows_of_this_table']} "
         "rows of that world would print otherwise. Only that world is set against the sum "
-        "here, and the column is left as D233's record has it (D249)."
+        "here, and the column is left as D233's record has it (D257)."
     )
 
 
@@ -436,7 +436,7 @@ def block(d: dict) -> str:
         f"{s['figures_that_repeat_a_cell_already_read']} of those figures quote a cell a "
         f"second time, so {s['cells_read']} cells are read, of which "
         f"{s['tally_of_cells'].get('loses', 0)} lose and {s['tally_of_cells'].get('beats', 0)} "
-        f"beat (D249); the other {s['without']} are "
+        f"beat (D257); the other {s['without']} are "
         "listed on the page with the reason. A zero that "
         "`docs/TWO-LIST-ALT-DEPENDENCE.md` prints for a gap is a gap between figures "
         f"already rounded to {z['places_the_record_keeps']} places"
@@ -607,7 +607,7 @@ def page(d: dict) -> str:
         "a cell the section has already quoted (the same record, method and cell), so the "
         f"cells read are {s['cells_read']}: "
         + "; ".join(f"{k}: {v}" for k, v in s["tally_of_cells"].items())
-        + ". The tally above is of printed figures, the one in this line of cells (D249).",
+        + ". The tally above is of printed figures, the one in this line of cells (D257).",
         f"- {s['rows_that_match_more_than_one_cell']} rows match more than one cell of the "
         "floor report: witness sets of one world whose figure is the same at the places the "
         f"README prints. In {s['of_them_with_cells_that_disagree']} of them the cells give "

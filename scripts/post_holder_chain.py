@@ -585,7 +585,7 @@ def last_link(
     """Ask the host about every last link with no record in the tree. Writes nothing.
     0 if each has exactly one run and it ended in success.
 
-    Two cases the count alone does not tell apart are said in words (D249). No run: the
+    Two cases the count alone does not tell apart are said in words (D257). No run: the
     commit was sent together with later ones and the host ran the newest, so the link
     has nothing to record and stays open in every tree. Runs of more than one branch: the
     workflow starts on a push of any branch, so a branch cut at the holder and sent before

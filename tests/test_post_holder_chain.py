@@ -380,7 +380,7 @@ def test_last_link_asks_the_host_for_each_unrecorded_last_link_and_writes_nothin
     # A run of another workflow or another commit is not counted.
     code, said = ask([row(RUN_A, holder, path=".github/workflows/x.yml"), row(RUN_B, work)])
     assert code == 1 and "0 run(s) on the host" in said
-    # No run and runs of two branches are said in words, and neither is a pass (D249).
+    # No run and runs of two branches are said in words, and neither is a pass (D257).
     assert "no run to record" in ask([])[1]
     assert "no run to record" not in ask([row(RUN_A, holder)])[1]
     one = ask([row(RUN_A, holder, head_branch="main")])[1]

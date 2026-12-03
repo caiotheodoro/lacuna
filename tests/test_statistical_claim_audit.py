@@ -91,7 +91,7 @@ def test_the_status_figures_are_each_read_or_given_a_reason(rec):
 
 
 def test_a_cell_quoted_twice_is_counted_once_in_the_tally_of_cells(rec):
-    """D249. The Status section quotes some cells twice, so a tally of printed figures
+    """D257. The Status section quotes some cells twice, so a tally of printed figures
     counts their verdicts twice. The record holds both tallies and the block says both."""
     s = rec["readme_status_against_the_floor"]
     cells = {}
@@ -123,7 +123,7 @@ def test_a_cell_quoted_twice_is_counted_once_in_the_tally_of_cells(rec):
 
 
 def test_the_library_column_is_set_beside_d245s_sum(rec):
-    """D249. The page prints D233's corrected figure at the records' places; D245 summed
+    """D257. The page prints D233's corrected figure at the records' places; D245 summed
     the same world once and found the last place apart. The page says so, and that no
     surface prints that place."""
     t = rec["printed_from_d183"]["library_column_against_d245s_sum"]

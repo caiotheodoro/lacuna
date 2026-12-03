@@ -1683,7 +1683,7 @@
       ]
     },
     {
-      "context": "lose and [[7]] beat (D249)",
+      "context": "lose and [[7]] beat (D257)",
       "source": "tests/fixtures/repro/statistical_claim_audit.json",
       "path": [
         "readme_status_against_the_floor",
