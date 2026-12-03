@@ -2509,6 +2509,13 @@
    "part_present": [],
    "without_floor": 0
   },
+  "sim_ll_bic_extended.json": {
+   "blocks": 16,
+   "with_floor": 0,
+   "with_part_of_floor": 0,
+   "part_present": [],
+   "without_floor": 16
+  },
   "study5/confirm.json": {
    "blocks": 12,
    "with_floor": 12,

@@ -7,7 +7,7 @@ export COPYFILE_DISABLE := 1
 # What privacy-gate greps for. scripts/hygiene.py holds the same shapes, and
 # tests/test_hygiene.py holds both to one planted corpus.
 KEY_SHAPES := (sk-[A-Za-z0-9]{20,}|sk-(ant|proj|or-v1|svcacct|admin)-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{20,}|A[KS]IA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abposr]-[A-Za-z0-9-]{10,}|gsk_[A-Za-z0-9]{40,}|xai-[A-Za-z0-9]{40,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)
-.PHONY: help install lint test sim sim-smoke privacy-gate hygiene validate repro-headline repro-fresh card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check floor floor-check paper-versions outage-floor outage-floor-check
+.PHONY: help install lint test sim sim-smoke privacy-gate hygiene validate repro-headline repro-fresh card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check floor floor-check paper-versions outage-floor outage-floor-check study6s-report study6s-report-check
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -51,6 +51,12 @@ outage-floor: ## Rewrite artifacts/robustness/study5-outage-floor.json and docs/
 
 outage-floor-check: ## Fail if either is stale. Also run by `make test`.
 	uv run python scripts/study5_outage_floor.py --check
+
+study6s-report: ## Rewrite docs/STUDY6S.md from artifacts/study6s/confirm.json (D148). The runs themselves are scripts/study6s_runs.py; see docs/PREREG-STUDY6S.md.
+	uv run python scripts/study6s_report.py
+
+study6s-report-check: ## Fail if docs/STUDY6S.md is stale. Also run by `make test`.
+	uv run python scripts/study6s_report.py --check
 
 card: ## Rewrite MEASUREMENT_CARD.json from the artifacts on disk.
 	uv run python scripts/make_card.py

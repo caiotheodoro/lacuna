@@ -479,6 +479,9 @@ _POST_REVISION = {
         "the code repository"
     ),
 }
+# Study 6S's files (D146, D148). Named before the runs so that no script is edited while
+# they are made: a run records whether `scripts/` was clean.
+_STUDY6S = ("pilots.json", "registered.json", "runs-sha256.json", "records.json", "confirm.json")
 NOT_SHIPPED = {
     **_POST_REVISION,
     "paper_versions.json": (
@@ -488,6 +491,19 @@ NOT_SHIPPED = {
     "study6/registration-draft.json": (
         "the open owner decisions of a draft registration for a study that is not registered "
         "and has no run (D136), not a result; in the code repository"
+    ),
+    **{
+        f"study6s/{name}": (
+            "study 6S (D146): scripted sessions on the rig, registered by an AI assistant "
+            "and not read by the owner, written after the dataset revision that carries "
+            "study 5; held until the owner decides; in the code repository"
+        )
+        for name in _STUDY6S
+    },
+    "sim_ll_bic_extended.json": (
+        "simulated coverage of the opt-in estimator `ll_bic_extended` on the tables of "
+        "`sim_coverage.json`, post hoc (D147), written after the dataset revision; in the "
+        "code repository"
     ),
     "release/manifest.json": (
         "the hashes of a release bundle and of a build of this dataset at one commit, with "

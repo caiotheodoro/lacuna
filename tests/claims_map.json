@@ -1338,6 +1338,235 @@
         "spearman_rho"
       ],
       "transform": "abs"
+    },
+    {
+      "context": "covered [[144]] of the 150 scripted runs",
+      "source": "artifacts/study6s/confirm.json",
+      "path": [
+        "conditions",
+        "q1",
+        "itt",
+        "covered"
+      ]
+    },
+    {
+      "context": "covered 144 of the [[150]] scripted runs",
+      "source": "artifacts/study6s/confirm.json",
+      "path": [
+        "conditions",
+        "q1",
+        "itt",
+        "planned"
+      ]
+    },
+    {
+      "context": "(Wilson [[0.9155]] to 0.9815; registered bar",
+      "source": "artifacts/study6s/confirm.json",
+      "path": [
+        "conditions",
+        "q1",
+        "itt",
+        "wilson_lo"
+      ]
+    },
+    {
+      "context": "(Wilson 0.9155 to [[0.9815]]; registered bar",
+      "source": "artifacts/study6s/confirm.json",
+      "path": [
+        "conditions",
+        "q1",
+        "itt",
+        "wilson_hi"
+      ]
+    },
+    {
+      "context": "ten scripted runs gives [[0.9267]] to 0.9867",
+      "source": "artifacts/study6s/confirm.json",
+      "path": [
+        "conditions",
+        "q1",
+        "itt_block_bootstrap",
+        "lower_2_5"
+      ]
+    },
+    {
+      "context": "ten scripted runs gives 0.9267 to [[0.9867]]",
+      "source": "artifacts/study6s/confirm.json",
+      "path": [
+        "conditions",
+        "q1",
+        "itt_block_bootstrap",
+        "upper_97_5"
+      ]
+    },
+    {
+      "context": "own outage: [[60]] of the 60 scripted runs",
+      "source": "artifacts/study6s/confirm.json",
+      "path": [
+        "conditions",
+        "q2",
+        "itt",
+        "covered"
+      ]
+    },
+    {
+      "context": "own outage: 60 of the [[60]] scripted runs",
+      "source": "artifacts/study6s/confirm.json",
+      "path": [
+        "conditions",
+        "q2",
+        "itt",
+        "planned"
+      ]
+    },
+    {
+      "context": "(Wilson lower end [[0.9398]], passed",
+      "source": "artifacts/study6s/confirm.json",
+      "path": [
+        "conditions",
+        "q2",
+        "itt",
+        "wilson_lo"
+      ]
+    },
+    {
+      "context": "outage late): [[18]] of the 36 scripted runs",
+      "source": "artifacts/study6s/confirm.json",
+      "path": [
+        "conditions",
+        "q3",
+        "itt",
+        "covered"
+      ]
+    },
+    {
+      "context": "outage late): 18 of the [[36]] scripted runs",
+      "source": "artifacts/study6s/confirm.json",
+      "path": [
+        "conditions",
+        "q3",
+        "itt",
+        "planned"
+      ]
+    },
+    {
+      "context": "(Wilson [[0.3447]] to 0.6553, missed",
+      "source": "artifacts/study6s/confirm.json",
+      "path": [
+        "conditions",
+        "q3",
+        "itt",
+        "wilson_lo"
+      ]
+    },
+    {
+      "context": "(Wilson 0.3447 to [[0.6553]], missed",
+      "source": "artifacts/study6s/confirm.json",
+      "path": [
+        "conditions",
+        "q3",
+        "itt",
+        "wilson_hi"
+      ]
+    },
+    {
+      "context": "in [[17]] of those the interval lay wholly above",
+      "source": "artifacts/study6s/confirm.json",
+      "path": [
+        "conditions",
+        "q3",
+        "interval_above_truth",
+        "interval_above_truth"
+      ]
+    },
+    {
+      "context": "nothing killed: [[17]] of the 18 scripted control runs",
+      "source": "artifacts/study6s/confirm.json",
+      "path": [
+        "conditions",
+        "q0",
+        "itt",
+        "analysed"
+      ]
+    },
+    {
+      "context": "nothing killed: 17 of the [[18]] scripted control runs",
+      "source": "artifacts/study6s/confirm.json",
+      "path": [
+        "conditions",
+        "q0",
+        "itt",
+        "planned"
+      ]
+    },
+    {
+      "context": "reading needed all [[18]] and is",
+      "source": "artifacts/study6s/confirm.json",
+      "path": [
+        "conditions",
+        "q0",
+        "itt",
+        "planned"
+      ]
+    },
+    {
+      "context": "of its [[149]] scripted runs analysed",
+      "source": "artifacts/study6s/confirm.json",
+      "path": [
+        "conditions",
+        "q1",
+        "itt",
+        "analysed"
+      ]
+    },
+    {
+      "context": "`chapman_te` covered [[126]] and",
+      "source": "artifacts/study6s/confirm.json",
+      "path": [
+        "conditions",
+        "q1",
+        "per_protocol",
+        "chapman_te",
+        "covered"
+      ]
+    },
+    {
+      "context": "and `ll_bic` [[121]], fewer than",
+      "source": "artifacts/study6s/confirm.json",
+      "path": [
+        "conditions",
+        "q1",
+        "per_protocol",
+        "ll_bic",
+        "covered"
+      ]
+    },
+    {
+      "context": "placebo covered [[138]] and the outage line",
+      "source": "artifacts/study6s/confirm.json",
+      "path": [
+        "conditions",
+        "q1",
+        "per_protocol",
+        "placebo_width",
+        "covered"
+      ]
+    },
+    {
+      "context": "and the outage line [[140]];",
+      "source": "artifacts/study6s/confirm.json",
+      "path": [
+        "conditions",
+        "q1",
+        "per_protocol",
+        "outage_line",
+        "covered"
+      ]
+    },
+    {
+      "context": "registered bar [[0.90]], passed",
+      "source": "docs/PREREG-STUDY6S.md",
+      "constant": true
     }
   ],
   "paper_abstract": {

@@ -133,6 +133,77 @@ def _s5_predictions(v: dict) -> dict:
     }
 
 
+def study6s_block(d: dict) -> dict:
+    """Study 6S (D146, D148): scripted sessions on the rig, registered by an AI assistant.
+
+    Beside study 5's block and never inside it: other sessions, another machine, and a
+    registration the owner has not read.
+    """
+    cs = d["conditions"]
+    q1, q3 = cs["q1"], cs["q3"]
+    boot = q1["itt_block_bootstrap"]
+    man = q3["manipulation"]
+    return {
+        "source": "artifacts/study6s/confirm.json (scripts/study6s_analysis.py)",
+        "registration": "docs/PREREG-STUDY6S.md",
+        "note": (
+            "Registered and run by an AI assistant; the owner has not read it. Scripted "
+            "sessions from one generator, not a model's; one rig, one cloud VM. Not the "
+            "owner's study 6 and not a replication of study 5 on model sessions."
+        ),
+        "primary": d["primary"],
+        "runs_planned": d["plan_runs"],
+        "runs_not_analysed": len(d["not_analysed"]),
+        "sessions_shared_between_runs": d["sessions_shared_between_runs"],
+        "readings": {k: v for k, v in d["readings"].items() if k != "H5_q1_comparators"},
+        "comparators_q1": d["readings"]["H5_q1_comparators"],
+        "intention_to_treat": {
+            k: {
+                f: c["itt"][f]
+                for f in (
+                    "planned",
+                    "analysed",
+                    "covered",
+                    "wilson_lo",
+                    "wilson_hi",
+                    "unbounded",
+                    "reading",
+                )
+            }
+            for k, c in cs.items()
+        },
+        "q1_block_bootstrap": {
+            f: boot[f]
+            for f in (
+                "block",
+                "blocks",
+                "draws",
+                "lower_2_5",
+                "upper_97_5",
+                "design_effect",
+                "reading",
+            )
+        },
+        "q1_covered_of_analysed": {
+            name: {"covered": h["coverage"]["covered"], "runs": h["runs"]}
+            for name, h in q1["head_to_head"].items()
+        },
+        "q3_manipulation": {
+            f: man[f]
+            for f in (
+                "share_shown_of_lost_by_both",
+                "share_shown_of_the_rest",
+                "rest_minus_lost",
+                "threshold",
+                "direction",
+                "reading",
+            )
+        },
+        "q3_interval_above_truth": q3["interval_above_truth"],
+        "q0_interval_above_truth": cs["q0"]["interval_above_truth"],
+    }
+
+
 def study5_block(v: dict, a: dict) -> dict:
     """The card's study-5 block from the verdict artifact `v` and the analysis `a`."""
     cond, control = v["condition"], v["control"]["condition"]
@@ -893,6 +964,10 @@ def main(argv: list[str] | None = None) -> None:
                     "without_the_end_state"
                 ]["interval_ends_below_the_true_count"],
             }
+
+    s6s = ART / "study6s" / "confirm.json"
+    if s6s.exists():
+        card["study6s"] = study6s_block(json.loads(s6s.read_text()))
 
     dj = ART / "derived.json"
     if dj.exists():

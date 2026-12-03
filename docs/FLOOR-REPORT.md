@@ -346,8 +346,9 @@ A block is a set of estimator summaries for one cell. These artifacts report a m
 | `artifacts/robustness/study4-adversary-s4-qwen-bypass.json` | 23 | 0 | 23 | `union_count` | 0 |
 | `artifacts/robustness/study4-replication-s4-qwen-backoffice.json` | 2 | 0 | 2 | `union_count` | 0 |
 | `artifacts/robustness/transfer-precision.json` | 8 | 0 | 0 | — | 8 |
+| `artifacts/sim_ll_bic_extended.json` | 16 | 0 | 0 | — | 16 |
 
-37 of 60 artifacts with estimator blocks carry the floor in all.
+37 of 61 artifacts with estimator blocks carry the floor in all.
 
 ## 5. The paper's tables
 
