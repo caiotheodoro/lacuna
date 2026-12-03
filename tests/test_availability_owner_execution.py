@@ -71,6 +71,31 @@ def copy(tmp_path, monkeypatch):
     return tmp_path
 
 
+# Held in either state of the tree. Every other test here is of the plans computed on a
+# tree where none is applied, and is skipped, not failed, once the owner has applied one:
+# the first of these is then the one test that fails, until the owner changes it with
+# the decision entry.
+IN_EITHER_STATE = (
+    "test_no_plan_is_applied_in_the_tree",
+    "test_the_record_the_page_and_the_patches_are_what_the_committed_files_give",
+    "test_the_script_reads_files_only",
+    "test_the_listed_commands_reach_the_tree_and_github_and_no_other_service",
+    "test_every_listed_command_names_a_target_or_a_file_of_the_tree",
+    "test_the_workflows_said_to_start_on_a_push_are_the_ones_that_do",
+    "test_the_makefile_has_the_targets",
+    "test_the_documents_send_the_reader_to_the_page",
+)
+
+
+@pytest.fixture(autouse=True)
+def _of_a_tree_with_no_plan_applied(request):
+    if request.node.originalname in IN_EITHER_STATE:
+        return
+    taken = json.loads((ROOT / aoe.ADOPTION).read_text())
+    if taken["adopted"]:
+        pytest.skip(f"{taken['plan']} is applied; this test is of the tree before a plan")
+
+
 def _args(*argv: str) -> list[str]:
     return list(argv)
 

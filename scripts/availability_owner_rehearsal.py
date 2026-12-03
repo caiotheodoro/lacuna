@@ -164,7 +164,12 @@ def rehearse(clone: Path, start: str, name: str, plan: str, day: str | None) -> 
         )["source_date_epoch"] == int(
             git(clone, "log", "-1", "--format=%ct", "--", "paper/lacuna-v1.tex")
         )
-    stage("taken back with `git revert`")
+        # The PDF on disk is the plan's until it is built again; it is not committed.
+        held["the_paper_builds_again_after_the_revert"] = build_paper(clone)
+        held["that_build_leaves_the_tree_clean"] = git(clone, "status", "--porcelain") == ""
+        stage("taken back with `git revert`, the paper built again")
+    else:
+        stage("taken back with `git revert`")
     return {
         "plan": plan,
         "day_is_the_day_of_the_rehearsal": day is not None,

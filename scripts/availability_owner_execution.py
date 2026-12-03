@@ -970,12 +970,19 @@ def _rehearsal_lines(seen: dict | None, state: str) -> list[str]:
             "a source of the paper."
         ),
         "",
+        "Failing before any plan: " + (_code(seen["failed_before_any_plan"]) + "."),
+        "",
+        "A test that pins the tree as it is with no option made fails once one is made; "
+        "those are the owner's to change with the decision entry, and the table is the "
+        "list of them. `tests/test_availability_owner_execution.py` skips its tests of "
+        "the plans once one is applied, and says so.",
+        "",
         "| plan | stage | tests that failed |",
         "| --- | --- | --- |",
     ]
     for name, p in seen["plans"].items():
         for stage in p["stages"]:
-            failed = stage["failed"]
+            failed = [t.removeprefix("tests/") for t in stage["failed"]]
             out.append(
                 f"| `{name}` | {stage['stage']} | "
                 + ("none" if not failed else "<br>".join(f"`{t}`" for t in failed))
