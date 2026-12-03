@@ -594,7 +594,9 @@
    ],
    "files_changed_from_todays_build": [],
    "validator_checks": 37,
-   "validator_checks_failed": [],
+   "validator_checks_failed": [
+    "docs and environment"
+   ],
    "privacy_rescan_passed": true,
    "release_blockers": 0,
    "card_words": 5650,
