@@ -461,6 +461,22 @@ exists for. Values shorter than twelve characters and numbers are not looked for
 carriers. The made-up holder's records were never built, so the holder's own tests are
 not judged at it.
 
+The made-up holder is a holder, or `predict` says nothing (D251). At a commit of work
+the records on file are about an earlier commit, and a commit that added them with only
+the times moved is no holder by `scripts/release_holder.py`: the walk names the commit
+of work and the manifest names the earlier one. The first run at this repository, at
+`fae7dfb`, gave one flip for that reason, in a test that passes at the real holders. So
+the made-up records are also made to be about the commit a holder would release, from
+git alone: its id, its tree, the hash of its content, its time, the names of its
+archives. The hashes and sizes of the archives and of the dataset stay the earlier
+commit's, and the report says `built: false`. Before any test is run the made-up holder
+is put to the checks `make release-holder-status` makes of a real one, which build
+nothing. `predict` exits 2 and predicts nothing when it fails one, when the history is
+cut off below the commit (a shallow clone) so that the commit a holder would release
+cannot be told, or when the manifest names no commit. Exit 2 is not a pass: step 1 is
+then not done. A test that holds a built hash to something other than the records could
+still fail at the made-up holder alone; none is known.
+
 A run written with `--out` under `tests/fixtures/release/prevalidate_*.json` is a
 record: `make release-holder-prevalidate-check` makes the part of each that git alone
 gives (the superseded values by where they were and by hash, the carriers) again and

@@ -14,6 +14,17 @@ The controls, by name:
 - a test that fails before the holder too is not blamed on the holder;
 - a value that did not move, a short value and a number are not looked for;
 - the working copy, the branch and the refs are as they were, also when the run breaks.
+
+The made-up holder is a holder, or nothing is judged (D251). The toy's records have the
+shape the two scripts write, so the checks of a real holder can be put to them:
+- a test that holds the walk to the manifest passes at a made-up holder of a commit of
+  work, of a holder made by hand, and of a record on top of one;
+- with the naming taken out the made-up holder is refused and no test is run; with the
+  refusal taken out as well the false positive found at fae7dfb comes back;
+- a history cut off below the commit, a manifest that names no commit and a made-up
+  holder the checks do not pass are refused with exit 2, which is not a pass;
+- in this checkout: what `predict` names anew at the two commits of work of the twelfth
+  wave is what their real holders hold in those places.
 """
 
 from __future__ import annotations
@@ -29,9 +40,12 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "tests"))
 
 import release_holder as rh  # noqa: E402
 import release_holder_prevalidate as pv  # noqa: E402
+import release_manifest as rm  # noqa: E402
+import test_release_holder as th  # noqa: E402
 
 MANIFEST, REHEARSAL = pv.RECORD_PATHS
 T0 = ("2031-01-01T10:00:00Z", "2031-01-01T10:05:00Z", "2031-01-01T10:06:00Z")
@@ -95,7 +109,7 @@ def _git(repo: Path, *args: str) -> str:
     return r.stdout.strip()
 
 
-def _records(times: tuple[str, str, str], tree: str = "a" * 40) -> dict[str, str]:
+def _plain_records(times: tuple[str, str, str], tree: str = "a" * 40) -> dict[str, str]:
     manifest = json.dumps(
         {"commit": tree, "files": 77, "hub": {"checked_utc": times[0], "repo": "someone/toy"}},
         indent=1,
@@ -115,6 +129,45 @@ def _records(times: tuple[str, str, str], tree: str = "a" * 40) -> dict[str, str
         indent=1,
     )
     return {MANIFEST: manifest, REHEARSAL: rehearsal}
+
+
+def _records(
+    times: tuple[str, str, str], about: str = "a" * 40, content: str = "0" * 64
+) -> dict[str, str]:
+    """Records of the shape the two scripts write, about the commit `about`. The archives'
+    hashes are of nothing: nothing here builds."""
+    archives = {n: f"lacuna-{about[:12]}-{n}.tar.gz" for n in ("artifacts-open", "source")}
+    files = {
+        a: {"sha256": hashlib.sha256(a.encode()).hexdigest(), "bytes": 1} for a in archives.values()
+    }
+    files["SHA256SUMS"] = {"sha256": "5" * 64, "bytes": 1}
+    listing = {"README.md": th._file(b"card\n"), "rows/a.jsonl": th._file(b"{}\n")}
+    manifest = {
+        "schema": rm.SCHEMA,
+        "commit": about,
+        "content_sha256": content,
+        "tree": "1" * 40,
+        "source_date_epoch": 1,
+        "builds_compared": 2,
+        "uploaded": False,
+        "hub_credentials_present": False,
+        "bundle": {"files": files, "components": {n: {"archive": a} for n, a in archives.items()}},
+        "dataset": {"listing": listing, "digest": rm.digest(listing), "files": 2},
+        "hub": {"checked_utc": times[0], "repo": "someone/toy", "revision": "v1"},
+    }
+    data = rm.manifest_bytes(manifest)
+    rehearsal = th._rehearsal(
+        manifest,
+        data,
+        hub={"checked_utc": times[1], "revision": "v1"},
+        github={
+            "checked_utc": times[2],
+            "repo": "someone/toy",
+            "releases": [{"published_at": PUBLISHED, "tag": "v1"}],
+            "tags_at_commit": [],
+        },
+    )
+    return {MANIFEST: data.decode(), REHEARSAL: rm.manifest_bytes(rehearsal).decode()}
 
 
 def _write(repo: Path, files: dict[str, str]) -> None:
@@ -171,7 +224,10 @@ def _everything(repo: Path) -> tuple:
 
 
 def _holder(repo: Path, times: tuple[str, str, str] = T1) -> str:
-    return _commit(repo, _records(times), "the two records, alone")
+    """A holder of HEAD made by hand: records about HEAD, committed alone."""
+    work = rh.release_commit(repo)
+    records = _records(times, work, rm.content_digest(repo, work))
+    return _commit(repo, records, "the two records, alone")
 
 
 # Before the holder ------------------------------------------------------------------------
@@ -260,7 +316,7 @@ def test_the_made_up_holder_is_the_commit_plus_the_two_records_and_is_on_no_bran
 
 
 def test_the_made_up_records_move_the_runs_own_times_and_keep_the_rest(toy: Path):
-    old = _records(T0)
+    old = _plain_records(T0)
     new, moved = pv.synthetic_records(old)
     assert moved == [
         "manifest.json:/hub/checked_utc",
@@ -286,11 +342,250 @@ def test_the_made_up_records_move_the_runs_own_times_and_keep_the_rest(toy: Path
 
 
 def test_records_with_no_time_of_the_run_are_refused_and_a_missing_record_is(toy: Path):
-    still = {p: t.replace("checked_utc", "checked") for p, t in _records(T0).items()}
+    still = {p: t.replace("checked_utc", "checked") for p, t in _plain_records(T0).items()}
     with pytest.raises(pv.PrevalidateError, match="nothing to predict from"):
         pv.synthetic_records(still)
     with pytest.raises(pv.PrevalidateError, match="does not hold"):
-        pv.synthetic_records({MANIFEST: _records(T0)[MANIFEST]})
+        pv.synthetic_records({MANIFEST: _plain_records(T0)[MANIFEST]})
+
+
+# The made-up holder is a holder, or nothing is judged (D251) -------------------------------
+
+# What tests/test_release_holder.py holds of this checkout, as a toy can: at a holder the
+# manifest names the commit under it, and at a commit of work it names an earlier one.
+TEST_WALK = """\
+import json
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RECORDS = {"artifacts/release/manifest.json", "artifacts/release/rehearsal.json"}
+
+
+def _git(*args):
+    r = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def test_the_commit_the_walk_names_is_the_one_the_manifest_names():
+    head = commit = _git("rev-parse", "HEAD")
+    while True:
+        under = _git("rev-parse", "--verify", "--quiet", f"{commit}^")
+        changed = set((_git("diff", "--name-only", f"{commit}^", commit) or "x").splitlines())
+        if not under or not changed <= RECORDS:
+            break
+        commit = under
+    named = json.loads((ROOT / "artifacts/release/manifest.json").read_text())["commit"]
+    if commit != head:
+        assert named == commit
+    else:
+        assert named != head
+"""
+WALK = "tests/test_walk.py::test_the_commit_the_walk_names_is_the_one_the_manifest_names"
+
+
+@pytest.fixture()
+def honest(toy: Path) -> Path:
+    """The toy with nothing a holder leaves stale, and the test of the walk."""
+    _write(toy, {"scripts/copier.py": HONEST, "tests/test_walk.py": TEST_WALK})
+    _regenerate(toy)
+    _commit(toy, {})
+    return toy
+
+
+def _flipped(report: dict) -> list[str]:
+    return [f["test"] for f in report["tests"]["pass_at_the_commit_and_fail_at_the_made_up_holder"]]
+
+
+def _not_called(tree: Path, files: list[str]) -> dict[str, str]:
+    raise AssertionError("a test was run")
+
+
+def _as_d246(repo: Path, release: str, records: dict[str, str]):
+    """The made-up holder as it was first shipped: the times moved, the commit not named."""
+    return dict(records), []
+
+
+def test_at_a_commit_of_work_the_made_up_holder_names_the_commit_and_the_walk_agrees(honest):
+    work = _git(honest, "rev-parse", "HEAD")
+    before = _everything(honest)
+    report = pv.predict(honest)
+    assert _everything(honest) == before
+    assert report["verdict"] == "nothing stale found" and pv.exit_code(report) == 0
+    # The test of the walk ran on both sides and passed on both.
+    assert report["tests"]["files"] == ["tests/test_copier.py", "tests/test_walk.py"]
+    assert report["tests"]["at_the_commit"] == report["tests"]["at_the_made_up_holder"]
+    assert report["tests"]["at_the_commit"]["passed"] == 3
+    up = report["made_up_holder"]
+    assert up["releases"] == work and up["built"] is False
+    assert "manifest.json:/commit" in up["named_anew"]
+    assert "rehearsal.json:/commit" in up["named_anew"]
+    # The carriers are of what a second run supersedes, and not of the commit's id.
+    assert report["carriers"] == []
+
+
+def test_without_the_naming_the_made_up_holder_is_refused_and_no_test_is_run(honest, monkeypatch):
+    monkeypatch.setattr(pv, "named_records", _as_d246)
+    before = _everything(honest)
+    with pytest.raises(pv.PrevalidateError, match="is not a holder of") as e:
+        pv.predict(honest, run=_not_called)
+    assert "nothing is predicted" in str(e.value) and "a" * 12 in str(e.value)
+    assert _everything(honest) == before and not pv.scratch_dir(honest).exists()
+
+
+def test_without_the_naming_and_the_refusal_the_false_positive_comes_back(honest, monkeypatch):
+    """The finding, on a toy: the control above has something to refuse."""
+    monkeypatch.setattr(pv, "named_records", _as_d246)
+    report = pv.predict(honest, accepts=lambda tree, release: [])
+    assert report["verdict"] == "stale at every holder" and _flipped(report) == [WALK]
+    # And it was false: at a holder made by hand the same test passes.
+    _holder(honest)
+    swept = pv.sweep(honest)
+    assert swept["verdict"] == "nothing stale found" and swept["tests"]["failing"] == []
+
+
+def test_the_copy_is_still_found_beside_a_test_of_the_walk_that_passes(toy: Path):
+    """The repair does not buy the pass with blindness: the stale copy flips, alone."""
+    _commit(toy, {"tests/test_walk.py": TEST_WALK})
+    report = pv.predict(toy)
+    assert report["verdict"] == "stale at every holder" and pv.exit_code(report) == 1
+    assert _flipped(report) == ["tests/test_copier.py::test_the_file_is_what_the_script_writes"]
+    # And the prediction is what a holder made by hand gives.
+    _holder(toy)
+    swept = pv.sweep(toy)
+    assert [f["test"] for f in swept["tests"]["failing"]] == _flipped(report)
+
+
+def test_at_a_holder_made_by_hand_nothing_is_named_and_the_prediction_is_the_sweeps(honest):
+    work = _git(honest, "rev-parse", "HEAD")
+    holder = _holder(honest)
+    report = pv.predict(honest)
+    assert report["commit"] == holder
+    assert report["made_up_holder"] == {"releases": work, "named_anew": [], "built": False}
+    assert report["verdict"] == "nothing stale found"
+    assert report["tests"]["at_the_commit"] == report["tests"]["at_the_made_up_holder"]
+    assert pv.sweep(honest)["verdict"] == "nothing stale found"
+    # A record of a run on top of the holder is walked over too (D201).
+    seen = f"{rm.OBSERVATIONS_DIR}/{work}/1.json"
+    _commit(honest, {seen: "{}\n"}, "a record of a run at the holder")
+    assert pv.released_by(honest, "HEAD") == work
+    assert pv.made_up(honest, _git(honest, "rev-parse", "HEAD"))["release"] == work
+
+
+def test_at_a_holder_made_by_hand_over_the_copy_the_test_fails_on_both_sides(toy: Path):
+    """The holder is stale already, which is the sweep's to say; predict blames no holder."""
+    _commit(toy, {"tests/test_walk.py": TEST_WALK})
+    _holder(toy)
+    report = pv.predict(toy)
+    assert report["made_up_holder"]["named_anew"] == []
+    assert report["verdict"] == "nothing stale found" and _flipped(report) == []
+    assert report["tests"]["failing_at_both"] == [
+        "tests/test_copier.py::test_the_file_is_what_the_script_writes"
+    ]
+    assert pv.sweep(toy)["verdict"] == "stale"
+
+
+def test_what_is_named_anew_is_what_git_gives_of_the_commit_and_nothing_is_built(honest):
+    work = _git(honest, "rev-parse", "HEAD")
+    old = pv.records_at(honest, work)
+    new, named = pv.named_records(honest, work, old)
+    was, m, r = json.loads(old[MANIFEST]), json.loads(new[MANIFEST]), json.loads(new[REHEARSAL])
+    tree, epoch = _git(honest, "show", "-s", "--format=%T %ct", work).split()
+    assert (m["commit"], m["tree"], m["source_date_epoch"]) == (work, tree, int(epoch))
+    assert m["content_sha256"] == rm.content_digest(honest, work)
+    assert r["commit"] == work and r["commands"]["commit12"] == work[:12]
+    names = {n: f"lacuna-{work[:12]}-{n}.tar.gz" for n in ("artifacts-open", "source")}
+    assert {n: c["archive"] for n, c in m["bundle"]["components"].items()} == names
+    # Not built: each archive keeps the hash it had under its old name, and the dataset
+    # and the times are as they were.
+    for n, archive in names.items():
+        before = was["bundle"]["files"][was["bundle"]["components"][n]["archive"]]
+        assert m["bundle"]["files"][archive] == before
+    assert m["dataset"] == was["dataset"] and m["hub"] == was["hub"]
+    # The rehearsal quotes the manifest beside it, and both are in the form on file.
+    sha = hashlib.sha256(new[MANIFEST].encode()).hexdigest()
+    assert r["manifest_sha256"] == sha == r["commands"]["manifest_sha256"]
+    assert new[MANIFEST].encode() == rm.manifest_bytes(m)
+    assert new[REHEARSAL].encode() == rm.manifest_bytes(r)
+    assert named == sorted(named) and "manifest.json:/content_sha256" in named
+    assert not any("sha256sum" in n or "/files/" in n or "/dataset/" in n for n in named)
+    # Records that are about the commit already are returned as they are.
+    assert pv.named_records(honest, work, new) == (new, [])
+
+
+def test_a_manifest_that_names_no_commit_is_refused(honest):
+    work = _git(honest, "rev-parse", "HEAD")
+    records = pv.records_at(honest, work)
+    for bad in ('"commit": "abc"', '"commit": 7'):
+        broken = {**records, MANIFEST: records[MANIFEST].replace(f'"commit": "{"a" * 40}"', bad)}
+        with pytest.raises(pv.PrevalidateError, match="names no commit"):
+            pv.named_records(honest, work, broken)
+    with pytest.raises(pv.PrevalidateError, match="not JSON"):
+        pv.named_records(honest, work, {**records, MANIFEST: "{"})
+
+
+def test_a_made_up_holder_the_checks_do_not_pass_is_refused_before_any_test(honest):
+    before = _everything(honest)
+    with pytest.raises(pv.PrevalidateError, match="no test is judged") as e:
+        pv.predict(honest, run=_not_called, accepts=lambda tree, release: ["one reason", "two"])
+    assert "one reason" in str(e.value) and "two" in str(e.value)
+    assert _everything(honest) == before and not pv.scratch_dir(honest).exists()
+    # The checks are those of a real holder: a rehearsal that would not upload is no holder.
+    work = _git(honest, "rev-parse", "HEAD")
+    red = _records(T0)
+    r = json.loads(red[REHEARSAL])
+    r["dry_run"]["would_upload"] = False
+    _commit(honest, {**red, REHEARSAL: rm.manifest_bytes(r).decode()})
+    assert _git(honest, "rev-parse", "HEAD") != work
+    with pytest.raises(pv.PrevalidateError, match="is not a holder of"):
+        pv.predict(honest, run=_not_called)
+
+
+@pytest.fixture()
+def cut_off(honest: Path, tmp_path: Path) -> Path:
+    """A clone of the toy that holds its last commit and not the one under it."""
+    _commit(honest, {"NOTES.md": "one more commit of work\n"})
+    clone = tmp_path / "cut-off"
+    _git(tmp_path, "clone", "-q", "--depth", "1", honest.as_uri(), str(clone))
+    assert _git(clone, "rev-parse", "--is-shallow-repository") == "true"
+    return clone
+
+
+def test_a_history_cut_off_below_the_commit_is_refused_and_nothing_is_run(cut_off: Path):
+    before = _everything(cut_off)
+    with pytest.raises(pv.PrevalidateError, match="cannot be told") as e:
+        pv.predict(cut_off, run=_not_called)
+    assert "nothing is predicted" in str(e.value) and "cut off" in str(e.value)
+    assert _everything(cut_off) == before and not pv.scratch_dir(cut_off).exists()
+
+
+def test_the_command_exits_2_at_a_cut_off_history_which_is_not_a_pass(
+    cut_off: Path, monkeypatch, capsys
+):
+    monkeypatch.setattr(pv, "ROOT", cut_off)
+    assert pv.main(["predict"]) == 2
+    err = capsys.readouterr().err
+    assert "release-holder-prevalidate:" in err and "cannot be told" in err
+
+
+def test_where_the_history_is_whole_the_cut_off_clones_commit_is_predicted(honest: Path):
+    """The control of the two above: the same commits, the history kept, a verdict."""
+    _commit(honest, {"NOTES.md": "one more commit of work\n"})
+    report = pv.predict(honest)
+    assert report["verdict"] == "nothing stale found"
+    assert report["made_up_holder"]["releases"] == _git(honest, "rev-parse", "HEAD")
+
+
+def test_the_report_says_what_was_named_and_that_nothing_was_built(honest: Path):
+    lines: list[str] = []
+    pv.say_report(pv.predict(honest), lines.append)
+    text = "\n".join(lines)
+    assert f"made-up holder releases {_git(honest, 'rev-parse', 'HEAD')}" in text
+    assert "named anew from git" in text and "not built" in text
+    _holder(honest)
+    lines.clear()
+    pv.say_report(pv.predict(honest), lines.append)
+    assert "named anew" not in "\n".join(lines) and "not built" not in "\n".join(lines)
 
 
 # At the holder ----------------------------------------------------------------------------
@@ -529,6 +824,108 @@ def test_the_part_of_a_record_on_file_that_git_gives_is_what_git_gives(path: Pat
     if not _has(commit):
         pytest.skip(f"this clone does not hold {commit[:12]}")
     assert pv.check(path) == []
+
+
+# The two commits of work of the twelfth wave and the holders that were made of them: the
+# first run of `predict` at this repository was at the second (D247, D251).
+REAL = (
+    ("0ad8941e99b033e48c5bf5f1ab53b1b33e69457a", "8879672"),
+    ("fae7dfb5b2b3b732267b9010f6d462d87caa0f0a", "19a12b1"),
+)
+
+
+def _leaves(text: str) -> dict[str, object]:
+    return {at: v for at, _key, v in pv._named_leaves(json.loads(text))}
+
+
+@pytest.mark.parametrize(("work", "holder"), REAL, ids=[w[:7] for w, _ in REAL])
+def test_what_is_named_anew_at_a_real_commit_of_work_is_what_its_real_holder_holds(work, holder):
+    """Read from git alone: no worktree, no test run, nothing written."""
+    if not (_has(work) and _has(holder)):
+        pytest.skip(f"this clone does not hold {work[:12]} and its holder")
+    try:
+        plan = pv.made_up(ROOT, work)
+    except pv.PrevalidateError as e:
+        pytest.skip(f"this clone is cut off: {e}")
+    real = pv.records_at(ROOT, holder)
+    assert rh.release_commit(ROOT, holder) == work == plan["release"]
+    named = plan["report"]["made_up_holder"]["named_anew"]
+    assert {"manifest.json:/commit", "manifest.json:/content_sha256", "manifest.json:/tree"} <= set(
+        named
+    )
+    for path in pv.RECORD_PATHS:
+        mine, theirs = _leaves(plan["records"][path]), _leaves(real[path])
+        # Each place named anew is a place of the real holder, with the real one's value.
+        # (The other places are the hour's: what was built and what the public state was.)
+        for where in named:
+            file, _, at = where.partition(":")
+            if file == Path(path).name:
+                assert at in theirs and mine[at] == theirs[at], where
+    # What it does not hold is what the hour builds, and it says so.
+    m, real_m = json.loads(plan["records"][MANIFEST]), json.loads(real[MANIFEST])
+    assert m["bundle"]["files"] != real_m["bundle"]["files"]
+    assert plan["report"]["made_up_holder"]["built"] is False
+
+
+def test_at_the_commit_of_the_finding_the_first_made_up_holder_was_no_holder_and_this_one_is(
+    tmp_path, monkeypatch
+):
+    """fae7dfb, in a clone made here so that this checkout's git directory is not written
+    to. No test is run at either commit: the checks are those of release-holder-status."""
+    work = REAL[1][0]
+    shallow = _git(ROOT, "rev-parse", "--is-shallow-repository") == "true"
+    if shallow or not _has(work):
+        pytest.skip(f"this clone does not hold the history of {work[:12]}")
+    for name in ("GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"):
+        monkeypatch.setenv(name, "t")
+    for name in ("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"):
+        monkeypatch.setenv(name, "t@example.invalid")
+    clone = tmp_path / "clone"
+    _git(tmp_path, "clone", "-q", "--shared", "--no-checkout", str(ROOT), str(clone))
+    old = pv.records_at(clone, work)
+    shifted, _ = pv.synthetic_records(old)
+    # As first shipped: the times moved and the manifest still about the commit before.
+    _git(clone, "checkout", "-q", "--detach", work)
+    pv.commit_synthetic(clone, shifted)
+    why = pv.made_up_problems(clone, work)
+    assert why and any("is not that commit plus the manifest" in w for w in why)
+    # As it is made now.
+    _git(clone, "checkout", "-q", "--detach", work)
+    plan = pv.made_up(clone, work)
+    made = pv.commit_synthetic(clone, plan["records"])
+    assert pv.made_up_problems(clone, work) == []
+    assert rh.release_commit(clone, made) == work and rh.holders_of(clone, made) == [made]
+
+
+@pytest.mark.parametrize(("work", "holder"), REAL, ids=[h for _, h in REAL])
+def test_at_a_real_holder_nothing_is_named_and_the_made_up_holder_is_a_holder_of_the_same_commit(
+    work, holder, tmp_path, monkeypatch
+):
+    """The negative control at the holders that were sent: their records are about the
+    commit they release already, so only the times move, and the made-up holder on top is
+    a second holder of that commit by the checks that build nothing. In a clone made
+    here; no test is run at either commit."""
+    shallow = _git(ROOT, "rev-parse", "--is-shallow-repository") == "true"
+    if shallow or not (_has(work) and _has(holder)):
+        pytest.skip(f"this clone does not hold the history of {holder}")
+    for name in ("GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"):
+        monkeypatch.setenv(name, "t")
+    for name in ("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"):
+        monkeypatch.setenv(name, "t@example.invalid")
+    clone = tmp_path / "clone"
+    _git(tmp_path, "clone", "-q", "--shared", "--no-checkout", str(ROOT), str(clone))
+    at = _git(clone, "rev-parse", holder)
+    plan = pv.made_up(clone, at)
+    assert plan["release"] == work
+    assert plan["report"]["made_up_holder"] == {"releases": work, "named_anew": [], "built": False}
+    # What it holds is the real holder's records with the run's own times moved.
+    shifted, _ = pv.synthetic_records(pv.records_at(clone, at))
+    assert plan["records"] == shifted
+    _git(clone, "checkout", "-q", "--detach", at)
+    made = pv.commit_synthetic(clone, plan["records"])
+    assert pv.made_up_problems(clone, work) == []
+    assert rh.release_commit(clone, made) == work
+    assert rh.holders_of(clone, made) == [made, at]
 
 
 def test_the_holders_own_tests_are_among_the_tests_that_can_read_the_records():

@@ -36,6 +36,23 @@ the hour builds. It says nothing of a value that moves only when the commit of w
 moves (the commit's id, the hashes of the archives): those are meant to move, and a file
 that copies one is made again by the order of D202.
 
+The made-up holder is a holder, or nothing is judged (D251). At a commit of work the
+records on file are about an earlier commit. A commit that added them unchanged but for
+the times would not be a holder by this repository's own rule: the walk of
+scripts/release_holder.py would name the commit of work and the manifest the earlier
+one, and a test that holds the two to each other fails there and at no real holder. That
+is the one flip the first run at this repository gave (at fae7dfb). So the made-up
+records are also made to be about the commit the holder would release, with what git
+alone says of it (`named_records`): its id, its tree, the hash of its content, its
+time, the names of its archives. Nothing is built: the hashes and sizes of the archives
+and of the dataset stay the earlier commit's, and the report says so. Before any test
+is run the made-up holder is put to the checks `make release-holder-status` makes of a
+real one, none of which builds (`made_up_problems`); if it fails one, or the history is
+cut off so that the commit a holder would release cannot be told, the command stops
+with exit 2 and predicts nothing. Exit 2 is not a pass. A test that reads a built hash
+against something other than the records could still fail at the made-up holder alone;
+the report gives what is needed to tell (`made_up_holder`), and no such test is known.
+
 `sweep`, at a holder. The values the records held before the holder (at the release
 commit) that neither record holds now are superseded. Every other committed file that
 still holds one is named a carrier. Most carriers are history and are right to be: a
@@ -86,8 +103,10 @@ import release_bundle as rb  # noqa: E402
 import release_holder as rh  # noqa: E402
 import release_manifest as rm  # noqa: E402
 
-SCHEMA = "lacuna-release-holder-prevalidate/1"
+SCHEMA = "lacuna-release-holder-prevalidate/2"
 DECISION = "D246"
+# The made-up holder names the commit it releases, and is refused unless it is a holder.
+NAMING_DECISION = "D251"
 RECORD_PATHS = rm.RECORD_PATHS
 MANIFEST_PATH, REHEARSAL_PATH = RECORD_PATHS
 # A value shorter than this is not looked for in other files: a count or a word would be
@@ -98,6 +117,8 @@ MIN_LENGTH = 12
 RUN_TIME_KEY = re.compile(r"_utc$")
 RUN_TIME = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ")
 SHIFT = timedelta(days=1)
+# How much of a commit's id the archives are named with (scripts/release_bundle.py).
+ARCHIVE_ID = 12
 # Where the worktrees are made: in the git directory, never in the working copy.
 SCRATCH_NAME = "lacuna-holder-prevalidate"
 # Who the commit `predict` makes is by. It is on no branch and is never sent.
@@ -234,6 +255,22 @@ def _moved(stamp: str) -> str:
     return (then + SHIFT).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _requote(manifest_before: str, new: dict[str, str]) -> list[str]:
+    """Put the hash of the manifest's bytes as they now are wherever the rehearsal quotes
+    the hash of what they were; say where. Changes `new` in place."""
+    before = hashlib.sha256(manifest_before.encode()).hexdigest()
+    after = hashlib.sha256(new[MANIFEST_PATH].encode()).hexdigest()
+    if before == after or before not in new[REHEARSAL_PATH]:
+        return []
+    where = [
+        f"{Path(REHEARSAL_PATH).name}:{at}"
+        for at, _key, value in _named_leaves(json.loads(new[REHEARSAL_PATH]))
+        if isinstance(value, str) and before in value
+    ]
+    new[REHEARSAL_PATH] = new[REHEARSAL_PATH].replace(before, after)
+    return where
+
+
 def synthetic_records(old: dict[str, str]) -> tuple[dict[str, str], list[str]]:
     """The records of a second run a day later that found everything as the first did.
 
@@ -251,19 +288,121 @@ def synthetic_records(old: dict[str, str]) -> tuple[dict[str, str], list[str]]:
                 text = text.replace(json.dumps(value), json.dumps(_moved(value)))
                 moved.append(f"{Path(path).name}:{where}")
         new[path] = text
-    before = hashlib.sha256(old[MANIFEST_PATH].encode()).hexdigest()
-    after = hashlib.sha256(new[MANIFEST_PATH].encode()).hexdigest()
-    if before != after and before in new[REHEARSAL_PATH]:
-        for where, _key, value in _named_leaves(json.loads(new[REHEARSAL_PATH])):
-            if isinstance(value, str) and before in value:
-                moved.append(f"{Path(REHEARSAL_PATH).name}:{where}")
-        new[REHEARSAL_PATH] = new[REHEARSAL_PATH].replace(before, after)
+    moved += _requote(old[MANIFEST_PATH], new)
     if not moved:
         raise PrevalidateError(
             "the records hold no time the run writes (a key ending _utc): there is "
             "nothing a second run would change, and nothing to predict from"
         )
     return new, sorted(moved)
+
+
+def released_by(repo: Path, commit: str) -> str:
+    """The commit a holder made on top of `commit` releases, by the walk of
+    scripts/release_holder.py: `commit` itself where it is a commit of work, and the
+    commit under it where it is a holder already or a record on top of one."""
+    try:
+        return rh.release_commit(repo, commit)
+    except (rb.BundleError, rh.HolderError) as e:
+        raise PrevalidateError(
+            f"which commit a holder of {commit[:12]} would release cannot be told, so "
+            f"none is made up and nothing is predicted: {e}"
+        ) from e
+
+
+def named_records(
+    repo: Path, release: str, records: dict[str, str]
+) -> tuple[dict[str, str], list[str]]:
+    """The same records, about `release`: what git alone says of that commit, and no more.
+
+    A holder's manifest names the commit it releases. At a commit of work the manifest on
+    file names an earlier one, and a made-up holder that kept it would be no holder: the
+    walk would say one commit and the manifest another (the flip found at fae7dfb, D251).
+    So wherever the records hold the id of the commit they are about, in full or as the
+    twelve characters the archives are named with, it becomes `release`'s; and the
+    manifest's `tree`, `content_sha256` and `source_date_epoch` become what git gives for
+    `release`. Then the hash of the manifest the rehearsal quotes is worked out again.
+
+    Nothing is built. The hashes, sizes and counts of the archives and of the dataset
+    stay those of the commit the records were about, so the result passes every check of
+    a holder that does not build (`made_up_problems`) and would fail one that does. With
+    records that name `release` already nothing changes. Returns the records and where a
+    value was named anew (the hash of the manifest, quoted again, is not among them).
+    """
+    try:
+        m = json.loads(records[MANIFEST_PATH])
+    except ValueError as e:
+        raise PrevalidateError(f"{MANIFEST_PATH} is not JSON: {e}") from e
+    about = m.get("commit") if isinstance(m, dict) else None
+    if not isinstance(about, str) or not re.fullmatch(r"[0-9a-f]{40}", about):
+        raise PrevalidateError(
+            f"{MANIFEST_PATH} names no commit by its full id, so a holder cannot be made "
+            "up from it and nothing is predicted"
+        )
+    if about == release:
+        return dict(records), []
+    tree, epoch = _git(repo, "show", "-s", "--format=%T %ct", release).split()
+    pairs = [(about, release), (about[:ARCHIVE_ID], release[:ARCHIVE_ID])]
+    given = {"tree": tree, "content_sha256": rm.content_digest(repo, release)}
+    pairs += [(m[k], v) for k, v in given.items() if isinstance(m.get(k), str) and m[k]]
+    new = dict(records)
+    for was, now in pairs:
+        for path in RECORD_PATHS:
+            new[path] = new[path].replace(was, now)
+    if isinstance(m.get("source_date_epoch"), int) and not isinstance(m["source_date_epoch"], bool):
+        new[MANIFEST_PATH] = re.sub(
+            r'("source_date_epoch": )-?\d+', rf"\g<1>{int(epoch)}", new[MANIFEST_PATH], count=1
+        )
+        if json.loads(new[MANIFEST_PATH]).get("source_date_epoch") != int(epoch):
+            raise PrevalidateError(f"{MANIFEST_PATH}: source_date_epoch could not be set")
+    named = []
+    for path in RECORD_PATHS:
+        # In the order of the text: a key that holds an archive's name is renamed too,
+        # and what is under it is not a value named anew.
+        was, now = (
+            [(at, v) for at, _k, v in _named_leaves(json.loads(t))]
+            for t in (records[path], new[path])
+        )
+        if len(was) != len(now):
+            raise PrevalidateError(f"{path}: naming {release[:12]} changed the record's shape")
+        named += [
+            f"{Path(path).name}:{n[0]}" for w, n in zip(was, now, strict=True) if w[1] != n[1]
+        ]
+    _requote(records[MANIFEST_PATH], new)
+    return new, sorted(named)
+
+
+def made_up_problems(tree: Path, release: str) -> list[str]:
+    """Why the commit a worktree is at is not a holder of `release` that passes the checks
+    `make release-holder-status` makes of one: the walk, the commit's shape, the manifest
+    against the tree, the history and the tags, the rehearsal against the manifest
+    (scripts/release_holder.py, `holder_problems`). None of them builds."""
+    try:
+        return rh.holder_problems(tree, release)
+    except (rb.BundleError, rh.HolderError, rm.ManifestError) as e:
+        return [str(e)]
+    except (KeyError, TypeError, AttributeError, ValueError, OSError) as e:
+        return [f"the records are not of the shape the checks of a holder read: {e!r}"]
+
+
+Accepts = Callable[[Path, str], list[str]]
+
+
+def refuse_unless_a_holder(tree: Path, commit: str, made: str, release: str, accepts: Accepts):
+    """A made-up holder that the repository's own rule would not call a holder is not
+    judged: a test that fails at it says nothing of a real one."""
+    changed = _git(tree, "diff", "--name-only", commit, made).splitlines()
+    if sorted(changed) != sorted(RECORD_PATHS) or _git(tree, "status", "--porcelain"):
+        raise PrevalidateError(
+            f"the made-up holder is not the commit plus the two records: {changed}"
+        )
+    why = accepts(tree, release)
+    if why:
+        raise PrevalidateError(
+            f"the made-up holder of {commit[:12]} is not a holder of {release[:12]} by the "
+            "checks a real one passes without a build, so no test is judged at it and "
+            "nothing is predicted:\n  " + "\n  ".join(why)
+        )
 
 
 def scratch_dir(repo: Path) -> Path:
@@ -489,31 +628,57 @@ def sweep(
     return out
 
 
+def made_up(repo: Path, commit: str) -> dict:
+    """What `predict` commits on top of `commit`, and the part of its report git gives."""
+    release = released_by(repo, commit)
+    old = records_at(repo, commit)
+    shifted, moved = synthetic_records(old)
+    new, named = named_records(repo, release, shifted)
+    return {
+        "records": new,
+        "release": release,
+        "report": {
+            "moved_in_the_made_up_holder": moved,
+            "made_up_holder": {
+                "releases": release,
+                "named_anew": named,
+                "built": False,
+            },
+            # What a second run of the same commit supersedes: the times. What moves
+            # because the commit of work moved is D202's concern and is not looked for.
+            **static_part(repo, commit, old, shifted),
+        },
+    }
+
+
 def predict(
-    repo: Path = ROOT, ref: str = "HEAD", *, holder_tests: bool = False, run: Runner = run_tests
+    repo: Path = ROOT,
+    ref: str = "HEAD",
+    *,
+    holder_tests: bool = False,
+    run: Runner = run_tests,
+    accepts: Accepts = made_up_problems,
 ) -> dict:
     """Before the holder: the tests that pass at the commit and fail at the least holder."""
     commit = _git(repo, "rev-parse", "--verify", f"{ref}^{{commit}}")
-    old = records_at(repo, commit)
-    new, moved = synthetic_records(old)
+    plan = made_up(repo, commit)
+    new, release = plan["records"], plan["release"]
     out = {
         "schema": SCHEMA,
         "question": "predict",
         "commit": commit,
-        "moved_in_the_made_up_holder": moved,
         "shift_seconds": int(SHIFT.total_seconds()),
-        **static_part(repo, commit, old, new),
+        **plan["report"],
     }
+    # Asked first, before the minutes of tests: is the made-up holder a holder at all.
+    with worktree(repo, commit) as tree:
+        refuse_unless_a_holder(tree, commit, commit_synthetic(tree, new), release, accepts)
     with worktree(repo, commit) as tree:
         reach = reads(tree)
         files, left = chosen(reach, holder_tests)
         before = run(tree, files)
         made = commit_synthetic(tree, new)
-        changed = _git(tree, "diff", "--name-only", commit, made).splitlines()
-        if sorted(changed) != sorted(RECORD_PATHS) or _git(tree, "status", "--porcelain"):
-            raise PrevalidateError(
-                f"the made-up holder is not the commit plus the two records: {changed}"
-            )
+        refuse_unless_a_holder(tree, commit, made, release, accepts)
         after = run(tree, files)
         flipped = sorted(t for t, o in after.items() if o in FAILED and before.get(t) == "passed")
         out["tests"] = {
@@ -553,11 +718,9 @@ def check(path: Path, repo: Path = ROOT) -> list[str]:
     old = records_at(repo, record["against"] if record["question"] == "sweep" else commit)
     if record["question"] == "sweep":
         new = records_at(repo, commit)
-        extra: dict = {}
+        again = static_part(repo, commit, old, new)
     else:
-        new, moved = synthetic_records(old)
-        extra = {"moved_in_the_made_up_holder": moved}
-    again = {**extra, **static_part(repo, commit, old, new)}
+        again = made_up(repo, commit)["report"]
     return [
         f"{path}: `{key}` is not what git gives at {commit[:12]}"
         for key in again
@@ -577,6 +740,19 @@ def say_report(report: dict, say: Callable[[str], None] = print) -> None:
             say("  the commit is not a holder: the two were named by hand")
     else:
         say(f"  made-up holder moves: {', '.join(report['moved_in_the_made_up_holder'])}")
+        up = report["made_up_holder"]
+        say(f"  made-up holder releases {up['releases']}")
+        if up["named_anew"]:
+            say(
+                f"  the records on file are about another commit: {len(up['named_anew'])} "
+                "values named anew from git (the id, the tree, the content hash, the "
+                "commit's time, the archives' names)"
+            )
+            say(
+                "  not built: the hashes, sizes and counts of the archives and of the "
+                "dataset are those of the commit the records on file are about"
+            )
+        say("  it passes the checks of a holder that need no build (else nothing is judged)")
     say(f"superseded values ({MIN_LENGTH} characters or more): {len(report['superseded'])}")
     say(f"files that still hold one, the records apart: {len(report['carriers'])}")
     for c in report["carriers"]:
@@ -595,9 +771,12 @@ def say_report(report: dict, say: Callable[[str], None] = print) -> None:
                 say(f"  {key.replace('_', ' ')}: {t[key]}")
         if q == "predict" and t["failing_at_both"]:
             say(
-                f"  {len(t['failing_at_both'])} fail at both and are not judged by this: "
-                "at a commit that is not a holder the holder's own tests fail"
+                f"  {len(t['failing_at_both'])} fail at both and are not judged by this "
+                "(at a commit that is not a holder the holder's own tests do; any other is "
+                "the commit's or this machine's to answer for):"
             )
+            for name in t["failing_at_both"]:
+                say(f"    {name}")
         key = "failing" if q == "sweep" else "pass_at_the_commit_and_fail_at_the_made_up_holder"
         for f in t[key]:
             say(f"  STALE {f['test']}")

@@ -1,0 +1,120 @@
+{
+ "carriers": [],
+ "commit": "fae7dfb5b2b3b732267b9010f6d462d87caa0f0a",
+ "made_up_holder": {
+  "built": false,
+  "named_anew": [
+   "manifest.json:/bundle/components/artifacts-open/archive",
+   "manifest.json:/bundle/components/artifacts/archive",
+   "manifest.json:/bundle/components/paper-source/archive",
+   "manifest.json:/bundle/components/registrations/archive",
+   "manifest.json:/bundle/components/source/archive",
+   "manifest.json:/commit",
+   "manifest.json:/content_sha256",
+   "manifest.json:/source_date_epoch",
+   "manifest.json:/tree",
+   "rehearsal.json:/commands/check_at_the_release_commit/0",
+   "rehearsal.json:/commands/commit12",
+   "rehearsal.json:/commands/github_release/0",
+   "rehearsal.json:/commands/github_release/2",
+   "rehearsal.json:/commands/open_archive_to_hub",
+   "rehearsal.json:/commit"
+  ],
+  "releases": "fae7dfb5b2b3b732267b9010f6d462d87caa0f0a"
+ },
+ "moved_in_the_made_up_holder": [
+  "manifest.json:/hub/checked_utc",
+  "rehearsal.json:/commands/check_at_the_release_commit/6",
+  "rehearsal.json:/commands/manifest_sha256",
+  "rehearsal.json:/github/checked_utc",
+  "rehearsal.json:/hub/checked_utc",
+  "rehearsal.json:/manifest_sha256"
+ ],
+ "question": "predict",
+ "schema": "lacuna-release-holder-prevalidate/2",
+ "shift_seconds": 86400,
+ "superseded": [
+  {
+   "at": [
+    "manifest.json:/hub/checked_utc"
+   ],
+   "length": 20,
+   "sha256": "2fabdcc2fc9b5f819c2ae53e7a6e27d5f073fca88f83be38b58f40bb0c5fd1f4"
+  },
+  {
+   "at": [
+    "rehearsal.json:/commands/check_at_the_release_commit/6"
+   ],
+   "length": 109,
+   "sha256": "e617ddf3753b55616e889d6d861598259d8f663c19dd5284780a4b8b33cb301b"
+  },
+  {
+   "at": [
+    "rehearsal.json:/commands/manifest_sha256",
+    "rehearsal.json:/manifest_sha256"
+   ],
+   "length": 64,
+   "sha256": "f0989650f2b5853ddfbcee512703c2ddab36a860c51299d3175d979d7183c728"
+  },
+  {
+   "at": [
+    "rehearsal.json:/github/checked_utc"
+   ],
+   "length": 20,
+   "sha256": "160d6044e956960eded2e799ecdd1d2d1df9d19fd43c0b24b0c6b94f4fd536d0"
+  },
+  {
+   "at": [
+    "rehearsal.json:/hub/checked_utc"
+   ],
+   "length": 20,
+   "sha256": "6261c14a62f0aeaa3da350d8cc9929e69f26c88ad5429e5167600e9d2e3fea2c"
+  }
+ ],
+ "tests": {
+  "at_the_commit": {
+   "error": 0,
+   "failed": 0,
+   "passed": 638,
+   "skipped": 2
+  },
+  "at_the_made_up_holder": {
+   "error": 0,
+   "failed": 0,
+   "passed": 638,
+   "skipped": 2
+  },
+  "failing_at_both": [],
+  "files": [
+   "tests/test_availability_owner_decision.py",
+   "tests/test_availability_owner_execution.py",
+   "tests/test_ci_hermetic.py",
+   "tests/test_ci_runs.py",
+   "tests/test_dataset_card_caveats.py",
+   "tests/test_dataset_records_freshness.py",
+   "tests/test_dataset_upload_readiness.py",
+   "tests/test_evidence_completeness.py",
+   "tests/test_evidence_out_of_tree.py",
+   "tests/test_post_holder_adversarial.py",
+   "tests/test_post_holder_chain.py",
+   "tests/test_post_holder_notes.py",
+   "tests/test_post_holder_record.py",
+   "tests/test_release_bundle.py",
+   "tests/test_release_drift.py",
+   "tests/test_release_evidence.py",
+   "tests/test_release_evidence_rehearsal.py",
+   "tests/test_release_holder.py",
+   "tests/test_release_holder_prevalidate.py",
+   "tests/test_repro_record.py",
+   "tests/test_rig_inputs_equal.py",
+   "tests/test_rig_run_envelope.py"
+  ],
+  "left_to_the_command_that_makes_the_holder": [
+   "tests/test_release_manifest.py",
+   "tests/test_release_movement.py",
+   "tests/test_release_rehearsal.py"
+  ],
+  "pass_at_the_commit_and_fail_at_the_made_up_holder": []
+ },
+ "verdict": "nothing stale found"
+}
