@@ -181,3 +181,23 @@ def test_one_runs_law_is_the_artifacts(art, confirm, pools):
     law = dl.circular_law(p.shown, dl.record_counts(r)["both"])
     assert law["mean_square"] == pytest.approx(row["mean_square"], abs=1e-5)
     assert row["burst"] == r["lost_by_both"]["actions"]
+
+
+def test_the_page_does_not_say_one_plans_mean_square_is_exactly_one():
+    """Until D239 the page said that with flags in no order related to time every `rho_j`
+    is `-1 / (N - 1)` and the mean square "exactly 1". That is the average over orders; in
+    one order the mean square is not 1. Every order of 3 flags among 7, a burst of 3."""
+    import itertools
+
+    text = (ROOT / "docs" / "STUDY5-DISPERSION-LAW.md").read_text()
+    assert "is exactly 1" not in text
+    assert "on average over the orders" in text
+    n, k, burst = 7, 3, 3
+    p = k / n
+    var = burst * p * (1 - p) * (n - burst) / (n - 1)
+    squares = []
+    for ones in itertools.combinations(range(n), k):
+        sums = [sum((i + j) % n in ones for j in range(burst)) for i in range(n)]
+        squares.append(sum((v - burst * p) ** 2 for v in sums) / n / var)
+    assert abs(sum(squares) / len(squares) - 1) < 1e-12
+    assert min(squares) < 0.9 and max(squares) > 1.1
