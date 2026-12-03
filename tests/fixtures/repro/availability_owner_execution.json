@@ -445,12 +445,14 @@
       "scripts/availability_owner_decision.py",
       "scripts/availability_owner_execution.py",
       "scripts/check_availability.py",
+      "scripts/owner_decision_packets.py",
       "scripts/paper_versions.py"
      ],
      "CITATION.cff": [
       "scripts/availability_owner_decision.py",
       "scripts/availability_owner_execution.py",
       "scripts/check_availability.py",
+      "scripts/owner_decision_packets.py",
       "scripts/paper_versions.py",
       "scripts/release_bundle.py"
      ]
@@ -698,12 +700,14 @@
       "scripts/availability_owner_decision.py",
       "scripts/availability_owner_execution.py",
       "scripts/check_availability.py",
+      "scripts/owner_decision_packets.py",
       "scripts/paper_versions.py"
      ],
      "CITATION.cff": [
       "scripts/availability_owner_decision.py",
       "scripts/availability_owner_execution.py",
       "scripts/check_availability.py",
+      "scripts/owner_decision_packets.py",
       "scripts/paper_versions.py",
       "scripts/release_bundle.py"
      ],
@@ -714,6 +718,7 @@
       "scripts/build_dataset.py",
       "scripts/check_bibliography.py",
       "scripts/floor_report.py",
+      "scripts/owner_decision_packets.py",
       "scripts/paper_epoch_record.py",
       "scripts/paper_tables.py",
       "scripts/paper_versions.py",
@@ -1003,12 +1008,14 @@
       "scripts/availability_owner_decision.py",
       "scripts/availability_owner_execution.py",
       "scripts/check_availability.py",
+      "scripts/owner_decision_packets.py",
       "scripts/paper_versions.py"
      ],
      "CITATION.cff": [
       "scripts/availability_owner_decision.py",
       "scripts/availability_owner_execution.py",
       "scripts/check_availability.py",
+      "scripts/owner_decision_packets.py",
       "scripts/paper_versions.py",
       "scripts/release_bundle.py"
      ],
@@ -1019,6 +1026,7 @@
       "scripts/build_dataset.py",
       "scripts/check_bibliography.py",
       "scripts/floor_report.py",
+      "scripts/owner_decision_packets.py",
       "scripts/paper_epoch_record.py",
       "scripts/paper_tables.py",
       "scripts/paper_versions.py",
