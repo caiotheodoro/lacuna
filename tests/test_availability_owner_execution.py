@@ -79,6 +79,11 @@ IN_EITHER_STATE = (
     "test_no_plan_is_applied_in_the_tree",
     "test_the_record_the_page_and_the_patches_are_what_the_committed_files_give",
     "test_the_script_reads_files_only",
+    "test_the_holder_s_records_are_read_in_one_place_and_two_facts_are_taken",
+    "test_no_time_of_the_holder_s_records_is_in_the_record_or_the_page",
+    "test_a_later_holder_s_times_ids_and_hashes_leave_the_record_as_it_is",
+    "test_holder_records_of_the_two_facts_and_nothing_else_give_the_same_record",
+    "test_the_defect_as_it_was_a_copied_read_time_differs_at_the_next_holder",
     "test_the_listed_commands_reach_the_tree_and_github_and_no_other_service",
     "test_every_listed_command_names_a_target_or_a_file_of_the_tree",
     "test_the_workflows_said_to_start_on_a_push_are_the_ones_that_do",
@@ -133,6 +138,151 @@ def test_the_script_reads_files_only():
     source = (ROOT / "scripts" / "availability_owner_execution.py").read_text()
     for word in ("urllib", "subprocess", "socket", "http.client", "requests", "os.system"):
         assert word not in source, word
+
+
+# --- a release holder leaves the record as it was (D239) ---------------------------------
+#
+# A holder is a commit that writes artifacts/release/manifest.json and rehearsal.json again
+# and changes nothing else (D148), so a record of ordinary work that copies anything a
+# holder moves is stale at every holder. This record copied the time the rehearsal read
+# GitHub, and `make validate` failed at a holder made from a tree where it passed. The
+# tests below put other records where the script reads the holder's, and never write to
+# artifacts/release.
+
+A_TIME = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)")
+A_HASH = re.compile(r"\b[0-9a-f]{40}\b|\b[0-9a-f]{64}\b")
+
+
+def _holder_texts() -> dict[str, str]:
+    return {n: (ROOT / aoe.HOLDER_DIR / n).read_text() for n in aoe.HOLDER_RECORDS}
+
+
+def _another_holder(tmp_path, monkeypatch, texts: dict[str, str]) -> None:
+    """The script reads the holder's two records from `tmp_path`; the tree's are not
+    touched."""
+    for name, text in texts.items():
+        (tmp_path / name).write_text(text)
+    monkeypatch.setattr(aoe, "HOLDER_DIR", tmp_path)
+
+
+def _as_a_later_holder_writes_them(text: str) -> str:
+    """Every time moved to another, and every commit id and SHA-256 to another."""
+    text = A_TIME.sub("2099-01-01T00:00:00Z", text)
+    return A_HASH.sub(
+        lambda m: m[0].translate(str.maketrans("0123456789abcdef", "123456789abcdef0")), text
+    )
+
+
+def test_the_holder_s_records_are_read_in_one_place_and_two_facts_are_taken():
+    source = (ROOT / "scripts" / "availability_owner_execution.py").read_text()
+    tree = aoe.ast.parse(source)
+    readers = set()
+    for fn in aoe.ast.walk(tree):
+        if isinstance(fn, aoe.ast.FunctionDef):
+            names = {n.id for n in aoe.ast.walk(fn) if isinstance(n, aoe.ast.Name)}
+            if names & {"HOLDER_DIR", "HOLDER_RECORDS"}:
+                readers.add(fn.name)
+    assert readers == {"holder_facts"}
+    # No other spelling of a read of them: the two names are in the words of the record
+    # and the page, and nowhere beside an open or a read.
+    for name in aoe.HOLDER_RECORDS:
+        for line in source.splitlines():
+            if f"artifacts/release/{name}" in line:
+                assert "read_text" not in line and "open(" not in line, line
+    assert str(aoe.HOLDER_DIR) == "artifacts/release"
+    assert sorted(aoe.HOLDER_RECORDS) == ["manifest.json", "rehearsal.json"]
+    facts = aoe.holder_facts()
+    assert sorted(facts) == ["dataset_listing", "github_default_branch"]
+    assert isinstance(facts["github_default_branch"], str)
+    assert all(isinstance(x, str) for x in facts["dataset_listing"])
+    assert not A_TIME.search(json.dumps(facts)) and not A_HASH.search(json.dumps(facts))
+
+
+def test_no_time_of_the_holder_s_records_is_in_the_record_or_the_page():
+    times = {t for text in _holder_texts().values() for t in A_TIME.findall(text)}
+    assert times, "the holder's records carry times; if they stopped, this test holds nothing"
+    record, page = (ROOT / aoe.RECORD).read_text(), (ROOT / aoe.PAGE).read_text()
+    for t in sorted(times):
+        assert t not in record and t not in page, t
+
+    def keys(x):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                yield k
+                yield from keys(v)
+        elif isinstance(x, list):
+            for v in x:
+                yield from keys(v)
+
+    assert [k for k in keys(_record()["actions"]) if k.endswith("_utc")] == []
+    assert "github.checked_utc" in page  # where the time is, said in words
+
+
+def test_a_later_holder_s_times_ids_and_hashes_leave_the_record_as_it_is(tmp_path, monkeypatch):
+    now = _holder_texts()
+    later = {n: _as_a_later_holder_writes_them(t) for n, t in now.items()}
+    for n in now:
+        assert later[n] != now[n], n
+        assert set(A_TIME.findall(later[n])) == {"2099-01-01T00:00:00Z"}, n
+    facts = aoe.holder_facts()
+    _another_holder(tmp_path, monkeypatch, later)
+    assert aoe.holder_facts() == facts
+    assert aoe.check() == []
+    assert aoe.collect() == _record()
+    seen = aoe.rehearsal_state(_record())
+    assert aoe.page(_record(), *seen) == (ROOT / aoe.PAGE).read_text()
+
+
+def test_holder_records_of_the_two_facts_and_nothing_else_give_the_same_record(
+    tmp_path, monkeypatch
+):
+    facts = aoe.holder_facts()
+    bare = {
+        "manifest.json": json.dumps({"dataset": {"listing": facts["dataset_listing"]}}),
+        "rehearsal.json": json.dumps(
+            {"github": {"default_branch": facts["github_default_branch"]}}
+        ),
+    }
+    _another_holder(tmp_path, monkeypatch, bare)
+    assert aoe.check() == []
+    assert aoe.collect() == _record()
+
+
+def test_the_control_can_fail_a_fact_that_is_taken_moves_the_record(tmp_path, monkeypatch):
+    """The two tests above pass because nothing a holder moves is copied, and not because
+    the script stopped reading: each fact it does take changes what it gives."""
+    now = {n: json.loads(t) for n, t in _holder_texts().items()}
+    renamed = json.loads(json.dumps(now))
+    renamed["rehearsal.json"]["github"]["default_branch"] += "-renamed"
+    _another_holder(tmp_path, monkeypatch, {n: json.dumps(v) for n, v in renamed.items()})
+    assert any(str(aoe.RECORD) in p and "actions" in p for p in aoe.check())
+    assert aoe.collect()["actions"] != _record()["actions"]
+
+    rec = _record()
+    edited = sorted({f for p in rec["plans"].values() for f in p["files"]})
+    assert edited
+    for p in rec["plans"].values():
+        assert p["consequences"]["edited_files_in_the_dataset_listing"] == []
+    listed = json.loads(json.dumps(now))
+    listing = listed["manifest.json"]["dataset"]["listing"]
+    if isinstance(listing, dict):
+        listing[edited[0]] = next(iter(listing.values()))
+    else:
+        listing.append(edited[0])
+    _another_holder(tmp_path, monkeypatch, {n: json.dumps(v) for n, v in listed.items()})
+    assert any(str(aoe.RECORD) in p and "plans" in p for p in aoe.check())
+
+
+def test_the_defect_as_it_was_a_copied_read_time_differs_at_the_next_holder():
+    """What D227 did, on the tree's own rehearsal: the field it copied is one a later
+    holder writes again, so a record that held it was of one holder only."""
+    rehearsal = json.loads(_holder_texts()["rehearsal.json"])
+    copied = rehearsal["github"]["checked_utc"]
+    assert A_TIME.fullmatch(copied)
+    later = json.loads(_as_a_later_holder_writes_them(_holder_texts()["rehearsal.json"]))
+    assert later["github"]["checked_utc"] != copied
+    assert later["github"]["default_branch"] == rehearsal["github"]["default_branch"]
+    assert "github_default_branch_read_utc" not in _record()["actions"]
 
 
 # --- the plans: hashes, patches, both directions ----------------------------------------
