@@ -80,9 +80,32 @@ The variables of DECLARED that are set where the run is started reach the clone 
 the rest of the environment, and the report records their values: they change how long
 the dataset tests may take, how many shares run them and which BLAS kernel is used.
 
+The `dataset` step's record gains `dataset` (D253): what the publisher's dry run printed,
+read by the reader the release rehearsal uses for its own dry run
+(`scripts/release_rehearsal.py`, `parse_dry_run`), the count the sharding tests printed,
+and the files of `dataset/` as the clone built them: how many, their hash, and their hash
+without the card, which names the commit and so differs at every commit. A step that
+exits 0 says the commands ended; this says what they ended on, so that a reader can hold
+the clone's build to the manifest of the release (`scripts/evidence_completeness.py`,
+`clone-dataset-exact`). It is read from the whole output, not from the last lines.
+
+`load` (D253) is what the machine said of itself: the processors, the load averages
+before the first step and after the last, and for each step the one-minute average as
+it began and as it ended. `quiet_at_start` is the one judgement, by a rule fixed here
+(QUIET_START_LOAD_PER_CPU, the profiler's own): the one-minute average before the first
+step, for each processor, was at most that. The readings during and after are not
+judged, because the run's own work is in them: the dataset tests alone run in as many
+shares as there are processors. A machine that was not quiet at the start changes the
+seconds and what a time limit does; it does not change what a step that passed
+established. `--require-quiet` starts nothing on such a machine (exit status 4, no
+clone, no report). `--disclose TEXT` writes what the one who starts the run says the
+machine was doing besides (`disclosed`): it is kept as said, no reading shows it, and it
+makes nothing true. A report made before D253 holds neither field, and is read as
+having said nothing of the load, never as quiet.
+
 Usage: uv run python scripts/fresh_clone_repro.py [--ref REF] [--steps a,b,..]
            [--skip a,b,..] [--python X.Y] [--keep DIR] [--report FILE] [--lanes]
-           [--resume] [--logs DIR]
+           [--resume] [--logs DIR] [--disclose TEXT ..] [--require-quiet]
 """
 
 from __future__ import annotations
@@ -129,6 +152,13 @@ MAKE_WORD = {
     "Killed": "SIGKILL",
     "Terminated": "SIGTERM",
 }
+# The machine is quiet at the start when the one-minute load average before the first step
+# is at most this for each processor: the number scripts/dataset_tests_profile.py waits
+# for (tests/test_fresh_clone_repro.py holds the two equal). Fixed before any run read by it.
+QUIET_START_LOAD_PER_CPU = 0.25
+NOT_QUIET = 4  # the exit status of --require-quiet on a machine that is not: nothing ran
+# The last line of a pytest run under -q, without the seconds: a time is not a result.
+PYTEST_END = re.compile(r"^(\d+ [a-z]+(?:, \d+ [a-z]+)*) in [0-9.]+s(?: \([0-9:]+\))?$")
 # One line of pytest's progress under -q: marks, then perhaps "[ 43%]".
 # A pytest that is killed leaves its last line unended, and make's message follows on it.
 PROGRESS = re.compile(r"^([.FEsxX]+)(?:\s+\[\s*(\d+)%\]$|$|(?=make(?:\[\d+\])?: \*\*\* ))")
@@ -171,6 +201,81 @@ def pytest_marks(lines: list[str]) -> dict | None:
         "failure_positions": [i for i, c in enumerate(stream) if c in "FE"],
         "last_percent": last,
         "failed_ids": ids,
+    }
+
+
+def load_reading() -> list[float] | None:
+    """The 1, 5 and 15 minute load averages, or None where the system keeps none."""
+    try:
+        return [round(x, 2) for x in os.getloadavg()]
+    except (OSError, AttributeError):
+        return None
+
+
+def cpus() -> int | None:
+    """The processors this process may run on, or the machine's where that is not told."""
+    try:
+        return len(os.sched_getaffinity(0))
+    except (AttributeError, OSError):
+        return os.cpu_count()
+
+
+def quiet(reading: list[float] | None, n: int | None) -> bool | None:
+    """Whether a reading taken before a run is quiet by the rule; None if it cannot be said."""
+    if not reading or not n:
+        return None
+    return reading[0] <= QUIET_START_LOAD_PER_CPU * n
+
+
+def load_block(starts: list[list[float] | None], after, records: list[dict]) -> dict:
+    """The `load` of a report: what was read, and the one judgement the rule gives.
+
+    `starts` are the readings before the first step of each start of the run (one, or
+    one more for each time it was taken up). A run is quiet at the start only if every
+    start was."""
+    n = cpus()
+    during = [x for r in records for x in (r.get("load_1m") or []) if x is not None]
+    words = [quiet(s, n) for s in starts]
+    return {
+        "about": "Load averages as the system gave them. Only `quiet_at_start` is a "
+        "judgement, of the readings before the first step; the others hold the run's "
+        "own work as well as whatever else ran.",
+        "cpus": n,
+        "rule": {"quiet_start_load_1m_per_cpu_at_most": QUIET_START_LOAD_PER_CPU},
+        "before": starts[0] if starts else None,
+        "before_each_start": starts,
+        "after": after,
+        "step_readings_1m": len(during),
+        "greatest_step_reading_1m": max(during) if during else None,
+        "quiet_at_start": None if None in words or not words else all(words),
+    }
+
+
+def dataset_reading(lines: list[str], clone: Path) -> dict | None:
+    """What the `dataset` step printed and built, or None if the readers are not to be had.
+
+    The dry run's lines are read by the rehearsal's own reader, so the two records hold
+    the same fields; the folder is hashed as the manifest hashes its build."""
+    scripts = str(ROOT / "scripts")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    try:
+        import release_manifest as rm
+        import release_rehearsal as rr
+    except Exception:  # a tree without them: the step's own status stands, unread
+        return None
+    text = "\n".join(lines)
+    head = text.split("RELEASE CHECK: ")[0].splitlines()
+    shards = next((m[1] for ln in head if (m := PYTEST_END.match(ln.strip()))), None)
+    built = rm.folder_files(clone / "dataset") if (clone / "dataset").is_dir() else {}
+    return {
+        "shards_tests": shards,
+        **rr.parse_dry_run(text),
+        "built_files": len(built),
+        "built_digest": rm.digest(built) if built else None,
+        "built_digest_without_card": rm.digest({p: f for p, f in built.items() if p != rm.CARD})
+        if built
+        else None,
     }
 
 
@@ -345,6 +450,7 @@ def run_step(
         rec |= {"status": "unavailable", "missing": missing}
         return rec
     print(f"fresh-clone: {step.name}: {shown}", flush=True)
+    began = load_reading()
     start = time.monotonic()
     if logs:
         logs.mkdir(parents=True, exist_ok=True)
@@ -358,6 +464,8 @@ def run_step(
         out.seek(0)
         lines = out.read().strip().splitlines()
     rec["seconds"] = round(time.monotonic() - start, 1)
+    ended = load_reading()
+    rec["load_1m"] = [began[0] if began else None, ended[0] if ended else None]
     rec["exit_status"] = r.returncode
     ok = r.returncode == 0
     if step.regenerates:
@@ -378,6 +486,8 @@ def run_step(
             if marks["failure_positions"] and not marks["failed_ids"]:
                 # pytest did not live to name them: name them by where they stand.
                 marks["named_by_position"] = name_marks(clone, env, marks["failure_positions"])
+    if step.name == "dataset":
+        rec["dataset"] = dataset_reading(lines, clone)
     if step.name == "repro-headline" and headline.exists():
         rec["headline"] = json.loads(headline.read_text())
     print(f"fresh-clone: {step.name}: {rec['status']} ({rec['seconds']} s)", flush=True)
@@ -483,8 +593,10 @@ def reproduce(
     partial: Path | None = None,
     resume: bool = False,
     logs: Path | None = None,
+    disclosed: list[str] | None = None,
 ) -> dict:
     env = clean_env(python)
+    before = load_reading()
     lanes_planned = plan(steps, lanes)
     with tempfile.TemporaryDirectory(prefix="lacuna-fresh-") as tmp:
         base = keep or Path(tmp) / "clone"
@@ -506,7 +618,15 @@ def reproduce(
         stops: list[dict] = []
         installs: dict[str, dict] = {}
         resumed: dict | None = None
+        starts = [before]
+        said = list(disclosed or [])
         if prior:
+            # The readings of the starts before this one, and what was said then, are kept.
+            starts = [*((prior.get("load") or {}).get("before_each_start") or [None]), before]
+            said = [
+                *(prior.get("disclosed") or []),
+                *(d for d in said if d not in set(prior.get("disclosed") or [])),
+            ]
             dirty = dirty or prior["source_worktree_dirty"]
             records += [r | {"carried": True} for r in prior["steps"]]
             stops += prior.get("stopped") or []
@@ -547,6 +667,8 @@ def reproduce(
                 out["lanes"] = True
                 out["lane_installs"] = [installs[k] for k in sorted(installs)]
             out["declared_environment"] = declared(env)
+            out["load"] = load_block(starts, load_reading() if finished else None, recs)
+            out["disclosed"] = list(said)
             out["steps"] = recs
             return out
 
@@ -659,6 +781,20 @@ def main(argv: list[str] | None = None) -> int:
         "only pending steps run, and a step that ended is never run again",
     )
     ap.add_argument("--logs", type=Path, help="write each step's whole output under here")
+    ap.add_argument(
+        "--disclose",
+        action="append",
+        default=[],
+        metavar="TEXT",
+        help="what else the machine is doing, as the one who starts the run says it; "
+        "kept in the report as said (may be given more than once)",
+    )
+    ap.add_argument(
+        "--require-quiet",
+        action="store_true",
+        help=f"start nothing unless the one-minute load average is at most "
+        f"{QUIET_START_LOAD_PER_CPU} for each processor (exit {NOT_QUIET})",
+    )
     args = ap.parse_args(argv)
     if args.resume and not (args.keep and args.report):
         ap.error("--resume needs --keep and --report")
@@ -668,8 +804,24 @@ def main(argv: list[str] | None = None) -> int:
         if shutil.which(tool) is None:
             raise SystemExit(f"fresh-clone: needs {tool}")
     partial = args.report.with_name(args.report.name + ".partial") if args.report else None
+    if args.require_quiet and not quiet(load_reading(), cpus()):
+        print(
+            f"fresh-clone: not started: the load averages are {load_reading()} on {cpus()} "
+            f"processor(s), and --require-quiet asks for at most {QUIET_START_LOAD_PER_CPU} "
+            "for each. Nothing was cloned, run or written."
+        )
+        return NOT_QUIET
     report = reproduce(
-        ROOT, args.ref, steps, args.python, args.keep, args.lanes, partial, args.resume, args.logs
+        ROOT,
+        args.ref,
+        steps,
+        args.python,
+        args.keep,
+        args.lanes,
+        partial,
+        args.resume,
+        args.logs,
+        args.disclose,
     )
     unfinished = report["verdict"] == UNFINISHED[1]
     if args.report:
@@ -687,6 +839,15 @@ def main(argv: list[str] | None = None) -> int:
         extra = f" missing {r['missing']}" if r["status"] == "unavailable" else ""
         extra += f" changed {r['changed']}" if r.get("changed") else ""
         print(f"fresh-clone: {r['step']:<15}{r['status']}{extra}")
+    load = report.get("load") or {}
+    word = {True: "quiet", False: "not quiet", None: "not told"}[load.get("quiet_at_start")]
+    print(
+        f"fresh-clone: load before the first step {load.get('before')} on {load.get('cpus')} "
+        f"processor(s): {word} at the start by the rule (at most "
+        f"{QUIET_START_LOAD_PER_CPU} for each)"
+    )
+    for text in report.get("disclosed") or []:
+        print(f"fresh-clone: said of the machine by the one who started the run: {text}")
     left_out = f"; not requested: {', '.join(report['not_requested'])}"
     print(
         f"fresh-clone: {report['verdict'].upper()} at {report['commit'][:12]} "

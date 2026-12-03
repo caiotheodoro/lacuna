@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+"""Two or more reports of a clone of one commit, set beside one another: what a second
+run established again, what it did not, and what differed between the machines.
+
+  uv run python scripts/repro_repeat.py FILE FILE [FILE ..] [--json]
+
+Reads the files named and nothing else: no git, no clone, no test, no network; writes
+nothing. FILE is a report `scripts/fresh_clone_repro.py --report` wrote, in the tree or
+outside it. D253.
+
+`scripts/evidence_completeness.py` (D216) and `scripts/evidence_out_of_tree.py` (D230)
+count attempts: `repeated` is true when a kind has two records in its strongest class.
+A count does not say that the two say the same thing. This script reads what each
+report holds in three parts, and they are not the same kind of fact:
+
+  RESULTS      what the commit did in the clone: the verdict, and for each step its
+               status, exit status, command and the files it left changed; the counts
+               pytest printed in `test` and the count of the dataset mutation tests
+               inside it, without their seconds; the word `repro-headline` ended on,
+               the cells it lists inside the envelope and its failures; and, for a
+               report that holds it, the whole reading of the `dataset` step (what the
+               publisher's dry run printed, the files built and their hashes). Two runs
+               of one commit AGREE when every one of these is the same in both.
+  CONDITIONS   where and how each ran: one clone or lanes, the interpreter asked for
+               and got, numpy, the tools, the declared variables, the system and
+               architecture, how many times the run was taken up, the load at the
+               start by the report's own rule, and what was said of the machine.
+               Listed as the same or as differing. A difference here is not a
+               disagreement: two runs under different conditions that agree show more
+               than two under the same.
+  SECONDS      each step's wall-clock seconds, as a ratio of the second report's to the
+               first's. Never judged: seconds are of a machine and what else ran on it.
+
+The verdict is one of
+  agree           every result is the same in every report
+  differ          a result differs; each difference is printed with both values
+  one-attempt     two of the files hold the same seconds for every step: a copy, or a
+                  run that measured nothing. A copy is not a second run, and nothing
+                  is compared
+  not-comparable  the reports are of different commits, were asked for different
+                  steps, are fewer than two, or one is not a report of a clone
+A step that neither report was asked for is said (`not asked for in any`): two reports
+without the `dataset` step agree on nothing about it. A result that only some reports
+hold (a report made before D253 has no reading of the dataset step or of the load) is
+said to be absent there, and is not a difference and not an agreement.
+
+What it does not show: that the reports are of two machines (none holds a name of
+one), that either is true (a report is not signed), or anything of a step that was
+not run. Two runs that agree on one shared machine show that the result came out
+twice there.
+
+Exit 0 on `agree`, 1 on `differ`, 2 on `one-attempt` and `not-comparable`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+SCHEMA = "lacuna-repro-repeat/1"
+DECISION = "D253"
+MUTATIONS = "dataset mutation tests, run in shares: "
+COUNTED = ("failed", "errors", "error", "passed", "skipped")
+EXIT = {"agree": 0, "differ": 1, "one-attempt": 2, "not-comparable": 2}
+ABSENT = "absent"  # what a report that does not hold a field is shown as
+
+
+class RepeatError(Exception):
+    pass
+
+
+def _step(body: dict, name: str) -> dict | None:
+    return next((s for s in body.get("steps") or [] if s.get("step") == name), None)
+
+
+def asked(body: dict) -> list[str]:
+    """The steps the run was asked for, whether or not each ended."""
+    return sorted([*(body.get("scope") or []), *(body.get("pending") or [])])
+
+
+def counted(step: dict) -> str | None:
+    """What pytest counted at the end of the `test` step, without the seconds."""
+    for line in reversed(step.get("output_tail") or []):
+        found = dict((word, n) for n, word in re.findall(r"(\d+) ([a-z]+)", line))
+        if "passed" in found or "failed" in found:
+            return ", ".join(f"{found[w]} {w}" for w in COUNTED if w in found)
+    return None
+
+
+def mutations(step: dict) -> str | None:
+    for line in step.get("output_tail") or []:
+        if line.startswith(MUTATIONS):
+            return re.sub(r", \d+ s$", "", line[len(MUTATIONS) :])
+    return None
+
+
+def results(body: dict) -> dict[str, object]:
+    """What the commit did in the clone, by a name for each fact. No seconds, no place."""
+    out: dict[str, object] = {"verdict": body.get("verdict")}
+    for s in body.get("steps") or []:
+        at = f"{s.get('step')}"
+        for key in ("status", "exit_status", "command"):
+            out[f"{at}: {key}"] = s.get(key)
+        if "changed" in s:
+            out[f"{at}: changed"] = list(s["changed"])
+    test = _step(body, "test")
+    if test:
+        out["test: counted"] = counted(test)
+        out["test: dataset mutation tests"] = mutations(test)
+        marks = test.get("pytest") or {}
+        for key in ("marks", "failure_marks", "error_marks"):
+            out[f"test: {key}"] = marks.get(key)
+    head = (_step(body, "repro-headline") or {}).get("headline")
+    if head:
+        out["repro-headline: outcome"] = head.get("outcome")
+        out["repro-headline: cells inside the envelope"] = list(
+            head.get("drift_within_envelope") or []
+        )
+        out["repro-headline: failures"] = list(head.get("failures") or [])
+    reading = (_step(body, "dataset") or {}).get("dataset")
+    if isinstance(reading, dict):
+        for key in sorted(reading):
+            out[f"dataset: {key}"] = reading[key]
+    return out
+
+
+def conditions(body: dict) -> dict[str, object]:
+    """Where and how the run was made. A difference here is not a disagreement."""
+    machine = body.get("machine") or {}
+    load = body.get("load") or {}
+    return {
+        "clones": "a clone for each lane" if body.get("lanes") else "one clone",
+        "python asked for": body.get("python_requested"),
+        "environment": body.get("environment"),
+        "tools": body.get("tools"),
+        "declared environment": body.get("declared_environment"),
+        "system": machine.get("system"),
+        "architecture": machine.get("machine"),
+        "platform": machine.get("platform"),
+        "processors": load.get("cpus", ABSENT),
+        "taken up": (body.get("resumed") or {}).get("times", 0),
+        "quiet at the start": load.get("quiet_at_start", ABSENT),
+        "said of the machine": list(body["disclosed"]) if "disclosed" in body else ABSENT,
+    }
+
+
+def seconds(body: dict) -> dict[str, float]:
+    """Each step's seconds, and each lane's own install's, by a name for each."""
+    out = {}
+    for r in body.get("steps") or []:
+        if isinstance(r.get("seconds"), (int, float)):
+            out[str(r.get("step"))] = r["seconds"]
+    for r in body.get("lane_installs") or []:
+        if isinstance(r.get("seconds"), (int, float)):
+            out[f"install of lane {r.get('lane')}"] = r["seconds"]
+    return out
+
+
+def is_report(body: object) -> bool:
+    return isinstance(body, dict) and isinstance(body.get("steps"), list) and "verdict" in body
+
+
+def _show(value: object) -> str:
+    text = value if isinstance(value, str) else json.dumps(value, sort_keys=True)
+    return text if len(text) <= 120 else text[:117] + "..."
+
+
+def compare(found: list[tuple[str, dict]]) -> dict:
+    """The comparison of the reports named, in the order given. See the module's text."""
+    names = [n for n, _ in found]
+    out: dict = {"schema": SCHEMA, "decision": DECISION, "reports": names}
+
+    def cannot(why: str) -> dict:
+        return out | {"verdict": "not-comparable", "why": why}
+
+    if len(found) < 2:
+        return cannot("fewer than two reports")
+    if len(set(names)) != len(names):
+        return cannot("a file is named twice")
+    for name, body in found:
+        if not is_report(body):
+            return cannot(f"{name} is not a report of a clone")
+    commits = {str(b.get("commit")) for _, b in found}
+    if len(commits) != 1 or not re.fullmatch(r"[0-9a-f]{40}", next(iter(commits))):
+        return cannot(
+            "the reports do not name one commit by its whole id: "
+            + ", ".join(f"{n} {str(b.get('commit'))[:12]}" for n, b in found)
+        )
+    out["commit"] = next(iter(commits))
+    steps = [asked(b) for _, b in found]
+    if any(s != steps[0] for s in steps):
+        return cannot(
+            "the reports were not asked for the same steps: "
+            + "; ".join(f"{n}: {', '.join(s)}" for (n, _), s in zip(found, steps, strict=True))
+        )
+    out["steps_asked_for"] = steps[0]
+    out["not_asked_for_in_any"] = sorted(
+        set.intersection(*(set(b.get("not_requested") or []) for _, b in found))
+    )
+    times = [seconds(b) for _, b in found]
+    for i in range(len(found)):
+        for j in range(i + 1, len(found)):
+            if times[i] == times[j]:
+                return out | {
+                    "verdict": "one-attempt",
+                    "why": f"{names[i]} and {names[j]} hold the same seconds for every step"
+                    if times[i]
+                    else f"{names[i]} and {names[j]} hold no seconds: not told from a copy",
+                }
+    res = [results(b) for _, b in found]
+    same, differ, absent = [], [], []
+    for key in sorted(set().union(*res)):
+        holders = [r for r in res if key in r]
+        if len(holders) < len(res):
+            absent.append(
+                {
+                    "result": key,
+                    "absent_in": [n for n, r in zip(names, res, strict=True) if key not in r],
+                }
+            )
+        elif all(r[key] == res[0][key] for r in res):
+            same.append(key)
+        else:
+            differ.append(
+                {"result": key, "values": {n: r[key] for n, r in zip(names, res, strict=True)}}
+            )
+    con = [conditions(b) for _, b in found]
+    out |= {
+        "verdict": "differ" if differ else "agree",
+        "results_same": same,
+        "results_differ": differ,
+        "results_absent_in_some": absent,
+        "conditions_same": sorted(k for k in con[0] if all(c[k] == con[0][k] for c in con)),
+        "conditions_differ": [
+            {"condition": k, "values": {n: c[k] for n, c in zip(names, con, strict=True)}}
+            for k in sorted(con[0])
+            if not all(c[k] == con[0][k] for c in con)
+        ],
+        "seconds": {
+            step: {n: t.get(step) for n, t in zip(names, times, strict=True)}
+            for step in sorted(set().union(*times))
+        },
+        "dataset_step": "passed in every report"
+        if all((_step(b, "dataset") or {}).get("status") == "passed" for _, b in found)
+        else "not passed in every report",
+        "dataset_reading_in": [
+            n for n, b in found if isinstance((_step(b, "dataset") or {}).get("dataset"), dict)
+        ],
+    }
+    out["why"] = (
+        f"{len(differ)} result(s) differ"
+        if differ
+        else f"all {len(same)} results held by every report are the same"
+    )
+    return out
+
+
+def lines(r: dict) -> list[str]:
+    out = [f"repeat: {', '.join(r['reports']) or 'no report'}"]
+    if "commit" in r:
+        out.append(f"repeat: of {r['commit'][:12]}")
+    if r["verdict"] in ("not-comparable", "one-attempt"):
+        return [*out, f"repeat: {r['verdict'].upper()}: {r['why']}"]
+    out.append(f"repeat: steps asked for in each: {', '.join(r['steps_asked_for'])}")
+    if r["not_asked_for_in_any"]:
+        out.append(
+            f"repeat: not asked for in any, so nothing is said of it twice or once: "
+            f"{', '.join(r['not_asked_for_in_any'])}"
+        )
+    out.append(f"repeat: results the same in every report: {len(r['results_same'])}")
+    for d in r["results_differ"]:
+        out.append(f"repeat: DIFFERS: {d['result']}")
+        out += [f"repeat:   {n}: {_show(v)}" for n, v in d["values"].items()]
+    for a in r["results_absent_in_some"]:
+        out.append(
+            f"repeat: held by some reports alone, and not compared: {a['result']} "
+            f"(absent in {', '.join(a['absent_in'])})"
+        )
+    out.append(
+        f"repeat: the `dataset` step: {r['dataset_step']}; its reading is held by "
+        f"{', '.join(r['dataset_reading_in']) or 'no report'}"
+    )
+    out.append(f"repeat: conditions the same: {', '.join(r['conditions_same']) or 'none'}")
+    for d in r["conditions_differ"]:
+        out.append(f"repeat: condition differs (not a disagreement): {d['condition']}")
+        out += [f"repeat:   {n}: {_show(v)}" for n, v in d["values"].items()]
+    first, rest = r["reports"][0], r["reports"][1:]
+    for step, by in r["seconds"].items():
+        base = by.get(first)
+        cells = [f"{first} {base if base is not None else ABSENT}"]
+        for n in rest:
+            v = by.get(n)
+            ratio = f" ({v / base:.2f} of the first)" if v is not None and base else ""
+            cells.append(f"{n} {v if v is not None else ABSENT}{ratio}")
+        out.append(f"repeat: seconds, not judged: {step}: {'; '.join(cells)}")
+    out.append(f"repeat: {r['verdict'].upper()}: {r['why']}")
+    return out
+
+
+def read(paths: list[Path]) -> list[tuple[str, dict]]:
+    found = []
+    for p in paths:
+        try:
+            body = json.loads(p.read_text())
+        except OSError as e:
+            raise RepeatError(f"{p.name} is not read: {e.strerror or type(e).__name__}") from e
+        except (json.JSONDecodeError, UnicodeDecodeError) as e:
+            raise RepeatError(f"{p.name} is not JSON") from e
+        found.append((p.name, body))
+    return found
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument("files", nargs="*", type=Path, metavar="FILE")
+    ap.add_argument("--json", action="store_true")
+    args = ap.parse_args(argv)
+    try:
+        r = compare(read(args.files))
+    except RepeatError as e:
+        print(f"repeat: {e}", file=sys.stderr)
+        return 2
+    print(json.dumps(r, indent=1) if args.json else "\n".join(lines(r)))
+    return EXIT[r["verdict"]]
+
+
+if __name__ == "__main__":
+    sys.exit(main())

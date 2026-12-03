@@ -503,3 +503,160 @@ def test_a_state_of_another_commit_other_steps_or_a_changed_clone_is_not_resumed
         again()
     with pytest.raises(SystemExit, match="--resume needs --keep"):
         fc.reproduce(repo, "HEAD", steps, partial=partial, resume=True)
+
+
+# The reading of the dataset step, and the load (D253) -------------------------------------
+
+DRY_RUN_LINES = """\
+2 passed in 0.31s
+RELEASE CHECK: PASS
+TESTS: PASS (2 passed, 0 skipped, all 2 collected, in 1 shares, 3 s)
+VALIDATION
+[PASS]  file allowlist
+[PASS]  datasets loads every config
+
+========================================================================
+toy/toy  (dataset, PUBLIC)  2 files, 6B
+card built from lacuna commit abc1234; HEAD is abc1234
+========================================================================
+        3B  README.md
+        3B  runs.jsonl
+
+pre-upload re-scan: [PASS] 2 files clean
+upload gate: card matches a clean HEAD
+
+Dry run. Nothing uploaded, no repo created on the Hub. Target: toy/toy.
+"""
+
+
+def _dataset_step() -> tuple[str, str]:
+    """A toy `dataset` step: builds two files in the ignored folder and prints the lines
+    of a dry run. Returns (the code, the lines)."""
+    code = (
+        "import os; os.makedirs('dataset', exist_ok=True); "
+        "open('dataset/README.md','w').write('c1\\n'); "
+        "open('dataset/runs.jsonl','w').write('{}\\n'); "
+        f"print({DRY_RUN_LINES!r}, end='')"
+    )
+    return code, DRY_RUN_LINES
+
+
+@needs_git
+def test_the_dataset_step_keeps_what_it_printed_and_built_and_not_its_last_lines_alone(
+    repo, tmp_path
+):
+    (repo / ".gitignore").write_text("built.pdf\ndataset/\n")
+    _git(repo, "commit", "-q", "-am", "ignore the build")
+    code, _ = _dataset_step()
+    report = fc.reproduce(repo, "HEAD", [_toy("dataset", code, True)], keep=tmp_path / "keep")
+    assert report["verdict"] == "reproduced", report
+    (step,) = report["steps"]
+    d = step["dataset"]
+    # The sharding tests' count and the publisher's lines, none of them a time.
+    assert d["shards_tests"] == "2 passed"
+    assert d["release_check"] == "RELEASE CHECK: PASS"
+    assert d["tests"] == "TESTS: PASS (2 passed, 0 skipped, all 2 collected, in 1 shares)"
+    assert d["validation"] == ["[PASS]  file allowlist", "[PASS]  datasets loads every config"]
+    assert d["listed"] == ["README.md", "runs.jsonl"]
+    assert d["upload_gate"] == "upload gate: card matches a clean HEAD"
+    assert d["last_line"].startswith("Dry run. Nothing uploaded")
+    # The folder, hashed as the manifest hashes its build; the card is left out of one.
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import release_manifest as rm
+
+    built = rm.folder_files(tmp_path / "keep" / "dataset")
+    assert d["built_files"] == 2 and d["built_digest"] == rm.digest(built)
+    assert d["built_digest_without_card"] == rm.digest({"runs.jsonl": built["runs.jsonl"]})
+    assert d["built_digest_without_card"] != d["built_digest"]
+    # The lines the report kept before D253 hold neither the tests nor the validator.
+    assert not any("TESTS:" in line or "[PASS]  " in line for line in step["output_tail"][-5:])
+
+
+@needs_git
+def test_a_dataset_step_that_fails_keeps_the_reading_of_what_it_got_to(repo, tmp_path):
+    code = "print('RELEASE CHECK: PASS'); print('TESTS: FAIL (1 failed in 2.00s)'); "
+    code += "raise SystemExit(1)"
+    report = fc.reproduce(repo, "HEAD", [_toy("dataset", code, True)], keep=tmp_path / "keep")
+    (step,) = report["steps"]
+    assert report["verdict"] == "failed" and step["status"] == "failed"
+    assert step["dataset"]["tests"] == "TESTS: FAIL (1 failed)"
+    assert step["dataset"]["built_files"] == 0 and step["dataset"]["built_digest"] is None
+    assert step["dataset"]["validation"] == [] and step["dataset"]["shards_tests"] is None
+
+
+def test_the_rule_of_quiet_is_the_profilers_and_is_asked_of_the_start_alone():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    text = (ROOT / "scripts/dataset_tests_profile.py").read_text()
+    theirs = re.search(r"^QUIET_START_LOAD_PER_CPU = ([0-9.]+)$", text, re.M)
+    assert theirs and float(theirs[1]) == fc.QUIET_START_LOAD_PER_CPU
+    assert fc.quiet([2.0, 9.0, 9.0], 8) is True  # the one-minute average alone
+    assert fc.quiet([2.01, 0.0, 0.0], 8) is False
+    assert fc.quiet(None, 8) is None and fc.quiet([0.0, 0.0, 0.0], None) is None
+    # The readings of the steps hold the run's own work: they are kept and not judged.
+    steps = [{"load_1m": [0.5, 30.0]}, {"load_1m": [30.0, None]}, {"status": "unavailable"}]
+    block = fc.load_block([[0.5, 1.0, 1.0]], [30.0, 9.0, 3.0], steps)
+    assert block["quiet_at_start"] is (0.5 <= fc.QUIET_START_LOAD_PER_CPU * block["cpus"])
+    assert block["greatest_step_reading_1m"] == 30.0 and block["step_readings_1m"] == 3
+    assert block["rule"] == {"quiet_start_load_1m_per_cpu_at_most": fc.QUIET_START_LOAD_PER_CPU}
+
+
+@needs_git
+@pytest.mark.parametrize("before, word", [([0.0, 5.0, 5.0], True), ([64.0, 1.0, 1.0], False)])
+def test_a_report_holds_the_load_it_began_under_and_what_was_said_of_the_machine(
+    repo, tmp_path, monkeypatch, before, word
+):
+    monkeypatch.setattr(fc, "cpus", lambda: 8)
+    monkeypatch.setattr(fc, "load_reading", lambda: list(before))
+    said = ["`make validate` is running in another clone"]
+    report = fc.reproduce(repo, "HEAD", [_toy("lint"), _toy("test")], disclosed=said)
+    assert report["verdict"] == "reproduced"  # the load takes nothing from a step that passed
+    load = report["load"]
+    assert load["before"] == before and load["after"] == before and load["cpus"] == 8
+    assert load["quiet_at_start"] is word and load["before_each_start"] == [before]
+    assert [s["load_1m"] for s in report["steps"]] == [[before[0], before[0]]] * 2
+    assert report["disclosed"] == said
+
+
+@needs_git
+def test_a_system_that_keeps_no_load_average_is_not_read_as_quiet(repo, monkeypatch):
+    monkeypatch.setattr(fc, "load_reading", lambda: None)
+    report = fc.reproduce(repo, "HEAD", [_toy("lint")])
+    assert report["load"]["quiet_at_start"] is None and report["load"]["before"] is None
+    assert report["steps"][0]["load_1m"] == [None, None] and report["disclosed"] == []
+
+
+def test_require_quiet_starts_nothing_on_a_busy_machine(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(fc, "cpus", lambda: 8)
+    monkeypatch.setattr(fc, "load_reading", lambda: [9.5, 9.0, 8.0])
+    monkeypatch.setattr(fc, "reproduce", lambda *a, **k: pytest.fail("a run was started"))
+    out = tmp_path / "r.json"
+    assert fc.main(["--require-quiet", "--report", str(out)]) == fc.NOT_QUIET
+    assert fc.NOT_QUIET not in (0, 1, 2, fc.UNFINISHED[0])
+    assert not out.exists() and not list(tmp_path.iterdir())
+    assert "Nothing was cloned, run or written" in capsys.readouterr().out
+
+
+@needs_git
+def test_a_run_taken_up_keeps_the_load_of_each_start_and_is_quiet_only_if_each_was(
+    repo, tmp_path, monkeypatch
+):
+    monkeypatch.setattr(fc, "cpus", lambda: 8)
+    monkeypatch.setattr(fc, "load_reading", lambda: [0.1, 0.1, 0.1])
+    keep, partial = tmp_path / "keep", tmp_path / "r.json.partial"
+    flag = tmp_path / "second"
+    stop = (
+        f"import os, signal; os.path.exists({str(flag)!r}) or os.kill(os.getpid(), signal.SIGTERM)"
+    )
+    steps = [_toy("lint"), _toy("test", stop)]
+    first = fc.reproduce(repo, "HEAD", steps, keep=keep, partial=partial, disclosed=["a"])
+    assert first["verdict"] == "unfinished" and first["load"]["quiet_at_start"] is True
+    partial.write_text(json.dumps(first))
+    flag.write_text("")
+    monkeypatch.setattr(fc, "load_reading", lambda: [40.0, 9.0, 3.0])
+    again = fc.reproduce(
+        repo, "HEAD", steps, keep=keep, partial=partial, resume=True, disclosed=["a", "b"]
+    )
+    assert again["verdict"] == "reproduced"
+    assert again["load"]["before_each_start"] == [[0.1, 0.1, 0.1], [40.0, 9.0, 3.0]]
+    assert again["load"]["before"] == [0.1, 0.1, 0.1] and again["load"]["quiet_at_start"] is False
+    assert again["disclosed"] == ["a", "b"]

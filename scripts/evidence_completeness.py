@@ -31,6 +31,13 @@ of those apart, from the records, as CLAIMS: a name, true or false, and the reas
                        named, and the claim is false (D230;
                        scripts/evidence_out_of_tree.py reads a report kept outside).
   clone-dataset-step   a report of a clone that holds and passed ran `dataset`.
+  clone-dataset-exact  such a report also holds what the step printed and built (D253),
+                       every check of the publisher's dry run in it passed, its card
+                       names the commit the report names, and the dataset the clone
+                       built is, file for file and by hash without the card, the one the
+                       holder's manifest names. `clone-dataset-step` says that the
+                       commands ended with status 0 in a clone; this says what they
+                       ended on and that it is the release's dataset. DATASET_EXACT.
   dataset-dry-run      the holder's own rehearsal (artifacts/release/rehearsal.json) holds
                        a dry run of the publisher that would upload, of the commit the
                        ref releases. It is what stands in for the step above, and it is
@@ -40,6 +47,22 @@ of those apart, from the records, as CLAIMS: a name, true or false, and the reas
                        The one record here that is of another machine by what it is.
   repeated             every kind has two records in its strongest class. One attempt
                        says that the run can pass; two say that it does again.
+  repeated-agree       two or more reports of a clone in the strongest class are of one
+                       commit, were asked for the same steps, are not copies of one
+                       another, and hold the same results (scripts/repro_repeat.py,
+                       D253). `repeated` counts; this reads. Of the report of a clone
+                       alone: the other two kinds have comparisons of their own
+                       (`make rig-inputs-equal`, `make dataset-tests-profile-repeat`).
+  load-disclosed       every report of a clone in the strongest class holds the load
+                       averages the machine gave before its first step (D253). A report
+                       made before D253 holds none, and is read as having said nothing
+                       of the load, never as quiet.
+  quiet-start          every such report was quiet at the start by its own rule
+                       (scripts/fresh_clone_repro.py, QUIET_START_LOAD_PER_CPU). False
+                       says that the seconds are of a busy machine and that a time
+                       limit may have decided an outcome; it takes nothing from a step
+                       that passed. What the one who started the run said the machine
+                       was doing besides is printed as said, and makes nothing true.
 
 What `evidence-only` leaves unseen is listed for each kind in two parts, because they
 are not the same risk: records and documents (a run that does not read them cannot be
@@ -75,6 +98,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import post_holder_record as ph  # noqa: E402
 import release_evidence as ev  # noqa: E402
 import release_holder as rh  # noqa: E402
+import repro_repeat as rr  # noqa: E402
 
 SCHEMA = "lacuna-evidence-completeness/1"
 DECISION = "D216"
@@ -93,9 +117,13 @@ CLAIMS = (
     "held",
     "exact",
     "clone-dataset-step",
+    "clone-dataset-exact",
     "dataset-dry-run",
     "hosted-at-holder",
     "repeated",
+    "repeated-agree",
+    "load-disclosed",
+    "quiet-start",
 )
 LOCAL = ev.RUNNABLE  # the kinds a person runs on a machine of their own
 # What no record on file shows when the report of the clone did not run `dataset`, even
@@ -107,6 +135,17 @@ DATASET_NOT_SHOWN = (
     "holder",
     "tests/test_dataset_shards.py under the dataset group's packages: `make test` runs "
     "it under the default ones",
+)
+MANIFEST = "artifacts/release/manifest.json"
+# What `clone-dataset-exact` asks of the reading of the `dataset` step, as (field, the
+# value or the beginning it must have). The words are the publisher's own
+# (scripts/publish_dataset.py); scripts/release_rehearsal.py asks the same of its dry run.
+DATASET_EXACT = (
+    ("release_check", "RELEASE CHECK: PASS", False),
+    ("tests", "TESTS: PASS", True),
+    ("rescan", "pre-upload re-scan: [PASS]", True),
+    ("upload_gate", "upload gate: card matches a clean HEAD", False),
+    ("last_line", "Dry run. Nothing uploaded", True),
 )
 # The step that makes a claim true, for the one who integrates. The first holder is H1 of
 # D202's order, where the runs are made; the last is H2.
@@ -120,10 +159,26 @@ NEXT = {
     "clone-dataset-step": "at the first holder, `make release-evidence-run "
     "KIND=repro-fresh RELEASE_EVIDENCE_ARGS=--with-dataset` in place of the run without "
     "it (the dataset group needs the network)",
+    "clone-dataset-exact": "the same run, made with this tree's "
+    "scripts/fresh_clone_repro.py: its report holds what the step printed and built "
+    "(D253). A report made before D253 cannot be made exact afterwards; `make "
+    "release-evidence-collect RELEASE_EVIDENCE_ARGS=--require-dataset-step` exits 1 on a "
+    "report without the step",
     "dataset-dry-run": "`make release-holder` without `--no-dry-run`: the rehearsal "
     "then holds the publisher's dry run of the commit it releases",
     "hosted-at-holder": "send the last holder, wait for its run of validate.yml, then "
     "`make post-holder-record RUN=<id>` (D201): the holder stays a holder",
+    "repeated-agree": "two attempts of repro-fresh that passed at the first holder "
+    '(`make release-evidence-run KIND=repro-fresh RELEASE_EVIDENCE_ARGS="--with-dataset '
+    '--again"` for the second), then `make release-evidence-collect '
+    "RELEASE_EVIDENCE_ARGS=--repeats`, which copies both and prints the comparison; "
+    '`make repro-repeat FILES="A B"` compares any two reports, in the tree or out',
+    "load-disclosed": "a report made with this tree's scripts/fresh_clone_repro.py "
+    "holds the readings; one made before D253 cannot be given them afterwards",
+    "quiet-start": "start the run on a machine doing nothing else: "
+    "`RELEASE_EVIDENCE_ARGS=--require-quiet` starts nothing unless the one-minute load "
+    "average is low enough, and writes no attempt. On a machine that is never quiet "
+    "the claim stays false and is said, with `--disclose TEXT` for what else ran",
     "repeated": "a second report of the same holder, made again or on another machine "
     "(`uv run python scripts/fresh_clone_repro.py --ref <first holder> --lanes --report "
     "tests/fixtures/repro/fresh_clone_<name>_<short>.json`), in the same commit of "
@@ -217,10 +272,97 @@ def fresh_scope(body: dict) -> dict:
         "scope": list(body.get("scope") or []),
         "not_requested": list(body.get("not_requested") or []),
         "dataset_passed": (steps.get("dataset") or {}).get("status") == "passed",
+        "load": load_scope(body),
+        "disclosed": list(body["disclosed"]) if isinstance(body.get("disclosed"), list) else None,
         "resumed": body.get("resumed") or 0,
         "headline_outcome": headline.get("outcome"),
         "lanes": bool(body.get("lanes")),
     }
+
+
+def load_scope(body: dict) -> dict | None:
+    """What a report says of the load, or None for one that says nothing (before D253)."""
+    load = body.get("load")
+    if not isinstance(load, dict) or not load.get("before"):
+        return None
+    return {
+        "cpus": load.get("cpus"),
+        "before": load.get("before"),
+        "starts": len(load.get("before_each_start") or [load.get("before")]),
+        "after": load.get("after"),
+        "greatest_step_reading_1m": load.get("greatest_step_reading_1m"),
+        "rule": load.get("rule"),
+        "quiet_at_start": load.get("quiet_at_start"),
+    }
+
+
+def manifest_dataset(repo: Path, at: str) -> dict | None:
+    """The dataset the manifest in the commit `at` names, or None if it names none."""
+    text = _show(repo, at, MANIFEST)
+    try:
+        d = (json.loads(text) if text else {}).get("dataset")
+    except (json.JSONDecodeError, AttributeError):
+        return None
+    return d if isinstance(d, dict) else None
+
+
+def dataset_exact_problems(body: dict, manifest: dict | None) -> list[str]:
+    """Why a report's `dataset` step is not shown to be the release's dataset built in a
+    clone. Empty when it is. `manifest` is the `dataset` of the holder's manifest."""
+    step = next((s for s in body.get("steps") or [] if s.get("step") == "dataset"), None)
+    if step is None:
+        return ["the step was not asked for"]
+    found = []
+    if step.get("status") != "passed" or step.get("exit_status") != 0:
+        found.append(f"the step ended `{step.get('status')}`, exit {step.get('exit_status')}")
+    if step.get("command") != "make dataset":
+        found.append(f"the step's command is `{step.get('command')}`, not `make dataset`")
+    if step.get("changed"):
+        found.append("the step left the clone differing from the commit")
+    reading = step.get("dataset")
+    if not isinstance(reading, dict):
+        return [
+            *found,
+            "the report holds no reading of what the step printed and built (it was "
+            "made before D253)",
+        ]
+    for key, want, begins in DATASET_EXACT:
+        got = str(reading.get(key) or "")
+        if not (got.startswith(want) if begins else got == want):
+            found.append(f"`{key}` is not `{want}`: {got or 'nothing'}")
+    checks = reading.get("validation") or []
+    if not checks or not all(str(v).startswith("[PASS]") for v in checks):
+        found.append("a check of the validator did not pass, or none was printed")
+    if not re.fullmatch(r"\d+ passed(, \d+ skipped)?", str(reading.get("shards_tests") or "")):
+        found.append(
+            "the tests of the publisher's sharding did not print passes, with or without "
+            "skips, and nothing else: "
+            f"{reading.get('shards_tests') or 'nothing'}"
+        )
+    commit = str(body.get("commit") or "")
+    card = re.fullmatch(
+        r"card built from lacuna commit ([0-9a-f]{7,40}); HEAD is ([0-9a-f]{7,40})",
+        str(reading.get("card") or ""),
+    )
+    if not card or not all(commit.startswith(c) for c in card.groups()):
+        found.append(f"the card does not name the commit of the report: {reading.get('card')}")
+    if manifest is None:
+        return [*found, "the commit holds no manifest that names a dataset"]
+    if reading.get("listed") != sorted(manifest.get("listing") or []):
+        found.append("the files the publisher listed in the clone are not the manifest's")
+    if reading.get("built_files") != manifest.get("files"):
+        found.append(
+            f"the clone built {reading.get('built_files')} files, the manifest names "
+            f"{manifest.get('files')}"
+        )
+    if not reading.get("built_digest_without_card") or reading.get(
+        "built_digest_without_card"
+    ) != manifest.get("digest_without_card"):
+        found.append(
+            "the dataset the clone built is not, by hash without the card, the one the "
+            "manifest names"
+        )
+    return found
 
 
 def hosted_runs(repo: Path, ref: str, at: str, status: dict) -> list[dict]:
@@ -288,7 +430,9 @@ def rehearsal_dry_run(repo: Path, at: str, releases: str) -> dict:
     }
 
 
-def dataset_step(repo: Path, at: str, fresh: dict, dry: dict, profile: dict) -> dict:
+def dataset_step(
+    repo: Path, at: str, fresh: dict, dry: dict, profile: dict, bodies: dict | None = None
+) -> dict:
     """The `dataset` step of the report of a clone: whether it ran, the commands it is,
     and for each of them what else on file ran it, where, and of which commit."""
     reports = fresh.get("reports") or {}
@@ -314,7 +458,19 @@ def dataset_step(repo: Path, at: str, fresh: dict, dry: dict, profile: dict) -> 
                 f"{', '.join(c[:12] for c in profile['commits'])} ({profile['strongest_class']})"
             )
         parts.append({"command": command, "also_run_by": elsewhere})
+    manifest = manifest_dataset(repo, at)
+    exact = {p: dataset_exact_problems((bodies or {}).get(p) or {}, manifest) for p in ran}
+    readings = {p: ((bodies or {}).get(p) or {}) for p in ran}
+    same_as_dry = {}
+    for p, body in readings.items():
+        step = next((s for s in body.get("steps") or [] if s.get("step") == "dataset"), {})
+        reading = step.get("dataset")
+        if isinstance(reading, dict) and dry["on_file"]:
+            same_as_dry[p] = reading.get("tests") == dry.get("tests")
     return {
+        "exact_in": sorted(p for p, why in exact.items() if not why),
+        "not_exact": {p: why for p, why in exact.items() if why},
+        "tests_line_same_as_the_rehearsals": same_as_dry,
         "ran_in_a_clone": bool(ran),
         "reports_with_it": ran,
         "commands": commands,
@@ -332,7 +488,20 @@ def report(repo: Path = ROOT, ref: str = "HEAD") -> dict:
     kinds = {k: kind_report(repo, at, k, status["kinds"][k]) for k in LOCAL}
     hosted = hosted_runs(repo, ref, at, status)
     dry = rehearsal_dry_run(repo, at, status["releases"])
-    dataset = dataset_step(repo, at, kinds["repro-fresh"], dry, kinds["dataset-profile"])
+    fresh_bodies = ev.records_at(repo, at, "repro-fresh")
+    dataset = dataset_step(
+        repo, at, kinds["repro-fresh"], dry, kinds["dataset-profile"], fresh_bodies
+    )
+    strongest = kinds["repro-fresh"]["strongest"]
+    scopes = kinds["repro-fresh"].get("reports") or {}
+    silent = sorted(p for p in strongest if scopes[p]["load"] is None)
+    busy = sorted(
+        p for p in strongest if scopes[p]["load"] and scopes[p]["load"]["quiet_at_start"] is False
+    )
+    untold = sorted(
+        p for p in strongest if scopes[p]["load"] and scopes[p]["load"]["quiet_at_start"] is None
+    )
+    repeat = rr.compare([(p, fresh_bodies[p]) for p in strongest]) if len(strongest) > 1 else None
     whole_hosted = [
         h for h in hosted if h["holds"] and h["class"] in WHOLE and h["conclusion"] == "success"
     ]
@@ -368,6 +537,16 @@ def report(repo: Path = ROOT, ref: str = "HEAD") -> dict:
             if dataset["ran_in_a_clone"]
             else "no report that holds ran `dataset`",
         ),
+        "clone-dataset-exact": (
+            bool(dataset["exact_in"]),
+            "a report that holds built in its clone the dataset the manifest names, and "
+            "every check of the dry run there passed"
+            if dataset["exact_in"]
+            else "; ".join(
+                f"{Path(p).name}: {'; '.join(why)}" for p, why in dataset["not_exact"].items()
+            )
+            or "no report that holds ran `dataset`",
+        ),
         "dataset-dry-run": (
             dry["passed"] and dry["of_the_release_commit"],
             "the rehearsal holds a dry run that would upload, of the commit released"
@@ -386,7 +565,35 @@ def report(repo: Path = ROOT, ref: str = "HEAD") -> dict:
             if once
             else "every kind has two records in its strongest class",
         ),
+        "repeated-agree": (
+            bool(repeat) and repeat["verdict"] == "agree",
+            f"{repeat['verdict']}: {repeat['why']}"
+            if repeat
+            else "fewer than two reports of a clone in the strongest class: nothing to compare",
+        ),
+        "load-disclosed": (
+            bool(strongest) and not silent,
+            "no report of a clone that holds and passed"
+            if not strongest
+            else f"no reading of the load in: {', '.join(Path(p).name for p in silent)}"
+            if silent
+            else "every report in the strongest class holds the load before its first step",
+        ),
+        "quiet-start": (
+            bool(strongest) and not silent and not busy and not untold,
+            "no report of a clone that holds and passed"
+            if not strongest
+            else f"not quiet at the start by the report's rule: "
+            f"{', '.join(Path(p).name for p in busy)}"
+            if busy
+            else "not told: "
+            + ", ".join(Path(p).name for p in [*silent, *untold])
+            + " hold no reading that the rule can be asked of"
+            if silent or untold
+            else "every report in the strongest class was quiet at the start by its rule",
+        ),
     }
+    claims = {name: claims[name] for name in CLAIMS}
     return {
         "schema": SCHEMA,
         "decision": DECISION,
@@ -401,6 +608,7 @@ def report(repo: Path = ROOT, ref: str = "HEAD") -> dict:
         "hosted_of_this_content": [h["path"] for h in whole_hosted],
         "rehearsal_dry_run": dry,
         "dataset_step": dataset,
+        "repeat": repeat,
         "machines": "not told by the records: none holds a host name. `environments` is "
         "what each holds. A hosted run is of GitHub's machines.",
         "claims": {name: {"true": bool(t), "why": why} for name, (t, why) in claims.items()},
@@ -455,9 +663,35 @@ def lines(r: dict) -> list[str]:
             if s["headline_outcome"]:
                 what += f"; repro-headline ended `{s['headline_outcome']}`"
             out.append(what)
+            load = s.get("load")
+            if load is None:
+                out.append("completeness:     load: the report says nothing of it (before D253)")
+            else:
+                word = {True: "quiet", False: "not quiet", None: "not told"}[load["quiet_at_start"]]
+                most = (load.get("rule") or {}).get("quiet_start_load_1m_per_cpu_at_most")
+                out.append(
+                    f"completeness:     load: {load['before']} before the first step on "
+                    f"{load['cpus']} processor(s), {word} at the start (at most {most} for "
+                    f"each); greatest one-minute reading at a step's start or end "
+                    f"{load['greatest_step_reading_1m']}, which holds the run's own work"
+                )
+            for text in s.get("disclosed") or []:
+                out.append(f"completeness:     said of the machine, and shown by nothing: {text}")
     d = r["dataset_step"]
     if d["ran_in_a_clone"]:
         out.append("completeness: the `dataset` step ran in a clone and passed")
+        for p in d["exact_in"]:
+            out.append(
+                f"completeness:   {p}: the clone built the dataset the manifest names "
+                "(by hash without the card), and every check of the dry run passed"
+            )
+        for p, why in d["not_exact"].items():
+            out += [f"completeness:   {p}: not shown to be exact: {w}" for w in why]
+        for p, same in d["tests_line_same_as_the_rehearsals"].items():
+            out.append(
+                f"completeness:   {p}: the dataset tests counted in the clone are "
+                f"{'' if same else 'not '}what the rehearsal's dry run counted"
+            )
     else:
         out.append(
             "completeness: the `dataset` step ran in no clone. Its commands, and what ran them:"
@@ -474,6 +708,8 @@ def lines(r: dict) -> list[str]:
         f"concluded success: {n}"
         + (f" ({', '.join(Path(p).stem for p in r['hosted_of_this_content'])})" if n else "")
     )
+    if r.get("repeat"):
+        out += [f"completeness: {line}" for line in rr.lines(r["repeat"])]
     out.append(f"completeness: machines: {r['machines']}")
     for name, c in r["claims"].items():
         out.append(f"completeness: {'yes' if c['true'] else 'no ':<3} {name}: {c['why']}")
