@@ -838,6 +838,29 @@ holds the summary and the page's conditional sentences to the rows. The full `--
 not in `make validate`. The listing moves with no seed; the draws are compared within a
 stated slack of covered draws (D169).
 
+## The top of the profile in D183's listing (D227, post hoc)
+
+D222 found D183's listing placing a few tables otherwise than the library, because the
+listing takes the top of the profile from five whole counts, and left open what that means
+for D183's figures. `scripts/two_list_profile_peak_audit.py` counts how often the top is
+outside those counts, corrects the listing with a bounded walk to the top, gives every
+table the two listings disagree on (at the counts it names) to the library, and builds
+each of the five records that use the listing (D183, D193, D208, D210, D222) again in
+memory with the corrected one, comparing leaf by leaf with the files. It edits none of
+those scripts, records or pages; the rebuilt records go to a scratch folder outside
+`artifacts/`. It writes `artifacts/robustness/two-list-profile-peak-audit.json` and
+`docs/TWO-LIST-PROFILE-PEAK-AUDIT.md`, where the figures and the owner's options are.
+Nothing is adopted. A clone reruns it:
+
+```bash
+make two-list-profile-peak-audit-check SCRATCH=/tmp/peak-audit  # every part again; tens of minutes of one processor
+PYTHONPATH=src uv run python scripts/two_list_profile_peak_audit.py --check --quick   # pins, page, the small count; seconds
+```
+
+`tests/test_two_list_profile_peak_audit.py` runs the quick check, holds the walk to every
+whole count on every table of a small count, holds the tables at 30 actions to D222's and
+to the library, and holds the corrected listing to D183's wherever no table differs.
+
 ## Two figures of D159's artifact that a BLAS kernel moves (D169, post hoc)
 
 `artifacts/robustness/study5-dependence-setaside.json` (D159) is the file one OpenBLAS
