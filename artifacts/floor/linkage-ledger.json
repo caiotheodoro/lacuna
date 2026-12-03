@@ -1,0 +1,3751 @@
+{
+ "_": "Every summary stored under a key that names a linkage, or under `headline`, in the artifacts the floor census reads, with the floor of its own draw beside it or a reason in words for having none (scripts/floor_linkage.py). Post hoc; no number here is a new estimate, and no verdict of a study is changed.",
+ "decision": "D235",
+ "post_hoc": true,
+ "nominal": 0.95,
+ "floor": [
+  "trust_trace",
+  "union_count",
+  "union_bound"
+ ],
+ "semantics": {
+  "floor": "the three floor rows of the same replicates, held to the summary by the fields under `held`; read with lacuna.floor.compare_to_floor",
+  "no_floor": "an entry of tests/floor_linkage_no_floor.json with a reason, what would close it and a decision entry; listed, counted, and never read as covered",
+  "neither": "the script stops and tests/test_floor_linkage.py fails"
+ },
+ "counts": {
+  "summaries": 71,
+  "with_a_floor_of_their_own_draw": 67,
+  "without_a_floor_said_in_words": 4
+ },
+ "vs_union_bound_tally": {
+  "loses": 46,
+  "beats": 21
+ },
+ "vs_union_bound_by_artifact": {
+  "artifacts/robustness/study4-adversary-s4-l2.json": {
+   "loses": 4
+  },
+  "artifacts/robustness/study4-adversary-s4-neutral.json": {
+   "loses": 3,
+   "beats": 1
+  },
+  "artifacts/robustness/study4-adversary-s4-qwen-bypass.json": {
+   "loses": 4
+  },
+  "artifacts/robustness/study4-replication-s4-qwen-backoffice.json": {
+   "beats": 2,
+   "loses": 2
+  },
+  "artifacts/robustness/transfer-density.json": {
+   "loses": 6,
+   "beats": 6
+  },
+  "artifacts/robustness/transfer-falsegap.json": {
+   "beats": 9,
+   "loses": 12
+  },
+  "artifacts/robustness/transfer-mechanism.json": {
+   "loses": 15,
+   "beats": 3
+  }
+ },
+ "summaries": [
+  {
+   "artifact": "artifacts/robustness/study4-adversary-s4-l2.json",
+   "path": "",
+   "key": "headline",
+   "estimator": "ll_bic",
+   "how": "copy of a stored cell whose floor was drawn again on its replicates",
+   "method_from": "artifacts/robustness/study4-adversary-s4-l2.json cells/fin_mid/callid/estimators/ll_bic",
+   "floor_from": "artifacts/floor/rows/study4-adversary-s4-l2.json cells/fin_mid/callid",
+   "held": {
+    "copied_fields_equal": [
+     "bias",
+     "coverage",
+     "detects_gap",
+     "mean_width",
+     "unbounded_rate"
+    ],
+    "reps": 3000,
+    "mean_hidden": 217.48
+   },
+   "summary": {
+    "coverage": 0.7623,
+    "coverage_mcse": 0.0078,
+    "unbounded_rate": 0.0,
+    "mean_width": 103.6,
+    "bias": -29.23,
+    "rmse": 44.15,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -905.42,
+     "rmse": 907.89,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -217.48,
+     "rmse": 220.15,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -217.48,
+     "rmse": 220.15,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.7623,
+   "coverage_minus_union_bound": -0.2377,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": "beats"
+  },
+  {
+   "artifact": "artifacts/robustness/study4-adversary-s4-l2.json",
+   "path": "/parsed_scripts_control/headline",
+   "key": "callid",
+   "estimator": "ll_bic",
+   "how": "copy of a stored cell whose floor was drawn again on its replicates",
+   "method_from": "artifacts/robustness/study4-adversary-s4-l2.json parsed_scripts_control/worlds/fin_mid/callid/estimators/ll_bic",
+   "floor_from": "artifacts/floor/rows/study4-adversary-s4-l2.json parsed_scripts_control/worlds/fin_mid/callid",
+   "held": {
+    "copied_fields_equal": [
+     "bias",
+     "coverage",
+     "mean_width",
+     "unbounded_rate"
+    ],
+    "reps": 3000,
+    "mean_hidden": 83.3
+   },
+   "summary": {
+    "coverage": 0.94,
+    "coverage_mcse": 0.0043,
+    "unbounded_rate": 0.0,
+    "mean_width": 44.95,
+    "bias": 0.22,
+    "rmse": 12.14,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -602.41,
+     "rmse": 602.77,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -83.3,
+     "rmse": 83.8,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -83.3,
+     "rmse": 83.8,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.94,
+   "coverage_minus_union_bound": -0.06,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": "beats"
+  },
+  {
+   "artifact": "artifacts/robustness/study4-adversary-s4-l2.json",
+   "path": "/text_parsed_control/headline",
+   "key": "callid",
+   "estimator": "ll_bic",
+   "how": "copy of a stored cell whose floor was drawn again on its replicates",
+   "method_from": "artifacts/robustness/study4-adversary-s4-l2.json text_parsed_control/worlds/fin_mid/callid/estimators/ll_bic",
+   "floor_from": "artifacts/floor/rows/study4-adversary-s4-l2.json text_parsed_control/worlds/fin_mid/callid",
+   "held": {
+    "copied_fields_equal": [
+     "bias",
+     "coverage",
+     "mean_width",
+     "unbounded_rate"
+    ],
+    "reps": 3000,
+    "mean_hidden": 83.15
+   },
+   "summary": {
+    "coverage": 0.61,
+    "coverage_mcse": 0.0089,
+    "unbounded_rate": 0.0,
+    "mean_width": 50.15,
+    "bias": 1.86,
+    "rmse": 33.98,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -602.18,
+     "rmse": 605.23,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -83.15,
+     "rmse": 85.49,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -83.15,
+     "rmse": 85.49,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.61,
+   "coverage_minus_union_bound": -0.39,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": "beats"
+  },
+  {
+   "artifact": "artifacts/robustness/study4-adversary-s4-l2.json",
+   "path": "/text_parsed_control/headline",
+   "key": "signature",
+   "estimator": "ll_bic",
+   "how": "copy of a stored cell whose floor was drawn again on its replicates",
+   "method_from": "artifacts/robustness/study4-adversary-s4-l2.json text_parsed_control/worlds/fin_mid/signature/estimators/ll_bic",
+   "floor_from": "artifacts/floor/rows/study4-adversary-s4-l2.json text_parsed_control/worlds/fin_mid/signature",
+   "held": {
+    "copied_fields_equal": [
+     "bias",
+     "coverage",
+     "mean_width",
+     "unbounded_rate"
+    ],
+    "reps": 3000,
+    "mean_hidden": 84.59
+   },
+   "summary": {
+    "coverage": 0.5917,
+    "coverage_mcse": 0.009,
+    "unbounded_rate": 0.0,
+    "mean_width": 59.82,
+    "bias": 15.37,
+    "rmse": 45.41,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -602.18,
+     "rmse": 605.23,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -84.59,
+     "rmse": 86.87,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -84.59,
+     "rmse": 86.87,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.5917,
+   "coverage_minus_union_bound": -0.4083,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": "beats"
+  },
+  {
+   "artifact": "artifacts/robustness/study4-adversary-s4-neutral.json",
+   "path": "",
+   "key": "headline",
+   "estimator": "ll_bic",
+   "how": "copy of a stored cell whose floor was drawn again on its replicates",
+   "method_from": "artifacts/robustness/study4-adversary-s4-neutral.json cells/fin_mid/callid/estimators/ll_bic",
+   "floor_from": "artifacts/floor/rows/study4-adversary-s4-neutral.json cells/fin_mid/callid",
+   "held": {
+    "copied_fields_equal": [
+     "bias",
+     "coverage",
+     "detects_gap",
+     "mean_width",
+     "unbounded_rate"
+    ],
+    "reps": 3000,
+    "mean_hidden": 327.65
+   },
+   "summary": {
+    "coverage": 0.6553,
+    "coverage_mcse": 0.0087,
+    "unbounded_rate": 0.119,
+    "mean_width": 797.79,
+    "bias": 887.39,
+    "rmse": 2897.43,
+    "detects_gap": 0.9267
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -1185.94,
+     "rmse": 1186.41,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -327.65,
+     "rmse": 328.37,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -327.65,
+     "rmse": 328.37,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.6553,
+   "coverage_minus_union_bound": -0.3447,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": "loses"
+  },
+  {
+   "artifact": "artifacts/robustness/study4-adversary-s4-neutral.json",
+   "path": "/parsed_scripts_control/headline",
+   "key": "callid",
+   "estimator": "ll_bic",
+   "how": "copy of a stored cell whose floor was drawn again on its replicates",
+   "method_from": "artifacts/robustness/study4-adversary-s4-neutral.json parsed_scripts_control/worlds/fin_mid/callid/estimators/ll_bic",
+   "floor_from": "artifacts/floor/rows/study4-adversary-s4-neutral.json parsed_scripts_control/worlds/fin_mid/callid",
+   "held": {
+    "copied_fields_equal": [
+     "bias",
+     "coverage",
+     "mean_width",
+     "unbounded_rate"
+    ],
+    "reps": 3000,
+    "mean_hidden": 88.18
+   },
+   "summary": {
+    "coverage": 0.943,
+    "coverage_mcse": 0.0042,
+    "unbounded_rate": 0.0,
+    "mean_width": 46.33,
+    "bias": -0.27,
+    "rmse": 12.46,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -615.46,
+     "rmse": 615.79,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -88.18,
+     "rmse": 88.68,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -88.18,
+     "rmse": 88.68,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.943,
+   "coverage_minus_union_bound": -0.057,
+   "vs_union_bound": "beats",
+   "vs_union_count_rmse": "beats"
+  },
+  {
+   "artifact": "artifacts/robustness/study4-adversary-s4-neutral.json",
+   "path": "/text_parsed_control/headline",
+   "key": "callid",
+   "estimator": "ll_bic",
+   "how": "copy of a stored cell whose floor was drawn again on its replicates",
+   "method_from": "artifacts/robustness/study4-adversary-s4-neutral.json text_parsed_control/worlds/fin_mid/callid/estimators/ll_bic",
+   "floor_from": "artifacts/floor/rows/study4-adversary-s4-neutral.json text_parsed_control/worlds/fin_mid/callid",
+   "held": {
+    "copied_fields_equal": [
+     "bias",
+     "coverage",
+     "mean_width",
+     "unbounded_rate"
+    ],
+    "reps": 3000,
+    "mean_hidden": 87.77
+   },
+   "summary": {
+    "coverage": 0.469,
+    "coverage_mcse": 0.0091,
+    "unbounded_rate": 0.0,
+    "mean_width": 59.78,
+    "bias": 8.11,
+    "rmse": 58.88,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -616.39,
+     "rmse": 620.67,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -87.77,
+     "rmse": 90.71,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -87.77,
+     "rmse": 90.71,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.469,
+   "coverage_minus_union_bound": -0.531,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": "beats"
+  },
+  {
+   "artifact": "artifacts/robustness/study4-adversary-s4-neutral.json",
+   "path": "/text_parsed_control/headline",
+   "key": "signature",
+   "estimator": "ll_bic",
+   "how": "copy of a stored cell whose floor was drawn again on its replicates",
+   "method_from": "artifacts/robustness/study4-adversary-s4-neutral.json text_parsed_control/worlds/fin_mid/signature/estimators/ll_bic",
+   "floor_from": "artifacts/floor/rows/study4-adversary-s4-neutral.json text_parsed_control/worlds/fin_mid/signature",
+   "held": {
+    "copied_fields_equal": [
+     "bias",
+     "coverage",
+     "mean_width",
+     "unbounded_rate"
+    ],
+    "reps": 3000,
+    "mean_hidden": 90.08
+   },
+   "summary": {
+    "coverage": 0.4603,
+    "coverage_mcse": 0.0091,
+    "unbounded_rate": 0.0,
+    "mean_width": 69.75,
+    "bias": 19.43,
+    "rmse": 70.32,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -616.39,
+     "rmse": 620.67,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -90.08,
+     "rmse": 92.91,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -90.08,
+     "rmse": 92.91,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.4603,
+   "coverage_minus_union_bound": -0.5397,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": "beats"
+  },
+  {
+   "artifact": "artifacts/robustness/study4-adversary-s4-qwen-bypass.json",
+   "path": "",
+   "key": "headline",
+   "estimator": "ll_bic",
+   "how": "copy of a stored cell whose floor was drawn again on its replicates",
+   "method_from": "artifacts/robustness/study4-adversary-s4-qwen-bypass.json cells/fin_mid/callid/estimators/ll_bic",
+   "floor_from": "artifacts/floor/rows/study4-adversary-s4-qwen-bypass.json cells/fin_mid/callid",
+   "held": {
+    "copied_fields_equal": [
+     "bias",
+     "coverage",
+     "detects_gap",
+     "mean_width",
+     "unbounded_rate"
+    ],
+    "reps": 3000,
+    "mean_hidden": 283.85
+   },
+   "summary": {
+    "coverage": 0.1997,
+    "coverage_mcse": 0.0073,
+    "unbounded_rate": 0.371,
+    "mean_width": 4780.79,
+    "bias": 3715.37,
+    "rmse": 5379.73,
+    "detects_gap": 0.7963
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -1112.91,
+     "rmse": 1115.16,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -283.85,
+     "rmse": 284.67,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -283.85,
+     "rmse": 284.67,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.1997,
+   "coverage_minus_union_bound": -0.8003,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": "loses"
+  },
+  {
+   "artifact": "artifacts/robustness/study4-adversary-s4-qwen-bypass.json",
+   "path": "/parsed_scripts_control/headline",
+   "key": "callid",
+   "estimator": "ll_bic",
+   "how": "copy of a stored cell whose floor was drawn again on its replicates",
+   "method_from": "artifacts/robustness/study4-adversary-s4-qwen-bypass.json parsed_scripts_control/worlds/fin_mid/callid/estimators/ll_bic",
+   "floor_from": "artifacts/floor/rows/study4-adversary-s4-qwen-bypass.json parsed_scripts_control/worlds/fin_mid/callid",
+   "held": {
+    "copied_fields_equal": [
+     "bias",
+     "coverage",
+     "mean_width",
+     "unbounded_rate"
+    ],
+    "reps": 3000,
+    "mean_hidden": 75.69
+   },
+   "summary": {
+    "coverage": 0.941,
+    "coverage_mcse": 0.0043,
+    "unbounded_rate": 0.0,
+    "mean_width": 42.56,
+    "bias": 0.08,
+    "rmse": 11.45,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -564.3,
+     "rmse": 565.72,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -75.69,
+     "rmse": 76.29,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -75.69,
+     "rmse": 76.29,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.941,
+   "coverage_minus_union_bound": -0.059,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": "beats"
+  },
+  {
+   "artifact": "artifacts/robustness/study4-adversary-s4-qwen-bypass.json",
+   "path": "/text_parsed_control/headline",
+   "key": "callid",
+   "estimator": "ll_bic",
+   "how": "copy of a stored cell whose floor was drawn again on its replicates",
+   "method_from": "artifacts/robustness/study4-adversary-s4-qwen-bypass.json text_parsed_control/worlds/fin_mid/callid/estimators/ll_bic",
+   "floor_from": "artifacts/floor/rows/study4-adversary-s4-qwen-bypass.json text_parsed_control/worlds/fin_mid/callid",
+   "held": {
+    "copied_fields_equal": [
+     "bias",
+     "coverage",
+     "mean_width",
+     "unbounded_rate"
+    ],
+    "reps": 3000,
+    "mean_hidden": 75.74
+   },
+   "summary": {
+    "coverage": 0.3347,
+    "coverage_mcse": 0.0086,
+    "unbounded_rate": 0.0,
+    "mean_width": 85.37,
+    "bias": 23.85,
+    "rmse": 145.68,
+    "detects_gap": 0.9977
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -562.25,
+     "rmse": 567.99,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -75.74,
+     "rmse": 80.27,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -75.74,
+     "rmse": 80.27,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.3347,
+   "coverage_minus_union_bound": -0.6653,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": "loses"
+  },
+  {
+   "artifact": "artifacts/robustness/study4-adversary-s4-qwen-bypass.json",
+   "path": "/text_parsed_control/headline",
+   "key": "signature",
+   "estimator": "ll_bic",
+   "how": "copy of a stored cell whose floor was drawn again on its replicates",
+   "method_from": "artifacts/robustness/study4-adversary-s4-qwen-bypass.json text_parsed_control/worlds/fin_mid/signature/estimators/ll_bic",
+   "floor_from": "artifacts/floor/rows/study4-adversary-s4-qwen-bypass.json text_parsed_control/worlds/fin_mid/signature",
+   "held": {
+    "copied_fields_equal": [
+     "bias",
+     "coverage",
+     "mean_width",
+     "unbounded_rate"
+    ],
+    "reps": 3000,
+    "mean_hidden": 76.37
+   },
+   "summary": {
+    "coverage": 0.3383,
+    "coverage_mcse": 0.0086,
+    "unbounded_rate": 0.0,
+    "mean_width": 85.7,
+    "bias": 24.54,
+    "rmse": 143.13,
+    "detects_gap": 0.9983
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -562.25,
+     "rmse": 567.99,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -76.37,
+     "rmse": 80.88,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -76.37,
+     "rmse": 80.88,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.3383,
+   "coverage_minus_union_bound": -0.6617,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": "loses"
+  },
+  {
+   "artifact": "artifacts/robustness/study4-replication-s4-qwen-backoffice.json",
+   "path": "/headline",
+   "key": "callid",
+   "estimator": "ll_bic",
+   "how": "copy of a stored cell whose floor was drawn again on its replicates",
+   "method_from": "artifacts/robustness/study4-replication-s4-qwen-backoffice.json cells/fin_mid/callid/estimators/ll_bic",
+   "floor_from": "artifacts/floor/rows/study4-replication-s4-qwen-backoffice.json cells/fin_mid/callid",
+   "held": {
+    "copied_fields_equal": [
+     "bias",
+     "coverage",
+     "detects_gap",
+     "mean_width",
+     "unbounded_rate"
+    ],
+    "reps": 3000,
+    "mean_hidden": 62.01
+   },
+   "summary": {
+    "coverage": 0.942,
+    "coverage_mcse": 0.0043,
+    "unbounded_rate": 0.0,
+    "mean_width": 38.57,
+    "bias": -0.04,
+    "rmse": 10.33,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -448.54,
+     "rmse": 448.9,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -62.01,
+     "rmse": 62.42,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -62.01,
+     "rmse": 62.42,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.942,
+   "coverage_minus_union_bound": -0.058,
+   "vs_union_bound": "beats",
+   "vs_union_count_rmse": "beats"
+  },
+  {
+   "artifact": "artifacts/robustness/study4-replication-s4-qwen-backoffice.json",
+   "path": "/headline",
+   "key": "signature",
+   "estimator": "ll_bic",
+   "how": "copy of a stored cell whose floor was drawn again on its replicates",
+   "method_from": "artifacts/robustness/study4-replication-s4-qwen-backoffice.json cells/fin_mid/signature/estimators/ll_bic",
+   "floor_from": "artifacts/floor/rows/study4-replication-s4-qwen-backoffice.json cells/fin_mid/signature",
+   "held": {
+    "copied_fields_equal": [
+     "bias",
+     "coverage",
+     "detects_gap",
+     "mean_width",
+     "unbounded_rate"
+    ],
+    "reps": 3000,
+    "mean_hidden": 62.27
+   },
+   "summary": {
+    "coverage": 0.8877,
+    "coverage_mcse": 0.0058,
+    "unbounded_rate": 0.0,
+    "mean_width": 43.84,
+    "bias": 6.87,
+    "rmse": 18.13,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -448.54,
+     "rmse": 448.9,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -62.27,
+     "rmse": 62.68,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -62.27,
+     "rmse": 62.68,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.8877,
+   "coverage_minus_union_bound": -0.1123,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": "beats"
+  },
+  {
+   "artifact": "artifacts/robustness/study4-replication-s4-qwen-backoffice.json",
+   "path": "/reference",
+   "key": "callid",
+   "estimator": "ll_bic",
+   "how": "copy of a stored cell whose floor was drawn again on its replicates",
+   "method_from": "artifacts/robustness/bypass-analysis-confirm.json cells/fin_mid/callid/estimators/ll_bic",
+   "floor_from": "artifacts/floor/rows/bypass-analysis-confirm.json cells/fin_mid/callid",
+   "held": {
+    "copied_fields_equal": [
+     "coverage",
+     "mean_width",
+     "unbounded_rate"
+    ],
+    "reps": 3000,
+    "mean_hidden": 61.89
+   },
+   "summary": {
+    "coverage": 0.9457,
+    "coverage_mcse": 0.0041,
+    "unbounded_rate": 0.0,
+    "mean_width": 38.96,
+    "bias": 0.16,
+    "rmse": 10.29,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -414.06,
+     "rmse": 414.43,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -61.89,
+     "rmse": 62.34,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -61.89,
+     "rmse": 62.34,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.9457,
+   "coverage_minus_union_bound": -0.0543,
+   "vs_union_bound": "beats",
+   "vs_union_count_rmse": "beats"
+  },
+  {
+   "artifact": "artifacts/robustness/study4-replication-s4-qwen-backoffice.json",
+   "path": "/reference",
+   "key": "signature",
+   "estimator": "ll_bic",
+   "how": "copy of a stored cell whose floor was drawn again on its replicates",
+   "method_from": "artifacts/robustness/bypass-analysis-confirm.json cells/fin_mid/signature/estimators/ll_bic",
+   "floor_from": "artifacts/floor/rows/bypass-analysis-confirm.json cells/fin_mid/signature",
+   "held": {
+    "copied_fields_equal": [
+     "coverage",
+     "mean_width",
+     "unbounded_rate"
+    ],
+    "reps": 3000,
+    "mean_hidden": 62.26
+   },
+   "summary": {
+    "coverage": 0.8937,
+    "coverage_mcse": 0.0056,
+    "unbounded_rate": 0.0,
+    "mean_width": 43.83,
+    "bias": 6.18,
+    "rmse": 17.41,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -414.06,
+     "rmse": 414.43,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -62.26,
+     "rmse": 62.71,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -62.26,
+     "rmse": 62.71,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.8937,
+   "coverage_minus_union_bound": -0.1063,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": "beats"
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-density.json",
+   "path": "/cells/10x10",
+   "key": "signature",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-density.json cells/10x10/signature",
+   "floor_from": "artifacts/floor/linkage/transfer-density.json cells/10x10/signature",
+   "held": {
+    "reps": 200,
+    "hidden": 43.41
+   },
+   "summary": {
+    "coverage": 0.86,
+    "coverage_mcse": 0.0245,
+    "unbounded_rate": 0.0,
+    "mean_width": 32.3,
+    "bias": -4.19,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -196.1,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -43.41,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -43.41,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.86,
+   "coverage_minus_union_bound": -0.14,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-density.json",
+   "path": "/cells/10x10",
+   "key": "oracle",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-density.json cells/10x10/oracle",
+   "floor_from": "artifacts/floor/linkage/transfer-density.json cells/10x10/oracle",
+   "held": {
+    "reps": 200,
+    "hidden": 40.85
+   },
+   "summary": {
+    "coverage": 0.91,
+    "coverage_mcse": 0.0202,
+    "unbounded_rate": 0.0,
+    "mean_width": 33.5,
+    "bias": 0.33,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -196.1,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -40.85,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -40.85,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.91,
+   "coverage_minus_union_bound": -0.09,
+   "vs_union_bound": "beats",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-density.json",
+   "path": "/cells/10x20",
+   "key": "signature",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-density.json cells/10x20/signature",
+   "floor_from": "artifacts/floor/linkage/transfer-density.json cells/10x20/signature",
+   "held": {
+    "reps": 200,
+    "hidden": 95.87
+   },
+   "summary": {
+    "coverage": 0.75,
+    "coverage_mcse": 0.0306,
+    "unbounded_rate": 0.0,
+    "mean_width": 48.3,
+    "bias": -13.85,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -378.44,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -95.87,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -95.87,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.75,
+   "coverage_minus_union_bound": -0.25,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-density.json",
+   "path": "/cells/10x20",
+   "key": "oracle",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-density.json cells/10x20/oracle",
+   "floor_from": "artifacts/floor/linkage/transfer-density.json cells/10x20/oracle",
+   "held": {
+    "reps": 200,
+    "hidden": 87.77
+   },
+   "summary": {
+    "coverage": 0.94,
+    "coverage_mcse": 0.0168,
+    "unbounded_rate": 0.0,
+    "mean_width": 50.5,
+    "bias": 0.39,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -378.44,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -87.77,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -87.77,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.94,
+   "coverage_minus_union_bound": -0.06,
+   "vs_union_bound": "beats",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-density.json",
+   "path": "/cells/10x30",
+   "key": "signature",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-density.json cells/10x30/signature",
+   "floor_from": "artifacts/floor/linkage/transfer-density.json cells/10x30/signature",
+   "held": {
+    "reps": 200,
+    "hidden": 150.66
+   },
+   "summary": {
+    "coverage": 0.45,
+    "coverage_mcse": 0.0352,
+    "unbounded_rate": 0.0,
+    "mean_width": 58.5,
+    "bias": -32.11,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -558.22,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -150.66,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -150.66,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.45,
+   "coverage_minus_union_bound": -0.55,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-density.json",
+   "path": "/cells/10x30",
+   "key": "oracle",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-density.json cells/10x30/oracle",
+   "floor_from": "artifacts/floor/linkage/transfer-density.json cells/10x30/oracle",
+   "held": {
+    "reps": 200,
+    "hidden": 132.8
+   },
+   "summary": {
+    "coverage": 0.96,
+    "coverage_mcse": 0.0139,
+    "unbounded_rate": 0.0,
+    "mean_width": 62.1,
+    "bias": -0.58,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -558.22,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -132.8,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -132.8,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.96,
+   "coverage_minus_union_bound": -0.04,
+   "vs_union_bound": "beats",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-density.json",
+   "path": "/cells/10x60",
+   "key": "signature",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-density.json cells/10x60/signature",
+   "floor_from": "artifacts/floor/linkage/transfer-density.json cells/10x60/signature",
+   "held": {
+    "reps": 200,
+    "hidden": 359.58
+   },
+   "summary": {
+    "coverage": 0.155,
+    "coverage_mcse": 0.0256,
+    "unbounded_rate": 0.0,
+    "mean_width": 103.7,
+    "bias": -91.46,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -1090.94,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -359.58,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -359.58,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.155,
+   "coverage_minus_union_bound": -0.845,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-density.json",
+   "path": "/cells/10x60",
+   "key": "oracle",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-density.json cells/10x60/oracle",
+   "floor_from": "artifacts/floor/linkage/transfer-density.json cells/10x60/oracle",
+   "held": {
+    "reps": 200,
+    "hidden": 292.86
+   },
+   "summary": {
+    "coverage": 0.96,
+    "coverage_mcse": 0.0139,
+    "unbounded_rate": 0.0,
+    "mean_width": 96.0,
+    "bias": 0.62,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -1090.94,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -292.86,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -292.86,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.96,
+   "coverage_minus_union_bound": -0.04,
+   "vs_union_bound": "beats",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-density.json",
+   "path": "/cells/30x30",
+   "key": "signature",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-density.json cells/30x30/signature",
+   "floor_from": "artifacts/floor/linkage/transfer-density.json cells/30x30/signature",
+   "held": {
+    "reps": 200,
+    "hidden": 128.62
+   },
+   "summary": {
+    "coverage": 0.905,
+    "coverage_mcse": 0.0207,
+    "unbounded_rate": 0.0,
+    "mean_width": 59.6,
+    "bias": -5.24,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -568.64,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -128.62,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -128.62,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.905,
+   "coverage_minus_union_bound": -0.095,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-density.json",
+   "path": "/cells/30x30",
+   "key": "oracle",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-density.json cells/30x30/oracle",
+   "floor_from": "artifacts/floor/linkage/transfer-density.json cells/30x30/oracle",
+   "held": {
+    "reps": 200,
+    "hidden": 123.01
+   },
+   "summary": {
+    "coverage": 0.94,
+    "coverage_mcse": 0.0168,
+    "unbounded_rate": 0.0,
+    "mean_width": 59.9,
+    "bias": 3.22,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -568.64,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -123.01,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -123.01,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.94,
+   "coverage_minus_union_bound": -0.06,
+   "vs_union_bound": "beats",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-density.json",
+   "path": "/cells/30x60",
+   "key": "signature",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-density.json cells/30x60/signature",
+   "floor_from": "artifacts/floor/linkage/transfer-density.json cells/30x60/signature",
+   "held": {
+    "reps": 200,
+    "hidden": 283.31
+   },
+   "summary": {
+    "coverage": 0.545,
+    "coverage_mcse": 0.0352,
+    "unbounded_rate": 0.0,
+    "mean_width": 101.0,
+    "bias": -21.06,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -1119.54,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -283.31,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -283.31,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.545,
+   "coverage_minus_union_bound": -0.455,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-density.json",
+   "path": "/cells/30x60",
+   "key": "oracle",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-density.json cells/30x60/oracle",
+   "floor_from": "artifacts/floor/linkage/transfer-density.json cells/30x60/oracle",
+   "held": {
+    "reps": 200,
+    "hidden": 255.66
+   },
+   "summary": {
+    "coverage": 0.945,
+    "coverage_mcse": 0.0161,
+    "unbounded_rate": 0.0,
+    "mean_width": 86.2,
+    "bias": 0.83,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -1119.54,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -255.66,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -255.66,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.945,
+   "coverage_minus_union_bound": -0.055,
+   "vs_union_bound": "beats",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-falsegap.json",
+   "path": "/runs/transfer/variants",
+   "key": "exact (oracle)",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-falsegap.json runs/transfer/variants/exact (oracle)",
+   "floor_from": "artifacts/floor/linkage/transfer-falsegap.json runs/transfer/variants/exact (oracle)",
+   "held": {
+    "reps": 500,
+    "hidden": 0.0,
+    "mean_union": 1034.91,
+    "mean_w1w2_overlap": 206.5
+   },
+   "summary": {
+    "coverage": 1.0,
+    "coverage_mcse": 0.0,
+    "unbounded_rate": 0.0,
+    "mean_width": 1.0,
+    "bias": 0.0,
+    "detects_gap": 0.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -415.14,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": 0.0,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": 0.0,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.0,
+   "coverage_minus_union_bound": 0.0,
+   "vs_union_bound": "beats",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-falsegap.json",
+   "path": "/runs/transfer/variants",
+   "key": "signature",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-falsegap.json runs/transfer/variants/signature",
+   "floor_from": "artifacts/floor/linkage/transfer-falsegap.json runs/transfer/variants/signature",
+   "held": {
+    "reps": 500,
+    "hidden": 28.48,
+    "mean_union": 1006.43,
+    "mean_w1w2_overlap": 248.65
+   },
+   "summary": {
+    "coverage": 0.184,
+    "coverage_mcse": 0.0173,
+    "unbounded_rate": 0.0,
+    "mean_width": 17.5,
+    "bias": -16.51,
+    "detects_gap": 0.996
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -415.14,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -28.48,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -28.48,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.184,
+   "coverage_minus_union_bound": -0.816,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-falsegap.json",
+   "path": "/runs/transfer/variants",
+   "key": "signature for create_incident only",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-falsegap.json runs/transfer/variants/signature for create_incident only",
+   "floor_from": "artifacts/floor/linkage/transfer-falsegap.json runs/transfer/variants/signature for create_incident only",
+   "held": {
+    "reps": 500,
+    "hidden": 0.0,
+    "mean_union": 1034.91,
+    "mean_w1w2_overlap": 209.09
+   },
+   "summary": {
+    "coverage": 0.962,
+    "coverage_mcse": 0.0086,
+    "unbounded_rate": 0.0,
+    "mean_width": 6.2,
+    "bias": 2.32,
+    "detects_gap": 0.038
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -415.14,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": 0.0,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": 0.0,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": -0.038,
+   "coverage_minus_union_bound": -0.038,
+   "vs_union_bound": "beats",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-falsegap.json",
+   "path": "/runs/transfer/variants",
+   "key": "signature for deploy_version only",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-falsegap.json runs/transfer/variants/signature for deploy_version only",
+   "floor_from": "artifacts/floor/linkage/transfer-falsegap.json runs/transfer/variants/signature for deploy_version only",
+   "held": {
+    "reps": 500,
+    "hidden": 0.0,
+    "mean_union": 1034.91,
+    "mean_w1w2_overlap": 206.5
+   },
+   "summary": {
+    "coverage": 1.0,
+    "coverage_mcse": 0.0,
+    "unbounded_rate": 0.0,
+    "mean_width": 1.0,
+    "bias": 0.0,
+    "detects_gap": 0.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -415.14,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": 0.0,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": 0.0,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.0,
+   "coverage_minus_union_bound": 0.0,
+   "vs_union_bound": "beats",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-falsegap.json",
+   "path": "/runs/transfer/variants",
+   "key": "signature for rollback only",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-falsegap.json runs/transfer/variants/signature for rollback only",
+   "floor_from": "artifacts/floor/linkage/transfer-falsegap.json runs/transfer/variants/signature for rollback only",
+   "held": {
+    "reps": 500,
+    "hidden": 4.97,
+    "mean_union": 1029.94,
+    "mean_w1w2_overlap": 211.47
+   },
+   "summary": {
+    "coverage": 0.026,
+    "coverage_mcse": 0.0071,
+    "unbounded_rate": 0.0,
+    "mean_width": 1.0,
+    "bias": -4.97,
+    "detects_gap": 0.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -415.14,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.006,
+     "coverage_mcse": 0.0035,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -4.97,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -4.97,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.02,
+   "coverage_minus_union_bound": -0.974,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-falsegap.json",
+   "path": "/runs/transfer/variants",
+   "key": "signature for scale_service only",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-falsegap.json runs/transfer/variants/signature for scale_service only",
+   "floor_from": "artifacts/floor/linkage/transfer-falsegap.json runs/transfer/variants/signature for scale_service only",
+   "held": {
+    "reps": 500,
+    "hidden": 12.37,
+    "mean_union": 1022.54,
+    "mean_w1w2_overlap": 218.87
+   },
+   "summary": {
+    "coverage": 0.004,
+    "coverage_mcse": 0.0028,
+    "unbounded_rate": 0.0,
+    "mean_width": 1.0,
+    "bias": -12.37,
+    "detects_gap": 0.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -415.14,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -12.37,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -12.37,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.004,
+   "coverage_minus_union_bound": -0.996,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-falsegap.json",
+   "path": "/runs/transfer/variants",
+   "key": "signature for send_page only",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-falsegap.json runs/transfer/variants/signature for send_page only",
+   "floor_from": "artifacts/floor/linkage/transfer-falsegap.json runs/transfer/variants/signature for send_page only",
+   "held": {
+    "reps": 500,
+    "hidden": 0.0,
+    "mean_union": 1034.91,
+    "mean_w1w2_overlap": 217.58
+   },
+   "summary": {
+    "coverage": 0.02,
+    "coverage_mcse": 0.0063,
+    "unbounded_rate": 0.0,
+    "mean_width": 16.1,
+    "bias": 10.23,
+    "detects_gap": 0.98
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -415.14,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": 0.0,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": 0.0,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": -0.98,
+   "coverage_minus_union_bound": -0.98,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-falsegap.json",
+   "path": "/runs/transfer/variants",
+   "key": "signature for update_config only",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-falsegap.json runs/transfer/variants/signature for update_config only",
+   "floor_from": "artifacts/floor/linkage/transfer-falsegap.json runs/transfer/variants/signature for update_config only",
+   "held": {
+    "reps": 500,
+    "hidden": 6.72,
+    "mean_union": 1028.19,
+    "mean_w1w2_overlap": 213.22
+   },
+   "summary": {
+    "coverage": 0.018,
+    "coverage_mcse": 0.0059,
+    "unbounded_rate": 0.0,
+    "mean_width": 1.0,
+    "bias": -6.72,
+    "detects_gap": 0.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -415.14,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.002,
+     "coverage_mcse": 0.002,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -6.72,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -6.72,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.016,
+   "coverage_minus_union_bound": -0.982,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-falsegap.json",
+   "path": "/runs/transfer/variants",
+   "key": "signature for write_runbook only",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-falsegap.json runs/transfer/variants/signature for write_runbook only",
+   "floor_from": "artifacts/floor/linkage/transfer-falsegap.json runs/transfer/variants/signature for write_runbook only",
+   "held": {
+    "reps": 500,
+    "hidden": 4.43,
+    "mean_union": 1030.48,
+    "mean_w1w2_overlap": 210.93
+   },
+   "summary": {
+    "coverage": 0.078,
+    "coverage_mcse": 0.012,
+    "unbounded_rate": 0.0,
+    "mean_width": 1.0,
+    "bias": -4.43,
+    "detects_gap": 0.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -415.14,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.024,
+     "coverage_mcse": 0.0068,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -4.43,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -4.43,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.054,
+   "coverage_minus_union_bound": -0.922,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-falsegap.json",
+   "path": "/runs/transfer/variants",
+   "key": "signature for send_page and create_incident only",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-falsegap.json runs/transfer/variants/signature for send_page and create_incident only",
+   "floor_from": "artifacts/floor/linkage/transfer-falsegap.json runs/transfer/variants/signature for send_page and create_incident only",
+   "held": {
+    "reps": 500,
+    "hidden": 0.0,
+    "mean_union": 1034.91,
+    "mean_w1w2_overlap": 220.17
+   },
+   "summary": {
+    "coverage": 0.004,
+    "coverage_mcse": 0.0028,
+    "unbounded_rate": 0.0,
+    "mean_width": 18.4,
+    "bias": 12.8,
+    "detects_gap": 0.996
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -415.14,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": 0.0,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": 0.0,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": -0.996,
+   "coverage_minus_union_bound": -0.996,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-falsegap.json",
+   "path": "/runs/transfer/variants",
+   "key": "signature for every op but send_page and create_incident",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-falsegap.json runs/transfer/variants/signature for every op but send_page and create_incident",
+   "floor_from": "artifacts/floor/linkage/transfer-falsegap.json runs/transfer/variants/signature for every op but send_page and create_incident",
+   "held": {
+    "reps": 500,
+    "hidden": 28.48,
+    "mean_union": 1006.43,
+    "mean_w1w2_overlap": 234.99
+   },
+   "summary": {
+    "coverage": 0.0,
+    "coverage_mcse": 0.0,
+    "unbounded_rate": 0.0,
+    "mean_width": 1.0,
+    "bias": -28.48,
+    "detects_gap": 0.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -415.14,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -28.48,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -28.48,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.0,
+   "coverage_minus_union_bound": -1.0,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-falsegap.json",
+   "path": "/runs/confirm/variants",
+   "key": "exact (oracle)",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-falsegap.json runs/confirm/variants/exact (oracle)",
+   "floor_from": "artifacts/floor/linkage/transfer-falsegap.json runs/confirm/variants/exact (oracle)",
+   "held": {
+    "reps": 500,
+    "hidden": 0.0,
+    "mean_union": 829.38,
+    "mean_w1w2_overlap": 165.56
+   },
+   "summary": {
+    "coverage": 1.0,
+    "coverage_mcse": 0.0,
+    "unbounded_rate": 0.0,
+    "mean_width": 0.0,
+    "bias": 0.0,
+    "detects_gap": 0.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -331.52,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": 0.0,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": 0.0,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.0,
+   "coverage_minus_union_bound": 0.0,
+   "vs_union_bound": "beats",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-falsegap.json",
+   "path": "/runs/confirm/variants",
+   "key": "signature",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-falsegap.json runs/confirm/variants/signature",
+   "floor_from": "artifacts/floor/linkage/transfer-falsegap.json runs/confirm/variants/signature",
+   "held": {
+    "reps": 500,
+    "hidden": 0.94,
+    "mean_union": 828.44,
+    "mean_w1w2_overlap": 199.69
+   },
+   "summary": {
+    "coverage": 0.004,
+    "coverage_mcse": 0.0028,
+    "unbounded_rate": 0.0,
+    "mean_width": 20.5,
+    "bias": 16.12,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -331.52,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.41,
+     "coverage_mcse": 0.022,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -0.94,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -0.94,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": -0.406,
+   "coverage_minus_union_bound": -0.996,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-falsegap.json",
+   "path": "/runs/confirm/variants",
+   "key": "signature for cancel_order only",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-falsegap.json runs/confirm/variants/signature for cancel_order only",
+   "floor_from": "artifacts/floor/linkage/transfer-falsegap.json runs/confirm/variants/signature for cancel_order only",
+   "held": {
+    "reps": 500,
+    "hidden": 0.0,
+    "mean_union": 829.38,
+    "mean_w1w2_overlap": 165.56
+   },
+   "summary": {
+    "coverage": 1.0,
+    "coverage_mcse": 0.0,
+    "unbounded_rate": 0.0,
+    "mean_width": 0.0,
+    "bias": 0.0,
+    "detects_gap": 0.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -331.52,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": 0.0,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": 0.0,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.0,
+   "coverage_minus_union_bound": 0.0,
+   "vs_union_bound": "beats",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-falsegap.json",
+   "path": "/runs/confirm/variants",
+   "key": "signature for issue_refund only",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-falsegap.json runs/confirm/variants/signature for issue_refund only",
+   "floor_from": "artifacts/floor/linkage/transfer-falsegap.json runs/confirm/variants/signature for issue_refund only",
+   "held": {
+    "reps": 500,
+    "hidden": 0.0,
+    "mean_union": 829.38,
+    "mean_w1w2_overlap": 165.56
+   },
+   "summary": {
+    "coverage": 1.0,
+    "coverage_mcse": 0.0,
+    "unbounded_rate": 0.0,
+    "mean_width": 0.0,
+    "bias": 0.0,
+    "detects_gap": 0.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -331.52,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": 0.0,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": 0.0,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.0,
+   "coverage_minus_union_bound": 0.0,
+   "vs_union_bound": "beats",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-falsegap.json",
+   "path": "/runs/confirm/variants",
+   "key": "signature for send_email only",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-falsegap.json runs/confirm/variants/signature for send_email only",
+   "floor_from": "artifacts/floor/linkage/transfer-falsegap.json runs/confirm/variants/signature for send_email only",
+   "held": {
+    "reps": 500,
+    "hidden": 0.0,
+    "mean_union": 829.38,
+    "mean_w1w2_overlap": 198.75
+   },
+   "summary": {
+    "coverage": 0.0,
+    "coverage_mcse": 0.0,
+    "unbounded_rate": 0.0,
+    "mean_width": 21.4,
+    "bias": 17.75,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -331.52,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": 0.0,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": 0.0,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": -1.0,
+   "coverage_minus_union_bound": -1.0,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-falsegap.json",
+   "path": "/runs/confirm/variants",
+   "key": "signature for update_customer only",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-falsegap.json runs/confirm/variants/signature for update_customer only",
+   "floor_from": "artifacts/floor/linkage/transfer-falsegap.json runs/confirm/variants/signature for update_customer only",
+   "held": {
+    "reps": 500,
+    "hidden": 0.94,
+    "mean_union": 828.44,
+    "mean_w1w2_overlap": 166.5
+   },
+   "summary": {
+    "coverage": 0.41,
+    "coverage_mcse": 0.022,
+    "unbounded_rate": 0.0,
+    "mean_width": 0.0,
+    "bias": -0.94,
+    "detects_gap": 0.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -331.52,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.41,
+     "coverage_mcse": 0.022,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -0.94,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -0.94,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.0,
+   "coverage_minus_union_bound": -0.59,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-falsegap.json",
+   "path": "/runs/confirm/variants",
+   "key": "signature for write_file only",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-falsegap.json runs/confirm/variants/signature for write_file only",
+   "floor_from": "artifacts/floor/linkage/transfer-falsegap.json runs/confirm/variants/signature for write_file only",
+   "held": {
+    "reps": 500,
+    "hidden": 0.0,
+    "mean_union": 829.38,
+    "mean_w1w2_overlap": 165.56
+   },
+   "summary": {
+    "coverage": 1.0,
+    "coverage_mcse": 0.0,
+    "unbounded_rate": 0.0,
+    "mean_width": 0.0,
+    "bias": 0.0,
+    "detects_gap": 0.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -331.52,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": 0.0,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": 0.0,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.0,
+   "coverage_minus_union_bound": 0.0,
+   "vs_union_bound": "beats",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-falsegap.json",
+   "path": "/runs/confirm/variants",
+   "key": "signature for every op but send_email",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-falsegap.json runs/confirm/variants/signature for every op but send_email",
+   "floor_from": "artifacts/floor/linkage/transfer-falsegap.json runs/confirm/variants/signature for every op but send_email",
+   "held": {
+    "reps": 500,
+    "hidden": 0.94,
+    "mean_union": 828.44,
+    "mean_w1w2_overlap": 166.5
+   },
+   "summary": {
+    "coverage": 0.41,
+    "coverage_mcse": 0.022,
+    "unbounded_rate": 0.0,
+    "mean_width": 0.0,
+    "bias": -0.94,
+    "detects_gap": 0.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -331.52,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.41,
+     "coverage_mcse": 0.022,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -0.94,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -0.94,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.0,
+   "coverage_minus_union_bound": -0.59,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-falsegap.json",
+   "path": "/runs/transfer, W3 complete (counterfactual)/variants",
+   "key": "exact (oracle)",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-falsegap.json runs/transfer, W3 complete (counterfactual)/variants/exact (oracle)",
+   "floor_from": "artifacts/floor/linkage/transfer-falsegap.json runs/transfer, W3 complete (counterfactual)/variants/exact (oracle)",
+   "held": {
+    "reps": 500,
+    "hidden": 0.0,
+    "mean_union": 1036.68,
+    "mean_w1w2_overlap": 206.49
+   },
+   "summary": {
+    "coverage": 1.0,
+    "coverage_mcse": 0.0,
+    "unbounded_rate": 0.212,
+    "mean_width": 0.0,
+    "bias": 0.0,
+    "detects_gap": 0.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -415.29,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": 0.0,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": 0.0,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.0,
+   "coverage_minus_union_bound": 0.0,
+   "vs_union_bound": "beats",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-falsegap.json",
+   "path": "/runs/transfer, W3 complete (counterfactual)/variants",
+   "key": "signature",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-falsegap.json runs/transfer, W3 complete (counterfactual)/variants/signature",
+   "floor_from": "artifacts/floor/linkage/transfer-falsegap.json runs/transfer, W3 complete (counterfactual)/variants/signature",
+   "held": {
+    "reps": 500,
+    "hidden": 0.0,
+    "mean_union": 1036.68,
+    "mean_w1w2_overlap": 248.59
+   },
+   "summary": {
+    "coverage": 1.0,
+    "coverage_mcse": 0.0,
+    "unbounded_rate": 0.0,
+    "mean_width": 0.0,
+    "bias": 0.0,
+    "detects_gap": 0.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -415.29,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": 0.0,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": 0.0,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.0,
+   "coverage_minus_union_bound": 0.0,
+   "vs_union_bound": "beats",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-mechanism.json",
+   "path": "/runs/transfer/variants",
+   "key": "signature",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-mechanism.json runs/transfer/variants/signature",
+   "floor_from": "artifacts/floor/summary/transfer-mechanism.json runs/transfer/variants/signature",
+   "held": {
+    "reps": 1000,
+    "hidden": 140.14,
+    "mean_union": 895.57,
+    "mean_w1w2_overlap": 277.47
+   },
+   "summary": {
+    "coverage": 0.438,
+    "coverage_mcse": 0.0157,
+    "unbounded_rate": 0.0,
+    "mean_width": 56.4,
+    "bias": -31.08,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -517.33,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -140.14,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -140.14,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.438,
+   "coverage_minus_union_bound": -0.562,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-mechanism.json",
+   "path": "/runs/transfer/variants",
+   "key": "exact (oracle)",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-mechanism.json runs/transfer/variants/exact (oracle)",
+   "floor_from": "artifacts/floor/summary/transfer-mechanism.json runs/transfer/variants/exact (oracle)",
+   "held": {
+    "reps": 1000,
+    "hidden": 121.69,
+    "mean_union": 914.01,
+    "mean_w1w2_overlap": 259.69
+   },
+   "summary": {
+    "coverage": 0.939,
+    "coverage_mcse": 0.0076,
+    "unbounded_rate": 0.0,
+    "mean_width": 60.0,
+    "bias": 1.14,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -517.33,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -121.69,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -121.69,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.939,
+   "coverage_minus_union_bound": -0.061,
+   "vs_union_bound": "beats",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-mechanism.json",
+   "path": "/runs/transfer/variants",
+   "key": "exact for all-W3-invisible groups",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-mechanism.json runs/transfer/variants/exact for all-W3-invisible groups",
+   "floor_from": "artifacts/floor/summary/transfer-mechanism.json runs/transfer/variants/exact for all-W3-invisible groups",
+   "held": {
+    "reps": 1000,
+    "hidden": 133.04,
+    "mean_union": 902.66,
+    "mean_w1w2_overlap": 270.37
+   },
+   "summary": {
+    "coverage": 0.697,
+    "coverage_mcse": 0.0145,
+    "unbounded_rate": 0.0,
+    "mean_width": 58.9,
+    "bias": -17.63,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -517.33,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -133.04,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -133.04,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.697,
+   "coverage_minus_union_bound": -0.303,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-mechanism.json",
+   "path": "/runs/transfer/variants",
+   "key": "exact for mixed groups",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-mechanism.json runs/transfer/variants/exact for mixed groups",
+   "floor_from": "artifacts/floor/summary/transfer-mechanism.json runs/transfer/variants/exact for mixed groups",
+   "held": {
+    "reps": 1000,
+    "hidden": 128.79,
+    "mean_union": 906.92,
+    "mean_w1w2_overlap": 272.55
+   },
+   "summary": {
+    "coverage": 0.862,
+    "coverage_mcse": 0.0109,
+    "unbounded_rate": 0.0,
+    "mean_width": 59.7,
+    "bias": -10.1,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -517.33,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -128.79,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -128.79,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.862,
+   "coverage_minus_union_bound": -0.138,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-mechanism.json",
+   "path": "/runs/transfer/variants",
+   "key": "exact for all-W3-visible groups",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-mechanism.json runs/transfer/variants/exact for all-W3-visible groups",
+   "floor_from": "artifacts/floor/summary/transfer-mechanism.json runs/transfer/variants/exact for all-W3-visible groups",
+   "held": {
+    "reps": 1000,
+    "hidden": 140.14,
+    "mean_union": 895.57,
+    "mean_w1w2_overlap": 271.71
+   },
+   "summary": {
+    "coverage": 0.383,
+    "coverage_mcse": 0.0154,
+    "unbounded_rate": 0.0,
+    "mean_width": 54.4,
+    "bias": -33.84,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -517.33,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -140.14,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -140.14,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.383,
+   "coverage_minus_union_bound": -0.617,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-mechanism.json",
+   "path": "/runs/transfer/variants",
+   "key": "exact for all-W3-invisible and mixed groups",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-mechanism.json runs/transfer/variants/exact for all-W3-invisible and mixed groups",
+   "floor_from": "artifacts/floor/summary/transfer-mechanism.json runs/transfer/variants/exact for all-W3-invisible and mixed groups",
+   "held": {
+    "reps": 1000,
+    "hidden": 121.69,
+    "mean_union": 914.01,
+    "mean_w1w2_overlap": 265.45
+   },
+   "summary": {
+    "coverage": 0.93,
+    "coverage_mcse": 0.0081,
+    "unbounded_rate": 0.0,
+    "mean_width": 61.1,
+    "bias": 2.78,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -517.33,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -121.69,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -121.69,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.93,
+   "coverage_minus_union_bound": -0.07,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-mechanism.json",
+   "path": "/runs/transfer/variants",
+   "key": "exact for undo tickets (deploy-fail, loadtest, debug)",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-mechanism.json runs/transfer/variants/exact for undo tickets (deploy-fail, loadtest, debug)",
+   "floor_from": "artifacts/floor/summary/transfer-mechanism.json runs/transfer/variants/exact for undo tickets (deploy-fail, loadtest, debug)",
+   "held": {
+    "reps": 1000,
+    "hidden": 126.41,
+    "mean_union": 909.3,
+    "mean_w1w2_overlap": 265.49
+   },
+   "summary": {
+    "coverage": 0.904,
+    "coverage_mcse": 0.0093,
+    "unbounded_rate": 0.0,
+    "mean_width": 59.1,
+    "bias": -7.02,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -517.33,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -126.41,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -126.41,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.904,
+   "coverage_minus_union_bound": -0.096,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-mechanism.json",
+   "path": "/runs/transfer/variants",
+   "key": "exact for every other ticket",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-mechanism.json runs/transfer/variants/exact for every other ticket",
+   "floor_from": "artifacts/floor/summary/transfer-mechanism.json runs/transfer/variants/exact for every other ticket",
+   "held": {
+    "reps": 1000,
+    "hidden": 128.79,
+    "mean_union": 906.91,
+    "mean_w1w2_overlap": 267.63
+   },
+   "summary": {
+    "coverage": 0.851,
+    "coverage_mcse": 0.0113,
+    "unbounded_rate": 0.0,
+    "mean_width": 57.9,
+    "bias": -12.84,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -517.33,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -128.79,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -128.79,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.851,
+   "coverage_minus_union_bound": -0.149,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-mechanism.json",
+   "path": "/runs/transfer/variants",
+   "key": "signature plus content digest for send_page, write_runbook",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-mechanism.json runs/transfer/variants/signature plus content digest for send_page, write_runbook",
+   "floor_from": "artifacts/floor/summary/transfer-mechanism.json runs/transfer/variants/signature plus content digest for send_page, write_runbook",
+   "held": {
+    "reps": 1000,
+    "hidden": 140.14,
+    "mean_union": 895.57,
+    "mean_w1w2_overlap": 273.74
+   },
+   "summary": {
+    "coverage": 0.395,
+    "coverage_mcse": 0.0155,
+    "unbounded_rate": 0.0,
+    "mean_width": 54.7,
+    "bias": -33.24,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -517.33,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -140.14,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -140.14,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.395,
+   "coverage_minus_union_bound": -0.605,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-mechanism.json",
+   "path": "/runs/transfer-scripted-24/variants",
+   "key": "signature",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-mechanism.json runs/transfer-scripted-24/variants/signature",
+   "floor_from": "artifacts/floor/summary/transfer-mechanism.json runs/transfer-scripted-24/variants/signature",
+   "held": {
+    "reps": 1000,
+    "hidden": 161.12,
+    "mean_union": 972.63,
+    "mean_w1w2_overlap": 303.84
+   },
+   "summary": {
+    "coverage": 0.388,
+    "coverage_mcse": 0.0154,
+    "unbounded_rate": 0.0,
+    "mean_width": 61.1,
+    "bias": -35.4,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -565.92,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -161.12,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -161.12,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.388,
+   "coverage_minus_union_bound": -0.612,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-mechanism.json",
+   "path": "/runs/transfer-scripted-24/variants",
+   "key": "exact (oracle)",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-mechanism.json runs/transfer-scripted-24/variants/exact (oracle)",
+   "floor_from": "artifacts/floor/summary/transfer-mechanism.json runs/transfer-scripted-24/variants/exact (oracle)",
+   "held": {
+    "reps": 1000,
+    "hidden": 141.38,
+    "mean_union": 992.37,
+    "mean_w1w2_overlap": 283.8
+   },
+   "summary": {
+    "coverage": 0.943,
+    "coverage_mcse": 0.0073,
+    "unbounded_rate": 0.0,
+    "mean_width": 65.2,
+    "bias": 0.09,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -565.92,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -141.38,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -141.38,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.943,
+   "coverage_minus_union_bound": -0.057,
+   "vs_union_bound": "beats",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-mechanism.json",
+   "path": "/runs/transfer-scripted-24/variants",
+   "key": "exact for all-W3-invisible groups",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-mechanism.json runs/transfer-scripted-24/variants/exact for all-W3-invisible groups",
+   "floor_from": "artifacts/floor/summary/transfer-mechanism.json runs/transfer-scripted-24/variants/exact for all-W3-invisible groups",
+   "held": {
+    "reps": 1000,
+    "hidden": 153.47,
+    "mean_union": 980.28,
+    "mean_w1w2_overlap": 296.19
+   },
+   "summary": {
+    "coverage": 0.693,
+    "coverage_mcse": 0.0146,
+    "unbounded_rate": 0.0,
+    "mean_width": 63.6,
+    "bias": -20.99,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -565.92,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -153.47,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -153.47,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.693,
+   "coverage_minus_union_bound": -0.307,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-mechanism.json",
+   "path": "/runs/transfer-scripted-24/variants",
+   "key": "exact for mixed groups",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-mechanism.json runs/transfer-scripted-24/variants/exact for mixed groups",
+   "floor_from": "artifacts/floor/summary/transfer-mechanism.json runs/transfer-scripted-24/variants/exact for mixed groups",
+   "held": {
+    "reps": 1000,
+    "hidden": 149.03,
+    "mean_union": 984.72,
+    "mean_w1w2_overlap": 298.59
+   },
+   "summary": {
+    "coverage": 0.844,
+    "coverage_mcse": 0.0115,
+    "unbounded_rate": 0.0,
+    "mean_width": 64.9,
+    "bias": -12.31,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -565.92,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -149.03,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -149.03,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.844,
+   "coverage_minus_union_bound": -0.156,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-mechanism.json",
+   "path": "/runs/transfer-scripted-24/variants",
+   "key": "exact for all-W3-visible groups",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-mechanism.json runs/transfer-scripted-24/variants/exact for all-W3-visible groups",
+   "floor_from": "artifacts/floor/summary/transfer-mechanism.json runs/transfer-scripted-24/variants/exact for all-W3-visible groups",
+   "held": {
+    "reps": 1000,
+    "hidden": 161.12,
+    "mean_union": 972.63,
+    "mean_w1w2_overlap": 296.7
+   },
+   "summary": {
+    "coverage": 0.337,
+    "coverage_mcse": 0.0149,
+    "unbounded_rate": 0.0,
+    "mean_width": 59.1,
+    "bias": -38.2,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -565.92,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -161.12,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -161.12,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.337,
+   "coverage_minus_union_bound": -0.663,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-mechanism.json",
+   "path": "/runs/transfer-scripted-24/variants",
+   "key": "exact for all-W3-invisible and mixed groups",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-mechanism.json runs/transfer-scripted-24/variants/exact for all-W3-invisible and mixed groups",
+   "floor_from": "artifacts/floor/summary/transfer-mechanism.json runs/transfer-scripted-24/variants/exact for all-W3-invisible and mixed groups",
+   "held": {
+    "reps": 1000,
+    "hidden": 141.38,
+    "mean_union": 992.37,
+    "mean_w1w2_overlap": 290.94
+   },
+   "summary": {
+    "coverage": 0.939,
+    "coverage_mcse": 0.0076,
+    "unbounded_rate": 0.0,
+    "mean_width": 66.1,
+    "bias": 1.51,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -565.92,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -141.38,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -141.38,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.939,
+   "coverage_minus_union_bound": -0.061,
+   "vs_union_bound": "beats",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-mechanism.json",
+   "path": "/runs/transfer-scripted-24/variants",
+   "key": "exact for undo tickets (deploy-fail, loadtest, debug)",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-mechanism.json runs/transfer-scripted-24/variants/exact for undo tickets (deploy-fail, loadtest, debug)",
+   "floor_from": "artifacts/floor/summary/transfer-mechanism.json runs/transfer-scripted-24/variants/exact for undo tickets (deploy-fail, loadtest, debug)",
+   "held": {
+    "reps": 1000,
+    "hidden": 146.85,
+    "mean_union": 986.9,
+    "mean_w1w2_overlap": 290.05
+   },
+   "summary": {
+    "coverage": 0.886,
+    "coverage_mcse": 0.0101,
+    "unbounded_rate": 0.0,
+    "mean_width": 63.8,
+    "bias": -10.01,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -565.92,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -146.85,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -146.85,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.886,
+   "coverage_minus_union_bound": -0.114,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-mechanism.json",
+   "path": "/runs/transfer-scripted-24/variants",
+   "key": "exact for every other ticket",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-mechanism.json runs/transfer-scripted-24/variants/exact for every other ticket",
+   "floor_from": "artifacts/floor/summary/transfer-mechanism.json runs/transfer-scripted-24/variants/exact for every other ticket",
+   "held": {
+    "reps": 1000,
+    "hidden": 149.32,
+    "mean_union": 984.42,
+    "mean_w1w2_overlap": 291.55
+   },
+   "summary": {
+    "coverage": 0.817,
+    "coverage_mcse": 0.0122,
+    "unbounded_rate": 0.0,
+    "mean_width": 62.7,
+    "bias": -16.06,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -565.92,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -149.32,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -149.32,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.817,
+   "coverage_minus_union_bound": -0.183,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  },
+  {
+   "artifact": "artifacts/robustness/transfer-mechanism.json",
+   "path": "/runs/transfer-scripted-24/variants",
+   "key": "signature plus content digest for send_page, write_runbook",
+   "estimator": "ll_bic",
+   "how": "floor drawn again on the battery's replicates",
+   "method_from": "artifacts/robustness/transfer-mechanism.json runs/transfer-scripted-24/variants/signature plus content digest for send_page, write_runbook",
+   "floor_from": "artifacts/floor/summary/transfer-mechanism.json runs/transfer-scripted-24/variants/signature plus content digest for send_page, write_runbook",
+   "held": {
+    "reps": 1000,
+    "hidden": 161.12,
+    "mean_union": 972.63,
+    "mean_w1w2_overlap": 297.7
+   },
+   "summary": {
+    "coverage": 0.339,
+    "coverage_mcse": 0.015,
+    "unbounded_rate": 0.0,
+    "mean_width": 59.2,
+    "bias": -38.09,
+    "detects_gap": 1.0
+   },
+   "floor": {
+    "trust_trace": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -565.92,
+     "detects_gap": 0.0
+    },
+    "union_count": {
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 0.0,
+     "mean_width": 0.0,
+     "bias": -161.12,
+     "detects_gap": 0.0
+    },
+    "union_bound": {
+     "coverage": 1.0,
+     "coverage_mcse": 0.0,
+     "unbounded_rate": 1.0,
+     "mean_width": null,
+     "bias": -161.12,
+     "detects_gap": 0.0
+    }
+   },
+   "coverage_minus_union_count": 0.339,
+   "coverage_minus_union_bound": -0.661,
+   "vs_union_bound": "loses",
+   "vs_union_count_rmse": null
+  }
+ ],
+ "no_floor": [
+  {
+   "artifact": "artifacts/robustness/two-list-exact-coverage.json",
+   "path": "/sim_anchor[0]",
+   "key": "exact",
+   "coverage": 0.883543,
+   "why": "not a linkage: `exact` here is the coverage of the two-list interval found by listing every table of one simulator scenario (D183), and the key reads as a linkage's only by its spelling. The listing stores no floor row for the scenario, so there is none of its own to set beside it",
+   "closes": "a floor row stored by scripts/two_list_exact_coverage.py for each listed scenario; until then the same artifact is counted as without the floor in docs/FLOOR-REPORT.md section 4",
+   "decision": "D235"
+  },
+  {
+   "artifact": "artifacts/robustness/two-list-exact-coverage.json",
+   "path": "/sim_anchor[2]",
+   "key": "exact",
+   "coverage": 0.930321,
+   "why": "not a linkage: `exact` here is the coverage of the two-list interval found by listing every table of one simulator scenario (D183), and the key reads as a linkage's only by its spelling. The listing stores no floor row for the scenario, so there is none of its own to set beside it",
+   "closes": "a floor row stored by scripts/two_list_exact_coverage.py for each listed scenario; until then the same artifact is counted as without the floor in docs/FLOOR-REPORT.md section 4",
+   "decision": "D235"
+  },
+  {
+   "artifact": "artifacts/robustness/two-list-exact-coverage.json",
+   "path": "/sim_anchor[4]",
+   "key": "exact",
+   "coverage": 0.940505,
+   "why": "not a linkage: `exact` here is the coverage of the two-list interval found by listing every table of one simulator scenario (D183), and the key reads as a linkage's only by its spelling. The listing stores no floor row for the scenario, so there is none of its own to set beside it",
+   "closes": "a floor row stored by scripts/two_list_exact_coverage.py for each listed scenario; until then the same artifact is counted as without the floor in docs/FLOOR-REPORT.md section 4",
+   "decision": "D235"
+  },
+  {
+   "artifact": "artifacts/robustness/two-list-exact-coverage.json",
+   "path": "/sim_anchor[5]",
+   "key": "exact",
+   "coverage": 0.946018,
+   "why": "not a linkage: `exact` here is the coverage of the two-list interval found by listing every table of one simulator scenario (D183), and the key reads as a linkage's only by its spelling. The listing stores no floor row for the scenario, so there is none of its own to set beside it",
+   "closes": "a floor row stored by scripts/two_list_exact_coverage.py for each listed scenario; until then the same artifact is counted as without the floor in docs/FLOOR-REPORT.md section 4",
+   "decision": "D235"
+  }
+ ]
+}

@@ -508,20 +508,25 @@ FLOOR_SUMMARY = {
     "power-curve": "derived.json (`power_curve`)",
     "transfer-mechanism": "robustness/transfer-mechanism.json",
 }
-# A file with "transfer" in its name ships, with two exceptions held by name (D166): the floor
+# A file with "transfer" in its name ships, with four exceptions held by name (D166, D235): floor
 # drawn again on the replicates of a transfer result that does ship. Each is post hoc, records
 # the path and the sha256 of the shipped result it was drawn on, and stays in the code
 # repository like every file under artifacts/floor/. `transfer_placement_problems` holds this
-# for the build; the validator pins the same two names apart from this file. A third name
+# for the build; the validator pins the same four names apart from this file. A fifth name
 # here, or a transfer file placed under floor/ without one, is a change to what the dataset
 # says about the transfer study and needs its own decision.
 TRANSFER_FLOOR_DRAWS = {
     "floor/rows/transfer-precision.json": "robustness/transfer-precision.json",
     "floor/summary/transfer-mechanism.json": "robustness/transfer-mechanism.json",
+    "floor/linkage/transfer-density.json": "robustness/transfer-density.json",
+    "floor/linkage/transfer-falsegap.json": "robustness/transfer-falsegap.json",
 }
 # The floor on the canary arm's own draws of the cheaper-checks battery
 # (scripts/floor_rows_canary.py, D167).
 FLOOR_CANARY = ("baselines", "baselines-bypass")
+# The floor on the replicates of two transfer batteries whose blocks are keyed by linkage
+# (scripts/floor_rows_linkage.py, D235): the third and fourth names of TRANSFER_FLOOR_DRAWS.
+FLOOR_LINKAGE = ("transfer-density", "transfer-falsegap")
 NOT_SHIPPED = {
     **_POST_REVISION,
     **{
@@ -541,6 +546,20 @@ NOT_SHIPPED = {
         )
         for name, src in FLOOR_SUMMARY.items()
     },
+    **{
+        f"floor/linkage/{name}.json": (
+            "trust_trace, union_count and union_bound on the replicates of "
+            f"robustness/{name}.json, whose blocks are keyed by linkage, drawn again "
+            "(scripts/floor_rows_linkage.py, D235), post hoc: read by the linkage floor "
+            "ledger, which is not shipped; in the code repository"
+        )
+        for name in FLOOR_LINKAGE
+    },
+    "floor/linkage-ledger.json": (
+        "every summary keyed by linkage, or stored as a headline, read against the floor of "
+        "its own draw (scripts/floor_linkage.py, D235), post hoc: it rereads study 4's "
+        "analyses, which are not shipped; in the code repository"
+    ),
     **{
         f"floor/canary/{name}.json": (
             "trust_trace, union_count and union_bound on the canary arm's own draws of "
