@@ -90,6 +90,71 @@ def test_the_status_figures_are_each_read_or_given_a_reason(rec):
     assert f"prints {s['figures']} simulated coverages" in block
 
 
+def test_a_cell_quoted_twice_is_counted_once_in_the_tally_of_cells(rec):
+    """D257. The Status section quotes some cells twice, so a tally of printed figures
+    counts their verdicts twice. The record holds both tallies and the block says both."""
+    s = rec["readme_status_against_the_floor"]
+    cells = {}
+    for r in s["rows"]:
+        if r["ledger"] is not None:
+            cells.setdefault((r["source"], r["method"], *r["cells"]), set()).add(
+                str(r["vs_union_bound"])
+            )
+    assert all(len(v) == 1 for v in cells.values())
+    assert s["cells_read"] == len(cells) == sum(s["tally_of_cells"].values())
+    repeats = s["with_a_ledger_reading"] - len(cells)
+    assert s["figures_that_repeat_a_cell_already_read"] == repeats > 0
+    for word in s["tally"]:
+        assert s["tally_of_cells"][word] <= s["tally"][word]
+    assert s["of_them_with_cells_that_disagree"] == 0
+    block = " ".join(sa.block(rec).split())
+    # the count of repeats is one the README's gate exempts as too small to bind
+    # (tests/test_published_claims.py), so it is held to the record here
+    assert f"beat it; {repeats} of those figures quote a cell a second time" in block
+    assert f"so {s['cells_read']} cells are read" in block
+    assert f"of which {s['tally_of_cells']['loses']} lose" in block
+    # a row that matches several cells shows one floor: the cells' floors must be one
+    report = sa.load(sa.FLOOR)["comparisons"]
+    for r in s["rows"]:
+        if r["ledger"] == "floor report" and len(r["cells"]) > 1:
+            at = report[r["source"].removeprefix("artifacts/")]["cells"]
+            floors = {tuple(at[k]["floor"][f]["coverage"] for f in sa.FLOORS) for k in r["cells"]}
+            assert floors == {tuple(r["floor"][f] for f in sa.FLOORS)}
+
+
+def test_the_library_column_is_set_beside_d245s_sum(rec):
+    """D257. The page prints D233's corrected figure at the records' places; D245 summed
+    the same world once and found the last place apart. The page says so, and that no
+    surface prints that place."""
+    t = rec["printed_from_d183"]["library_column_against_d245s_sum"]
+    held = sa.load(sa.HELD)["held"]
+    low = held["lowest_of_the_grid_reached"]
+    assert t["d233_subtracted_from_a_rounded_figure"] == low["d233_corrected"]
+    assert t["d245_summed_once"] == low["corrected_here"]
+    assert t["apart_at_the_records_places"] is (low["d233_corrected"] != low["corrected_here"])
+    assert t["rows_apart_at_the_places_the_surface_prints"] == 0
+    rows = [r for r in rec["printed_from_d183"]["rows"] if r["world"] == t["world"]]
+    assert len(rows) == t["rows_of_this_table"] > 0
+    assert all(r["library"] == low["d233_corrected"] for r in rows)
+    page = sa.PAGE.read_text()
+    assert f"{low['corrected_here']:.6f} summed once" in page
+    assert sa.HELD in sa.PINNED
+
+
+def test_a_sum_of_d245_that_is_of_another_world_stops_the_script(monkeypatch):
+    real = sa.load
+
+    def other(rel):
+        d = real(rel)
+        if rel == sa.HELD:
+            d["held"]["lowest_of_the_grid_reached"]["d183_listed"] += 0.001
+        return d
+
+    monkeypatch.setattr(sa, "load", other)
+    with pytest.raises(SystemExit, match="not the world"):
+        sa.printed(real(sa.PEAK))
+
+
 def test_the_card_is_left_as_d234_pins_it(rec):
     # D234's record pins the card whole; this entry found the omission and did not write it
     assert rec["card_is_pinned_whole_by_d234"] is True
