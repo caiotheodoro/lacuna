@@ -349,13 +349,13 @@ post-holder-carry: ## At a commit of work after the holder: put the noted run RU
 post-holder-notes-check: ## Fail unless every note of this clone is the script's bytes, on a holder of the release commit it names, added once, and equal to the tree's record of the same run where there is one. No network. Not part of validate: a holder is not made or unmade by a ref outside its history.
 	uv run python scripts/post_holder_chain.py check
 
-post-holder-notes-policy: ## Where a post-holder note lives after the clone that made it: the four choices, the default (nothing is sent) and the owner's choice if one is set in scripts/post_holder_notes.py (D227, docs/POST-HOLDER-NOTES-POLICY.md). No network, writes nothing.
+post-holder-notes-policy: ## Where a post-holder note lives after the clone that made it: the four choices, the default (nothing is sent) and the owner's choice if one is set in scripts/post_holder_notes.py (D231, docs/POST-HOLDER-NOTES-POLICY.md). No network, writes nothing.
 	uv run python scripts/post_holder_notes.py policy
 
 post-holder-notes-status: ## The notes of this clone, whether the tree records each run, and every last link the tree does not record, with the step that pays it. REQUIRE=1 exits 1 if a run can be carried now and is not. No network, writes nothing. Not part of validate.
 	uv run python scripts/post_holder_notes.py status $(if $(REQUIRE),--require-carried)
 
-post-holder-notes-export: ## Write the note of the run RUN="<id>" to OUT="<a path outside the working copy>", to be kept beside the report of the release: the way a note reaches a clone that did not make it without a ref on the host (D227). Sends nothing, commits nothing.
+post-holder-notes-export: ## Write the note of the run RUN="<id>" to OUT="<a path outside the working copy>", to be kept beside the report of the release: the way a note reaches a clone that did not make it without a ref on the host (D231). Sends nothing, commits nothing.
 	uv run python scripts/post_holder_notes.py export $(RUN) --out $(OUT)
 
 post-holder-notes-import: ## Attach the note in FILE="<a file post-holder-notes-export wrote>" to its commit in this clone, after every check of the file and of the note; `make post-holder-carry` then files it. HEAD and the working copy are unchanged, nothing is sent.
@@ -364,7 +364,7 @@ post-holder-notes-import: ## Attach the note in FILE="<a file post-holder-notes-
 post-holder-notes-remote: ## git ls-remote of the notes ref on origin, and one word for how this clone's ref stands to it (absent-both, local-only, remote-only, equal, local-ahead, remote-ahead, diverged, remote-unread). Fetches nothing, sends nothing, writes nothing.
 	uv run python scripts/post_holder_notes.py remote
 
-post-holder-notes-send-plan: ## Everything that stops a send of the notes ref to origin (the owner has not chosen it; a note does not check; the send would replace a note), or the one command for a person to run. The script runs no send and has no code that could (D227).
+post-holder-notes-send-plan: ## Everything that stops a send of the notes ref to origin (the owner has not chosen it; a note does not check; the send would replace a note), or the one command for a person to run. The script runs no send and has no code that could (D231).
 	uv run python scripts/post_holder_notes.py send-plan
 
 post-holder-notes-trigger-check: ## After the notes ref was sent: ask GitHub (GITHUB_TOKEN) whether any workflow ran at a commit of the ref. Exit 0 none, 1 a run did, 2 the host does not hold the ref so an empty answer would say nothing. Writes nothing. Not part of validate.

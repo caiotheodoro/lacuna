@@ -30,7 +30,7 @@ ls-remote; GET with scripts/ci_runs.py); the token is read from the environment 
 written nowhere. `import` writes one note under refs/notes/lacuna-post-holder of this
 clone; `export` writes one file, and refuses a path inside the working copy.
 
-What it is for (docs/DECISIONS.md D227, docs/POST-HOLDER-NOTES-POLICY.md).
+What it is for (docs/DECISIONS.md D231, docs/POST-HOLDER-NOTES-POLICY.md).
 scripts/post_holder_chain.py (D217) keeps the hosted run at the last holder as a git
 note and carries it into the tree after the next commit of work. It left three things
 to the owner and to whoever does the next release: whether the notes ref is ever sent
@@ -71,7 +71,7 @@ import release_bundle as rb  # noqa: E402
 import release_holder as rh  # noqa: E402
 import release_manifest as rm  # noqa: E402
 
-DECISION = "D227"
+DECISION = "D231"
 PAGE = Path("docs/POST-HOLDER-NOTES-POLICY.md")
 POLICY_SCHEMA = "lacuna-post-holder-notes-policy/1"
 STATUS_SCHEMA = "lacuna-post-holder-notes-status/1"
@@ -79,7 +79,7 @@ EXPORT_SCHEMA = "lacuna-post-holder-note-export/1"
 EXPORT_KEYS = ("schema", "what", "notes_ref", "commit", "sha256", "note")
 EXPORT_WHAT = (
     "One git note of refs/notes/lacuna-post-holder, written to a file by "
-    "scripts/post_holder_notes.py export (docs/DECISIONS.md D227) so that a clone other "
+    "scripts/post_holder_notes.py export (docs/DECISIONS.md D231) so that a clone other "
     "than the one that made the note can attach it with `import` and carry the run into "
     "its tree. `commit` is the commit the note is on; `note` is the note's record, and "
     "`sha256` is of the bytes scripts/post_holder_chain.py writes for it. The file is kept "

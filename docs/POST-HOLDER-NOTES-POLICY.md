@@ -1,6 +1,6 @@
 # Post-holder notes: the owner's policy, what a send would do, and how a run is carried
 
-Post hoc, about the release procedure only. Written by an AI assistant (D227); the owner
+Post hoc, about the release procedure only. Written by an AI assistant (D231); the owner
 has not read it. It changes no result, table, verdict or check of a holder. It answers the
 fourth nonblocking point of the wave-10 review: the hosted run at the wave-10 tip was kept
 as a git note in the integrator's clone, and a fresh clone says "0 notes".
@@ -40,7 +40,7 @@ Read on 2026-12-03 in a fresh clone of `hillclimb/w10-integrated-lacuna` at `8f9
   test holds this (`tests/test_post_holder_notes.py`). So a hash quoted in a report can be
   checked only against the bytes that report's clone had; an exported file keeps them.
 
-What was then done with it is in D227 ("Made here"): the run was noted, exported, imported
+What was then done with it is in D231 ("Made here"): the run was noted, exported, imported
 into a clone without the note, and carried, and the wave-10 chain is closed in this tree.
 
 So D217's carrier worked only while one clone lived from one release to the next. The

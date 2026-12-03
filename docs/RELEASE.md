@@ -529,7 +529,7 @@ a note, the same run is recorded from the host with
 `make post-holder-record RUN="<id>" CARRIED=1` while the host serves it; the note only
 removes the dependence on the host's retention and on someone remembering the id.
 
-### Notes: who keeps them and whether the ref is sent (D227)
+### Notes: who keeps them and whether the ref is sent (D231)
 
 A note lives in the clone that made it. The wave-10 tip's note was in one clone, and a
 fresh clone had none. `docs/POST-HOLDER-NOTES-POLICY.md` lays out the four choices for the

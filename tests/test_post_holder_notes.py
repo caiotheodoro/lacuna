@@ -1,4 +1,4 @@
-"""The policy for post-holder notes, and a note's way from one clone to the next (D227).
+"""The policy for post-holder notes, and a note's way from one clone to the next (D231).
 
 `scripts/post_holder_notes.py` holds the owner's choices as data, says what this clone
 owes, writes a note to a file outside the working copy and attaches it in another clone,
