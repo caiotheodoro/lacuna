@@ -376,3 +376,23 @@ def test_the_report_of_the_first_wave_12_holder_is_reproduced_and_says_what_it_w
     assert "| `reproduced` |" in rr.row("fresh_clone_lanes_8879672.json", report)
     path = rr.FIXTURES / "fresh_clone_lanes_8879672.json"
     assert "/home/" not in path.read_text()
+
+
+def test_the_report_of_the_first_wave_13_holder_is_reproduced_with_the_dataset_step_and_its_load():
+    """D260: the report of a clone made at the first holder of the thirteenth wave (D202's
+    order), the second of two attempts there. Every step passed, `dataset` among them
+    with its reading (D253); the report holds the load it began under, which was not
+    quiet by its own rule, and what was said of the machine."""
+    report = dict(rr.reports())["fresh_clone_lanes_d8d5b6c.json"]
+    assert report["verdict"] == "reproduced" and report["exit_status"] == 0
+    assert report["commit"].startswith("d8d5b6c") and report["source_worktree_dirty"] is False
+    assert report["not_requested"] == []
+    assert "resumed" not in report and "pending" not in report
+    by = {s["step"]: s for s in report["steps"]}
+    assert len(by) == 12 and all(s["status"] == "passed" for s in by.values())
+    assert by["repro-headline"]["headline"]["failures"] == []
+    assert by["dataset"]["dataset"]["release_check"] == "RELEASE CHECK: PASS"
+    assert report["load"]["quiet_at_start"] is False and report["disclosed"]
+    assert "| `reproduced` |" in rr.row("fresh_clone_lanes_d8d5b6c.json", report)
+    path = rr.FIXTURES / "fresh_clone_lanes_d8d5b6c.json"
+    assert "/home/" not in path.read_text()
