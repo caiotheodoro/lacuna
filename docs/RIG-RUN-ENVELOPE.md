@@ -22,6 +22,7 @@ Not read, and refused where met: a character class or an escape in a .dockerigno
 | `rig_smoke.json` | `b9da59d` | yes | 52 | 0 | yes | `8e80c01d29c0` |
 | `rig_smoke_61f205b.json` | `61f205b` | yes | 52 | 0 | yes | `dbd68b00dcaf` |
 | `rig_smoke_7e63ea4.json` | `7e63ea4` | yes | 52 | 0 | yes | `12cc3523c13a` |
+| `rig_smoke_8879672.json` | `8879672` | yes | 52 | 0 | yes | `12cc3523c13a` |
 | `rig_smoke_a729ad9.json` | `a729ad9` | yes | 52 | 0 | yes | `12cc3523c13a` |
 | `rig_smoke_ef56b0e.json` | `ef56b0e` | yes | 52 | 0 | yes | `4289ff87a2c5` |
 | `rig_smoke_f00de30.json` | `f00de30` | yes | 52 | 0 | yes | `12cc3523c13a` |
