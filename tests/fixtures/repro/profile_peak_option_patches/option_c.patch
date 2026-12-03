@@ -1,0 +1,48 @@
+diff --git a/scripts/two_list_blocks_mnar.py b/scripts/two_list_blocks_mnar.py
+index 2affe6a..7e240d0 100644
+--- a/scripts/two_list_blocks_mnar.py
++++ b/scripts/two_list_blocks_mnar.py
+@@ -131,12 +131,17 @@ def verdict_tables(n_true: int, a, b, m, phi: float, look: tl.Lookup) -> dict:
+         better = v > best_ll
+         best_ll = np.where(better, v, best_ll)
+         best_x = np.where(better, x, best_x)
++    # As `tl.verdicts` since D234's correction: where the profile still rises one whole
++    # count past the best of the five, the table is the library's.
++    off_peak = (ll(np.clip(best_x - 1, n, cap)) > best_ll) | (
++        ll(np.clip(best_x + 1, n, cap)) > best_ll
++    )
+     past_cap = n_true > cap
+     at = np.where(past_cap, cap, n_true)
+     margin = ll(at) - (best_ll - loglinear.CHI2_1_95 * phi / 2)
+     inside = margin >= 0
+     below = ~inside & (best_x < n_true)
+-    undecided = past_cap | (np.abs(margin) < tl.KNIFE)
++    undecided = past_cap | off_peak | (np.abs(margin) < tl.KNIFE)
+     out["ll_sa_hom"] = (
+         none | capped | inside,
+         ~none & ~capped & below,
+diff --git a/scripts/two_list_exact_coverage.py b/scripts/two_list_exact_coverage.py
+index 7948cad..1f67835 100644
+--- a/scripts/two_list_exact_coverage.py
++++ b/scripts/two_list_exact_coverage.py
+@@ -229,6 +229,11 @@ def verdicts(n_true: int, m: int, phi: float, look: Lookup):
+         better = v > best_ll
+         best_ll = np.where(better, v, best_ll)
+         best_x = np.where(better, x, best_x)
++    # The top of the profile is not always among those five counts (D222, D234). Where the
++    # profile still rises one whole count past the best of them, the table is the library's.
++    off_peak = (ll(np.clip(best_x - 1, n, cap)) > best_ll) | (
++        ll(np.clip(best_x + 1, n, cap)) > best_ll
++    )
+     past_cap = n_true > cap
+     at = np.where(past_cap, cap, n_true)  # a placeholder index where the library decides
+     cut = best_ll - loglinear.CHI2_1_95 * phi / 2
+@@ -239,7 +244,7 @@ def verdicts(n_true: int, m: int, phi: float, look: Lookup):
+     # needs no case of its own while the true count is at or under the cap: the profile
+     # has one peak, so it is above the cutoff at the true count too, and `inside` says so.
+     # `validate` counts the tables of this kind it compared with the library.
+-    undecided = valid & (past_cap | (np.abs(margin) < KNIFE))
++    undecided = valid & (past_cap | off_peak | (np.abs(margin) < KNIFE))
+     # sa_hom: past the cap ratio the estimate is "no idea", [n, no upper end].
+     out["ll_sa_hom"] = (capped | inside, ~capped & below, undecided & ~capped)
+     # anchor_bounds: past the cap ratio it keeps the profile's lower end and drops the upper.

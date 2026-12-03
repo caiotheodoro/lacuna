@@ -1,0 +1,45 @@
+diff --git a/scripts/two_list_blocks_mnar.py b/scripts/two_list_blocks_mnar.py
+index 2affe6a..a54e1f4 100644
+--- a/scripts/two_list_blocks_mnar.py
++++ b/scripts/two_list_blocks_mnar.py
+@@ -131,6 +131,17 @@ def verdict_tables(n_true: int, a, b, m, phi: float, look: tl.Lookup) -> dict:
+         better = v > best_ll
+         best_ll = np.where(better, v, best_ll)
+         best_x = np.where(better, x, best_x)
++    # As `tl.verdicts` since D234's correction: walk from the best of the five counts to
++    # the top of the profile. A table with nothing in both lists has no top and is not walked.
++    for step in (-1, 1):
++        while True:
++            x = np.clip(best_x + step, n, cap)
++            v = ll(x)
++            better = (v > best_ll) & ~none
++            if not better.any():
++                break
++            best_ll = np.where(better, v, best_ll)
++            best_x = np.where(better, x, best_x)
+     past_cap = n_true > cap
+     at = np.where(past_cap, cap, n_true)
+     margin = ll(at) - (best_ll - loglinear.CHI2_1_95 * phi / 2)
+diff --git a/scripts/two_list_exact_coverage.py b/scripts/two_list_exact_coverage.py
+index 7948cad..79df84c 100644
+--- a/scripts/two_list_exact_coverage.py
++++ b/scripts/two_list_exact_coverage.py
+@@ -229,6 +229,18 @@ def verdicts(n_true: int, m: int, phi: float, look: Lookup):
+         better = v > best_ll
+         best_ll = np.where(better, v, best_ll)
+         best_x = np.where(better, x, best_x)
++    # The top of the profile is not always among those five counts (D222, D234): from the
++    # best of them, one whole count at a time while the profile rises, down and then up,
++    # to the union count or the cap. Exact for a profile with one peak.
++    for step in (-1, 1):
++        while True:
++            x = np.clip(best_x + step, n, cap)
++            v = ll(x)
++            better = v > best_ll
++            if not better.any():
++                break
++            best_ll = np.where(better, v, best_ll)
++            best_x = np.where(better, x, best_x)
+     past_cap = n_true > cap
+     at = np.where(past_cap, cap, n_true)  # a placeholder index where the library decides
+     cut = best_ll - loglinear.CHI2_1_95 * phi / 2

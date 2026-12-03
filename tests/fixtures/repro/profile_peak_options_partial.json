@@ -1,0 +1,347 @@
+{
+ "decision": "D239",
+ "base_commit": "18c2ff904d0b66a0d4ebf1019259460aa3e3732d",
+ "complete": false,
+ "stopped": "before any option had all five records; no surface was made again, no test file was run, option C made no record and its load on the library was not counted",
+ "tolerance": 2e-06,
+ "pinned": {
+  "scripts/two_list_exact_coverage.py": "8949d841e48b2a126c12205ebaab83c275e43984b5f4c1c399bb98eb1ab25c27",
+  "scripts/two_list_dependence.py": "e9e69ed60e858e32562dfc6cf242b8a62ebe7bed2c7480c95f3ea6f58928b928",
+  "scripts/two_list_blocks_mnar.py": "89023c1c5d4f039c8226f6947f25818897ea513038cb746a4c02709a026c6fb2",
+  "scripts/two_list_alt_intervals.py": "702a580ccd8eb3311bdca3598505f81ffa6cb3cf4b26581d96cef1809aa5b6f8",
+  "scripts/two_list_alt_dependence.py": "8536e09f655b0b4cf29bcb20990aaf6bd56933cb10c2c00107894d625ddab009",
+  "artifacts/robustness/two-list-exact-coverage.json": "dffc109c42a1480d643cf213f9b632bceed8aa6bf8f7dc9081476e6596207360",
+  "artifacts/robustness/two-list-dependence.json": "868fbe5643a33723c8ab6d3b4023a33ac5c050e47cf17b118de4482e8fcd136d",
+  "artifacts/robustness/two-list-blocks-mnar.json": "dc7908e8f101f33f34a43708b3a1243b40f4291198cd19e2bf72805fb6256bd5",
+  "artifacts/robustness/two-list-alt-intervals.json": "56a73811fd33a189063e99c8181fbe9585170b6ec9df3f5894320fe2d9854fca",
+  "artifacts/robustness/two-list-alt-dependence.json": "8bac25b4880ecdf818f9fc21248c7b307f82f7954292ba56c52f56da1df13518",
+  "scripts/two_list_exact_surface.py": "253c8a22fbba90a61bc656451b961342935abb96230d941e4683b2083bdee153",
+  "scripts/two_list_exact_peak_audit.py": "21976b2ee7d1037b397c8dfc70c5d626669012400da48cfc0807c6b4065db047",
+  "scripts/two_list_profile_peak_audit.py": "a9bc0cf999522026ee81868876f4eaec48653533303140a9df000c94ce7164fd",
+  "artifacts/robustness/two-list-exact-peak-audit.json": "d6ca3ef2e59fb548be9184e9f65c3f8f0918f065a2c8907a37e99832160c8bb6",
+  "artifacts/robustness/two-list-profile-peak-audit.json": "cd9d97a3798b56f9ad0fee08d0a64d57904f072ab6bcc24702959fe2ddb68b5c",
+  "MEASUREMENT_CARD.json": "ec5d6037ea5d88ae21a9e0dda50397bcdd1590af8eb3e52e2a16b3ab6153fe78"
+ },
+ "patches": {
+  "B": {
+   "patch": "tests/fixtures/repro/profile_peak_option_patches/option_b.patch",
+   "patch_sha256": "106a451cbd4d272f52fa1ffef4fb0c953666da7b509482151f3a65b66f99334a",
+   "patch_bytes": 2191,
+   "lines_added": 23,
+   "lines_removed": 0,
+   "applies_to_the_scripts_of_this_tree": true,
+   "before_sha256": {
+    "scripts/two_list_exact_coverage.py": "8949d841e48b2a126c12205ebaab83c275e43984b5f4c1c399bb98eb1ab25c27",
+    "scripts/two_list_blocks_mnar.py": "89023c1c5d4f039c8226f6947f25818897ea513038cb746a4c02709a026c6fb2"
+   },
+   "after_sha256": {
+    "scripts/two_list_exact_coverage.py": "ff0fe0cd4c25b237b4b3f0435c64a0b0d30be3f379e0e73b707e23a5db1ad790",
+    "scripts/two_list_blocks_mnar.py": "3cba74bb24dda03ebb4b94f2ab3a284eba7141e9de02b7eb5d8b57fb105680ed"
+   },
+   "in_reverse_gives_the_first_bytes_back": true
+  },
+  "C": {
+   "patch": "tests/fixtures/repro/profile_peak_option_patches/option_c.patch",
+   "patch_sha256": "9c0be5b4b0cbde552e0cabf17be6848ee5697637faf9e5306278101d873267f5",
+   "patch_bytes": 2723,
+   "lines_added": 12,
+   "lines_removed": 2,
+   "applies_to_the_scripts_of_this_tree": true,
+   "before_sha256": {
+    "scripts/two_list_exact_coverage.py": "8949d841e48b2a126c12205ebaab83c275e43984b5f4c1c399bb98eb1ab25c27",
+    "scripts/two_list_blocks_mnar.py": "89023c1c5d4f039c8226f6947f25818897ea513038cb746a4c02709a026c6fb2"
+   },
+   "after_sha256": {
+    "scripts/two_list_exact_coverage.py": "7351c07dcc4a2037aa73ac26e55c279dc9b467ad80fc2f58c89938f903c3e3aa",
+    "scripts/two_list_blocks_mnar.py": "be00129b205309e6e0e7c4d88b6917cd837640bb3596a93432cb32d9a0c43272"
+   },
+   "in_reverse_gives_the_first_bytes_back": true
+  }
+ },
+ "listings": [
+  {
+   "n": 12,
+   "phi": 1.0,
+   "tables": 455,
+   "verdicts_where_b_is_not_d234s_corrected_listing": 0,
+   "verdicts_c_gives_by_itself_that_are_not_bs": 0,
+   "tables_c_adds_to_the_librarys": 65
+  },
+  {
+   "n": 12,
+   "phi": 1.7358,
+   "tables": 455,
+   "verdicts_where_b_is_not_d234s_corrected_listing": 0,
+   "verdicts_c_gives_by_itself_that_are_not_bs": 0,
+   "tables_c_adds_to_the_librarys": 65
+  },
+  {
+   "n": 30,
+   "phi": 1.0,
+   "tables": 5456,
+   "verdicts_where_b_is_not_d234s_corrected_listing": 0,
+   "verdicts_c_gives_by_itself_that_are_not_bs": 0,
+   "tables_c_adds_to_the_librarys": 1382
+  },
+  {
+   "n": 30,
+   "phi": 1.7358,
+   "tables": 5456,
+   "verdicts_where_b_is_not_d234s_corrected_listing": 0,
+   "verdicts_c_gives_by_itself_that_are_not_bs": 0,
+   "tables_c_adds_to_the_librarys": 1382
+  }
+ ],
+ "options": {
+  "A": {
+   "what": "leave every script and record as it is",
+   "quick_checks_with_the_patch_and_no_record_made_again": {
+    "D183 quick check": "ok",
+    "D193 quick check": "ok",
+    "D210 quick check": "ok",
+    "D208 quick check": "ok",
+    "D222 quick check": "ok",
+    "D192's blocks": "ok",
+    "the floor report": "ok",
+    "the floor by linkage": "ok",
+    "the dataset's caveats page": "ok",
+    "the availability record": "ok",
+    "D233's audit, quick": "ok",
+    "D234's audit, quick": "ok",
+    "D223's dispersion law, quick": "ok",
+    "the dataset's dry-run record": "ok",
+    "the dataset tests' profile": "exit 4"
+   },
+   "records": {
+    "D183": {
+     "made_again": true,
+     "byte_for_byte_the_file": true,
+     "against_the_file": {
+      "leaves": 5861,
+      "differ": 0,
+      "differ_past_the_tolerance": 0,
+      "by_part": {},
+      "coverage_leaves_past_the_tolerance": 0,
+      "of_which_rise": 0,
+      "largest": []
+     }
+    },
+    "D193": {
+     "made_again": true,
+     "byte_for_byte_the_file": true,
+     "against_the_file": {
+      "leaves": 1763,
+      "differ": 0,
+      "differ_past_the_tolerance": 0,
+      "by_part": {},
+      "coverage_leaves_past_the_tolerance": 0,
+      "of_which_rise": 0,
+      "largest": []
+     }
+    },
+    "D210": {
+     "made_again": true,
+     "byte_for_byte_the_file": true,
+     "against_the_file": {
+      "leaves": 3756,
+      "differ": 0,
+      "differ_past_the_tolerance": 0,
+      "by_part": {},
+      "coverage_leaves_past_the_tolerance": 0,
+      "of_which_rise": 0,
+      "largest": []
+     }
+    },
+    "D208": {
+     "made_again": false
+    },
+    "D222": {
+     "made_again": false
+    }
+   }
+  },
+  "B": {
+   "what": "the walk to the top of the profile put into D183's listing and D210's copy",
+   "quick_checks_with_the_patch_and_no_record_made_again": {
+    "D183 quick check": "ok",
+    "D193 quick check": "exit 1",
+    "D210 quick check": "exit 1",
+    "D208 quick check": "exit 1",
+    "D222 quick check": "exit 1",
+    "D192's blocks": "ok",
+    "the floor report": "ok",
+    "the floor by linkage": "ok",
+    "the dataset's caveats page": "ok",
+    "the availability record": "ok",
+    "D233's audit, quick": "exit 1",
+    "D234's audit, quick": "exit 1",
+    "D223's dispersion law, quick": "ok",
+    "the dataset's dry-run record": "ok",
+    "the dataset tests' profile": "exit 4"
+   },
+   "records": {
+    "D183": {
+     "made_again": true,
+     "byte_for_byte_the_file": false,
+     "against_the_file": {
+      "leaves": 5861,
+      "differ": 137,
+      "differ_past_the_tolerance": 84,
+      "by_part": {
+       "curve": 10,
+       "grid": 126,
+       "study5": 1
+      },
+      "coverage_leaves_past_the_tolerance": 34,
+      "of_which_rise": 0,
+      "largest": [
+       {
+        "leaf": "grid/rows/100/anchor_g1/tables_sent_to_the_library",
+        "before": 1,
+        "after": 0
+       },
+       {
+        "leaf": "grid/rows/100/ll_sa_hom/tables_sent_to_the_library",
+        "before": 1,
+        "after": 0
+       },
+       {
+        "leaf": "grid/rows/115/anchor_g1/coverage",
+        "before": 0.914723,
+        "after": 0.913812
+       },
+       {
+        "leaf": "grid/rows/115/ll_sa_hom/coverage",
+        "before": 0.914723,
+        "after": 0.913812
+       },
+       {
+        "leaf": "grid/rows/115/anchor_g1/ends_below_the_true_count",
+        "before": 0.071959,
+        "after": 0.072868
+       },
+       {
+        "leaf": "grid/rows/115/ll_sa_hom/ends_below_the_true_count",
+        "before": 0.071959,
+        "after": 0.072868
+       },
+       {
+        "leaf": "grid/rows/90/anchor_g1/coverage",
+        "before": 0.848827,
+        "after": 0.848484
+       },
+       {
+        "leaf": "grid/rows/90/ll_sa_hom/coverage",
+        "before": 0.848827,
+        "after": 0.848484
+       }
+      ]
+     },
+     "against_option_a_made_on_this_machine": {
+      "leaves": 5861,
+      "differ": 137,
+      "differ_past_the_tolerance": 84,
+      "by_part": {
+       "curve": 10,
+       "grid": 126,
+       "study5": 1
+      },
+      "coverage_leaves_past_the_tolerance": 34,
+      "of_which_rise": 0,
+      "largest": [
+       {
+        "leaf": "grid/rows/100/anchor_g1/tables_sent_to_the_library",
+        "before": 1,
+        "after": 0
+       },
+       {
+        "leaf": "grid/rows/100/ll_sa_hom/tables_sent_to_the_library",
+        "before": 1,
+        "after": 0
+       },
+       {
+        "leaf": "grid/rows/115/anchor_g1/coverage",
+        "before": 0.914723,
+        "after": 0.913812
+       },
+       {
+        "leaf": "grid/rows/115/ll_sa_hom/coverage",
+        "before": 0.914723,
+        "after": 0.913812
+       },
+       {
+        "leaf": "grid/rows/115/anchor_g1/ends_below_the_true_count",
+        "before": 0.071959,
+        "after": 0.072868
+       },
+       {
+        "leaf": "grid/rows/115/ll_sa_hom/ends_below_the_true_count",
+        "before": 0.071959,
+        "after": 0.072868
+       },
+       {
+        "leaf": "grid/rows/90/anchor_g1/coverage",
+        "before": 0.848827,
+        "after": 0.848484
+       },
+       {
+        "leaf": "grid/rows/90/ll_sa_hom/coverage",
+        "before": 0.848827,
+        "after": 0.848484
+       }
+      ]
+     }
+    },
+    "D193": {
+     "made_again": false
+    },
+    "D210": {
+     "made_again": false
+    },
+    "D208": {
+     "made_again": false
+    },
+    "D222": {
+     "made_again": false
+    }
+   }
+  },
+  "C": {
+   "what": "D183's listing kept, and every table whose profile still rises one whole count past the best of the five sent to the library",
+   "quick_checks_with_the_patch_and_no_record_made_again": {
+    "D183 quick check": "ok",
+    "D193 quick check": "exit 1",
+    "D210 quick check": "exit 1",
+    "D208 quick check": "exit 1",
+    "D222 quick check": "exit 1",
+    "D192's blocks": "ok",
+    "the floor report": "ok",
+    "the floor by linkage": "ok",
+    "the dataset's caveats page": "ok",
+    "the availability record": "ok",
+    "D233's audit, quick": "exit 1",
+    "D234's audit, quick": "exit 1",
+    "D223's dispersion law, quick": "ok",
+    "the dataset's dry-run record": "ok",
+    "the dataset tests' profile": "exit 4"
+   },
+   "records": {
+    "D183": {
+     "made_again": false
+    },
+    "D193": {
+     "made_again": false
+    },
+    "D210": {
+     "made_again": false
+    },
+    "D208": {
+     "made_again": false
+    },
+    "D222": {
+     "made_again": false
+    }
+   }
+  }
+ }
+}
