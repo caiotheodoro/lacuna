@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Which records of the dataset are records of this tree, what each one reads, and what
-to run, in what order, to have them again (D239).
+to run, in what order, to have them again (D242).
 
     (default)          every record below, judged by its own rule at the working tree
     --plan             the commands for the ones that are not current, in order
@@ -74,7 +74,7 @@ import dataset_tests_profile_doc as profile_doc  # noqa: E402
 import dataset_tests_profile_staleness as staleness  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-DECISION = "D239"
+DECISION = "D242"
 STALE_EXIT = 4
 SCRATCH_PREFIX = ".dataset-build-freshness-"  # .gitignore holds `.dataset-build-*/`
 # Not read by a build, and they decide what is installed where one runs.

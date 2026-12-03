@@ -362,7 +362,7 @@ the branches and not a reading of a merged tree, and the status at the final tre
 decides (D219).
 
 The profile is one of seven records of the dataset, and each has a rule of its own. One
-command asks all of them (D239): `make dataset-records-status`
+command asks all of them (D242): `make dataset-records-status`
 (`scripts/dataset_records_freshness.py`) judges each by the rule its own script has,
 writes nothing, and prints the commands for the ones that are not current in the order in
 which each comes after what it reads. What a build of the dataset reads is not typed in
