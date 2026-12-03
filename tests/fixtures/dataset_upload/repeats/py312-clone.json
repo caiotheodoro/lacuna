@@ -1,0 +1,23 @@
+{
+ "about": "Written by scripts/dataset_upload_readiness.py --repeat: the dataset built twice where this ran and held, with the card's stamp fixed, to artifacts/dataset_card/dry-run.json. Nothing was uploaded.",
+ "tree": "a0f50f7",
+ "python": "3.12.16",
+ "implementation": "CPython",
+ "system": "Linux x86_64",
+ "packages": {
+  "datasets": "5.1.0",
+  "pyarrow": "26.0.0",
+  "numpy": "2.5.4"
+ },
+ "two_builds_agree_byte_for_byte": true,
+ "files": 78,
+ "digest_with_the_stamp_fixed": "fc709e289b8e56656f18545b3b4e6aef2e7704c2821ca3a56fe37e376c5524b0",
+ "record_digest_with_the_stamp_fixed": "fc709e289b8e56656f18545b3b4e6aef2e7704c2821ca3a56fe37e376c5524b0",
+ "differs_from_the_record": [],
+ "validator_checks": 37,
+ "validator_checks_failed": [],
+ "not_run": {
+  "dataset_tests": "tests/test_dataset.py and tests/test_dataset_mutations.py as the publisher runs them, in shares: not run by this script. `make dataset` runs them.",
+  "upload": "nothing was uploaded and no repository was created or read on the Hub"
+ }
+}
