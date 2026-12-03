@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import post_holder_chain as pc  # noqa: E402
 import post_holder_record as ph  # noqa: E402
+import release_bundle as rb  # noqa: E402
 import release_holder as rh  # noqa: E402
 import release_manifest as rm  # noqa: E402
 import test_post_holder_record as tp  # noqa: E402
@@ -396,7 +397,7 @@ def test_this_repository_has_no_closed_chain_that_head_is_on():
         pytest.skip("not a git checkout")
     try:
         report = pc.chains(ROOT)
-    except (rh.HolderError, th.rb.BundleError) as e:
+    except (rh.HolderError, rb.BundleError) as e:
         pytest.skip(f"the history is cut off: {e}")
     for c in report["chains"]:
         for link in c["links"]:
