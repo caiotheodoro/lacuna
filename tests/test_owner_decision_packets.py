@@ -1,0 +1,331 @@
+"""The owner's open choices as packets (docs/DECISIONS.md D258).
+
+`scripts/owner_decision_packets.py` writes a packet for each choice the log leaves to the
+owner. These hold the record and the page to the tree, the typed words to the entries they
+quote, and the scan for holders to trees made here where the answer is known. No test
+makes a choice, and one holds that the script cannot.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+import re
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+_spec = importlib.util.spec_from_file_location(
+    "owner_decision_packets", ROOT / "scripts" / "owner_decision_packets.py"
+)
+odp = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(odp)
+
+
+@pytest.fixture(scope="module")
+def record() -> dict:
+    return odp.build()
+
+
+@pytest.fixture(scope="module")
+def on_file() -> dict:
+    return json.loads((ROOT / odp.RECORD).read_text())
+
+
+def _git(root: Path, *args: str) -> None:
+    subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
+
+
+@pytest.fixture
+def toy(tmp_path: Path) -> Path:
+    """A repository with a script, a record that pins it, a record that pins that record,
+    a frozen file that pins the script, a test that names it, and a release manifest."""
+    root = tmp_path / "toy"
+    for d in ("scripts", "tests/fixtures", "artifacts/release", "docs"):
+        (root / d).mkdir(parents=True)
+    script = b"print('one')\n"
+    (root / "scripts/a.py").write_bytes(script)
+    sha = hashlib.sha256(script).hexdigest()
+    (root / "artifacts/pin.json").write_text(json.dumps({"pins": {"scripts/a.py": sha}}))
+    pin_sha = hashlib.sha256((root / "artifacts/pin.json").read_bytes()).hexdigest()
+    (root / "artifacts/second.json").write_text(json.dumps({"of": pin_sha}))
+    (root / "docs/FROZEN.md").write_text(f"registered driver {sha}\n")
+    frozen_sha = hashlib.sha256((root / "docs/FROZEN.md").read_bytes()).hexdigest()
+    (root / "artifacts/past-frozen.json").write_text(json.dumps({"of": frozen_sha}))
+    (root / "artifacts/blob.json").write_text(json.dumps({"blob": odp._blob_id(script)}))
+    (root / "artifacts/release/manifest.json").write_text(json.dumps({"scripts/a.py": sha}))
+    (root / "tests/test_a.py").write_text("PATH = 'scripts/a.py'\n")
+    (root / "tests/fixtures/frozen-sha256.json").write_text(
+        json.dumps({"sha256": {"docs/FROZEN.md": frozen_sha}})
+    )
+    (root / "untracked.json").write_text(json.dumps({"pins": sha}))
+    (root / "Makefile").write_text("again: ## made again\n\ttrue\n")
+    (root / "docs/DECISIONS.md").write_text(
+        "# Decisions\n\n**D1. A thing (2026-01-01 UTC).** Words.\n\n"
+        "- **For the owner.** Whether a.py should print two; whether it should not.\n"
+    )
+    _git(root, "init", "-q")
+    _git(root, "add", "--all", "--", ".", ":!untracked.json")
+    return root
+
+
+def _toy_packet(**over) -> dict:
+    p = {
+        "id": "D1.1",
+        "decision": 1,
+        "topic": "a toy",
+        "clause": "Whether a.py should print two;",
+        "state": None,
+        "evidence": ["docs/DECISIONS.md"],
+        "options": [
+            odp._leave("It prints one.", "Nothing."),
+            odp._opt("two", "It prints two.", edits=("scripts/a.py",), remake=("again",)),
+        ],
+    }
+    return p | over
+
+
+# ----------------------------------------------------------------- the files on record
+
+
+def test_the_record_and_the_page_are_what_this_tree_gives(record):
+    assert (ROOT / odp.RECORD).read_text() == odp.dump(record), "make owner-decision-packets"
+    assert (ROOT / odp.PAGE).read_text() == odp.page(record), "make owner-decision-packets"
+
+
+def test_nothing_is_adopted_and_the_script_cannot_adopt(on_file):
+    assert on_file["adopted"] is None and on_file["decided_by"] is None
+    source = (ROOT / "scripts" / "owner_decision_packets.py").read_text()
+    assert '"adopted": None' in source and '"decided_by": None' in source
+    flags = sorted(re.findall(r'add_argument\(\s*"(--[a-z-]+)"', source))
+    assert flags == ["--check", "--list", "--packet", "--status"]
+    writes = re.findall(r"\.write_(?:text|bytes)\(", source)
+    assert len(writes) == 1, "one place writes, and it writes the record and the page"
+
+
+def test_every_choice_reads_as_open_in_this_tree(on_file):
+    assert [p["id"] for p in on_file["packets"] if not p["state"]["open"]] == []
+    code, _ = odp.status()
+    assert code == 0
+
+
+def test_the_ledgers_counts_are_the_packets_and_no_named_entry_is_left_out(on_file):
+    led = on_file["ledger"]
+    assert led["counts_it_gives"], "D247's line for the owner gives counts"
+    assert led["counts_it_gives"] == led["packets_of_those"]
+    assert led["of_those_with_no_packet"] == []
+
+
+def test_every_clause_is_in_the_bullet_of_its_entry_that_speaks_to_the_owner(on_file):
+    log = odp.entries((ROOT / odp.LOG).read_text())
+    for p in on_file["packets"]:
+        bullets = [
+            odp.flat(b)
+            for b in log[p["decision"]].splitlines()
+            if "owner" in b and p["clause"] in odp.flat(b)
+        ]
+        assert bullets, f"{p['id']}: the clause is not in a line that names the owner"
+
+
+def test_every_packet_begins_with_leave_and_says_what_each_option_means(on_file):
+    for p in on_file["packets"]:
+        first, rest = p["options"][0], p["options"][1:]
+        assert first["name"] == "leave" and first["means"] and not first["edits"], p["id"]
+        if not rest:
+            assert p["same_as"], f"{p['id']} has no option and points at no other packet"
+            assert "See D" in first["means"], p["id"]
+            continue
+        assert first["for_the_results"], f"{p['id']}: what no change means is not said"
+        for o in rest:
+            assert o["means"] and o["way_back"] and o["for_the_results"], (p["id"], o["name"])
+
+
+def test_a_packet_that_only_points_points_at_one_that_has_options(on_file):
+    by_id = {p["id"]: p for p in on_file["packets"]}
+    for p in on_file["packets"]:
+        if len(p["options"]) == 1:
+            named = re.findall(r"D[0-9]+\.[0-9]+", p["options"][0]["means"])
+            assert named and all(len(by_id[n]["options"]) > 1 for n in named), p["id"]
+            assert set(named) <= set(p["same_as"]), p["id"]
+
+
+def test_the_typed_words_hold_no_figure_but_a_decision_number_or_a_section(on_file):
+    for p in on_file["packets"]:
+        for o in p["options"]:
+            for key in ("means", "way_back", "for_the_results", "outside_the_tree"):
+                text = re.sub(r"D[0-9]+(\.[0-9]+)?", "", o[key])
+                text = re.sub(r"(section|Section|part|rule|Rule|study) [0-9]+", "", text)
+                text = re.sub(r"`[^`]*`", "", text)
+                assert not re.search(r"[0-9]", text), (p["id"], o["name"], key, text)
+
+
+def test_no_option_is_called_better(on_file):
+    words = re.compile(r"\b(recommend(ed|s)?|should choose|best|prefer(red|able)?)\b", re.I)
+    for p in on_file["packets"]:
+        for o in p["options"]:
+            for key in ("means", "way_back", "for_the_results", "outside_the_tree"):
+                found = words.search(o[key])
+                assert not found or "not a recommendation" in o[key], (p["id"], o["name"])
+    page = (ROOT / odp.PAGE).read_text()
+    assert "**Nothing here is decided, ranked or recommended.**" in page
+
+
+def test_the_one_option_that_edits_a_frozen_file_says_so(on_file):
+    hits = [
+        (p["id"], o["name"], o["for_the_results"])
+        for p in on_file["packets"]
+        for o in p["options"]
+        if o["edits_a_frozen_file"]
+    ]
+    assert [h[:2] for h in hits] == [("D207.1", "A_unseal_and_apply")]
+    assert "frozen" in hits[0][2] and "owner's alone" in hits[0][2]
+
+
+def test_the_driver_is_not_frozen_and_a_frozen_registration_holds_its_hash(on_file):
+    p = next(p for p in on_file["packets"] if p["id"] == "D241.2")
+    o = p["options"][1]
+    assert o["edits"] == ["scripts/rig_run.py"] and o["edits_a_frozen_file"] == []
+    assert "docs/PREREG-STUDY5.md" in o["frozen_holders"]
+    assert "frozen registration" in o["for_the_results"]
+    rigs = sorted(
+        f"tests/fixtures/repro/{f.name}"
+        for f in (ROOT / "tests/fixtures/repro").glob("rig_smoke*.json")
+    )
+    assert rigs and set(rigs) <= set(o["holders"]["scripts/rig_run.py"])
+
+
+def test_the_scan_agrees_with_what_two_other_records_found_by_their_own_code(on_file):
+    """D227's record lists the records that carry a hash of the paper's source, and D234's
+    the scripts each listing record pins. Neither shares code with this scan."""
+    by_id = {p["id"]: p for p in on_file["packets"]}
+    theirs = by_id["D218.3"]["package"]["read_from_the_record"][
+        "records_that_carry_a_hash_of_an_edited_file"
+    ]
+    ours = by_id["D218.3"]["options"][1]["holders"]
+    for rel, records in theirs.items():
+        assert set(records) <= set(ours[rel]), rel
+    audit = json.loads((ROOT / "artifacts/robustness/two-list-profile-peak-audit.json").read_text())
+    pinned = audit["surfaces"]["scripts_each_record_pins_by_hash"]
+    holders = by_id["D234.1"]["options"][1]["holders"]["scripts/two_list_exact_coverage.py"]
+    assert sum("scripts/two_list_exact_coverage.py" in v for v in pinned.values()) <= len(holders)
+
+
+def test_the_page_names_every_packet_and_the_order_puts_a_packet_after_what_it_waits_for(
+    on_file,
+):
+    page = (ROOT / odp.PAGE).read_text()
+    order = on_file["order_of_reading"]
+    assert sorted(order) == sorted(p["id"] for p in on_file["packets"])
+    for p in on_file["packets"]:
+        assert f"### {p['id']}\n" in page
+        for w in p["waits_for"]:
+            assert order.index(w) < order.index(p["id"]), (p["id"], w)
+
+
+def test_the_record_copies_nothing_a_release_holder_writes(on_file):
+    """The defect D239 corrected in D227's record: a value of `artifacts/release/`."""
+    text = (ROOT / odp.RECORD).read_text()
+    assert "artifacts/release/" not in text.replace('"artifacts/release/*"', "").replace(
+        "artifacts/release/ is written again", ""
+    )
+    assert not re.search(r"[0-9a-f]{40}", text), "no hash and no commit id is in the record"
+    assert not re.search(r"20[0-9]{2}-[0-9]{2}-[0-9]{2}T", text), "no time is in the record"
+
+
+def test_the_makefile_has_the_targets_and_validate_does_not_need_them():
+    make = (ROOT / "Makefile").read_text()
+    for t in ("owner-decision-packets", "owner-decision-packets-check", "owner-decision-status"):
+        assert re.search(rf"(?m)^{t}: ## ", make), t
+        assert re.search(rf"(?m)^\.PHONY:.*\b{t}\b", make), t
+
+
+# ----------------------------------------------------------------- the scan, on a toy
+
+
+def test_on_a_toy_the_scan_finds_the_pins_and_only_them(toy):
+    tree = odp.Tree(toy)
+    assert tree.holders("scripts/a.py") == [
+        "artifacts/blob.json",
+        "artifacts/pin.json",
+        "docs/FROZEN.md",
+    ], "by SHA-256 and by blob id; not the release manifest; not an untracked file"
+    assert tree.further(["scripts/a.py"]) == ["artifacts/second.json"], (
+        "a holder of a holder is found, and the walk does not pass the frozen file"
+    )
+    assert tree.readers("scripts/a.py") == ["tests/test_a.py"]
+
+
+def test_on_a_toy_an_edit_moves_the_holders_and_the_packet_follows(toy):
+    rec = odp.build(toy, [_toy_packet()])
+    o = rec["packets"][0]["options"][1]
+    assert o["frozen_holders"] == ["docs/FROZEN.md"]
+    assert o["holders"]["scripts/a.py"]
+    (toy / "scripts/a.py").write_text("print('two')\n")
+    after = odp.build(toy, [_toy_packet()])["packets"][0]["options"][1]
+    assert after["holders"]["scripts/a.py"] == [] and after["frozen_holders"] == []
+
+
+@pytest.mark.parametrize(
+    "over, says",
+    [
+        ({"clause": "Whether a.py should print three;"}, "does not hold the clause"),
+        ({"decision": 2, "id": "D2.1"}, "no entry D2"),
+        ({"id": "D9.1"}, "is not a packet of D1"),
+        ({"evidence": ["docs/GONE.md"]}, "is not in the tree"),
+        ({"waits_for": ["D1.7"]}, "which is no other packet"),
+        (
+            {"options": [odp._opt("two", "It prints two.", edits=("scripts/a.py",))]},
+            "the first option is not",
+        ),
+        (
+            {"options": [odp._leave("x"), odp._opt("two", "y", edits=("scripts/b.py",))]},
+            "scripts/b.py is not in the tree",
+        ),
+        (
+            {"options": [odp._leave("x"), odp._opt("two", "y", remake=("never",))]},
+            "no target never",
+        ),
+    ],
+)
+def test_a_packet_the_tree_does_not_bear_out_stops_the_script(toy, over, says):
+    with pytest.raises(odp.PacketError, match=says):
+        odp.build(toy, [_toy_packet(**over)])
+
+
+def test_two_packets_that_wait_for_each_other_stop_the_script(toy):
+    a = _toy_packet(waits_for=["D1.2"])
+    b = _toy_packet(id="D1.2", clause="whether it should not.", waits_for=["D1.1"])
+    with pytest.raises(odp.PacketError, match="in a ring"):
+        odp.build(toy, [a, b])
+
+
+def test_a_choice_that_is_made_reads_as_not_open(toy):
+    (toy / "adoption.json").write_text(json.dumps({"adopted": []}))
+    spec = {"file": "adoption.json", "key": "adopted", "open_when": []}
+    assert odp.read_state(toy, spec)["open"] is True
+    (toy / "adoption.json").write_text(json.dumps({"adopted": ["cite_arxiv"]}))
+    assert odp.read_state(toy, spec)["open"] is False
+    (toy / "notes.py").write_text('OWNER_CHOICE: str | None = "send-ref"\n')
+    const = {"constant": "notes.py", "name": "OWNER_CHOICE", "open_when": "None"}
+    assert odp.read_state(toy, const)["open"] is False
+    (toy / "notes.py").write_text("OWNER_CHOICE: str | None = None\n")
+    assert odp.read_state(toy, const)["open"] is True
+    with pytest.raises(odp.PacketError):
+        odp.read_state(toy, {"file": "adoption.json", "key": "absent", "open_when": None})
+
+
+def test_where_git_cannot_list_the_files_nothing_is_reported(tmp_path):
+    with pytest.raises(odp.PacketError, match="git could not list"):
+        odp.tracked(tmp_path)
+
+
+def test_the_ledgers_line_is_read_with_its_ranges():
+    line = (
+        "**D5. x.**\n- **For the owner.** The choices they put are theirs: D3 (three), "
+        "D4 (two). The choices of D1, D2 and D7 to D9 are still open.\n"
+    )
+    assert odp.ledger_counts(line) == {3: 3, 4: 2}
+    assert odp.ledger_still_open(line) == [1, 2, 7, 8, 9]
