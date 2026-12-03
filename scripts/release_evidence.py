@@ -11,6 +11,7 @@
   uv run python scripts/release_evidence.py plan      # where HEAD is in the order, and the
                                                       # next step
   uv run python scripts/release_evidence.py run KIND [--again] [--dry-run] [--with-dataset]
+                                                     [--disclose TEXT ..] [--require-quiet]
                                              # one run, with a note of it kept in the git
                                              # directory; a run that stopped is taken up
   uv run python scripts/release_evidence.py collect [--require-run KIND[,KIND]]
@@ -102,6 +103,20 @@ stopped, and names an attempt that began after it and did not end. A record of a
 run or of the dataset profile does not say that its attempt was started more than
 once; the note is the only place that does, so it is to be said where the record is
 registered.
+
+The load, and what else ran (D249). Every attempt notes the load averages and the
+processors as it began and as it ended, and the other kinds whose attempts were being
+run by a live process when it began. For the report of a clone, which is the one record
+of the three that can carry it, each of those is handed to the clone as `--disclose`
+with any TEXT given here, so the record that is committed says it and not the note
+alone. `--require-quiet` starts nothing, and writes no attempt, unless the one-minute
+load average is at most the clone's own number for each processor
+(`scripts/fresh_clone_repro.py`, QUIET_START_LOAD_PER_CPU); exit status 4. `collect
+--require-dataset-step` exits 1 unless the report it copies ran `dataset` and passed
+it. `collect --repeats` also copies every earlier attempt of repro-fresh that ended and
+passed, beside the last one, as `fresh_clone_lanes_<short>_attempt<n>.json`, and prints
+what `scripts/repro_repeat.py` says of them set beside one another; an attempt that did
+not pass is named as before and is not copied.
 
 Not done by this script: the registration of a record (the generated tables of
 docs/REPRODUCE.md, the names in tests/test_repro_record.py, the entry in
@@ -810,7 +825,35 @@ def note_lines(repo: Path) -> list[str]:
     return lines
 
 
-def command(kind: str, out: Path, scratch: Path, n: int, with_dataset: bool = False) -> list[str]:
+def load_now() -> dict:
+    """The load averages and the processors, as the clone's script reads them."""
+    import fresh_clone_repro as fc
+
+    reading, n = fc.load_reading(), fc.cpus()
+    return {"loadavg": reading, "cpus": n, "quiet": fc.quiet(reading, n)}
+
+
+def running_beside(ledger: Ledger, kind: str) -> list[str]:
+    """The other kinds with an attempt a live process is running now, as sentences."""
+    out = []
+    for other in RUNNABLE:
+        for a in ledger.attempts(other):
+            if other != kind and a.get("state") == "running" and _alive(a.get("pid")):
+                out.append(
+                    f"began while attempt {a['n']} of {other} was running on the same "
+                    "machine (noted by release_evidence.py)"
+                )
+    return out
+
+
+def command(
+    kind: str,
+    out: Path,
+    scratch: Path,
+    n: int,
+    with_dataset: bool = False,
+    disclosed: tuple[str, ...] = (),
+) -> list[str]:
     """The command of one run. Every path it writes is under `scratch`, outside the tree.
 
     `with_dataset` asks the clone for every step it has, `dataset` included, which is not
@@ -823,6 +866,8 @@ def command(kind: str, out: Path, scratch: Path, n: int, with_dataset: bool = Fa
             cmd += ["--steps", ",".join(fresh_clone_repro.NAMES)]
         cmd += ["--keep", str(scratch / f"clone-{n}"), "--report", str(out)]
         cmd += ["--logs", str(scratch / f"logs-{n}")]
+        for text in disclosed:
+            cmd += ["--disclose", text]
         if out.with_name(out.name + ".partial").exists():
             cmd.append("--resume")
         return cmd
@@ -875,6 +920,9 @@ def run(
     runner: Callable[[list[str], Path], int] | None = None,
     say: Callable[[str], None] = print,
     with_dataset: bool = False,
+    disclose: tuple[str, ...] = (),
+    require_quiet: bool = False,
+    load: Callable[[], dict] = load_now,
 ) -> int:
     problems = run_problems(repo, kind)
     if with_dataset and kind != "repro-fresh":
@@ -883,6 +931,14 @@ def run(
         for line in problems:
             say(f"evidence: {line}")
         return 2
+    if require_quiet and not dry_run and not load()["quiet"]:
+        now = load()
+        say(
+            f"evidence: {kind} is not started: the load averages are {now['loadavg']} on "
+            f"{now['cpus']} processor(s), which is not quiet by the clone's rule. No "
+            "attempt is written."
+        )
+        return 4
     existed = ledger_path(repo).exists()
     ledger = Ledger.open(repo, new)
     head, last = rh.head_of(repo), ledger.last(kind)
@@ -924,8 +980,11 @@ def run(
             f"evidence: attempt {attempt['n']} was started "
             f"{'with' if asked else 'without'} the dataset step and is taken up so"
         )
+    # What is said of the machine at each start is kept, and handed to the clone's report.
+    said = attempt.setdefault("disclosed", [])
+    said += [t for t in (*disclose, *running_beside(ledger, kind)) if t not in said]
     out = ledger.scratch / f"{kind}-{attempt['n']}.json"
-    cmd = command(kind, out, ledger.scratch, attempt["n"], asked)
+    cmd = command(kind, out, ledger.scratch, attempt["n"], asked, tuple(said))
     attempt["command"] = cmd
     say(f"evidence: {' '.join(cmd)}")
     if dry_run:
@@ -935,6 +994,7 @@ def run(
     ledger.scratch.mkdir(parents=True, exist_ok=True)
     attempt["state"] = "running"
     attempt["pid"] = os.getpid()
+    attempt.setdefault("load_at_each_start", []).append(load())
     ledger.save()
     runner = runner or (lambda c, cwd: subprocess.run(c, cwd=cwd).returncode)
     try:
@@ -947,6 +1007,7 @@ def run(
         return 3
     attempt["returncode"] = code
     attempt["ended_utc"] = _utc()
+    attempt["load_at_end"] = load()
     if rh.head_of(repo) != head or dirty(repo):
         attempt["state"] = "stopped"
         attempt["why"] = "HEAD moved or the working copy changed while it ran"
@@ -991,8 +1052,18 @@ def stands_on(repo: Path, kind: str, report: dict | None = None) -> list[str]:
     ]
 
 
+def repeat_path(repo: Path, short: str, n: int) -> Path:
+    """Where `collect --repeats` puts an earlier attempt of the clone that passed."""
+    last = Path(KINDS["repro-fresh"]["tree_path"].format(short=short))
+    return repo / last.with_name(f"{last.stem}_attempt{n}.json")
+
+
 def collect(
-    repo: Path, say: Callable[[str], None] = print, require_run: tuple[str, ...] = ()
+    repo: Path,
+    say: Callable[[str], None] = print,
+    require_run: tuple[str, ...] = (),
+    require_dataset_step: bool = False,
+    repeats: bool = False,
 ) -> int:
     """Copy the last ended attempt of each kind into the tree, and name every other one.
 
@@ -1007,6 +1078,8 @@ def collect(
     ledger = Ledger.open(repo)
     short = _git(repo, "rev-parse", "--short=7", ledger.body["commit"]).strip()
     copied, left, pending, unfinished = [], [], [], []
+    without_dataset: list[str] = []
+    beside: list[tuple[str, dict]] = []
     for kind in RUNNABLE:
         ended = [a for a in ledger.attempts(kind) if a["state"] == "ended"]
         if not ended or ledger.attempts(kind)[-1]["state"] != "ended":
@@ -1014,6 +1087,24 @@ def collect(
         if ended and ledger.attempts(kind)[-1]["state"] != "ended":
             unfinished.append(attempt_line(kind, ledger.attempts(kind)[-1]))
         for a in ended[:-1]:
+            if repeats and kind == "repro-fresh" and a.get("passed") and a.get("file"):
+                if not ledger.file_holds(a):
+                    raise EvidenceError(
+                        f"{a['file']} is not the file attempt {a['n']} of {kind} wrote"
+                    )
+                dest = repeat_path(repo, short, a["n"])
+                if dest.exists() and _sha256(dest) != a["sha256"]:
+                    raise EvidenceError(
+                        f"{dest.relative_to(repo)} exists and is another file: not written over"
+                    )
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(a["file"], dest)
+                beside.append((dest.name, json.loads(dest.read_text())))
+                say(
+                    f"evidence: {dest.relative_to(repo)} is attempt {a['n']} of {kind}, "
+                    f"which ended before the last and passed: {a['verdict']} (--repeats)"
+                )
+                continue
             left.append(
                 f"{kind} attempt {a['n']} (exit {a['returncode']}, {a['verdict']}): {a.get('file')}"
             )
@@ -1037,6 +1128,33 @@ def collect(
         shutil.copyfile(a["file"], dest)
         copied.append(str(dest.relative_to(repo)))
         say(f"evidence: {dest.relative_to(repo)} is attempt {a['n']} of {kind}: {a['verdict']}")
+        if kind == "repro-fresh":
+            body = json.loads(dest.read_text())
+            beside.append((dest.name, body))
+            step = next((s for s in body.get("steps") or [] if s.get("step") == "dataset"), {})
+            if step.get("status") != "passed":
+                without_dataset.append(
+                    f"{dest.relative_to(repo)} "
+                    + (
+                        f"ran `dataset` and it ended `{step.get('status')}`"
+                        if step
+                        else "was not asked for `dataset`"
+                    )
+                )
+            for text in body.get("disclosed") or []:
+                say(f"evidence:   said of the machine in that report: {text}")
+            load = body.get("load") or {}
+            if load.get("quiet_at_start") is not True:
+                say(
+                    "evidence:   that report "
+                    + (
+                        f"was not quiet at the start by its rule (load {load.get('before')} "
+                        f"on {load.get('cpus')} processor(s))"
+                        if load
+                        else "says nothing of the load"
+                    )
+                    + ": to be said where the record is registered"
+                )
         if a.get("taken_up_utc"):
             whys = "; ".join(s["why"] for s in a.get("stops") or []) or "no reason noted"
             say(
@@ -1049,6 +1167,28 @@ def collect(
                 )
                 + " To be said where the record is registered."
             )
+    if repeats:
+        if len(beside) > 1:
+            import repro_repeat
+
+            for line in repro_repeat.lines(repro_repeat.compare(beside)):
+                say(f"evidence: {line}")
+        else:
+            say(
+                "evidence: --repeats: repro-fresh has no earlier attempt that ended and "
+                "passed, so one report is copied and nothing is compared"
+            )
+    for line in without_dataset:
+        say(
+            f"evidence: {line}"
+            + (
+                ": --require-dataset-step makes this exit 1"
+                if require_dataset_step
+                else " (--require-dataset-step would make this exit 1)"
+            )
+        )
+    if require_dataset_step and not any(n for n, _ in beside):
+        say("evidence: --require-dataset-step: no report of a clone was copied")
     for line in left:
         say(f"evidence: not copied, and to be said where the record is registered: {line}")
     for line in unfinished:
@@ -1081,6 +1221,8 @@ def collect(
         "evidence:   for a rig record also: make rig-inputs-equal-doc rig-run-envelope-doc "
         "(the two pages list the records on file; D241)"
     )
+    if require_dataset_step and (without_dataset or not beside):
+        return 1
     return 0 if copied and not pending else 1
 
 
@@ -1271,7 +1413,33 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="repro-fresh alone: ask the clone for its `dataset` step as well (D216)",
     )
+    r.add_argument(
+        "--disclose",
+        action="append",
+        default=[],
+        metavar="TEXT",
+        help="what else the machine is doing, as said by the one who starts the run; "
+        "kept in the note, and in the report of a clone (D249)",
+    )
+    r.add_argument(
+        "--require-quiet",
+        action="store_true",
+        help="start nothing and write no attempt unless the machine is quiet by the "
+        "clone's rule (exit 4; D249)",
+    )
     c = sub.add_parser("collect")
+    c.add_argument(
+        "--require-dataset-step",
+        action="store_true",
+        help="exit 1 unless the report of a clone that is copied ran `dataset` and "
+        "passed it (D249)",
+    )
+    c.add_argument(
+        "--repeats",
+        action="store_true",
+        help="also copy each earlier attempt of repro-fresh that ended and passed, and "
+        "print what scripts/repro_repeat.py says of them beside the last (D249)",
+    )
     c.add_argument(
         "--require-run",
         default="",
@@ -1291,14 +1459,26 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.what == "run":
             return run(
-                ROOT, args.kind, args.again, args.new, args.dry_run, with_dataset=args.with_dataset
+                ROOT,
+                args.kind,
+                args.again,
+                args.new,
+                args.dry_run,
+                with_dataset=args.with_dataset,
+                disclose=tuple(args.disclose),
+                require_quiet=args.require_quiet,
             )
         if args.what == "collect":
             wanted = tuple(k for k in args.require_run.split(",") if k)
             unknown = [k for k in wanted if k not in RUNNABLE]
             if unknown:
                 raise EvidenceError(f"--require-run: {', '.join(unknown)} is not a kind run here")
-            return collect(ROOT, require_run=wanted)
+            return collect(
+                ROOT,
+                require_run=wanted,
+                require_dataset_step=args.require_dataset_step,
+                repeats=args.repeats,
+            )
         return commit(ROOT)
     except (EvidenceError, rh.HolderError) as e:
         print(f"evidence: {e}", file=sys.stderr)

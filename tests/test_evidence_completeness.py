@@ -19,6 +19,7 @@ import os
 import shutil
 import subprocess
 import sys
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 import pytest
@@ -189,9 +190,13 @@ def test_the_second_holder_is_held_and_is_not_exact_and_the_report_says_which(or
         "held": True,
         "exact": False,
         "clone-dataset-step": False,
+        "clone-dataset-exact": False,
         "dataset-dry-run": True,
         "hosted-at-holder": False,
         "repeated": False,
+        "repeated-agree": False,
+        "load-disclosed": False,
+        "quiet-start": False,
     }
     for kind in ev.RUNNABLE:
         k = r["kinds"][kind]
@@ -461,9 +466,13 @@ def test_the_tip_of_the_first_walk_is_held_evidence_only_once_and_without_the_da
         "held": True,
         "exact": False,
         "clone-dataset-step": False,
+        "clone-dataset-exact": False,
         "dataset-dry-run": True,
         "hosted-at-holder": True,
         "repeated": False,
+        "repeated-agree": False,
+        "load-disclosed": False,
+        "quiet-start": False,
     }
     for kind in ev.RUNNABLE:
         k = r["kinds"][kind]
@@ -502,3 +511,283 @@ def test_the_command_exits_on_what_is_asked_for(capsys):
     assert ec.main(["--ref", "no-such-ref"]) == 2
     assert ec.main(["--ref", ref, "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["schema"] == ec.SCHEMA
+
+
+# The dataset step exactly, two runs beside one another, and the load (D249) ----------------
+
+LISTING = {"README.md": {}, "runs.jsonl": {}}
+DATASET = {"files": 2, "digest_without_card": "d" * 64, "listing": LISTING}
+
+
+def _exact_fresh(commit: str, seconds: float = 10.0, **reading) -> dict:
+    """A report as the script writes it since D249, of a clone that built DATASET."""
+    body = json.loads(_fresh(commit, dataset=True))
+    for i, s in enumerate(body["steps"]):
+        s |= {"seconds": seconds + i, "exit_status": 0}
+    body["steps"][-1] |= {
+        "command": "make dataset",
+        "changed": [],
+        "dataset": {
+            "shards_tests": "2 passed",
+            "release_check": "RELEASE CHECK: PASS",
+            "tests": _dry()["tests"],
+            "validation": _dry()["validation"],
+            "card": f"card built from lacuna commit {commit[:7]}; HEAD is {commit[:7]}",
+            "listed": sorted(LISTING),
+            "rescan": "pre-upload re-scan: [PASS] 2 files clean",
+            "upload_gate": "upload gate: card matches a clean HEAD",
+            "last_line": "Dry run. Nothing uploaded, no repo created on the Hub. Target: t/t.",
+            "built_files": 2,
+            "built_digest": "c" * 64,
+            "built_digest_without_card": "d" * 64,
+        }
+        | reading,
+    }
+    body["load"] = {"cpus": 8, "before": [0.5, 1.0, 1.0], "quiet_at_start": True}
+    body["load"] |= {"rule": {"quiet_start_load_1m_per_cpu_at_most": 0.25}}
+    body["disclosed"] = []
+    return body
+
+
+def _held(repo: Path, bodies, dataset: dict | None = DATASET) -> dict:
+    """The order of D202 with the reports `bodies(h1)` gives, by name, at a second holder
+    whose manifest names `dataset`."""
+    c = _commit(repo, WORK, "work")
+    h1 = _holder(repo, c)
+    files = _records(repo, h1) | {n: json.dumps(b) + "\n" for n, b in bodies(h1).items()}
+    e = _commit(repo, files, "evidence")
+    manifest = {"commit": e} | ({"dataset": dataset} if dataset else {})
+    rehearsal = {"commit": e, "dry_run": _dry()}
+    h2 = _commit(repo, {MANIFEST: json.dumps(manifest) + "\n", REHEARSAL: json.dumps(rehearsal)})
+    return ec.report(repo, h2)
+
+
+def test_a_clone_that_built_the_manifests_dataset_and_passed_every_check_is_exact(repo):
+    r = _held(repo, lambda h1: {FRESH.format(h1[:7]): _exact_fresh(h1)})
+    assert r["claims"]["held"]["true"] and r["claims"]["clone-dataset-step"]["true"]
+    assert r["claims"]["clone-dataset-exact"]["true"], r["claims"]["clone-dataset-exact"]
+    assert r["dataset_step"]["not_exact"] == {}
+    assert list(r["dataset_step"]["tests_line_same_as_the_rehearsals"].values()) == [True]
+    text = "\n".join(ec.lines(r))
+    assert "the clone built the dataset the manifest names" in text
+    assert "are what the rehearsal's dry run counted" in text
+    assert "clone-dataset-exact" not in r["next"]
+
+
+@pytest.mark.parametrize(
+    "reading, why",
+    [
+        ({"tests": "TESTS: FAIL (1 failed)"}, "`tests` is not `TESTS: PASS`"),
+        ({"release_check": None}, "`release_check` is not"),
+        ({"validation": ["[PASS]  a", "[FAIL]  b"]}, "a check of the validator"),
+        ({"validation": []}, "a check of the validator"),
+        ({"upload_gate": "upload gate: would refuse: dirty"}, "`upload_gate` is not"),
+        ({"shards_tests": "1 failed, 1 passed"}, "the publisher's sharding"),
+        ({"card": "card built from lacuna commit 0000000; HEAD is 0000000"}, "the card does not"),
+        ({"listed": ["README.md"]}, "are not the manifest's"),
+        ({"built_files": 3}, "the clone built 3 files"),
+        ({"built_digest_without_card": "e" * 64}, "by hash without the card"),
+        ({"built_digest_without_card": None}, "by hash without the card"),
+    ],
+)
+def test_a_step_that_passed_is_not_exact_when_its_reading_does_not_hold(repo, reading, why):
+    r = _held(repo, lambda h1: {FRESH.format(h1[:7]): _exact_fresh(h1, **reading)})
+    assert r["claims"]["clone-dataset-step"]["true"]  # the step's own word is unchanged
+    assert not r["claims"]["clone-dataset-exact"]["true"]
+    assert why in r["claims"]["clone-dataset-exact"]["why"]
+    assert "not shown to be exact" in "\n".join(ec.lines(r))
+    assert "clone-dataset-exact" in r["next"]
+
+
+def test_a_report_made_before_the_reading_was_kept_ran_the_step_and_is_not_exact(repo):
+    o = _order(repo, dataset=True)
+    r = ec.report(repo, o["H2"])
+    assert r["claims"]["clone-dataset-step"]["true"]
+    assert not r["claims"]["clone-dataset-exact"]["true"]
+    assert "made before D249" in r["claims"]["clone-dataset-exact"]["why"]
+    # And such a report says nothing of the load: it is not read as quiet.
+    assert not r["claims"]["load-disclosed"]["true"] and not r["claims"]["quiet-start"]["true"]
+    assert "the report says nothing of it" in "\n".join(ec.lines(r))
+
+
+def test_without_a_manifest_that_names_a_dataset_there_is_nothing_to_be_exact_to(repo):
+    r = _held(repo, lambda h1: {FRESH.format(h1[:7]): _exact_fresh(h1)}, dataset=None)
+    assert not r["claims"]["clone-dataset-exact"]["true"]
+    assert "no manifest that names a dataset" in r["claims"]["clone-dataset-exact"]["why"]
+
+
+def test_the_words_asked_of_the_reading_are_the_publishers_and_the_rehearsals():
+    publisher = (ROOT / "scripts/publish_dataset.py").read_text()
+    rehearsal = (ROOT / "scripts/release_rehearsal.py").read_text()
+    for key, _want, _ in ec.DATASET_EXACT:
+        assert f'"{key}"' in rehearsal, key  # a field parse_dry_run writes
+    for words in ("RELEASE CHECK: ", "TESTS: ", "card matches a clean HEAD", "Dry run. Nothing"):
+        assert words in publisher and any(words in want for _, want, _ in ec.DATASET_EXACT)
+    assert "pre-upload re-scan: [" in publisher
+    assert "card built from lacuna commit {commit}; HEAD is {head}" in publisher
+
+
+def _two(h1: str, **second) -> dict:
+    again = _exact_fresh(h1, 40.0)
+    again["steps"][-1]["dataset"] |= second
+    name = FRESH.format(h1[:7])
+    return {name: _exact_fresh(h1), name.replace(".json", "_attempt1.json"): again}
+
+
+def test_two_reports_that_hold_the_same_results_are_repeated_and_agree(repo):
+    r = _held(repo, _two)
+    assert r["kinds"]["repro-fresh"]["attempts_in_strongest_class"] == 2
+    assert r["claims"]["repeated-agree"]["true"] and r["repeat"]["verdict"] == "agree"
+    # `repeated` asks two records of every kind, and the other two have one.
+    assert not r["claims"]["repeated"]["true"]
+    assert "AGREE" in "\n".join(ec.lines(r))
+
+
+def test_two_reports_that_differ_in_a_result_are_two_records_and_do_not_agree(repo):
+    r = _held(repo, lambda h1: _two(h1, tests="TESTS: PASS (1 passed, 1 skipped)"))
+    assert r["kinds"]["repro-fresh"]["attempts_in_strongest_class"] == 2
+    assert not r["claims"]["repeated-agree"]["true"]
+    assert r["claims"]["repeated-agree"]["why"].startswith("differ: 1 result(s) differ")
+    assert "DIFFERS: dataset: tests" in "\n".join(ec.lines(r))
+
+
+def test_a_copy_under_a_second_name_counts_as_a_record_and_is_not_an_agreement(repo):
+    def copies(h1: str) -> dict:
+        name = FRESH.format(h1[:7])
+        return {name: _exact_fresh(h1), name.replace(".json", "_again.json"): _exact_fresh(h1)}
+
+    r = _held(repo, copies)
+    assert r["kinds"]["repro-fresh"]["attempts_in_strongest_class"] == 2  # D216 counts files
+    assert not r["claims"]["repeated-agree"]["true"]
+    assert r["claims"]["repeated-agree"]["why"].startswith("one-attempt")
+
+
+@pytest.mark.parametrize("quiet, said", [(True, []), (False, ["validate ran beside it"])])
+def test_the_load_a_report_began_under_is_printed_and_judged_by_its_own_rule(repo, quiet, said):
+    def one(h1: str) -> dict:
+        body = _exact_fresh(h1)
+        body["load"] |= {"quiet_at_start": quiet, "before": [0.5 if quiet else 11.0, 1.0, 1.0]}
+        body["disclosed"] = said
+        return {FRESH.format(h1[:7]): body}
+
+    r = _held(repo, one)
+    assert r["claims"]["load-disclosed"]["true"]
+    assert r["claims"]["quiet-start"]["true"] is quiet
+    assert r["claims"]["held"]["true"]  # a busy machine takes nothing from `held`
+    text = "\n".join(ec.lines(r))
+    assert ("not quiet at the start" in text) is (not quiet)
+    for sentence in said:
+        assert f"said of the machine, and shown by nothing: {sentence}" in text
+
+
+def test_a_report_whose_system_gave_no_load_is_disclosed_as_untold_and_not_as_quiet(repo):
+    def one(h1: str) -> dict:
+        body = _exact_fresh(h1)
+        body["load"] |= {"quiet_at_start": None}
+        return {FRESH.format(h1[:7]): body}
+
+    r = _held(repo, one)
+    assert r["claims"]["load-disclosed"]["true"] and not r["claims"]["quiet-start"]["true"]
+    assert r["claims"]["quiet-start"]["why"].startswith("not told")
+
+
+# The note of the runs: what is said, quiet, the dataset step, and the repeats (D249) ------
+
+
+def _measured(repo: Path, wrote: list, seconds: list[float]):
+    """A stand-in for the clone that writes a report as D249's script does."""
+
+    def run(cmd: list[str], cwd: Path) -> int:
+        wrote.append(cmd)
+        out = Path(cmd[cmd.index("--report") + 1])
+        head = _git(repo, "rev-parse", "HEAD")
+        body = _exact_fresh(head, seconds[len(wrote) - 1])
+        if "--steps" not in cmd:
+            body["steps"] = body["steps"][:-1]
+            body["scope"], body["not_requested"] = ["install", "test"], ["dataset"]
+        body["disclosed"] = [cmd[i + 1] for i, a in enumerate(cmd) if a == "--disclose"]
+        out.write_text(json.dumps(body) + "\n")
+        return 0
+
+    return run
+
+
+QUIET = {"loadavg": [0.1, 0.1, 0.1], "cpus": 8, "quiet": True}
+BUSY = {"loadavg": [11.0, 9.0, 8.0], "cpus": 8, "quiet": False}
+
+
+def test_what_is_said_of_the_machine_reaches_the_report_and_the_load_reaches_the_note(at_holder):
+    repo, wrote = at_holder["repo"], []
+    args = dict(runner=_measured(repo, wrote, [10.0]), say=lambda _: None, load=lambda: BUSY)
+    assert ev.run(repo, "repro-fresh", disclose=("validate is running",), **args) == 0
+    assert wrote[0][wrote[0].index("--disclose") + 1] == "validate is running"
+    (attempt,) = json.loads(ev.ledger_path(repo).read_text())["kinds"]["repro-fresh"]["attempts"]
+    assert attempt["disclosed"] == ["validate is running"]
+    assert attempt["load_at_each_start"] == [BUSY] and attempt["load_at_end"] == BUSY
+    assert json.loads(Path(attempt["file"]).read_text())["disclosed"] == ["validate is running"]
+
+
+def test_a_kind_begun_while_another_is_running_is_said_without_being_asked(at_holder):
+    repo, wrote = at_holder["repo"], []
+    ledger = ev.Ledger.open(repo)
+    ledger.attempts("rig-smoke").append({"n": 1, "state": "running", "pid": os.getpid()})
+    ledger.attempts("dataset-profile").append({"n": 1, "state": "running", "pid": 2**22 + 7})
+    ledger.save()
+    args = dict(runner=_measured(repo, wrote, [10.0]), say=lambda _: None, load=lambda: QUIET)
+    assert ev.run(repo, "repro-fresh", **args) == 0
+    said = [wrote[0][i + 1] for i, a in enumerate(wrote[0]) if a == "--disclose"]
+    # The attempt a live process is running is named; one whose process is gone is not.
+    assert len(said) == 1 and "attempt 1 of rig-smoke was running" in said[0]
+
+
+def test_require_quiet_starts_nothing_and_writes_no_attempt_on_a_busy_machine(at_holder):
+    repo, wrote, said = at_holder["repo"], [], []
+    args = dict(runner=_measured(repo, wrote, [10.0]), say=said.append, require_quiet=True)
+    assert ev.run(repo, "repro-fresh", load=lambda: BUSY, **args) == 4
+    assert wrote == [] and not ev.ledger_path(repo).exists()
+    assert "No attempt is written" in said[-1]
+    assert ev.run(repo, "repro-fresh", load=lambda: QUIET, **args) == 0 and len(wrote) == 1
+
+
+def test_collect_can_require_the_dataset_step_of_the_report_it_copies(at_holder):
+    repo, wrote, said = at_holder["repo"], [], []
+    args = dict(runner=_measured(repo, wrote, [10.0, 20.0]), say=lambda _: None, load=lambda: QUIET)
+    assert ev.run(repo, "repro-fresh", **args) == 0
+    assert ev.collect(repo, say=said.append, require_dataset_step=True) == 1
+    assert any("was not asked for `dataset`" in line and "exit 1" in line for line in said)
+    name = FRESH.format(at_holder["H1"][:7])
+    (repo / name).unlink()
+    assert ev.run(repo, "repro-fresh", again=True, with_dataset=True, **args) == 0
+    said.clear()
+    ev.collect(repo, say=said.append, require_dataset_step=True)
+    assert not any("`dataset`" in line for line in said)
+    assert json.loads((repo / name).read_text())["scope"][-1] == "dataset"
+
+
+def test_collect_with_repeats_copies_every_attempt_that_passed_and_compares_them(at_holder):
+    repo, wrote, said = at_holder["repo"], [], []
+    args = dict(runner=_measured(repo, wrote, [10.0, 40.0]), say=lambda _: None, load=lambda: QUIET)
+    assert ev.run(repo, "repro-fresh", with_dataset=True, **args) == 0
+    assert ev.run(repo, "repro-fresh", with_dataset=True, again=True, **args) == 0
+    ev.collect(repo, say=said.append, repeats=True)
+    last = repo / FRESH.format(at_holder["H1"][:7])
+    first = ev.repeat_path(repo, at_holder["H1"][:7], 1)
+    assert last.is_file() and first.is_file() and first.name.endswith("_attempt1.json")
+    assert json.loads(first.read_text())["steps"][0]["seconds"] == 10.0
+    assert json.loads(last.read_text())["steps"][0]["seconds"] == 40.0
+    # The second file is a record of its kind by its name, and `commit` may carry it.
+    rel = str(first.relative_to(repo))
+    assert ev.path_class(rel) and fnmatchcase(rel, ev.KINDS["repro-fresh"]["pattern"])
+    text = "\n".join(said)
+    assert "ended before the last and passed" in text and "repeat: AGREE" in text
+    assert "not copied, and to be said" not in text
+
+
+def test_without_repeats_the_earlier_attempt_is_named_and_not_copied_as_before(at_holder):
+    repo, wrote, said = at_holder["repo"], [], []
+    args = dict(runner=_measured(repo, wrote, [10.0, 40.0]), say=lambda _: None, load=lambda: QUIET)
+    assert ev.run(repo, "repro-fresh", **args) == 0
+    assert ev.run(repo, "repro-fresh", again=True, **args) == 0
+    ev.collect(repo, say=said.append)
+    assert not ev.repeat_path(repo, at_holder["H1"][:7], 1).exists()
+    assert any("not copied, and to be said" in line and "attempt 1" in line for line in said)
