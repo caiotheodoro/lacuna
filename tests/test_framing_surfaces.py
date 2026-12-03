@@ -152,6 +152,236 @@ def test_llms_txt_names_the_later_pages_and_which_to_read():
     assert "D208" not in tex and "D209" not in tex
 
 
+# --- D222 and D223 are later again, and D223 answers a line the README called open -------
+
+LATEST = ("docs/TWO-LIST-ALT-DEPENDENCE.md", "docs/STUDY5-DISPERSION-LAW.md")
+ALT_DEP = ROOT / "artifacts" / "robustness" / "two-list-alt-dependence.json"
+LAW = ROOT / "artifacts" / "robustness" / "study5-dispersion-law.json"
+OTHERS = ("hyper_exact", "hyper_midp", "bayes_uniform", "bayes_jeffreys")
+# Words that would say more than D223's page does. The page gives a reason for one rig and
+# lists what it leaves unidentified; none of these may be said of it on a surface.
+OVERSTATED = (
+    "is explained by",
+    "fully explained",
+    "is now explained",
+    "explains the dispersion",
+    "is identified",
+    "identifies the",
+    "is justified",
+    "justifies the",
+    "corrects the",
+    "is corrected",
+    "proves",
+    "confirms",
+    "is caused by",
+    "the cause of",
+    "estimates the variance",
+    "resolved",
+)
+
+
+def _no_figure(item: str, *entries: str) -> bool:
+    for entry in entries:
+        item = item.replace(entry, "")
+    return re.findall(r"\d+\.\d+|\b\d{2,}\b", item.replace("95%", "")) == []
+
+
+def _says_no_more(item: str) -> list[str]:
+    low = item.lower()
+    return [w for w in OVERSTATED if w in low]
+
+
+def test_the_readme_no_longer_leaves_the_dispersion_as_only_not_explained():
+    """D224's item said why the dispersion is above one "is stated there as not
+    explained", true of the page it names. D223, merged in the same wave, gives part of a
+    reason, and only a row of the table of commands named its page (the wave-10 review's
+    third point). The item now sends the reader on, and the item it sends to is the next."""
+    readme = (ROOT / "README.md").read_text()
+    item = _bullet(readme, "- **Blocks, bursts and a class both lists lose;")
+    assert "is stated there as not explained; a page later than that one gives part" in item
+    assert "(the next item)" in item
+    after = readme.split("- **Blocks, bursts and a class both lists lose;", 1)[1]
+    nxt = after.split("\n\n", 1)[1]
+    assert nxt.startswith("- **Why the dispersion is above one in every scored run:")
+    # the line the earlier page left is on that page still, unedited
+    blocks = (ROOT / "docs" / "TWO-LIST-BLOCKS-MNAR.md").read_text()
+    assert "- Not explained here: the recorded dispersion is above 1 in" in blocks
+    # and the later page says it answers that line
+    law = (ROOT / "docs" / "STUDY5-DISPERSION-LAW.md").read_text()
+    assert "`docs/TWO-LIST-BLOCKS-MNAR.md` (D209) left one line as not explained" in law
+    # nowhere does the README call the matter not explained without the pointer
+    flat = " ".join(readme.split())
+    assert flat.count("stated there as not explained") == 1
+
+
+def test_the_readme_item_on_the_dispersion_is_the_artifacts_and_claims_no_identification():
+    readme = (ROOT / "README.md").read_text()
+    item = _bullet(readme, "- **Why the dispersion is above one in every scored run:")
+    assert "part of a reason, for this rig" in item
+    assert "Post hoc, no criterion" in item and "`docs/STUDY5-DISPERSION-LAW.md` (D223)" in item
+    assert "This is an account and not an identification" in item
+    assert "no estimator, table or verdict changes" in item
+    assert _no_figure(item, "D223") and _says_no_more(item) == []
+    art = json.loads(LAW.read_text())
+    val, rec, law, ladder = art["validation"], art["record"], art["law"], art["ladder"]
+    # "above one in every scored run" of the primary condition, and not of the control
+    s1 = rec["dispersion_by_condition"]["s1"]
+    s0 = rec["dispersion_by_condition"]["s0"]
+    assert s1["dispersion_above_1"] == s1["runs"] and s0["dispersion_above_1"] < s0["runs"]
+    # "held to the sealed record in the control and primary conditions; the third
+    # condition's runs are not reproduced"
+    for cond in ("s0", "s1"):
+        v = val[cond]
+        assert v["runs_whose_count_of_actions_is_the_plans"] == v["runs"]
+        assert v["runs_whose_shown_by_op_is_the_plans"] == v["runs"]
+    assert val["s2"]["runs_whose_count_of_actions_is_the_plans"] == 0
+    # "a burst puts the dispersion above one at nearly every place it could start":
+    # nearly, not every
+    disp = law["dispersion"]
+    share = disp["starts_with_dispersion_above_1"] / disp["starts"]
+    assert 0.99 < share < 1.0
+    assert disp["runs_with_dispersion_above_1_at_every_start"] < law["runs"]
+    # "the same counts lost one action at a time leave it where the queue alone has it"
+    queue = ladder["no_loss"]["dispersion_median"]
+    singly = ladder["one_action_at_a_time"]["dispersion_median"]
+    burst = ladder["one_burst"]["dispersion_median"]
+    assert abs(singly - queue) < 0.1 * (burst - max(singly, queue))
+    # "how alike ... actions due close together are, which in these plans is little"
+    lo, mid, hi = law["statistic"]["weighted_autocorrelation_quartiles"]
+    assert lo < 0.0 < hi and max(abs(lo), abs(mid), abs(hi)) < 0.5
+    # "the two figures do not contradict each other": the record's mean square is inside
+    # what the burst gives, and the two do not move together across runs
+    assert abs(law["statistic"]["recorded_less_expected_in_standard_deviations"]) < 2.0
+    key = "rank_correlation_of_the_mean_over_starts_with_the_mean_square_of_the_statistic"
+    assert abs(disp[key]) < 0.2
+    # each thing the item says stays open is said on the page, which is the script's
+    page = " ".join((ROOT / "docs" / "STUDY5-DISPERSION-LAW.md").read_text().split())
+    assert "## Unidentified" in page
+    for said in (
+        "The two are not told apart here",
+        "is not what a uniform start gives (0) and is not explained",
+        "the choice among placings was made on the fit",
+        "An audit has none of these for the lost actions",
+        "The dispersion is not an estimate of the variance of the two-list count",
+        "a widening that happened to be enough",
+        "No interval scaled by the statistic's mean square is built or scored",
+        "`s2` is not reproduced by this plan",
+    ):
+        assert said in page, said
+    assert rec["statistic_between_the_lists"]["mean"] != 0.0
+    assert law["placing_of_the_actions_one_log_lost"] == "spans_before_access_after"
+    assert len(art["replay"]["placings"]) == 3
+
+
+def test_the_readme_item_on_the_other_intervals_under_dependence_is_the_artifacts():
+    readme = (ROOT / "README.md").read_text()
+    item = _bullet(readme, "- **Those other intervals where the two lists depend on each other.")
+    assert "Post hoc, no criterion" in item and "`docs/TWO-LIST-ALT-DEPENDENCE.md` (D222)" in item
+    assert "None is adopted, no table or verdict changes" in item
+    assert _no_figure(item, "D222") and _says_no_more(item) == []
+    # what it says the earlier page says is on that page, unedited
+    earlier = (ROOT / "docs" / "TWO-LIST-ALT-INTERVALS.md").read_text()
+    assert "## What this does not show" in earlier
+    assert "- Anything where the two lists depend on each other." in earlier
+    art = json.loads(ALT_DEP.read_text())
+    summary = art["summary"]
+    worlds = summary["dependent_worlds"]
+    # "an odds ratio between the lists at three true counts, and the simulator's dependent
+    # scenarios"
+    assert len(art["ladder"]) == 3 and len(art["sim"]) >= 1
+    # "Each of the four is under nominal in some ... though in fewer of them than the
+    # profile interval is; the inverted test is among them"
+    for name in OTHERS:
+        assert 0 < summary["below_nominal"][name] < summary["below_nominal"]["profile"], name
+    assert summary["below_nominal"]["profile"] <= worlds
+    # "at a factor that differs by world, and in some worlds at no factor of the grid"
+    assert 0 < summary["no_phi_of_the_grid_at_nominal"] < worlds
+    factors = set()
+    for rung in art["ladder"]:
+        factors |= set(rung["summary"]["profile_scaled"]["smallest_phi_by_psi"].values())
+    assert len(factors - {None}) > 1
+    # "`union_bound` covers in every one of them"
+    assert summary["union_bound_lowest_coverage"] == 1.0
+    # after the item it follows, before the one on blocks
+    first = readme.index("- **Other two-list intervals, tried and not adopted.**")
+    here = readme.index("- **Those other intervals where the two lists depend")
+    assert first < here < readme.index("- **Blocks, bursts and a class both lists lose;")
+
+
+def test_llms_txt_names_the_latest_pages_and_claims_no_identification():
+    text = (ROOT / "llms.txt").read_text()
+    item = _bullet(text, "- [docs/TWO-LIST-ALT-DEPENDENCE.md]")
+    for page in LATEST:
+        assert f"]({page})" in item and (ROOT / page).exists()
+    assert "post hoc and later again" in item and "none adopted" in item
+    assert "part of a reason, for one rig" in item
+    assert "an account and not an identification" in item
+    assert "lists what stays unidentified" in item and "read the later one" in item
+    assert _no_figure(item) and _says_no_more(item) == []
+    # in the index after the line on the pages these two follow
+    assert text.index("- [docs/TWO-LIST-ALT-INTERVALS.md]") < text.index(
+        "- [docs/TWO-LIST-ALT-DEPENDENCE.md]"
+    )
+    # "The paper says neither": the paper's source names neither entry nor either page
+    assert item.endswith("The paper says neither.")
+    tex = (ROOT / "paper" / "lacuna-v1.tex").read_text()
+    for word in ("D222", "D223", "ALT-DEPENDENCE", "DISPERSION-LAW", "dispersion-law"):
+        assert word not in tex, word
+    # and how to read it is under how to read the results, beside the nominal level
+    how = text.split("## How to read the results", 1)[1].split("\n## ", 1)[0]
+    rule = _bullet(how, "- Study 5's dispersion is not explained away")
+    assert "Post hoc, with no criterion" in rule and "`docs/STUDY5-DISPERSION-LAW.md`" in rule
+    assert "is not a measure of dependence between the lists" in rule
+    assert "not an estimate of the variance of the two-list count" in rule
+    assert "lists what stays unidentified" in rule and "on one rig" in rule
+    assert "Do not write that the widening is justified, identified or corrected by it." in rule
+    assert _no_figure(rule)
+    said = rule.replace("justified, identified or corrected by it", "")
+    assert _says_no_more(said) == []
+    assert how.index("- Study 5's interval is not a nominal 95% interval") < how.index(
+        "- Study 5's dispersion is not explained away"
+    )
+
+
+def test_the_surfaces_and_the_pages_carry_the_same_entries():
+    """A pointer is to a page that says it is of the entry named, and the table of commands
+    and the decisions name the same pair."""
+    readme = (ROOT / "README.md").read_text()
+    decisions = (ROOT / "docs" / "DECISIONS.md").read_text()
+    for page, entry, target in (
+        (LATEST[0], "D222", "make two-list-alt-dependence-check"),
+        (LATEST[1], "D223", "make study5-dispersion-law-check"),
+    ):
+        head = "\n".join((ROOT / page).read_text().splitlines()[:6])
+        assert entry in head and "Post hoc" in head and "do not edit" in head
+        assert f"\n**{entry}. " in decisions
+        row = next(x for x in readme.splitlines() if x.startswith(f"| `{target}` |"))
+        assert f"`{page}`" in row and entry in row and "post hoc" in row
+    makefile = (ROOT / "Makefile").read_text()
+    assert "two-list-alt-dependence-check:" in makefile
+    assert "study5-dispersion-law-check:" in makefile
+
+
+def test_a_surface_that_overstates_the_account_would_fail():
+    """The checks above fire on a changed copy: each sentence here is one a hurried edit
+    could write, and each is refused."""
+    readme = (ROOT / "README.md").read_text()
+    item = _bullet(readme, "- **Why the dispersion is above one in every scored run:")
+    assert _says_no_more(item) == []
+    for worse in (
+        item.replace(
+            "This is an account and not an identification", "The dispersion is identified"
+        ),
+        item + " The burst is the cause of the dispersion.",
+        item + " The widening is justified by it.",
+        item + " The dispersion estimates the variance of the count.",
+        item + " This is now explained.",
+    ):
+        assert _says_no_more(worse) != [], worse[-80:]
+    assert not _no_figure(item + " The median is 1.7358.", "D223")
+    assert not _no_figure(item + " In 277 of the runs.", "D223")
+
+
 # --- a table a reader sees is a table ----------------------------------------------------
 
 
