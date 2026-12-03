@@ -529,6 +529,26 @@ a note, the same run is recorded from the host with
 `make post-holder-record RUN="<id>" CARRIED=1` while the host serves it; the note only
 removes the dependence on the host's retention and on someone remembering the id.
 
+### Notes: who keeps them and whether the ref is sent (D227)
+
+A note lives in the clone that made it. The wave-10 tip's note was in one clone, and a
+fresh clone had none. `docs/POST-HOLDER-NOTES-POLICY.md` lays out the four choices for the
+owner, what a send of the ref would do, how a run is carried, and what the last link
+still cannot have. `scripts/post_holder_notes.py` holds to it:
+
+- **`make post-holder-notes-policy`.** The choices, the default and the owner's choice.
+  The default sends nothing. The ref may be sent only if the owner sets `send-ref`.
+- **`make post-holder-notes-status`** (`REQUIRE=1` to fail while a run is due). The notes
+  of this clone and every last link the tree does not record, with the step that pays it.
+- **`make post-holder-notes-export RUN="<id>" OUT="<path>"`** and
+  **`make post-holder-notes-import FILE="<path>"`.** The note as a file kept beside the
+  report, outside every working copy, and attached in the clone that does the next
+  release. Every change of the file is refused.
+- **`make post-holder-notes-remote`**, **`make post-holder-notes-send-plan`**,
+  **`make post-holder-notes-trigger-check`.** What the remote has, what stops a send or
+  the one command for a person to run, and, after a send, whether the host started a run
+  at a commit of the ref. The script runs no send.
+
 `make dataset` ends in `scripts/publish_dataset.py --dry-run`, which runs the dataset
 tests, the validator and the privacy scan itself, lists every file that would go up, and
 exits 1 if a real upload would refuse (a card not built from a clean HEAD).
