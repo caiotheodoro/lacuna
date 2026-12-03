@@ -1,0 +1,29 @@
+diff --git a/.zenodo.json b/.zenodo.json
+--- a/.zenodo.json
++++ b/.zenodo.json
+@@ -45,6 +45,12 @@
+       "identifier": "https://caio.theodoro.dev/blog/lacuna-counting-what-no-log-saw",
+       "resource_type": "other",
+       "scheme": "url"
++    },
++    {
++      "relation": "isNewVersionOf",
++      "identifier": "arXiv:2611.41784",
++      "resource_type": "publication-preprint",
++      "scheme": "arxiv"
+     },
+     {
+       "relation": "cites",
+diff --git a/CITATION.cff b/CITATION.cff
+--- a/CITATION.cff
++++ b/CITATION.cff
+@@ -31,6 +31,9 @@
+   - type: doi
+     value: 10.5281/zenodo.24484013
+     description: "paper-v2.1, the version deposited before paper-v2.2."
++  - type: other
++    value: "arXiv:2611.41784"
++    description: "The record on arXiv, version v1, whose comment names paper-v2.2: an earlier text than paper-v2.3-draft."
+ license: CC-BY-4.0
+ repository-code: "https://github.com/caiotheodoro/lacuna"
+ url: "https://doi.org/10.5281/zenodo.24453637"
