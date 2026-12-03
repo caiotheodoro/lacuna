@@ -98,17 +98,17 @@ Files of the copy that differ from the tree at the end:
 | `MEASUREMENT_CARD.json` | 0, 102 | 53018 to 56387 | 0, 102 | 53018 to 56387 |
 | `artifacts/robustness/two-list-profile-peak-audit.json` | 1, 1 | 29064 to 29064 | 2, 6 | 29064 to 29172 |
 | `docs/DATASET-CAVEATS.md` | 1, 1 | 7675 to 7675 | 1, 1 | 7675 to 7675 |
-| `docs/STATISTICAL-CLAIM-AUDIT.md` | 1, 1 | 11122 to 11124 | 1, 1 | 11122 to 11124 |
+| `docs/STATISTICAL-CLAIM-AUDIT.md` | 1, 1 | 12176 to 12178 | 1, 1 | 12176 to 12178 |
 | `scripts/make_card.py` | 0, 5 | 55830 to 56138 | 0, 5 | 55830 to 56138 |
 | `scripts/two_list_profile_peak_audit.py` | same | same | 1, 35 | 53139 to 54756 |
-| `tests/fixtures/repro/statistical_claim_audit.json` | 12, 12 | 26204 to 26194 | 13, 13 | 26204 to 26195 |
+| `tests/fixtures/repro/statistical_claim_audit.json` | 13, 13 | 26909 to 26899 | 14, 14 | 26909 to 26900 |
 | `tests/fixtures/repro/two_list_peak_audits_held.json` | 1, 1 | 174984 to 174984 | 1, 1 | 174984 to 174984 |
 
 `README.md` is absent from that table when the block D243 generates in it comes out as it is; it differs in the copy: no.
 
 ## 4. What D243's record says once written again
 
-- Leaves that differ: 12; other than hashes: `printed_from_d183/by_surface/card/names_every_floor_row`, `printed_from_d183/by_surface/card/names_union_bound_in_the_same_item`, `printed_from_d183/rows/10/surface_names_union_bound_in_the_same_item`, `printed_from_d183/rows/11/surface_names_union_bound_in_the_same_item`, `printed_from_d183/rows/12/surface_names_union_bound_in_the_same_item`, `printed_from_d183/rows/13/surface_names_union_bound_in_the_same_item`, `printed_from_d183/rows/14/surface_names_union_bound_in_the_same_item`, `printed_from_d183/rows/15/surface_names_union_bound_in_the_same_item`, `printed_from_d183/rows/8/surface_names_union_bound_in_the_same_item`, `printed_from_d183/rows/9/surface_names_union_bound_in_the_same_item`.
+- Leaves that differ: 13; other than hashes: `printed_from_d183/by_surface/card/names_every_floor_row`, `printed_from_d183/by_surface/card/names_union_bound_in_the_same_item`, `printed_from_d183/rows/10/surface_names_union_bound_in_the_same_item`, `printed_from_d183/rows/11/surface_names_union_bound_in_the_same_item`, `printed_from_d183/rows/12/surface_names_union_bound_in_the_same_item`, `printed_from_d183/rows/13/surface_names_union_bound_in_the_same_item`, `printed_from_d183/rows/14/surface_names_union_bound_in_the_same_item`, `printed_from_d183/rows/15/surface_names_union_bound_in_the_same_item`, `printed_from_d183/rows/8/surface_names_union_bound_in_the_same_item`, `printed_from_d183/rows/9/surface_names_union_bound_in_the_same_item`.
 - It then says the card names `union_bound` in the item: yes; all three floor rows: yes.
 - Two sentences are typed in `scripts/statistical_claim_audit.py` and are not made from the record. With the block in the card each would be false, and each is still printed after the script is run again:
 
@@ -137,12 +137,12 @@ Route N's edit of `scripts/two_list_profile_peak_audit.py`, in the copy: 1 lines
 Every tracked file was read for the sha256 of another tracked file (this script's own record left out). A file that holds a hash is written again when the hash moves, and then its own hash moves. Followed from the card, round by round, until nothing new is reached:
 
 - As the tree is:
-  - round 1: `artifacts/robustness/two-list-profile-peak-audit.json`, `docs/CARD-FLOOR-BLOCK-CONSEQUENCES.md`, `tests/fixtures/repro/statistical_claim_audit.json`
+  - round 1: `artifacts/robustness/two-list-profile-peak-audit.json`, `docs/CARD-FLOOR-BLOCK-CONSEQUENCES.md`, `tests/fixtures/repro/statistical_claim_audit.json`, `tests/fixtures/repro/two_list_profile_peak_full_check.json`
   - round 2: `docs/DATASET-CAVEATS.md`, `tests/fixtures/dataset_upload/readiness.json`, `tests/fixtures/repro/two_list_peak_audits_held.json`
   - round 3: `artifacts/dataset_card/dry-run.json`, `artifacts/release/manifest.json`
   - round 4: `artifacts/release/rehearsal.json`
 - With D234's record not holding the card's hash:
-  - round 1: `docs/CARD-FLOOR-BLOCK-CONSEQUENCES.md`, `tests/fixtures/repro/statistical_claim_audit.json`
+  - round 1: `docs/CARD-FLOOR-BLOCK-CONSEQUENCES.md`, `tests/fixtures/repro/statistical_claim_audit.json`, `tests/fixtures/repro/two_list_profile_peak_full_check.json`
 
 The first list is what a change of the card costs on route R every time, and on route N once, when the record's leaf is replaced. The second is what a later change of the card costs on route N. `docs/DATASET-CAVEATS.md` ships in the dataset, so a list that holds it means a dataset whose bytes differ, with the dry-run record, the upload-readiness record and the release manifest made again after it. Those three were not made again in the copy: each builds the dataset or is a holder's.
 

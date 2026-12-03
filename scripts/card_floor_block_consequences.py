@@ -432,15 +432,17 @@ def dependents(tree: Path) -> dict:
     """What holds D234's record or the card and takes seconds, written again by its own
     script. D245's record is tens of minutes whole: its one leaf is written here."""
     how = {}
+    # D245's leaf before D243's record: since D257 D243's script pins D245's record, and
+    # made in the other order its own check calls it stale (the integration's entry, D259).
+    d = json.loads((tree / HELD).read_text())
+    d["pinned"][D234] = sha(tree / D234)
+    write_json(tree / HELD, d)
     for rel, args in ((CAVEATS, [CAVEATS_SCRIPT]), (CLAIMS, [CLAIMS_SCRIPT])):
         r = _run(tree, args)
         if r.returncode != 0:
             raise Refused(f"{args[0]} failed in the copy: {(r.stderr or r.stdout)[-400:]}")
         how[rel] = f"written again by `{args[0]}`"
     how[CLAIMS_PAGE] = how[README] = how[CLAIMS]
-    d = json.loads((tree / HELD).read_text())
-    d["pinned"][D234] = sha(tree / D234)
-    write_json(tree / HELD, d)
     how[HELD] = "one leaf written here (the hash of D234's record); not made again"
     return how
 

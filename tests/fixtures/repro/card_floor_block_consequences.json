@@ -7,9 +7,9 @@
   "artifacts/robustness/two-list-exact-peak-audit.json": "d6ca3ef2e59fb548be9184e9f65c3f8f0918f065a2c8907a37e99832160c8bb6",
   "artifacts/robustness/two-list-profile-peak-audit.json": "cd9d97a3798b56f9ad0fee08d0a64d57904f072ab6bcc24702959fe2ddb68b5c",
   "scripts/two_list_profile_peak_audit.py": "a9bc0cf999522026ee81868876f4eaec48653533303140a9df000c94ce7164fd",
-  "tests/fixtures/repro/statistical_claim_audit.json": "7cb9815e97ff7e3bf1e4b44cc095c82719cbfd25c4bc85abeaad2e562bdbb2b3",
-  "scripts/statistical_claim_audit.py": "17596f56acd101638535f57137b405f20fad6fdaeb5f37d6a8004542eb7dcc99",
-  "docs/STATISTICAL-CLAIM-AUDIT.md": "ccdb2e90cc0238d534e66ca758041b8009f851a7a90c30bfa22a7ac4a9405a74",
+  "tests/fixtures/repro/statistical_claim_audit.json": "c9294e5f05a2a57c14361e3ecb16debd4f75583daa9047bc6e463130798d23e6",
+  "scripts/statistical_claim_audit.py": "878a56d8953efee0c015db7e9b476b21ed3c0dda03ac4efb45792eddf057785a",
+  "docs/STATISTICAL-CLAIM-AUDIT.md": "61e11d0a965653fb41605144610d3efefa6cf53b6adf67424b14bdd3737a9dfa",
   "docs/DATASET-CAVEATS.md": "6d3d0231446714000f74975a7e729c3e7da20dc8add23ba240b653c4fc7d3f61",
   "scripts/dataset_card_caveats.py": "62afe2354ba13aa9a384522526e8160949137784515b8d5e1ec6030c1c8c451a",
   "tests/fixtures/repro/two_list_peak_audits_held.json": "1a4d7e030d45d966ac3244e8beda36466ee316e9472115365c246b2520ff13ca",
@@ -404,12 +404,12 @@
     "sha256_after": "e30b04a7198400aabda21e1dd00606ef3a649ec1bfa53d331c21eff25c95fab9"
    },
    "docs/STATISTICAL-CLAIM-AUDIT.md": {
-    "bytes_before": 11122,
-    "bytes_after": 11124,
+    "bytes_before": 12176,
+    "bytes_after": 12178,
     "lines_removed": 1,
     "lines_added": 1,
-    "sha256_before": "ccdb2e90cc0238d534e66ca758041b8009f851a7a90c30bfa22a7ac4a9405a74",
-    "sha256_after": "c257739de802749ae1e40bad36cfdb9f7f1cefcc2f96759c75b99885cd6387a3"
+    "sha256_before": "61e11d0a965653fb41605144610d3efefa6cf53b6adf67424b14bdd3737a9dfa",
+    "sha256_after": "385331b61890da386737f2ed678ff9571ca5b9802933e4d3ed2bdb7a861ccd1c"
    },
    "scripts/make_card.py": {
     "bytes_before": 55830,
@@ -417,15 +417,15 @@
     "lines_removed": 0,
     "lines_added": 5,
     "sha256_before": "706b2f3431c344a54c2f6f37da36f336a68a7463caaca9c525f744aab6f6a50e",
-    "sha256_after": "e31b1b66b5be13a363c47939562ec433fb718f529110fc55eaff675cb0c0b8a0"
+    "sha256_after": "1771fc37a44e774031d192df0402cb49b508b6c25d2df3844e86f43eb9e64a8c"
    },
    "tests/fixtures/repro/statistical_claim_audit.json": {
-    "bytes_before": 26204,
-    "bytes_after": 26194,
-    "lines_removed": 12,
-    "lines_added": 12,
-    "sha256_before": "7cb9815e97ff7e3bf1e4b44cc095c82719cbfd25c4bc85abeaad2e562bdbb2b3",
-    "sha256_after": "afc7332d83d34c17d96fbb0efe5902ff2687c65a11a541ffa1cb95b332885ef2"
+    "bytes_before": 26909,
+    "bytes_after": 26899,
+    "lines_removed": 13,
+    "lines_added": 13,
+    "sha256_before": "c9294e5f05a2a57c14361e3ecb16debd4f75583daa9047bc6e463130798d23e6",
+    "sha256_after": "be868f0f9ccf2d97539e6829a22d0b9726485820cff463619deb86f66de0a417"
    },
    "tests/fixtures/repro/two_list_peak_audits_held.json": {
     "bytes_before": 174984,
@@ -595,12 +595,12 @@
     "sha256_after": "644353c6084ca70fb3fcb01c366b54fc478c92d9cb366460b54c73922d511a9f"
    },
    "docs/STATISTICAL-CLAIM-AUDIT.md": {
-    "bytes_before": 11122,
-    "bytes_after": 11124,
+    "bytes_before": 12176,
+    "bytes_after": 12178,
     "lines_removed": 1,
     "lines_added": 1,
-    "sha256_before": "ccdb2e90cc0238d534e66ca758041b8009f851a7a90c30bfa22a7ac4a9405a74",
-    "sha256_after": "c257739de802749ae1e40bad36cfdb9f7f1cefcc2f96759c75b99885cd6387a3"
+    "sha256_before": "61e11d0a965653fb41605144610d3efefa6cf53b6adf67424b14bdd3737a9dfa",
+    "sha256_after": "385331b61890da386737f2ed678ff9571ca5b9802933e4d3ed2bdb7a861ccd1c"
    },
    "scripts/make_card.py": {
     "bytes_before": 55830,
@@ -608,7 +608,7 @@
     "lines_removed": 0,
     "lines_added": 5,
     "sha256_before": "706b2f3431c344a54c2f6f37da36f336a68a7463caaca9c525f744aab6f6a50e",
-    "sha256_after": "e31b1b66b5be13a363c47939562ec433fb718f529110fc55eaff675cb0c0b8a0"
+    "sha256_after": "1771fc37a44e774031d192df0402cb49b508b6c25d2df3844e86f43eb9e64a8c"
    },
    "scripts/two_list_profile_peak_audit.py": {
     "bytes_before": 53139,
@@ -619,12 +619,12 @@
     "sha256_after": "4eabbd350c4b304459e2a681d7d19c500de59f2f8c8314ba2f534c0e7b72dea8"
    },
    "tests/fixtures/repro/statistical_claim_audit.json": {
-    "bytes_before": 26204,
-    "bytes_after": 26195,
-    "lines_removed": 13,
-    "lines_added": 13,
-    "sha256_before": "7cb9815e97ff7e3bf1e4b44cc095c82719cbfd25c4bc85abeaad2e562bdbb2b3",
-    "sha256_after": "bc11bec6e83cb0a19ecaf7223fe8440678cf6c26e7e37b30e9f707f12f688858"
+    "bytes_before": 26909,
+    "bytes_after": 26900,
+    "lines_removed": 14,
+    "lines_added": 14,
+    "sha256_before": "c9294e5f05a2a57c14361e3ecb16debd4f75583daa9047bc6e463130798d23e6",
+    "sha256_after": "ed47d0144522f0494f1f593c4be80ec398265de543fd4ca6609ba16439335b15"
    },
    "tests/fixtures/repro/two_list_peak_audits_held.json": {
     "bytes_before": 174984,
@@ -665,6 +665,10 @@
    "pinned/artifacts/robustness/two-list-profile-peak-audit.json": {
     "on_file": "cd9d97a3798b56f9ad0fee08d0a64d57904f072ab6bcc24702959fe2ddb68b5c",
     "in_the_copy": "4859bd62037d262dc59417c27fbd7b4282ebbc30f92b85611604dfb14eb1bb51"
+   },
+   "pinned/tests/fixtures/repro/two_list_peak_audits_held.json": {
+    "on_file": "1a4d7e030d45d966ac3244e8beda36466ee316e9472115365c246b2520ff13ca",
+    "in_the_copy": "b69bbb123982f3d61d4d41142d9fb6462cce12645b43b3aee14af1d44908900c"
    },
    "printed_from_d183/by_surface/card/names_every_floor_row": {
     "on_file": false,
@@ -735,19 +739,22 @@
   "holders_of_the_card": [
    "artifacts/robustness/two-list-profile-peak-audit.json",
    "docs/CARD-FLOOR-BLOCK-CONSEQUENCES.md",
-   "tests/fixtures/repro/statistical_claim_audit.json"
+   "tests/fixtures/repro/statistical_claim_audit.json",
+   "tests/fixtures/repro/two_list_profile_peak_full_check.json"
   ],
   "holders_of_d234s_record": [
    "docs/DATASET-CAVEATS.md",
    "tests/fixtures/dataset_upload/readiness.json",
    "tests/fixtures/repro/statistical_claim_audit.json",
-   "tests/fixtures/repro/two_list_peak_audits_held.json"
+   "tests/fixtures/repro/two_list_peak_audits_held.json",
+   "tests/fixtures/repro/two_list_profile_peak_full_check.json"
   ],
   "from_the_card": [
    [
     "artifacts/robustness/two-list-profile-peak-audit.json",
     "docs/CARD-FLOOR-BLOCK-CONSEQUENCES.md",
-    "tests/fixtures/repro/statistical_claim_audit.json"
+    "tests/fixtures/repro/statistical_claim_audit.json",
+    "tests/fixtures/repro/two_list_profile_peak_full_check.json"
    ],
    [
     "docs/DATASET-CAVEATS.md",
@@ -765,7 +772,8 @@
   "from_the_card_without_d234s_pin": [
    [
     "docs/CARD-FLOOR-BLOCK-CONSEQUENCES.md",
-    "tests/fixtures/repro/statistical_claim_audit.json"
+    "tests/fixtures/repro/statistical_claim_audit.json",
+    "tests/fixtures/repro/two_list_profile_peak_full_check.json"
    ]
   ],
   "from_d234s_record": [
@@ -773,7 +781,8 @@
     "docs/DATASET-CAVEATS.md",
     "tests/fixtures/dataset_upload/readiness.json",
     "tests/fixtures/repro/statistical_claim_audit.json",
-    "tests/fixtures/repro/two_list_peak_audits_held.json"
+    "tests/fixtures/repro/two_list_peak_audits_held.json",
+    "tests/fixtures/repro/two_list_profile_peak_full_check.json"
    ],
    [
     "artifacts/dataset_card/dry-run.json",

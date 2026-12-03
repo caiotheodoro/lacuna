@@ -287,6 +287,7 @@
        "scripts/evidence_completeness.py",
        "scripts/hygiene.py",
        "scripts/paper_epoch_record.py",
+       "scripts/profile_one_share_decision.py",
        "scripts/release_bundle.py",
        "scripts/release_holder.py",
        "scripts/rig_inputs_equal.py",
@@ -308,9 +309,11 @@
        "tests/test_hygiene.py",
        "tests/test_mutations_in_validate.py",
        "tests/test_paper.py",
+       "tests/test_post_holder_carry_rehearsal.py",
        "tests/test_post_holder_chain.py",
        "tests/test_post_holder_notes.py",
        "tests/test_post_holder_record.py",
+       "tests/test_profile_one_share_decision.py",
        "tests/test_release_bundle.py",
        "tests/test_release_evidence.py",
        "tests/test_release_evidence_rehearsal.py",
@@ -318,9 +321,11 @@
        "tests/test_release_holder_prevalidate.py",
        "tests/test_release_movement.py",
        "tests/test_repro_record.py",
+       "tests/test_repro_repeat.py",
        "tests/test_rig_inputs_equal.py",
        "tests/test_rig_run_envelope.py",
-       "tests/test_study5_lock_envelope.py"
+       "tests/test_study5_lock_envelope.py",
+       "tests/test_two_list_profile_peak_full_check.py"
       ]
      },
      "remake": [
@@ -382,20 +387,28 @@
      "holders": {
       "MEASUREMENT_CARD.json": [
        "artifacts/robustness/two-list-profile-peak-audit.json",
-       "tests/fixtures/repro/statistical_claim_audit.json"
+       "docs/CARD-FLOOR-BLOCK-CONSEQUENCES.md",
+       "tests/fixtures/repro/card_floor_block_consequences.json",
+       "tests/fixtures/repro/statistical_claim_audit.json",
+       "tests/fixtures/repro/two_list_profile_peak_full_check.json"
       ],
-      "scripts/make_card.py": []
+      "scripts/make_card.py": [
+       "tests/fixtures/repro/card_floor_block_consequences.json"
+      ]
      },
      "means": "`scripts/make_card.py` writes the library's figures and the floor rows beside the block, and D234's record, which pins the card whole, is made again.",
      "name": "card_and_d234_made_again",
      "outside_the_tree": "",
      "readers": {
       "MEASUREMENT_CARD.json": [
+       "scripts/card_floor_block_consequences.py",
        "scripts/fresh_clone_repro.py",
        "scripts/make_card.py",
        "scripts/release_bundle.py",
        "scripts/statistical_claim_audit.py",
        "scripts/two_list_profile_peak_audit.py",
+       "scripts/two_list_profile_peak_full_check.py",
+       "tests/test_card_floor_block_consequences.py",
        "tests/test_paper.py",
        "tests/test_published_claims.py",
        "tests/test_release_bundle.py",
@@ -405,6 +418,7 @@
        "tests/test_two_list_profile_peak_audit.py"
       ],
       "scripts/make_card.py": [
+       "scripts/card_floor_block_consequences.py",
        "scripts/two_list_profile_peak_audit.py",
        "tests/test_published_claims.py"
       ]
@@ -436,21 +450,33 @@
      "holders": {
       "MEASUREMENT_CARD.json": [
        "artifacts/robustness/two-list-profile-peak-audit.json",
-       "tests/fixtures/repro/statistical_claim_audit.json"
+       "docs/CARD-FLOOR-BLOCK-CONSEQUENCES.md",
+       "tests/fixtures/repro/card_floor_block_consequences.json",
+       "tests/fixtures/repro/statistical_claim_audit.json",
+       "tests/fixtures/repro/two_list_profile_peak_full_check.json"
       ],
-      "scripts/make_card.py": [],
-      "scripts/two_list_profile_peak_audit.py": []
+      "scripts/make_card.py": [
+       "tests/fixtures/repro/card_floor_block_consequences.json"
+      ],
+      "scripts/two_list_profile_peak_audit.py": [
+       "tests/fixtures/repro/card_floor_block_consequences.json",
+       "tests/fixtures/repro/two_list_profile_peak_d233_vs_rebuilt_d183.json",
+       "tests/fixtures/repro/two_list_profile_peak_full_check.json"
+      ]
      },
      "means": "The same block, and `scripts/two_list_profile_peak_audit.py` pins only the cells of the card it copies.",
      "name": "card_and_pin_narrowed",
      "outside_the_tree": "",
      "readers": {
       "MEASUREMENT_CARD.json": [
+       "scripts/card_floor_block_consequences.py",
        "scripts/fresh_clone_repro.py",
        "scripts/make_card.py",
        "scripts/release_bundle.py",
        "scripts/statistical_claim_audit.py",
        "scripts/two_list_profile_peak_audit.py",
+       "scripts/two_list_profile_peak_full_check.py",
+       "tests/test_card_floor_block_consequences.py",
        "tests/test_paper.py",
        "tests/test_published_claims.py",
        "tests/test_release_bundle.py",
@@ -460,11 +486,14 @@
        "tests/test_two_list_profile_peak_audit.py"
       ],
       "scripts/make_card.py": [
+       "scripts/card_floor_block_consequences.py",
        "scripts/two_list_profile_peak_audit.py",
        "tests/test_published_claims.py"
       ],
       "scripts/two_list_profile_peak_audit.py": [
+       "scripts/card_floor_block_consequences.py",
        "scripts/two_list_peak_audits_held.py",
+       "scripts/two_list_profile_peak_full_check.py",
        "tests/test_two_list_profile_peak_audit.py"
       ]
      },
@@ -520,7 +549,9 @@
      "edits_a_frozen_file": [],
      "for_the_results": "No figure of the paper moves. The paper then differs from the text on arXiv and at Zenodo by one more sentence, so it needs a version and a build record, and the choice of the day on the draft (D218) is asked again by the commit.",
      "frozen_holders": [],
-     "further_holders": [],
+     "further_holders": [
+      "tests/fixtures/repro/card_floor_block_consequences.json"
+     ],
      "holders": {
       "paper/lacuna-v1.tex": [
        "docs/AVAILABILITY-OWNER-EXECUTION.md",
@@ -607,7 +638,9 @@
      "edits_a_frozen_file": [],
      "for_the_results": "Most of the coverages a ledger reads lose to `union_bound` by the ledgers' rule (D243), and the table would say so cell by cell. The rule asks for the nominal level and is not a study's registered criterion; a column needs that said beside it. Part of the figures have no ledger reading, and their cells would have to say that and not be left empty.",
      "frozen_holders": [],
-     "further_holders": [],
+     "further_holders": [
+      "tests/fixtures/repro/card_floor_block_consequences.json"
+     ],
      "holders": {
       "README.md": [
        "tests/fixtures/repro/availability_owner_execution.json"
@@ -623,6 +656,7 @@
       "README.md": [
        "scripts/availability_owner_decision.py",
        "scripts/build_dataset.py",
+       "scripts/card_floor_block_consequences.py",
        "scripts/check_availability.py",
        "scripts/ci_runs.py",
        "scripts/dataset_card_dry_run.py",
@@ -642,11 +676,13 @@
        "tests/test_dataset.py",
        "tests/test_dataset_card_caveats.py",
        "tests/test_dataset_mutations.py",
+       "tests/test_dataset_named_docs.py",
        "tests/test_dataset_records_freshness.py",
        "tests/test_dataset_upload_readiness.py",
        "tests/test_dist.py",
        "tests/test_evidence_completeness.py",
        "tests/test_framing_surfaces.py",
+       "tests/test_fresh_clone_repro.py",
        "tests/test_hygiene.py",
        "tests/test_paper_two_list_limits.py",
        "tests/test_paper_versions.py",
@@ -656,6 +692,7 @@
        "tests/test_release_drift.py",
        "tests/test_release_evidence.py",
        "tests/test_release_holder.py",
+       "tests/test_release_holder_prevalidate.py",
        "tests/test_release_manifest.py",
        "tests/test_release_movement.py",
        "tests/test_release_rehearsal.py",
@@ -728,12 +765,14 @@
       "artifacts/dataset_card/dry-run.json",
       "docs/DATASET-CAVEATS.md",
       "tests/fixtures/dataset_upload/readiness.json",
+      "tests/fixtures/repro/card_floor_block_consequences.json",
       "tests/fixtures/repro/statistical_claim_audit.json",
       "tests/fixtures/repro/two_list_peak_audits_held.json"
      ],
      "holders": {
       "scripts/two_list_alt_dependence.py": [
-       "artifacts/robustness/two-list-profile-peak-audit.json"
+       "artifacts/robustness/two-list-profile-peak-audit.json",
+       "tests/fixtures/repro/two_list_profile_peak_full_check.json"
       ]
      },
      "means": "`scripts/two_list_alt_dependence.py` takes the gap before it rounds, and its record and page are made again.",
@@ -805,9 +844,7 @@
       "scripts/build_dataset.py": [
        "artifacts/dataset_tests/profile.json"
       ],
-      "scripts/validate_dataset.py": [
-       "artifacts/dataset_tests/profile.json"
-      ],
+      "scripts/validate_dataset.py": [],
       "tests/test_dataset.py": [
        "artifacts/dataset_tests/profile.json"
       ],
@@ -855,6 +892,7 @@
        "tests/test_dataset_profile_staleness.py",
        "tests/test_dataset_shards.py",
        "tests/test_mutations_in_validate.py",
+       "tests/test_profile_one_share_decision.py",
        "tests/test_skip_split.py"
       ],
       "tests/test_dataset_mutations.py": [
@@ -864,6 +902,7 @@
        "scripts/publish_dataset.py",
        "tests/conftest.py",
        "tests/test_dataset.py",
+       "tests/test_dataset_named_docs.py",
        "tests/test_dataset_profile_staleness.py",
        "tests/test_dataset_shards.py",
        "tests/test_fresh_clone_repro.py",
@@ -891,9 +930,7 @@
       "scripts/build_dataset.py": [
        "artifacts/dataset_tests/profile.json"
       ],
-      "scripts/validate_dataset.py": [
-       "artifacts/dataset_tests/profile.json"
-      ]
+      "scripts/validate_dataset.py": []
      },
      "means": "Option D of the page: D236 taken back, so the page of caveats does not ship.",
      "name": "ship_neither",
@@ -991,7 +1028,9 @@
       ],
       "option": "D",
       "privacy_rescan_passed": true,
-      "validator_checks_failed": [],
+      "validator_checks_failed": [
+       "docs and environment"
+      ],
       "what": "neither the page nor the records (D236 taken back)"
      }
     ],
@@ -1274,13 +1313,18 @@
      "frozen_holders": [],
      "further_holders": [],
      "holders": {
-      "tests/fixtures/repro/two_list_peak_audits_held.json": []
+      "tests/fixtures/repro/two_list_peak_audits_held.json": [
+       "tests/fixtures/repro/card_floor_block_consequences.json",
+       "tests/fixtures/repro/statistical_claim_audit.json"
+      ]
      },
      "means": "`scripts/two_list_peak_audits_held.py --largest N` to the audits' largest count, and the record and page written from it.",
      "name": "run_it_first",
      "outside_the_tree": "",
      "readers": {
       "tests/fixtures/repro/two_list_peak_audits_held.json": [
+       "scripts/card_floor_block_consequences.py",
+       "scripts/statistical_claim_audit.py",
        "scripts/two_list_peak_audits_held.py"
       ]
      },
@@ -1450,6 +1494,7 @@
        "scripts/evidence_completeness.py",
        "scripts/hygiene.py",
        "scripts/paper_epoch_record.py",
+       "scripts/profile_one_share_decision.py",
        "scripts/release_bundle.py",
        "scripts/release_holder.py",
        "scripts/rig_inputs_equal.py",
@@ -1471,9 +1516,11 @@
        "tests/test_hygiene.py",
        "tests/test_mutations_in_validate.py",
        "tests/test_paper.py",
+       "tests/test_post_holder_carry_rehearsal.py",
        "tests/test_post_holder_chain.py",
        "tests/test_post_holder_notes.py",
        "tests/test_post_holder_record.py",
+       "tests/test_profile_one_share_decision.py",
        "tests/test_release_bundle.py",
        "tests/test_release_evidence.py",
        "tests/test_release_evidence_rehearsal.py",
@@ -1481,9 +1528,11 @@
        "tests/test_release_holder_prevalidate.py",
        "tests/test_release_movement.py",
        "tests/test_repro_record.py",
+       "tests/test_repro_repeat.py",
        "tests/test_rig_inputs_equal.py",
        "tests/test_rig_run_envelope.py",
-       "tests/test_study5_lock_envelope.py"
+       "tests/test_study5_lock_envelope.py",
+       "tests/test_two_list_profile_peak_full_check.py"
       ]
      },
      "remake": [],
@@ -1740,7 +1789,9 @@
      "edits_a_frozen_file": [],
      "for_the_results": "No result. The build record of the paper is made again.",
      "frozen_holders": [],
-     "further_holders": [],
+     "further_holders": [
+      "tests/fixtures/repro/card_floor_block_consequences.json"
+     ],
      "holders": {
       ".zenodo.json": [
        "docs/AVAILABILITY-OWNER-EXECUTION.md",
@@ -2252,7 +2303,9 @@
      "edits_a_frozen_file": [],
      "for_the_results": "No figure of the paper moves. The paper then differs from the text on arXiv and at Zenodo by one more sentence, so it needs a version and a build record, and the choice of the day on the draft (D218) is asked again by the commit.",
      "frozen_holders": [],
-     "further_holders": [],
+     "further_holders": [
+      "tests/fixtures/repro/card_floor_block_consequences.json"
+     ],
      "holders": {
       "paper/lacuna-v1.tex": [
        "docs/AVAILABILITY-OWNER-EXECUTION.md",
@@ -2663,6 +2716,7 @@
      "outside_the_tree": "For `send-ref` only: a ref on GitHub.",
      "readers": {
       "scripts/post_holder_notes.py": [
+       "scripts/post_holder_carry_rehearsal.py",
        "tests/test_post_holder_notes.py"
       ]
      },
@@ -2862,7 +2916,9 @@
      "edits_a_frozen_file": [],
      "for_the_results": "No figure of the paper moves. The paper then differs from the text on arXiv and at Zenodo by one more sentence, so it needs a version and a build record, and the choice of the day on the draft (D218) is asked again by the commit.",
      "frozen_holders": [],
-     "further_holders": [],
+     "further_holders": [
+      "tests/fixtures/repro/card_floor_block_consequences.json"
+     ],
      "holders": {
       "paper/lacuna-v1.tex": [
        "docs/AVAILABILITY-OWNER-EXECUTION.md",
@@ -2953,13 +3009,18 @@
       "artifacts/dataset_card/dry-run.json",
       "artifacts/robustness/study5-dispersion-law.json",
       "docs/DATASET-CAVEATS.md",
+      "docs/TWO-LIST-PROFILE-PEAK-FULL-CHECK.md",
       "tests/fixtures/dataset_upload/readiness.json",
+      "tests/fixtures/repro/card_floor_block_consequences.json",
       "tests/fixtures/repro/statistical_claim_audit.json",
-      "tests/fixtures/repro/two_list_peak_audits_held.json"
+      "tests/fixtures/repro/two_list_peak_audits_held.json",
+      "tests/fixtures/repro/two_list_profile_peak_d233_vs_rebuilt_d183.json",
+      "tests/fixtures/repro/two_list_profile_peak_full_check_rebuilt_leaves.json"
      ],
      "holders": {
       "scripts/two_list_blocks_mnar.py": [
-       "artifacts/robustness/two-list-profile-peak-audit.json"
+       "artifacts/robustness/two-list-profile-peak-audit.json",
+       "tests/fixtures/repro/two_list_profile_peak_full_check.json"
       ],
       "scripts/two_list_exact_coverage.py": [
        "artifacts/robustness/two-list-alt-dependence.json",
@@ -2967,7 +3028,8 @@
        "artifacts/robustness/two-list-blocks-mnar.json",
        "artifacts/robustness/two-list-dependence.json",
        "artifacts/robustness/two-list-exact-peak-audit.json",
-       "artifacts/robustness/two-list-profile-peak-audit.json"
+       "artifacts/robustness/two-list-profile-peak-audit.json",
+       "tests/fixtures/repro/two_list_profile_peak_full_check.json"
       ]
      },
      "means": "The page's B: the walk to the top goes into the listing and into the copy of it, and the records are made again, with the pages, the generated blocks, the card and the floor report after them.",
@@ -3016,13 +3078,18 @@
       "artifacts/dataset_card/dry-run.json",
       "artifacts/robustness/study5-dispersion-law.json",
       "docs/DATASET-CAVEATS.md",
+      "docs/TWO-LIST-PROFILE-PEAK-FULL-CHECK.md",
       "tests/fixtures/dataset_upload/readiness.json",
+      "tests/fixtures/repro/card_floor_block_consequences.json",
       "tests/fixtures/repro/statistical_claim_audit.json",
-      "tests/fixtures/repro/two_list_peak_audits_held.json"
+      "tests/fixtures/repro/two_list_peak_audits_held.json",
+      "tests/fixtures/repro/two_list_profile_peak_d233_vs_rebuilt_d183.json",
+      "tests/fixtures/repro/two_list_profile_peak_full_check_rebuilt_leaves.json"
      ],
      "holders": {
       "scripts/two_list_blocks_mnar.py": [
-       "artifacts/robustness/two-list-profile-peak-audit.json"
+       "artifacts/robustness/two-list-profile-peak-audit.json",
+       "tests/fixtures/repro/two_list_profile_peak_full_check.json"
       ],
       "scripts/two_list_exact_coverage.py": [
        "artifacts/robustness/two-list-alt-dependence.json",
@@ -3030,7 +3097,8 @@
        "artifacts/robustness/two-list-blocks-mnar.json",
        "artifacts/robustness/two-list-dependence.json",
        "artifacts/robustness/two-list-exact-peak-audit.json",
-       "artifacts/robustness/two-list-profile-peak-audit.json"
+       "artifacts/robustness/two-list-profile-peak-audit.json",
+       "tests/fixtures/repro/two_list_profile_peak_full_check.json"
       ]
      },
      "means": "The page's C: the listing sends to the library every table whose top is outside the five counts. The same files as B, by the page's account, and slower.",
@@ -3161,7 +3229,9 @@
      "edits_a_frozen_file": [],
      "for_the_results": "No figure of the paper moves. The paper then differs from the text on arXiv and at Zenodo by one more sentence, so it needs a version and a build record, and the choice of the day on the draft (D218) is asked again by the commit. The page lists losses to the floor apart, so the citation points a reader at them.",
      "frozen_holders": [],
-     "further_holders": [],
+     "further_holders": [
+      "tests/fixtures/repro/card_floor_block_consequences.json"
+     ],
      "holders": {
       "paper/lacuna-v1.tex": [
        "docs/AVAILABILITY-OWNER-EXECUTION.md",
@@ -3247,9 +3317,13 @@
       "artifacts/dataset_card/dry-run.json",
       "artifacts/robustness/study5-dispersion-law.json",
       "docs/DATASET-CAVEATS.md",
+      "docs/TWO-LIST-PROFILE-PEAK-FULL-CHECK.md",
       "tests/fixtures/dataset_upload/readiness.json",
+      "tests/fixtures/repro/card_floor_block_consequences.json",
       "tests/fixtures/repro/statistical_claim_audit.json",
-      "tests/fixtures/repro/two_list_peak_audits_held.json"
+      "tests/fixtures/repro/two_list_peak_audits_held.json",
+      "tests/fixtures/repro/two_list_profile_peak_d233_vs_rebuilt_d183.json",
+      "tests/fixtures/repro/two_list_profile_peak_full_check_rebuilt_leaves.json"
      ],
      "holders": {
       "scripts/two_list_exact_coverage.py": [
@@ -3258,7 +3332,8 @@
        "artifacts/robustness/two-list-blocks-mnar.json",
        "artifacts/robustness/two-list-dependence.json",
        "artifacts/robustness/two-list-exact-peak-audit.json",
-       "artifacts/robustness/two-list-profile-peak-audit.json"
+       "artifacts/robustness/two-list-profile-peak-audit.json",
+       "tests/fixtures/repro/two_list_profile_peak_full_check.json"
       ],
       "tests/floor_linkage_no_floor.json": []
      },
