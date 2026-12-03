@@ -837,7 +837,8 @@ def running_beside(ledger: Ledger, kind: str) -> list[str]:
     """The other kinds with an attempt a live process is running now, as sentences."""
     out = []
     for other in RUNNABLE:
-        for a in ledger.attempts(other):
+        # Read, not `attempts`: that would write a kind nothing ran into the note.
+        for a in (ledger.body["kinds"].get(other) or {}).get("attempts") or []:
             if other != kind and a.get("state") == "running" and _alive(a.get("pid")):
                 out.append(
                     f"began while attempt {a['n']} of {other} was running on the same "
