@@ -360,6 +360,26 @@ trail is in `docs/DECISIONS.md` (D44–D54, D61–D73, D92–D95).
   memory with the top found, compares them leaf by leaf and lays out what each of the
   owner's choices would touch; none is taken (`docs/TWO-LIST-PROFILE-PEAK-AUDIT.md`, D234).
 
+<!-- statistical-claim-audit:begin (scripts/statistical_claim_audit.py writes this block; do not edit) -->
+- **The printed statistical claims, read against the later records and the floor
+  ledgers** (post hoc, D239; `docs/STATISTICAL-CLAIM-AUDIT.md`, from
+  `tests/fixtures/repro/statistical_claim_audit.json`). No estimator, table or verdict
+  changes. Of the coverages printed from the listing above, the library's own figure
+  prints otherwise in 1 of the 5 in that block, 1 of the 8 in `MEASUREMENT_CARD.json`
+  and 0 of the 3 in the paper's limitations; each that does is lower, and the page sets
+  the library's figure and the three floor rows beside each. The card is not written
+  again: D234's record pins it whole, and its `two_list_exact` still carries the
+  listing's figures and no floor row. The paper's item says no other interval was tried
+  in its listings; four have been since (the items above), and the paper is not built
+  again here. The Status section above prints 39 simulated coverages; for 29 of them a
+  floor ledger (`docs/FLOOR-REPORT.md`, `docs/FLOOR-LINKAGE.md`) reads the cell quoted,
+  and by its rule 21 lose to `union_bound`, which covers with no upper end, and 8 beat
+  it; the other 10 are listed on the page with the reason. A zero that
+  `docs/TWO-LIST-ALT-DEPENDENCE.md` prints for a gap is a gap between figures already
+  rounded to 6 places; taken before rounding the gap is not zero, and is under the last
+  of them.
+<!-- statistical-claim-audit:end -->
+
 - **What the dataset ships of the later pages on the two-list interval.** Post hoc, no
   criterion. None of the records behind the items above on that interval ships in the
   dataset. `docs/DATASET-CAVEATS.md` is generated from six of them, ships in the
@@ -430,6 +450,7 @@ What can be rerun from a clone, and what it needs:
 | `make two-list-blocks-mnar-check` | what blocks, one burst and a class of action both lists lose do to those intervals and the floor, and what a dependence between the lists can and cannot explain of study 5's scored runs, each given its own margins; every table listed and nothing simulated (D209, post hoc; `docs/TWO-LIST-BLOCKS-MNAR.md`) | `uv`; no key, no network, no archive |
 | `make study5-dispersion-law-check` | why the dispersion is above 1 in every scored run of study 5 while the statistic between its two lists is near 1: each run's plan rebuilt from the pool and the seed and held to the sealed record, a burst replayed and slid over every start; what stays unidentified is listed (D223, post hoc; `docs/STUDY5-DISPERSION-LAW.md`) | `uv`; no key, no network, no archive |
 | `make two-list-exact-peak-audit-check` | how far the coverage D183 lists for the two-list profile interval sits from the library's, which finds the top of the profile where the listing takes it from five whole counts: every table that moves given to the library, beside the floor (D233, post hoc; `docs/TWO-LIST-EXACT-PEAK-AUDIT.md`) | `uv`; no key, no network, no archive |
+| `make statistical-claim-audit-check` | that the audit of the printed statistical claims is what the committed records give: the coverages the paper, this file and the card print from D183's listing beside the library's figures and the floors, and the Status section's coverages beside the floor ledgers' readings (D239, post hoc; `docs/STATISTICAL-CLAIM-AUDIT.md`) | `uv`; no key, no network, no archive |
 | `uv run python scripts/study5_lock_envelope.py --check` | what separates this tree's `uv.lock` from the one study 5 registered, and that it is inside the declared envelope (D171) | `uv`; no key, no network, no tag |
 | `scripts/study5_recompute.py --archive ...` | study 5's registered analysis and verdicts from the deposited raw runs, compared with the sealed ones (D140) | the release's raw-run archive, not in a clone; no key |
 

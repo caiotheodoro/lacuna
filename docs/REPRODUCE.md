@@ -865,6 +865,27 @@ PYTHONPATH=src uv run python scripts/two_list_profile_peak_audit.py --check --qu
 whole count on every table of a small count, holds the tables at 30 actions to D222's and
 to the library, and holds the corrected listing to D183's wherever no table differs.
 
+## The printed statistical claims against the later records and the floor ledgers (D239, post hoc)
+
+`scripts/statistical_claim_audit.py` reads committed records and computes no coverage. It
+sets each coverage the paper's limitations, the README's generated block and
+`MEASUREMENT_CARD.json` print from D183's listing beside the library's figure and the
+floor of its world (D233's record), counts the figures that rounding or the library would
+put on the other side of the nominal level or the bar, says what the zero on D222's page
+is a gap between, and gives each simulated coverage of the README's Status section the
+floor ledgers' reading of the cell it quotes (D125, D235) or the reason there is none. It
+writes `tests/fixtures/repro/statistical_claim_audit.json`,
+`docs/STATISTICAL-CLAIM-AUDIT.md` and one generated block of the README. The card and
+the paper's source are not edited: D234's record pins the card whole. A clone reruns it:
+
+```bash
+make statistical-claim-audit-check                 # seconds
+make statistical-claim-audit MEASURE=1             # part 3's gap before rounding again; minutes, one process
+```
+
+`tests/test_statistical_claim_audit.py` holds the record, the page, the block and the
+card's block to the records they are read from.
+
 ## Two figures of D159's artifact that a BLAS kernel moves (D169, post hoc)
 
 `artifacts/robustness/study5-dependence-setaside.json` (D159) is the file one OpenBLAS
