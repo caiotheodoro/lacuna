@@ -16,7 +16,7 @@
   uv run python scripts/release_evidence.py collect [--require-run KIND[,KIND]]
                                              # copy what the runs wrote into the tree; a
                                              # kind `plan` did not ask for is named as not
-                                             # run, with the record it stands on (D227)
+                                             # run, with the record it stands on (D229)
   uv run python scripts/release_evidence.py commit    # commit those files and nothing else
 
 Uploads nothing, pushes nothing, makes no tag. `status` and `plan` run nothing and write
@@ -872,7 +872,7 @@ def run(
 def stands_on(repo: Path, kind: str, report: dict | None = None) -> list[str]:
     """For a kind that was not run at HEAD: the records in HEAD that `status` counts for
     it (they hold there and passed), each with the commit it ran and its word. Empty if
-    none does. What `plan` reads when it does not ask for a kind (D227)."""
+    none does. What `plan` reads when it does not ask for a kind (D229)."""
     k = (report or status(repo))["kinds"][kind]
     return [
         f"{path}, of {str(k['records'][path]['commit'])[:12]}, "
@@ -889,8 +889,8 @@ def collect(
     A kind with no attempt in the note is not a failure of the collection when `plan`
     did not ask for it: when a record in HEAD holds there and passed (`stands_on`). It is
     then said, with the record, its commit and its word, that the kind was not run at
-    this tree, and the exit status is 0 if every other kind was copied (D227). Until
-    D227 the exit status was 1 for such a kind, whatever `plan` had asked for, which is
+    this tree, and the exit status is 0 if every other kind was copied (D229). Until
+    D229 the exit status was 1 for such a kind, whatever `plan` had asked for, which is
     what D226 met for the rig. A kind in `require_run` is not excused by a record; an
     attempt that began and did not end never is.
     """
@@ -1086,7 +1086,7 @@ def main(argv: list[str] | None = None) -> int:
         default="",
         metavar="KIND[,KIND]",
         help="exit 1 unless each of these kinds has an attempt that ended at this tree, "
-        "whatever record of another commit holds here (D227)",
+        "whatever record of another commit holds here (D229)",
     )
     sub.add_parser("commit")
     args = ap.parse_args(argv)

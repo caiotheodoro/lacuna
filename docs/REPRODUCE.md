@@ -14,7 +14,7 @@ record gave. The decision trail on reproduction is D60 and D119 to D121 in
 | `make rig-smoke` | `docker` | Not part of any target below. |
 | `make rig-smoke-record` | `docker`, GNU `time` at `/usr/bin/time` | Runs `make rig-smoke` and writes its record. Not part of any target below. |
 | `make rig-status` | nothing more | Reads the records and the tree; starts nothing. |
-| `make rig-inputs-equal` | nothing more | Reads git; starts nothing. What a rig record of an earlier commit compares with this one and what it does not (`docs/RIG-INPUTS-EQUAL.md`, D227). |
+| `make rig-inputs-equal` | nothing more | Reads git; starts nothing. What a rig record of an earlier commit compares with this one and what it does not (`docs/RIG-INPUTS-EQUAL.md`, D229). |
 | `make rig-preflight` | `docker` | Asks docker what is on the machine; starts no container, builds and pulls nothing. Not a run. |
 
 No key and no GPU. `make validate` needs no network after `make install`.

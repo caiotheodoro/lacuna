@@ -711,7 +711,7 @@ def _asked_for(repo: Path) -> list[str]:
 
 
 def test_collect_does_not_fail_for_a_kind_the_plan_did_not_ask_for(second_release):
-    """D227. `plan` asked for the clone and the profile; the rig's record of the earlier
+    """D229. `plan` asked for the clone and the profile; the rig's record of the earlier
     holder holds as `inputs-equal`. `collect` exited 1 for the rig all the same (D226)."""
     repo, old, said = second_release["repo"], second_release["old"], []
     assert _asked_for(repo) == ["repro-fresh", "dataset-profile"]
@@ -760,7 +760,7 @@ def test_a_failed_rig_run_at_this_tree_is_not_hidden_behind_the_earlier_record(s
     for kind in _asked_for(repo):
         ev.run(repo, kind, new=True, runner=_runner(repo, []), say=lambda _: None)
     assert ev.run(repo, "rig-smoke", runner=_runner(repo, [], code=1), say=lambda _: None) == 1
-    assert ev.collect(repo, say=said.append) == 0  # as before D227: it ended, and is named
+    assert ev.collect(repo, say=said.append) == 0  # as before D229: it ended, and is named
     assert any("rig-smoke attempt 1 (exit 1) wrote no record" in x for x in said)
     assert not any("was not run at this tree" in x for x in said)
 

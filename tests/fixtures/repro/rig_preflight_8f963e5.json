@@ -9,7 +9,7 @@
  "observed_utc": "2026-12-03T03:40:32Z",
  "status": {
   "schema": "lacuna-rig-inputs-equal/1",
-  "decision": "D227",
+  "decision": "D229",
   "ref": "8f963e57e8657c71f8aeead29add6c64c5035b5a",
   "is_holder": true,
   "releases": "f738902d615967b75fd73c19a5889bf43393e1a2",

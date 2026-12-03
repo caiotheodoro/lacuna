@@ -683,7 +683,7 @@ during which HEAD moved or the working copy changed is of no commit and is not k
 ended. A note of a tree with other files is never used and never written over; `--new`
 moves it aside. A holder made again has the same files, so the note stays.
 
-**A kind that was not run (D227).** `plan` asks for a kind only when no record of it in
+**A kind that was not run (D229).** `plan` asks for a kind only when no record of it in
 HEAD holds there and passed. `collect` used to return 1 for every kind with no attempt
 that ended, asked for or not, which is what D226 met for the rig. It now names such a
 kind in one line (not run at this tree, no record copied, the record it stands on, that

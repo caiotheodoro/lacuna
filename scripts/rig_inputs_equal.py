@@ -11,7 +11,7 @@
   uv run python scripts/rig_inputs_equal.py doc [--check]
         # docs/RIG-INPUTS-EQUAL.md, written from the lists below and the records on file
 
-D227. The verifier of the tenth wave: "The rig was not rerun; its record of `a729ad9`
+D229. The verifier of the tenth wave: "The rig was not rerun; its record of `a729ad9`
 holds as `inputs-equal`". `scripts/release_evidence.py` gives that word when files
 moved between the record's commit and the ref and none of RIG_PATHS did. RIG_PATHS is
 what the run's manifest hashes (scripts/rig_run.py), and a run reads more than it
@@ -54,7 +54,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import release_evidence as ev  # noqa: E402
 
 SCHEMA = "lacuna-rig-inputs-equal/1"
-DECISION = "D227"
+DECISION = "D229"
 DOC = ROOT / "docs" / "RIG-INPUTS-EQUAL.md"
 FIXTURES = "tests/fixtures/repro"
 RAN_HERE = ("exact", "same-content", "evidence-only")

@@ -1,6 +1,6 @@
 # What a rig record that is `inputs-equal` says, and what it does not
 
-Written by `scripts/rig_inputs_equal.py doc`; `--check` fails if this file is not what the script writes. D227. Post hoc, AI-written, not read by the owner. No run of the rig was made to write it.
+Written by `scripts/rig_inputs_equal.py doc`; `--check` fails if this file is not what the script writes. D229. Post hoc, AI-written, not read by the owner. No run of the rig was made to write it.
 
 `make release-evidence-status` gives a rig-smoke record one word at a commit. `inputs-equal` is the word when files moved since the record's commit and none of the files the run's manifest hashes did. It is weaker than `exact`, `same-content` and `evidence-only`, which are the words of a run made at this release. `make rig-inputs-equal` prints, for the commit it is asked of, each line of this page with the answer; `make rig-preflight` adds what docker on the machine says without starting anything.
 

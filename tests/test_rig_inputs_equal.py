@@ -1,4 +1,4 @@
-"""What a rig record that is `inputs-equal` says of a commit, and what it does not (D227).
+"""What a rig record that is `inputs-equal` says of a commit, and what it does not (D229).
 
 `scripts/rig_inputs_equal.py` reads git and the records on file. These tests make its
 cases on a toy repository, give `preflight` a docker that is a function, and then read
