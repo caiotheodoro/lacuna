@@ -365,6 +365,24 @@ moves a hashed input, and says what a merge of them leaves; that is an inference
 the branches and not a reading of a merged tree, and the status at the final tree still
 decides (D219).
 
+The profile is one of seven records of the dataset, and each has a rule of its own. One
+command asks all of them (D242): `make dataset-records-status`
+(`scripts/dataset_records_freshness.py`) judges each by the rule its own script has,
+writes nothing, and prints the commands for the ones that are not current in the order in
+which each comes after what it reads. What a build of the dataset reads is not typed in
+that script: the build is run once under an audit hook, in seconds, and the files it
+opened, the directories it listed and the questions it asked of git are the list
+(`make dataset-records-trace` prints it, with what such a list cannot see). The dry-run
+record depends on exactly those, and a record a build reads is written again before the
+dry run for that reason. For a hashed file of the profile that moved, the top-level names
+whose code differs are given; that is for a reader and decides nothing, since by D203 a
+moved file is a stale record. `make dataset-records-forecast` asks, of each branch of a
+wave, what its files would move, with `DATASET_RECORDS_ARGS=--exact` by building the
+branch and its merge base and comparing the two builds; it is an inference from the
+branches, and the status at the final tree decides. `make dataset-records-refresh-light`
+writes again the three generated files that take seconds. The profile, the dry-run record
+and the release holder are never run by it.
+
 A second record by the same profiler, of the same hashed inputs, made in one share, is
 `artifacts/dataset_tests/profile_one_share.json` (D220). It is a repeat and replaces
 nothing above. `make dataset-tests-profile-repeat` reads the two against each other into
