@@ -7,9 +7,10 @@
   "artifacts/robustness/two-list-alt-dependence.json": "8bac25b4880ecdf818f9fc21248c7b307f82f7954292ba56c52f56da1df13518",
   "artifacts/floor/report.json": "4d0553816eebe777e8bbc65ec6bc1dde4636474b0b95eec8de385c8677df2fc0",
   "artifacts/floor/linkage-ledger.json": "67b7b9d3399bc67d0a04c743fc413206e7f026744c0a92f2ba93f69cc94eddfd",
-  "tests/claims_map.json": "4bc455c8dd80794056ce8be9a4fcd32bf476ed8a80d65af11c0a937e4598db5c",
+  "tests/claims_map.json": "0fac786d43b2e75d91c8126235bded76be7099031b403589201e06aabe011d7f",
   "MEASUREMENT_CARD.json": "ec5d6037ea5d88ae21a9e0dda50397bcdd1590af8eb3e52e2a16b3ab6153fe78",
-  "paper/lacuna-v1.tex": "4cf7d94636a2c863e89c3a0f969d9ee23d95baf97ca1c4a5cb02925eeecda311"
+  "paper/lacuna-v1.tex": "4cf7d94636a2c863e89c3a0f969d9ee23d95baf97ca1c4a5cb02925eeecda311",
+  "tests/fixtures/repro/two_list_peak_audits_held.json": "1a4d7e030d45d966ac3244e8beda36466ee316e9472115365c246b2520ff13ca"
  },
  "card_is_pinned_whole_by_d234": true,
  "printed_from_d183": {
@@ -287,6 +288,16 @@
     "surface_names_union_bound_in_the_same_item": false
    }
   ],
+  "library_column_against_d245s_sum": {
+   "world": "lowest of the grid",
+   "d233_subtracted_from_a_rounded_figure": 0.71091,
+   "d245_summed_once": 0.710911,
+   "apart_at_the_records_places": true,
+   "rows_of_this_table": 2,
+   "rows_apart_at_the_places_the_surface_prints": 0,
+   "figures_d245_summed": 332,
+   "of_them_apart_from_d233_at_the_records_places": 4
+  },
   "by_surface": {
    "paper": {
     "figures": 3,
@@ -926,6 +937,14 @@
    "beats": 8,
    "loses": 21
   },
+  "cells_read": 26,
+  "figures_that_repeat_a_cell_already_read": 3,
+  "tally_of_cells": {
+   "beats": 7,
+   "loses": 19
+  },
+  "rows_that_match_more_than_one_cell": 3,
+  "of_them_with_cells_that_disagree": 0,
   "status_table_names_union_bound": false,
   "readme_names_the_floor_report_outside_this_block": false
  }

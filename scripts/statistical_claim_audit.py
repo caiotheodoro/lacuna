@@ -51,7 +51,9 @@ PROFILE, ALTDEP = ROB + "two-list-profile-peak-audit.json", ROB + "two-list-alt-
 FLOOR, LINK = "artifacts/floor/report.json", "artifacts/floor/linkage-ledger.json"
 CLAIMS, CARD = "tests/claims_map.json", "MEASUREMENT_CARD.json"
 README, PAPER, LLMS = "README.md", "paper/lacuna-v1.tex", "llms.txt"
-PINNED = (D183, PEAK, PROFILE, ALTDEP, FLOOR, LINK, CLAIMS, CARD, PAPER)
+# D245's record: D183's worlds summed a third time, with neither audit's code (D249).
+HELD = "tests/fixtures/repro/two_list_peak_audits_held.json"
+PINNED = (D183, PEAK, PROFILE, ALTDEP, FLOOR, LINK, CLAIMS, CARD, PAPER, HELD)
 OUT = ROOT / "tests" / "fixtures" / "repro" / "statistical_claim_audit.json"
 PAGE = ROOT / "docs" / "STATISTICAL-CLAIM-AUDIT.md"
 BLOCK = (
@@ -196,6 +198,7 @@ def printed(peak: dict) -> dict:
     profile = load(PROFILE)["surfaces"]
     return {
         "rows": rows,
+        "library_column_against_d245s_sum": third_sum(rows),
         "by_surface": by,
         "counts_the_surfaces_print": counts,
         "d234_says_of_the_paper": profile["paper_figures_that_change"],
@@ -203,6 +206,34 @@ def printed(peak: dict) -> dict:
         "paper_says_no_other_interval_was_tried": STALE in texts["paper"],
         "paper_names_a_later_record": bool(re.search(r"D2(08|22|33|34)", texts["paper"])),
         "card_note_names_a_later_record": bool(re.search(r"D2(08|22|33|34)", card["note"])),
+    }
+
+
+def third_sum(rows: list[dict]) -> dict:
+    """The `library` column is D233's figure, which D245 found to be D183's rounded figure
+    less the moved tables, rounded again. Where D245's record sums the same world once, the
+    two are set side by side: at the record's places and at the places each surface prints."""
+    low = load(HELD)["held"]["lowest_of_the_grid_reached"]
+    mine = [r for r in rows if r["world"] == "lowest of the grid"]
+    if not mine or any(r["listed"] != low["d183_listed"] for r in mine):
+        raise SystemExit("D245's lowest cell of the grid is not the world the surfaces print")
+    if any(r["library"] != low["d233_corrected"] for r in mine):
+        raise SystemExit("D245's record holds another figure of D233's than D233's record")
+    return {
+        "world": "lowest of the grid",
+        "d233_subtracted_from_a_rounded_figure": low["d233_corrected"],
+        "d245_summed_once": low["corrected_here"],
+        "apart_at_the_records_places": low["d233_corrected"] != low["corrected_here"],
+        "rows_of_this_table": len(mine),
+        "rows_apart_at_the_places_the_surface_prints": sum(
+            half_up(low["corrected_here"], len(r["printed"].split(".")[1]))
+            != r["library_at_the_printed_places"]
+            for r in mine
+        ),
+        "figures_d245_summed": load(HELD)["held"]["figures"]["figures"],
+        "of_them_apart_from_d233_at_the_records_places": load(HELD)["held"]["figures"][
+            "corrected_here_and_d233_apart_at_six_places"
+        ],
     }
 
 
@@ -315,12 +346,27 @@ def status_floor() -> dict:
     status = readme.split("## Status: what holds", 1)[1].split("\nTerms:", 1)[0]
     table = "\n".join(line for line in status.splitlines() if line.startswith("|"))
     tally = Counter(str(r["vs_union_bound"]) for r in rows if r["ledger"])
+    # A cell the section quotes twice is two printed figures and one reading (D249).
+    cells = {
+        (r["source"], r["method"], *r["cells"]): str(r["vs_union_bound"])
+        for r in rows
+        if r["ledger"]
+    }
     return {
         "rows": rows,
         "figures": len(rows),
         "with_a_ledger_reading": sum(r["ledger"] is not None for r in rows),
         "without": sum(r["ledger"] is None for r in rows),
         "tally": dict(sorted(tally.items())),
+        "cells_read": len(cells),
+        "figures_that_repeat_a_cell_already_read": sum(tally.values()) - len(cells),
+        "tally_of_cells": dict(sorted(Counter(cells.values()).items())),
+        "rows_that_match_more_than_one_cell": sum(
+            r["ledger"] is not None and len(r["cells"]) > 1 for r in rows
+        ),
+        "of_them_with_cells_that_disagree": sum(
+            r["ledger"] is not None and not isinstance(r["vs_union_bound"], str) for r in rows
+        ),
         "status_table_names_union_bound": "union_bound" in table,
         "readme_names_the_floor_report_outside_this_block": "docs/FLOOR-REPORT.md"
         in (readme.split(BLOCK[0], 1)[0] + readme.split(BLOCK[1], 1)[-1]),
@@ -347,6 +393,23 @@ def _cell(v) -> str:
     return "—" if v is None else f"{v:.4f}" if isinstance(v, float) else str(v)
 
 
+def _third_sum_words(t: dict) -> str:
+    return (
+        "The `library` column is D233's figure. D245 "
+        "(`tests/fixtures/repro/two_list_peak_audits_held.json`) found that D233 makes it by "
+        "subtracting from a figure D183 had already rounded and rounding again, and summed "
+        f"{t['figures_d245_summed']} of D183's figures once instead; "
+        f"{t['of_them_apart_from_d233_at_the_records_places']} of those differ from D233's in "
+        f"the last place the records keep. The {t['world']} is "
+        + ("one of them" if t["apart_at_the_records_places"] else "not one of them")
+        + f": {t['d233_subtracted_from_a_rounded_figure']:.6f} in the column above and "
+        f"{t['d245_summed_once']:.6f} summed once. At the places a surface prints, "
+        f"{t['rows_apart_at_the_places_the_surface_prints']} of the {t['rows_of_this_table']} "
+        "rows of that world would print otherwise. Only that world is set against the sum "
+        "here, and the column is left as D233's record has it (D249)."
+    )
+
+
 def block(d: dict) -> str:
     p, s, z = d["printed_from_d183"], d["readme_status_against_the_floor"], d["d222_printed_zero"]
     by, t = p["by_surface"], s["tally"]
@@ -369,7 +432,11 @@ def block(d: dict) -> str:
         f"{s['figures']} simulated coverages; for {s['with_a_ledger_reading']} of them a "
         "floor ledger (`docs/FLOOR-REPORT.md`, `docs/FLOOR-LINKAGE.md`) reads the cell "
         f"quoted, and by its rule {t.get('loses', 0)} lose to `union_bound`, which covers "
-        f"with no upper end, and {t.get('beats', 0)} beat it; the other {s['without']} are "
+        f"with no upper end, and {t.get('beats', 0)} beat it; "
+        f"{s['figures_that_repeat_a_cell_already_read']} of those figures quote a cell a "
+        f"second time, so {s['cells_read']} cells are read, of which "
+        f"{s['tally_of_cells'].get('loses', 0)} lose and {s['tally_of_cells'].get('beats', 0)} "
+        f"beat (D249); the other {s['without']} are "
         "listed on the page with the reason. A zero that "
         "`docs/TWO-LIST-ALT-DEPENDENCE.md` prints for a gap is a gap between figures "
         f"already rounded to {z['places_the_record_keeps']} places"
@@ -449,6 +516,8 @@ def page(d: dict) -> str:
         "of the library's figures and the floors was not added to it here; adding one means "
         "making that record again, which is tens of minutes of a processor and the owner's "
         "or the integration's to run.",
+        "",
+        _third_sum_words(p["library_column_against_d245s_sum"]),
         "",
         "The counts the surfaces print, as listed and by the library: "
         + "; ".join(
@@ -534,6 +603,15 @@ def page(d: dict) -> str:
         "",
         f"- with a reading: {s['with_a_ledger_reading']}; without: {s['without']}",
         "- " + "; ".join(f"{k}: {v}" for k, v in s["tally"].items()),
+        f"- {s['figures_that_repeat_a_cell_already_read']} of the figures with a reading quote "
+        "a cell the section has already quoted (the same record, method and cell), so the "
+        f"cells read are {s['cells_read']}: "
+        + "; ".join(f"{k}: {v}" for k, v in s["tally_of_cells"].items())
+        + ". The tally above is of printed figures, the one in this line of cells (D249).",
+        f"- {s['rows_that_match_more_than_one_cell']} rows match more than one cell of the "
+        "floor report: witness sets of one world whose figure is the same at the places the "
+        f"README prints. In {s['of_them_with_cells_that_disagree']} of them the cells give "
+        "different verdicts; the floor shown is the first cell's.",
         "- the Status table names `union_bound`: "
         + ("yes" if s["status_table_names_union_bound"] else "no")
         + "; the README outside this entry's block names `docs/FLOOR-REPORT.md`: "

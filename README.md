@@ -374,10 +374,11 @@ trail is in `docs/DECISIONS.md` (D44–D54, D61–D73, D92–D95).
   again here. The Status section above prints 39 simulated coverages; for 29 of them a
   floor ledger (`docs/FLOOR-REPORT.md`, `docs/FLOOR-LINKAGE.md`) reads the cell quoted,
   and by its rule 21 lose to `union_bound`, which covers with no upper end, and 8 beat
-  it; the other 10 are listed on the page with the reason. A zero that
-  `docs/TWO-LIST-ALT-DEPENDENCE.md` prints for a gap is a gap between figures already
-  rounded to 6 places; taken before rounding the gap is not zero, and is under the last
-  of them.
+  it; 3 of those figures quote a cell a second time, so 26 cells are read, of which 19
+  lose and 7 beat (D249); the other 10 are listed on the page with the reason. A zero
+  that `docs/TWO-LIST-ALT-DEPENDENCE.md` prints for a gap is a gap between figures
+  already rounded to 6 places; taken before rounding the gap is not zero, and is under
+  the last of them.
 <!-- statistical-claim-audit:end -->
 
 - **What the dataset ships of the later pages on the two-list interval.** Post hoc, no

@@ -1657,11 +1657,37 @@
       ]
     },
     {
-      "context": "and [[8]] beat it; the other",
+      "context": "no upper end, and [[8]] beat it",
       "source": "tests/fixtures/repro/statistical_claim_audit.json",
       "path": [
         "readme_status_against_the_floor",
         "tally",
+        "beats"
+      ]
+    },
+    {
+      "context": "a second time, so [[26]] cells are read",
+      "source": "tests/fixtures/repro/statistical_claim_audit.json",
+      "path": [
+        "readme_status_against_the_floor",
+        "cells_read"
+      ]
+    },
+    {
+      "context": "of which [[19]] lose and",
+      "source": "tests/fixtures/repro/statistical_claim_audit.json",
+      "path": [
+        "readme_status_against_the_floor",
+        "tally_of_cells",
+        "loses"
+      ]
+    },
+    {
+      "context": "lose and [[7]] beat (D249)",
+      "source": "tests/fixtures/repro/statistical_claim_audit.json",
+      "path": [
+        "readme_status_against_the_floor",
+        "tally_of_cells",
         "beats"
       ]
     },
