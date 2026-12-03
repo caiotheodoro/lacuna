@@ -36,7 +36,7 @@ the hour builds. It says nothing of a value that moves only when the commit of w
 moves (the commit's id, the hashes of the archives): those are meant to move, and a file
 that copies one is made again by the order of D202.
 
-The made-up holder is a holder, or nothing is judged (D249). At a commit of work the
+The made-up holder is a holder, or nothing is judged (D251). At a commit of work the
 records on file are about an earlier commit. A commit that added them unchanged but for
 the times would not be a holder by this repository's own rule: the walk of
 scripts/release_holder.py would name the commit of work and the manifest the earlier
@@ -106,7 +106,7 @@ import release_manifest as rm  # noqa: E402
 SCHEMA = "lacuna-release-holder-prevalidate/2"
 DECISION = "D246"
 # The made-up holder names the commit it releases, and is refused unless it is a holder.
-NAMING_DECISION = "D249"
+NAMING_DECISION = "D251"
 RECORD_PATHS = rm.RECORD_PATHS
 MANIFEST_PATH, REHEARSAL_PATH = RECORD_PATHS
 # A value shorter than this is not looked for in other files: a count or a word would be
@@ -317,7 +317,7 @@ def named_records(
 
     A holder's manifest names the commit it releases. At a commit of work the manifest on
     file names an earlier one, and a made-up holder that kept it would be no holder: the
-    walk would say one commit and the manifest another (the flip found at fae7dfb, D249).
+    walk would say one commit and the manifest another (the flip found at fae7dfb, D251).
     So wherever the records hold the id of the commit they are about, in full or as the
     twelve characters the archives are named with, it becomes `release`'s; and the
     manifest's `tree`, `content_sha256` and `source_date_epoch` become what git gives for

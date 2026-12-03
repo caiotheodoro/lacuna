@@ -15,7 +15,7 @@ The controls, by name:
 - a value that did not move, a short value and a number are not looked for;
 - the working copy, the branch and the refs are as they were, also when the run breaks.
 
-The made-up holder is a holder, or nothing is judged (D249). The toy's records have the
+The made-up holder is a holder, or nothing is judged (D251). The toy's records have the
 shape the two scripts write, so the checks of a real holder can be put to them:
 - a test that holds the walk to the manifest passes at a made-up holder of a commit of
   work, of a holder made by hand, and of a record on top of one;
@@ -349,7 +349,7 @@ def test_records_with_no_time_of_the_run_are_refused_and_a_missing_record_is(toy
         pv.synthetic_records({MANIFEST: _plain_records(T0)[MANIFEST]})
 
 
-# The made-up holder is a holder, or nothing is judged (D249) -------------------------------
+# The made-up holder is a holder, or nothing is judged (D251) -------------------------------
 
 # What tests/test_release_holder.py holds of this checkout, as a toy can: at a holder the
 # manifest names the commit under it, and at a commit of work it names an earlier one.
@@ -827,7 +827,7 @@ def test_the_part_of_a_record_on_file_that_git_gives_is_what_git_gives(path: Pat
 
 
 # The two commits of work of the twelfth wave and the holders that were made of them: the
-# first run of `predict` at this repository was at the second (D247, D249).
+# first run of `predict` at this repository was at the second (D247, D251).
 REAL = (
     ("0ad8941e99b033e48c5bf5f1ab53b1b33e69457a", "8879672"),
     ("fae7dfb5b2b3b732267b9010f6d462d87caa0f0a", "19a12b1"),

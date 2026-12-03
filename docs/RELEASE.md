@@ -461,7 +461,7 @@ exists for. Values shorter than twelve characters and numbers are not looked for
 carriers. The made-up holder's records were never built, so the holder's own tests are
 not judged at it.
 
-The made-up holder is a holder, or `predict` says nothing (D249). At a commit of work
+The made-up holder is a holder, or `predict` says nothing (D251). At a commit of work
 the records on file are about an earlier commit, and a commit that added them with only
 the times moved is no holder by `scripts/release_holder.py`: the walk names the commit
 of work and the manifest names the earlier one. The first run at this repository, at
