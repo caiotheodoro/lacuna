@@ -17,6 +17,9 @@ record gave. The decision trail on reproduction is D60 and D119 to D121 in
 | `make rig-inputs-equal` | nothing more | Reads git; starts nothing. What a rig record of an earlier commit compares with this one and what it does not (`docs/RIG-INPUTS-EQUAL.md`, D229). |
 | `make release-evidence-rehearsal` | nothing more | The order of a release (`docs/EVIDENCE-ORDER-RUNBOOK.md`, D240) on a toy repository, with stand-ins for every run. Seconds. Not a run of anything. |
 | `make rig-preflight` | `docker` | Asks docker what is on the machine; starts no container, builds and pulls nothing. Not a run. |
+| `make rig-run-envelope` | nothing more | Reads git; starts nothing. The files the rig image copies at a commit, the recipes, and each rig record held to the commit it names (`docs/RIG-RUN-ENVELOPE.md`, D241). |
+| `make rig-run-gate` | `docker` | Every reason not to start a run of the rig in this working copy, or none. Starts no container, builds and pulls nothing. Not a run. |
+| `make rig-run-steps` | nothing more | Prints the commands of a run at a holder in order. Runs none. |
 
 No key and no GPU. `make validate` needs no network after `make install`.
 

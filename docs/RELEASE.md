@@ -734,6 +734,17 @@ copied. `--require-run KIND` keeps it at 1 until the kind has run at this tree. 
 rig, `make rig-inputs-equal` says what the word `inputs-equal` compared and what a run
 reads beyond it, and `docs/RIG-INPUTS-EQUAL.md` is the page.
 
+**A run of the rig at a holder (D241).** `make rig-run-steps` prints the commands in
+order: `make rig-run-gate` (every reason not to start, read from git, the files on disk
+and docker commands that read), the run, the collection with `--require-run=rig-smoke`,
+the registration, `make rig-inputs-equal-doc rig-run-envelope-doc`, the commit, the
+holder, and last `make rig-run-envelope` asked for `record-of-its-commit` and
+`run-at-this-holder`. `docs/RIG-INPUTS-EQUAL.md` and `docs/RIG-RUN-ENVELOPE.md` list the
+rig records on file and are held to their scripts by tests, so a new record changes
+both; they are among the paths `commit` allows (`REGISTRATION`), which they were not
+before D241, when a commit of a rig record would have left a holder at which
+`tests/test_rig_inputs_equal.py` fails. No run of the rig was made for D241.
+
 **The commit.** `commit` refuses any change outside the paths of evidence, a commit with
 no record in it, and a record that names a commit whose files are not HEAD's; it commits
 by path and takes the commit back if it is not one of records alone.
