@@ -595,6 +595,12 @@ NOT_SHIPPED = {
         "(D208): post hoc, a property of intervals and not of any run, not a result; it reads "
         "a record that reads study 5's analysis, which is not shipped; in the code repository"
     ),
+    "robustness/two-list-profile-peak-audit.json": (
+        "an audit of how one of those listings finds the top of the profile, with the "
+        "records built again in memory and compared (D234): post hoc, about records and "
+        "not about any run, not a result; it reads records that read study 5's analysis, "
+        "which is not shipped; in the code repository"
+    ),
     "robustness/two-list-alt-dependence.json": (
         "exact coverage of those other two-list intervals, none of them in the library, when "
         "the two lists are not independent, by listing every table, with exact widths at one "

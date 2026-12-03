@@ -1,0 +1,1050 @@
+{
+ "note": "Post hoc (D234): not registered, no criterion, no verdict depends on it. D183's listing of the two-list profile interval takes the top of the profile from five whole counts; this is what that does to D183's figures and to the four records that use the listing. No record, script or page it is about is edited; the corrected listing lives in this script. Nothing is adopted.",
+ "nominal": 0.95,
+ "bar": 0.9,
+ "check_tolerance": 2e-06,
+ "pinned": {
+  "scripts/two_list_exact_coverage.py": "8949d841e48b2a126c12205ebaab83c275e43984b5f4c1c399bb98eb1ab25c27",
+  "scripts/two_list_dependence.py": "e9e69ed60e858e32562dfc6cf242b8a62ebe7bed2c7480c95f3ea6f58928b928",
+  "scripts/two_list_alt_intervals.py": "702a580ccd8eb3311bdca3598505f81ffa6cb3cf4b26581d96cef1809aa5b6f8",
+  "scripts/two_list_blocks_mnar.py": "89023c1c5d4f039c8226f6947f25818897ea513038cb746a4c02709a026c6fb2",
+  "scripts/two_list_alt_dependence.py": "8536e09f655b0b4cf29bcb20990aaf6bd56933cb10c2c00107894d625ddab009",
+  "artifacts/robustness/two-list-exact-coverage.json": "dffc109c42a1480d643cf213f9b632bceed8aa6bf8f7dc9081476e6596207360",
+  "artifacts/robustness/two-list-dependence.json": "868fbe5643a33723c8ab6d3b4023a33ac5c050e47cf17b118de4482e8fcd136d",
+  "artifacts/robustness/two-list-alt-intervals.json": "56a73811fd33a189063e99c8181fbe9585170b6ec9df3f5894320fe2d9854fca",
+  "artifacts/robustness/two-list-blocks-mnar.json": "dc7908e8f101f33f34a43708b3a1243b40f4291198cd19e2bf72805fb6256bd5",
+  "artifacts/robustness/two-list-alt-dependence.json": "8bac25b4880ecdf818f9fc21248c7b307f82f7954292ba56c52f56da1df13518",
+  "scripts/two_list_exact_surface.py": "253c8a22fbba90a61bc656451b961342935abb96230d941e4683b2083bdee153",
+  "src/lacuna/estimators/sa_hom.py": "4937f562ef62dad421b00a2b46e6931faf6ce511682e95bfb9d40f30b82b37d2",
+  "src/lacuna/estimators/bounds.py": "38aaa36c0c0e72adcd446984599e8bd4bd9649a67b7392b61314f94a854057d2",
+  "src/lacuna/estimators/loglinear.py": "c6087f530ba36f26b736d844085657ae32b22fd0e1452ed1cf827d8f5955cc29",
+  "MEASUREMENT_CARD.json": "ec5d6037ea5d88ae21a9e0dda50397bcdd1590af8eb3e52e2a16b3ab6153fe78"
+ },
+ "window": [
+  -2,
+  -1,
+  0,
+  1,
+  2
+ ],
+ "cause": [
+  {
+   "n": 12,
+   "tables_with_an_action_in_both_lists": 364,
+   "top_outside_the_five_counts": 65,
+   "share": 0.1786,
+   "top_below_the_five_counts": 65,
+   "top_above_the_five_counts": 0,
+   "furthest_in_whole_counts": 4,
+   "furthest_at": {
+    "a": 1,
+    "b": 10,
+    "m": 1,
+    "estimate": 22.0,
+    "best_of_the_five_counts": 20,
+    "top_of_the_profile": 16
+   },
+   "largest_shortfall_of_the_cutoff_in_log_likelihood": 0.0615,
+   "every_whole_count_to_the_cap": {
+    "tables": 364,
+    "profiles_with_more_than_one_peak": 0,
+    "tables_where_the_walk_is_not_the_top": 0
+   }
+  },
+  {
+   "n": 30,
+   "tables_with_an_action_in_both_lists": 4960,
+   "top_outside_the_five_counts": 1382,
+   "share": 0.2786,
+   "top_below_the_five_counts": 1382,
+   "top_above_the_five_counts": 0,
+   "furthest_in_whole_counts": 13,
+   "furthest_at": {
+    "a": 1,
+    "b": 28,
+    "m": 1,
+    "estimate": 58.0,
+    "best_of_the_five_counts": 56,
+    "top_of_the_profile": 43
+   },
+   "largest_shortfall_of_the_cutoff_in_log_likelihood": 0.0895,
+   "every_whole_count_to_the_cap": {
+    "tables": 4960,
+    "profiles_with_more_than_one_peak": 0,
+    "tables_where_the_walk_is_not_the_top": 0
+   }
+  },
+  {
+   "n": 100,
+   "tables_with_an_action_in_both_lists": 171700,
+   "top_outside_the_five_counts": 57180,
+   "share": 0.333,
+   "top_below_the_five_counts": 57180,
+   "top_above_the_five_counts": 0,
+   "furthest_in_whole_counts": 48,
+   "furthest_at": {
+    "a": 1,
+    "b": 98,
+    "m": 1,
+    "estimate": 198.0,
+    "best_of_the_five_counts": 196,
+    "top_of_the_profile": 148
+   },
+   "largest_shortfall_of_the_cutoff_in_log_likelihood": 0.11
+  },
+  {
+   "n": 333,
+   "tables_with_an_action_in_both_lists": 6209895,
+   "top_outside_the_five_counts": 2129565,
+   "share": 0.3429,
+   "top_below_the_five_counts": 2129565,
+   "top_above_the_five_counts": 0,
+   "furthest_in_whole_counts": 164,
+   "furthest_at": {
+    "a": 1,
+    "b": 330,
+    "m": 1,
+    "estimate": 662.0,
+    "best_of_the_five_counts": 660,
+    "top_of_the_profile": 496
+   },
+   "largest_shortfall_of_the_cutoff_in_log_likelihood": 0.1275
+  }
+ ],
+ "tables": {
+  "phi_median": 1.7358,
+  "study5_count": 333,
+  "rows": [
+   {
+    "n": 10,
+    "phi": 1.0,
+    "tables": 286,
+    "tables_placed_otherwise": 0,
+    "listing_covers_and_corrected_does_not": 0,
+    "largest_overlap_among_them": null,
+    "probability_at_study5s_rates": 0.0
+   },
+   {
+    "n": 10,
+    "phi": 1.7358,
+    "tables": 286,
+    "tables_placed_otherwise": 0,
+    "listing_covers_and_corrected_does_not": 0,
+    "largest_overlap_among_them": null,
+    "probability_at_study5s_rates": 0.0
+   },
+   {
+    "n": 12,
+    "phi": 1.0,
+    "tables": 455,
+    "tables_placed_otherwise": 0,
+    "listing_covers_and_corrected_does_not": 0,
+    "largest_overlap_among_them": null,
+    "probability_at_study5s_rates": 0.0,
+    "library": {
+     "verdicts_agreeing_with_the_corrected_listing": 0,
+     "verdicts_agreeing_with_d183s_listing": 0
+    }
+   },
+   {
+    "n": 12,
+    "phi": 1.7358,
+    "tables": 455,
+    "tables_placed_otherwise": 0,
+    "listing_covers_and_corrected_does_not": 0,
+    "largest_overlap_among_them": null,
+    "probability_at_study5s_rates": 0.0,
+    "library": {
+     "verdicts_agreeing_with_the_corrected_listing": 0,
+     "verdicts_agreeing_with_d183s_listing": 0
+    }
+   },
+   {
+    "n": 20,
+    "phi": 1.0,
+    "tables": 1771,
+    "tables_placed_otherwise": 0,
+    "listing_covers_and_corrected_does_not": 0,
+    "largest_overlap_among_them": null,
+    "probability_at_study5s_rates": 0.0
+   },
+   {
+    "n": 20,
+    "phi": 1.7358,
+    "tables": 1771,
+    "tables_placed_otherwise": 0,
+    "listing_covers_and_corrected_does_not": 0,
+    "largest_overlap_among_them": null,
+    "probability_at_study5s_rates": 0.0
+   },
+   {
+    "n": 25,
+    "phi": 1.0,
+    "tables": 3276,
+    "tables_placed_otherwise": 0,
+    "listing_covers_and_corrected_does_not": 0,
+    "largest_overlap_among_them": null,
+    "probability_at_study5s_rates": 0.0
+   },
+   {
+    "n": 25,
+    "phi": 1.7358,
+    "tables": 3276,
+    "tables_placed_otherwise": 0,
+    "listing_covers_and_corrected_does_not": 0,
+    "largest_overlap_among_them": null,
+    "probability_at_study5s_rates": 0.0
+   },
+   {
+    "n": 30,
+    "phi": 1.0,
+    "tables": 5456,
+    "tables_placed_otherwise": 4,
+    "listing_covers_and_corrected_does_not": 4,
+    "largest_overlap_among_them": 3,
+    "probability_at_study5s_rates": 1.759e-09,
+    "library": {
+     "verdicts_agreeing_with_the_corrected_listing": 8,
+     "verdicts_agreeing_with_d183s_listing": 0
+    },
+    "the_tables": [
+     {
+      "a": 7,
+      "b": 12,
+      "m": 1,
+      "estimate": 104.0,
+      "best_of_the_five_counts": 102,
+      "top_of_the_profile": 94,
+      "ll_sa_hom": true,
+      "anchor_g1": true,
+      "listing_covers": true,
+      "corrected_covers": false,
+      "corrected_ends_below": false,
+      "corrected_is_within_the_knife": false,
+      "library_lower_end": 31.0,
+      "library_upper_end": null
+     },
+     {
+      "a": 12,
+      "b": 7,
+      "m": 1,
+      "estimate": 104.0,
+      "best_of_the_five_counts": 102,
+      "top_of_the_profile": 94,
+      "ll_sa_hom": true,
+      "anchor_g1": true,
+      "listing_covers": true,
+      "corrected_covers": false,
+      "corrected_ends_below": false,
+      "corrected_is_within_the_knife": false,
+      "library_lower_end": 31.0,
+      "library_upper_end": null
+     },
+     {
+      "a": 2,
+      "b": 25,
+      "m": 3,
+      "estimate": 46.667,
+      "best_of_the_five_counts": 45,
+      "top_of_the_profile": 42,
+      "ll_sa_hom": true,
+      "anchor_g1": true,
+      "listing_covers": true,
+      "corrected_covers": false,
+      "corrected_ends_below": false,
+      "corrected_is_within_the_knife": false,
+      "library_lower_end": 31.0,
+      "library_upper_end": 114.0
+     },
+     {
+      "a": 25,
+      "b": 2,
+      "m": 3,
+      "estimate": 46.667,
+      "best_of_the_five_counts": 45,
+      "top_of_the_profile": 42,
+      "ll_sa_hom": true,
+      "anchor_g1": true,
+      "listing_covers": true,
+      "corrected_covers": false,
+      "corrected_ends_below": false,
+      "corrected_is_within_the_knife": false,
+      "library_lower_end": 31.0,
+      "library_upper_end": 114.0
+     }
+    ]
+   },
+   {
+    "n": 30,
+    "phi": 1.7358,
+    "tables": 5456,
+    "tables_placed_otherwise": 0,
+    "listing_covers_and_corrected_does_not": 0,
+    "largest_overlap_among_them": null,
+    "probability_at_study5s_rates": 0.0,
+    "library": {
+     "verdicts_agreeing_with_the_corrected_listing": 0,
+     "verdicts_agreeing_with_d183s_listing": 0
+    }
+   },
+   {
+    "n": 50,
+    "phi": 1.0,
+    "tables": 23426,
+    "tables_placed_otherwise": 6,
+    "listing_covers_and_corrected_does_not": 6,
+    "largest_overlap_among_them": 3,
+    "probability_at_study5s_rates": 1.556e-17
+   },
+   {
+    "n": 50,
+    "phi": 1.7358,
+    "tables": 23426,
+    "tables_placed_otherwise": 0,
+    "listing_covers_and_corrected_does_not": 0,
+    "largest_overlap_among_them": null,
+    "probability_at_study5s_rates": 0.0
+   },
+   {
+    "n": 100,
+    "phi": 1.0,
+    "tables": 176851,
+    "tables_placed_otherwise": 22,
+    "listing_covers_and_corrected_does_not": 22,
+    "largest_overlap_among_them": 15,
+    "probability_at_study5s_rates": 1.366e-21,
+    "library": {
+     "verdicts_agreeing_with_the_corrected_listing": 44,
+     "verdicts_agreeing_with_d183s_listing": 0
+    }
+   },
+   {
+    "n": 100,
+    "phi": 1.7358,
+    "tables": 176851,
+    "tables_placed_otherwise": 20,
+    "listing_covers_and_corrected_does_not": 20,
+    "largest_overlap_among_them": 17,
+    "probability_at_study5s_rates": 4.38e-21,
+    "library": {
+     "verdicts_agreeing_with_the_corrected_listing": 20,
+     "verdicts_agreeing_with_d183s_listing": 0
+    }
+   },
+   {
+    "n": 150,
+    "phi": 1.0,
+    "tables": 585276,
+    "tables_placed_otherwise": 84,
+    "listing_covers_and_corrected_does_not": 84,
+    "largest_overlap_among_them": 27,
+    "probability_at_study5s_rates": 4.898e-24
+   },
+   {
+    "n": 150,
+    "phi": 1.7358,
+    "tables": 585276,
+    "tables_placed_otherwise": 70,
+    "listing_covers_and_corrected_does_not": 70,
+    "largest_overlap_among_them": 28,
+    "probability_at_study5s_rates": 2.99e-27
+   },
+   {
+    "n": 200,
+    "phi": 1.0,
+    "tables": 1373701,
+    "tables_placed_otherwise": 164,
+    "listing_covers_and_corrected_does_not": 164,
+    "largest_overlap_among_them": 39,
+    "probability_at_study5s_rates": 1.094e-35
+   },
+   {
+    "n": 200,
+    "phi": 1.7358,
+    "tables": 1373701,
+    "tables_placed_otherwise": 98,
+    "listing_covers_and_corrected_does_not": 98,
+    "largest_overlap_among_them": 30,
+    "probability_at_study5s_rates": 5.299e-35
+   },
+   {
+    "n": 333,
+    "phi": 1.0,
+    "tables": 6265840,
+    "tables_placed_otherwise": 446,
+    "listing_covers_and_corrected_does_not": 446,
+    "largest_overlap_among_them": 66,
+    "probability_at_study5s_rates": 1.117e-44,
+    "library": {
+     "verdicts_agreeing_with_the_corrected_listing": 892,
+     "verdicts_agreeing_with_d183s_listing": 0
+    }
+   },
+   {
+    "n": 333,
+    "phi": 1.7358,
+    "tables": 6265840,
+    "tables_placed_otherwise": 318,
+    "listing_covers_and_corrected_does_not": 318,
+    "largest_overlap_among_them": 63,
+    "probability_at_study5s_rates": 3.122e-44,
+    "library": {
+     "verdicts_agreeing_with_the_corrected_listing": 318,
+     "verdicts_agreeing_with_d183s_listing": 0
+    }
+   },
+   {
+    "n": 400,
+    "phi": 1.0,
+    "tables": 10827401,
+    "tables_placed_otherwise": 668,
+    "listing_covers_and_corrected_does_not": 668,
+    "largest_overlap_among_them": 85,
+    "probability_at_study5s_rates": 1.919e-55
+   },
+   {
+    "n": 400,
+    "phi": 1.7358,
+    "tables": 10827401,
+    "tables_placed_otherwise": 461,
+    "listing_covers_and_corrected_does_not": 461,
+    "largest_overlap_among_them": 76,
+    "probability_at_study5s_rates": 1.379e-75
+   }
+  ],
+  "at_30_actions_the_tables_are_d222s": true,
+  "d222_names": 4
+ },
+ "validation_that_missed_it": {
+  "every_table_of_n": 12,
+  "tables_placed_otherwise_there": 0,
+  "sampled_at_n": 333,
+  "sample": 240,
+  "verdicts_that_differ_in_the_record": 0,
+  "share_of_all_tables_placed_otherwise_at_that_count": 7.118e-05,
+  "probability_of_drawing_one_from_the_model": 1.117e-44,
+  "the_same_at_the_median_dispersion": 3.122e-44
+ },
+ "what_if": {
+  "D183": {
+   "leaves": 5854,
+   "leaves_the_same": 5717,
+   "leaves_moved_within_the_check_tolerance": 53,
+   "leaves_moved_past_the_check_tolerance": 84,
+   "of_which_whole_numbers": 2,
+   "of_which_move_in_the_fourth_decimal": 52,
+   "of_which_move_in_the_third_decimal": 16,
+   "leaves_that_differ_by_part_of_the_record": {
+    "grid": 78,
+    "curve": 6
+   },
+   "largest_change": {
+    "leaf": "grid/rows/115/anchor_g1/coverage",
+    "on_file": 0.914723,
+    "corrected": 0.913812,
+    "change": -0.000911
+   },
+   "coverage_leaves_moved": 38,
+   "coverage_leaves_that_rise": 0,
+   "leaves_that_are_not_numbers_and_differ": [],
+   "whole_numbers_moved": [
+    {
+     "leaf": "grid/rows/100/anchor_g1/tables_sent_to_the_library",
+     "on_file": 1,
+     "corrected": 0,
+     "change": -1
+    },
+    {
+     "leaf": "grid/rows/100/ll_sa_hom/tables_sent_to_the_library",
+     "on_file": 1,
+     "corrected": 0,
+     "change": -1
+    }
+   ],
+   "largest_moves": [
+    {
+     "leaf": "grid/rows/115/anchor_g1/coverage",
+     "on_file": 0.914723,
+     "corrected": 0.913812,
+     "change": -0.000911
+    },
+    {
+     "leaf": "grid/rows/115/ll_sa_hom/coverage",
+     "on_file": 0.914723,
+     "corrected": 0.913812,
+     "change": -0.000911
+    },
+    {
+     "leaf": "grid/rows/115/anchor_g1/ends_below_the_true_count",
+     "on_file": 0.071959,
+     "corrected": 0.072868,
+     "change": 0.000909
+    },
+    {
+     "leaf": "grid/rows/115/ll_sa_hom/ends_below_the_true_count",
+     "on_file": 0.071959,
+     "corrected": 0.072868,
+     "change": 0.000909
+    },
+    {
+     "leaf": "grid/rows/90/anchor_g1/coverage",
+     "on_file": 0.848827,
+     "corrected": 0.848484,
+     "change": -0.000343
+    },
+    {
+     "leaf": "grid/rows/90/ll_sa_hom/coverage",
+     "on_file": 0.848827,
+     "corrected": 0.848484,
+     "change": -0.000343
+    },
+    {
+     "leaf": "grid/rows/90/anchor_g1/ends_below_the_true_count",
+     "on_file": 0.140455,
+     "corrected": 0.140797,
+     "change": 0.000342
+    },
+    {
+     "leaf": "grid/rows/90/ll_sa_hom/ends_below_the_true_count",
+     "on_file": 0.140455,
+     "corrected": 0.140797,
+     "change": 0.000342
+    },
+    {
+     "leaf": "grid/rows/65/anchor_g1/starts_above_the_true_count",
+     "on_file": 0.007583,
+     "corrected": 0.007806,
+     "change": 0.000223
+    },
+    {
+     "leaf": "grid/rows/65/ll_sa_hom/starts_above_the_true_count",
+     "on_file": 0.007583,
+     "corrected": 0.007806,
+     "change": 0.000223
+    },
+    {
+     "leaf": "grid/rows/65/anchor_g1/coverage",
+     "on_file": 0.711133,
+     "corrected": 0.710911,
+     "change": -0.000222
+    },
+    {
+     "leaf": "grid/rows/65/ll_sa_hom/coverage",
+     "on_file": 0.711133,
+     "corrected": 0.710911,
+     "change": -0.000222
+    }
+   ],
+   "would_pass_its_own_check": false
+  },
+  "D193": {
+   "leaves": 1754,
+   "leaves_the_same": 1720,
+   "leaves_moved_within_the_check_tolerance": 32,
+   "leaves_moved_past_the_check_tolerance": 2,
+   "of_which_whole_numbers": 0,
+   "of_which_move_in_the_fourth_decimal": 0,
+   "of_which_move_in_the_third_decimal": 0,
+   "leaves_that_differ_by_part_of_the_record": {
+    "sim": 2
+   },
+   "largest_change": {
+    "leaf": "sim/rows/3/ll_sa_hom/coverage",
+    "on_file": 0.000759,
+    "corrected": 0.000756,
+    "change": -3e-06
+   },
+   "coverage_leaves_moved": 1,
+   "coverage_leaves_that_rise": 0,
+   "leaves_that_are_not_numbers_and_differ": [],
+   "whole_numbers_moved": [],
+   "largest_moves": [
+    {
+     "leaf": "sim/rows/3/ll_sa_hom/coverage",
+     "on_file": 0.000759,
+     "corrected": 0.000756,
+     "change": -3e-06
+    },
+    {
+     "leaf": "sim/rows/3/ll_sa_hom/starts_above_the_true_count",
+     "on_file": 0.999241,
+     "corrected": 0.999244,
+     "change": 3e-06
+    }
+   ],
+   "would_pass_its_own_check": false
+  },
+  "D208": {
+   "leaves": 5718,
+   "leaves_the_same": 5670,
+   "leaves_moved_within_the_check_tolerance": 8,
+   "leaves_moved_past_the_check_tolerance": 40,
+   "of_which_whole_numbers": 0,
+   "of_which_move_in_the_fourth_decimal": 25,
+   "of_which_move_in_the_third_decimal": 7,
+   "leaves_that_differ_by_part_of_the_record": {
+    "grid": 37,
+    "curve": 3
+   },
+   "largest_change": {
+    "leaf": "grid/rows/115/profile/coverage",
+    "on_file": 0.914723,
+    "corrected": 0.913812,
+    "change": -0.000911
+   },
+   "coverage_leaves_moved": 18,
+   "coverage_leaves_that_rise": 0,
+   "leaves_that_are_not_numbers_and_differ": [],
+   "whole_numbers_moved": [],
+   "largest_moves": [
+    {
+     "leaf": "grid/rows/115/profile/coverage",
+     "on_file": 0.914723,
+     "corrected": 0.913812,
+     "change": -0.000911
+    },
+    {
+     "leaf": "grid/rows/115/profile/ends_below_the_true_count",
+     "on_file": 0.071959,
+     "corrected": 0.072868,
+     "change": 0.000909
+    },
+    {
+     "leaf": "grid/rows/90/profile/coverage",
+     "on_file": 0.848827,
+     "corrected": 0.848484,
+     "change": -0.000343
+    },
+    {
+     "leaf": "grid/rows/90/profile/ends_below_the_true_count",
+     "on_file": 0.140455,
+     "corrected": 0.140797,
+     "change": 0.000342
+    },
+    {
+     "leaf": "grid/rows/65/profile/starts_above_the_true_count",
+     "on_file": 0.007583,
+     "corrected": 0.007806,
+     "change": 0.000223
+    },
+    {
+     "leaf": "grid/rows/65/profile/coverage",
+     "on_file": 0.711133,
+     "corrected": 0.710911,
+     "change": -0.000222
+    },
+    {
+     "leaf": "grid/summary/profile/min",
+     "on_file": 0.711133,
+     "corrected": 0.710911,
+     "change": -0.000222
+    },
+    {
+     "leaf": "grid/rows/85/profile/coverage",
+     "on_file": 0.930386,
+     "corrected": 0.930229,
+     "change": -0.000157
+    },
+    {
+     "leaf": "grid/rows/85/profile/ends_below_the_true_count",
+     "on_file": 0.054359,
+     "corrected": 0.054516,
+     "change": 0.000157
+    },
+    {
+     "leaf": "grid/rows/80/profile/coverage",
+     "on_file": 0.942081,
+     "corrected": 0.941926,
+     "change": -0.000155
+    },
+    {
+     "leaf": "grid/rows/80/profile/starts_above_the_true_count",
+     "on_file": 0.018055,
+     "corrected": 0.018209,
+     "change": 0.000154
+    },
+    {
+     "leaf": "grid/rows/60/profile/coverage",
+     "on_file": 0.902335,
+     "corrected": 0.902186,
+     "change": -0.000149
+    }
+   ],
+   "would_pass_its_own_check": false
+  },
+  "D210": {
+   "leaves": 3746,
+   "leaves_the_same": 3746,
+   "leaves_moved_within_the_check_tolerance": 0,
+   "leaves_moved_past_the_check_tolerance": 0,
+   "of_which_whole_numbers": 0,
+   "of_which_move_in_the_fourth_decimal": 0,
+   "of_which_move_in_the_third_decimal": 0,
+   "leaves_that_differ_by_part_of_the_record": {},
+   "largest_change": null,
+   "coverage_leaves_moved": 0,
+   "coverage_leaves_that_rise": 0,
+   "leaves_that_are_not_numbers_and_differ": [],
+   "whole_numbers_moved": [],
+   "largest_moves": [],
+   "would_pass_its_own_check": true
+  },
+  "D222": {
+   "leaves": 5014,
+   "leaves_the_same": 4928,
+   "leaves_moved_within_the_check_tolerance": 21,
+   "leaves_moved_past_the_check_tolerance": 33,
+   "of_which_whole_numbers": 0,
+   "of_which_move_in_the_fourth_decimal": 23,
+   "of_which_move_in_the_third_decimal": 5,
+   "leaves_that_differ_by_part_of_the_record": {
+    "small": 53,
+    "draws": 1,
+    "sim": 4,
+    "ladder": 7
+   },
+   "largest_change": {
+    "leaf": "small/profile_furthest_from_the_listing",
+    "on_file": 0.000901,
+    "corrected": 0.0,
+    "change": -0.000901
+   },
+   "coverage_leaves_moved": 7,
+   "coverage_leaves_that_rise": 0,
+   "leaves_that_are_not_numbers_and_differ": [
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/0/a",
+     "on_file": 7,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/0/b",
+     "on_file": 12,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/0/estimate",
+     "on_file": 104.0,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/0/library_lower_end",
+     "on_file": 31.0,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/0/library_upper_end",
+     "on_file": null,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/0/listing_covers",
+     "on_file": true,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/0/m",
+     "on_file": 1,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/0/profile_peak",
+     "on_file": 94,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/1/a",
+     "on_file": 12,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/1/b",
+     "on_file": 7,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/1/estimate",
+     "on_file": 104.0,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/1/library_lower_end",
+     "on_file": 31.0,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/1/library_upper_end",
+     "on_file": null,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/1/listing_covers",
+     "on_file": true,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/1/m",
+     "on_file": 1,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/1/profile_peak",
+     "on_file": 94,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/2/a",
+     "on_file": 2,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/2/b",
+     "on_file": 25,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/2/estimate",
+     "on_file": 46.667,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/2/library_lower_end",
+     "on_file": 31.0,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/2/library_upper_end",
+     "on_file": 114.0,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/2/listing_covers",
+     "on_file": true,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/2/m",
+     "on_file": 3,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/2/profile_peak",
+     "on_file": 42,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/3/a",
+     "on_file": 25,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/3/b",
+     "on_file": 2,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/3/estimate",
+     "on_file": 46.667,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/3/library_lower_end",
+     "on_file": 31.0,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/3/library_upper_end",
+     "on_file": 114.0,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/3/listing_covers",
+     "on_file": true,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/3/m",
+     "on_file": 3,
+     "corrected": "(absent)"
+    },
+    {
+     "leaf": "small/profile_tables_the_listing_misplaces/3/profile_peak",
+     "on_file": 42,
+     "corrected": "(absent)"
+    }
+   ],
+   "whole_numbers_moved": [],
+   "largest_moves": [
+    {
+     "leaf": "small/profile_furthest_from_the_listing",
+     "on_file": 0.000901,
+     "corrected": 0.0,
+     "change": -0.000901
+    },
+    {
+     "leaf": "small/worlds/1/rows/0/profile_from_the_listing",
+     "on_file": 0.000901,
+     "corrected": 0.0,
+     "change": -0.000901
+    },
+    {
+     "leaf": "small/worlds/1/rows/0/mass_of_the_tables_the_listing_misplaces",
+     "on_file": 0.0009,
+     "corrected": 0,
+     "change": -0.0009
+    },
+    {
+     "leaf": "small/worlds/1/rows/1/mass_of_the_tables_the_listing_misplaces",
+     "on_file": 0.000557,
+     "corrected": 0,
+     "change": -0.000557
+    },
+    {
+     "leaf": "small/worlds/1/rows/1/profile_from_the_listing",
+     "on_file": 0.000557,
+     "corrected": 0.0,
+     "change": -0.000557
+    },
+    {
+     "leaf": "small/worlds/1/rows/2/mass_of_the_tables_the_listing_misplaces",
+     "on_file": 0.000438,
+     "corrected": 0,
+     "change": -0.000438
+    },
+    {
+     "leaf": "small/worlds/1/rows/2/profile_from_the_listing",
+     "on_file": 0.000438,
+     "corrected": 0.0,
+     "change": -0.000438
+    },
+    {
+     "leaf": "small/worlds/1/rows/3/mass_of_the_tables_the_listing_misplaces",
+     "on_file": 0.000346,
+     "corrected": 0,
+     "change": -0.000346
+    },
+    {
+     "leaf": "small/worlds/1/rows/3/profile_from_the_listing",
+     "on_file": 0.000346,
+     "corrected": 0.0,
+     "change": -0.000346
+    },
+    {
+     "leaf": "small/worlds/1/rows/4/profile_from_the_listing",
+     "on_file": 0.000276,
+     "corrected": 0.0,
+     "change": -0.000276
+    },
+    {
+     "leaf": "small/worlds/1/rows/4/mass_of_the_tables_the_listing_misplaces",
+     "on_file": 0.000275,
+     "corrected": 0,
+     "change": -0.000275
+    },
+    {
+     "leaf": "small/worlds/1/rows/5/profile_from_the_listing",
+     "on_file": 0.000221,
+     "corrected": 0.0,
+     "change": -0.000221
+    }
+   ],
+   "would_pass_its_own_check": false,
+   "tables_d222_would_then_name": 0
+  }
+ },
+ "surfaces": {
+  "generated_pages_lines_that_change": {
+   "docs/TWO-LIST-EXACT-COVERAGE.md": 4,
+   "docs/TWO-LIST-DEPENDENCE.md": 0,
+   "docs/TWO-LIST-ALT-INTERVALS.md": 2,
+   "docs/TWO-LIST-BLOCKS-MNAR.md": 0,
+   "docs/TWO-LIST-ALT-DEPENDENCE.md": 7
+  },
+  "blocks_of_d192_that_change": [
+   "README.md"
+  ],
+  "generated_lines_of_sim_findings_that_change": {
+   "D193": false,
+   "D208": false,
+   "D222": false
+  },
+  "measurement_card_cells_that_change": {
+   "grid_chosen_after_the_results/lowest": {
+    "on_file": 0.7111,
+    "corrected": 0.7109
+   }
+  },
+  "paper_figures_that_change": {},
+  "scripts_each_record_pins_by_hash": {
+   "D183": [],
+   "D193": [
+    "scripts/two_list_exact_coverage.py"
+   ],
+   "D208": [
+    "scripts/two_list_dependence.py",
+    "scripts/two_list_exact_coverage.py"
+   ],
+   "D210": [
+    "scripts/two_list_dependence.py",
+    "scripts/two_list_exact_coverage.py"
+   ],
+   "D222": [
+    "scripts/two_list_alt_intervals.py",
+    "scripts/two_list_dependence.py",
+    "scripts/two_list_exact_coverage.py"
+   ]
+  }
+ },
+ "options": [
+  {
+   "option": "A",
+   "what": "Leave every record as it is and keep this page beside them.",
+   "touches": "Nothing. D183's page keeps figures that are not the library's in the leaves this record lists; D222's page and this one say so.",
+   "records_with_figures_that_differ_from_the_library": [
+    "D183",
+    "D193",
+    "D208",
+    "D222"
+   ]
+  },
+  {
+   "option": "B",
+   "what": "Put the walk to the top (`climb`) into `two_list_exact_coverage.verdicts` and D210's copy of it, and make the records again.",
+   "touches": "Both scripts' hashes move, and every record that pins either must be made again whether or not a figure of its own moves; then the pages, the generated blocks, the card and the floor report from them.",
+   "records_to_make_again": [
+    "D183",
+    "D193",
+    "D208",
+    "D210",
+    "D222"
+   ],
+   "records_whose_figures_move": [
+    "D183",
+    "D193",
+    "D208",
+    "D222"
+   ],
+   "pages_with_changed_lines": [
+    "docs/TWO-LIST-ALT-DEPENDENCE.md",
+    "docs/TWO-LIST-ALT-INTERVALS.md",
+    "docs/TWO-LIST-EXACT-COVERAGE.md"
+   ],
+   "paper_figures_that_change": [],
+   "card_cells_that_change": [
+    "grid_chosen_after_the_results/lowest"
+   ]
+  },
+  {
+   "option": "C",
+   "what": "Leave D183's listing and send to the library every table whose top is outside the five counts, as it already sends the tables at the cutoff.",
+   "touches": "The same files as B: it is an edit of the same function, and gives the same verdicts wherever the library agrees with the corrected listing. It is slower by the share of tables part 1 gives.",
+   "records_to_make_again": [
+    "D183",
+    "D193",
+    "D208",
+    "D210",
+    "D222"
+   ]
+  }
+ ]
+}
