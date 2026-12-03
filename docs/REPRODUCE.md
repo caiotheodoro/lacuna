@@ -911,6 +911,20 @@ make statistical-claim-audit MEASURE=1             # part 3's gap before roundin
 `tests/test_statistical_claim_audit.py` holds the record, the page, the block and the
 card's block to the records they are read from.
 
+## The owner's open choices as packets (D249, post hoc)
+
+```sh
+make owner-decision-packets         # writes the record and docs/OWNER-DECISION-PACKETS.md; seconds
+make owner-decision-packets-check   # both made again and compared
+make owner-decision-status          # is each choice still open; which later entries name it
+uv run python scripts/owner_decision_packets.py --packet D241.2   # one packet
+```
+
+Reads `docs/DECISIONS.md`, the tracked files and the records that would hold an adoption.
+No network, no figure computed, nothing adopted. The record names files and holds no hash,
+so it is stale only when the set of files that pin an edited file changes, or an entry's
+line for the owner does.
+
 ## Two figures of D159's artifact that a BLAS kernel moves (D169, post hoc)
 
 `artifacts/robustness/study5-dependence-setaside.json` (D159) is the file one OpenBLAS
