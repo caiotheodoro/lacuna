@@ -945,7 +945,7 @@ def test_the_publish_tests_timeout_can_be_lengthened_and_never_shortened(monkeyp
     assert publish.TESTS == ("tests/test_dataset.py", "tests/test_dataset_mutations.py")
 
 
-# --- the transfer study's files: what ships, and the two floor draws that do not (D166) ---
+# --- the transfer study's files: what ships, and the floor draws that do not (D166, D227) ---
 
 # Pinned here, apart from both scripts: a transfer file moved from one list to the other in the
 # builder and the validator alike would otherwise pass every check that compares the two.
@@ -964,6 +964,8 @@ TRANSFER_SHIPPED = (
 TRANSFER_DRAWS = {
     "floor/rows/transfer-precision.json": "robustness/transfer-precision.json",
     "floor/summary/transfer-mechanism.json": "robustness/transfer-mechanism.json",
+    "floor/linkage/transfer-density.json": "robustness/transfer-density.json",
+    "floor/linkage/transfer-falsegap.json": "robustness/transfer-falsegap.json",
 }
 
 
@@ -1023,7 +1025,7 @@ def test_each_transfer_floor_draw_is_what_its_placement_says(name):
 def test_a_new_transfer_file_under_floor_is_refused_even_with_a_not_shipped_reason(
     transfer_tree, monkeypatch
 ):
-    """The prefix `floor/` is not an exemption: only the two names are (D166)."""
+    """The prefix `floor/` is not an exemption: only the pinned names are (D166, D227)."""
     new = "floor/rows/transfer-density.json"
     draw = "floor/rows/transfer-precision.json"
     (transfer_tree / new).write_bytes((transfer_tree / draw).read_bytes())

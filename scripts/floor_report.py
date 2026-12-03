@@ -74,7 +74,8 @@ NOT_READ = (
         re.compile(r"^(signature|callid|oracle|exact)\b"),
         "linkage",
         "keyed by how the records were matched, not by estimator; the estimator is named "
-        "by the artifact, and the block stores no floor row",
+        "by the artifact, and the block stores no floor row. Each is read against the floor of "
+        "its own draw in docs/FLOOR-LINKAGE.md (D227)",
     ),
     (
         re.compile(r"^[A-Z]\d[a-z]?$"),

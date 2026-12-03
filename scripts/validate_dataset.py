@@ -322,6 +322,10 @@ FLOOR_ROWS_NOT_SHIPPED = {
     # the canary arm's own draws of the cheaper-checks battery (D167)
     "floor/canary/baselines.json",
     "floor/canary/baselines-bypass.json",
+    # two transfer batteries keyed by linkage, and the ledger that reads them (D227)
+    "floor/linkage/transfer-density.json",
+    "floor/linkage/transfer-falsegap.json",
+    "floor/linkage-ledger.json",
 }
 # The only files with "transfer" in their name that do not ship (D166), each with the shipped
 # transfer result it was drawn on. Pinned here apart from the builder: `check_results` fails
@@ -330,6 +334,8 @@ FLOOR_ROWS_NOT_SHIPPED = {
 TRANSFER_FLOOR_DRAWS = {
     "floor/rows/transfer-precision.json": "robustness/transfer-precision.json",
     "floor/summary/transfer-mechanism.json": "robustness/transfer-mechanism.json",
+    "floor/linkage/transfer-density.json": "robustness/transfer-density.json",
+    "floor/linkage/transfer-falsegap.json": "robustness/transfer-falsegap.json",
 }
 # The records of hosted runs at a release's holders (D201): placed by the shape of the
 # name, since each release and each run makes a new one; pinned here apart from the

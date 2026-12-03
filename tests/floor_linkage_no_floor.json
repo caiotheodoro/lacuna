@@ -1,0 +1,25 @@
+{
+ "_": "Summaries keyed by linkage, or stored as a headline, that are left without a floor of their own draw, as of D227: four, all of one kind. scripts/floor_linkage.py stops, and tests/test_floor_linkage.py fails, on such a summary that is not listed here, on an entry that names no summary, and on an entry for a summary that a rule gives a floor. A key is `<artifact under artifacts/>#<path of the parent>/<key>`. An entry needs `why`, `closes` (what would give it a floor) and `decision` (a docs/DECISIONS.md entry), and is added only with that entry.",
+ "no_floor": {
+  "robustness/two-list-exact-coverage.json#/sim_anchor[0]/exact": {
+   "why": "not a linkage: `exact` here is the coverage of the two-list interval found by listing every table of one simulator scenario (D183), and the key reads as a linkage's only by its spelling. The listing stores no floor row for the scenario, so there is none of its own to set beside it",
+   "closes": "a floor row stored by scripts/two_list_exact_coverage.py for each listed scenario; until then the same artifact is counted as without the floor in docs/FLOOR-REPORT.md section 4",
+   "decision": "D227"
+  },
+  "robustness/two-list-exact-coverage.json#/sim_anchor[2]/exact": {
+   "why": "not a linkage: `exact` here is the coverage of the two-list interval found by listing every table of one simulator scenario (D183), and the key reads as a linkage's only by its spelling. The listing stores no floor row for the scenario, so there is none of its own to set beside it",
+   "closes": "a floor row stored by scripts/two_list_exact_coverage.py for each listed scenario; until then the same artifact is counted as without the floor in docs/FLOOR-REPORT.md section 4",
+   "decision": "D227"
+  },
+  "robustness/two-list-exact-coverage.json#/sim_anchor[4]/exact": {
+   "why": "not a linkage: `exact` here is the coverage of the two-list interval found by listing every table of one simulator scenario (D183), and the key reads as a linkage's only by its spelling. The listing stores no floor row for the scenario, so there is none of its own to set beside it",
+   "closes": "a floor row stored by scripts/two_list_exact_coverage.py for each listed scenario; until then the same artifact is counted as without the floor in docs/FLOOR-REPORT.md section 4",
+   "decision": "D227"
+  },
+  "robustness/two-list-exact-coverage.json#/sim_anchor[5]/exact": {
+   "why": "not a linkage: `exact` here is the coverage of the two-list interval found by listing every table of one simulator scenario (D183), and the key reads as a linkage's only by its spelling. The listing stores no floor row for the scenario, so there is none of its own to set beside it",
+   "closes": "a floor row stored by scripts/two_list_exact_coverage.py for each listed scenario; until then the same artifact is counted as without the floor in docs/FLOOR-REPORT.md section 4",
+   "decision": "D227"
+  }
+ }
+}

@@ -548,7 +548,7 @@ def test_each_environment_ships_its_own_prompt_and_tools(clean, env):
 
 
 def test_every_transfer_artifact_is_placed():
-    """Every transfer file ships, but for two floor draws held by name (D161, D166).
+    """Every transfer file ships, but for the floor draws held by name (D161, D166, D227).
 
     D161 let any transfer file under `floor/` stay out if the builder listed it with a reason.
     D166 keeps the two files out and drops the prefix: the exemption is the two names of
@@ -560,6 +560,8 @@ def test_every_transfer_artifact_is_placed():
     drawn = {
         "floor/rows/transfer-precision.json": "robustness/transfer-precision.json",
         "floor/summary/transfer-mechanism.json": "robustness/transfer-mechanism.json",
+        "floor/linkage/transfer-density.json": "robustness/transfer-density.json",
+        "floor/linkage/transfer-falsegap.json": "robustness/transfer-falsegap.json",
     }
     assert build.TRANSFER_FLOOR_DRAWS == gate.TRANSFER_FLOOR_DRAWS == drawn
     results = [n for n in transfer if n not in drawn]
