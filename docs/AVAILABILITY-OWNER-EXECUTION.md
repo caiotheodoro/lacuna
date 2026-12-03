@@ -80,25 +80,25 @@ Found by reading the tree, not typed: the JSON records under `artifacts`, `paper
 ### `day_of_source`
 
 - Sources of the paper edited: `lacuna-v1.tex`. A build follows, after the commit (D162).
-- Records that carry a hash of an edited file: `paper/lacuna-v1.tex` in `paper/lacuna-v1.build.json`.
+- Records that carry a hash of an edited file: `paper/lacuna-v1.tex` in `paper/lacuna-v1.build.json`, `tests/fixtures/repro/statistical_claim_audit.json`.
 - Edited files that every release archive packs: `CITATION.cff`. A commit of any kind is a new release commit and needs its holder made again (D148).
 - Edited files in the dataset's listing: none. Dataset scripts that carry a text a plan's edit removes or adds: none; that name an edited file: `scripts/build_dataset.py`, which names it and was not seen to read it.
 - Findings and checks that move: `build_record_holds_the_hash_of_every_source_of_the_paper` yes to no; `draft_carries_the_day_of_the_latest_deposited_version` yes to no; `stated_day_is_the_day_of_the_last_source_change` no to yes.
 - Every required check holds after: yes.
 - Tests that name an edited file: `.zenodo.json`: 5 (`tests/test_availability.py`, `tests/test_availability_owner_decision.py`, `tests/test_availability_owner_execution.py`, `tests/test_paper_versions.py`, `tests/test_zenodo_and_bib.py`); `CITATION.cff`: 6 (`tests/test_availability.py`, `tests/test_availability_owner_decision.py`, `tests/test_availability_owner_execution.py`, `tests/test_paper_versions.py`, `tests/test_release_bundle.py`, `tests/test_zenodo_and_bib.py`); `paper/lacuna-v1.tex`: 13 (listed in the record).
-- Scripts that name an edited file: `.zenodo.json`: 4 (`scripts/availability_owner_decision.py`, `scripts/availability_owner_execution.py`, `scripts/check_availability.py`, `scripts/paper_versions.py`); `CITATION.cff`: 5 (`scripts/availability_owner_decision.py`, `scripts/availability_owner_execution.py`, `scripts/check_availability.py`, `scripts/paper_versions.py`, `scripts/release_bundle.py`); `paper/lacuna-v1.tex`: 10 (listed in the record).
+- Scripts that name an edited file: `.zenodo.json`: 4 (`scripts/availability_owner_decision.py`, `scripts/availability_owner_execution.py`, `scripts/check_availability.py`, `scripts/paper_versions.py`); `CITATION.cff`: 5 (`scripts/availability_owner_decision.py`, `scripts/availability_owner_execution.py`, `scripts/check_availability.py`, `scripts/paper_versions.py`, `scripts/release_bundle.py`); `paper/lacuna-v1.tex`: 11 (listed in the record).
 - Made again after it: `tests/fixtures/repro/availability_owner_decision.json`, `docs/AVAILABILITY-OWNER-DECISION.md`, `tests/fixtures/repro/availability_owner_execution.json`, `docs/AVAILABILITY-OWNER-EXECUTION.md`, the patches.
 
 ### `cite_arxiv_and_day_of_source`
 
 - Sources of the paper edited: `lacuna-v1.tex`. A build follows, after the commit (D162).
-- Records that carry a hash of an edited file: `paper/lacuna-v1.tex` in `paper/lacuna-v1.build.json`.
+- Records that carry a hash of an edited file: `paper/lacuna-v1.tex` in `paper/lacuna-v1.build.json`, `tests/fixtures/repro/statistical_claim_audit.json`.
 - Edited files that every release archive packs: `CITATION.cff`. A commit of any kind is a new release commit and needs its holder made again (D148).
 - Edited files in the dataset's listing: none. Dataset scripts that carry a text a plan's edit removes or adds: none; that name an edited file: `scripts/build_dataset.py`, which names it and was not seen to read it.
 - Findings and checks that move: `build_record_holds_the_hash_of_every_source_of_the_paper` yes to no; `draft_carries_the_day_of_the_latest_deposited_version` yes to no; `stated_day_is_the_day_of_the_last_source_change` no to yes.
 - Every required check holds after: yes.
 - Tests that name an edited file: `.zenodo.json`: 5 (`tests/test_availability.py`, `tests/test_availability_owner_decision.py`, `tests/test_availability_owner_execution.py`, `tests/test_paper_versions.py`, `tests/test_zenodo_and_bib.py`); `CITATION.cff`: 6 (`tests/test_availability.py`, `tests/test_availability_owner_decision.py`, `tests/test_availability_owner_execution.py`, `tests/test_paper_versions.py`, `tests/test_release_bundle.py`, `tests/test_zenodo_and_bib.py`); `paper/lacuna-v1.tex`: 13 (listed in the record).
-- Scripts that name an edited file: `.zenodo.json`: 4 (`scripts/availability_owner_decision.py`, `scripts/availability_owner_execution.py`, `scripts/check_availability.py`, `scripts/paper_versions.py`); `CITATION.cff`: 5 (`scripts/availability_owner_decision.py`, `scripts/availability_owner_execution.py`, `scripts/check_availability.py`, `scripts/paper_versions.py`, `scripts/release_bundle.py`); `paper/lacuna-v1.tex`: 10 (listed in the record).
+- Scripts that name an edited file: `.zenodo.json`: 4 (`scripts/availability_owner_decision.py`, `scripts/availability_owner_execution.py`, `scripts/check_availability.py`, `scripts/paper_versions.py`); `CITATION.cff`: 5 (`scripts/availability_owner_decision.py`, `scripts/availability_owner_execution.py`, `scripts/check_availability.py`, `scripts/paper_versions.py`, `scripts/release_bundle.py`); `paper/lacuna-v1.tex`: 11 (listed in the record).
 - Made again after it: `tests/fixtures/repro/availability_owner_decision.json`, `docs/AVAILABILITY-OWNER-DECISION.md`, `tests/fixtures/repro/availability_owner_execution.json`, `docs/AVAILABILITY-OWNER-EXECUTION.md`, the patches.
 
 ## 4. Taking a plan back, by how far it went
