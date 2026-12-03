@@ -1547,7 +1547,7 @@ NAMING_FILES = ("README.md", "runs.jsonl")
 
 def named_doc_problems(dataset_dir: Path) -> list[str]:
     """Each doc the card or runs.jsonl names is a file of this dataset's docs/, or is one
-    of NOT_SHIPPED_DOCS and a file of the repository (D249).
+    of NOT_SHIPPED_DOCS and a file of the repository (D255).
 
     The names are read from the built files and the docs from the built folder, never from
     SHIPPED_DOCS: a list that drops a doc in the builder and here alike leaves the card's

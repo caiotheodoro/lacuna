@@ -1,4 +1,4 @@
-"""A doc the dataset's card names is a file the dataset ships (D249).
+"""A doc the dataset's card names is a file the dataset ships (D255).
 
 D244 built the dataset with `DATASET-CAVEATS.md` dropped from the builder's and the
 validator's lists alike (its option D): the card still sent a reader to
