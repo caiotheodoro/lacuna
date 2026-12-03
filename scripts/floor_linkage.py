@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every summary keyed by linkage, or stored as a headline, read against the floor (D227).
+"""Every summary keyed by linkage, or stored as a headline, read against the floor (D235).
 
 The floor census (`scripts/floor_report.py`) knows a method by the name of its key. Study
 4's headline blocks and three transfer batteries key a summary by how the records were
@@ -50,7 +50,7 @@ ART = ROOT / "artifacts"
 OUT_JSON = ART / "floor" / "linkage-ledger.json"
 OUT_MD = ROOT / "docs" / "FLOOR-LINKAGE.md"
 NO_FLOOR = ROOT / "tests" / "floor_linkage_no_floor.json"
-DECISION = "D227"
+DECISION = "D235"
 NOMINAL = 0.95
 # The census's own pattern for a key that names a linkage, and the one other name under
 # which a summary is stored without an estimator's: `headline`.

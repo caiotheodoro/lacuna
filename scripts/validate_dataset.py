@@ -322,7 +322,7 @@ FLOOR_ROWS_NOT_SHIPPED = {
     # the canary arm's own draws of the cheaper-checks battery (D167)
     "floor/canary/baselines.json",
     "floor/canary/baselines-bypass.json",
-    # two transfer batteries keyed by linkage, and the ledger that reads them (D227)
+    # two transfer batteries keyed by linkage, and the ledger that reads them (D235)
     "floor/linkage/transfer-density.json",
     "floor/linkage/transfer-falsegap.json",
     "floor/linkage-ledger.json",

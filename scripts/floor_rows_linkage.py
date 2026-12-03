@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The floor on the draws of two transfer batteries whose blocks are keyed by linkage (D227).
+"""The floor on the draws of two transfer batteries whose blocks are keyed by linkage (D235).
 
 `artifacts/robustness/transfer-density.json` and `artifacts/robustness/transfer-falsegap.json`
 store the coverage of `ll_bic` under a way of matching records (`signature`, `oracle`,
@@ -48,7 +48,7 @@ from lacuna.histories import observed_total  # noqa: E402
 
 ART = fr.ART
 OUT = ART / "floor" / "linkage"
-DECISION = "D227"
+DECISION = "D235"
 SOURCES = {
     "transfer-density": "robustness/transfer-density.json",
     "transfer-falsegap": "robustness/transfer-falsegap.json",

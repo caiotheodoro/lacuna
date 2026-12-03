@@ -508,7 +508,7 @@ FLOOR_SUMMARY = {
     "power-curve": "derived.json (`power_curve`)",
     "transfer-mechanism": "robustness/transfer-mechanism.json",
 }
-# A file with "transfer" in its name ships, with four exceptions held by name (D166, D227): floor
+# A file with "transfer" in its name ships, with four exceptions held by name (D166, D235): floor
 # drawn again on the replicates of a transfer result that does ship. Each is post hoc, records
 # the path and the sha256 of the shipped result it was drawn on, and stays in the code
 # repository like every file under artifacts/floor/. `transfer_placement_problems` holds this
@@ -525,7 +525,7 @@ TRANSFER_FLOOR_DRAWS = {
 # (scripts/floor_rows_canary.py, D167).
 FLOOR_CANARY = ("baselines", "baselines-bypass")
 # The floor on the replicates of two transfer batteries whose blocks are keyed by linkage
-# (scripts/floor_rows_linkage.py, D227): the third and fourth names of TRANSFER_FLOOR_DRAWS.
+# (scripts/floor_rows_linkage.py, D235): the third and fourth names of TRANSFER_FLOOR_DRAWS.
 FLOOR_LINKAGE = ("transfer-density", "transfer-falsegap")
 NOT_SHIPPED = {
     **_POST_REVISION,
@@ -550,14 +550,14 @@ NOT_SHIPPED = {
         f"floor/linkage/{name}.json": (
             "trust_trace, union_count and union_bound on the replicates of "
             f"robustness/{name}.json, whose blocks are keyed by linkage, drawn again "
-            "(scripts/floor_rows_linkage.py, D227), post hoc: read by the linkage floor "
+            "(scripts/floor_rows_linkage.py, D235), post hoc: read by the linkage floor "
             "ledger, which is not shipped; in the code repository"
         )
         for name in FLOOR_LINKAGE
     },
     "floor/linkage-ledger.json": (
         "every summary keyed by linkage, or stored as a headline, read against the floor of "
-        "its own draw (scripts/floor_linkage.py, D227), post hoc: it rereads study 4's "
+        "its own draw (scripts/floor_linkage.py, D235), post hoc: it rereads study 4's "
         "analyses, which are not shipped; in the code repository"
     ),
     **{

@@ -75,7 +75,7 @@ NOT_READ = (
         "linkage",
         "keyed by how the records were matched, not by estimator; the estimator is named "
         "by the artifact, and the block stores no floor row. Each is read against the floor of "
-        "its own draw in docs/FLOOR-LINKAGE.md (D227)",
+        "its own draw in docs/FLOOR-LINKAGE.md (D235)",
     ),
     (
         re.compile(r"^[A-Z]\d[a-z]?$"),

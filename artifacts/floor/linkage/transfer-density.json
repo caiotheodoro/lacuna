@@ -1,6 +1,6 @@
 {
  "_": "trust_trace, union_count and union_bound on the replicates of artifacts/robustness/transfer-density.json: scripts/transfer_robustness.py `density` run as it is, its episodes run again from their seeds, `ll_bic` replaced by a stand-in that fits nothing (scripts/floor_rows_linkage.py). Every field of a cell that is not a method's equals the stored one, and each linkage matched its stored summary on reps and hidden. Post hoc.",
- "decision": "D227",
+ "decision": "D235",
  "post_hoc": true,
  "battery": "scripts/transfer_robustness.py",
  "source": "artifacts/robustness/transfer-density.json",

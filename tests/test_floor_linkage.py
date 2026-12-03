@@ -1,4 +1,4 @@
-"""A summary keyed by linkage cannot be left without the floor in silence (rule 5, D227).
+"""A summary keyed by linkage cannot be left without the floor in silence (rule 5, D235).
 
 `scripts/floor_linkage.py` gives every such summary the floor of its own draw or a reason
 in words. These tests hold the committed ledger and page to the artifacts, hold each floor

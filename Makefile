@@ -158,13 +158,13 @@ floor-rows-check: ## Fail if a stored floor-rows file no longer agrees with the 
 	uv run python scripts/floor_rows_canary.py --check
 	uv run python scripts/floor_rows_linkage.py --check
 
-floor-linkage: ## Rewrite artifacts/floor/linkage-ledger.json and docs/FLOOR-LINKAGE.md: every summary keyed by linkage, or stored as a headline (study 4's headline blocks, the transfer batteries), read against the floor of its own draw, or listed with a reason in tests/floor_linkage_no_floor.json (D227, post hoc). Fits and draws nothing. Seconds.
+floor-linkage: ## Rewrite artifacts/floor/linkage-ledger.json and docs/FLOOR-LINKAGE.md: every summary keyed by linkage, or stored as a headline (study 4's headline blocks, the transfer batteries), read against the floor of its own draw, or listed with a reason in tests/floor_linkage_no_floor.json (D235, post hoc). Fits and draws nothing. Seconds.
 	uv run python scripts/floor_linkage.py
 
 floor-linkage-check: ## Fail if that ledger or its page is stale, or if a summary keyed by linkage has neither a floor of its own draw nor a reason. Also run by `make test`.
 	uv run python scripts/floor_linkage.py --check
 
-floor-linkage-rows: ## Draw the floor again on the replicates of transfer-density and transfer-falsegap, whose blocks are keyed by linkage (D227): the battery's own code over its seeds, nothing fitted, each cell matched to the stored summary. About two minutes on one processor.
+floor-linkage-rows: ## Draw the floor again on the replicates of transfer-density and transfer-falsegap, whose blocks are keyed by linkage (D235): the battery's own code over its seeds, nothing fitted, each cell matched to the stored summary. About two minutes on one processor.
 	uv run python scripts/floor_rows_linkage.py
 
 card: ## Rewrite MEASUREMENT_CARD.json from the artifacts on disk.

@@ -548,7 +548,7 @@ def test_each_environment_ships_its_own_prompt_and_tools(clean, env):
 
 
 def test_every_transfer_artifact_is_placed():
-    """Every transfer file ships, but for the floor draws held by name (D161, D166, D227).
+    """Every transfer file ships, but for the floor draws held by name (D161, D166, D235).
 
     D161 let any transfer file under `floor/` stay out if the builder listed it with a reason.
     D166 keeps the two files out and drops the prefix: the exemption is the two names of

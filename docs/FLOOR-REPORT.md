@@ -374,7 +374,7 @@ The census knows an estimator by the name of its key. A key that holds a coverag
 | `artifacts/robustness/two-list-blocks-mnar.json` | count | 14 | 1 | `first_list_count` |
 | `artifacts/study5/posthoc4.json` | assumed odds ratio | 4 | 4 | `1` |
 
-- **linkage**: keyed by how the records were matched, not by estimator; the estimator is named by the artifact, and the block stores no floor row. Each is read against the floor of its own draw in docs/FLOOR-LINKAGE.md (D227).
+- **linkage**: keyed by how the records were matched, not by estimator; the estimator is named by the artifact, and the block stores no floor row. Each is read against the floor of its own draw in docs/FLOOR-LINKAGE.md (D235).
 - **registered test**: the record of one registered test of study 4; its estimator and cell are fields of the record.
 - **assumed odds ratio**: a bound at an assumed odds ratio (study 5, D118), keyed by the ratio.
 - **count**: the first list's count in study 5's record, set beside the floor; a count with no interval (D209).
