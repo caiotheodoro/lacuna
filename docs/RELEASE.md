@@ -620,7 +620,7 @@ claim by `make evidence-completeness`, and `docs/EVIDENCE-COMPLETENESS.md` is th
 on it, with what an integration runs for stronger evidence (D216). A report kept
 outside the tree, which is the only place an `exact` one can be, is read by `make
 evidence-out-of-tree`; `docs/EVIDENCE-OUT-OF-TREE.md` says what such a file is held to,
-when two are two attempts, and where it may be committed (D227).
+when two are two attempts, and where it may be committed (D230).
 
 **After a holder-only commit.** A commit that changes the two release records alone
 (records made again, a third holder) changes no word and no verdict: the two paths are

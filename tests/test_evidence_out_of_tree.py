@@ -1,4 +1,4 @@
-"""Reports of runs kept outside the tree, and the records in it, read together (D227).
+"""Reports of runs kept outside the tree, and the records in it, read together (D230).
 
 `scripts/evidence_out_of_tree.py` reads a report of one of D202's three runs from a
 place outside the clone and gives it the word a record in the tree has. These tests
@@ -325,7 +325,7 @@ def _made_until(repo: Path, of: str, prefix: str) -> str:
 def test_a_record_in_the_tree_made_to_name_its_own_commit_is_impossible_and_counts_for_nothing(
     repo,
 ):
-    """Before D227 `evidence_completeness.py` read this tip as `exact`."""
+    """Before D230 `evidence_completeness.py` read this tip as `exact`."""
     if base._git(repo, "rev-parse", "--show-object-format") != "sha1":
         pytest.skip("the toy repository is not of SHA-1 objects")
     prefix = "c0de5"
@@ -402,7 +402,7 @@ def test_a_local_report_in_the_folder_of_observations_is_refused(order, name):
     assert not ev.status(repo, tip)["ok"]
     assert not oot.report(repo, tip)["held_in_tree"]
     if name == "7.json":
-        # Left as it is, and said (D227): D216's command reads the holder under such a
+        # Left as it is, and said (D230): D216's command reads the holder under such a
         # commit and does not ask whether the observations above it are admitted.
         assert ec.report(repo, tip)["claims"]["held"]["true"]
 

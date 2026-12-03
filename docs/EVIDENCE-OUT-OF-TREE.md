@@ -1,4 +1,4 @@
-# Reports kept outside the tree, and what "again" asks (D227)
+# Reports kept outside the tree, and what "again" asks (D230)
 
 `docs/EVIDENCE-COMPLETENESS.md` (D216) says of the records in the tree of a holder that
 none is `exact` and, at both tips the order of D202 has been walked to, that none is
@@ -33,7 +33,7 @@ says so.
 A record that reads otherwise was not written by a run. It can be made: a record may
 name its commit by a few characters, and a commit can be made again with another message
 until its id begins with characters chosen before. The tests do it with five characters
-on a toy repository; before D227 `make evidence-completeness` read that tip as `exact`.
+on a toy repository; before D230 `make evidence-completeness` read that tip as `exact`.
 Both commands now name such a record as impossible and count it for nothing
 (`no-impossible-record`; the `exact` claim of D216 is false with that reason). At both
 tips this repository has, no record reads so.

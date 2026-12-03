@@ -13,7 +13,7 @@ attempts, and where such a report may ever be committed.
 
 Reads git, the records in the commit, and the files named. Runs no clone, no rig, no
 test; no network. Writes nothing but the receipt with `--out` (never inside the clone)
-and the block of the document with `--doc`. D227.
+and the block of the document with `--doc`. D230.
 
 `scripts/evidence_completeness.py` (D216) says of the records in the tree of a holder
 that none is `exact` and that none is `repeated`, and names the step for each: a report
@@ -75,7 +75,7 @@ when the name resolves to the ref, and a record may name its commit by a few cha
 (D202: "some name it by seven"); a commit can be made again, with another message or
 time, until its id begins with characters chosen before. Seven characters are some
 hundred million tries. `tests/test_evidence_out_of_tree.py` does it with five on a toy
-repository: before D227 `evidence_completeness.py` read that tip as `exact`. Both
+repository: before D230 `evidence_completeness.py` read that tip as `exact`. Both
 scripts now read such a record as impossible and count it for nothing.
 
 The RECEIPT (`--out`) is the JSON this script prints: REF, the hash of its content, each
@@ -109,7 +109,7 @@ import release_evidence as ev  # noqa: E402
 import release_holder as rh  # noqa: E402
 
 SCHEMA = "lacuna-evidence-out-of-tree/1"
-DECISION = "D227"
+DECISION = "D230"
 DOC = ROOT / "docs" / "EVIDENCE-OUT-OF-TREE.md"
 # The commit the block of the document is written for: the tip of the second walk of
 # D202's order (D226), its second holder with one hosted run recorded on top (D201). No
