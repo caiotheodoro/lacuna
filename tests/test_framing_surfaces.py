@@ -74,7 +74,7 @@ def test_the_dataset_card_names_the_placebo_and_the_nominal_level_beside_the_pas
         "Coverage is not placement, and P1's interval is not a nominal one "
         "(D129, D183, D193, D208, D209, D222, D223; `docs/DATASET-CAVEATS.md`)."
     )
-    assert "DATASET-CAVEATS.md" in source.split("SHIPPED_DOCS = (", 1)[1].split(")", 1)[0]
+    assert '"DATASET-CAVEATS.md",' in source.split("SHIPPED_DOCS = (", 1)[1].split("\n)\n", 1)[0]
     assert item.endswith(said) and " ".join(section.split()).count(said) == 1
     # words alone: no figure and nothing filled in from a file
     assert "{" not in said and re.findall(r"\d+\.\d+", said) == []

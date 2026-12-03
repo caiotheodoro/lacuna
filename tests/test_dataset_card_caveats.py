@@ -131,6 +131,7 @@ def test_the_readme_and_llms_txt_send_a_reader_to_the_later_pages():
     for doc in ("TWO-LIST-ALT-DEPENDENCE.md", "STUDY5-DISPERSION-LAW.md", "DATASET-CAVEATS.md"):
         assert f"docs/{doc}" in readme.split("## Layout")[0] and f"docs/{doc}" in llms
     item = readme.split("- **The later pages on the two-list interval", 1)[1].split("\n\n")[0]
+    item = " ".join(item.split())
     assert "D222" in item and "D223" in item and "Post hoc" in item
     assert re.findall(r"\d+\.\d+", item) == []  # words alone: the figures are on the pages
 
