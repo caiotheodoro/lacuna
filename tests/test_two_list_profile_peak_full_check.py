@@ -1,4 +1,4 @@
-"""scripts/two_list_profile_peak_full_check.py: D234's whole check as one command (D249)."""
+"""scripts/two_list_profile_peak_full_check.py: D234's whole check as one command (D252)."""
 
 from __future__ import annotations
 

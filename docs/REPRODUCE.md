@@ -890,7 +890,7 @@ PYTHONPATH=src uv run python scripts/two_list_profile_peak_audit.py --check --qu
 whole count on every table of a small count, holds the tables at 30 actions to D222's and
 to the library, and holds the corrected listing to D183's wherever no table differs.
 
-## D234's whole check as one command (D249, post hoc)
+## D234's whole check as one command (D252, post hoc)
 
 D234's record (`artifacts/robustness/two-list-profile-peak-audit.json`) was assembled from
 parts, and its whole check had not been run as one command. A run begun in the twelfth

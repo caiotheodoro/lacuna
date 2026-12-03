@@ -1,5 +1,5 @@
 {
- "note": "Post hoc (D249): not registered, no criterion, no verdict depends on it. One run of D234's whole check (`make two-list-profile-peak-audit-check`, as the script it calls) as one command in one process, and what it left: the rebuilt records' hashes, and D233's figures held to the D183 it rebuilt. Written by an AI assistant; the owner has not read it. No record, script or page it is about is edited. Nothing is adopted.",
+ "note": "Post hoc (D252): not registered, no criterion, no verdict depends on it. One run of D234's whole check (`make two-list-profile-peak-audit-check`, as the script it calls) as one command in one process, and what it left: the rebuilt records' hashes, and D233's figures held to the D183 it rebuilt. Written by an AI assistant; the owner has not read it. No record, script or page it is about is edited. Nothing is adopted.",
  "tolerance": 2e-06,
  "run": {
   "commit": "1c9c8dc960b1a2b9d630ddc527aa67a6cc0f53b6",

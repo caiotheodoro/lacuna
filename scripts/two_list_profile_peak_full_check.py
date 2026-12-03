@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """D234's whole check run as one command, recorded; and D233 held to what it rebuilt.
 
-Post hoc; D249. Not registered, no criterion, written knowing every result, and no verdict
+Post hoc; D252. Not registered, no criterion, written knowing every result, and no verdict
 depends on it. Nothing registered, sealed or frozen is edited, and neither is any record,
 script or page this is about. Nothing is adopted; the choice stays the owner's.
 
@@ -74,7 +74,7 @@ AUDIT_SCRIPT = "scripts/two_list_profile_peak_audit.py"
 AUDIT_PAGE = "docs/TWO-LIST-PROFILE-PEAK-AUDIT.md"
 D233 = "artifacts/robustness/two-list-exact-peak-audit.json"
 D183 = "artifacts/robustness/two-list-exact-coverage.json"
-DECISION = "D249"
+DECISION = "D252"
 TARGET = "two-list-profile-peak-audit-check"
 PARTIAL_DECISION = "D247"  # where the integration says why that run could not be recorded
 KEYS = ("D183", "D193", "D208", "D210", "D222")
