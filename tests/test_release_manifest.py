@@ -605,13 +605,14 @@ def test_the_frozen_files_are_the_ones_the_manifests_commit_held():
 
 
 def test_what_docs_release_md_says_of_the_comparison_is_what_the_manifest_holds():
-    """The lookup answered, and the build differs from the published revision in the card only."""
+    """The lookup answered, and the build differs from the published revision in the card
+    and in the one page D236 added to the build, which nothing has uploaded."""
     h = _committed()["hub"]
     assert "error" not in h and h["revision"] == rm.HUB_REVISION and h["repo"] == rm.REPO
     assert h["changed"] == [rm.CARD]
-    assert h["only_in_build"] == [] and h["only_on_hub"] == []
+    assert h["only_in_build"] == ["docs/DATASET-CAVEATS.md"] and h["only_on_hub"] == []
     assert h["counts"] == {k: len(h[k]) for k in h["counts"]}
-    assert len(h["identical"]) + 1 == _committed()["dataset"]["files"]
+    assert len(h["identical"]) + 2 == _committed()["dataset"]["files"]
 
 
 def test_the_committed_manifest_is_the_tips():

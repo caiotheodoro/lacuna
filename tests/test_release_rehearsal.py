@@ -456,8 +456,14 @@ def test_check_names_what_is_wrong_with_a_rehearsal(tmp_path):
     assert rr.problems(tmp_path / "absent.json")
 
 
+# The one file the build has and the published revision does not (D236). Exactly this
+# file: another, or none, fails until the page and this line say what is so.
+NOT_YET_ON_THE_HUB = "docs/DATASET-CAVEATS.md"
+
+
 def test_what_docs_release_md_says_of_the_rehearsal_is_what_the_file_holds():
-    """The dry run was green on the manifest's build; the Hub serves it but for the card."""
+    """The dry run was green on the manifest's build; the Hub serves it but for the card
+    and the one page the build has had since D236, which nothing has uploaded."""
     r, m = _committed(), _manifest()
     d = r["dry_run"]
     assert d["would_upload"] is True and d["why_not"] == [] and d["exit_code"] == 0
@@ -467,7 +473,9 @@ def test_what_docs_release_md_says_of_the_rehearsal_is_what_the_file_holds():
     assert h["public"] is True and h["main_holds_the_revisions_files"] is True
     assert h["downloaded"]["not_what_the_listing_says"] == []
     assert h["against_build"]["changed"] == [rm.CARD]
-    assert h["against_build"]["only_in_build"] == [] and h["against_build"]["only_on_hub"] == []
+    assert h["against_build"]["only_in_build"] == [NOT_YET_ON_THE_HUB]
+    assert h["against_build"]["only_on_hub"] == []
+    assert f"`{NOT_YET_ON_THE_HUB}`" in (ROOT / "docs" / "RELEASE.md").read_text()
     assert h["agrees_with_comparison_by_listing"] is True
     # The manifest's own comparison, by the Hub's listing, said the same of the same files.
     assert h["against_build"]["identical"] == m["hub"]["identical"]

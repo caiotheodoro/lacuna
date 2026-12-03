@@ -152,8 +152,10 @@ with it. No credential for the Hub was present.
 
 `make release-rehearsal-check` holds the file to the manifest with no network and no
 build, and `tests/test_release_rehearsal.py` holds what this section says to the file:
-the dry run would upload, the Hub serves the build but for the card, no file is on one
-side only, no tag is at the commit and none of its archives is released.
+the dry run would upload, the Hub serves the build but for the card and for one file the
+build has and the Hub does not (`docs/DATASET-CAVEATS.md`, the page D236 added to the
+dataset's `docs/`, which no upload has sent), no file is on the Hub only, no tag is at the
+commit and none of its archives is released.
 
 ## After the rehearsal: what has moved, and the runbook
 
