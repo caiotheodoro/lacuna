@@ -240,7 +240,9 @@ def status(repo: Path = ROOT) -> dict:
                 (
                     "`post_holder_notes.py import FILE` then `post_holder_chain.py carry RUN` "
                     "if the note was exported; else `post_holder_record.py record RUN "
-                    "--carried` while the host serves the run"
+                    "--carried` while the host serves the run; if the host ran nothing at "
+                    "it (`post_holder_chain.py last-link` says), there is nothing to carry "
+                    "and it stays owed in every tree (D249)"
                 ),
             )
         owed.append(

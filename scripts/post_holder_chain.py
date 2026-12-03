@@ -317,7 +317,8 @@ def say_chains(report: dict, say: Callable[[str], None] = print) -> None:
         else:
             say(
                 f"the run at {at[:12]}, the last holder of {of[:12]}, is not recorded and can "
-                "be: `post_holder_record.py record RUN --carried` while the host serves it"
+                "be: `post_holder_record.py record RUN --carried` while the host serves it "
+                "(`last-link` says whether the host ran anything there)"
             )
 
 
@@ -564,6 +565,7 @@ def runs_at(commit: str, token: str, get: Callable[[str, str], dict] = ci._json)
             "id": r.get("id"),
             "attempt": r.get("run_attempt"),
             "event": r.get("event"),
+            "branch": r.get("head_branch"),
             "status": r.get("status"),
             "conclusion": r.get("conclusion"),
             "started": r.get("run_started_at"),
@@ -581,7 +583,15 @@ def last_link(
     get: Callable[[str, str], dict] = ci._json,
 ) -> int:
     """Ask the host about every last link with no record in the tree. Writes nothing.
-    0 if each has exactly one run and it ended in success."""
+    0 if each has exactly one run and it ended in success.
+
+    Two cases the count alone does not tell apart are said in words (D249). No run: the
+    commit was sent together with later ones and the host ran the newest, so the link
+    has nothing to record and stays open in every tree. Runs of more than one branch: the
+    workflow starts on a push of any branch, so a branch cut at the holder and sent before
+    it has a commit of its own starts a second run at the holder. The rule is not relaxed
+    for either: a run of another branch is a run of the same commit, and if it is red the
+    commit has a red run."""
     ends = open_ends(chains(repo))
     if not ends:
         say("post-holder-chain: every chain's last link is recorded in this tree")
@@ -594,7 +604,19 @@ def last_link(
         for r in rows:
             say(
                 f"  run {r['id']}, attempt {r['attempt']}, {r['event']}: {r['status']}, "
-                f"{r['conclusion']}, started {r['started']}"
+                f"{r['conclusion']}, started {r['started']}, of the branch {r['branch']}"
+            )
+        if not rows:
+            say(
+                "  no run to record: if the commit was sent with later ones the host ran the "
+                "newest alone, and this link stays open in every tree"
+            )
+        branches = sorted({str(r["branch"]) for r in rows})
+        if len(branches) > 1:
+            say(
+                f"  the runs are of {len(branches)} branches ({', '.join(branches)}): a "
+                "branch sent while its tip was this commit started a run here; each is a "
+                "run of this commit, and a record of one does not say there was no other"
             )
         if len(rows) != 1 or rows[0]["conclusion"] != "success":
             code = 1
