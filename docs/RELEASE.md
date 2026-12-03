@@ -578,6 +578,13 @@ reads the run, and carries it to the next release:
   with a commit of work on top, the noted record goes into the tree as ordinary work,
   by the rule of `CARRIED=1` above. The next release's content hash holds it, and the
   old chain is closed, one release late.
+- **`make post-holder-carry-rehearsal RUN="<id>" FILE="<the exported note>"`** (D249; no
+  network, writes nothing in this clone). The carry walked first in a clone of HEAD that
+  is thrown away: the file and its note held to the two hashes the report names
+  (`FILE_SHA256`, `NOTE_SHA256`), the note's commit held to being the last link with no
+  record in the tree, the import, the refusal at a holder, the carry on a commit of work,
+  and the checks after it. It prints the path and the SHA-256 of the record the carry
+  will write, so the real commit, which is never undone (D215), can be held to them.
 
 What a note is worth. Less than a file. It is outside every content hash and every
 archive; a clone has it only after
