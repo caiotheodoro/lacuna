@@ -292,6 +292,20 @@ trail is in `docs/DECISIONS.md` (D44–D54, D61–D73, D92–D95).
   changes, and the choice of interval is the owner's. Figures:
   `docs/TWO-LIST-ALT-INTERVALS.md` (D208).
 
+- **Those other intervals where the two lists depend on each other.** Post hoc, no
+  criterion. `docs/TWO-LIST-ALT-INTERVALS.md` says under "What this does not show" that it
+  shows nothing where the two lists depend on each other, and the page is not edited. A
+  later page lists the same four intervals there: an odds ratio between the lists at
+  three true counts, and the simulator's dependent scenarios. Each of the four is under
+  nominal in some of the dependent worlds listed, though in fewer of them than the profile
+  interval is; the inverted test is among them, so its guarantee is
+  conditional on the model, and an interval exact under the model is not thereby robust
+  to the model failing. A fixed factor on the profile's cutoff reaches nominal at a factor
+  that differs by world, and in some worlds at no factor of the grid. `union_bound`
+  covers in every one of them. None is adopted, no table or verdict changes, and the
+  choice of interval is still the owner's. Figures: `docs/TWO-LIST-ALT-DEPENDENCE.md`
+  (D222).
+
 - **Blocks, bursts and a class both lists lose; and one sentence of the dependence page,
   read again.** Post hoc, no criterion. `docs/TWO-LIST-DEPENDENCE.md` says under "Not
   shown" that blocks and bursts are not listed, and ends its second part by saying that
@@ -306,8 +320,33 @@ trail is in `docs/DECISIONS.md` (D44–D54, D61–D73, D92–D95).
   below its range at independence, and the counts are inside their ranges at a small
   odds ratio above one that the record's own interval holds, as it holds one. A count
   inside a range is not evidence for the model that gave the range, and why the recorded
-  dispersion is above one in every scored run is stated there as not explained. No
+  dispersion is above one in every scored run is stated there as not explained; a page
+  later than that one gives part of a reason (the next item). No
   estimator, table or verdict changes. Figures: `docs/TWO-LIST-BLOCKS-MNAR.md` (D209).
+
+- **Why the dispersion is above one in every scored run: part of a reason, for this rig.**
+  Post hoc, no criterion. The page named in the item above leaves this as not explained,
+  and that page is not edited. A later page gives a reason. The telemetry loses a burst,
+  the actions due while the collectors were down; a burst falls on some session-and-plane
+  rows and not on others, and that unevenness is what the dispersion measures. Replayed on
+  each run's plan, a burst puts the dispersion above one at nearly every place it could
+  start, and the same counts lost one action at a time leave it where the queue alone has
+  it. The statistic between the two lists conditions that unevenness away; under a burst
+  its mean square is set by how alike in the end state actions due close together are,
+  which in these plans is little. So the two figures do not contradict each other. Each
+  run's plan is rebuilt from the pool and the seed and held to the sealed record in the
+  control and primary conditions; the third condition's runs are not reproduced and
+  nothing is said of them. This is an account and not an identification. A burst and a
+  small dependence between the lists are not told apart, and the earlier reading stands
+  beside this one; the mean of the recorded statistic is not explained; when each log
+  alone lost its actions is not in the record, and the placing used was chosen on the
+  fit; an audit holds neither the true count nor when the lost actions were due, so it
+  can compute none of this. The dispersion is not an estimate of the variance of the
+  two-list count, and that the interval scaled by it covered as it did is not shown to
+  be more than a widening that happened to be enough. Which scale the cutoff should have
+  is not answered: no interval is built or scored, and no estimator, table or verdict
+  changes. Figures, and the whole list of what stays unidentified:
+  `docs/STUDY5-DISPERSION-LAW.md` (D223).
 
 ## Layout
 
