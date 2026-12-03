@@ -865,6 +865,26 @@ PYTHONPATH=src uv run python scripts/two_list_profile_peak_audit.py --check --qu
 whole count on every table of a small count, holds the tables at 30 actions to D222's and
 to the library, and holds the corrected listing to D183's wherever no table differs.
 
+## That audit's whole check as one command (D239, post hoc)
+
+D234's record was assembled from parts, and its whole check had not been run as one
+command. One such run, in one process, was started at the commit D239 names and had not
+ended when that entry was written: no record of a whole run is on file and nothing here
+says the check passes. What is on file is one part,
+`tests/fixtures/repro/two_list_profile_peak_d233_vs_rebuilt_d183.json`: every figure of
+D233's audit held to the D183 the run had rebuilt with the corrected listing.
+`scripts/two_list_profile_peak_full_check.py --record` writes the record of a whole run
+(`tests/fixtures/repro/two_list_profile_peak_full_check.json`) and its page from the run's
+output and scratch folder; its `--help` lists what it reads.
+
+```bash
+make two-list-profile-peak-audit-check SCRATCH=/tmp/peak-audit   # the run itself; tens of minutes of one processor
+make two-list-profile-peak-full-check                            # a record of a whole run, once one is on file; exits 1 while none is
+```
+
+`tests/test_two_list_profile_peak_full_check.py` holds the part on file, and skips the
+tests of a whole run's record while there is none.
+
 ## Two figures of D159's artifact that a BLAS kernel moves (D169, post hoc)
 
 `artifacts/robustness/study5-dependence-setaside.json` (D159) is the file one OpenBLAS
