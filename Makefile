@@ -333,16 +333,16 @@ rig-preflight: ## `make rig-inputs-equal`, and what docker on this machine answe
 rig-inputs-equal-doc: ## Write docs/RIG-INPUTS-EQUAL.md from the script's lists, the rig records and the preflights on file (D229). DOC_ARGS=--check compares and writes nothing. Reads files, runs nothing.
 	uv run python scripts/rig_inputs_equal.py doc $(DOC_ARGS)
 
-rig-run-envelope: ## Run nothing, ask no docker: what a run of the rig reads at HEAD by the byte (the files the image copies once .dockerignore is applied, with their modes; the two recipes and every line of the Makefile all recipes run under; the manifest's four hashes made again from the commit), and each rig-smoke record in HEAD held to the commit it names (D239). RIG_RUN_ENVELOPE_ARGS="--ref REF", --json, or --require a,b (exit 1 unless each is true; default record-of-its-commit). run-at-this-holder is true only of a run. Not part of validate.
+rig-run-envelope: ## Run nothing, ask no docker: what a run of the rig reads at HEAD by the byte (the files the image copies once .dockerignore is applied, with their modes; the two recipes and every line of the Makefile all recipes run under; the manifest's four hashes made again from the commit), and each rig-smoke record in HEAD held to the commit it names (D241). RIG_RUN_ENVELOPE_ARGS="--ref REF", --json, or --require a,b (exit 1 unless each is true; default record-of-its-commit). run-at-this-holder is true only of a run. Not part of validate.
 	uv run python scripts/rig_run_envelope.py status $(RIG_RUN_ENVELOPE_ARGS)
 
-rig-run-gate: ## Before `make release-evidence-run KIND=rig-smoke`: every reason not to start (a change in the working copy; a file on disk the image would copy that the commit lacks, which git status does not show when .gitignore hides it; a mode that differs; a record of HEAD on file; no GNU time; docker not answering; a rig up), or none (D239). Starts no container, builds and pulls nothing; the docker commands are the three of `make rig-preflight`. Exit 0 go, 1 refused. Docker. Not part of validate.
+rig-run-gate: ## Before `make release-evidence-run KIND=rig-smoke`: every reason not to start (a change in the working copy; a file on disk the image would copy that the commit lacks, which git status does not show when .gitignore hides it; a mode that differs; a record of HEAD on file; no GNU time; docker not answering; a rig up), or none (D241). Starts no container, builds and pulls nothing; the docker commands are the three of `make rig-preflight`. Exit 0 go, 1 refused. Docker. Not part of validate.
 	uv run python scripts/rig_run_envelope.py gate $(RIG_RUN_GATE_ARGS)
 
-rig-run-steps: ## Print the commands of a run of the rig at a holder, in order, each with what it must leave, and whether a record of this release is on file (D239). Runs none of them.
+rig-run-steps: ## Print the commands of a run of the rig at a holder, in order, each with what it must leave, and whether a record of this release is on file (D241). Runs none of them.
 	uv run python scripts/rig_run_envelope.py steps $(RIG_RUN_STEPS_ARGS)
 
-rig-run-envelope-doc: ## Write docs/RIG-RUN-ENVELOPE.md from the script's lists and the rig records on file (D239). DOC_ARGS=--check compares and writes nothing. Reads git and files, runs nothing.
+rig-run-envelope-doc: ## Write docs/RIG-RUN-ENVELOPE.md from the script's lists and the rig records on file (D241). DOC_ARGS=--check compares and writes nothing. Reads git and files, runs nothing.
 	uv run python scripts/rig_run_envelope.py doc $(DOC_ARGS)
 
 release-evidence-commit: ## Commit the records of the runs and the files that register them, and nothing else: refuses any other change, and a record of a commit whose files are not HEAD's; a commit that is not of records alone is taken back (D202). Pushes nothing. Then `make release-holder`.

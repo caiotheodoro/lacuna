@@ -12,7 +12,7 @@ the commit it names; and what stops a run before it starts.
   uv run python scripts/rig_run_envelope.py doc [--check]
         # docs/RIG-RUN-ENVELOPE.md, written from the lists below and the records on file
 
-D239. `scripts/rig_inputs_equal.py` (D229) lists what a run reads and its manifest does
+D241. `scripts/rig_inputs_equal.py` (D229) lists what a run reads and its manifest does
 not hash, and says of each file whether its bytes moved. Three of its answers are
 coarser than the question:
 
@@ -67,7 +67,7 @@ import release_evidence as ev  # noqa: E402
 import rig_inputs_equal as rie  # noqa: E402
 
 SCHEMA = "lacuna-rig-run-envelope/1"
-DECISION = "D239"
+DECISION = "D241"
 DOC = ROOT / "docs" / "RIG-RUN-ENVELOPE.md"
 DOCKERFILE, IGNORE = "rig/Dockerfile", ".dockerignore"
 GNU_TIME = Path("/usr/bin/time")

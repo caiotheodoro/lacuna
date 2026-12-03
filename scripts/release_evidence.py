@@ -135,10 +135,10 @@ RECORD_PATTERNS = (
 # The files that had to change in every commit that put such a record on file (42adba5,
 # 7160f2c, 2dfbfbd, 9fa6d84): the documents that carry its generated lines, the log, and
 # the two test files that name the records they hold. A run did read these.
-# The last two are pages written from the rig records on file (D229, D239), which did
+# The last two are pages written from the rig records on file (D229, D241), which did
 # not exist when a rig record was last committed: a new record changes both, a test
 # holds each to what its script writes, and a commit of records that could not carry
-# them would leave a holder at which that test fails (D239).
+# them would leave a holder at which that test fails (D241).
 REGISTRATION = (
     "docs/REPRODUCE.md",
     "docs/CI-RUNS.md",
@@ -956,7 +956,7 @@ def collect(
     )
     say(
         "evidence:   for a rig record also: make rig-inputs-equal-doc rig-run-envelope-doc "
-        "(the two pages list the records on file; D239)"
+        "(the two pages list the records on file; D241)"
     )
     return 0 if copied and not pending else 1
 

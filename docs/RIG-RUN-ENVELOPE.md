@@ -1,6 +1,6 @@
 # What a run of the rig reads, and whether a record is of its commit
 
-Written by `scripts/rig_run_envelope.py doc`; `--check` fails if this file is not what the script writes. D239. Post hoc, AI-written, not read by the owner. No run of the rig was made to write it, and it is no record of one.
+Written by `scripts/rig_run_envelope.py doc`; `--check` fails if this file is not what the script writes. D241. Post hoc, AI-written, not read by the owner. No run of the rig was made to write it, and it is no record of one.
 
 `docs/RIG-INPUTS-EQUAL.md` (D229) lists what a run reads and its manifest does not hash. This page is what `make rig-run-envelope` computes for three of those, where the earlier answer is `the file moved` and the question is finer.
 

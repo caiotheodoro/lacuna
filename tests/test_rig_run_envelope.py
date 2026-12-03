@@ -1,4 +1,4 @@
-"""What a run of the rig reads at a commit, by the byte, and what stops one (D239).
+"""What a run of the rig reads at a commit, by the byte, and what stops one (D241).
 
 `scripts/rig_run_envelope.py` reads git, the records on file and, for its gate, the
 files on disk and a docker that is here a function. The cases are made on a toy
@@ -485,7 +485,7 @@ def test_the_status_of_head_agrees_with_d229s_and_claims_a_run_only_if_it_does()
 
 def test_the_two_pages_of_the_rig_records_can_go_into_a_commit_of_records(tmp_path):
     """A new rig record changes docs/RIG-INPUTS-EQUAL.md, which a test holds to its
-    script. Before D239 `commit` refused the page, so the holder after a run of the rig
+    script. Before D241 `commit` refused the page, so the holder after a run of the rig
     would have failed that test."""
     for page in (rie.DOC, env.DOC):
         assert ev.path_class(page.relative_to(ROOT).as_posix()) == "registration"
