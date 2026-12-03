@@ -69,11 +69,11 @@ PAGE = ROOT / "docs" / "SIM-GATE-OWNER-PACKAGE.md"
 # against each. Read for the draft entry and for `--criterion`; nothing of this record or
 # of its page's numbers is computed from it.
 ATTACK = ROOT / "tests" / "fixtures" / "repro" / "sim_gate_owner_attack.json"
-# The record of scripts/sim_gate_owner_consequences.py (D227): further worlds, every gate
+# The record of scripts/sim_gate_owner_consequences.py (D232): further worlds, every gate
 # against the floor, and the prior at which the two options cost the same. Read for the
 # draft entry with `--cost` and `--prior`; nothing of this record is computed from it.
 CONSEQUENCES = ROOT / "tests" / "fixtures" / "repro" / "sim_gate_owner_consequences.json"
-LATER = ((ATTACK, "D221"), (CONSEQUENCES, "D227"))  # records written after this one
+LATER = ((ATTACK, "D221"), (CONSEQUENCES, "D232"))  # records written after this one
 KEY3 = "lc_gated@trace+proxy+env"
 KEY4 = "lc_gated@trace+proxy+env+auditor"
 PINNED = (
@@ -435,7 +435,7 @@ def pin_holders() -> dict:
 
 
 def _also_pinned(rel: str) -> str:
-    """A sentence for a step, for each later record (D221, D227) that pins `rel`. Those
+    """A sentence for a step, for each later record (D221, D232) that pins `rel`. Those
     records were written after this one and are not in this record's list of holders."""
     out = ""
     for path, entry_no in LATER:
@@ -562,14 +562,14 @@ def criterion_lines(choice: str, criterion: str | None) -> list[str]:
 
 
 def trade_lines(choice: str, cost: str | None, prior: str | None) -> list[str]:
-    """The lines of a draft entry on the trade of D227: the owner's weight of a wrong
+    """The lines of a draft entry on the trade of D232: the owner's weight of a wrong
     bounded report and prior on a world with an unseen share, and what each option costs
     at them on the pairs of worlds on record. Blanks where the owner gave neither; no
     line if that record is not in the tree. States which option is the cheaper on each
     pair and refuses nothing: the values are the owner's and so is the choice."""
     if not CONSEQUENCES.is_file():
         return []
-    where = "D227, `docs/SIM-GATE-OWNER-CONSEQUENCES.md`"
+    where = "D232, `docs/SIM-GATE-OWNER-CONSEQUENCES.md`"
     if cost is None and prior is None:
         return [
             f"- **The trade** ({where}). How many right bounded reports the owner would "
@@ -669,7 +669,7 @@ def apply(
     """Write what `choice` needs under `dest`. Returns the files written. With a
     `criterion` of the attack record the draft states it; one that leads to another choice
     is refused before anything is written. With `cost` and `prior` the draft states the
-    owner's two values of D227's trade and what each option costs at them."""
+    owner's two values of D232's trade and what each option costs at them."""
     if choice not in CHOICES:
         raise SystemExit(f"--apply takes one of: {', '.join(CHOICES)}")
     if not owner or not owner.strip():
@@ -1135,7 +1135,7 @@ def page(doc: dict) -> str:
         "entry with what that record holds for it and against it, and refuses a criterion "
         "that leads to another choice.",
         "",
-        "`docs/SIM-GATE-OWNER-CONSEQUENCES.md` (D227), written after both, adds worlds with "
+        "`docs/SIM-GATE-OWNER-CONSEQUENCES.md` (D232), written after both, adds worlds with "
         "other counts of actions and with a fourth witness, reads every gate against "
         "`union_bound`, and states the choice as a trade: `refuse_tolerant` gives up the "
         "reports of `drop_tolerant` that would have been right and is spared the ones that "

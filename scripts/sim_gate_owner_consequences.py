@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What each option for the indeterminate gate costs, on more worlds and against the floor (D227).
+"""What each option for the indeterminate gate costs, on more worlds and against the floor (D232).
 
 `docs/SIM-GATE-OWNER-ATTACK.md` (D221) ran `refuse_tolerant` and `drop_tolerant` on six
 worlds of three witnesses and found that a pair of them hands the gate tables of one law
@@ -597,7 +597,7 @@ def build(seeded: dict, attack: dict) -> dict:
     exact = exact_part(attack)
     full = len(seeded) == len(WORLDS)
     return {
-        "about": "Written by scripts/sim_gate_owner_consequences.py (D227). The two options "
+        "about": "Written by scripts/sim_gate_owner_consequences.py (D232). The two options "
         "left for the indeterminate gate on further worlds (other counts of actions, a "
         "fourth witness, no empty cell, a true model), the family of D221 at other unseen "
         "shares exactly, every gate against the floor, and the prior at which the two "
@@ -678,7 +678,7 @@ def page(doc: dict) -> str:
         "estimator, artifact, table or frozen file is changed. It follows "
         "`docs/SIM-GATE-OWNER-ATTACK.md` (D221), whose worlds have three witnesses and one "
         "count of actions each, and whose page gives the owner counts for and against each "
-        "criterion and no way to weigh them. The entry is D227 of `docs/DECISIONS.md`.",
+        "criterion and no way to weigh them. The entry is D232 of `docs/DECISIONS.md`.",
         "",
         f"{doc['reps']} tables per world, seed {doc['seed']}; commit `{doc['commit'][:7]}`, "
         f"{m['system']} {m['machine']}, Python {m['python']}, numpy {m['numpy']}, one kernel. "

@@ -1,4 +1,4 @@
-"""What each option for the indeterminate gate costs, on more worlds and against the floor (D227).
+"""What each option for the indeterminate gate costs, on more worlds and against the floor (D232).
 
 No world is run whole here. The record is the committed one; what is made again is what
 takes seconds: the worlds' laws in fractions, the draws, the summaries, the ledger against
@@ -241,7 +241,7 @@ def test_the_package_drafts_the_trade_and_its_holders_are_its_records(doc, tmp_p
     pdoc = json.loads(pkg.OUT.read_text())
     # the later records are not in the package's list of holders, which stays its record's
     assert pkg.pin_holders() == pdoc["records_that_pin_a_file_of_src"]
-    assert "(D227)" in pkg._also_pinned("src/lacuna/estimators/diagnostics.py")
+    assert "(D232)" in pkg._also_pinned("src/lacuna/estimators/diagnostics.py")
     assert "(D221)" in pkg._also_pinned("src/lacuna/estimators/diagnostics.py")
     blank = pkg.entry("leave", "A Person", pdoc)
     assert "**The trade**" in blank and "to be spared one wrong one: ___" in blank
