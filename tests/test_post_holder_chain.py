@@ -392,13 +392,97 @@ def test_last_link_asks_the_host_for_each_unrecorded_last_link_and_writes_nothin
 # This repository --------------------------------------------------------------------------
 
 
+# The two errors a history that cannot be read is said with: release_holder's, and
+# release_bundle's for a call of git that failed. Named from the modules that define them.
+UNREADABLE = (rh.HolderError, rb.BundleError)
+
+
+def _chains_or_skip(repo: Path) -> dict:
+    """The chains of a repository, or a skip where its history cannot be read."""
+    try:
+        return pc.chains(repo)
+    except UNREADABLE as e:
+        pytest.skip(f"the history is cut off: {e}")
+
+
+@pytest.mark.parametrize("error", UNREADABLE, ids=lambda e: e.__name__)
+def test_a_history_that_cannot_be_read_is_a_skip_and_no_other_error_is(
+    error: type[Exception], monkeypatch
+):
+    def cannot(repo: Path, ref: str = "HEAD") -> dict:
+        raise error("git cat-file: bad tree object")
+
+    monkeypatch.setattr(pc, "chains", cannot)
+    with pytest.raises(pytest.skip.Exception, match="the history is cut off: git cat-file"):
+        _chains_or_skip(ROOT)
+
+    # Anything else is a failure of the test, not a skip.
+    def broken(repo: Path, ref: str = "HEAD") -> dict:
+        raise KeyError("chains")
+
+    monkeypatch.setattr(pc, "chains", broken)
+    try:
+        _chains_or_skip(ROOT)
+    except KeyError:
+        pass
+    except pytest.skip.Exception:  # a skip here would itself be skipped, so it is failed
+        pytest.fail("an error that is not of the history was made a skip")
+    else:
+        pytest.fail("the error was lost")
+
+
+def test_a_clone_whose_objects_are_gone_is_a_skip_with_gits_own_words(toy: Path, tmp_path: Path):
+    """What happened at D248: the store a clone borrowed its objects from lost them."""
+    work, holder = _held(toy)
+    lent = tmp_path / "lent"
+    _git(tmp_path, "clone", "-q", "--shared", str(toy), str(lent))
+    assert _chains_or_skip(lent) == _chains_or_skip(toy)
+    assert _chains_or_skip(lent)["releases"] == work
+    # A tree of the tip is gone: the commit is still named and read, its files are not.
+    tree = _git(toy, "rev-parse", f"{holder}^{{tree}}")
+    (toy / ".git" / "objects" / tree[:2] / tree[2:]).unlink()
+    for repo in (toy, lent):
+        with pytest.raises(rb.BundleError):
+            pc.chains(repo)
+        with pytest.raises(pytest.skip.Exception, match="the history is cut off: git "):
+            _chains_or_skip(repo)
+    # The store is gone whole: in the clone the tip is not even a commit.
+    shutil.rmtree(toy / ".git" / "objects")
+    with pytest.raises(UNREADABLE):
+        pc.chains(lent)
+    with pytest.raises(pytest.skip.Exception, match="the history is cut off"):
+        _chains_or_skip(lent)
+
+
+def test_every_error_an_except_of_this_file_names_is_there_to_be_caught():
+    """An `except` names its errors only when one is raised: a name that is not there
+    (`th.rb.BundleError`, when tests/test_release_holder.py has no `rb`) is an
+    AttributeError in place of the skip, and no passing run reads it."""
+    import ast
+
+    here = sys.modules[__name__]
+    seen = 0
+    for node in ast.walk(ast.parse(Path(__file__).read_text())):
+        if not isinstance(node, ast.ExceptHandler) or node.type is None:
+            continue
+        names = node.type.elts if isinstance(node.type, ast.Tuple) else [node.type]
+        for name in names:
+            got = eval(compile(ast.Expression(name), __file__, "eval"), vars(here))  # noqa: S307
+            errors = got if isinstance(got, tuple) else (got,)
+            assert errors and all(
+                isinstance(e, type) and issubclass(e, BaseException) for e in errors
+            ), ast.unparse(name)
+            seen += 1
+    assert seen >= 1
+    # And the two this file means are the ones the scripts raise, not copies of them.
+    assert UNREADABLE == (rh.HolderError, rb.BundleError)
+    assert rb.BundleError is pc.rb.BundleError is rh.rb.BundleError
+
+
 def test_this_repository_has_no_closed_chain_that_head_is_on():
     if not (ROOT / ".git").exists():
         pytest.skip("not a git checkout")
-    try:
-        report = pc.chains(ROOT)
-    except (rh.HolderError, rb.BundleError) as e:
-        pytest.skip(f"the history is cut off: {e}")
+    report = _chains_or_skip(ROOT)
     for c in report["chains"]:
         for link in c["links"]:
             assert link["state"] in pc.STATES
