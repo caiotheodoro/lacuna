@@ -309,6 +309,25 @@ trail is in `docs/DECISIONS.md` (D44–D54, D61–D73, D92–D95).
   dispersion is above one in every scored run is stated there as not explained. No
   estimator, table or verdict changes. Figures: `docs/TWO-LIST-BLOCKS-MNAR.md` (D209).
 
+- **Three things later than the items above.** Post hoc, no criterion; no estimator,
+  table or verdict changes, and the earlier pages and blocks are not edited. (a) The item
+  above says the dispersion above one is stated on D209's page as not explained. A later
+  page gives a partial account: the telemetry loses a burst, which is uneven over the rows
+  the dispersion reads and leaves the statistic between the two lists near where
+  independence puts it; it says the dispersion is not an estimate of the variance of the
+  two-list count, and lists what stays unidentified
+  (`docs/STUDY5-DISPERSION-LAW.md`, D223). (b) The other intervals of D208 were listed
+  with the two lists dependent: each is under nominal in a part of those worlds, a fixed
+  wider cutoff reaches nominal at a factor that differs by world, and `union_bound` covers
+  in every one (`docs/TWO-LIST-ALT-DEPENDENCE.md`, D222). (c) The figures of the generated
+  block above are a listing's: it takes the top of the profile from the five whole counts
+  around the estimate, where the library finds the top. Held to the library table by
+  table, no figure of that block is too low, none of its counts of worlds under nominal
+  or under the bar changes, study 5's own figures do not move at the places printed, and
+  the lowest figure of its grid is lower in the last place printed; the listing and the
+  records that use it are left as they are, for the owner
+  (`docs/TWO-LIST-EXACT-PEAK-AUDIT.md`, D227).
+
 ## Layout
 
 - `src/lacuna/sim.py`: capture-history simulator across the threat ladder
@@ -371,6 +390,7 @@ What can be rerun from a clone, and what it needs:
 | `make two-list-alt-dependence-check` | what those other intervals and a wider cutoff cover when the two lists depend on each other (an odds ratio between them at three true counts, the simulator's dependent scenarios), beside the floor: every table listed, exact widths at one small count, then seeded draws; none is adopted (D222, post hoc; `docs/TWO-LIST-ALT-DEPENDENCE.md`) | `uv`; no key, no network, no archive |
 | `make two-list-blocks-mnar-check` | what blocks, one burst and a class of action both lists lose do to those intervals and the floor, and what a dependence between the lists can and cannot explain of study 5's scored runs, each given its own margins; every table listed and nothing simulated (D209, post hoc; `docs/TWO-LIST-BLOCKS-MNAR.md`) | `uv`; no key, no network, no archive |
 | `make study5-dispersion-law-check` | why the dispersion is above 1 in every scored run of study 5 while the statistic between its two lists is near 1: each run's plan rebuilt from the pool and the seed and held to the sealed record, a burst replayed and slid over every start; what stays unidentified is listed (D223, post hoc; `docs/STUDY5-DISPERSION-LAW.md`) | `uv`; no key, no network, no archive |
+| `make two-list-exact-peak-audit-check` | how far the coverage D183 lists for the two-list profile interval sits from the library's, which finds the top of the profile where the listing takes it from five whole counts: every table that moves given to the library, beside the floor (D227, post hoc; `docs/TWO-LIST-EXACT-PEAK-AUDIT.md`) | `uv`; no key, no network, no archive |
 | `uv run python scripts/study5_lock_envelope.py --check` | what separates this tree's `uv.lock` from the one study 5 registered, and that it is inside the declared envelope (D171) | `uv`; no key, no network, no tag |
 | `scripts/study5_recompute.py --archive ...` | study 5's registered analysis and verdicts from the deposited raw runs, compared with the sealed ones (D140) | the release's raw-run archive, not in a clone; no key |
 

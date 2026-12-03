@@ -87,6 +87,7 @@ Count of method cells by verdict against `union_bound`, per artifact that carrie
 | `artifacts/robustness/two-list-alt-intervals.json` | 5 | 20 | 0 | 0 | 5 | stored |
 | `artifacts/robustness/two-list-blocks-mnar.json` | 82 | 60 | 0 | 0 | 267 | stored |
 | `artifacts/robustness/two-list-dependence.json` | 37 | 11 | 0 | 0 | 130 | stored |
+| `artifacts/robustness/two-list-exact-peak-audit.json` | 285 | 25 | 0 | 0 | 540 | stored |
 | `artifacts/sim_coverage.json` | 8 | 39 | 0 | 0 | 29 | stored |
 | `artifacts/study5/confirm.json` | 12 | 87 | 0 | 0 | 45 | stored |
 | `artifacts/study5/pilot-recorded-ds.json` | 4 | 22 | 0 | 0 | 22 | stored |
@@ -355,7 +356,7 @@ A block is a set of estimator summaries for one cell. These artifacts report a m
 | `artifacts/robustness/two-list-alt-intervals.json` | 289 | 5 | 0 | — | 284 |
 | `artifacts/robustness/two-list-exact-coverage.json` | 281 | 0 | 0 | — | 281 |
 
-58 of 64 artifacts with estimator blocks carry the floor in all, 20 of them through rows drawn again.
+59 of 65 artifacts with estimator blocks carry the floor in all, 20 of them through rows drawn again.
 
 ### Summaries the census does not read
 

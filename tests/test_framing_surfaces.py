@@ -152,6 +152,81 @@ def test_llms_txt_names_the_later_pages_and_which_to_read():
     assert "D208" not in tex and "D209" not in tex
 
 
+# --- D222, D223 and D227 are later again, and two of them qualify what is above them ------
+
+LATER_AGAIN = (
+    "docs/TWO-LIST-ALT-DEPENDENCE.md",
+    "docs/STUDY5-DISPERSION-LAW.md",
+    "docs/TWO-LIST-EXACT-PEAK-AUDIT.md",
+)
+ROBUSTNESS = ROOT / "artifacts" / "robustness"
+
+
+def test_the_readme_says_what_the_three_later_records_change_in_the_items_above_it():
+    """The wave-10 review's third point: the README's item on D209 says the dispersion
+    above one is "stated there as not explained", and D223, merged in the same wave, gives
+    a partial account; no item or line of the index pointed at D222's or D223's page. And
+    the generated block on D183 prints a listing's figures as found with nothing simulated,
+    where D222 had found the listing and the library apart on four tables (D227)."""
+    readme = (ROOT / "README.md").read_text()
+    item = _bullet(readme, "- **Three things later than the items above.**")
+    assert "Post hoc, no criterion" in item and "no estimator, table or verdict changes" in item
+    for page, entry in zip(LATER_AGAIN, ("D222", "D223", "D227"), strict=True):
+        assert f"`{page}`, {entry})" in item and (ROOT / page).exists()
+    # words alone: the figures are the pages'
+    bare = re.sub(r"D2\d\d", "", item)
+    assert re.findall(r"\d+\.\d+|\b\d{2,}\b", bare) == []
+    # the sentence it qualifies is still above it, unedited
+    assert "is stated there as not explained" in _bullet(readme, "- **Blocks, bursts and a class")
+    assert readme.index("is stated there as not explained") < readme.index(item[:40])
+    # (a) D223: a burst raises the dispersion at nearly every start and the statistic stays
+    # near 1; the page says it is no variance estimate and lists what is unidentified
+    law = json.loads((ROBUSTNESS / "study5-dispersion-law.json").read_text())["law"]
+    d, st = law["dispersion"], law["statistic"]
+    assert d["starts_with_dispersion_above_1"] / d["starts"] > 0.99
+    assert abs(st["recorded_less_expected_in_standard_deviations"]) < 2
+    page = (ROOT / LATER_AGAIN[1]).read_text()
+    assert "The dispersion is not an estimate of the variance of the two-list count." in page
+    assert "## Unidentified" in page
+    # (b) D222: every interval is under nominal in some dependent world; the floor in none
+    dep = json.loads((ROBUSTNESS / "two-list-alt-dependence.json").read_text())
+    summ = dep["summary"]
+    assert all(0 < v <= summ["dependent_worlds"] for v in summ["below_nominal"].values())
+    assert summ["no_phi_of_the_grid_at_nominal"] < summ["dependent_worlds"]
+    assert summ["union_bound_lowest_coverage"] == 1.0
+    # (c) D227: no figure higher, no count of the block changes, study 5's do not move,
+    # the grid's lowest is lower at the four places the block prints
+    audit = json.loads((ROBUSTNESS / "two-list-exact-peak-audit.json").read_text())
+    assert audit["totals"]["figures_the_library_puts_higher"] == 0
+    for part in ("curve", "grid"):
+        for s in audit[part]["summary"].values():
+            for k in ("below_nominal", "below_the_bar"):
+                assert s["listed"][k] == s["corrected"][k]
+    for r in audit["study5"]:
+        for e in ("ll_sa_hom", "anchor_g1"):
+            assert e not in r or r[e]["coverage"] == r[e]["listed_coverage"]
+    g = audit["grid"]["summary"]["anchor_g1"]
+    assert round(g["corrected"]["min"], 4) < round(g["listed"]["min"], 4)
+    assert f"{g['listed']['min']:.4f}" in readme  # the figure the block prints is the listing's
+    # the block is the surface script's and is not edited by hand: its own check holds it
+    assert "<!-- two-list-exact:begin" in readme
+
+
+def test_llms_txt_names_the_three_later_pages():
+    text = (ROOT / "llms.txt").read_text()
+    item = _bullet(text, "- [docs/TWO-LIST-ALT-DEPENDENCE.md]")
+    for page in LATER_AGAIN:
+        assert f"]({page})" in item and (ROOT / page).exists()
+    assert "none adopted" in item and "read the later one" in item
+    assert "none of them too low" in item and "what stays unidentified" in item
+    assert re.findall(r"\d+\.\d+|\b\d{2,}\b", item) == []
+    assert "The paper says none of the three." in item
+    tex = (ROOT / "paper" / "lacuna-v1.tex").read_text()
+    assert not any(entry in tex for entry in ("D222", "D223", "D227"))
+    for page in LATER_AGAIN:
+        assert Path(page).name not in tex
+
+
 # --- a table a reader sees is a table ----------------------------------------------------
 
 

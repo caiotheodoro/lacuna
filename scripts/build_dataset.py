@@ -614,6 +614,13 @@ NOT_SHIPPED = {
         "replayed and slid over every start (D223): post hoc, not a result; it reads study "
         "5's analysis, which is not shipped; in the code repository"
     ),
+    "robustness/two-list-exact-peak-audit.json": (
+        "how far the coverage listed for the two-list profile interval under its own model "
+        "(D183) sits from the library's, which finds the top of the profile the listing takes "
+        "from five whole counts (D227): post hoc, a property of a listing and not of any run, "
+        "not a result; it reads a record that reads study 5's analysis, which is not shipped; "
+        "in the code repository"
+    ),
     "release/manifest.json": (
         "the hashes of a release bundle and of a build of this dataset at one commit, with "
         "a comparison against the published revision (D138): a record about the release, not "
