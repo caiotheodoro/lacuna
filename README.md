@@ -104,6 +104,30 @@ telemetry pipeline, in one rig, at those outage lengths. What goes with the row:
   0.989), with 9 of the 60 planned set aside.
 - No claim is made for or against the estimator by outage length, pool, band or time
   window.
+- Study 6S, scripted sessions (`docs/PREREG-STUDY6S.md`, D146; results in
+  `docs/STUDY6S.md`, D148). An AI assistant registered and ran it; the owner has not
+  read it. It is not the owner's study 6: the sessions are scripted by one seeded
+  generator, not a model's, on the rig of study 5 on one cloud VM, and no two runs share a
+  session. Every planned run is in the denominator (`artifacts/study6s/confirm.json`):
+  - Both relays killed together: `ll_sa_hom` covered 144 of the 150 scripted runs
+    planned (Wilson 0.9155 to 0.9815; registered bar 0.90, passed), with one scripted run
+    set aside. Resampling blocks of ten scripted runs gives 0.9267 to 0.9867.
+  - Each relay on its own outage: 60 of the 60 scripted runs planned (Wilson lower end
+    0.9398, passed; the registered prediction was that it would not be shown).
+  - Assumption made false on purpose (every scripted session at once, outage late): 18
+    of the 36 scripted runs planned (Wilson 0.3447 to 0.6553, missed, as predicted), and
+    in 17 of those the interval lay wholly above the true count. The estimator fails
+    there and nothing in its output says so.
+  - Control with nothing killed: 17 of the 18 scripted control runs were analysed and
+    none had an interval above the truth; the registered reading needed all 18 and is
+    not held.
+  - Against the registered comparators on the first condition, of its 149 scripted runs
+    analysed: `chapman_te` covered 126 and `ll_bic` 121, fewer than `ll_sa_hom`, and
+    both have the better interval score, a registered reading against the primary. The
+    width-matched placebo covered 138 and the outage line 140; `ll_sa_hom` is not
+    separated from either on coverage, and not from the outage line on score. The
+    question study 5 left open, whether the estimate adds to width and rig knowledge,
+    stays open.
 
 Terms:
 - Channel, itemised: a channel is a route an action can take, a direct tool call or

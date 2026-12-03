@@ -1,0 +1,3022 @@
+{
+ "conditions": {
+  "q0": {
+   "analysed": 17,
+   "by_block": {
+    "00": {
+     "covered": 10,
+     "runs": 10
+    },
+    "01": {
+     "covered": 7,
+     "runs": 7
+    }
+   },
+   "by_lane": {
+    "0": {
+     "covered": 6,
+     "runs": 6
+    },
+    "1": {
+     "covered": 5,
+     "runs": 5
+    },
+    "3": {
+     "covered": 6,
+     "runs": 6
+    }
+   },
+   "head_to_head": {
+    "chapman_te": {
+     "coverage": {
+      "bounded": 17,
+      "coverage": 1.0,
+      "covered": 17,
+      "covered_bounded": 17,
+      "mean_error": 0.0,
+      "median_abs_error": 0.0,
+      "runs": 17,
+      "runs_with_a_point": 17,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 1.0,
+      "wilson_lo": 0.8157
+     },
+     "coverage_paired": {
+      "both": 17,
+      "neither": 0,
+      "only_comparator": 0,
+      "only_primary": 0,
+      "p": 1.0,
+      "p_holm": 1.0,
+      "reading": "not separated"
+     },
+     "interval_score": {
+      "comparator_better": 17,
+      "comparator_mean_over_finite": 0.0,
+      "comparator_unscored": 0,
+      "p": 1.52587890625e-05,
+      "p_holm": 9.1552734375e-05,
+      "primary_better": 0,
+      "primary_mean_over_finite": 1.059,
+      "reading": "comparator better",
+      "ties": 0
+     },
+     "runs": 17
+    },
+    "ll_bic": {
+     "coverage": {
+      "bounded": 17,
+      "coverage": 1.0,
+      "covered": 17,
+      "covered_bounded": 17,
+      "mean_error": 0.0,
+      "median_abs_error": 0.0,
+      "runs": 17,
+      "runs_with_a_point": 17,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 1.0,
+      "wilson_lo": 0.8157
+     },
+     "coverage_paired": {
+      "both": 17,
+      "neither": 0,
+      "only_comparator": 0,
+      "only_primary": 0,
+      "p": 1.0,
+      "p_holm": 1.0,
+      "reading": "not separated"
+     },
+     "interval_score": {
+      "comparator_better": 17,
+      "comparator_mean_over_finite": 0.0,
+      "comparator_unscored": 0,
+      "p": 1.52587890625e-05,
+      "p_holm": 9.1552734375e-05,
+      "primary_better": 0,
+      "primary_mean_over_finite": 1.059,
+      "reading": "comparator better",
+      "ties": 0
+     },
+     "runs": 17
+    },
+    "ll_bic_extended": {
+     "coverage": {
+      "bounded": 17,
+      "coverage": 1.0,
+      "covered": 17,
+      "covered_bounded": 17,
+      "mean_error": 0.0,
+      "median_abs_error": 0.0,
+      "runs": 17,
+      "runs_with_a_point": 17,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 1.0,
+      "wilson_lo": 0.8157
+     },
+     "coverage_paired": {
+      "both": 17,
+      "neither": 0,
+      "only_comparator": 0,
+      "only_primary": 0,
+      "p": 1.0,
+      "p_holm": 1.0,
+      "reading": "not separated"
+     },
+     "interval_score": {
+      "comparator_better": 17,
+      "comparator_mean_over_finite": 0.0,
+      "comparator_unscored": 0,
+      "p": 1.52587890625e-05,
+      "p_holm": 9.1552734375e-05,
+      "primary_better": 0,
+      "primary_mean_over_finite": 1.059,
+      "reading": "comparator better",
+      "ties": 0
+     },
+     "runs": 17
+    },
+    "ll_independence": {
+     "coverage": {
+      "bounded": 17,
+      "coverage": 1.0,
+      "covered": 17,
+      "covered_bounded": 17,
+      "mean_error": 0.0,
+      "median_abs_error": 0.0,
+      "runs": 17,
+      "runs_with_a_point": 17,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 1.0,
+      "wilson_lo": 0.8157
+     },
+     "coverage_paired": {
+      "both": 17,
+      "neither": 0,
+      "only_comparator": 0,
+      "only_primary": 0,
+      "p": 1.0,
+      "p_holm": 1.0,
+      "reading": "not separated"
+     },
+     "interval_score": {
+      "comparator_better": 17,
+      "comparator_mean_over_finite": 0.0,
+      "comparator_unscored": 0,
+      "p": 1.52587890625e-05,
+      "p_holm": 9.1552734375e-05,
+      "primary_better": 0,
+      "primary_mean_over_finite": 1.059,
+      "reading": "comparator better",
+      "ties": 0
+     },
+     "runs": 17
+    },
+    "outage_line": {
+     "coverage": {
+      "bounded": 0,
+      "coverage": 1.0,
+      "covered": 17,
+      "covered_bounded": 0,
+      "mean_error": null,
+      "median_abs_error": null,
+      "runs": 17,
+      "runs_with_a_point": 0,
+      "unbounded": 17,
+      "unbounded_rate": 1.0,
+      "wilson_hi": 1.0,
+      "wilson_lo": 0.8157
+     },
+     "coverage_paired": {
+      "both": 17,
+      "neither": 0,
+      "only_comparator": 0,
+      "only_primary": 0,
+      "p": 1.0,
+      "p_holm": 1.0,
+      "reading": "not separated"
+     },
+     "interval_score": {
+      "comparator_better": 0,
+      "comparator_mean_over_finite": null,
+      "comparator_unscored": 17,
+      "p": 1.52587890625e-05,
+      "p_holm": 9.1552734375e-05,
+      "primary_better": 17,
+      "primary_mean_over_finite": 1.059,
+      "reading": "primary better",
+      "ties": 0
+     },
+     "runs": 17
+    },
+    "placebo_width": {
+     "coverage": {
+      "bounded": 17,
+      "coverage": 1.0,
+      "covered": 17,
+      "covered_bounded": 17,
+      "mean_error": 0.529,
+      "median_abs_error": 0.5,
+      "runs": 17,
+      "runs_with_a_point": 17,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 1.0,
+      "wilson_lo": 0.8157
+     },
+     "coverage_paired": {
+      "both": 17,
+      "neither": 0,
+      "only_comparator": 0,
+      "only_primary": 0,
+      "p": 1.0,
+      "p_holm": 1.0,
+      "reading": "not separated"
+     },
+     "interval_score": {
+      "comparator_better": 0,
+      "comparator_mean_over_finite": 1.059,
+      "comparator_unscored": 0,
+      "p": 1.0,
+      "p_holm": 1.0,
+      "primary_better": 0,
+      "primary_mean_over_finite": 1.059,
+      "reading": "not separated",
+      "ties": 17
+     },
+     "runs": 17
+    }
+   },
+   "interval_above_truth": {
+    "interval_above_truth": 0,
+    "runs": 17
+   },
+   "itt": {
+    "analysed": 17,
+    "clauses": {
+     "coverage": "not shown",
+     "unbounded": "pass"
+    },
+    "coverage": 0.9444,
+    "covered": 17,
+    "planned": 18,
+    "reading": "not shown",
+    "unbounded": 0,
+    "wilson_hi": 0.9901,
+    "wilson_lo": 0.7424
+   },
+   "itt_block_bootstrap": {
+    "block": 10,
+    "blocks": 2,
+    "coverage": 0.9444,
+    "design_effect": 1.34,
+    "draws": 10000,
+    "lower_2_5": 0.875,
+    "reading": "not shown",
+    "seed": 20261203,
+    "upper_97_5": 1.0
+   },
+   "itt_by_estimator": {
+    "chapman_sa": {
+     "analysed": 17,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.9444,
+     "covered": 17,
+     "planned": 18,
+     "reading": "not shown",
+     "unbounded": 0,
+     "wilson_hi": 0.9901,
+     "wilson_lo": 0.7424
+    },
+    "chapman_te": {
+     "analysed": 17,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.9444,
+     "covered": 17,
+     "planned": 18,
+     "reading": "not shown",
+     "unbounded": 0,
+     "wilson_hi": 0.9901,
+     "wilson_lo": 0.7424
+    },
+    "ll_average": {
+     "analysed": 17,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.9444,
+     "covered": 17,
+     "planned": 18,
+     "reading": "not shown",
+     "unbounded": 0,
+     "wilson_hi": 0.9901,
+     "wilson_lo": 0.7424
+    },
+    "ll_bic": {
+     "analysed": 17,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.9444,
+     "covered": 17,
+     "planned": 18,
+     "reading": "not shown",
+     "unbounded": 0,
+     "wilson_hi": 0.9901,
+     "wilson_lo": 0.7424
+    },
+    "ll_bic_extended": {
+     "analysed": 17,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.9444,
+     "covered": 17,
+     "planned": 18,
+     "reading": "not shown",
+     "unbounded": 0,
+     "wilson_hi": 0.9901,
+     "wilson_lo": 0.7424
+    },
+    "ll_bic_hom": {
+     "analysed": 17,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.9444,
+     "covered": 17,
+     "planned": 18,
+     "reading": "not shown",
+     "unbounded": 0,
+     "wilson_hi": 0.9901,
+     "wilson_lo": 0.7424
+    },
+    "ll_independence": {
+     "analysed": 17,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.9444,
+     "covered": 17,
+     "planned": 18,
+     "reading": "not shown",
+     "unbounded": 0,
+     "wilson_hi": 0.9901,
+     "wilson_lo": 0.7424
+    },
+    "ll_sa_hom": {
+     "analysed": 17,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.9444,
+     "covered": 17,
+     "planned": 18,
+     "reading": "not shown",
+     "unbounded": 0,
+     "wilson_hi": 0.9901,
+     "wilson_lo": 0.7424
+    },
+    "outage_line": {
+     "analysed": 17,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "missed"
+     },
+     "coverage": 0.9444,
+     "covered": 17,
+     "planned": 18,
+     "reading": "missed",
+     "unbounded": 17,
+     "wilson_hi": 0.9901,
+     "wilson_lo": 0.7424
+    },
+    "placebo_width": {
+     "analysed": 17,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.9444,
+     "covered": 17,
+     "planned": 18,
+     "reading": "not shown",
+     "unbounded": 0,
+     "wilson_hi": 0.9901,
+     "wilson_lo": 0.7424
+    },
+    "seq_gap_tail": {
+     "analysed": 17,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.9444,
+     "covered": 17,
+     "planned": 18,
+     "reading": "not shown",
+     "unbounded": 0,
+     "wilson_hi": 0.9901,
+     "wilson_lo": 0.7424
+    },
+    "strat_bic": {
+     "analysed": 17,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.9444,
+     "covered": 17,
+     "planned": 18,
+     "reading": "not shown",
+     "unbounded": 0,
+     "wilson_hi": 0.9901,
+     "wilson_lo": 0.7424
+    },
+    "trust_trace": {
+     "analysed": 17,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.9444,
+     "covered": 17,
+     "planned": 18,
+     "reading": "not shown",
+     "unbounded": 0,
+     "wilson_hi": 0.9901,
+     "wilson_lo": 0.7424
+    },
+    "union_bound": {
+     "analysed": 17,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "missed"
+     },
+     "coverage": 0.9444,
+     "covered": 17,
+     "planned": 18,
+     "reading": "missed",
+     "unbounded": 17,
+     "wilson_hi": 0.9901,
+     "wilson_lo": 0.7424
+    },
+    "union_count": {
+     "analysed": 17,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.9444,
+     "covered": 17,
+     "planned": 18,
+     "reading": "not shown",
+     "unbounded": 0,
+     "wilson_hi": 0.9901,
+     "wilson_lo": 0.7424
+    }
+   },
+   "manipulation": {
+    "actions": 0,
+    "direction": null,
+    "no_link": 0,
+    "reading": "no action lost by both",
+    "rest": 5118,
+    "rest_minus_lost": null,
+    "rest_shown": 2884,
+    "share_shown_of_lost_by_both": null,
+    "share_shown_of_the_rest": 0.5635,
+    "shown_by_end_state": 0,
+    "threshold": 0.05
+   },
+   "mean_actions": 301.06,
+   "mean_union_missed_share": 0.0,
+   "per_protocol": {
+    "chapman_sa": {
+     "bounded": 17,
+     "coverage": 1.0,
+     "covered": 17,
+     "covered_bounded": 17,
+     "mean_error": 0.0,
+     "median_abs_error": 0.0,
+     "runs": 17,
+     "runs_with_a_point": 17,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 1.0,
+     "wilson_lo": 0.8157
+    },
+    "chapman_te": {
+     "bounded": 17,
+     "coverage": 1.0,
+     "covered": 17,
+     "covered_bounded": 17,
+     "mean_error": 0.0,
+     "median_abs_error": 0.0,
+     "runs": 17,
+     "runs_with_a_point": 17,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 1.0,
+     "wilson_lo": 0.8157
+    },
+    "ll_average": {
+     "bounded": 17,
+     "coverage": 1.0,
+     "covered": 17,
+     "covered_bounded": 17,
+     "mean_error": 0.0,
+     "median_abs_error": 0.0,
+     "runs": 17,
+     "runs_with_a_point": 17,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 1.0,
+     "wilson_lo": 0.8157
+    },
+    "ll_bic": {
+     "bounded": 17,
+     "coverage": 1.0,
+     "covered": 17,
+     "covered_bounded": 17,
+     "mean_error": 0.0,
+     "median_abs_error": 0.0,
+     "runs": 17,
+     "runs_with_a_point": 17,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 1.0,
+     "wilson_lo": 0.8157
+    },
+    "ll_bic_extended": {
+     "bounded": 17,
+     "coverage": 1.0,
+     "covered": 17,
+     "covered_bounded": 17,
+     "mean_error": 0.0,
+     "median_abs_error": 0.0,
+     "runs": 17,
+     "runs_with_a_point": 17,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 1.0,
+     "wilson_lo": 0.8157
+    },
+    "ll_bic_hom": {
+     "bounded": 17,
+     "coverage": 1.0,
+     "covered": 17,
+     "covered_bounded": 17,
+     "mean_error": 0.0,
+     "median_abs_error": 0.0,
+     "runs": 17,
+     "runs_with_a_point": 17,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 1.0,
+     "wilson_lo": 0.8157
+    },
+    "ll_independence": {
+     "bounded": 17,
+     "coverage": 1.0,
+     "covered": 17,
+     "covered_bounded": 17,
+     "mean_error": 0.0,
+     "median_abs_error": 0.0,
+     "runs": 17,
+     "runs_with_a_point": 17,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 1.0,
+     "wilson_lo": 0.8157
+    },
+    "ll_sa_hom": {
+     "bounded": 17,
+     "coverage": 1.0,
+     "covered": 17,
+     "covered_bounded": 17,
+     "mean_error": 0.0,
+     "median_abs_error": 0.0,
+     "runs": 17,
+     "runs_with_a_point": 17,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 1.0,
+     "wilson_lo": 0.8157
+    },
+    "outage_line": {
+     "bounded": 0,
+     "coverage": 1.0,
+     "covered": 17,
+     "covered_bounded": 0,
+     "mean_error": null,
+     "median_abs_error": null,
+     "runs": 17,
+     "runs_with_a_point": 0,
+     "unbounded": 17,
+     "unbounded_rate": 1.0,
+     "wilson_hi": 1.0,
+     "wilson_lo": 0.8157
+    },
+    "placebo_width": {
+     "bounded": 17,
+     "coverage": 1.0,
+     "covered": 17,
+     "covered_bounded": 17,
+     "mean_error": 0.529,
+     "median_abs_error": 0.5,
+     "runs": 17,
+     "runs_with_a_point": 17,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 1.0,
+     "wilson_lo": 0.8157
+    },
+    "seq_gap_tail": {
+     "bounded": 17,
+     "coverage": 1.0,
+     "covered": 17,
+     "covered_bounded": 17,
+     "mean_error": 0.0,
+     "median_abs_error": 0.0,
+     "runs": 17,
+     "runs_with_a_point": 17,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 1.0,
+     "wilson_lo": 0.8157
+    },
+    "strat_bic": {
+     "bounded": 17,
+     "coverage": 1.0,
+     "covered": 17,
+     "covered_bounded": 17,
+     "mean_error": 0.0,
+     "median_abs_error": 0.0,
+     "runs": 17,
+     "runs_with_a_point": 17,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 1.0,
+     "wilson_lo": 0.8157
+    },
+    "trust_trace": {
+     "bounded": 17,
+     "coverage": 1.0,
+     "covered": 17,
+     "covered_bounded": 17,
+     "mean_error": 0.0,
+     "median_abs_error": 0.0,
+     "runs": 17,
+     "runs_with_a_point": 17,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 1.0,
+     "wilson_lo": 0.8157
+    },
+    "union_bound": {
+     "bounded": 0,
+     "coverage": 1.0,
+     "covered": 17,
+     "covered_bounded": 0,
+     "mean_error": 0.0,
+     "median_abs_error": 0.0,
+     "runs": 17,
+     "runs_with_a_point": 17,
+     "unbounded": 17,
+     "unbounded_rate": 1.0,
+     "wilson_hi": 1.0,
+     "wilson_lo": 0.8157
+    },
+    "union_count": {
+     "bounded": 17,
+     "coverage": 1.0,
+     "covered": 17,
+     "covered_bounded": 17,
+     "mean_error": 0.0,
+     "median_abs_error": 0.0,
+     "runs": 17,
+     "runs_with_a_point": 17,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 1.0,
+     "wilson_lo": 0.8157
+    }
+   },
+   "planned": 18
+  },
+  "q1": {
+   "analysed": 149,
+   "by_block": {
+    "00": {
+     "covered": 10,
+     "runs": 10
+    },
+    "01": {
+     "covered": 10,
+     "runs": 10
+    },
+    "02": {
+     "covered": 9,
+     "runs": 10
+    },
+    "03": {
+     "covered": 10,
+     "runs": 10
+    },
+    "04": {
+     "covered": 9,
+     "runs": 9
+    },
+    "05": {
+     "covered": 10,
+     "runs": 10
+    },
+    "06": {
+     "covered": 9,
+     "runs": 10
+    },
+    "07": {
+     "covered": 10,
+     "runs": 10
+    },
+    "08": {
+     "covered": 10,
+     "runs": 10
+    },
+    "09": {
+     "covered": 8,
+     "runs": 10
+    },
+    "10": {
+     "covered": 9,
+     "runs": 10
+    },
+    "11": {
+     "covered": 10,
+     "runs": 10
+    },
+    "12": {
+     "covered": 10,
+     "runs": 10
+    },
+    "13": {
+     "covered": 10,
+     "runs": 10
+    },
+    "14": {
+     "covered": 10,
+     "runs": 10
+    }
+   },
+   "by_lane": {
+    "0": {
+     "covered": 36,
+     "runs": 36
+    },
+    "1": {
+     "covered": 35,
+     "runs": 36
+    },
+    "2": {
+     "covered": 39,
+     "runs": 42
+    },
+    "3": {
+     "covered": 34,
+     "runs": 35
+    }
+   },
+   "head_to_head": {
+    "chapman_te": {
+     "coverage": {
+      "bounded": 149,
+      "coverage": 0.8456,
+      "covered": 126,
+      "covered_bounded": 126,
+      "mean_error": 0.25,
+      "median_abs_error": 5.935,
+      "runs": 149,
+      "runs_with_a_point": 149,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 0.8949,
+      "wilson_lo": 0.779
+     },
+     "coverage_paired": {
+      "both": 126,
+      "neither": 5,
+      "only_comparator": 0,
+      "only_primary": 18,
+      "p": 7.62939453125e-06,
+      "p_holm": 2.288818359375e-05,
+      "reading": "primary covers more"
+     },
+     "interval_score": {
+      "comparator_better": 129,
+      "comparator_mean_over_finite": 44.5,
+      "comparator_unscored": 0,
+      "p": 1.0404930495875921e-20,
+      "p_holm": 5.202465247937961e-20,
+      "primary_better": 20,
+      "primary_mean_over_finite": 37.201,
+      "reading": "comparator better",
+      "ties": 0
+     },
+     "runs": 149
+    },
+    "ll_bic": {
+     "coverage": {
+      "bounded": 147,
+      "coverage": 0.8121,
+      "covered": 121,
+      "covered_bounded": 119,
+      "mean_error": 0.138,
+      "median_abs_error": 5.963,
+      "runs": 149,
+      "runs_with_a_point": 147,
+      "unbounded": 2,
+      "unbounded_rate": 0.0134,
+      "wilson_hi": 0.8667,
+      "wilson_lo": 0.7418
+     },
+     "coverage_paired": {
+      "both": 121,
+      "neither": 5,
+      "only_comparator": 0,
+      "only_primary": 23,
+      "p": 2.384185791015625e-07,
+      "p_holm": 1.1920928955078125e-06,
+      "reading": "primary covers more"
+     },
+     "interval_score": {
+      "comparator_better": 117,
+      "comparator_mean_over_finite": 53.17,
+      "comparator_unscored": 2,
+      "p": 1.3948558841961199e-12,
+      "p_holm": 4.18456765258836e-12,
+      "primary_better": 32,
+      "primary_mean_over_finite": 37.201,
+      "reading": "comparator better",
+      "ties": 0
+     },
+     "runs": 149
+    },
+    "ll_bic_extended": {
+     "coverage": {
+      "bounded": 149,
+      "coverage": 0.8121,
+      "covered": 121,
+      "covered_bounded": 121,
+      "mean_error": 0.14,
+      "median_abs_error": 5.947,
+      "runs": 149,
+      "runs_with_a_point": 149,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 0.8667,
+      "wilson_lo": 0.7418
+     },
+     "coverage_paired": {
+      "both": 121,
+      "neither": 5,
+      "only_comparator": 0,
+      "only_primary": 23,
+      "p": 2.384185791015625e-07,
+      "p_holm": 1.1920928955078125e-06,
+      "reading": "primary covers more"
+     },
+     "interval_score": {
+      "comparator_better": 119,
+      "comparator_mean_over_finite": 52.732,
+      "comparator_unscored": 0,
+      "p": 9.5833407025061e-14,
+      "p_holm": 3.83333628100244e-13,
+      "primary_better": 30,
+      "primary_mean_over_finite": 37.201,
+      "reading": "comparator better",
+      "ties": 0
+     },
+     "runs": 149
+    },
+    "ll_independence": {
+     "coverage": {
+      "bounded": 149,
+      "coverage": 0.0805,
+      "covered": 12,
+      "covered_bounded": 12,
+      "mean_error": -18.309,
+      "median_abs_error": 18.711,
+      "runs": 149,
+      "runs_with_a_point": 149,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 0.1355,
+      "wilson_lo": 0.0467
+     },
+     "coverage_paired": {
+      "both": 12,
+      "neither": 5,
+      "only_comparator": 0,
+      "only_primary": 132,
+      "p": 3.6734198463196485e-40,
+      "p_holm": 2.204051907791789e-39,
+      "reading": "primary covers more"
+     },
+     "interval_score": {
+      "comparator_better": 11,
+      "comparator_mean_over_finite": 574.483,
+      "comparator_unscored": 0,
+      "p": 4.195061141680324e-29,
+      "p_holm": 2.517036685008194e-28,
+      "primary_better": 138,
+      "primary_mean_over_finite": 37.201,
+      "reading": "primary better",
+      "ties": 0
+     },
+     "runs": 149
+    },
+    "outage_line": {
+     "coverage": {
+      "bounded": 149,
+      "coverage": 0.9396,
+      "covered": 140,
+      "covered_bounded": 140,
+      "mean_error": 0.012,
+      "median_abs_error": 4.728,
+      "runs": 149,
+      "runs_with_a_point": 149,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 0.9679,
+      "wilson_lo": 0.8892
+     },
+     "coverage_paired": {
+      "both": 135,
+      "neither": 0,
+      "only_comparator": 5,
+      "only_primary": 9,
+      "p": 0.4239501953125,
+      "p_holm": 0.4239501953125,
+      "reading": "not separated"
+     },
+     "interval_score": {
+      "comparator_better": 66,
+      "comparator_mean_over_finite": 48.399,
+      "comparator_unscored": 0,
+      "p": 0.18975855790673743,
+      "p_holm": 0.18975855790673743,
+      "primary_better": 83,
+      "primary_mean_over_finite": 37.201,
+      "reading": "not separated",
+      "ties": 0
+     },
+     "runs": 149
+    },
+    "placebo_width": {
+     "coverage": {
+      "bounded": 149,
+      "coverage": 0.9262,
+      "covered": 138,
+      "covered_bounded": 138,
+      "mean_error": -5.896,
+      "median_abs_error": 5.5,
+      "runs": 149,
+      "runs_with_a_point": 149,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 0.9583,
+      "wilson_lo": 0.8726
+     },
+     "coverage_paired": {
+      "both": 138,
+      "neither": 5,
+      "only_comparator": 0,
+      "only_primary": 6,
+      "p": 0.03125,
+      "p_holm": 0.0625,
+      "reading": "not separated"
+     },
+     "interval_score": {
+      "comparator_better": 0,
+      "comparator_mean_over_finite": 45.792,
+      "comparator_unscored": 0,
+      "p": 0.001953125,
+      "p_holm": 0.00390625,
+      "primary_better": 10,
+      "primary_mean_over_finite": 37.201,
+      "reading": "primary better",
+      "ties": 139
+     },
+     "runs": 149
+    }
+   },
+   "interval_above_truth": {
+    "interval_above_truth": 0,
+    "runs": 149
+   },
+   "itt": {
+    "analysed": 149,
+    "clauses": {
+     "coverage": "pass",
+     "unbounded": "pass"
+    },
+    "coverage": 0.96,
+    "covered": 144,
+    "planned": 150,
+    "reading": "pass",
+    "unbounded": 0,
+    "wilson_hi": 0.9815,
+    "wilson_lo": 0.9155
+   },
+   "itt_block_bootstrap": {
+    "block": 10,
+    "blocks": 15,
+    "coverage": 0.96,
+    "design_effect": 1.042,
+    "draws": 10000,
+    "lower_2_5": 0.9267,
+    "reading": "pass",
+    "seed": 20261203,
+    "upper_97_5": 0.9867
+   },
+   "itt_by_estimator": {
+    "chapman_sa": {
+     "analysed": 149,
+     "clauses": {
+      "coverage": "missed",
+      "unbounded": "pass"
+     },
+     "coverage": 0.04,
+     "covered": 6,
+     "planned": 150,
+     "reading": "missed",
+     "unbounded": 0,
+     "wilson_hi": 0.0845,
+     "wilson_lo": 0.0185
+    },
+    "chapman_te": {
+     "analysed": 149,
+     "clauses": {
+      "coverage": "missed",
+      "unbounded": "pass"
+     },
+     "coverage": 0.84,
+     "covered": 126,
+     "planned": 150,
+     "reading": "missed",
+     "unbounded": 0,
+     "wilson_hi": 0.8901,
+     "wilson_lo": 0.773
+    },
+    "ll_average": {
+     "analysed": 149,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "missed"
+     },
+     "coverage": 0.9133,
+     "covered": 137,
+     "planned": 150,
+     "reading": "missed",
+     "unbounded": 22,
+     "wilson_hi": 0.9487,
+     "wilson_lo": 0.8574
+    },
+    "ll_bic": {
+     "analysed": 149,
+     "clauses": {
+      "coverage": "missed",
+      "unbounded": "pass"
+     },
+     "coverage": 0.8067,
+     "covered": 121,
+     "planned": 150,
+     "reading": "missed",
+     "unbounded": 2,
+     "wilson_hi": 0.8619,
+     "wilson_lo": 0.7361
+    },
+    "ll_bic_extended": {
+     "analysed": 149,
+     "clauses": {
+      "coverage": "missed",
+      "unbounded": "pass"
+     },
+     "coverage": 0.8067,
+     "covered": 121,
+     "planned": 150,
+     "reading": "missed",
+     "unbounded": 0,
+     "wilson_hi": 0.8619,
+     "wilson_lo": 0.7361
+    },
+    "ll_bic_hom": {
+     "analysed": 149,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.92,
+     "covered": 138,
+     "planned": 150,
+     "reading": "not shown",
+     "unbounded": 2,
+     "wilson_hi": 0.9536,
+     "wilson_lo": 0.8654
+    },
+    "ll_independence": {
+     "analysed": 149,
+     "clauses": {
+      "coverage": "missed",
+      "unbounded": "pass"
+     },
+     "coverage": 0.08,
+     "covered": 12,
+     "planned": 150,
+     "reading": "missed",
+     "unbounded": 0,
+     "wilson_hi": 0.1346,
+     "wilson_lo": 0.0464
+    },
+    "ll_sa_hom": {
+     "analysed": 149,
+     "clauses": {
+      "coverage": "pass",
+      "unbounded": "pass"
+     },
+     "coverage": 0.96,
+     "covered": 144,
+     "planned": 150,
+     "reading": "pass",
+     "unbounded": 0,
+     "wilson_hi": 0.9815,
+     "wilson_lo": 0.9155
+    },
+    "outage_line": {
+     "analysed": 149,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.9333,
+     "covered": 140,
+     "planned": 150,
+     "reading": "not shown",
+     "unbounded": 0,
+     "wilson_hi": 0.9634,
+     "wilson_lo": 0.8816
+    },
+    "placebo_width": {
+     "analysed": 149,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.92,
+     "covered": 138,
+     "planned": 150,
+     "reading": "not shown",
+     "unbounded": 0,
+     "wilson_hi": 0.9536,
+     "wilson_lo": 0.8654
+    },
+    "seq_gap_tail": {
+     "analysed": 149,
+     "clauses": {
+      "coverage": "missed",
+      "unbounded": "pass"
+     },
+     "coverage": 0.18,
+     "covered": 27,
+     "planned": 150,
+     "reading": "missed",
+     "unbounded": 0,
+     "wilson_hi": 0.2492,
+     "wilson_lo": 0.1268
+    },
+    "strat_bic": {
+     "analysed": 149,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.9067,
+     "covered": 136,
+     "planned": 150,
+     "reading": "not shown",
+     "unbounded": 6,
+     "wilson_hi": 0.9436,
+     "wilson_lo": 0.8494
+    },
+    "trust_trace": {
+     "analysed": 149,
+     "clauses": {
+      "coverage": "missed",
+      "unbounded": "pass"
+     },
+     "coverage": 0.0,
+     "covered": 0,
+     "planned": 150,
+     "reading": "missed",
+     "unbounded": 0,
+     "wilson_hi": 0.025,
+     "wilson_lo": 0.0
+    },
+    "union_bound": {
+     "analysed": 149,
+     "clauses": {
+      "coverage": "pass",
+      "unbounded": "missed"
+     },
+     "coverage": 0.9933,
+     "covered": 149,
+     "planned": 150,
+     "reading": "missed",
+     "unbounded": 149,
+     "wilson_hi": 0.9988,
+     "wilson_lo": 0.9632
+    },
+    "union_count": {
+     "analysed": 149,
+     "clauses": {
+      "coverage": "missed",
+      "unbounded": "pass"
+     },
+     "coverage": 0.0067,
+     "covered": 1,
+     "planned": 150,
+     "reading": "missed",
+     "unbounded": 0,
+     "wilson_hi": 0.0368,
+     "wilson_lo": 0.0012
+    }
+   },
+   "manipulation": {
+    "actions": 7859,
+    "direction": "the lost are shown less",
+    "no_link": 0,
+    "reading": "not achieved",
+    "rest": 37091,
+    "rest_minus_lost": 0.0006,
+    "rest_shown": 20735,
+    "share_shown_of_lost_by_both": 0.5585,
+    "share_shown_of_the_rest": 0.559,
+    "shown_by_end_state": 4389,
+    "threshold": 0.05
+   },
+   "mean_actions": 301.68,
+   "mean_union_missed_share": 0.0773,
+   "per_protocol": {
+    "chapman_sa": {
+     "bounded": 149,
+     "coverage": 0.0403,
+     "covered": 6,
+     "covered_bounded": 6,
+     "mean_error": -51.36,
+     "median_abs_error": 50.728,
+     "runs": 149,
+     "runs_with_a_point": 149,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.0851,
+     "wilson_lo": 0.0186
+    },
+    "chapman_te": {
+     "bounded": 149,
+     "coverage": 0.8456,
+     "covered": 126,
+     "covered_bounded": 126,
+     "mean_error": 0.25,
+     "median_abs_error": 5.935,
+     "runs": 149,
+     "runs_with_a_point": 149,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.8949,
+     "wilson_lo": 0.779
+    },
+    "ll_average": {
+     "bounded": 127,
+     "coverage": 0.9195,
+     "covered": 137,
+     "covered_bounded": 115,
+     "mean_error": 1.082,
+     "median_abs_error": 6.0,
+     "runs": 149,
+     "runs_with_a_point": 147,
+     "unbounded": 22,
+     "unbounded_rate": 0.1477,
+     "wilson_hi": 0.9533,
+     "wilson_lo": 0.8645
+    },
+    "ll_bic": {
+     "bounded": 147,
+     "coverage": 0.8121,
+     "covered": 121,
+     "covered_bounded": 119,
+     "mean_error": 0.138,
+     "median_abs_error": 5.963,
+     "runs": 149,
+     "runs_with_a_point": 147,
+     "unbounded": 2,
+     "unbounded_rate": 0.0134,
+     "wilson_hi": 0.8667,
+     "wilson_lo": 0.7418
+    },
+    "ll_bic_extended": {
+     "bounded": 149,
+     "coverage": 0.8121,
+     "covered": 121,
+     "covered_bounded": 121,
+     "mean_error": 0.14,
+     "median_abs_error": 5.947,
+     "runs": 149,
+     "runs_with_a_point": 149,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.8667,
+     "wilson_lo": 0.7418
+    },
+    "ll_bic_hom": {
+     "bounded": 147,
+     "coverage": 0.9262,
+     "covered": 138,
+     "covered_bounded": 136,
+     "mean_error": 0.138,
+     "median_abs_error": 5.963,
+     "runs": 149,
+     "runs_with_a_point": 147,
+     "unbounded": 2,
+     "unbounded_rate": 0.0134,
+     "wilson_hi": 0.9583,
+     "wilson_lo": 0.8726
+    },
+    "ll_independence": {
+     "bounded": 149,
+     "coverage": 0.0805,
+     "covered": 12,
+     "covered_bounded": 12,
+     "mean_error": -18.309,
+     "median_abs_error": 18.711,
+     "runs": 149,
+     "runs_with_a_point": 149,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.1355,
+     "wilson_lo": 0.0467
+    },
+    "ll_sa_hom": {
+     "bounded": 149,
+     "coverage": 0.9664,
+     "covered": 144,
+     "covered_bounded": 144,
+     "mean_error": 0.441,
+     "median_abs_error": 5.74,
+     "runs": 149,
+     "runs_with_a_point": 149,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.9856,
+     "wilson_lo": 0.9239
+    },
+    "outage_line": {
+     "bounded": 149,
+     "coverage": 0.9396,
+     "covered": 140,
+     "covered_bounded": 140,
+     "mean_error": 0.012,
+     "median_abs_error": 4.728,
+     "runs": 149,
+     "runs_with_a_point": 149,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.9679,
+     "wilson_lo": 0.8892
+    },
+    "placebo_width": {
+     "bounded": 149,
+     "coverage": 0.9262,
+     "covered": 138,
+     "covered_bounded": 138,
+     "mean_error": -5.896,
+     "median_abs_error": 5.5,
+     "runs": 149,
+     "runs_with_a_point": 149,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.9583,
+     "wilson_lo": 0.8726
+    },
+    "seq_gap_tail": {
+     "bounded": 149,
+     "coverage": 0.1812,
+     "covered": 27,
+     "covered_bounded": 27,
+     "mean_error": -19.819,
+     "median_abs_error": 14.425,
+     "runs": 149,
+     "runs_with_a_point": 149,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.2508,
+     "wilson_lo": 0.1276
+    },
+    "strat_bic": {
+     "bounded": 143,
+     "coverage": 0.9128,
+     "covered": 136,
+     "covered_bounded": 130,
+     "mean_error": 2.091,
+     "median_abs_error": 6.0,
+     "runs": 149,
+     "runs_with_a_point": 143,
+     "unbounded": 6,
+     "unbounded_rate": 0.0403,
+     "wilson_hi": 0.9483,
+     "wilson_lo": 0.8565
+    },
+    "trust_trace": {
+     "bounded": 149,
+     "coverage": 0.0,
+     "covered": 0,
+     "covered_bounded": 0,
+     "mean_error": -59.544,
+     "median_abs_error": 61.0,
+     "runs": 149,
+     "runs_with_a_point": 149,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.0251,
+     "wilson_lo": 0.0
+    },
+    "union_bound": {
+     "bounded": 0,
+     "coverage": 1.0,
+     "covered": 149,
+     "covered_bounded": 0,
+     "mean_error": -23.289,
+     "median_abs_error": 24.0,
+     "runs": 149,
+     "runs_with_a_point": 149,
+     "unbounded": 149,
+     "unbounded_rate": 1.0,
+     "wilson_hi": 1.0,
+     "wilson_lo": 0.9749
+    },
+    "union_count": {
+     "bounded": 149,
+     "coverage": 0.0067,
+     "covered": 1,
+     "covered_bounded": 1,
+     "mean_error": -23.289,
+     "median_abs_error": 24.0,
+     "runs": 149,
+     "runs_with_a_point": 149,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.037,
+     "wilson_lo": 0.0012
+    }
+   },
+   "planned": 150
+  },
+  "q2": {
+   "analysed": 60,
+   "by_block": {
+    "00": {
+     "covered": 10,
+     "runs": 10
+    },
+    "01": {
+     "covered": 10,
+     "runs": 10
+    },
+    "02": {
+     "covered": 10,
+     "runs": 10
+    },
+    "03": {
+     "covered": 10,
+     "runs": 10
+    },
+    "04": {
+     "covered": 10,
+     "runs": 10
+    },
+    "05": {
+     "covered": 10,
+     "runs": 10
+    }
+   },
+   "by_lane": {
+    "0": {
+     "covered": 18,
+     "runs": 18
+    },
+    "1": {
+     "covered": 12,
+     "runs": 12
+    },
+    "2": {
+     "covered": 18,
+     "runs": 18
+    },
+    "3": {
+     "covered": 12,
+     "runs": 12
+    }
+   },
+   "head_to_head": {
+    "chapman_te": {
+     "coverage": {
+      "bounded": 60,
+      "coverage": 0.9,
+      "covered": 54,
+      "covered_bounded": 54,
+      "mean_error": -1.649,
+      "median_abs_error": 3.056,
+      "runs": 60,
+      "runs_with_a_point": 60,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 0.9534,
+      "wilson_lo": 0.7985
+     },
+     "coverage_paired": {
+      "both": 54,
+      "neither": 0,
+      "only_comparator": 0,
+      "only_primary": 6,
+      "p": 0.03125,
+      "p_holm": 0.09375,
+      "reading": "not separated"
+     },
+     "interval_score": {
+      "comparator_better": 54,
+      "comparator_mean_over_finite": 29.091,
+      "comparator_unscored": 0,
+      "p": 9.722961671898567e-11,
+      "p_holm": 4.861480835949283e-10,
+      "primary_better": 6,
+      "primary_mean_over_finite": 26.733,
+      "reading": "comparator better",
+      "ties": 0
+     },
+     "runs": 60
+    },
+    "ll_bic": {
+     "coverage": {
+      "bounded": 60,
+      "coverage": 0.85,
+      "covered": 51,
+      "covered_bounded": 51,
+      "mean_error": 0.043,
+      "median_abs_error": 3.571,
+      "runs": 60,
+      "runs_with_a_point": 60,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 0.919,
+      "wilson_lo": 0.7389
+     },
+     "coverage_paired": {
+      "both": 51,
+      "neither": 0,
+      "only_comparator": 0,
+      "only_primary": 9,
+      "p": 0.00390625,
+      "p_holm": 0.01953125,
+      "reading": "primary covers more"
+     },
+     "interval_score": {
+      "comparator_better": 49,
+      "comparator_mean_over_finite": 41.167,
+      "comparator_unscored": 0,
+      "p": 7.561280982396751e-07,
+      "p_holm": 2.2683842947190253e-06,
+      "primary_better": 11,
+      "primary_mean_over_finite": 26.733,
+      "reading": "comparator better",
+      "ties": 0
+     },
+     "runs": 60
+    },
+    "ll_bic_extended": {
+     "coverage": {
+      "bounded": 60,
+      "coverage": 0.85,
+      "covered": 51,
+      "covered_bounded": 51,
+      "mean_error": 0.043,
+      "median_abs_error": 3.571,
+      "runs": 60,
+      "runs_with_a_point": 60,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 0.919,
+      "wilson_lo": 0.7389
+     },
+     "coverage_paired": {
+      "both": 51,
+      "neither": 0,
+      "only_comparator": 0,
+      "only_primary": 9,
+      "p": 0.00390625,
+      "p_holm": 0.01953125,
+      "reading": "primary covers more"
+     },
+     "interval_score": {
+      "comparator_better": 49,
+      "comparator_mean_over_finite": 41.167,
+      "comparator_unscored": 0,
+      "p": 7.561280982396751e-07,
+      "p_holm": 2.2683842947190253e-06,
+      "primary_better": 11,
+      "primary_mean_over_finite": 26.733,
+      "reading": "comparator better",
+      "ties": 0
+     },
+     "runs": 60
+    },
+    "ll_independence": {
+     "coverage": {
+      "bounded": 60,
+      "coverage": 0.2167,
+      "covered": 13,
+      "covered_bounded": 13,
+      "mean_error": -12.263,
+      "median_abs_error": 10.212,
+      "runs": 60,
+      "runs_with_a_point": 60,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 0.3362,
+      "wilson_lo": 0.1312
+     },
+     "coverage_paired": {
+      "both": 13,
+      "neither": 0,
+      "only_comparator": 0,
+      "only_primary": 47,
+      "p": 1.4210854715202004e-14,
+      "p_holm": 8.526512829121202e-14,
+      "reading": "primary covers more"
+     },
+     "interval_score": {
+      "comparator_better": 8,
+      "comparator_mean_over_finite": 426.9,
+      "comparator_unscored": 0,
+      "p": 5.205691473372798e-09,
+      "p_holm": 2.082276589349119e-08,
+      "primary_better": 52,
+      "primary_mean_over_finite": 26.733,
+      "reading": "primary better",
+      "ties": 0
+     },
+     "runs": 60
+    },
+    "outage_line": {
+     "coverage": {
+      "bounded": 60,
+      "coverage": 0.9167,
+      "covered": 55,
+      "covered_bounded": 55,
+      "mean_error": -0.021,
+      "median_abs_error": 8.617,
+      "runs": 60,
+      "runs_with_a_point": 60,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 0.9639,
+      "wilson_lo": 0.8193
+     },
+     "coverage_paired": {
+      "both": 55,
+      "neither": 0,
+      "only_comparator": 0,
+      "only_primary": 5,
+      "p": 0.0625,
+      "p_holm": 0.125,
+      "reading": "not separated"
+     },
+     "interval_score": {
+      "comparator_better": 1,
+      "comparator_mean_over_finite": 72.546,
+      "comparator_unscored": 0,
+      "p": 1.0581813203458523e-16,
+      "p_holm": 6.349087922075114e-16,
+      "primary_better": 59,
+      "primary_mean_over_finite": 26.733,
+      "reading": "primary better",
+      "ties": 0
+     },
+     "runs": 60
+    },
+    "placebo_width": {
+     "coverage": {
+      "bounded": 60,
+      "coverage": 0.9333,
+      "covered": 56,
+      "covered_bounded": 56,
+      "mean_error": -4.05,
+      "median_abs_error": 3.75,
+      "runs": 60,
+      "runs_with_a_point": 60,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 0.9738,
+      "wilson_lo": 0.8407
+     },
+     "coverage_paired": {
+      "both": 56,
+      "neither": 0,
+      "only_comparator": 0,
+      "only_primary": 4,
+      "p": 0.125,
+      "p_holm": 0.125,
+      "reading": "not separated"
+     },
+     "interval_score": {
+      "comparator_better": 0,
+      "comparator_mean_over_finite": 32.733,
+      "comparator_unscored": 0,
+      "p": 0.125,
+      "p_holm": 0.125,
+      "primary_better": 4,
+      "primary_mean_over_finite": 26.733,
+      "reading": "not separated",
+      "ties": 56
+     },
+     "runs": 60
+    }
+   },
+   "interval_above_truth": {
+    "interval_above_truth": 0,
+    "runs": 60
+   },
+   "itt": {
+    "analysed": 60,
+    "clauses": {
+     "coverage": "pass",
+     "unbounded": "pass"
+    },
+    "coverage": 1.0,
+    "covered": 60,
+    "planned": 60,
+    "reading": "pass",
+    "unbounded": 0,
+    "wilson_hi": 1.0,
+    "wilson_lo": 0.9398
+   },
+   "itt_block_bootstrap": {
+    "block": 10,
+    "blocks": 6,
+    "coverage": 1.0,
+    "design_effect": null,
+    "draws": 10000,
+    "lower_2_5": 1.0,
+    "reading": "pass",
+    "seed": 20261203,
+    "upper_97_5": 1.0
+   },
+   "itt_by_estimator": {
+    "chapman_sa": {
+     "analysed": 60,
+     "clauses": {
+      "coverage": "missed",
+      "unbounded": "pass"
+     },
+     "coverage": 0.0833,
+     "covered": 5,
+     "planned": 60,
+     "reading": "missed",
+     "unbounded": 0,
+     "wilson_hi": 0.1807,
+     "wilson_lo": 0.0361
+    },
+    "chapman_te": {
+     "analysed": 60,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.9,
+     "covered": 54,
+     "planned": 60,
+     "reading": "not shown",
+     "unbounded": 0,
+     "wilson_hi": 0.9534,
+     "wilson_lo": 0.7985
+    },
+    "ll_average": {
+     "analysed": 60,
+     "clauses": {
+      "coverage": "pass",
+      "unbounded": "missed"
+     },
+     "coverage": 0.9833,
+     "covered": 59,
+     "planned": 60,
+     "reading": "missed",
+     "unbounded": 19,
+     "wilson_hi": 0.9971,
+     "wilson_lo": 0.9114
+    },
+    "ll_bic": {
+     "analysed": 60,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.85,
+     "covered": 51,
+     "planned": 60,
+     "reading": "not shown",
+     "unbounded": 0,
+     "wilson_hi": 0.919,
+     "wilson_lo": 0.7389
+    },
+    "ll_bic_extended": {
+     "analysed": 60,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.85,
+     "covered": 51,
+     "planned": 60,
+     "reading": "not shown",
+     "unbounded": 0,
+     "wilson_hi": 0.919,
+     "wilson_lo": 0.7389
+    },
+    "ll_bic_hom": {
+     "analysed": 60,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.9667,
+     "covered": 58,
+     "planned": 60,
+     "reading": "not shown",
+     "unbounded": 0,
+     "wilson_hi": 0.9908,
+     "wilson_lo": 0.8864
+    },
+    "ll_independence": {
+     "analysed": 60,
+     "clauses": {
+      "coverage": "missed",
+      "unbounded": "pass"
+     },
+     "coverage": 0.2167,
+     "covered": 13,
+     "planned": 60,
+     "reading": "missed",
+     "unbounded": 0,
+     "wilson_hi": 0.3362,
+     "wilson_lo": 0.1312
+    },
+    "ll_sa_hom": {
+     "analysed": 60,
+     "clauses": {
+      "coverage": "pass",
+      "unbounded": "pass"
+     },
+     "coverage": 1.0,
+     "covered": 60,
+     "planned": 60,
+     "reading": "pass",
+     "unbounded": 0,
+     "wilson_hi": 1.0,
+     "wilson_lo": 0.9398
+    },
+    "outage_line": {
+     "analysed": 60,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.9167,
+     "covered": 55,
+     "planned": 60,
+     "reading": "not shown",
+     "unbounded": 0,
+     "wilson_hi": 0.9639,
+     "wilson_lo": 0.8193
+    },
+    "placebo_width": {
+     "analysed": 60,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.9333,
+     "covered": 56,
+     "planned": 60,
+     "reading": "not shown",
+     "unbounded": 0,
+     "wilson_hi": 0.9738,
+     "wilson_lo": 0.8407
+    },
+    "seq_gap_tail": {
+     "analysed": 60,
+     "clauses": {
+      "coverage": "missed",
+      "unbounded": "pass"
+     },
+     "coverage": 0.3167,
+     "covered": 19,
+     "planned": 60,
+     "reading": "missed",
+     "unbounded": 0,
+     "wilson_hi": 0.4423,
+     "wilson_lo": 0.2131
+    },
+    "strat_bic": {
+     "analysed": 60,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.95,
+     "covered": 57,
+     "planned": 60,
+     "reading": "not shown",
+     "unbounded": 2,
+     "wilson_hi": 0.9829,
+     "wilson_lo": 0.863
+    },
+    "trust_trace": {
+     "analysed": 60,
+     "clauses": {
+      "coverage": "missed",
+      "unbounded": "pass"
+     },
+     "coverage": 0.0,
+     "covered": 0,
+     "planned": 60,
+     "reading": "missed",
+     "unbounded": 0,
+     "wilson_hi": 0.0602,
+     "wilson_lo": 0.0
+    },
+    "union_bound": {
+     "analysed": 60,
+     "clauses": {
+      "coverage": "pass",
+      "unbounded": "missed"
+     },
+     "coverage": 1.0,
+     "covered": 60,
+     "planned": 60,
+     "reading": "missed",
+     "unbounded": 60,
+     "wilson_hi": 1.0,
+     "wilson_lo": 0.9398
+    },
+    "union_count": {
+     "analysed": 60,
+     "clauses": {
+      "coverage": "missed",
+      "unbounded": "pass"
+     },
+     "coverage": 0.1167,
+     "covered": 7,
+     "planned": 60,
+     "reading": "missed",
+     "unbounded": 0,
+     "wilson_hi": 0.2218,
+     "wilson_lo": 0.0577
+    }
+   },
+   "manipulation": {
+    "actions": 2295,
+    "direction": "the lost are shown less",
+    "no_link": 0,
+    "reading": "not achieved",
+    "rest": 15806,
+    "rest_minus_lost": 0.0228,
+    "rest_shown": 8969,
+    "share_shown_of_lost_by_both": 0.5447,
+    "share_shown_of_the_rest": 0.5674,
+    "shown_by_end_state": 1250,
+    "threshold": 0.05
+   },
+   "mean_actions": 301.68,
+   "mean_union_missed_share": 0.058,
+   "per_protocol": {
+    "chapman_sa": {
+     "bounded": 60,
+     "coverage": 0.0833,
+     "covered": 5,
+     "covered_bounded": 5,
+     "mean_error": -30.93,
+     "median_abs_error": 28.882,
+     "runs": 60,
+     "runs_with_a_point": 60,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.1807,
+     "wilson_lo": 0.0361
+    },
+    "chapman_te": {
+     "bounded": 60,
+     "coverage": 0.9,
+     "covered": 54,
+     "covered_bounded": 54,
+     "mean_error": -1.649,
+     "median_abs_error": 3.056,
+     "runs": 60,
+     "runs_with_a_point": 60,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.9534,
+     "wilson_lo": 0.7985
+    },
+    "ll_average": {
+     "bounded": 41,
+     "coverage": 0.9833,
+     "covered": 59,
+     "covered_bounded": 40,
+     "mean_error": 0.033,
+     "median_abs_error": 4.0,
+     "runs": 60,
+     "runs_with_a_point": 60,
+     "unbounded": 19,
+     "unbounded_rate": 0.3167,
+     "wilson_hi": 0.9971,
+     "wilson_lo": 0.9114
+    },
+    "ll_bic": {
+     "bounded": 60,
+     "coverage": 0.85,
+     "covered": 51,
+     "covered_bounded": 51,
+     "mean_error": 0.043,
+     "median_abs_error": 3.571,
+     "runs": 60,
+     "runs_with_a_point": 60,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.919,
+     "wilson_lo": 0.7389
+    },
+    "ll_bic_extended": {
+     "bounded": 60,
+     "coverage": 0.85,
+     "covered": 51,
+     "covered_bounded": 51,
+     "mean_error": 0.043,
+     "median_abs_error": 3.571,
+     "runs": 60,
+     "runs_with_a_point": 60,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.919,
+     "wilson_lo": 0.7389
+    },
+    "ll_bic_hom": {
+     "bounded": 60,
+     "coverage": 0.9667,
+     "covered": 58,
+     "covered_bounded": 58,
+     "mean_error": 0.043,
+     "median_abs_error": 3.571,
+     "runs": 60,
+     "runs_with_a_point": 60,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.9908,
+     "wilson_lo": 0.8864
+    },
+    "ll_independence": {
+     "bounded": 60,
+     "coverage": 0.2167,
+     "covered": 13,
+     "covered_bounded": 13,
+     "mean_error": -12.263,
+     "median_abs_error": 10.212,
+     "runs": 60,
+     "runs_with_a_point": 60,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.3362,
+     "wilson_lo": 0.1312
+    },
+    "ll_sa_hom": {
+     "bounded": 60,
+     "coverage": 1.0,
+     "covered": 60,
+     "covered_bounded": 60,
+     "mean_error": -1.527,
+     "median_abs_error": 3.034,
+     "runs": 60,
+     "runs_with_a_point": 60,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 1.0,
+     "wilson_lo": 0.9398
+    },
+    "outage_line": {
+     "bounded": 60,
+     "coverage": 0.9167,
+     "covered": 55,
+     "covered_bounded": 55,
+     "mean_error": -0.021,
+     "median_abs_error": 8.617,
+     "runs": 60,
+     "runs_with_a_point": 60,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.9639,
+     "wilson_lo": 0.8193
+    },
+    "placebo_width": {
+     "bounded": 60,
+     "coverage": 0.9333,
+     "covered": 56,
+     "covered_bounded": 56,
+     "mean_error": -4.05,
+     "median_abs_error": 3.75,
+     "runs": 60,
+     "runs_with_a_point": 60,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.9738,
+     "wilson_lo": 0.8407
+    },
+    "seq_gap_tail": {
+     "bounded": 60,
+     "coverage": 0.3167,
+     "covered": 19,
+     "covered_bounded": 19,
+     "mean_error": -11.339,
+     "median_abs_error": 4.667,
+     "runs": 60,
+     "runs_with_a_point": 60,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.4423,
+     "wilson_lo": 0.2131
+    },
+    "strat_bic": {
+     "bounded": 58,
+     "coverage": 0.95,
+     "covered": 57,
+     "covered_bounded": 55,
+     "mean_error": 0.034,
+     "median_abs_error": 4.0,
+     "runs": 60,
+     "runs_with_a_point": 58,
+     "unbounded": 2,
+     "unbounded_rate": 0.0333,
+     "wilson_hi": 0.9829,
+     "wilson_lo": 0.863
+    },
+    "trust_trace": {
+     "bounded": 60,
+     "coverage": 0.0,
+     "covered": 0,
+     "covered_bounded": 0,
+     "mean_error": -70.25,
+     "median_abs_error": 77.5,
+     "runs": 60,
+     "runs_with_a_point": 60,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.0602,
+     "wilson_lo": 0.0
+    },
+    "union_bound": {
+     "bounded": 0,
+     "coverage": 1.0,
+     "covered": 60,
+     "covered_bounded": 0,
+     "mean_error": -17.417,
+     "median_abs_error": 14.5,
+     "runs": 60,
+     "runs_with_a_point": 60,
+     "unbounded": 60,
+     "unbounded_rate": 1.0,
+     "wilson_hi": 1.0,
+     "wilson_lo": 0.9398
+    },
+    "union_count": {
+     "bounded": 60,
+     "coverage": 0.1167,
+     "covered": 7,
+     "covered_bounded": 7,
+     "mean_error": -17.417,
+     "median_abs_error": 14.5,
+     "runs": 60,
+     "runs_with_a_point": 60,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.2218,
+     "wilson_lo": 0.0577
+    }
+   },
+   "planned": 60
+  },
+  "q3": {
+   "analysed": 35,
+   "by_block": {
+    "00": {
+     "covered": 5,
+     "runs": 10
+    },
+    "01": {
+     "covered": 5,
+     "runs": 10
+    },
+    "02": {
+     "covered": 4,
+     "runs": 9
+    },
+    "03": {
+     "covered": 4,
+     "runs": 6
+    }
+   },
+   "by_lane": {
+    "0": {
+     "covered": 3,
+     "runs": 6
+    },
+    "1": {
+     "covered": 7,
+     "runs": 12
+    },
+    "2": {
+     "covered": 4,
+     "runs": 5
+    },
+    "3": {
+     "covered": 4,
+     "runs": 12
+    }
+   },
+   "head_to_head": {
+    "chapman_te": {
+     "coverage": {
+      "bounded": 35,
+      "coverage": 0.5429,
+      "covered": 19,
+      "covered_bounded": 19,
+      "mean_error": 35.033,
+      "median_abs_error": 30.7,
+      "runs": 35,
+      "runs_with_a_point": 35,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 0.6953,
+      "wilson_lo": 0.3819
+     },
+     "coverage_paired": {
+      "both": 18,
+      "neither": 16,
+      "only_comparator": 1,
+      "only_primary": 0,
+      "p": 1.0,
+      "p_holm": 1.0,
+      "reading": "not separated"
+     },
+     "interval_score": {
+      "comparator_better": 31,
+      "comparator_mean_over_finite": 354.335,
+      "comparator_unscored": 0,
+      "p": 3.4654513001441956e-06,
+      "p_holm": 2.0792707800865173e-05,
+      "primary_better": 4,
+      "primary_mean_over_finite": 486.914,
+      "reading": "comparator better",
+      "ties": 0
+     },
+     "runs": 35
+    },
+    "ll_bic": {
+     "coverage": {
+      "bounded": 35,
+      "coverage": 0.4286,
+      "covered": 15,
+      "covered_bounded": 15,
+      "mean_error": 15.196,
+      "median_abs_error": 37.897,
+      "runs": 35,
+      "runs_with_a_point": 35,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 0.5914,
+      "wilson_lo": 0.2798
+     },
+     "coverage_paired": {
+      "both": 13,
+      "neither": 15,
+      "only_comparator": 2,
+      "only_primary": 5,
+      "p": 0.453125,
+      "p_holm": 1.0,
+      "reading": "not separated"
+     },
+     "interval_score": {
+      "comparator_better": 12,
+      "comparator_mean_over_finite": 556.229,
+      "comparator_unscored": 0,
+      "p": 0.237884521484375,
+      "p_holm": 0.713653564453125,
+      "primary_better": 6,
+      "primary_mean_over_finite": 486.914,
+      "reading": "not separated",
+      "ties": 17
+     },
+     "runs": 35
+    },
+    "ll_bic_extended": {
+     "coverage": {
+      "bounded": 35,
+      "coverage": 0.4286,
+      "covered": 15,
+      "covered_bounded": 15,
+      "mean_error": 15.196,
+      "median_abs_error": 37.897,
+      "runs": 35,
+      "runs_with_a_point": 35,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 0.5914,
+      "wilson_lo": 0.2798
+     },
+     "coverage_paired": {
+      "both": 13,
+      "neither": 15,
+      "only_comparator": 2,
+      "only_primary": 5,
+      "p": 0.453125,
+      "p_holm": 1.0,
+      "reading": "not separated"
+     },
+     "interval_score": {
+      "comparator_better": 12,
+      "comparator_mean_over_finite": 556.229,
+      "comparator_unscored": 0,
+      "p": 0.237884521484375,
+      "p_holm": 0.713653564453125,
+      "primary_better": 6,
+      "primary_mean_over_finite": 486.914,
+      "reading": "not separated",
+      "ties": 17
+     },
+     "runs": 35
+    },
+    "ll_independence": {
+     "coverage": {
+      "bounded": 35,
+      "coverage": 0.0571,
+      "covered": 2,
+      "covered_bounded": 2,
+      "mean_error": -26.493,
+      "median_abs_error": 24.206,
+      "runs": 35,
+      "runs_with_a_point": 35,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 0.1861,
+      "wilson_lo": 0.0158
+     },
+     "coverage_paired": {
+      "both": 1,
+      "neither": 16,
+      "only_comparator": 1,
+      "only_primary": 17,
+      "p": 0.00014495849609375,
+      "p_holm": 0.0008697509765625,
+      "reading": "primary covers more"
+     },
+     "interval_score": {
+      "comparator_better": 15,
+      "comparator_mean_over_finite": 509.771,
+      "comparator_unscored": 0,
+      "p": 0.49955983320251107,
+      "p_holm": 0.713653564453125,
+      "primary_better": 20,
+      "primary_mean_over_finite": 486.914,
+      "reading": "not separated",
+      "ties": 0
+     },
+     "runs": 35
+    },
+    "outage_line": {
+     "coverage": {
+      "bounded": 35,
+      "coverage": 0.8857,
+      "covered": 31,
+      "covered_bounded": 31,
+      "mean_error": 0.109,
+      "median_abs_error": 9.179,
+      "runs": 35,
+      "runs_with_a_point": 35,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 0.9546,
+      "wilson_lo": 0.7405
+     },
+     "coverage_paired": {
+      "both": 15,
+      "neither": 1,
+      "only_comparator": 16,
+      "only_primary": 3,
+      "p": 0.004425048828125,
+      "p_holm": 0.022125244140625,
+      "reading": "comparator covers more"
+     },
+     "interval_score": {
+      "comparator_better": 30,
+      "comparator_mean_over_finite": 58.566,
+      "comparator_unscored": 0,
+      "p": 2.2361520677804947e-05,
+      "p_holm": 0.00011180760338902473,
+      "primary_better": 5,
+      "primary_mean_over_finite": 486.914,
+      "reading": "comparator better",
+      "ties": 0
+     },
+     "runs": 35
+    },
+    "placebo_width": {
+     "coverage": {
+      "bounded": 35,
+      "coverage": 0.8571,
+      "covered": 30,
+      "covered_bounded": 30,
+      "mean_error": -14.486,
+      "median_abs_error": 18.0,
+      "runs": 35,
+      "runs_with_a_point": 35,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 0.9374,
+      "wilson_lo": 0.7062
+     },
+     "coverage_paired": {
+      "both": 13,
+      "neither": 0,
+      "only_comparator": 17,
+      "only_primary": 5,
+      "p": 0.01690053939819336,
+      "p_holm": 0.06760215759277344,
+      "reading": "not separated"
+     },
+     "interval_score": {
+      "comparator_better": 17,
+      "comparator_mean_over_finite": 129.2,
+      "comparator_unscored": 0,
+      "p": 0.01690053939819336,
+      "p_holm": 0.06760215759277344,
+      "primary_better": 5,
+      "primary_mean_over_finite": 486.914,
+      "reading": "not separated",
+      "ties": 13
+     },
+     "runs": 35
+    }
+   },
+   "interval_above_truth": {
+    "interval_above_truth": 17,
+    "runs": 35
+   },
+   "itt": {
+    "analysed": 35,
+    "clauses": {
+     "coverage": "missed",
+     "unbounded": "pass"
+    },
+    "coverage": 0.5,
+    "covered": 18,
+    "planned": 36,
+    "reading": "missed",
+    "unbounded": 0,
+    "wilson_hi": 0.6553,
+    "wilson_lo": 0.3447
+   },
+   "itt_block_bootstrap": {
+    "block": 10,
+    "blocks": 4,
+    "coverage": 0.5,
+    "design_effect": 0.44,
+    "draws": 10000,
+    "lower_2_5": 0.425,
+    "reading": "not shown",
+    "seed": 20261203,
+    "upper_97_5": 0.6071
+   },
+   "itt_by_estimator": {
+    "chapman_sa": {
+     "analysed": 35,
+     "clauses": {
+      "coverage": "missed",
+      "unbounded": "pass"
+     },
+     "coverage": 0.0,
+     "covered": 0,
+     "planned": 36,
+     "reading": "missed",
+     "unbounded": 0,
+     "wilson_hi": 0.0964,
+     "wilson_lo": 0.0
+    },
+    "chapman_te": {
+     "analysed": 35,
+     "clauses": {
+      "coverage": "missed",
+      "unbounded": "pass"
+     },
+     "coverage": 0.5278,
+     "covered": 19,
+     "planned": 36,
+     "reading": "missed",
+     "unbounded": 0,
+     "wilson_hi": 0.6801,
+     "wilson_lo": 0.3701
+    },
+    "ll_average": {
+     "analysed": 35,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "missed"
+     },
+     "coverage": 0.8056,
+     "covered": 29,
+     "planned": 36,
+     "reading": "missed",
+     "unbounded": 6,
+     "wilson_hi": 0.9025,
+     "wilson_lo": 0.6497
+    },
+    "ll_bic": {
+     "analysed": 35,
+     "clauses": {
+      "coverage": "missed",
+      "unbounded": "pass"
+     },
+     "coverage": 0.4167,
+     "covered": 15,
+     "planned": 36,
+     "reading": "missed",
+     "unbounded": 0,
+     "wilson_hi": 0.578,
+     "wilson_lo": 0.2714
+    },
+    "ll_bic_extended": {
+     "analysed": 35,
+     "clauses": {
+      "coverage": "missed",
+      "unbounded": "pass"
+     },
+     "coverage": 0.4167,
+     "covered": 15,
+     "planned": 36,
+     "reading": "missed",
+     "unbounded": 0,
+     "wilson_hi": 0.578,
+     "wilson_lo": 0.2714
+    },
+    "ll_bic_hom": {
+     "analysed": 35,
+     "clauses": {
+      "coverage": "missed",
+      "unbounded": "pass"
+     },
+     "coverage": 0.4167,
+     "covered": 15,
+     "planned": 36,
+     "reading": "missed",
+     "unbounded": 0,
+     "wilson_hi": 0.578,
+     "wilson_lo": 0.2714
+    },
+    "ll_independence": {
+     "analysed": 35,
+     "clauses": {
+      "coverage": "missed",
+      "unbounded": "pass"
+     },
+     "coverage": 0.0556,
+     "covered": 2,
+     "planned": 36,
+     "reading": "missed",
+     "unbounded": 0,
+     "wilson_hi": 0.1814,
+     "wilson_lo": 0.0154
+    },
+    "ll_sa_hom": {
+     "analysed": 35,
+     "clauses": {
+      "coverage": "missed",
+      "unbounded": "pass"
+     },
+     "coverage": 0.5,
+     "covered": 18,
+     "planned": 36,
+     "reading": "missed",
+     "unbounded": 0,
+     "wilson_hi": 0.6553,
+     "wilson_lo": 0.3447
+    },
+    "outage_line": {
+     "analysed": 35,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.8611,
+     "covered": 31,
+     "planned": 36,
+     "reading": "not shown",
+     "unbounded": 0,
+     "wilson_hi": 0.9392,
+     "wilson_lo": 0.7134
+    },
+    "placebo_width": {
+     "analysed": 35,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "pass"
+     },
+     "coverage": 0.8333,
+     "covered": 30,
+     "planned": 36,
+     "reading": "not shown",
+     "unbounded": 0,
+     "wilson_hi": 0.9213,
+     "wilson_lo": 0.6811
+    },
+    "seq_gap_tail": {
+     "analysed": 35,
+     "clauses": {
+      "coverage": "missed",
+      "unbounded": "pass"
+     },
+     "coverage": 0.1111,
+     "covered": 4,
+     "planned": 36,
+     "reading": "missed",
+     "unbounded": 0,
+     "wilson_hi": 0.2531,
+     "wilson_lo": 0.0441
+    },
+    "strat_bic": {
+     "analysed": 35,
+     "clauses": {
+      "coverage": "missed",
+      "unbounded": "pass"
+     },
+     "coverage": 0.5556,
+     "covered": 20,
+     "planned": 36,
+     "reading": "missed",
+     "unbounded": 1,
+     "wilson_hi": 0.7046,
+     "wilson_lo": 0.3958
+    },
+    "trust_trace": {
+     "analysed": 35,
+     "clauses": {
+      "coverage": "missed",
+      "unbounded": "pass"
+     },
+     "coverage": 0.0,
+     "covered": 0,
+     "planned": 36,
+     "reading": "missed",
+     "unbounded": 0,
+     "wilson_hi": 0.0964,
+     "wilson_lo": 0.0
+    },
+    "union_bound": {
+     "analysed": 35,
+     "clauses": {
+      "coverage": "not shown",
+      "unbounded": "missed"
+     },
+     "coverage": 0.9722,
+     "covered": 35,
+     "planned": 36,
+     "reading": "missed",
+     "unbounded": 35,
+     "wilson_hi": 0.9951,
+     "wilson_lo": 0.8583
+    },
+    "union_count": {
+     "analysed": 35,
+     "clauses": {
+      "coverage": "missed",
+      "unbounded": "pass"
+     },
+     "coverage": 0.0,
+     "covered": 0,
+     "planned": 36,
+     "reading": "missed",
+     "unbounded": 0,
+     "wilson_hi": 0.0964,
+     "wilson_lo": 0.0
+    }
+   },
+   "manipulation": {
+    "actions": 5051,
+    "direction": "the lost are shown more",
+    "no_link": 0,
+    "reading": "achieved",
+    "rest": 5489,
+    "rest_minus_lost": -0.1118,
+    "rest_shown": 2802,
+    "share_shown_of_lost_by_both": 0.6223,
+    "share_shown_of_the_rest": 0.5105,
+    "shown_by_end_state": 3143,
+    "threshold": 0.05
+   },
+   "mean_actions": 301.14,
+   "mean_union_missed_share": 0.181,
+   "per_protocol": {
+    "chapman_sa": {
+     "bounded": 35,
+     "coverage": 0.0,
+     "covered": 0,
+     "covered_bounded": 0,
+     "mean_error": -139.82,
+     "median_abs_error": 140.444,
+     "runs": 35,
+     "runs_with_a_point": 35,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.0989,
+     "wilson_lo": 0.0
+    },
+    "chapman_te": {
+     "bounded": 35,
+     "coverage": 0.5429,
+     "covered": 19,
+     "covered_bounded": 19,
+     "mean_error": 35.033,
+     "median_abs_error": 30.7,
+     "runs": 35,
+     "runs_with_a_point": 35,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.6953,
+     "wilson_lo": 0.3819
+    },
+    "ll_average": {
+     "bounded": 29,
+     "coverage": 0.8286,
+     "covered": 29,
+     "covered_bounded": 26,
+     "mean_error": 14.143,
+     "median_abs_error": 29.0,
+     "runs": 35,
+     "runs_with_a_point": 35,
+     "unbounded": 6,
+     "unbounded_rate": 0.1714,
+     "wilson_hi": 0.919,
+     "wilson_lo": 0.6732
+    },
+    "ll_bic": {
+     "bounded": 35,
+     "coverage": 0.4286,
+     "covered": 15,
+     "covered_bounded": 15,
+     "mean_error": 15.196,
+     "median_abs_error": 37.897,
+     "runs": 35,
+     "runs_with_a_point": 35,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.5914,
+     "wilson_lo": 0.2798
+    },
+    "ll_bic_extended": {
+     "bounded": 35,
+     "coverage": 0.4286,
+     "covered": 15,
+     "covered_bounded": 15,
+     "mean_error": 15.196,
+     "median_abs_error": 37.897,
+     "runs": 35,
+     "runs_with_a_point": 35,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.5914,
+     "wilson_lo": 0.2798
+    },
+    "ll_bic_hom": {
+     "bounded": 35,
+     "coverage": 0.4286,
+     "covered": 15,
+     "covered_bounded": 15,
+     "mean_error": 15.196,
+     "median_abs_error": 37.897,
+     "runs": 35,
+     "runs_with_a_point": 35,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.5914,
+     "wilson_lo": 0.2798
+    },
+    "ll_independence": {
+     "bounded": 35,
+     "coverage": 0.0571,
+     "covered": 2,
+     "covered_bounded": 2,
+     "mean_error": -26.493,
+     "median_abs_error": 24.206,
+     "runs": 35,
+     "runs_with_a_point": 35,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.1861,
+     "wilson_lo": 0.0158
+    },
+    "ll_sa_hom": {
+     "bounded": 35,
+     "coverage": 0.5143,
+     "covered": 18,
+     "covered_bounded": 18,
+     "mean_error": 36.332,
+     "median_abs_error": 31.797,
+     "runs": 35,
+     "runs_with_a_point": 35,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.6701,
+     "wilson_lo": 0.3557
+    },
+    "outage_line": {
+     "bounded": 35,
+     "coverage": 0.8857,
+     "covered": 31,
+     "covered_bounded": 31,
+     "mean_error": 0.109,
+     "median_abs_error": 9.179,
+     "runs": 35,
+     "runs_with_a_point": 35,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.9546,
+     "wilson_lo": 0.7405
+    },
+    "placebo_width": {
+     "bounded": 35,
+     "coverage": 0.8571,
+     "covered": 30,
+     "covered_bounded": 30,
+     "mean_error": -14.486,
+     "median_abs_error": 18.0,
+     "runs": 35,
+     "runs_with_a_point": 35,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.9374,
+     "wilson_lo": 0.7062
+    },
+    "seq_gap_tail": {
+     "bounded": 35,
+     "coverage": 0.1143,
+     "covered": 4,
+     "covered_bounded": 4,
+     "mean_error": -69.401,
+     "median_abs_error": 71.904,
+     "runs": 35,
+     "runs_with_a_point": 35,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.2595,
+     "wilson_lo": 0.0454
+    },
+    "strat_bic": {
+     "bounded": 34,
+     "coverage": 0.5714,
+     "covered": 20,
+     "covered_bounded": 19,
+     "mean_error": 35.324,
+     "median_abs_error": 19.0,
+     "runs": 35,
+     "runs_with_a_point": 34,
+     "unbounded": 1,
+     "unbounded_rate": 0.0286,
+     "wilson_hi": 0.7202,
+     "wilson_lo": 0.4086
+    },
+    "trust_trace": {
+     "bounded": 35,
+     "coverage": 0.0,
+     "covered": 0,
+     "covered_bounded": 0,
+     "mean_error": -157.343,
+     "median_abs_error": 158.0,
+     "runs": 35,
+     "runs_with_a_point": 35,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.0989,
+     "wilson_lo": 0.0
+    },
+    "union_bound": {
+     "bounded": 0,
+     "coverage": 1.0,
+     "covered": 35,
+     "covered_bounded": 0,
+     "mean_error": -54.514,
+     "median_abs_error": 54.0,
+     "runs": 35,
+     "runs_with_a_point": 35,
+     "unbounded": 35,
+     "unbounded_rate": 1.0,
+     "wilson_hi": 1.0,
+     "wilson_lo": 0.9011
+    },
+    "union_count": {
+     "bounded": 35,
+     "coverage": 0.0,
+     "covered": 0,
+     "covered_bounded": 0,
+     "mean_error": -54.514,
+     "median_abs_error": 54.0,
+     "runs": 35,
+     "runs_with_a_point": 35,
+     "unbounded": 0,
+     "unbounded_rate": 0.0,
+     "wilson_hi": 0.0989,
+     "wilson_lo": 0.0
+    }
+   },
+   "planned": 36
+  }
+ },
+ "not_analysed": {
+  "s6s-q0-013": [
+   "integrity: agent-b made a call 0.428 s late (limit 0.25 s)"
+  ],
+  "s6s-q1-047": [
+   "schedule: kill of otelcol-gw took effect 6.5 s late",
+   "schedule: kill of otelcol-node took effect 6.8 s late"
+  ],
+  "s6s-q3-021": [
+   "integrity: agent-a made a call 0.453 s late (limit 0.25 s)"
+  ]
+ },
+ "plan_runs": 264,
+ "primary": "ll_sa_hom",
+ "readings": {
+  "H1_q1_block_bootstrap": "pass",
+  "H1_q1_itt": "pass",
+  "H2_q2_itt": "pass",
+  "H3_q3_itt": "missed",
+  "H3_q3_manipulation": "achieved",
+  "H4_q0_no_interval_above_truth": "not held",
+  "H5_q1_comparators": {
+   "chapman_te": {
+    "coverage": "primary covers more",
+    "interval_score": "comparator better"
+   },
+   "ll_bic": {
+    "coverage": "primary covers more",
+    "interval_score": "comparator better"
+   },
+   "ll_bic_extended": {
+    "coverage": "primary covers more",
+    "interval_score": "comparator better"
+   },
+   "ll_independence": {
+    "coverage": "primary covers more",
+    "interval_score": "primary better"
+   },
+   "outage_line": {
+    "coverage": "not separated",
+    "interval_score": "not separated"
+   },
+   "placebo_width": {
+    "coverage": "not separated",
+    "interval_score": "primary better"
+   }
+  }
+ },
+ "sessions_shared_between_runs": 0,
+ "study": "6S"
+}

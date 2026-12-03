@@ -1810,6 +1810,138 @@
     "s1_interval_ends_below_the_true_count": 267,
     "source": "artifacts/robustness/study5-posthoc6.json (scripts/study5_posthoc6.py)"
   },
+  "study6s": {
+    "comparators_q1": {
+      "chapman_te": {
+        "coverage": "primary covers more",
+        "interval_score": "comparator better"
+      },
+      "ll_bic": {
+        "coverage": "primary covers more",
+        "interval_score": "comparator better"
+      },
+      "ll_bic_extended": {
+        "coverage": "primary covers more",
+        "interval_score": "comparator better"
+      },
+      "ll_independence": {
+        "coverage": "primary covers more",
+        "interval_score": "primary better"
+      },
+      "outage_line": {
+        "coverage": "not separated",
+        "interval_score": "not separated"
+      },
+      "placebo_width": {
+        "coverage": "not separated",
+        "interval_score": "primary better"
+      }
+    },
+    "intention_to_treat": {
+      "q0": {
+        "analysed": 17,
+        "covered": 17,
+        "planned": 18,
+        "reading": "not shown",
+        "unbounded": 0,
+        "wilson_hi": 0.9901,
+        "wilson_lo": 0.7424
+      },
+      "q1": {
+        "analysed": 149,
+        "covered": 144,
+        "planned": 150,
+        "reading": "pass",
+        "unbounded": 0,
+        "wilson_hi": 0.9815,
+        "wilson_lo": 0.9155
+      },
+      "q2": {
+        "analysed": 60,
+        "covered": 60,
+        "planned": 60,
+        "reading": "pass",
+        "unbounded": 0,
+        "wilson_hi": 1.0,
+        "wilson_lo": 0.9398
+      },
+      "q3": {
+        "analysed": 35,
+        "covered": 18,
+        "planned": 36,
+        "reading": "missed",
+        "unbounded": 0,
+        "wilson_hi": 0.6553,
+        "wilson_lo": 0.3447
+      }
+    },
+    "note": "Registered and run by an AI assistant; the owner has not read it. Scripted sessions from one generator, not a model's; one rig, one cloud VM. Not the owner's study 6 and not a replication of study 5 on model sessions.",
+    "primary": "ll_sa_hom",
+    "q0_interval_above_truth": {
+      "interval_above_truth": 0,
+      "runs": 17
+    },
+    "q1_block_bootstrap": {
+      "block": 10,
+      "blocks": 15,
+      "design_effect": 1.042,
+      "draws": 10000,
+      "lower_2_5": 0.9267,
+      "reading": "pass",
+      "upper_97_5": 0.9867
+    },
+    "q1_covered_of_analysed": {
+      "chapman_te": {
+        "covered": 126,
+        "runs": 149
+      },
+      "ll_bic": {
+        "covered": 121,
+        "runs": 149
+      },
+      "ll_bic_extended": {
+        "covered": 121,
+        "runs": 149
+      },
+      "ll_independence": {
+        "covered": 12,
+        "runs": 149
+      },
+      "outage_line": {
+        "covered": 140,
+        "runs": 149
+      },
+      "placebo_width": {
+        "covered": 138,
+        "runs": 149
+      }
+    },
+    "q3_interval_above_truth": {
+      "interval_above_truth": 17,
+      "runs": 35
+    },
+    "q3_manipulation": {
+      "direction": "the lost are shown more",
+      "reading": "achieved",
+      "rest_minus_lost": -0.1118,
+      "share_shown_of_lost_by_both": 0.6223,
+      "share_shown_of_the_rest": 0.5105,
+      "threshold": 0.05
+    },
+    "readings": {
+      "H1_q1_block_bootstrap": "pass",
+      "H1_q1_itt": "pass",
+      "H2_q2_itt": "pass",
+      "H3_q3_itt": "missed",
+      "H3_q3_manipulation": "achieved",
+      "H4_q0_no_interval_above_truth": "not held"
+    },
+    "registration": "docs/PREREG-STUDY6S.md",
+    "runs_not_analysed": 3,
+    "runs_planned": 264,
+    "sessions_shared_between_runs": 0,
+    "source": "artifacts/study6s/confirm.json (scripts/study6s_analysis.py)"
+  },
   "supplement": {
     "episodes": 24,
     "h1_passed": false,

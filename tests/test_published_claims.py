@@ -43,7 +43,7 @@ def _mask(body: str) -> str:
     for names in (
         r"`[^`]*`",  # code spans name files, not findings
         r"\bD\d+\b",  # D17 is a decision reference, not a measurement
-        r"\b[Ss]tudy \d+\b",  # so is "study 5"
+        r"\b[Ss]tudy \d+S?\b",  # so is "study 5", and "study 6S" (D146)
     ):
         body = re.sub(names, lambda m: " " * len(m.group()), body)
     # The package's version, where it is written out, is not a measurement.
