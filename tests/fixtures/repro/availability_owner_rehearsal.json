@@ -2,9 +2,7 @@
  "about": "Written by scripts/availability_owner_rehearsal.py: each plan of tests/fixtures/repro/availability_owner_execution.json run in a clone of the commit below, and the tests that failed after each stage. A rehearsal on one machine, once; not the owner's decision. Nothing left the clone.",
  "decided_by_in_the_clone": "a rehearsal",
  "decision": "D227",
- "failed_before_any_plan": [
-  "tests/test_availability_owner_execution.py::test_the_rehearsal_on_record_is_of_these_plans"
- ],
+ "failed_before_any_plan": [],
  "left_the_clone": [],
  "not_run": [
   "Not run: `make validate`, the release holder, the dataset build, a second machine, a second attempt.",
@@ -34,27 +32,8 @@
       "tests/test_availability_owner_decision.py::test_citing_the_arxiv_record_on_a_copy_passes_the_checks_the_tree_is_held_to",
       "tests/test_availability_owner_decision.py::test_no_option_is_adopted_and_none_is_made_in_the_tree",
       "tests/test_availability_owner_decision.py::test_the_record_and_the_page_are_what_the_committed_files_give",
-      "tests/test_availability_owner_execution.py::test_a_day_of_the_owner_s_choosing_moves_the_four_surfaces_and_comes_back",
-      "tests/test_availability_owner_execution.py::test_a_plan_s_hashes_are_the_hashes_of_its_edits_made_and_taken_back[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_a_plan_s_hashes_are_the_hashes_of_its_edits_made_and_taken_back[cite_arxiv_and_day_of_source]",
-      "tests/test_availability_owner_execution.py::test_a_plan_s_hashes_are_the_hashes_of_its_edits_made_and_taken_back[day_of_source]",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_in_a_citation_file_with_an_empty_adoption_is_a_problem",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_named_wrongly_in_citation_cff_is_seen[arXiv:2611.41784-arXiv:2611.99999]",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_named_wrongly_in_citation_cff_is_seen[names",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_named_wrongly_in_citation_cff_is_seen[than",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_named_wrongly_in_citation_cff_is_seen[version",
-      "tests/test_availability_owner_execution.py::test_an_option_made_with_no_one_named_or_no_entry_is_a_problem",
-      "tests/test_availability_owner_execution.py::test_apply_refuses_bytes_the_record_was_not_made_from",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[cite_arxiv_and_day_of_source]",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[day_of_source]",
-      "tests/test_availability_owner_execution.py::test_git_applies_the_patch_and_takes_it_back[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_git_applies_the_patch_and_takes_it_back[cite_arxiv_and_day_of_source]",
-      "tests/test_availability_owner_execution.py::test_git_applies_the_patch_and_takes_it_back[day_of_source]",
       "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree",
-      "tests/test_availability_owner_execution.py::test_revert_refuses_a_file_changed_since_the_plan_and_writes_nothing",
-      "tests/test_availability_owner_execution.py::test_the_record_the_page_and_the_patches_are_what_the_committed_files_give",
-      "tests/test_availability_owner_execution.py::test_the_rehearsal_on_record_is_of_these_plans"
+      "tests/test_availability_owner_execution.py::test_the_record_the_page_and_the_patches_are_what_the_committed_files_give"
      ],
      "stage": "applied; no record made again"
     },
@@ -66,24 +45,7 @@
       "tests/test_availability_owner_decision.py::test_check_and_diff_write_nothing",
       "tests/test_availability_owner_decision.py::test_citing_the_arxiv_record_on_a_copy_passes_the_checks_the_tree_is_held_to",
       "tests/test_availability_owner_decision.py::test_no_option_is_adopted_and_none_is_made_in_the_tree",
-      "tests/test_availability_owner_execution.py::test_a_day_of_the_owner_s_choosing_moves_the_four_surfaces_and_comes_back",
-      "tests/test_availability_owner_execution.py::test_a_plan_s_hashes_are_the_hashes_of_its_edits_made_and_taken_back[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_in_a_citation_file_with_an_empty_adoption_is_a_problem",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_named_wrongly_in_citation_cff_is_seen[arXiv:2611.41784-arXiv:2611.99999]",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_named_wrongly_in_citation_cff_is_seen[names",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_named_wrongly_in_citation_cff_is_seen[than",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_named_wrongly_in_citation_cff_is_seen[version",
-      "tests/test_availability_owner_execution.py::test_an_option_made_with_no_one_named_or_no_entry_is_a_problem",
-      "tests/test_availability_owner_execution.py::test_apply_refuses_bytes_the_record_was_not_made_from",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[cite_arxiv_and_day_of_source]",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[day_of_source]",
-      "tests/test_availability_owner_execution.py::test_git_applies_the_patch_and_takes_it_back[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_no_plan_has_a_step_at_a_service",
-      "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree",
-      "tests/test_availability_owner_execution.py::test_revert_refuses_a_file_changed_since_the_plan_and_writes_nothing",
-      "tests/test_availability_owner_execution.py::test_the_consequences_of_each_plan",
-      "tests/test_availability_owner_execution.py::test_the_rehearsal_on_record_is_of_these_plans"
+      "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree"
      ],
      "stage": "the two records made again"
     },
@@ -95,31 +57,12 @@
       "tests/test_availability_owner_decision.py::test_check_and_diff_write_nothing",
       "tests/test_availability_owner_decision.py::test_citing_the_arxiv_record_on_a_copy_passes_the_checks_the_tree_is_held_to",
       "tests/test_availability_owner_decision.py::test_no_option_is_adopted_and_none_is_made_in_the_tree",
-      "tests/test_availability_owner_execution.py::test_a_day_of_the_owner_s_choosing_moves_the_four_surfaces_and_comes_back",
-      "tests/test_availability_owner_execution.py::test_a_plan_s_hashes_are_the_hashes_of_its_edits_made_and_taken_back[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_in_a_citation_file_with_an_empty_adoption_is_a_problem",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_named_wrongly_in_citation_cff_is_seen[arXiv:2611.41784-arXiv:2611.99999]",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_named_wrongly_in_citation_cff_is_seen[names",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_named_wrongly_in_citation_cff_is_seen[than",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_named_wrongly_in_citation_cff_is_seen[version",
-      "tests/test_availability_owner_execution.py::test_an_option_made_with_no_one_named_or_no_entry_is_a_problem",
-      "tests/test_availability_owner_execution.py::test_apply_refuses_bytes_the_record_was_not_made_from",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[cite_arxiv_and_day_of_source]",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[day_of_source]",
-      "tests/test_availability_owner_execution.py::test_git_applies_the_patch_and_takes_it_back[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_no_plan_has_a_step_at_a_service",
-      "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree",
-      "tests/test_availability_owner_execution.py::test_revert_refuses_a_file_changed_since_the_plan_and_writes_nothing",
-      "tests/test_availability_owner_execution.py::test_the_consequences_of_each_plan",
-      "tests/test_availability_owner_execution.py::test_the_rehearsal_on_record_is_of_these_plans"
+      "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree"
      ],
      "stage": "committed"
     },
     {
-     "failed": [
-      "tests/test_availability_owner_execution.py::test_the_rehearsal_on_record_is_of_these_plans"
-     ],
+     "failed": [],
      "stage": "taken back with `git revert`"
     }
    ]
@@ -132,9 +75,11 @@
     "apply_exits_0": true,
     "git_revert_gives_the_tree_of_the_start": true,
     "status_says_applied": true,
+    "that_build_leaves_the_tree_clean": true,
     "the_build_s_epoch_is_the_plan_s_commit_s": true,
     "the_files_have_the_hashes_the_plan_gives": true,
     "the_paper_builds_after_the_commit": true,
+    "the_paper_builds_again_after_the_revert": true,
     "the_tree_is_clean_after_the_commits": true,
     "the_two_records_are_made_again": true
    },
@@ -152,28 +97,8 @@
       "tests/test_availability_owner_decision.py::test_no_option_is_adopted_and_none_is_made_in_the_tree",
       "tests/test_availability_owner_decision.py::test_the_epoch_read_is_the_epoch_of_the_sources_in_the_tree",
       "tests/test_availability_owner_decision.py::test_the_record_and_the_page_are_what_the_committed_files_give",
-      "tests/test_availability_owner_execution.py::test_a_check_turns_to_no_when_its_file_says_otherwise[paper/lacuna-v1.tex-\\\\begin{document}-\\\\begin{document}%-build_record_holds_the_hash_of_every_source_of_the_paper]",
-      "tests/test_availability_owner_execution.py::test_a_day_of_the_owner_s_choosing_moves_the_four_surfaces_and_comes_back",
-      "tests/test_availability_owner_execution.py::test_a_plan_s_hashes_are_the_hashes_of_its_edits_made_and_taken_back[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_a_plan_s_hashes_are_the_hashes_of_its_edits_made_and_taken_back[cite_arxiv_and_day_of_source]",
-      "tests/test_availability_owner_execution.py::test_a_plan_s_hashes_are_the_hashes_of_its_edits_made_and_taken_back[day_of_source]",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_in_a_citation_file_with_an_empty_adoption_is_a_problem",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_named_wrongly_in_citation_cff_is_seen[arXiv:2611.41784-arXiv:2611.99999]",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_named_wrongly_in_citation_cff_is_seen[names",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_named_wrongly_in_citation_cff_is_seen[than",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_named_wrongly_in_citation_cff_is_seen[version",
-      "tests/test_availability_owner_execution.py::test_an_option_made_with_no_one_named_or_no_entry_is_a_problem",
-      "tests/test_availability_owner_execution.py::test_apply_refuses_bytes_the_record_was_not_made_from",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[cite_arxiv_and_day_of_source]",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[day_of_source]",
-      "tests/test_availability_owner_execution.py::test_git_applies_the_patch_and_takes_it_back[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_git_applies_the_patch_and_takes_it_back[cite_arxiv_and_day_of_source]",
-      "tests/test_availability_owner_execution.py::test_git_applies_the_patch_and_takes_it_back[day_of_source]",
       "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree",
-      "tests/test_availability_owner_execution.py::test_revert_refuses_a_file_changed_since_the_plan_and_writes_nothing",
       "tests/test_availability_owner_execution.py::test_the_record_the_page_and_the_patches_are_what_the_committed_files_give",
-      "tests/test_availability_owner_execution.py::test_the_rehearsal_on_record_is_of_these_plans",
       "tests/test_paper.py::test_the_build_manifest_names_the_sources_as_they_are"
      ],
      "stage": "applied; no record made again"
@@ -188,31 +113,7 @@
       "tests/test_availability_owner_decision.py::test_citing_the_arxiv_record_on_a_copy_passes_the_checks_the_tree_is_held_to",
       "tests/test_availability_owner_decision.py::test_no_option_is_adopted_and_none_is_made_in_the_tree",
       "tests/test_availability_owner_decision.py::test_the_epoch_read_is_the_epoch_of_the_sources_in_the_tree",
-      "tests/test_availability_owner_execution.py::test_a_check_turns_to_no_when_its_file_says_otherwise[paper/lacuna-v1.tex-\\\\begin{document}-\\\\begin{document}%-build_record_holds_the_hash_of_every_source_of_the_paper]",
-      "tests/test_availability_owner_execution.py::test_a_day_of_the_owner_s_choosing_moves_the_four_surfaces_and_comes_back",
-      "tests/test_availability_owner_execution.py::test_a_plan_s_hashes_are_the_hashes_of_its_edits_made_and_taken_back[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_a_plan_s_hashes_are_the_hashes_of_its_edits_made_and_taken_back[cite_arxiv_and_day_of_source]",
-      "tests/test_availability_owner_execution.py::test_a_plan_s_hashes_are_the_hashes_of_its_edits_made_and_taken_back[day_of_source]",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_in_a_citation_file_with_an_empty_adoption_is_a_problem",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_named_wrongly_in_citation_cff_is_seen[arXiv:2611.41784-arXiv:2611.99999]",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_named_wrongly_in_citation_cff_is_seen[names",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_named_wrongly_in_citation_cff_is_seen[than",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_named_wrongly_in_citation_cff_is_seen[version",
-      "tests/test_availability_owner_execution.py::test_an_option_made_with_no_one_named_or_no_entry_is_a_problem",
-      "tests/test_availability_owner_execution.py::test_apply_refuses_bytes_the_record_was_not_made_from",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[cite_arxiv_and_day_of_source]",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[day_of_source]",
-      "tests/test_availability_owner_execution.py::test_git_applies_the_patch_and_takes_it_back[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_git_applies_the_patch_and_takes_it_back[cite_arxiv_and_day_of_source]",
-      "tests/test_availability_owner_execution.py::test_git_applies_the_patch_and_takes_it_back[day_of_source]",
-      "tests/test_availability_owner_execution.py::test_no_plan_has_a_step_at_a_service",
       "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree",
-      "tests/test_availability_owner_execution.py::test_revert_refuses_a_file_changed_since_the_plan_and_writes_nothing",
-      "tests/test_availability_owner_execution.py::test_the_checks_of_the_tree_and_of_each_plan",
-      "tests/test_availability_owner_execution.py::test_the_consequences_of_each_plan",
-      "tests/test_availability_owner_execution.py::test_the_records_that_carry_a_hash_are_every_file_of_the_tree_that_does",
-      "tests/test_availability_owner_execution.py::test_the_rehearsal_on_record_is_of_these_plans",
       "tests/test_paper.py::test_the_build_manifest_names_the_sources_as_they_are"
      ],
      "stage": "the two records made again"
@@ -225,35 +126,15 @@
       "tests/test_availability_owner_decision.py::test_check_and_diff_write_nothing",
       "tests/test_availability_owner_decision.py::test_citing_the_arxiv_record_on_a_copy_passes_the_checks_the_tree_is_held_to",
       "tests/test_availability_owner_decision.py::test_no_option_is_adopted_and_none_is_made_in_the_tree",
-      "tests/test_availability_owner_execution.py::test_a_day_of_the_owner_s_choosing_moves_the_four_surfaces_and_comes_back",
-      "tests/test_availability_owner_execution.py::test_a_plan_s_hashes_are_the_hashes_of_its_edits_made_and_taken_back[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_in_a_citation_file_with_an_empty_adoption_is_a_problem",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_named_wrongly_in_citation_cff_is_seen[arXiv:2611.41784-arXiv:2611.99999]",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_named_wrongly_in_citation_cff_is_seen[names",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_named_wrongly_in_citation_cff_is_seen[than",
-      "tests/test_availability_owner_execution.py::test_an_arxiv_record_named_wrongly_in_citation_cff_is_seen[version",
-      "tests/test_availability_owner_execution.py::test_an_option_made_with_no_one_named_or_no_entry_is_a_problem",
-      "tests/test_availability_owner_execution.py::test_apply_refuses_bytes_the_record_was_not_made_from",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[cite_arxiv_and_day_of_source]",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[day_of_source]",
-      "tests/test_availability_owner_execution.py::test_git_applies_the_patch_and_takes_it_back[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_no_plan_has_a_step_at_a_service",
-      "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree",
-      "tests/test_availability_owner_execution.py::test_revert_refuses_a_file_changed_since_the_plan_and_writes_nothing",
-      "tests/test_availability_owner_execution.py::test_the_consequences_of_each_plan",
-      "tests/test_availability_owner_execution.py::test_the_records_that_carry_a_hash_are_every_file_of_the_tree_that_does",
-      "tests/test_availability_owner_execution.py::test_the_rehearsal_on_record_is_of_these_plans"
+      "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree"
      ],
      "stage": "committed, the paper built, the records made again, committed"
     },
     {
      "failed": [
-      "tests/test_availability_owner_decision.py::test_the_epoch_read_is_the_epoch_of_the_sources_in_the_tree",
-      "tests/test_availability_owner_execution.py::test_the_rehearsal_on_record_is_of_these_plans",
-      "tests/test_paper.py::test_the_built_paper_is_the_one_the_manifest_records"
+      "tests/test_availability_owner_decision.py::test_the_epoch_read_is_the_epoch_of_the_sources_in_the_tree"
      ],
-     "stage": "taken back with `git revert`"
+     "stage": "taken back with `git revert`, the paper built again"
     }
    ]
   },
@@ -265,9 +146,11 @@
     "apply_exits_0": true,
     "git_revert_gives_the_tree_of_the_start": true,
     "status_says_applied": true,
+    "that_build_leaves_the_tree_clean": true,
     "the_build_s_epoch_is_the_plan_s_commit_s": true,
     "the_files_have_the_hashes_the_plan_gives": true,
     "the_paper_builds_after_the_commit": true,
+    "the_paper_builds_again_after_the_revert": true,
     "the_tree_is_clean_after_the_commits": true,
     "the_two_records_are_made_again": true
    },
@@ -281,23 +164,8 @@
       "tests/test_availability_owner_decision.py::test_no_option_is_adopted_and_none_is_made_in_the_tree",
       "tests/test_availability_owner_decision.py::test_the_epoch_read_is_the_epoch_of_the_sources_in_the_tree",
       "tests/test_availability_owner_decision.py::test_the_record_and_the_page_are_what_the_committed_files_give",
-      "tests/test_availability_owner_execution.py::test_a_check_turns_to_no_when_its_file_says_otherwise[paper/lacuna-v1.tex-\\\\begin{document}-\\\\begin{document}%-build_record_holds_the_hash_of_every_source_of_the_paper]",
-      "tests/test_availability_owner_execution.py::test_a_day_of_the_owner_s_choosing_moves_the_four_surfaces_and_comes_back",
-      "tests/test_availability_owner_execution.py::test_a_plan_s_hashes_are_the_hashes_of_its_edits_made_and_taken_back[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_a_plan_s_hashes_are_the_hashes_of_its_edits_made_and_taken_back[cite_arxiv_and_day_of_source]",
-      "tests/test_availability_owner_execution.py::test_a_plan_s_hashes_are_the_hashes_of_its_edits_made_and_taken_back[day_of_source]",
-      "tests/test_availability_owner_execution.py::test_an_option_made_with_no_one_named_or_no_entry_is_a_problem",
-      "tests/test_availability_owner_execution.py::test_apply_refuses_bytes_the_record_was_not_made_from",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[cite_arxiv_and_day_of_source]",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[day_of_source]",
-      "tests/test_availability_owner_execution.py::test_git_applies_the_patch_and_takes_it_back[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_git_applies_the_patch_and_takes_it_back[cite_arxiv_and_day_of_source]",
-      "tests/test_availability_owner_execution.py::test_git_applies_the_patch_and_takes_it_back[day_of_source]",
       "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree",
-      "tests/test_availability_owner_execution.py::test_revert_refuses_a_file_changed_since_the_plan_and_writes_nothing",
       "tests/test_availability_owner_execution.py::test_the_record_the_page_and_the_patches_are_what_the_committed_files_give",
-      "tests/test_availability_owner_execution.py::test_the_rehearsal_on_record_is_of_these_plans",
       "tests/test_paper.py::test_the_build_manifest_names_the_sources_as_they_are"
      ],
      "stage": "applied; no record made again"
@@ -307,22 +175,7 @@
       "tests/test_availability_owner_decision.py::test_an_edit_whose_text_is_not_there_once_stops",
       "tests/test_availability_owner_decision.py::test_no_option_is_adopted_and_none_is_made_in_the_tree",
       "tests/test_availability_owner_decision.py::test_the_epoch_read_is_the_epoch_of_the_sources_in_the_tree",
-      "tests/test_availability_owner_execution.py::test_a_check_turns_to_no_when_its_file_says_otherwise[paper/lacuna-v1.tex-\\\\begin{document}-\\\\begin{document}%-build_record_holds_the_hash_of_every_source_of_the_paper]",
-      "tests/test_availability_owner_execution.py::test_a_day_of_the_owner_s_choosing_moves_the_four_surfaces_and_comes_back",
-      "tests/test_availability_owner_execution.py::test_a_plan_s_hashes_are_the_hashes_of_its_edits_made_and_taken_back[day_of_source]",
-      "tests/test_availability_owner_execution.py::test_an_option_made_with_no_one_named_or_no_entry_is_a_problem",
-      "tests/test_availability_owner_execution.py::test_apply_refuses_bytes_the_record_was_not_made_from",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[cite_arxiv_and_day_of_source]",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[day_of_source]",
-      "tests/test_availability_owner_execution.py::test_git_applies_the_patch_and_takes_it_back[day_of_source]",
-      "tests/test_availability_owner_execution.py::test_no_plan_has_a_step_at_a_service",
       "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree",
-      "tests/test_availability_owner_execution.py::test_revert_refuses_a_file_changed_since_the_plan_and_writes_nothing",
-      "tests/test_availability_owner_execution.py::test_the_checks_of_the_tree_and_of_each_plan",
-      "tests/test_availability_owner_execution.py::test_the_consequences_of_each_plan",
-      "tests/test_availability_owner_execution.py::test_the_records_that_carry_a_hash_are_every_file_of_the_tree_that_does",
-      "tests/test_availability_owner_execution.py::test_the_rehearsal_on_record_is_of_these_plans",
       "tests/test_paper.py::test_the_build_manifest_names_the_sources_as_they_are"
      ],
      "stage": "the two records made again"
@@ -330,27 +183,15 @@
     {
      "failed": [
       "tests/test_availability_owner_decision.py::test_no_option_is_adopted_and_none_is_made_in_the_tree",
-      "tests/test_availability_owner_execution.py::test_a_day_of_the_owner_s_choosing_moves_the_four_surfaces_and_comes_back",
-      "tests/test_availability_owner_execution.py::test_an_option_made_with_no_one_named_or_no_entry_is_a_problem",
-      "tests/test_availability_owner_execution.py::test_apply_refuses_bytes_the_record_was_not_made_from",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[cite_arxiv_and_day_of_source]",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[day_of_source]",
-      "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree",
-      "tests/test_availability_owner_execution.py::test_revert_refuses_a_file_changed_since_the_plan_and_writes_nothing",
-      "tests/test_availability_owner_execution.py::test_the_consequences_of_each_plan",
-      "tests/test_availability_owner_execution.py::test_the_records_that_carry_a_hash_are_every_file_of_the_tree_that_does",
-      "tests/test_availability_owner_execution.py::test_the_rehearsal_on_record_is_of_these_plans"
+      "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree"
      ],
      "stage": "committed, the paper built, the records made again, committed"
     },
     {
      "failed": [
-      "tests/test_availability_owner_decision.py::test_the_epoch_read_is_the_epoch_of_the_sources_in_the_tree",
-      "tests/test_availability_owner_execution.py::test_the_rehearsal_on_record_is_of_these_plans",
-      "tests/test_paper.py::test_the_built_paper_is_the_one_the_manifest_records"
+      "tests/test_availability_owner_decision.py::test_the_epoch_read_is_the_epoch_of_the_sources_in_the_tree"
      ],
-     "stage": "taken back with `git revert`"
+     "stage": "taken back with `git revert`, the paper built again"
     }
    ]
   },
@@ -362,8 +203,10 @@
     "apply_exits_0": true,
     "git_revert_gives_the_tree_of_the_start": true,
     "status_says_applied": true,
+    "that_build_leaves_the_tree_clean": true,
     "the_build_s_epoch_is_the_plan_s_commit_s": true,
     "the_paper_builds_after_the_commit": true,
+    "the_paper_builds_again_after_the_revert": true,
     "the_tree_is_clean_after_the_commits": true,
     "the_two_records_are_made_again": true
    },
@@ -376,23 +219,8 @@
       "tests/test_availability_owner_decision.py::test_no_option_is_adopted_and_none_is_made_in_the_tree",
       "tests/test_availability_owner_decision.py::test_the_epoch_read_is_the_epoch_of_the_sources_in_the_tree",
       "tests/test_availability_owner_decision.py::test_the_record_and_the_page_are_what_the_committed_files_give",
-      "tests/test_availability_owner_execution.py::test_a_check_turns_to_no_when_its_file_says_otherwise[paper/lacuna-v1.tex-\\\\begin{document}-\\\\begin{document}%-build_record_holds_the_hash_of_every_source_of_the_paper]",
-      "tests/test_availability_owner_execution.py::test_a_day_of_the_owner_s_choosing_moves_the_four_surfaces_and_comes_back",
-      "tests/test_availability_owner_execution.py::test_a_plan_s_hashes_are_the_hashes_of_its_edits_made_and_taken_back[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_a_plan_s_hashes_are_the_hashes_of_its_edits_made_and_taken_back[cite_arxiv_and_day_of_source]",
-      "tests/test_availability_owner_execution.py::test_a_plan_s_hashes_are_the_hashes_of_its_edits_made_and_taken_back[day_of_source]",
-      "tests/test_availability_owner_execution.py::test_an_option_made_with_no_one_named_or_no_entry_is_a_problem",
-      "tests/test_availability_owner_execution.py::test_apply_refuses_bytes_the_record_was_not_made_from",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[cite_arxiv_and_day_of_source]",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[day_of_source]",
-      "tests/test_availability_owner_execution.py::test_git_applies_the_patch_and_takes_it_back[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_git_applies_the_patch_and_takes_it_back[cite_arxiv_and_day_of_source]",
-      "tests/test_availability_owner_execution.py::test_git_applies_the_patch_and_takes_it_back[day_of_source]",
       "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree",
-      "tests/test_availability_owner_execution.py::test_revert_refuses_a_file_changed_since_the_plan_and_writes_nothing",
       "tests/test_availability_owner_execution.py::test_the_record_the_page_and_the_patches_are_what_the_committed_files_give",
-      "tests/test_availability_owner_execution.py::test_the_rehearsal_on_record_is_of_these_plans",
       "tests/test_paper.py::test_the_build_manifest_names_the_sources_as_they_are"
      ],
      "stage": "applied; no record made again"
@@ -401,19 +229,7 @@
      "failed": [
       "tests/test_availability_owner_decision.py::test_no_option_is_adopted_and_none_is_made_in_the_tree",
       "tests/test_availability_owner_decision.py::test_the_epoch_read_is_the_epoch_of_the_sources_in_the_tree",
-      "tests/test_availability_owner_execution.py::test_a_check_turns_to_no_when_its_file_says_otherwise[paper/lacuna-v1.tex-\\\\begin{document}-\\\\begin{document}%-build_record_holds_the_hash_of_every_source_of_the_paper]",
-      "tests/test_availability_owner_execution.py::test_a_day_of_the_owner_s_choosing_moves_the_four_surfaces_and_comes_back",
-      "tests/test_availability_owner_execution.py::test_an_option_made_with_no_one_named_or_no_entry_is_a_problem",
-      "tests/test_availability_owner_execution.py::test_apply_refuses_bytes_the_record_was_not_made_from",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[cite_arxiv_and_day_of_source]",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[day_of_source]",
       "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree",
-      "tests/test_availability_owner_execution.py::test_revert_refuses_a_file_changed_since_the_plan_and_writes_nothing",
-      "tests/test_availability_owner_execution.py::test_the_checks_of_the_tree_and_of_each_plan",
-      "tests/test_availability_owner_execution.py::test_the_consequences_of_each_plan",
-      "tests/test_availability_owner_execution.py::test_the_records_that_carry_a_hash_are_every_file_of_the_tree_that_does",
-      "tests/test_availability_owner_execution.py::test_the_rehearsal_on_record_is_of_these_plans",
       "tests/test_paper.py::test_the_build_manifest_names_the_sources_as_they_are"
      ],
      "stage": "the two records made again"
@@ -422,36 +238,21 @@
      "failed": [
       "tests/test_availability_owner_decision.py::test_an_edit_whose_text_is_not_there_once_stops",
       "tests/test_availability_owner_decision.py::test_no_option_is_adopted_and_none_is_made_in_the_tree",
-      "tests/test_availability_owner_execution.py::test_a_day_of_the_owner_s_choosing_moves_the_four_surfaces_and_comes_back",
-      "tests/test_availability_owner_execution.py::test_a_plan_s_hashes_are_the_hashes_of_its_edits_made_and_taken_back[day_of_source]",
-      "tests/test_availability_owner_execution.py::test_an_option_made_with_no_one_named_or_no_entry_is_a_problem",
-      "tests/test_availability_owner_execution.py::test_apply_refuses_bytes_the_record_was_not_made_from",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[cite_arxiv]",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[cite_arxiv_and_day_of_source]",
-      "tests/test_availability_owner_execution.py::test_apply_then_revert_in_a_copy_returns_every_byte[day_of_source]",
-      "tests/test_availability_owner_execution.py::test_git_applies_the_patch_and_takes_it_back[day_of_source]",
-      "tests/test_availability_owner_execution.py::test_no_plan_has_a_step_at_a_service",
-      "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree",
-      "tests/test_availability_owner_execution.py::test_revert_refuses_a_file_changed_since_the_plan_and_writes_nothing",
-      "tests/test_availability_owner_execution.py::test_the_consequences_of_each_plan",
-      "tests/test_availability_owner_execution.py::test_the_records_that_carry_a_hash_are_every_file_of_the_tree_that_does",
-      "tests/test_availability_owner_execution.py::test_the_rehearsal_on_record_is_of_these_plans"
+      "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree"
      ],
      "stage": "committed, the paper built, the records made again, committed"
     },
     {
      "failed": [
-      "tests/test_availability_owner_decision.py::test_the_epoch_read_is_the_epoch_of_the_sources_in_the_tree",
-      "tests/test_availability_owner_execution.py::test_the_rehearsal_on_record_is_of_these_plans",
-      "tests/test_paper.py::test_the_built_paper_is_the_one_the_manifest_records"
+      "tests/test_availability_owner_decision.py::test_the_epoch_read_is_the_epoch_of_the_sources_in_the_tree"
      ],
-     "stage": "taken back with `git revert`"
+     "stage": "taken back with `git revert`, the paper built again"
     }
    ]
   }
  },
  "ran_at": {
-  "commit": "ca4bce84b4bb24566751739eb5e53ec80436d413"
+  "commit": "0ffacfee99031311f3a9d56ec3a59a3dc1a72859"
  },
  "tests": [
   "tests/test_availability.py",
