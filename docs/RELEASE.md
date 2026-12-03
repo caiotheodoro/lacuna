@@ -708,6 +708,23 @@ during which HEAD moved or the working copy changed is of no commit and is not k
 ended. A note of a tree with other files is never used and never written over; `--new`
 moves it aside. A holder made again has the same files, so the note stays.
 
+**What is seen of a call that stopped (D239).** A Ctrl-C is written into the note as
+`stopped`. A script that was itself ended (a closed session, a kill) writes nothing: the
+attempt stays `running` with the id of the process that began it, and is known to have
+stopped by that process being gone. Until D239 the note was shown by nothing but the
+next `run`. `plan` now prints every attempt in it, reading the file and writing nothing;
+it no longer asks for a kind whose last attempt ended at this tree; `run` refuses to take
+up an attempt whose process is alive; and `collect` says of each record it copies how
+many times its attempt stopped and why, and names an attempt that began after it and
+did not end. A record of the rig or of the dataset profile does not say that its
+attempt was started more than once, so that line of `collect` goes where the record is
+registered. At the last holder `plan` also says, in the words of
+`scripts/post_holder_chain.py`, what the tree holds of the hosted run at the tip: nothing,
+and cannot (D217), or a note. `docs/EVIDENCE-ORDER-RUNBOOK.md` is the order as commands,
+one row a step, with what is checked between two steps; `make release-evidence-rehearsal`
+takes every row on a toy repository with stand-ins for the holder's builders, the runs
+and the host. It holds the order and the words, and is not a run of anything.
+
 **A kind that was not run (D229).** `plan` asks for a kind only when no record of it in
 HEAD holds there and passed. `collect` used to return 1 for every kind with no attempt
 that ended, asked for or not, which is what D226 met for the rig. It now names such a
