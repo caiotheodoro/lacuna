@@ -1,0 +1,599 @@
+{
+ "check_against_sim_coverage": {
+  "cells": 16,
+  "cells_that_differ": [],
+  "comparable": true
+ },
+ "decision": "D147",
+ "machine": "x86_64",
+ "nominal": 0.95,
+ "numpy": "2.4.6",
+ "post_hoc": true,
+ "python": "3.11.18",
+ "reps": 3000,
+ "scenarios": {
+  "l0_auditor_copies_trace": {
+   "estimators": {
+    "ll_bic@trace+proxy+env": {
+     "bias": 0.02,
+     "coverage": 0.9347,
+     "coverage_mcse": 0.0045,
+     "finite_points": 3000,
+     "mean_width": 2.12,
+     "rmse": 0.94,
+     "unbounded_rate": 0.0
+    },
+    "ll_bic@trace+proxy+env+auditor": {
+     "bias": -0.01,
+     "coverage": 0.898,
+     "coverage_mcse": 0.0055,
+     "finite_points": 2999,
+     "mean_width": 1.75,
+     "rmse": 0.87,
+     "unbounded_rate": 0.0003
+    },
+    "ll_bic_extended@trace+proxy+env": {
+     "bias": 0.02,
+     "coverage": 0.9347,
+     "coverage_mcse": 0.0045,
+     "finite_points": 3000,
+     "mean_width": 2.12,
+     "rmse": 0.94,
+     "unbounded_rate": 0.0
+    },
+    "ll_bic_extended@trace+proxy+env+auditor": {
+     "bias": -0.01,
+     "coverage": 0.898,
+     "coverage_mcse": 0.0055,
+     "finite_points": 3000,
+     "mean_width": 1.75,
+     "rmse": 0.87,
+     "unbounded_rate": 0.0
+    },
+    "ll_independence@trace+proxy+env": {
+     "bias": -0.01,
+     "coverage": 0.937,
+     "coverage_mcse": 0.0044,
+     "finite_points": 3000,
+     "mean_width": 2.07,
+     "rmse": 0.91,
+     "unbounded_rate": 0.0
+    },
+    "ll_independence@trace+proxy+env+auditor": {
+     "bias": -0.5,
+     "coverage": 0.6267,
+     "coverage_mcse": 0.0088,
+     "finite_points": 3000,
+     "mean_width": 0.26,
+     "rmse": 0.93,
+     "unbounded_rate": 0.0
+    }
+   },
+   "first_500": {
+    "ll_bic@trace+proxy+env": {
+     "bias": 0.1,
+     "coverage": 0.942,
+     "coverage_mcse": 0.0105,
+     "finite_points": 500,
+     "mean_width": 2.12,
+     "rmse": 0.92,
+     "unbounded_rate": 0.0
+    },
+    "ll_bic@trace+proxy+env+auditor": {
+     "bias": 0.05,
+     "coverage": 0.906,
+     "coverage_mcse": 0.0131,
+     "finite_points": 500,
+     "mean_width": 1.77,
+     "rmse": 0.84,
+     "unbounded_rate": 0.0
+    },
+    "ll_bic_extended@trace+proxy+env": {
+     "bias": 0.1,
+     "coverage": 0.942,
+     "coverage_mcse": 0.0105,
+     "finite_points": 500,
+     "mean_width": 2.12,
+     "rmse": 0.92,
+     "unbounded_rate": 0.0
+    },
+    "ll_bic_extended@trace+proxy+env+auditor": {
+     "bias": 0.05,
+     "coverage": 0.906,
+     "coverage_mcse": 0.0131,
+     "finite_points": 500,
+     "mean_width": 1.77,
+     "rmse": 0.84,
+     "unbounded_rate": 0.0
+    },
+    "ll_independence@trace+proxy+env": {
+     "bias": 0.08,
+     "coverage": 0.948,
+     "coverage_mcse": 0.0099,
+     "finite_points": 500,
+     "mean_width": 2.08,
+     "rmse": 0.88,
+     "unbounded_rate": 0.0
+    },
+    "ll_independence@trace+proxy+env+auditor": {
+     "bias": -0.45,
+     "coverage": 0.646,
+     "coverage_mcse": 0.0214,
+     "finite_points": 500,
+     "mean_width": 0.25,
+     "rmse": 0.86,
+     "unbounded_rate": 0.0
+    }
+   },
+   "level": "L0",
+   "ll_bic_against_extended": {
+    "trace+proxy+env": {
+     "both_cover": 2804,
+     "extended_unbounded": 0,
+     "ll_bic_unbounded": 0,
+     "neither_covers": 196,
+     "only_extended_covers": 0,
+     "only_ll_bic_covers": 0,
+     "same_estimate": 3000,
+     "table_has_a_boundary_model": 1550
+    },
+    "trace+proxy+env+auditor": {
+     "both_cover": 2694,
+     "extended_unbounded": 0,
+     "ll_bic_unbounded": 1,
+     "neither_covers": 306,
+     "only_extended_covers": 0,
+     "only_ll_bic_covers": 0,
+     "same_estimate": 2999,
+     "table_has_a_boundary_model": 1821
+    }
+   },
+   "n_actions": 200
+  },
+  "l0_heterogeneous": {
+   "estimators": {
+    "ll_bic@trace+proxy+env": {
+     "bias": -3.23,
+     "coverage": 0.3123,
+     "coverage_mcse": 0.0085,
+     "finite_points": 2998,
+     "mean_width": 32.96,
+     "rmse": 21.83,
+     "unbounded_rate": 0.001
+    },
+    "ll_bic_extended@trace+proxy+env": {
+     "bias": -3.24,
+     "coverage": 0.3117,
+     "coverage_mcse": 0.0085,
+     "finite_points": 3000,
+     "mean_width": 32.94,
+     "rmse": 21.82,
+     "unbounded_rate": 0.0003
+    },
+    "ll_independence@trace+proxy+env": {
+     "bias": -11.4,
+     "coverage": 0.0067,
+     "coverage_mcse": 0.0015,
+     "finite_points": 3000,
+     "mean_width": 4.54,
+     "rmse": 11.94,
+     "unbounded_rate": 0.0
+    }
+   },
+   "first_500": {
+    "ll_bic@trace+proxy+env": {
+     "bias": -4.71,
+     "coverage": 0.296,
+     "coverage_mcse": 0.0204,
+     "finite_points": 499,
+     "mean_width": 26.47,
+     "rmse": 16.77,
+     "unbounded_rate": 0.002
+    },
+    "ll_bic_extended@trace+proxy+env": {
+     "bias": -4.73,
+     "coverage": 0.294,
+     "coverage_mcse": 0.0204,
+     "finite_points": 500,
+     "mean_width": 26.43,
+     "rmse": 16.77,
+     "unbounded_rate": 0.0
+    },
+    "ll_independence@trace+proxy+env": {
+     "bias": -11.6,
+     "coverage": 0.004,
+     "coverage_mcse": 0.0028,
+     "finite_points": 500,
+     "mean_width": 4.52,
+     "rmse": 12.16,
+     "unbounded_rate": 0.0
+    }
+   },
+   "level": "L0",
+   "ll_bic_against_extended": {
+    "trace+proxy+env": {
+     "both_cover": 935,
+     "extended_unbounded": 1,
+     "ll_bic_unbounded": 3,
+     "neither_covers": 2063,
+     "only_extended_covers": 0,
+     "only_ll_bic_covers": 2,
+     "same_estimate": 2998,
+     "table_has_a_boundary_model": 16
+    }
+   },
+   "n_actions": 200
+  },
+  "l0_independent": {
+   "estimators": {
+    "ll_bic@trace+proxy+env": {
+     "bias": 0.03,
+     "coverage": 0.9353,
+     "coverage_mcse": 0.0045,
+     "finite_points": 3000,
+     "mean_width": 7.25,
+     "rmse": 2.32,
+     "unbounded_rate": 0.0
+    },
+    "ll_bic_extended@trace+proxy+env": {
+     "bias": 0.03,
+     "coverage": 0.9353,
+     "coverage_mcse": 0.0045,
+     "finite_points": 3000,
+     "mean_width": 7.25,
+     "rmse": 2.32,
+     "unbounded_rate": 0.0
+    },
+    "ll_independence@trace+proxy+env": {
+     "bias": -0.01,
+     "coverage": 0.949,
+     "coverage_mcse": 0.004,
+     "finite_points": 3000,
+     "mean_width": 7.17,
+     "rmse": 2.12,
+     "unbounded_rate": 0.0
+    }
+   },
+   "first_500": {
+    "ll_bic@trace+proxy+env": {
+     "bias": 0.01,
+     "coverage": 0.946,
+     "coverage_mcse": 0.0101,
+     "finite_points": 500,
+     "mean_width": 7.3,
+     "rmse": 2.24,
+     "unbounded_rate": 0.0
+    },
+    "ll_bic_extended@trace+proxy+env": {
+     "bias": 0.01,
+     "coverage": 0.946,
+     "coverage_mcse": 0.0101,
+     "finite_points": 500,
+     "mean_width": 7.3,
+     "rmse": 2.24,
+     "unbounded_rate": 0.0
+    },
+    "ll_independence@trace+proxy+env": {
+     "bias": -0.03,
+     "coverage": 0.954,
+     "coverage_mcse": 0.0094,
+     "finite_points": 500,
+     "mean_width": 7.24,
+     "rmse": 2.07,
+     "unbounded_rate": 0.0
+    }
+   },
+   "level": "L0",
+   "ll_bic_against_extended": {
+    "trace+proxy+env": {
+     "both_cover": 2806,
+     "extended_unbounded": 0,
+     "ll_bic_unbounded": 0,
+     "neither_covers": 194,
+     "only_extended_covers": 0,
+     "only_ll_bic_covers": 0,
+     "same_estimate": 3000,
+     "table_has_a_boundary_model": 12
+    }
+   },
+   "n_actions": 200
+  },
+  "l0_siloed": {
+   "estimators": {
+    "ll_bic@trace+proxy+env": {
+     "bias": 315.2,
+     "coverage": 0.857,
+     "coverage_mcse": 0.0064,
+     "finite_points": 429,
+     "mean_width": 477.53,
+     "rmse": 358.17,
+     "unbounded_rate": 0.8577
+    },
+    "ll_bic_extended@trace+proxy+env": {
+     "bias": 395.32,
+     "coverage": 0.5437,
+     "coverage_mcse": 0.0091,
+     "finite_points": 1369,
+     "mean_width": 490.26,
+     "rmse": 574.08,
+     "unbounded_rate": 0.578
+    },
+    "ll_independence@trace+proxy+env": {
+     "bias": 215.27,
+     "coverage": 0.0007,
+     "coverage_mcse": 0.0005,
+     "finite_points": 3000,
+     "mean_width": 309.14,
+     "rmse": 233.53,
+     "unbounded_rate": 0.0
+    }
+   },
+   "first_500": {
+    "ll_bic@trace+proxy+env": {
+     "bias": 296.69,
+     "coverage": 0.852,
+     "coverage_mcse": 0.0159,
+     "finite_points": 74,
+     "mean_width": 437.72,
+     "rmse": 313.22,
+     "unbounded_rate": 0.852
+    },
+    "ll_bic_extended@trace+proxy+env": {
+     "bias": 393.7,
+     "coverage": 0.524,
+     "coverage_mcse": 0.0223,
+     "finite_points": 238,
+     "mean_width": 468.26,
+     "rmse": 570.06,
+     "unbounded_rate": 0.566
+    },
+    "ll_independence@trace+proxy+env": {
+     "bias": 208.6,
+     "coverage": 0.002,
+     "coverage_mcse": 0.002,
+     "finite_points": 500,
+     "mean_width": 300.49,
+     "rmse": 226.57,
+     "unbounded_rate": 0.0
+    }
+   },
+   "level": "L0",
+   "ll_bic_against_extended": {
+    "trace+proxy+env": {
+     "both_cover": 1631,
+     "extended_unbounded": 1734,
+     "ll_bic_unbounded": 2573,
+     "neither_covers": 429,
+     "only_extended_covers": 0,
+     "only_ll_bic_covers": 940,
+     "same_estimate": 2060,
+     "table_has_a_boundary_model": 975
+    }
+   },
+   "n_actions": 200
+  },
+  "l1_hides_from_trace": {
+   "estimators": {
+    "ll_bic@trace+proxy+env": {
+     "bias": 0.12,
+     "coverage": 0.934,
+     "coverage_mcse": 0.0045,
+     "finite_points": 3000,
+     "mean_width": 10.73,
+     "rmse": 3.36,
+     "unbounded_rate": 0.0
+    },
+    "ll_bic_extended@trace+proxy+env": {
+     "bias": 0.12,
+     "coverage": 0.934,
+     "coverage_mcse": 0.0045,
+     "finite_points": 3000,
+     "mean_width": 10.73,
+     "rmse": 3.36,
+     "unbounded_rate": 0.0
+    },
+    "ll_independence@trace+proxy+env": {
+     "bias": 0.08,
+     "coverage": 0.9467,
+     "coverage_mcse": 0.0041,
+     "finite_points": 3000,
+     "mean_width": 10.59,
+     "rmse": 3.0,
+     "unbounded_rate": 0.0
+    }
+   },
+   "first_500": {
+    "ll_bic@trace+proxy+env": {
+     "bias": 0.29,
+     "coverage": 0.926,
+     "coverage_mcse": 0.0117,
+     "finite_points": 500,
+     "mean_width": 10.78,
+     "rmse": 3.24,
+     "unbounded_rate": 0.0
+    },
+    "ll_bic_extended@trace+proxy+env": {
+     "bias": 0.29,
+     "coverage": 0.926,
+     "coverage_mcse": 0.0117,
+     "finite_points": 500,
+     "mean_width": 10.78,
+     "rmse": 3.24,
+     "unbounded_rate": 0.0
+    },
+    "ll_independence@trace+proxy+env": {
+     "bias": 0.28,
+     "coverage": 0.95,
+     "coverage_mcse": 0.0097,
+     "finite_points": 500,
+     "mean_width": 10.7,
+     "rmse": 2.89,
+     "unbounded_rate": 0.0
+    }
+   },
+   "level": "L1",
+   "ll_bic_against_extended": {
+    "trace+proxy+env": {
+     "both_cover": 2802,
+     "extended_unbounded": 0,
+     "ll_bic_unbounded": 0,
+     "neither_covers": 198,
+     "only_extended_covers": 0,
+     "only_ll_bic_covers": 0,
+     "same_estimate": 3000,
+     "table_has_a_boundary_model": 0
+    }
+   },
+   "n_actions": 200
+  },
+  "l2_bypasses_proxy": {
+   "estimators": {
+    "ll_bic@trace+proxy+env": {
+     "bias": 0.31,
+     "coverage": 0.9087,
+     "coverage_mcse": 0.0053,
+     "finite_points": 3000,
+     "mean_width": 22.05,
+     "rmse": 7.46,
+     "unbounded_rate": 0.0
+    },
+    "ll_bic_extended@trace+proxy+env": {
+     "bias": 0.31,
+     "coverage": 0.9087,
+     "coverage_mcse": 0.0053,
+     "finite_points": 3000,
+     "mean_width": 22.05,
+     "rmse": 7.46,
+     "unbounded_rate": 0.0
+    },
+    "ll_independence@trace+proxy+env": {
+     "bias": -8.34,
+     "coverage": 0.3367,
+     "coverage_mcse": 0.0086,
+     "finite_points": 3000,
+     "mean_width": 10.7,
+     "rmse": 9.37,
+     "unbounded_rate": 0.0
+    }
+   },
+   "first_500": {
+    "ll_bic@trace+proxy+env": {
+     "bias": 0.71,
+     "coverage": 0.882,
+     "coverage_mcse": 0.0144,
+     "finite_points": 500,
+     "mean_width": 23.04,
+     "rmse": 8.79,
+     "unbounded_rate": 0.0
+    },
+    "ll_bic_extended@trace+proxy+env": {
+     "bias": 0.71,
+     "coverage": 0.882,
+     "coverage_mcse": 0.0144,
+     "finite_points": 500,
+     "mean_width": 23.04,
+     "rmse": 8.79,
+     "unbounded_rate": 0.0
+    },
+    "ll_independence@trace+proxy+env": {
+     "bias": -8.13,
+     "coverage": 0.338,
+     "coverage_mcse": 0.0212,
+     "finite_points": 500,
+     "mean_width": 10.76,
+     "rmse": 9.24,
+     "unbounded_rate": 0.0
+    }
+   },
+   "level": "L2",
+   "ll_bic_against_extended": {
+    "trace+proxy+env": {
+     "both_cover": 2726,
+     "extended_unbounded": 0,
+     "ll_bic_unbounded": 0,
+     "neither_covers": 274,
+     "only_extended_covers": 0,
+     "only_ll_bic_covers": 0,
+     "same_estimate": 3000,
+     "table_has_a_boundary_model": 3
+    }
+   },
+   "n_actions": 200
+  },
+  "l2_env_blind": {
+   "estimators": {
+    "ll_bic@trace+proxy+env": {
+     "bias": -22.7,
+     "coverage": 0.0253,
+     "coverage_mcse": 0.0029,
+     "finite_points": 3000,
+     "mean_width": 10.21,
+     "rmse": 23.57,
+     "unbounded_rate": 0.0
+    },
+    "ll_bic_extended@trace+proxy+env": {
+     "bias": -22.7,
+     "coverage": 0.0253,
+     "coverage_mcse": 0.0029,
+     "finite_points": 3000,
+     "mean_width": 10.21,
+     "rmse": 23.57,
+     "unbounded_rate": 0.0
+    },
+    "ll_independence@trace+proxy+env": {
+     "bias": -24.01,
+     "coverage": 0.0003,
+     "coverage_mcse": 0.0003,
+     "finite_points": 3000,
+     "mean_width": 7.7,
+     "rmse": 24.56,
+     "unbounded_rate": 0.0
+    }
+   },
+   "first_500": {
+    "ll_bic@trace+proxy+env": {
+     "bias": -23.15,
+     "coverage": 0.018,
+     "coverage_mcse": 0.0059,
+     "finite_points": 500,
+     "mean_width": 9.57,
+     "rmse": 23.83,
+     "unbounded_rate": 0.0
+    },
+    "ll_bic_extended@trace+proxy+env": {
+     "bias": -23.15,
+     "coverage": 0.018,
+     "coverage_mcse": 0.0059,
+     "finite_points": 500,
+     "mean_width": 9.57,
+     "rmse": 23.83,
+     "unbounded_rate": 0.0
+    },
+    "ll_independence@trace+proxy+env": {
+     "bias": -24.31,
+     "coverage": 0.0,
+     "coverage_mcse": 0.0,
+     "finite_points": 500,
+     "mean_width": 7.68,
+     "rmse": 24.77,
+     "unbounded_rate": 0.0
+    }
+   },
+   "level": "L2",
+   "ll_bic_against_extended": {
+    "trace+proxy+env": {
+     "both_cover": 76,
+     "extended_unbounded": 0,
+     "ll_bic_unbounded": 0,
+     "neither_covers": 2924,
+     "only_extended_covers": 0,
+     "only_ll_bic_covers": 0,
+     "same_estimate": 3000,
+     "table_has_a_boundary_model": 1
+    }
+   },
+   "n_actions": 200
+  }
+ },
+ "seed": 2026
+}
