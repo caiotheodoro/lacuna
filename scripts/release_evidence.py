@@ -88,7 +88,7 @@ left out without being said. A run that stopped is taken up: the clone reproduct
 its own `--resume`, the other two from their start. A note of another tree is never
 written over: `--new` moves it aside.
 
-A call that stopped, and what is seen of it (D239). `run` is stopped in three ways. A
+A call that stopped, and what is seen of it (D240). `run` is stopped in three ways. A
 Ctrl-C reaches this script and the attempt is written `stopped`. A signal that ends the
 script (a session that was closed, a kill) writes nothing: the attempt stays `running`
 in the note with the id of the process that began it, and it is known to have stopped

@@ -708,10 +708,10 @@ during which HEAD moved or the working copy changed is of no commit and is not k
 ended. A note of a tree with other files is never used and never written over; `--new`
 moves it aside. A holder made again has the same files, so the note stays.
 
-**What is seen of a call that stopped (D239).** A Ctrl-C is written into the note as
+**What is seen of a call that stopped (D240).** A Ctrl-C is written into the note as
 `stopped`. A script that was itself ended (a closed session, a kill) writes nothing: the
 attempt stays `running` with the id of the process that began it, and is known to have
-stopped by that process being gone. Until D239 the note was shown by nothing but the
+stopped by that process being gone. Until D240 the note was shown by nothing but the
 next `run`. `plan` now prints every attempt in it, reading the file and writing nothing;
 it no longer asks for a kind whose last attempt ended at this tree; `run` refuses to take
 up an attempt whose process is alive; and `collect` says of each record it copies how

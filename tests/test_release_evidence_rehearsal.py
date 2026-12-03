@@ -1,4 +1,4 @@
-"""The whole order of a release walked once on a toy repository, step by step (D239).
+"""The whole order of a release walked once on a toy repository, step by step (D240).
 
 `docs/EVIDENCE-ORDER-RUNBOOK.md` lists the steps an integration takes from the last commit
 of work to the note of the run at the tip: the first holder, the three runs, the commit of
@@ -357,7 +357,7 @@ def test_the_page_names_each_thing_plan_prints_of_an_attempt_in_the_scripts_word
     assert "`began ... and did not end: process N is gone and wrote no end`" in text
     assert lines["alive"] == f"k attempt 1: running in process {os.getppid()} since T"
     assert "`running in process N since ...`" in text
-    # An attempt of a note written before D239 has no process id: it is not called alive.
+    # An attempt of a note written before D240 has no process id: it is not called alive.
     old = ev.attempt_line("k", {"n": 1, "state": "running", "started_utc": "T"})
     assert "process not noted is gone" in old
 
