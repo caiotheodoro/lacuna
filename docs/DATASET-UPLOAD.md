@@ -22,7 +22,7 @@ Builds made again elsewhere (`--repeat`), each two builds of one tree:
 
 | record | Python | system | `datasets` | its two builds agree | validator checks failed | is the recorded build |
 |---|---|---|---|---|---|---|
-| none | | | | | | |
+| `tests/fixtures/dataset_upload/repeats/py312-clone.json` | 3.12.16 | Linux x86_64 | 5.1.0 | yes | none | yes |
 
 A repeat is one build environment more, on the same machine unless its record says
 otherwise. It does not run the dataset tests.

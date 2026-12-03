@@ -11,7 +11,17 @@
    "upload": "nothing was uploaded and no repository was created or read on the Hub"
   },
   "this_tree_builds_it": true,
-  "repeats": []
+  "repeats": [
+   {
+    "file": "tests/fixtures/dataset_upload/repeats/py312-clone.json",
+    "python": "3.12.16",
+    "system": "Linux x86_64",
+    "datasets": "5.1.0",
+    "two_builds_agree_byte_for_byte": true,
+    "validator_checks_failed": [],
+    "is_the_recorded_build": true
+   }
+  ]
  },
  "hub": {
   "source": "artifacts/release/rehearsal.json, hub, as it was when this was copied",
