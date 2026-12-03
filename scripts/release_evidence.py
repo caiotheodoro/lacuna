@@ -88,6 +88,21 @@ left out without being said. A run that stopped is taken up: the clone reproduct
 its own `--resume`, the other two from their start. A note of another tree is never
 written over: `--new` moves it aside.
 
+A call that stopped, and what is seen of it (D240). `run` is stopped in three ways. A
+Ctrl-C reaches this script and the attempt is written `stopped`. A signal that ends the
+script (a session that was closed, a kill) writes nothing: the attempt stays `running`
+in the note with the id of the process that began it, and it is known to have stopped
+by that process being gone. A run that ended with HEAD moved, or with a partial report,
+is `stopped` with the reason. In all three the attempt is taken up by the next `run`,
+which adds a time to `taken_up_utc`; an attempt whose process is alive is not taken up,
+since two runs would write the same clone. None of this was shown by anything but the
+next `run`: `plan` now prints every attempt in the note (`note_lines`, reading the file
+and writing nothing), `collect` says of a record it copies how many times its attempt
+stopped, and names an attempt that began after it and did not end. A record of a rig
+run or of the dataset profile does not say that its attempt was started more than
+once; the note is the only place that does, so it is to be said where the record is
+registered.
+
 Not done by this script: the registration of a record (the generated tables of
 docs/REPRODUCE.md, the names in tests/test_repro_record.py, the entry in
 docs/DECISIONS.md), which a person or an assistant writes between `collect` and `commit`;
@@ -101,6 +116,7 @@ import argparse
 import functools
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -719,6 +735,75 @@ class Ledger:
         return bool(f) and Path(f).is_file() and _sha256(Path(f)) == attempt.get("sha256")
 
 
+def _alive(pid: object) -> bool:
+    return isinstance(pid, int) and not isinstance(pid, bool) and pid > 0 and rh._alive(pid)
+
+
+def attempt_line(kind: str, a: dict) -> str:
+    """One attempt of the note in one line: what it is now and every time it stopped."""
+    stops = a.get("stops") or []
+    if a["state"] == "ended":
+        now = f"ended, exit {a.get('returncode')}, {a.get('verdict')}"
+    elif a["state"] == "running" and _alive(a.get("pid")):
+        now = f"running in process {a['pid']} since {a.get('started_utc')}"
+    elif a["state"] == "running":
+        now = (
+            f"began {a.get('started_utc')} and did not end: process {a.get('pid', 'not noted')} "
+            f"is gone and wrote no end. `run {kind}` takes it up"
+        )
+    else:
+        now = f"stopped ({a.get('why') or (stops[-1]['why'] if stops else 'no reason noted')}). "
+        now += f"`run {kind}` takes it up"
+    taken = len(a.get("taken_up_utc") or [])
+    more = f"; stopped and taken up {taken} time(s)" if taken else ""
+    return f"{kind} attempt {a['n']}: {now}{more}"
+
+
+def _note_of_this_tree(repo: Path) -> dict | None:
+    """The note of the runs if it is of HEAD's files; never made, never changed."""
+    path = ledger_path(repo)
+    try:
+        body = json.loads(path.read_text()) if path.exists() else None
+    except json.JSONDecodeError:
+        return None
+    if not body or body.get("schema") != SCHEMA or body.get("content_sha256") != tree_digest(repo):
+        return None
+    return body
+
+
+def ended_in_note(repo: Path) -> dict[str, dict]:
+    """For each kind whose last attempt at this tree ended: that attempt."""
+    body = _note_of_this_tree(repo) or {}
+    last = {k: (v.get("attempts") or [None])[-1] for k, v in (body.get("kinds") or {}).items()}
+    return {k: a for k, a in last.items() if a and a["state"] == "ended"}
+
+
+def note_lines(repo: Path) -> list[str]:
+    """What the note of the runs holds, attempt by attempt. Reads one file, writes nothing.
+
+    The note is in the git directory, so nothing in the working copy or in `status`
+    shows a run that stopped. Without this the only sign of one was the next `run`."""
+    path = ledger_path(repo)
+    if not path.exists():
+        return []
+    try:
+        body = json.loads(path.read_text())
+    except json.JSONDecodeError:
+        return [f"evidence: the note of the runs ({path.name}) is not JSON and is not read"]
+    if body.get("schema") != SCHEMA or body.get("content_sha256") != tree_digest(repo):
+        return [
+            f"evidence: the note of the runs is of {str(body.get('commit'))[:12]}, whose files "
+            "are not HEAD's: nothing of it is used (`run KIND --new` moves it aside)"
+        ]
+    lines = [f"evidence: the note of the runs at this tree (began {body.get('started_utc')}):"]
+    for kind in RUNNABLE:
+        for a in (body.get("kinds") or {}).get(kind, {}).get("attempts", []):
+            lines.append(f"evidence:   {attempt_line(kind, a)}")
+    if len(lines) == 1:
+        lines.append("evidence:   no attempt")
+    return lines
+
+
 def command(kind: str, out: Path, scratch: Path, n: int, with_dataset: bool = False) -> list[str]:
     """The command of one run. Every path it writes is under `scratch`, outside the tree.
 
@@ -804,6 +889,19 @@ def run(
         return 0 if last.get("passed") else 1
     if last and last["state"] != "ended":
         attempt = last
+        pid = attempt.get("pid")
+        if attempt["state"] == "running" and _alive(pid) and pid != os.getpid():
+            say(
+                f"evidence: attempt {attempt['n']} of {kind} is being run by process {pid} "
+                f"(since {attempt.get('started_utc')}): two runs would write the same files. "
+                "It is taken up when that process is gone."
+            )
+            return 2
+        if attempt["state"] == "running" and not dry_run:
+            # The process that began it ended without a word (a signal, a closed session).
+            attempt.setdefault("stops", []).append(
+                {"seen_utc": _utc(), "why": f"process {pid} was gone and had written no end"}
+            )
         attempt["taken_up_utc"] = attempt.get("taken_up_utc", []) + [_utc()]
         say(f"evidence: taking up attempt {attempt['n']} of {kind}, which did not end")
     else:
@@ -830,12 +928,14 @@ def run(
         return 0
     ledger.scratch.mkdir(parents=True, exist_ok=True)
     attempt["state"] = "running"
+    attempt["pid"] = os.getpid()
     ledger.save()
     runner = runner or (lambda c, cwd: subprocess.run(c, cwd=cwd).returncode)
     try:
         code = runner(cmd, repo)
     except KeyboardInterrupt:
         attempt["state"] = "stopped"
+        attempt.setdefault("stops", []).append({"seen_utc": _utc(), "why": "interrupted"})
         ledger.save()
         say(f"evidence: {kind} stopped; `run {kind}` takes it up")
         return 3
@@ -844,11 +944,15 @@ def run(
     if rh.head_of(repo) != head or dirty(repo):
         attempt["state"] = "stopped"
         attempt["why"] = "HEAD moved or the working copy changed while it ran"
+        attempt.setdefault("stops", []).append({"seen_utc": _utc(), "why": attempt["why"]})
         ledger.save()
         say(f"evidence: {attempt['why']}: the run is of no one commit and is not kept as ended")
         return 3
     if out.with_name(out.name + ".partial").exists() and not out.exists():
         attempt["state"] = "stopped"
+        attempt.setdefault("stops", []).append(
+            {"seen_utc": _utc(), "why": f"exit {code} with a partial report"}
+        )
         ledger.save()
         say(
             f"evidence: {kind} left a partial report, which is never a pass; "
@@ -896,11 +1000,13 @@ def collect(
     """
     ledger = Ledger.open(repo)
     short = _git(repo, "rev-parse", "--short=7", ledger.body["commit"]).strip()
-    copied, left, pending = [], [], []
+    copied, left, pending, unfinished = [], [], [], []
     for kind in RUNNABLE:
         ended = [a for a in ledger.attempts(kind) if a["state"] == "ended"]
         if not ended or ledger.attempts(kind)[-1]["state"] != "ended":
             pending.append(kind)
+        if ended and ledger.attempts(kind)[-1]["state"] != "ended":
+            unfinished.append(attempt_line(kind, ledger.attempts(kind)[-1]))
         for a in ended[:-1]:
             left.append(
                 f"{kind} attempt {a['n']} (exit {a['returncode']}, {a['verdict']}): {a.get('file')}"
@@ -925,14 +1031,31 @@ def collect(
         shutil.copyfile(a["file"], dest)
         copied.append(str(dest.relative_to(repo)))
         say(f"evidence: {dest.relative_to(repo)} is attempt {a['n']} of {kind}: {a['verdict']}")
+        if a.get("taken_up_utc"):
+            whys = "; ".join(s["why"] for s in a.get("stops") or []) or "no reason noted"
+            say(
+                f"evidence: attempt {a['n']} of {kind} stopped and was taken up "
+                f"{len(a['taken_up_utc'])} time(s) before it ended ({whys}). "
+                + (
+                    "The report says which steps were not run again."
+                    if kind == "repro-fresh"
+                    else "It was run again from its start, and the record does not say so."
+                )
+                + " To be said where the record is registered."
+            )
     for line in left:
         say(f"evidence: not copied, and to be said where the record is registered: {line}")
+    for line in unfinished:
+        say(f"evidence: began after the record that was copied, and did not end: {line}")
     report = status(repo) if pending else None
     not_run = []
     for kind in pending:
         on = [] if ledger.attempts(kind) or kind in require_run else stands_on(repo, kind, report)
         if not on:
-            say(f"evidence: {kind} has no attempt that ended: `run {kind}`")
+            if any(line.startswith(f"{kind} attempt") for line in unfinished):
+                say(f"evidence: the last attempt of {kind} did not end: `run {kind}`")
+            else:
+                say(f"evidence: {kind} has no attempt that ended: `run {kind}`")
             continue
         not_run.append(kind)
         say(
@@ -1046,18 +1169,76 @@ def plan_lines(repo: Path) -> list[str]:
             "commit the work first"
         )
     if here["stage"] == "runs":
-        pending = here["status"]["missing"]
-        lines.append(f"evidence: to run here: {', '.join(pending)}")
+        pending, ended = here["status"]["missing"], ended_in_note(repo)
+        for k in pending:
+            if k in ended:
+                a = ended[k]
+                lines.append(
+                    f"evidence: {k} ended at this tree (attempt {a['n']}, exit "
+                    f"{a.get('returncode')}, {a.get('verdict')}): "
+                    + (
+                        "`collect` copies it; it is run again only with --again"
+                        if a.get("passed")
+                        else f"it did not pass, and `run {k} --again` is another attempt"
+                    )
+                )
+        pending = [k for k in pending if k not in ended]
+        lines.append(
+            f"evidence: to run here: {', '.join(pending)}"
+            if pending
+            else "evidence: to run here: nothing; every kind asked for has an attempt that ended"
+        )
         lines += [
             f"evidence:   uv run python scripts/release_evidence.py run {k}"
             for k in pending
             if k in RUNNABLE
         ]
         lines.append("evidence:   uv run python scripts/release_evidence.py collect")
+    lines += note_lines(repo)
     for why in here["status"]["observation_problems"]:
         lines.append(f"evidence: an observation on top of the holder does not check: {why}")
     if here["stage"] == "final":
         lines.append("evidence: every kind asked for has a record that holds here and passed")
+        lines += last_link_lines(repo)
+    return lines
+
+
+def last_link_lines(repo: Path) -> list[str]:
+    """At a holder: what the tree can and cannot hold of the hosted run at this commit.
+
+    The words are scripts/post_holder_chain.py's (D217), read from git and from the notes
+    of this clone; no host is asked. They are here because the order ends at a commit
+    that is sent, and what follows a send (a record on top, then a note) is not a step
+    of the order and was named nowhere in `plan`."""
+    import post_holder_chain as pc
+
+    try:
+        report = pc.chains(repo)
+    except (pc.ChainError, phr.ObservationError, rh.HolderError) as e:
+        return [f"evidence: the chain on top of the release commit was not read: {e}"]
+    on = [c for c in report["chains"] if c.get("head_is_on_it") and c.get("links")]
+    lines = []
+    for c in on:
+        last = c["links"][-1]
+        at = last["commit"][:12]
+        recorded = sum(1 for link in c["links"] if link["state"] == "recorded")
+        lines.append(
+            f"evidence: after a send: {len(c['links'])} commit(s) release "
+            f"{c['release_commit'][:12]}, the hosted run of {recorded} recorded in this tree"
+        )
+        if last["state"] == "noted":
+            lines.append(
+                f"evidence:   the run at {at} (the last link) is held by a note of this clone "
+                f"(run {last['note']['run']}, {last['note']['conclusion']}), not by the tree: "
+                "`make post-holder-notes-status`; it is carried after the next commit of work"
+            )
+        else:
+            lines.append(
+                f"evidence:   the run at {at} (the last link) is in no file of this tree and "
+                "cannot be. Once it has ended on the host: `make post-holder-record RUN=<id>` "
+                "puts it on top (the tip is a holder still, and that commit is the new last "
+                "link), or `make post-holder-note RUN=<id>` keeps it with no commit"
+            )
     return lines
 
 
