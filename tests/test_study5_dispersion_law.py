@@ -184,7 +184,7 @@ def test_one_runs_law_is_the_artifacts(art, confirm, pools):
 
 
 def test_the_page_does_not_say_one_plans_mean_square_is_exactly_one():
-    """Until D239 the page said that with flags in no order related to time every `rho_j`
+    """Until D245 the page said that with flags in no order related to time every `rho_j`
     is `-1 / (N - 1)` and the mean square "exactly 1". That is the average over orders; in
     one order the mean square is not 1. Every order of 3 flags among 7, a burst of 3."""
     import itertools

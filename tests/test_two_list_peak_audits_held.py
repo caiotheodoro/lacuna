@@ -1,5 +1,5 @@
 """scripts/two_list_peak_audits_held.py: D233 and D234 held to each other and to a third
-reading that uses neither audit's code (D239)."""
+reading that uses neither audit's code (D245)."""
 
 from __future__ import annotations
 

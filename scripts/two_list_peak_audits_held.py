@@ -1,6 +1,6 @@
 """The two audits of D183's listing (D233, D234) held to each other and to a third reading.
 
-Post hoc (D239): not registered, no criterion, written knowing every result; no verdict
+Post hoc (D245): not registered, no criterion, written knowing every result; no verdict
 depends on it. Written by an AI assistant; the owner has not read it. It edits no record,
 script or page it is about.
 
@@ -54,7 +54,7 @@ PAGE = ROOT / "docs" / "TWO-LIST-PEAK-AUDITS-HELD.md"
 D183 = ROOT / "artifacts" / "robustness" / "two-list-exact-coverage.json"
 D233 = ROOT / "artifacts" / "robustness" / "two-list-exact-peak-audit.json"
 D234 = ROOT / "artifacts" / "robustness" / "two-list-profile-peak-audit.json"
-DECISION = "D239"
+DECISION = "D245"
 PINNED = (D183, D233, D234, ROOT / "src" / "lacuna" / "estimators" / "loglinear.py")
 
 LARGEST = 100  # the record on file; the audits list counts to 400 (`--largest 400`, not run)
