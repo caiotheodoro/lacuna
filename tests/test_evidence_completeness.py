@@ -513,14 +513,14 @@ def test_the_command_exits_on_what_is_asked_for(capsys):
     assert json.loads(capsys.readouterr().out)["schema"] == ec.SCHEMA
 
 
-# The dataset step exactly, two runs beside one another, and the load (D249) ----------------
+# The dataset step exactly, two runs beside one another, and the load (D253) ----------------
 
 LISTING = {"README.md": {}, "runs.jsonl": {}}
 DATASET = {"files": 2, "digest_without_card": "d" * 64, "listing": LISTING}
 
 
 def _exact_fresh(commit: str, seconds: float = 10.0, **reading) -> dict:
-    """A report as the script writes it since D249, of a clone that built DATASET."""
+    """A report as the script writes it since D253, of a clone that built DATASET."""
     body = json.loads(_fresh(commit, dataset=True))
     for i, s in enumerate(body["steps"]):
         s |= {"seconds": seconds + i, "exit_status": 0}
@@ -604,7 +604,7 @@ def test_a_report_made_before_the_reading_was_kept_ran_the_step_and_is_not_exact
     r = ec.report(repo, o["H2"])
     assert r["claims"]["clone-dataset-step"]["true"]
     assert not r["claims"]["clone-dataset-exact"]["true"]
-    assert "made before D249" in r["claims"]["clone-dataset-exact"]["why"]
+    assert "made before D253" in r["claims"]["clone-dataset-exact"]["why"]
     # And such a report says nothing of the load: it is not read as quiet.
     assert not r["claims"]["load-disclosed"]["true"] and not r["claims"]["quiet-start"]["true"]
     assert "the report says nothing of it" in "\n".join(ec.lines(r))
@@ -691,11 +691,11 @@ def test_a_report_whose_system_gave_no_load_is_disclosed_as_untold_and_not_as_qu
     assert r["claims"]["quiet-start"]["why"].startswith("not told")
 
 
-# The note of the runs: what is said, quiet, the dataset step, and the repeats (D249) ------
+# The note of the runs: what is said, quiet, the dataset step, and the repeats (D253) ------
 
 
 def _measured(repo: Path, wrote: list, seconds: list[float]):
-    """A stand-in for the clone that writes a report as D249's script does."""
+    """A stand-in for the clone that writes a report as D253's script does."""
 
     def run(cmd: list[str], cwd: Path) -> int:
         wrote.append(cmd)

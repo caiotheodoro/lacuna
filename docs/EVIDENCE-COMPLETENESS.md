@@ -22,12 +22,12 @@ that would make a false one true. `--require a,b` exits 1 unless each named is t
 | `held` | the status of D202 exits 0 | nothing: it is that status |
 | `exact` | the strongest record of every kind is `exact` or `same-content` | the runs saw every file of the commit's content |
 | `clone-dataset-step` | a report of a clone that holds and passed ran `dataset`, and the step passed | a clone with nothing but the committed tree built `dataset/` and passed the publisher's dry run |
-| `clone-dataset-exact` | such a report holds what the step printed and built (D249), every check of the publisher's dry run in the clone passed, the card names the report's commit, and the files built are the manifest's by name and, without the card, by hash | the dataset built from the committed tree alone is the dataset the release names, and not only a command that ended with status 0 |
+| `clone-dataset-exact` | such a report holds what the step printed and built (D253), every check of the publisher's dry run in the clone passed, the card names the report's commit, and the files built are the manifest's by name and, without the card, by hash | the dataset built from the committed tree alone is the dataset the release names, and not only a command that ended with status 0 |
 | `dataset-dry-run` | the holder's rehearsal holds a dry run of the publisher that would upload, of the commit the holder releases | the build and the dry run were made of the released commit, in a worktree of it |
 | `hosted-at-holder` | a hosted run of `validate.yml` on file concluded `success` and is of a commit with this content | `make validate` passed on a machine that is not the one the records were made on |
 | `repeated` | every kind has two records in its strongest class | a run that passed, passed again |
-| `repeated-agree` | two or more reports of a clone in the strongest class name one commit, were asked for the same steps, are not copies, and hold the same results (`scripts/repro_repeat.py`, D249) | the second run did not only pass: it gave the counts, the cells and the dataset the first gave |
-| `load-disclosed` | every report of a clone in the strongest class holds the load averages read before its first step (D249) | the report says what the machine was doing when it began; one made before D249 says nothing, and is not read as quiet |
+| `repeated-agree` | two or more reports of a clone in the strongest class name one commit, were asked for the same steps, are not copies, and hold the same results (`scripts/repro_repeat.py`, D253) | the second run did not only pass: it gave the counts, the cells and the dataset the first gave |
+| `load-disclosed` | every report of a clone in the strongest class holds the load averages read before its first step (D253) | the report says what the machine was doing when it began; one made before D253 says nothing, and is not read as quiet |
 | `quiet-start` | every such report was quiet at the start by the rule in `scripts/fresh_clone_repro.py` | the seconds are of a machine that was doing little else, and no time limit was met for the load |
 
 ## `exact` and `evidence-only`
@@ -87,9 +87,9 @@ asks the clone for every step it has. A run that stopped is taken up with the st
 was started with, whichever flag is given the second time: a step is not added to a run
 that began without it.
 
-## The `dataset` step, exactly (D249)
+## The `dataset` step, exactly (D253)
 
-`clone-dataset-step` is read from one word of the report: the step's status. Until D249
+`clone-dataset-step` is read from one word of the report: the step's status. Until D253
 a report kept the last fifteen lines the step printed, which are the end of the file
 listing and the words `Dry run. Nothing uploaded`: the line of the dataset tests and the
 lines of the validator are above them and were not kept. So a report could show that
@@ -106,13 +106,13 @@ the commit of the report, the files listed are the manifest's, and the hash with
 card is the manifest's `digest_without_card`. The card is left out of the hash because
 it names the commit that built it, and the manifest's build is of the commit the holder
 releases, which is the report's parent at best. When the claim is false the command
-prints each reason. A report made before D249 has no reading, and that is the reason
+prints each reason. A report made before D253 has no reading, and that is the reason
 printed; it cannot be given one afterwards.
 
 `make release-evidence-collect RELEASE_EVIDENCE_ARGS=--require-dataset-step` exits 1
 when the report it copies was not asked for the step, or ran it and did not pass.
 
-## Two runs, set beside one another (D249)
+## Two runs, set beside one another (D253)
 
 `repeated` counts records. `make repro-repeat FILES="A B"` (`scripts/repro_repeat.py`)
 reads two or more reports of one commit and says, apart: the results that are the same
@@ -127,7 +127,7 @@ RELEASE_EVIDENCE_ARGS=--repeats` copies every attempt of the clone that ended an
 passed, not the last alone, and prints the comparison; an attempt that did not pass is
 named as before, and `make evidence-out-of-tree` counts it against `repeated` (D230).
 
-## The load, and what is said of the machine (D249)
+## The load, and what is said of the machine (D253)
 
 The runs at the first holder of the twelfth wave were started beside `make validate`
 and one another (D248). The entry of the log said so; the report did not, and could
@@ -216,7 +216,7 @@ script.
 repro-fresh: evidence-only, of a729ad9349d9; 1 record(s) in that class, 1 that hold and passed in all; Linux x86_64, Python 3.15.2
   not seen by the run: 4 record(s), 3 document(s) (docs/CI-RUNS.md, docs/DECISIONS.md, docs/REPRODUCE.md), 2 file(s) of code (tests/test_repro_record.py, tests/test_repro_runs.py)
   tests/fixtures/repro/fresh_clone_lanes_a729ad9.json: 11 steps, not asked for: dataset; repro-headline ended `envelope`
-    load: the report says nothing of it (before D249)
+    load: the report says nothing of it (before D253)
 rig-smoke: evidence-only, of a729ad9349d9; 1 record(s) in that class, 4 that hold and passed in all; Linux x86_64
   not seen by the run: 4 record(s), 3 document(s) (docs/CI-RUNS.md, docs/DECISIONS.md, docs/REPRODUCE.md), 2 file(s) of code (tests/test_repro_record.py, tests/test_repro_runs.py)
 dataset-profile: evidence-only, of a729ad9; 1 record(s) in that class, 1 that hold and passed in all; Linux x86_64, Python 3.15.2
@@ -245,22 +245,22 @@ no  load-disclosed: no reading of the load in: fresh_clone_lanes_a729ad9.json
 no  quiet-start: not told: fresh_clone_lanes_a729ad9.json hold no reading that the rule can be asked of
 for exact: not to be had in the tree (D202). Out of the tree: at the last holder, `uv run python scripts/fresh_clone_repro.py --lanes --report FILE` with FILE outside the clone, and the report named, with its SHA-256, in the integration's own report; `make evidence-out-of-tree FILES=FILE` reads it and writes that receipt (D230)
 for clone-dataset-step: at the first holder, `make release-evidence-run KIND=repro-fresh RELEASE_EVIDENCE_ARGS=--with-dataset` in place of the run without it (the dataset group needs the network)
-for clone-dataset-exact: the same run, made with this tree's scripts/fresh_clone_repro.py: its report holds what the step printed and built (D249). A report made before D249 cannot be made exact afterwards; `make release-evidence-collect RELEASE_EVIDENCE_ARGS=--require-dataset-step` exits 1 on a report without the step
+for clone-dataset-exact: the same run, made with this tree's scripts/fresh_clone_repro.py: its report holds what the step printed and built (D253). A report made before D253 cannot be made exact afterwards; `make release-evidence-collect RELEASE_EVIDENCE_ARGS=--require-dataset-step` exits 1 on a report without the step
 for repeated: a second report of the same holder, made again or on another machine (`uv run python scripts/fresh_clone_repro.py --ref <first holder> --lanes --report tests/fixtures/repro/fresh_clone_<name>_<short>.json`), in the same commit of evidence; `collect` copies one attempt of a kind and names the others, so the second file is added by hand and registered like the first; a report kept outside the tree is read with the records by `make evidence-out-of-tree` (D230)
 for repeated-agree: two attempts of repro-fresh that passed at the first holder (`make release-evidence-run KIND=repro-fresh RELEASE_EVIDENCE_ARGS="--with-dataset --again"` for the second), then `make release-evidence-collect RELEASE_EVIDENCE_ARGS=--repeats`, which copies both and prints the comparison; `make repro-repeat FILES="A B"` compares any two reports, in the tree or out
-for load-disclosed: a report made with this tree's scripts/fresh_clone_repro.py holds the readings; one made before D249 cannot be given them afterwards
+for load-disclosed: a report made with this tree's scripts/fresh_clone_repro.py holds the readings; one made before D253 cannot be given them afterwards
 for quiet-start: start the run on a machine doing nothing else: `RELEASE_EVIDENCE_ARGS=--require-quiet` starts nothing unless the one-minute load average is low enough, and writes no attempt. On a machine that is never quiet the claim stays false and is said, with `--disclose TEXT` for what else ran
 ```
 
 <!-- generated by scripts/evidence_completeness.py: end -->
 
-The claims of D249 (`clone-dataset-exact`, `repeated-agree`, `load-disclosed`,
+The claims of D253 (`clone-dataset-exact`, `repeated-agree`, `load-disclosed`,
 `quiet-start`) are all false at that tip, and the block says why: its one report was
 made before the script wrote a reading of the dataset step or of the load. They were
 shown true and false on toy repositories and with toy steps by the tests
 (`tests/test_repro_repeat.py`, `tests/test_evidence_completeness.py`,
 `tests/test_fresh_clone_repro.py`, `tests/test_release_evidence.py`), and on no run of
-this repository: the worker that wrote D249 made no clone of it.
+this repository: the worker that wrote D253 made no clone of it.
 
 This worker's branch made no run for this page: no clone, no rig, no dataset test. The
 order with `--with-dataset` has been run on a toy repository by the tests

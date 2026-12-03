@@ -31,7 +31,7 @@ of those apart, from the records, as CLAIMS: a name, true or false, and the reas
                        named, and the claim is false (D230;
                        scripts/evidence_out_of_tree.py reads a report kept outside).
   clone-dataset-step   a report of a clone that holds and passed ran `dataset`.
-  clone-dataset-exact  such a report also holds what the step printed and built (D249),
+  clone-dataset-exact  such a report also holds what the step printed and built (D253),
                        every check of the publisher's dry run in it passed, its card
                        names the commit the report names, and the dataset the clone
                        built is, file for file and by hash without the card, the one the
@@ -50,12 +50,12 @@ of those apart, from the records, as CLAIMS: a name, true or false, and the reas
   repeated-agree       two or more reports of a clone in the strongest class are of one
                        commit, were asked for the same steps, are not copies of one
                        another, and hold the same results (scripts/repro_repeat.py,
-                       D249). `repeated` counts; this reads. Of the report of a clone
+                       D253). `repeated` counts; this reads. Of the report of a clone
                        alone: the other two kinds have comparisons of their own
                        (`make rig-inputs-equal`, `make dataset-tests-profile-repeat`).
   load-disclosed       every report of a clone in the strongest class holds the load
-                       averages the machine gave before its first step (D249). A report
-                       made before D249 holds none, and is read as having said nothing
+                       averages the machine gave before its first step (D253). A report
+                       made before D253 holds none, and is read as having said nothing
                        of the load, never as quiet.
   quiet-start          every such report was quiet at the start by its own rule
                        (scripts/fresh_clone_repro.py, QUIET_START_LOAD_PER_CPU). False
@@ -161,7 +161,7 @@ NEXT = {
     "it (the dataset group needs the network)",
     "clone-dataset-exact": "the same run, made with this tree's "
     "scripts/fresh_clone_repro.py: its report holds what the step printed and built "
-    "(D249). A report made before D249 cannot be made exact afterwards; `make "
+    "(D253). A report made before D253 cannot be made exact afterwards; `make "
     "release-evidence-collect RELEASE_EVIDENCE_ARGS=--require-dataset-step` exits 1 on a "
     "report without the step",
     "dataset-dry-run": "`make release-holder` without `--no-dry-run`: the rehearsal "
@@ -174,7 +174,7 @@ NEXT = {
     "RELEASE_EVIDENCE_ARGS=--repeats`, which copies both and prints the comparison; "
     '`make repro-repeat FILES="A B"` compares any two reports, in the tree or out',
     "load-disclosed": "a report made with this tree's scripts/fresh_clone_repro.py "
-    "holds the readings; one made before D249 cannot be given them afterwards",
+    "holds the readings; one made before D253 cannot be given them afterwards",
     "quiet-start": "start the run on a machine doing nothing else: "
     "`RELEASE_EVIDENCE_ARGS=--require-quiet` starts nothing unless the one-minute load "
     "average is low enough, and writes no attempt. On a machine that is never quiet "
@@ -281,7 +281,7 @@ def fresh_scope(body: dict) -> dict:
 
 
 def load_scope(body: dict) -> dict | None:
-    """What a report says of the load, or None for one that says nothing (before D249)."""
+    """What a report says of the load, or None for one that says nothing (before D253)."""
     load = body.get("load")
     if not isinstance(load, dict) or not load.get("before"):
         return None
@@ -324,7 +324,7 @@ def dataset_exact_problems(body: dict, manifest: dict | None) -> list[str]:
         return [
             *found,
             "the report holds no reading of what the step printed and built (it was "
-            "made before D249)",
+            "made before D253)",
         ]
     for key, want, begins in DATASET_EXACT:
         got = str(reading.get(key) or "")
@@ -665,7 +665,7 @@ def lines(r: dict) -> list[str]:
             out.append(what)
             load = s.get("load")
             if load is None:
-                out.append("completeness:     load: the report says nothing of it (before D249)")
+                out.append("completeness:     load: the report says nothing of it (before D253)")
             else:
                 word = {True: "quiet", False: "not quiet", None: "not told"}[load["quiet_at_start"]]
                 most = (load.get("rule") or {}).get("quiet_start_load_1m_per_cpu_at_most")

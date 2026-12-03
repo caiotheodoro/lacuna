@@ -1,4 +1,4 @@
-"""Two reports of a clone set beside one another (scripts/repro_repeat.py, D249).
+"""Two reports of a clone set beside one another (scripts/repro_repeat.py, D253).
 
 Every report here is made in the test: no clone is run, and no report of this
 repository is compared, because the tree holds no two reports of one commit.
@@ -174,7 +174,7 @@ def test_two_reports_without_the_dataset_step_agree_on_nothing_about_it():
 
 
 def test_a_reading_one_report_alone_holds_is_absent_in_the_other_and_not_an_agreement():
-    """A report made before D249 has the step's status and no reading of it."""
+    """A report made before D253 has the step's status and no reading of it."""
     r = rr.compare([("old.json", _report(reading=False)), ("new.json", _report(20.0))])
     assert r["verdict"] == "agree" and r["dataset_reading_in"] == ["new.json"]
     absent = {a["result"]: a["absent_in"] for a in r["results_absent_in_some"]}

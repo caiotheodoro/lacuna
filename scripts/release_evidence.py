@@ -104,7 +104,7 @@ run or of the dataset profile does not say that its attempt was started more tha
 once; the note is the only place that does, so it is to be said where the record is
 registered.
 
-The load, and what else ran (D249). Every attempt notes the load averages and the
+The load, and what else ran (D253). Every attempt notes the load averages and the
 processors as it began and as it ended, and the other kinds whose attempts were being
 run by a live process when it began. For the report of a clone, which is the one record
 of the three that can carry it, each of those is handed to the clone as `--disclose`
@@ -1420,26 +1420,26 @@ def main(argv: list[str] | None = None) -> int:
         default=[],
         metavar="TEXT",
         help="what else the machine is doing, as said by the one who starts the run; "
-        "kept in the note, and in the report of a clone (D249)",
+        "kept in the note, and in the report of a clone (D253)",
     )
     r.add_argument(
         "--require-quiet",
         action="store_true",
         help="start nothing and write no attempt unless the machine is quiet by the "
-        "clone's rule (exit 4; D249)",
+        "clone's rule (exit 4; D253)",
     )
     c = sub.add_parser("collect")
     c.add_argument(
         "--require-dataset-step",
         action="store_true",
         help="exit 1 unless the report of a clone that is copied ran `dataset` and "
-        "passed it (D249)",
+        "passed it (D253)",
     )
     c.add_argument(
         "--repeats",
         action="store_true",
         help="also copy each earlier attempt of repro-fresh that ended and passed, and "
-        "print what scripts/repro_repeat.py says of them beside the last (D249)",
+        "print what scripts/repro_repeat.py says of them beside the last (D253)",
     )
     c.add_argument(
         "--require-run",

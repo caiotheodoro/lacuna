@@ -6,7 +6,7 @@ run established again, what it did not, and what differed between the machines.
 
 Reads the files named and nothing else: no git, no clone, no test, no network; writes
 nothing. FILE is a report `scripts/fresh_clone_repro.py --report` wrote, in the tree or
-outside it. D249.
+outside it. D253.
 
 `scripts/evidence_completeness.py` (D216) and `scripts/evidence_out_of_tree.py` (D230)
 count attempts: `repeated` is true when a kind has two records in its strongest class.
@@ -41,7 +41,7 @@ The verdict is one of
                   steps, are fewer than two, or one is not a report of a clone
 A step that neither report was asked for is said (`not asked for in any`): two reports
 without the `dataset` step agree on nothing about it. A result that only some reports
-hold (a report made before D249 has no reading of the dataset step or of the load) is
+hold (a report made before D253 has no reading of the dataset step or of the load) is
 said to be absent there, and is not a difference and not an agreement.
 
 What it does not show: that the reports are of two machines (none holds a name of
@@ -61,7 +61,7 @@ import sys
 from pathlib import Path
 
 SCHEMA = "lacuna-repro-repeat/1"
-DECISION = "D249"
+DECISION = "D253"
 MUTATIONS = "dataset mutation tests, run in shares: "
 COUNTED = ("failed", "errors", "error", "passed", "skipped")
 EXIT = {"agree": 0, "differ": 1, "one-attempt": 2, "not-comparable": 2}

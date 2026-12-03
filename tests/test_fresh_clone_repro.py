@@ -505,7 +505,7 @@ def test_a_state_of_another_commit_other_steps_or_a_changed_clone_is_not_resumed
         fc.reproduce(repo, "HEAD", steps, partial=partial, resume=True)
 
 
-# The reading of the dataset step, and the load (D249) -------------------------------------
+# The reading of the dataset step, and the load (D253) -------------------------------------
 
 DRY_RUN_LINES = """\
 2 passed in 0.31s
@@ -568,7 +568,7 @@ def test_the_dataset_step_keeps_what_it_printed_and_built_and_not_its_last_lines
     assert d["built_files"] == 2 and d["built_digest"] == rm.digest(built)
     assert d["built_digest_without_card"] == rm.digest({"runs.jsonl": built["runs.jsonl"]})
     assert d["built_digest_without_card"] != d["built_digest"]
-    # The lines the report kept before D249 hold neither the tests nor the validator.
+    # The lines the report kept before D253 hold neither the tests nor the validator.
     assert not any("TESTS:" in line or "[PASS]  " in line for line in step["output_tail"][-5:])
 
 

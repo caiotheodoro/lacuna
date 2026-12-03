@@ -80,7 +80,7 @@ The variables of DECLARED that are set where the run is started reach the clone 
 the rest of the environment, and the report records their values: they change how long
 the dataset tests may take, how many shares run them and which BLAS kernel is used.
 
-The `dataset` step's record gains `dataset` (D249): what the publisher's dry run printed,
+The `dataset` step's record gains `dataset` (D253): what the publisher's dry run printed,
 read by the reader the release rehearsal uses for its own dry run
 (`scripts/release_rehearsal.py`, `parse_dry_run`), the count the sharding tests printed,
 and the files of `dataset/` as the clone built them: how many, their hash, and their hash
@@ -89,7 +89,7 @@ exits 0 says the commands ended; this says what they ended on, so that a reader 
 the clone's build to the manifest of the release (`scripts/evidence_completeness.py`,
 `clone-dataset-exact`). It is read from the whole output, not from the last lines.
 
-`load` (D249) is what the machine said of itself: the processors, the load averages
+`load` (D253) is what the machine said of itself: the processors, the load averages
 before the first step and after the last, and for each step the one-minute average as
 it began and as it ended. `quiet_at_start` is the one judgement, by a rule fixed here
 (QUIET_START_LOAD_PER_CPU, the profiler's own): the one-minute average before the first
@@ -100,7 +100,7 @@ seconds and what a time limit does; it does not change what a step that passed
 established. `--require-quiet` starts nothing on such a machine (exit status 4, no
 clone, no report). `--disclose TEXT` writes what the one who starts the run says the
 machine was doing besides (`disclosed`): it is kept as said, no reading shows it, and it
-makes nothing true. A report made before D249 holds neither field, and is read as
+makes nothing true. A report made before D253 holds neither field, and is read as
 having said nothing of the load, never as quiet.
 
 Usage: uv run python scripts/fresh_clone_repro.py [--ref REF] [--steps a,b,..]
