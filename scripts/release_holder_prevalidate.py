@@ -13,7 +13,7 @@
 Sends nothing, pushes nothing, makes no tag and no branch, and has no code that could.
 It writes nothing in the working copy but the file `--out` names.
 
-What it is for (D239). A holder is the release commit plus artifacts/release/manifest.json
+What it is for (D246). A holder is the release commit plus artifacts/release/manifest.json
 and artifacts/release/rehearsal.json and no other change (D148). So a third committed
 file that holds a value copied out of those two is right until the next holder and wrong
 at it, and the holder cannot repair it: writing the third file again would be a change
@@ -87,7 +87,7 @@ import release_holder as rh  # noqa: E402
 import release_manifest as rm  # noqa: E402
 
 SCHEMA = "lacuna-release-holder-prevalidate/1"
-DECISION = "D239"
+DECISION = "D246"
 RECORD_PATHS = rm.RECORD_PATHS
 MANIFEST_PATH, REHEARSAL_PATH = RECORD_PATHS
 # A value shorter than this is not looked for in other files: a count or a word would be

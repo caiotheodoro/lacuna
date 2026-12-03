@@ -384,7 +384,7 @@ and `tests/test_release_manifest.py` and `tests/test_release_rehearsal.py`, with
 build and no network. Exit 1 unless all pass. It then prints, with the holder's and the
 release commit's ids in them, the steps that follow, and runs none:
 
-1. Before it is sent (D239, "Before the holder is sent" below): `make
+1. Before it is sent (D246, "Before the holder is sent" below): `make
    release-holder-sweep`, then `make validate`, both at the holder, in a clone that has
    the history and the tags. Validate is the exit condition. A holder that fails either
    is not sent.
@@ -408,16 +408,16 @@ release commit's ids in them, the steps that follow, and runs none:
 
 Publishing is not among them: `make release-runbook TAG=...` writes those commands.
 
-### Before the holder is sent (D239)
+### Before the holder is sent (D246)
 
 A holder may change the two records and nothing else. A third committed file that
 copies a value out of a record is therefore right until the next holder and wrong at
 it, and the holder cannot repair it. The commit of work passes `make validate`, the
 hour of `make release-holder` is spent, the holder's own three test files pass (they do
-not read the third file), and `make validate` fails at the holder. Before D239 the
+not read the third file), and `make validate` fails at the holder. Before D246 the
 steps printed after a holder sent it first and ran validate second, so the failure was
 found on the branch. The eleventh wave's tip had such a file: D227's record of the
-availability plans copied the rehearsal's read time of GitHub. D239 says which runs
+availability plans copied the rehearsal's read time of GitHub. D246 says which runs
 of these commands at that commit ended and which did not.
 
 Two commands, `scripts/release_holder_prevalidate.py`. Neither sends, tags or moves a

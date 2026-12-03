@@ -128,7 +128,7 @@ one of another commit, `--resume` is `make`.
 `verify` is for the holder once it exists, from this run or another: `holder_problems`,
 a working copy that is the commit, and the two records' tests, with no build and no
 network; then the steps that follow in order with the holder's ids in them
-(`make release-holder-sweep` and `make validate` at the holder before it is sent, D239;
+(`make release-holder-sweep` and `make validate` at the holder before it is sent, D246;
 send it; `make release-manifest-check`, `make release-drift`, the hosted run and its
 record). It runs none of those and has no code that could send.
 """
@@ -1112,7 +1112,7 @@ def after_steps(head: str, named: str, branch: str | None) -> list[str]:
         "The steps after the holder, in order. This script runs none of them.",
         f"  holder {head}",
         f"  release commit {named}",
-        "1. Before it is sent (D239). What the holder left stale (minutes), then the exit",
+        "1. Before it is sent (D246). What the holder left stale (minutes), then the exit",
         "   condition, both here, at the holder, in a clone with the history and the tags.",
         "   A holder that fails either is not sent: a holder may change the two records",
         "   alone, so the repair is a commit of work and the holder is made again.",

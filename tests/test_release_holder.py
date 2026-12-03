@@ -955,7 +955,7 @@ def test_verify_passes_at_a_holder_and_prints_the_steps_after_it_and_runs_none(t
     assert _everything(toy) == before
     assert f"holder {holder}" in said and f"release commit {work}" in said
     assert "this clone's own run made it" in said and "has no upstream" in said
-    # The holder is checked where it was made before it is sent (D239): the sweep of
+    # The holder is checked where it was made before it is sent (D246): the sweep of
     # what it left stale and the exit condition come before the push, and validate is
     # asked for once.
     order = [

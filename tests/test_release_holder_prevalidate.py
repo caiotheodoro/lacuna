@@ -1,4 +1,4 @@
-"""The questions asked of a holder before it is sent (scripts/release_holder_prevalidate.py, D239).
+"""The questions asked of a holder before it is sent (scripts/release_holder_prevalidate.py, D246).
 
 Every test but the last few runs on a toy repository made here: two records, a script
 that copies a read time out of one of them into a third file, a test that holds the
@@ -515,7 +515,7 @@ def _has(commit: str) -> bool:
 
 
 def test_a_record_on_file_holds_hashes_and_where_and_never_a_value():
-    # None is on file on the branch that wrote this (D239 says which runs ended); one
+    # None is on file on the branch that wrote this (D246 says which runs ended); one
     # written later with --out to tests/fixtures/release/ is held to this and the next.
     for path in RECORDS:
         record = json.loads(path.read_text())
