@@ -2,7 +2,6 @@
  "about": "Written by scripts/availability_owner_execution.py from committed files, with no network, no git and no process. A plan is options of D218 with the hash of each file before and after its edits; a check is a question answered true or false from the files; a consequence is found by reading the tree. Post hoc. No plan is applied in the tree unless `adopted` names its options.",
  "actions": {
   "github_default_branch": "main",
-  "github_default_branch_read_utc": "2026-12-02T23:28:16Z",
   "listed": [
    {
     "commands": [

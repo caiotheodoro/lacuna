@@ -136,7 +136,7 @@ Not listed, and why:
 | `deposit_at_zenodo` | zenodo | No script of this tree deposits. .zenodo.json is read by Zenodo at a deposit and not before, so a plan changes nothing there. |
 | `replace_or_withdraw_at_arxiv` | arxiv | No script of this tree sends anything to arXiv, and no plan has such a step. D218's option `replace_on_arxiv` has no edit and is not a plan. |
 
-The default branch, `main`, is the one `artifacts/release/rehearsal.json` read from GitHub at 2026-12-02T23:28:16Z. The day: the build's epoch is the time of the commit that last changed a source, so a plan that edits the paper's date line is itself the last source change. The day that will be true of the text is the UTC day of the commit that makes the plan: `--plan day_of_source --day $(date -u +%F)`, committed the same UTC day.
+The default branch, `main`, is the one `artifacts/release/rehearsal.json` read from GitHub. When it was read is in that file (`github.checked_utc`) and is not copied here: a release holder writes the file again, and this page is the same at every holder of one tree (D239). The day: the build's epoch is the time of the commit that last changed a source, so a plan that edits the paper's date line is itself the last source change. The day that will be true of the text is the UTC day of the commit that makes the plan: `--plan day_of_source --day $(date -u +%F)`, committed the same UTC day.
 
 ## 6. The rehearsal
 

@@ -24,7 +24,11 @@ adds what an owner who takes one needs and D218 did not give:
                the ones that reach GitHub alone are listed exactly; none is needed at
                Hugging Face; no command of this tree sends anything to Zenodo or arXiv.
 
-It reads committed files only: no network, no git and no process. Nothing is adopted by
+It reads committed files only: no network, no git and no process. Of the two files a
+release holder writes again (`HOLDER_RECORDS`) it takes two facts and no other, through
+`holder_facts` alone: the name of GitHub's default branch and the dataset's listing. No
+time, commit id or hash of either file is in the record or the page, so making a holder
+leaves both as they were (D239). Nothing is adopted by
 it: `--apply` is the owner's to run, the adoption file is empty in the tree, and no plan
 is applied by the default run or by a test outside a copy. Nothing here submits, replaces
 or withdraws anything at arXiv or Zenodo, and no plan has a step that does.
@@ -428,7 +432,7 @@ def consequences(p: dict, texts: dict[str, str], root: Path) -> dict:
     build = json.loads(texts[BUILD])
     bundle = (root / "scripts/release_bundle.py").read_text()
     common = ast.literal_eval(re.search(r"(?m)^COMMON = (\(.*\))$", bundle)[1])
-    manifest = json.loads((root / "artifacts/release/manifest.json").read_text())
+    listing = holder_facts(root)["dataset_listing"]
     edited = sorted({e[k] for e in p["edits"] for k in ("old", "new")})
     scripts = {name: (root / name).read_text() for name in DATASET_SCRIPTS}
     carried = [name for name, text in scripts.items() if any(t in text for t in edited)]
@@ -448,9 +452,7 @@ def consequences(p: dict, texts: dict[str, str], root: Path) -> dict:
         "tests_that_name_an_edited_file": _namers(root, "tests", files),
         "scripts_that_name_an_edited_file": _namers(root, "scripts", files),
         "edited_files_every_release_archive_packs": [n for n in files if n in common],
-        "edited_files_in_the_dataset_listing": sorted(
-            set(files) & set(manifest["dataset"]["listing"])
-        ),
+        "edited_files_in_the_dataset_listing": sorted(set(files) & set(listing)),
         "dataset_scripts_that_carry_an_edited_text": carried,
         "dataset_scripts_that_name_an_edited_file": naming,
         "d218_findings_that_move": {
@@ -466,6 +468,23 @@ def consequences(p: dict, texts: dict[str, str], root: Path) -> dict:
     }
 
 
+# The two files a release holder writes again (scripts/release_holder.py, D148). A holder
+# may change these and nothing else, so whatever this record takes from them must be the
+# same at every holder of the same tree. `holder_facts` is the one place they are read,
+# and what it returns is all that is taken: a name and a list of file names. The time a
+# rehearsal read GitHub is not taken; it is in the rehearsal, at `github.checked_utc`.
+HOLDER_DIR = Path("artifacts/release")
+HOLDER_RECORDS = ("manifest.json", "rehearsal.json")
+
+
+def holder_facts(root: Path = ROOT) -> dict:
+    manifest, rehearsal = (json.loads((root / HOLDER_DIR / n).read_text()) for n in HOLDER_RECORDS)
+    return {
+        "github_default_branch": rehearsal["github"]["default_branch"],
+        "dataset_listing": sorted(manifest["dataset"]["listing"]),
+    }
+
+
 def _tree(root: Path) -> dict[str, str | None]:
     return paper_versions.tree_sources(root)
 
@@ -476,8 +495,7 @@ SCRIPT = "uv run python scripts/availability_owner_execution.py"
 
 
 def actions(root: Path) -> dict:
-    rehearsal = json.loads((root / "artifacts/release/rehearsal.json").read_text())
-    default = rehearsal["github"]["default_branch"]
+    default = holder_facts(root)["github_default_branch"]
     on_push = sorted(
         p.name
         for p in (root / ".github/workflows").glob("*.yml")
@@ -605,7 +623,6 @@ def actions(root: Path) -> dict:
     ]
     return {
         "github_default_branch": default,
-        "github_default_branch_read_utc": rehearsal["github"]["checked_utc"],
         "workflows_that_start_on_a_push": on_push,
         "listed": listed,
         "not_listed": not_listed,
@@ -921,8 +938,10 @@ def page(rec: dict, seen: dict | None = None, state: str = "none") -> str:
     out += [
         "",
         f"The default branch, `{a['github_default_branch']}`, is the one "
-        f"`artifacts/release/rehearsal.json` read from GitHub at "
-        f"{a['github_default_branch_read_utc']}. The day: the build's epoch is the time of "
+        "`artifacts/release/rehearsal.json` read from GitHub. When it was read is in that "
+        "file (`github.checked_utc`) and is not copied here: a release holder writes the "
+        "file again, and this page is the same at every holder of one tree (D239). The day: "
+        "the build's epoch is the time of "
         "the commit that last changed a source, so a plan that edits the paper's date line "
         "is itself the last source change. The day that will be true of the text is the "
         "UTC day of the commit that makes the plan: `--plan day_of_source --day "
