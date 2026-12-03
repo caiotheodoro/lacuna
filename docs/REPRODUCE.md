@@ -990,6 +990,28 @@ Not said by it: which interpreter, BLAS kernel or machine an install lands on (t
 sections above are about those), anything about the rig's images, which install from
 `rig/requirements.txt`, or what `uv sync` puts on one machine.
 
+## The card's floor rows, tried in a copy (D249, post hoc)
+
+`scripts/card_floor_block_consequences.py` adopts nothing. It copies the tracked files to
+a scratch folder and, there only, adds a block of the library's figures and the floor rows
+to the card's `two_list_exact` (every figure from D233's record), writes the card with the
+copy's `make_card.py`, and takes each of the two routes D243 put to the owner: D234's
+whole-file pin of the card written again, or narrowed to the cells D234 copies. After each
+step it runs the tree's own focused checks in the copy and records which fail. It also
+follows, from the card, every tracked file that holds another's sha256.
+
+```
+make card-floor-block-consequences                 # about a minute, one process
+make card-floor-block-consequences-check           # the same, compared byte for byte
+```
+
+It writes `tests/fixtures/repro/card_floor_block_consequences.json` and
+`docs/CARD-FLOOR-BLOCK-CONSEQUENCES.md` and no other file of the tree.
+`tests/test_card_floor_block_consequences.py` holds the record's pins, its page and its
+block inside `make test`, and that nothing of the prototype is in the tree; it does not
+make the copy. Not run by it: D234's record or D245's built again (one leaf of each is
+written in the copy), the dataset, the paper, a release holder.
+
 ## What a clone cannot regenerate
 
 - The live episodes (`artifacts/episodes/`) and the study-5 rig runs came from models
