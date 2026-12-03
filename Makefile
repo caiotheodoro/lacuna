@@ -148,6 +148,13 @@ two-list-exact-peak-audit: ## How far the coverage D183 lists for the two-list p
 two-list-exact-peak-audit-check: ## That record made again and compared, every count. Minutes; `--quick` (the small counts, seconds) is what tests/test_two_list_exact_peak_audit.py runs inside `make test`.
 	PYTHONPATH=src uv run python scripts/two_list_exact_peak_audit.py --check
 
+.PHONY: two-list-peak-audits-held two-list-peak-audits-held-check
+two-list-peak-audits-held: ## The two audits of D183's listing (D233, D234) held to each other, and both to every whole count of every table of at most 100 actions by other arithmetic and with no walk: profiles that rise again after falling, tops outside the five counts, tables moved, and each world's coverage summed a third time (D245, post hoc). Imports neither audit. Writes tests/fixtures/repro/two_list_peak_audits_held.json and docs/TWO-LIST-PEAK-AUDITS-HELD.md. Edits no record. Seconds; the audits' counts above 100 are read in the first part only, and `--largest 400` on the script, which reaches them, takes a quarter of an hour of one processor or more and has not been run to its end.
+	PYTHONPATH=src uv run python scripts/two_list_peak_audits_held.py
+
+two-list-peak-audits-held-check: ## That record made again and compared, every count. `--check --quick` on the script (to 40 actions, seconds) is what tests/test_two_list_peak_audits_held.py runs inside `make test`.
+	PYTHONPATH=src uv run python scripts/two_list_peak_audits_held.py --check
+
 sim-smoke: ## 40-rep sweep to a scratch file, for iterating.
 	uv run python scripts/sim_coverage.py --reps 40 --out artifacts/smoke.json
 

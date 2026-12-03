@@ -700,8 +700,10 @@ def page(d: dict) -> str:
         "",
         'where `rho_j` is the circular autocorrelation at lag `j` of "the end state shows '
         'it" along the order the actions are due. If the flags are in no order related to '
-        "time, every `rho_j` is `-1 / (N - 1)` and the mean square is exactly 1, whatever the "
-        "burst does to the rows. The dispersion has no such term in it.",
+        "time, every `rho_j` is `-1 / (N - 1)` on average over the orders and the mean square "
+        "is 1 on that average, whatever the burst does to the rows; in one order it is not: "
+        "the `rho_j` of one plan scatter about that value and its mean square about 1 (part "
+        "4 gives the scatter over these plans). The dispersion has no such term in it.",
         "",
         "## 1. The plan is the record's",
         "",
