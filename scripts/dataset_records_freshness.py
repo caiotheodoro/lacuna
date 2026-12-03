@@ -171,11 +171,16 @@ def git_question(argv: list[str], in_the_build: bool = False) -> dict:
 def digest_trace(raw: dict, root: Path, scratch: Path) -> dict:
     """The audit's rows as paths of the tree: what was read, listed and asked."""
     root, scratch = root.resolve(), scratch.resolve()
+    # The interpreter's own folder may be inside the tree (`uv sync` puts `.venv` there,
+    # on the host too). Its files are installed packages, not files of the tree.
+    env = Path(sys.prefix).resolve()
 
     def rel(name: str) -> str | None:
         path = _source_of((root / name).resolve())
         if scratch == path or scratch in path.parents:
             return ""  # the build's own output, read back
+        if env != root and root in env.parents and (env == path or env in path.parents):
+            return None
         try:
             return path.relative_to(root).as_posix()
         except ValueError:

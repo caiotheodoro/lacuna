@@ -597,7 +597,11 @@ def test_the_records_that_carry_a_hash_are_every_file_of_the_tree_that_does():
             got = p["consequences"]["records_that_carry_a_hash_of_an_edited_file"][file]
             assert got == tracked, (name, file)
     day = _record()["plans"]["day_of_source"]["consequences"]
-    assert day["records_that_carry_a_hash_of_an_edited_file"][aoe.TEX] == [aoe.BUILD]
+    # the build record, and the audit of the printed claims (D243), which hashes the source
+    assert day["records_that_carry_a_hash_of_an_edited_file"][aoe.TEX] == [
+        aoe.BUILD,
+        "tests/fixtures/repro/statistical_claim_audit.json",
+    ]
 
 
 def test_the_consequences_of_each_plan():
