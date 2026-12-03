@@ -48,6 +48,10 @@ ROOT = Path(__file__).resolve().parents[1]
 RECORD = Path("tests/fixtures/repro/availability_owner_decision.json")
 PAGE = Path("docs/AVAILABILITY-OWNER-DECISION.md")
 DECISION = "D218"
+# What the owner adopted, if anything: written only by
+# scripts/availability_owner_execution.py --apply, which the owner runs (D227). Its
+# `adopted` list is empty until then, and this record's `adopted` is null.
+ADOPTION = Path("tests/fixtures/repro/availability_owner_adoption.json")
 TEX = "paper/lacuna-v1.tex"
 FILES = (
     "artifacts/availability.json",
@@ -317,34 +321,43 @@ def options(f: dict, texts: dict[str, str], day: str | None = None) -> dict[str,
     if record:
         ident, v = record["identifier"], record["versions"][-1]["version"]
         labels = ", ".join(record["labels_in_comment"]) or "no paper label"
-        cff_anchor = re.search(
-            r'(?m)^  - type: doi\n    value: \S+\n    description: "[^"\n]*"\n(?=license:)',
-            texts["CITATION.cff"],
-        )[0]
-        cff_new = (
-            f'{cff_anchor}  - type: other\n    value: "arXiv:{ident}"\n'
-            f'    description: "The record on arXiv, version {v}, whose comment names '
-            f'{labels}: an earlier text than {tree["label"]}."\n'
-        )
-        meta = json.loads(texts[".zenodo.json"])
-        first_cite = next(r for r in meta["related_identifiers"] if r["relation"] == "cites")
-        cite_old = json.dumps(first_cite, indent=2).replace("\n", "\n    ")
-        related = {
-            "relation": "isNewVersionOf",
-            "identifier": f"arXiv:{ident}",
-            "resource_type": "publication-preprint",
-            "scheme": "arxiv",
-        }
-        cite_new = json.dumps(related, indent=2).replace("\n", "\n    ") + ",\n    " + cite_old
+        named = f["names_an_arxiv_record_of_the_paper"]
+        edits = []
+        # A surface that already names the record has no edit: the option made is the
+        # option with nothing left to do, and this script still runs (D227).
+        if ident not in named["CITATION.cff"]:
+            cff_anchor = re.search(
+                r'(?m)^  - type: doi\n    value: \S+\n    description: "[^"\n]*"\n(?=license:)',
+                texts["CITATION.cff"],
+            )[0]
+            cff_new = (
+                f'{cff_anchor}  - type: other\n    value: "arXiv:{ident}"\n'
+                f'    description: "The record on arXiv, version {v}, whose comment names '
+                f'{labels}: an earlier text than {tree["label"]}."\n'
+            )
+            edits.append({"file": "CITATION.cff", "old": cff_anchor, "new": cff_new})
+        if ident not in named[".zenodo.json"]:
+            meta = json.loads(texts[".zenodo.json"])
+            first_cite = next(r for r in meta["related_identifiers"] if r["relation"] == "cites")
+            cite_old = json.dumps(first_cite, indent=2).replace("\n", "\n    ")
+            related = {
+                "relation": "isNewVersionOf",
+                "identifier": f"arXiv:{ident}",
+                "resource_type": "publication-preprint",
+                "scheme": "arxiv",
+            }
+            cite_new = json.dumps(related, indent=2).replace("\n", "\n    ") + ",\n    " + cite_old
+            edits.append({"file": ".zenodo.json", "old": cite_old, "new": cite_new})
         out["cite_arxiv"] = {
             "question": "arxiv",
-            "what": f"Name arXiv:{ident} in CITATION.cff and .zenodo.json as a record of "
-            f"{labels}, an earlier text. The paper's source is not edited, so no build.",
+            "what": (
+                f"Name arXiv:{ident} in CITATION.cff and .zenodo.json as a record of "
+                f"{labels}, an earlier text. The paper's source is not edited, so no build."
+                if edits
+                else f"CITATION.cff and .zenodo.json name arXiv:{ident}; nothing is left to edit."
+            ),
             "needs_outside_the_tree": None,
-            "edits": [
-                {"file": "CITATION.cff", "old": cff_anchor, "new": cff_new},
-                {"file": ".zenodo.json", "old": cite_old, "new": cite_new},
-            ],
+            "edits": edits,
             "then": [
                 "tests/test_availability.py and tests/test_zenodo_and_bib.py",
                 "the comment of CITATION.cff's head, which says what each identifier is",
@@ -375,28 +388,33 @@ def options(f: dict, texts: dict[str, str], day: str | None = None) -> dict[str,
         "gives another.",
         "needs_outside_the_tree": None,
         "day": target,
+        # A surface that already carries the day has no edit (D227).
         "edits": [
-            {
-                "file": TEX,
-                "old": f"this version {old_words} (\\texttt{{{label}}})",
-                "new": f"this version {new_words} (\\texttt{{{label}}})",
-            },
-            {
-                "file": "CITATION.cff",
-                "old": f"date-released: {days['citation_cff_date_released']}\n",
-                "new": f"date-released: {target}\n",
-            },
-            {
-                "file": ".zenodo.json",
-                "old": f'"publication_date": "{days["zenodo_publication_date"]}"',
-                "new": f'"publication_date": "{target}"',
-            },
-            {
-                "file": ".zenodo.json",
-                "old": f"This version, {label}, is of "
-                f"{in_words(days['zenodo_notes_this_version'])}",
-                "new": f"This version, {label}, is of {new_words}",
-            },
+            edit
+            for edit in (
+                {
+                    "file": TEX,
+                    "old": f"this version {old_words} (\\texttt{{{label}}})",
+                    "new": f"this version {new_words} (\\texttt{{{label}}})",
+                },
+                {
+                    "file": "CITATION.cff",
+                    "old": f"date-released: {days['citation_cff_date_released']}\n",
+                    "new": f"date-released: {target}\n",
+                },
+                {
+                    "file": ".zenodo.json",
+                    "old": f'"publication_date": "{days["zenodo_publication_date"]}"',
+                    "new": f'"publication_date": "{target}"',
+                },
+                {
+                    "file": ".zenodo.json",
+                    "old": f"This version, {label}, is of "
+                    f"{in_words(days['zenodo_notes_this_version'])}",
+                    "new": f"This version, {label}, is of {new_words}",
+                },
+            )
+            if edit["old"] != edit["new"]
         ],
         "then": [
             "`make paper` and the build record it writes: the date line is a source, so "
@@ -430,6 +448,11 @@ def apply(option: dict, texts: dict[str, str]) -> dict[str, str]:
     return out
 
 
+def adoption(root: Path = ROOT) -> dict:
+    """What the owner adopted: the file `--apply` of the execution script writes."""
+    return json.loads((root / ADOPTION).read_text())
+
+
 def collect(root: Path = ROOT) -> dict:
     texts = read(root)
     f = facts(texts, paper_versions.tree_sources(root))
@@ -441,8 +464,9 @@ def collect(root: Path = ROOT) -> dict:
             "edits. Post hoc. No option is adopted and none is applied in the tree."
         ),
         "decision": DECISION,
-        "adopted": None,
-        "decided_by": None,
+        "adopted": (taken := adoption(root))["adopted"] or None,
+        "decided_by": taken["decided_by"],
+        **({"adoption": taken} if taken["adopted"] else {}),
         "default": "leave",
         "facts": f,
         "findings": findings(f),
@@ -473,9 +497,18 @@ def page(rec: dict) -> str:
         "by hand (`tests/test_availability_owner_decision.py` builds it again). Post hoc "
         f"({rec['decision']}). Read from committed files only, with no network: the "
         f"registries' answers are those of the lookup of {f['lookup_utc']} in "
-        "`artifacts/availability.json`. **No option is adopted**: `adopted` is `null`, the "
-        f"default is `{rec['default']}`, and no edit below is made in the tree. Nothing "
-        "was submitted, replaced or withdrawn at arXiv or Zenodo.",
+        "`artifacts/availability.json`. "
+        + (
+            "**Adopted in the tree**: "
+            + ", ".join(f"`{x}`" for x in rec["adopted"])
+            + f", by {rec['decided_by'] or 'no one named'}"
+            + f" ({rec['adoption']['decision'] or 'no decision entry named'}); the record "
+            f"of it is `{ADOPTION}`, and an option made has no edit left below. "
+            if rec["adopted"]
+            else "**No option is adopted**: `adopted` is `null`, the "
+            f"default is `{rec['default']}`, and no edit below is made in the tree. "
+        )
+        + "Nothing was submitted, replaced or withdrawn at arXiv or Zenodo.",
         "",
         "## 1. Three texts and what names each",
         "",
@@ -593,6 +626,9 @@ def page(rec: dict) -> str:
         "label `paper-v2.3-draft` is not in question here (D134).",
         "- Not read: any file a registry holds; who submitted the arXiv record; a record "
         "under another title.",
+        "- Each option with edits as a plan, with its patch, the hash of every file before "
+        "and after, how it is taken back and which commands reach which service: "
+        "`docs/AVAILABILITY-OWNER-EXECUTION.md` (D227).",
         "",
     ]
     return "\n".join(out)

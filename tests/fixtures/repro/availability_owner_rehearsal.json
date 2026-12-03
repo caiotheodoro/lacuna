@@ -1,0 +1,267 @@
+{
+ "about": "Written by scripts/availability_owner_rehearsal.py: each plan of tests/fixtures/repro/availability_owner_execution.json run in a clone of the commit below, and the tests that failed after each stage. A rehearsal on one machine, once; not the owner's decision. Nothing left the clone.",
+ "decided_by_in_the_clone": "a rehearsal",
+ "decision": "D227",
+ "failed_before_any_plan": [],
+ "left_the_clone": [],
+ "not_run": [
+  "Not run: `make validate`, the release holder, the dataset build, a second machine, a second attempt.",
+  "Not done: a push, a tag, a release, an upload, a deposit, any request to a service. The clone has the tree it was cloned from as its only remote.",
+  "The day of the plan `day_of_source_on_the_day_of_the_commit` is the UTC day the rehearsal ran, which is the day its commits were made; it is in no patch."
+ ],
+ "plans": {
+  "cite_arxiv": {
+   "day_is_the_day_of_the_rehearsal": false,
+   "held": {
+    "apply_exits_0": true,
+    "git_revert_gives_the_tree_of_the_start": true,
+    "status_says_applied": true,
+    "the_files_have_the_hashes_the_plan_gives": true,
+    "the_tree_is_clean_after_the_commits": true,
+    "the_two_records_are_made_again": true
+   },
+   "patch_sha256": "aa07f6720d5ab7e3f4fba078cb767de0ab637a42655d4359b6c98d5c2b77421f",
+   "plan": "cite_arxiv",
+   "stages": [
+    {
+     "failed": [
+      "tests/test_availability.py::test_a_line_that_says_the_search_refused_after_it_answered_is_reported",
+      "tests/test_availability.py::test_none_found_by_datacite_alone_is_not_written_as_none_on_arxiv",
+      "tests/test_availability.py::test_the_documents_are_held_to_the_arxiv_answer_whichever_road_gave_it",
+      "tests/test_availability_owner_decision.py::test_check_and_diff_write_nothing",
+      "tests/test_availability_owner_decision.py::test_citing_the_arxiv_record_on_a_copy_passes_the_checks_the_tree_is_held_to",
+      "tests/test_availability_owner_decision.py::test_no_option_is_adopted_and_none_is_made_in_the_tree",
+      "tests/test_availability_owner_decision.py::test_the_record_and_the_page_are_what_the_committed_files_give",
+      "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree",
+      "tests/test_availability_owner_execution.py::test_the_record_the_page_and_the_patches_are_what_the_committed_files_give"
+     ],
+     "stage": "applied; no record made again"
+    },
+    {
+     "failed": [
+      "tests/test_availability.py::test_a_line_that_says_the_search_refused_after_it_answered_is_reported",
+      "tests/test_availability.py::test_none_found_by_datacite_alone_is_not_written_as_none_on_arxiv",
+      "tests/test_availability.py::test_the_documents_are_held_to_the_arxiv_answer_whichever_road_gave_it",
+      "tests/test_availability_owner_decision.py::test_check_and_diff_write_nothing",
+      "tests/test_availability_owner_decision.py::test_citing_the_arxiv_record_on_a_copy_passes_the_checks_the_tree_is_held_to",
+      "tests/test_availability_owner_decision.py::test_no_option_is_adopted_and_none_is_made_in_the_tree",
+      "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree"
+     ],
+     "stage": "the two records made again"
+    },
+    {
+     "failed": [
+      "tests/test_availability.py::test_a_line_that_says_the_search_refused_after_it_answered_is_reported",
+      "tests/test_availability.py::test_none_found_by_datacite_alone_is_not_written_as_none_on_arxiv",
+      "tests/test_availability.py::test_the_documents_are_held_to_the_arxiv_answer_whichever_road_gave_it",
+      "tests/test_availability_owner_decision.py::test_check_and_diff_write_nothing",
+      "tests/test_availability_owner_decision.py::test_citing_the_arxiv_record_on_a_copy_passes_the_checks_the_tree_is_held_to",
+      "tests/test_availability_owner_decision.py::test_no_option_is_adopted_and_none_is_made_in_the_tree",
+      "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree"
+     ],
+     "stage": "committed"
+    },
+    {
+     "failed": [],
+     "stage": "taken back with `git revert`"
+    }
+   ]
+  },
+  "cite_arxiv_and_day_of_source": {
+   "day_is_the_day_of_the_rehearsal": false,
+   "held": {
+    "after_the_build_the_stated_day_is_the_day_of_the_last_source_change": false,
+    "after_the_revert_git_s_last_source_change_is_the_build_record_s_epoch": false,
+    "apply_exits_0": true,
+    "git_revert_gives_the_tree_of_the_start": true,
+    "status_says_applied": true,
+    "that_build_leaves_the_tree_clean": true,
+    "the_build_s_epoch_is_the_plan_s_commit_s": true,
+    "the_files_have_the_hashes_the_plan_gives": true,
+    "the_paper_builds_after_the_commit": true,
+    "the_paper_builds_again_after_the_revert": true,
+    "the_tree_is_clean_after_the_commits": true,
+    "the_two_records_are_made_again": true
+   },
+   "patch_sha256": "29f6356ec655bd3949a5c8ddb67623f57d4a4778dacd6a9e399a12d06ba1b84d",
+   "plan": "cite_arxiv_and_day_of_source",
+   "stages": [
+    {
+     "failed": [
+      "tests/test_availability.py::test_a_line_that_says_the_search_refused_after_it_answered_is_reported",
+      "tests/test_availability.py::test_none_found_by_datacite_alone_is_not_written_as_none_on_arxiv",
+      "tests/test_availability.py::test_the_documents_are_held_to_the_arxiv_answer_whichever_road_gave_it",
+      "tests/test_availability_owner_decision.py::test_an_edit_whose_text_is_not_there_once_stops",
+      "tests/test_availability_owner_decision.py::test_check_and_diff_write_nothing",
+      "tests/test_availability_owner_decision.py::test_citing_the_arxiv_record_on_a_copy_passes_the_checks_the_tree_is_held_to",
+      "tests/test_availability_owner_decision.py::test_no_option_is_adopted_and_none_is_made_in_the_tree",
+      "tests/test_availability_owner_decision.py::test_the_epoch_read_is_the_epoch_of_the_sources_in_the_tree",
+      "tests/test_availability_owner_decision.py::test_the_record_and_the_page_are_what_the_committed_files_give",
+      "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree",
+      "tests/test_availability_owner_execution.py::test_the_record_the_page_and_the_patches_are_what_the_committed_files_give",
+      "tests/test_paper.py::test_the_build_manifest_names_the_sources_as_they_are"
+     ],
+     "stage": "applied; no record made again"
+    },
+    {
+     "failed": [
+      "tests/test_availability.py::test_a_line_that_says_the_search_refused_after_it_answered_is_reported",
+      "tests/test_availability.py::test_none_found_by_datacite_alone_is_not_written_as_none_on_arxiv",
+      "tests/test_availability.py::test_the_documents_are_held_to_the_arxiv_answer_whichever_road_gave_it",
+      "tests/test_availability_owner_decision.py::test_an_edit_whose_text_is_not_there_once_stops",
+      "tests/test_availability_owner_decision.py::test_check_and_diff_write_nothing",
+      "tests/test_availability_owner_decision.py::test_citing_the_arxiv_record_on_a_copy_passes_the_checks_the_tree_is_held_to",
+      "tests/test_availability_owner_decision.py::test_no_option_is_adopted_and_none_is_made_in_the_tree",
+      "tests/test_availability_owner_decision.py::test_the_epoch_read_is_the_epoch_of_the_sources_in_the_tree",
+      "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree",
+      "tests/test_paper.py::test_the_build_manifest_names_the_sources_as_they_are"
+     ],
+     "stage": "the two records made again"
+    },
+    {
+     "failed": [
+      "tests/test_availability.py::test_a_line_that_says_the_search_refused_after_it_answered_is_reported",
+      "tests/test_availability.py::test_none_found_by_datacite_alone_is_not_written_as_none_on_arxiv",
+      "tests/test_availability.py::test_the_documents_are_held_to_the_arxiv_answer_whichever_road_gave_it",
+      "tests/test_availability_owner_decision.py::test_check_and_diff_write_nothing",
+      "tests/test_availability_owner_decision.py::test_citing_the_arxiv_record_on_a_copy_passes_the_checks_the_tree_is_held_to",
+      "tests/test_availability_owner_decision.py::test_no_option_is_adopted_and_none_is_made_in_the_tree",
+      "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree"
+     ],
+     "stage": "committed, the paper built, the records made again, committed"
+    },
+    {
+     "failed": [
+      "tests/test_availability_owner_decision.py::test_the_epoch_read_is_the_epoch_of_the_sources_in_the_tree"
+     ],
+     "stage": "taken back with `git revert`, the paper built again"
+    }
+   ]
+  },
+  "day_of_source": {
+   "day_is_the_day_of_the_rehearsal": false,
+   "held": {
+    "after_the_build_the_stated_day_is_the_day_of_the_last_source_change": false,
+    "after_the_revert_git_s_last_source_change_is_the_build_record_s_epoch": false,
+    "apply_exits_0": true,
+    "git_revert_gives_the_tree_of_the_start": true,
+    "status_says_applied": true,
+    "that_build_leaves_the_tree_clean": true,
+    "the_build_s_epoch_is_the_plan_s_commit_s": true,
+    "the_files_have_the_hashes_the_plan_gives": true,
+    "the_paper_builds_after_the_commit": true,
+    "the_paper_builds_again_after_the_revert": true,
+    "the_tree_is_clean_after_the_commits": true,
+    "the_two_records_are_made_again": true
+   },
+   "patch_sha256": "97308d3141fe17c5bf7b57f7fde3a6cf6f551a19dfe74a18db8f586882ab67a4",
+   "plan": "day_of_source",
+   "stages": [
+    {
+     "failed": [
+      "tests/test_availability_owner_decision.py::test_an_edit_whose_text_is_not_there_once_stops",
+      "tests/test_availability_owner_decision.py::test_check_and_diff_write_nothing",
+      "tests/test_availability_owner_decision.py::test_no_option_is_adopted_and_none_is_made_in_the_tree",
+      "tests/test_availability_owner_decision.py::test_the_epoch_read_is_the_epoch_of_the_sources_in_the_tree",
+      "tests/test_availability_owner_decision.py::test_the_record_and_the_page_are_what_the_committed_files_give",
+      "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree",
+      "tests/test_availability_owner_execution.py::test_the_record_the_page_and_the_patches_are_what_the_committed_files_give",
+      "tests/test_paper.py::test_the_build_manifest_names_the_sources_as_they_are"
+     ],
+     "stage": "applied; no record made again"
+    },
+    {
+     "failed": [
+      "tests/test_availability_owner_decision.py::test_an_edit_whose_text_is_not_there_once_stops",
+      "tests/test_availability_owner_decision.py::test_no_option_is_adopted_and_none_is_made_in_the_tree",
+      "tests/test_availability_owner_decision.py::test_the_epoch_read_is_the_epoch_of_the_sources_in_the_tree",
+      "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree",
+      "tests/test_paper.py::test_the_build_manifest_names_the_sources_as_they_are"
+     ],
+     "stage": "the two records made again"
+    },
+    {
+     "failed": [
+      "tests/test_availability_owner_decision.py::test_no_option_is_adopted_and_none_is_made_in_the_tree",
+      "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree"
+     ],
+     "stage": "committed, the paper built, the records made again, committed"
+    },
+    {
+     "failed": [
+      "tests/test_availability_owner_decision.py::test_the_epoch_read_is_the_epoch_of_the_sources_in_the_tree"
+     ],
+     "stage": "taken back with `git revert`, the paper built again"
+    }
+   ]
+  },
+  "day_of_source_on_the_day_of_the_commit": {
+   "day_is_the_day_of_the_rehearsal": true,
+   "held": {
+    "after_the_build_the_stated_day_is_the_day_of_the_last_source_change": true,
+    "after_the_revert_git_s_last_source_change_is_the_build_record_s_epoch": false,
+    "apply_exits_0": true,
+    "git_revert_gives_the_tree_of_the_start": true,
+    "status_says_applied": true,
+    "that_build_leaves_the_tree_clean": true,
+    "the_build_s_epoch_is_the_plan_s_commit_s": true,
+    "the_paper_builds_after_the_commit": true,
+    "the_paper_builds_again_after_the_revert": true,
+    "the_tree_is_clean_after_the_commits": true,
+    "the_two_records_are_made_again": true
+   },
+   "patch_sha256": null,
+   "plan": "day_of_source",
+   "stages": [
+    {
+     "failed": [
+      "tests/test_availability_owner_decision.py::test_check_and_diff_write_nothing",
+      "tests/test_availability_owner_decision.py::test_no_option_is_adopted_and_none_is_made_in_the_tree",
+      "tests/test_availability_owner_decision.py::test_the_epoch_read_is_the_epoch_of_the_sources_in_the_tree",
+      "tests/test_availability_owner_decision.py::test_the_record_and_the_page_are_what_the_committed_files_give",
+      "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree",
+      "tests/test_availability_owner_execution.py::test_the_record_the_page_and_the_patches_are_what_the_committed_files_give",
+      "tests/test_paper.py::test_the_build_manifest_names_the_sources_as_they_are"
+     ],
+     "stage": "applied; no record made again"
+    },
+    {
+     "failed": [
+      "tests/test_availability_owner_decision.py::test_no_option_is_adopted_and_none_is_made_in_the_tree",
+      "tests/test_availability_owner_decision.py::test_the_epoch_read_is_the_epoch_of_the_sources_in_the_tree",
+      "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree",
+      "tests/test_paper.py::test_the_build_manifest_names_the_sources_as_they_are"
+     ],
+     "stage": "the two records made again"
+    },
+    {
+     "failed": [
+      "tests/test_availability_owner_decision.py::test_an_edit_whose_text_is_not_there_once_stops",
+      "tests/test_availability_owner_decision.py::test_no_option_is_adopted_and_none_is_made_in_the_tree",
+      "tests/test_availability_owner_execution.py::test_no_plan_is_applied_in_the_tree"
+     ],
+     "stage": "committed, the paper built, the records made again, committed"
+    },
+    {
+     "failed": [
+      "tests/test_availability_owner_decision.py::test_the_epoch_read_is_the_epoch_of_the_sources_in_the_tree"
+     ],
+     "stage": "taken back with `git revert`, the paper built again"
+    }
+   ]
+  }
+ },
+ "ran_at": {
+  "commit": "0ffacfee99031311f3a9d56ec3a59a3dc1a72859"
+ },
+ "tests": [
+  "tests/test_availability.py",
+  "tests/test_zenodo_and_bib.py",
+  "tests/test_paper_versions.py",
+  "tests/test_availability_owner_decision.py",
+  "tests/test_availability_owner_execution.py"
+ ],
+ "tests_with_a_paper_source": [
+  "tests/test_paper.py"
+ ]
+}

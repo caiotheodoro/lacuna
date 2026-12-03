@@ -1,0 +1,1157 @@
+{
+ "about": "Written by scripts/availability_owner_execution.py from committed files, with no network, no git and no process. A plan is options of D218 with the hash of each file before and after its edits; a check is a question answered true or false from the files; a consequence is found by reading the tree. Post hoc. No plan is applied in the tree unless `adopted` names its options.",
+ "actions": {
+  "github_default_branch": "main",
+  "github_default_branch_read_utc": "2026-12-02T23:28:16Z",
+  "listed": [
+   {
+    "commands": [
+     "uv run python scripts/availability_owner_execution.py --status",
+     "uv run python scripts/availability_owner_execution.py --plan <plan> --diff",
+     "git apply --check tests/fixtures/repro/availability_owner_patches/<plan>.patch"
+    ],
+    "id": "see",
+    "reaches": [
+     "tree"
+    ],
+    "what": "The state of the tree against the record, and a plan's patch. Reads files.",
+    "writes": false
+   },
+   {
+    "commands": [
+     "uv run python scripts/availability_owner_execution.py --plan <plan> --apply --decided-by <name> --decision <D000>"
+    ],
+    "id": "apply",
+    "reaches": [
+     "tree"
+    ],
+    "what": "Makes the plan's edits and writes the adoption file. Refuses if a file is not the one this record was made from. The decision entry is the owner's to write; without one a test fails.",
+    "writes": true
+   },
+   {
+    "commands": [
+     "uv run python scripts/availability_owner_execution.py --revert"
+    ],
+    "id": "take_back",
+    "reaches": [
+     "tree"
+    ],
+    "what": "Takes the edits back from the adoption file and empties it. Refuses unless every byte returns to the hash recorded before.",
+    "writes": true
+   },
+   {
+    "commands": [
+     "make availability-owner-decision",
+     "make availability-owner-execution"
+    ],
+    "id": "records_again",
+    "reaches": [
+     "tree"
+    ],
+    "what": "The two records and their pages made again from the edited files. No network.",
+    "writes": true
+   },
+   {
+    "commands": [
+     "git commit -m <message> -- paper/lacuna-v1.tex CITATION.cff .zenodo.json tests/fixtures/repro/availability_owner_adoption.json",
+     "make paper",
+     "make paper-check"
+    ],
+    "id": "paper_again",
+    "reaches": [
+     "tree"
+    ],
+    "what": "Only for a plan that edits a source of the paper. The commit comes first: the build takes its epoch from the commit that last changed a source (D162), and a build before the commit records the epoch of the commit before. `make paper` reads the TeX bundle from the machine's cache, or fetches it.",
+    "writes": true
+   },
+   {
+    "commands": [
+     "uv run pytest -q tests/test_availability.py tests/test_zenodo_and_bib.py tests/test_paper_versions.py tests/test_availability_owner_decision.py tests/test_availability_owner_execution.py"
+    ],
+    "id": "focused_tests",
+    "reaches": [
+     "tree"
+    ],
+    "what": "The tests that hold the citation files, short of `make validate`.",
+    "writes": false
+   },
+   {
+    "commands": [
+     "git switch -c <branch>",
+     "git commit -m <message> -- <the files the plan and the records changed>",
+     "git push origin <branch>"
+    ],
+    "id": "push_a_branch",
+    "reaches": [
+     "tree",
+     "github"
+    ],
+    "what": "A branch other than `main`, the default branch at the last rehearsal. GitHub stores the commits and runs the workflows that start on a push (validate.yml). No tag, no release, nothing merged.",
+    "writes": true
+   }
+  ],
+  "not_listed": [
+   {
+    "id": "merge_to_the_default_branch",
+    "reaches": [
+     "github"
+    ],
+    "why_not": "`main` is what a reader of the repository is shown. A plan on it is the plan published. The owner's, after the decision entry."
+   },
+   {
+    "id": "tag_or_release_on_github",
+    "reaches": [
+     "github",
+     "zenodo: not known"
+    ],
+    "why_not": "A release on GitHub is what an archive linked to the repository deposits, with .zenodo.json as its metadata. Whether such a link is on for this repository is in no file read here, so a release is not shown to reach GitHub alone. The commands of a release are in artifacts/release/rehearsal.json and are the owner's (D148)."
+   },
+   {
+    "id": "upload_the_dataset",
+    "reaches": [
+     "huggingface"
+    ],
+    "why_not": "No plan needs it: no edited file is in the dataset's listing and no script that builds or checks the dataset carries a text an edit removes or adds (section 3). The upload is the owner's (artifacts/release/rehearsal.json)."
+   },
+   {
+    "id": "ask_the_registries_again",
+    "reaches": [
+     "datacite",
+     "doi.org",
+     "pypi",
+     "huggingface",
+     "github",
+     "arxiv"
+    ],
+    "why_not": "`make availability` and `make availability-drift` ask with GET to arXiv among others and submit nothing. They are a lookup and no step of a plan; a plan is made from the lookup the tree holds."
+   },
+   {
+    "id": "deposit_at_zenodo",
+    "reaches": [
+     "zenodo"
+    ],
+    "why_not": "No script of this tree deposits. .zenodo.json is read by Zenodo at a deposit and not before, so a plan changes nothing there."
+   },
+   {
+    "id": "replace_or_withdraw_at_arxiv",
+    "reaches": [
+     "arxiv"
+    ],
+    "why_not": "No script of this tree sends anything to arXiv, and no plan has such a step. D218's option `replace_on_arxiv` has no edit and is not a plan."
+   }
+  ],
+  "run_by_this_script": [],
+  "workflows_that_start_on_a_push": [
+   "validate.yml"
+  ]
+ },
+ "adopted": [],
+ "adoption_problems": [],
+ "checks_now": [
+  {
+   "holds": true,
+   "id": "citation_files_parse",
+   "question": "Is .zenodo.json a JSON object with its identifiers, and has CITATION.cff its keys?",
+   "read_from": ".zenodo.json; CITATION.cff",
+   "required": true,
+   "values": {
+    "citation_cff_keys_missing": [],
+    "zenodo_json_parses": true
+   }
+  },
+  {
+   "holds": true,
+   "id": "one_label_on_every_surface",
+   "question": "Do the four places that label this text give one label?",
+   "read_from": ".zenodo.json version, notes; CITATION.cff version; the paper's \\date",
+   "required": true,
+   "values": {
+    "label": "paper-v2.3-draft",
+    "label_in_citation_cff": "paper-v2.3-draft",
+    "label_in_paper_date_line": "paper-v2.3-draft",
+    "label_in_zenodo_notes": "paper-v2.3-draft"
+   }
+  },
+  {
+   "holds": true,
+   "id": "one_day_on_every_surface",
+   "question": "Do the four places that date this text give one day?",
+   "read_from": "the paper's \\date; CITATION.cff date-released; .zenodo.json publication_date, notes",
+   "required": true,
+   "values": {
+    "citation_cff_date_released": "2026-11-30",
+    "paper_date_line_this_version": "2026-11-30",
+    "zenodo_notes_this_version": "2026-11-30",
+    "zenodo_publication_date": "2026-11-30"
+   }
+  },
+  {
+   "holds": true,
+   "id": "tree_label_is_the_draft_after_the_latest_deposited_version",
+   "question": "Is the tree's label the latest deposited label's next minor version, as a draft?",
+   "read_from": ".zenodo.json version; artifacts/availability.json zenodo.*.datacite.version",
+   "required": true,
+   "values": {
+    "latest_deposited": "paper-v2.2",
+    "tree": "paper-v2.3-draft"
+   }
+  },
+  {
+   "holds": true,
+   "id": "stated_day_is_not_before_the_latest_deposited_version_s",
+   "question": "Is every day the draft is given on or after the day DataCite gives the latest deposit?",
+   "read_from": "the four dated surfaces; artifacts/availability.json zenodo.*.datacite.issued",
+   "required": true,
+   "values": {
+    "issued": [
+     "2026-11-30"
+    ],
+    "stated": [
+     "2026-11-30"
+    ]
+   }
+  },
+  {
+   "holds": true,
+   "id": "every_doi_of_citation_cff_is_in_the_lookup_under_the_label_given",
+   "question": "Is each DOI in CITATION.cff one the lookup resolved, a version's under DataCite's label?",
+   "read_from": "CITATION.cff doi, identifiers; artifacts/availability.json zenodo",
+   "required": true,
+   "values": {
+    "dois": [
+     "10.5281/zenodo.24453637",
+     "10.5281/zenodo.24484013",
+     "10.5281/zenodo.24693360"
+    ],
+    "label_not_datacite_s": [],
+    "not_in_the_lookup": []
+   }
+  },
+  {
+   "holds": true,
+   "id": "arxiv_records_named_are_the_lookup_s_with_its_version_and_label",
+   "question": "Is each arXiv record the citation files give as the paper's a record of the lookup, in CITATION.cff with the lookup's last version and the label of its comment?",
+   "read_from": "CITATION.cff identifiers; .zenodo.json related_identifiers; artifacts/availability.json arxiv.confirmed",
+   "required": true,
+   "values": {
+    "citation_cff": [],
+    "wrong": [],
+    "zenodo_json": []
+   }
+  },
+  {
+   "holds": true,
+   "id": "citation_cff_and_zenodo_json_name_the_same_arxiv_records",
+   "question": "Do CITATION.cff and .zenodo.json give the same arXiv records as the paper's?",
+   "read_from": "CITATION.cff identifiers; .zenodo.json related_identifiers",
+   "required": true,
+   "values": {
+    "citation_cff": [],
+    "zenodo_json": []
+   }
+  },
+  {
+   "holds": true,
+   "id": "build_record_holds_the_hash_of_every_source_of_the_paper",
+   "question": "Has each source of the paper the SHA-256 the record of the last build holds?",
+   "read_from": "paper/lacuna-v1.build.json sources; the files under paper/",
+   "required": false,
+   "values": {
+    "differ": []
+   }
+  },
+  {
+   "holds": false,
+   "id": "stated_day_is_the_day_of_the_last_source_change",
+   "question": "Is that day the UTC day of the commit that last changed a source?",
+   "read_from": "paper/lacuna-v1.build.json source_date_epoch (D162)",
+   "required": false,
+   "values": {
+    "last_source_change_day_utc": "2026-12-02",
+    "stated": [
+     "2026-11-30"
+    ]
+   }
+  }
+ ],
+ "d218_record_sha256": "a57e1e0e868547d741df32412157eed7b048f80396a2c0426029af7b78fe4b70",
+ "decided_by": null,
+ "decision": "D227",
+ "inputs": {
+  ".zenodo.json": "c8e94bd05ef2f76c31687b22f7500cb6ad2d3974375fa58d7cc3fae8c370496a",
+  "CITATION.cff": "66d7e6d4050bcfb3d64d3cbb9af10b738bff61398f56974398fc58e69032664a",
+  "README.md": "cc673d0729e8a747130c0ab2b53919403ae43b7e4fe5062f6d7b5f00fc233d2b",
+  "artifacts/availability.json": "190662fcacfb74535e5dbb9639f3eaef3c1fc72c949b5a3f398391c05cb77bc3",
+  "artifacts/paper_versions.json": "bef764b4e773e0920c756a617186c63e9c815f16fadd2aebad934872f53eab7c",
+  "llms.txt": "3330b0ab331f4928e0ba447f6140cc9ce6e32f2302b39d12925d179622613f32",
+  "paper/lacuna-v1.build.json": "a57d7322e6fa28a3529e5bd429bba78268b39e815e84d655e55ad0871073828b",
+  "paper/lacuna-v1.tex": "4cf7d94636a2c863e89c3a0f969d9ee23d95baf97ca1c4a5cb02925eeecda311",
+  "paper/refs.bib": "4b91a99e4728a97c8b17b34c125fa578b7f2ee3fb4506b4d9411ee8c4723a976"
+ },
+ "of": "D218",
+ "plans": {
+  "cite_arxiv": {
+   "consequences": {
+    "checks_after": [
+     {
+      "holds": true,
+      "id": "citation_files_parse",
+      "question": "Is .zenodo.json a JSON object with its identifiers, and has CITATION.cff its keys?",
+      "read_from": ".zenodo.json; CITATION.cff",
+      "required": true,
+      "values": {
+       "citation_cff_keys_missing": [],
+       "zenodo_json_parses": true
+      }
+     },
+     {
+      "holds": true,
+      "id": "one_label_on_every_surface",
+      "question": "Do the four places that label this text give one label?",
+      "read_from": ".zenodo.json version, notes; CITATION.cff version; the paper's \\date",
+      "required": true,
+      "values": {
+       "label": "paper-v2.3-draft",
+       "label_in_citation_cff": "paper-v2.3-draft",
+       "label_in_paper_date_line": "paper-v2.3-draft",
+       "label_in_zenodo_notes": "paper-v2.3-draft"
+      }
+     },
+     {
+      "holds": true,
+      "id": "one_day_on_every_surface",
+      "question": "Do the four places that date this text give one day?",
+      "read_from": "the paper's \\date; CITATION.cff date-released; .zenodo.json publication_date, notes",
+      "required": true,
+      "values": {
+       "citation_cff_date_released": "2026-11-30",
+       "paper_date_line_this_version": "2026-11-30",
+       "zenodo_notes_this_version": "2026-11-30",
+       "zenodo_publication_date": "2026-11-30"
+      }
+     },
+     {
+      "holds": true,
+      "id": "tree_label_is_the_draft_after_the_latest_deposited_version",
+      "question": "Is the tree's label the latest deposited label's next minor version, as a draft?",
+      "read_from": ".zenodo.json version; artifacts/availability.json zenodo.*.datacite.version",
+      "required": true,
+      "values": {
+       "latest_deposited": "paper-v2.2",
+       "tree": "paper-v2.3-draft"
+      }
+     },
+     {
+      "holds": true,
+      "id": "stated_day_is_not_before_the_latest_deposited_version_s",
+      "question": "Is every day the draft is given on or after the day DataCite gives the latest deposit?",
+      "read_from": "the four dated surfaces; artifacts/availability.json zenodo.*.datacite.issued",
+      "required": true,
+      "values": {
+       "issued": [
+        "2026-11-30"
+       ],
+       "stated": [
+        "2026-11-30"
+       ]
+      }
+     },
+     {
+      "holds": true,
+      "id": "every_doi_of_citation_cff_is_in_the_lookup_under_the_label_given",
+      "question": "Is each DOI in CITATION.cff one the lookup resolved, a version's under DataCite's label?",
+      "read_from": "CITATION.cff doi, identifiers; artifacts/availability.json zenodo",
+      "required": true,
+      "values": {
+       "dois": [
+        "10.5281/zenodo.24453637",
+        "10.5281/zenodo.24484013",
+        "10.5281/zenodo.24693360"
+       ],
+       "label_not_datacite_s": [],
+       "not_in_the_lookup": []
+      }
+     },
+     {
+      "holds": true,
+      "id": "arxiv_records_named_are_the_lookup_s_with_its_version_and_label",
+      "question": "Is each arXiv record the citation files give as the paper's a record of the lookup, in CITATION.cff with the lookup's last version and the label of its comment?",
+      "read_from": "CITATION.cff identifiers; .zenodo.json related_identifiers; artifacts/availability.json arxiv.confirmed",
+      "required": true,
+      "values": {
+       "citation_cff": [
+        "2611.41784"
+       ],
+       "wrong": [],
+       "zenodo_json": [
+        "2611.41784"
+       ]
+      }
+     },
+     {
+      "holds": true,
+      "id": "citation_cff_and_zenodo_json_name_the_same_arxiv_records",
+      "question": "Do CITATION.cff and .zenodo.json give the same arXiv records as the paper's?",
+      "read_from": "CITATION.cff identifiers; .zenodo.json related_identifiers",
+      "required": true,
+      "values": {
+       "citation_cff": [
+        "2611.41784"
+       ],
+       "zenodo_json": [
+        "2611.41784"
+       ]
+      }
+     },
+     {
+      "holds": true,
+      "id": "build_record_holds_the_hash_of_every_source_of_the_paper",
+      "question": "Has each source of the paper the SHA-256 the record of the last build holds?",
+      "read_from": "paper/lacuna-v1.build.json sources; the files under paper/",
+      "required": false,
+      "values": {
+       "differ": []
+      }
+     },
+     {
+      "holds": false,
+      "id": "stated_day_is_the_day_of_the_last_source_change",
+      "question": "Is that day the UTC day of the commit that last changed a source?",
+      "read_from": "paper/lacuna-v1.build.json source_date_epoch (D162)",
+      "required": false,
+      "values": {
+       "last_source_change_day_utc": "2026-12-02",
+       "stated": [
+        "2026-11-30"
+       ]
+      }
+     }
+    ],
+    "checks_that_move": {},
+    "d218_findings_that_move": {},
+    "dataset_scripts_that_carry_an_edited_text": [],
+    "dataset_scripts_that_name_an_edited_file": [],
+    "edited_files_every_release_archive_packs": [
+     "CITATION.cff"
+    ],
+    "edited_files_in_the_dataset_listing": [],
+    "every_required_check_holds_after": true,
+    "paper_sources_edited": [],
+    "records_that_carry_a_hash_of_an_edited_file": {
+     ".zenodo.json": [],
+     "CITATION.cff": []
+    },
+    "scripts_that_name_an_edited_file": {
+     ".zenodo.json": [
+      "scripts/availability_owner_decision.py",
+      "scripts/availability_owner_execution.py",
+      "scripts/check_availability.py",
+      "scripts/paper_versions.py"
+     ],
+     "CITATION.cff": [
+      "scripts/availability_owner_decision.py",
+      "scripts/availability_owner_execution.py",
+      "scripts/check_availability.py",
+      "scripts/paper_versions.py",
+      "scripts/release_bundle.py"
+     ]
+    },
+    "tests_that_name_an_edited_file": {
+     ".zenodo.json": [
+      "tests/test_availability.py",
+      "tests/test_availability_owner_decision.py",
+      "tests/test_availability_owner_execution.py",
+      "tests/test_paper_versions.py",
+      "tests/test_zenodo_and_bib.py"
+     ],
+     "CITATION.cff": [
+      "tests/test_availability.py",
+      "tests/test_availability_owner_decision.py",
+      "tests/test_availability_owner_execution.py",
+      "tests/test_paper_versions.py",
+      "tests/test_release_bundle.py",
+      "tests/test_zenodo_and_bib.py"
+     ]
+    }
+   },
+   "day": null,
+   "edits": [
+    {
+     "file": "CITATION.cff",
+     "new": "  - type: doi\n    value: 10.5281/zenodo.24484013\n    description: \"paper-v2.1, the version deposited before paper-v2.2.\"\n  - type: other\n    value: \"arXiv:2611.41784\"\n    description: \"The record on arXiv, version v1, whose comment names paper-v2.2: an earlier text than paper-v2.3-draft.\"\n",
+     "old": "  - type: doi\n    value: 10.5281/zenodo.24484013\n    description: \"paper-v2.1, the version deposited before paper-v2.2.\"\n",
+     "option": "cite_arxiv"
+    },
+    {
+     "file": ".zenodo.json",
+     "new": "{\n      \"relation\": \"isNewVersionOf\",\n      \"identifier\": \"arXiv:2611.41784\",\n      \"resource_type\": \"publication-preprint\",\n      \"scheme\": \"arxiv\"\n    },\n    {\n      \"relation\": \"cites\",\n      \"identifier\": \"arXiv:2609.30266\",\n      \"resource_type\": \"publication-preprint\",\n      \"scheme\": \"arxiv\"\n    }",
+     "old": "{\n      \"relation\": \"cites\",\n      \"identifier\": \"arXiv:2609.30266\",\n      \"resource_type\": \"publication-preprint\",\n      \"scheme\": \"arxiv\"\n    }",
+     "option": "cite_arxiv"
+    }
+   ],
+   "files": {
+    ".zenodo.json": {
+     "after_git_blob": "c84fef9904a7c0b27d3038ca38ed294969223d4b",
+     "after_sha256": "e973916956964a67fcbc6b7f94780f3a22c446ef3d95b91ef989f6aa1e451a91",
+     "before_git_blob": "3ec58883f9def225ab72c50204646b0f9add5bd6",
+     "before_sha256": "c8e94bd05ef2f76c31687b22f7500cb6ad2d3974375fa58d7cc3fae8c370496a"
+    },
+    "CITATION.cff": {
+     "after_git_blob": "c4c6d590b678ffebddbcbf42eed13edbbc66d3e2",
+     "after_sha256": "cd7ecf66be02395dd7ef57e61f02b1b262d41efc825d23a77eca32cc185434a6",
+     "before_git_blob": "a1d785401ed51fce8633ede52087479282d54a0d",
+     "before_sha256": "66d7e6d4050bcfb3d64d3cbb9af10b738bff61398f56974398fc58e69032664a"
+    }
+   },
+   "lines_added": 9,
+   "lines_removed": 0,
+   "options": [
+    "cite_arxiv"
+   ],
+   "options_with_an_edit": [
+    "cite_arxiv"
+   ],
+   "patch": "tests/fixtures/repro/availability_owner_patches/cite_arxiv.patch",
+   "patch_sha256": "aa07f6720d5ab7e3f4fba078cb767de0ab637a42655d4359b6c98d5c2b77421f",
+   "taking_it_back_gives_the_bytes_before": true
+  },
+  "cite_arxiv_and_day_of_source": {
+   "consequences": {
+    "checks_after": [
+     {
+      "holds": true,
+      "id": "citation_files_parse",
+      "question": "Is .zenodo.json a JSON object with its identifiers, and has CITATION.cff its keys?",
+      "read_from": ".zenodo.json; CITATION.cff",
+      "required": true,
+      "values": {
+       "citation_cff_keys_missing": [],
+       "zenodo_json_parses": true
+      }
+     },
+     {
+      "holds": true,
+      "id": "one_label_on_every_surface",
+      "question": "Do the four places that label this text give one label?",
+      "read_from": ".zenodo.json version, notes; CITATION.cff version; the paper's \\date",
+      "required": true,
+      "values": {
+       "label": "paper-v2.3-draft",
+       "label_in_citation_cff": "paper-v2.3-draft",
+       "label_in_paper_date_line": "paper-v2.3-draft",
+       "label_in_zenodo_notes": "paper-v2.3-draft"
+      }
+     },
+     {
+      "holds": true,
+      "id": "one_day_on_every_surface",
+      "question": "Do the four places that date this text give one day?",
+      "read_from": "the paper's \\date; CITATION.cff date-released; .zenodo.json publication_date, notes",
+      "required": true,
+      "values": {
+       "citation_cff_date_released": "2026-12-02",
+       "paper_date_line_this_version": "2026-12-02",
+       "zenodo_notes_this_version": "2026-12-02",
+       "zenodo_publication_date": "2026-12-02"
+      }
+     },
+     {
+      "holds": true,
+      "id": "tree_label_is_the_draft_after_the_latest_deposited_version",
+      "question": "Is the tree's label the latest deposited label's next minor version, as a draft?",
+      "read_from": ".zenodo.json version; artifacts/availability.json zenodo.*.datacite.version",
+      "required": true,
+      "values": {
+       "latest_deposited": "paper-v2.2",
+       "tree": "paper-v2.3-draft"
+      }
+     },
+     {
+      "holds": true,
+      "id": "stated_day_is_not_before_the_latest_deposited_version_s",
+      "question": "Is every day the draft is given on or after the day DataCite gives the latest deposit?",
+      "read_from": "the four dated surfaces; artifacts/availability.json zenodo.*.datacite.issued",
+      "required": true,
+      "values": {
+       "issued": [
+        "2026-11-30"
+       ],
+       "stated": [
+        "2026-12-02"
+       ]
+      }
+     },
+     {
+      "holds": true,
+      "id": "every_doi_of_citation_cff_is_in_the_lookup_under_the_label_given",
+      "question": "Is each DOI in CITATION.cff one the lookup resolved, a version's under DataCite's label?",
+      "read_from": "CITATION.cff doi, identifiers; artifacts/availability.json zenodo",
+      "required": true,
+      "values": {
+       "dois": [
+        "10.5281/zenodo.24453637",
+        "10.5281/zenodo.24484013",
+        "10.5281/zenodo.24693360"
+       ],
+       "label_not_datacite_s": [],
+       "not_in_the_lookup": []
+      }
+     },
+     {
+      "holds": true,
+      "id": "arxiv_records_named_are_the_lookup_s_with_its_version_and_label",
+      "question": "Is each arXiv record the citation files give as the paper's a record of the lookup, in CITATION.cff with the lookup's last version and the label of its comment?",
+      "read_from": "CITATION.cff identifiers; .zenodo.json related_identifiers; artifacts/availability.json arxiv.confirmed",
+      "required": true,
+      "values": {
+       "citation_cff": [
+        "2611.41784"
+       ],
+       "wrong": [],
+       "zenodo_json": [
+        "2611.41784"
+       ]
+      }
+     },
+     {
+      "holds": true,
+      "id": "citation_cff_and_zenodo_json_name_the_same_arxiv_records",
+      "question": "Do CITATION.cff and .zenodo.json give the same arXiv records as the paper's?",
+      "read_from": "CITATION.cff identifiers; .zenodo.json related_identifiers",
+      "required": true,
+      "values": {
+       "citation_cff": [
+        "2611.41784"
+       ],
+       "zenodo_json": [
+        "2611.41784"
+       ]
+      }
+     },
+     {
+      "holds": false,
+      "id": "build_record_holds_the_hash_of_every_source_of_the_paper",
+      "question": "Has each source of the paper the SHA-256 the record of the last build holds?",
+      "read_from": "paper/lacuna-v1.build.json sources; the files under paper/",
+      "required": false,
+      "values": {
+       "differ": [
+        "lacuna-v1.tex"
+       ]
+      }
+     },
+     {
+      "holds": true,
+      "id": "stated_day_is_the_day_of_the_last_source_change",
+      "question": "Is that day the UTC day of the commit that last changed a source?",
+      "read_from": "paper/lacuna-v1.build.json source_date_epoch (D162)",
+      "required": false,
+      "values": {
+       "last_source_change_day_utc": "2026-12-02",
+       "stated": [
+        "2026-12-02"
+       ]
+      }
+     }
+    ],
+    "checks_that_move": {
+     "build_record_holds_the_hash_of_every_source_of_the_paper": {
+      "after": false,
+      "before": true
+     },
+     "stated_day_is_the_day_of_the_last_source_change": {
+      "after": true,
+      "before": false
+     }
+    },
+    "d218_findings_that_move": {
+     "draft_carries_the_day_of_the_latest_deposited_version": {
+      "after": false,
+      "before": true
+     },
+     "stated_day_is_the_day_of_the_last_source_change": {
+      "after": true,
+      "before": false
+     }
+    },
+    "dataset_scripts_that_carry_an_edited_text": [],
+    "dataset_scripts_that_name_an_edited_file": [
+     "scripts/build_dataset.py"
+    ],
+    "edited_files_every_release_archive_packs": [
+     "CITATION.cff"
+    ],
+    "edited_files_in_the_dataset_listing": [],
+    "every_required_check_holds_after": true,
+    "paper_sources_edited": [
+     "lacuna-v1.tex"
+    ],
+    "records_that_carry_a_hash_of_an_edited_file": {
+     ".zenodo.json": [],
+     "CITATION.cff": [],
+     "paper/lacuna-v1.tex": [
+      "paper/lacuna-v1.build.json"
+     ]
+    },
+    "scripts_that_name_an_edited_file": {
+     ".zenodo.json": [
+      "scripts/availability_owner_decision.py",
+      "scripts/availability_owner_execution.py",
+      "scripts/check_availability.py",
+      "scripts/paper_versions.py"
+     ],
+     "CITATION.cff": [
+      "scripts/availability_owner_decision.py",
+      "scripts/availability_owner_execution.py",
+      "scripts/check_availability.py",
+      "scripts/paper_versions.py",
+      "scripts/release_bundle.py"
+     ],
+     "paper/lacuna-v1.tex": [
+      "scripts/availability_owner_decision.py",
+      "scripts/availability_owner_execution.py",
+      "scripts/availability_owner_rehearsal.py",
+      "scripts/build_dataset.py",
+      "scripts/check_bibliography.py",
+      "scripts/floor_report.py",
+      "scripts/paper_epoch_record.py",
+      "scripts/paper_tables.py",
+      "scripts/paper_versions.py",
+      "scripts/sim_gate_decision.py"
+     ]
+    },
+    "tests_that_name_an_edited_file": {
+     ".zenodo.json": [
+      "tests/test_availability.py",
+      "tests/test_availability_owner_decision.py",
+      "tests/test_availability_owner_execution.py",
+      "tests/test_paper_versions.py",
+      "tests/test_zenodo_and_bib.py"
+     ],
+     "CITATION.cff": [
+      "tests/test_availability.py",
+      "tests/test_availability_owner_decision.py",
+      "tests/test_availability_owner_execution.py",
+      "tests/test_paper_versions.py",
+      "tests/test_release_bundle.py",
+      "tests/test_zenodo_and_bib.py"
+     ],
+     "paper/lacuna-v1.tex": [
+      "tests/test_availability_owner_execution.py",
+      "tests/test_clean_sidecars.py",
+      "tests/test_floor.py",
+      "tests/test_floor_summary.py",
+      "tests/test_framing_surfaces.py",
+      "tests/test_hygiene.py",
+      "tests/test_paper.py",
+      "tests/test_paper_number_ledger.py",
+      "tests/test_paper_toolchain.py",
+      "tests/test_paper_versions.py",
+      "tests/test_release_bundle.py",
+      "tests/test_two_list_exact_coverage.py",
+      "tests/test_zenodo_and_bib.py"
+     ]
+    }
+   },
+   "day": "2026-12-02",
+   "edits": [
+    {
+     "file": "CITATION.cff",
+     "new": "  - type: doi\n    value: 10.5281/zenodo.24484013\n    description: \"paper-v2.1, the version deposited before paper-v2.2.\"\n  - type: other\n    value: \"arXiv:2611.41784\"\n    description: \"The record on arXiv, version v1, whose comment names paper-v2.2: an earlier text than paper-v2.3-draft.\"\n",
+     "old": "  - type: doi\n    value: 10.5281/zenodo.24484013\n    description: \"paper-v2.1, the version deposited before paper-v2.2.\"\n",
+     "option": "cite_arxiv"
+    },
+    {
+     "file": ".zenodo.json",
+     "new": "{\n      \"relation\": \"isNewVersionOf\",\n      \"identifier\": \"arXiv:2611.41784\",\n      \"resource_type\": \"publication-preprint\",\n      \"scheme\": \"arxiv\"\n    },\n    {\n      \"relation\": \"cites\",\n      \"identifier\": \"arXiv:2609.30266\",\n      \"resource_type\": \"publication-preprint\",\n      \"scheme\": \"arxiv\"\n    }",
+     "old": "{\n      \"relation\": \"cites\",\n      \"identifier\": \"arXiv:2609.30266\",\n      \"resource_type\": \"publication-preprint\",\n      \"scheme\": \"arxiv\"\n    }",
+     "option": "cite_arxiv"
+    },
+    {
+     "file": "paper/lacuna-v1.tex",
+     "new": "this version 2 December 2026 (\\texttt{paper-v2.3-draft})",
+     "old": "this version 30 November 2026 (\\texttt{paper-v2.3-draft})",
+     "option": "day_of_source"
+    },
+    {
+     "file": "CITATION.cff",
+     "new": "date-released: 2026-12-02\n",
+     "old": "date-released: 2026-11-30\n",
+     "option": "day_of_source"
+    },
+    {
+     "file": ".zenodo.json",
+     "new": "\"publication_date\": \"2026-12-02\"",
+     "old": "\"publication_date\": \"2026-11-30\"",
+     "option": "day_of_source"
+    },
+    {
+     "file": ".zenodo.json",
+     "new": "This version, paper-v2.3-draft, is of 2 December 2026",
+     "old": "This version, paper-v2.3-draft, is of 30 November 2026",
+     "option": "day_of_source"
+    }
+   ],
+   "files": {
+    ".zenodo.json": {
+     "after_git_blob": "65f96e19dba31becef6a8108441f1f33fd61baeb",
+     "after_sha256": "851165c639d3cd682bb9f44d8126b1705f7a3cca39542cf3f096e27e285c6366",
+     "before_git_blob": "3ec58883f9def225ab72c50204646b0f9add5bd6",
+     "before_sha256": "c8e94bd05ef2f76c31687b22f7500cb6ad2d3974375fa58d7cc3fae8c370496a"
+    },
+    "CITATION.cff": {
+     "after_git_blob": "3e956cc474609e463dfd4b5db802deeb2c6a7856",
+     "after_sha256": "0690b538f1820dc125f7b6fe405a11da2ea9c2f41df697cd9384f38339edbf05",
+     "before_git_blob": "a1d785401ed51fce8633ede52087479282d54a0d",
+     "before_sha256": "66d7e6d4050bcfb3d64d3cbb9af10b738bff61398f56974398fc58e69032664a"
+    },
+    "paper/lacuna-v1.tex": {
+     "after_git_blob": "087a8ba71040473d026dd5dc1da6fa71279d643a",
+     "after_sha256": "41eeb3b064f3b70911ccf11370950f89e5ab69f6db08a8a73f277ca4fb3c2153",
+     "before_git_blob": "fc06be781c08ee48a545c997fd9021d72a00cf05",
+     "before_sha256": "4cf7d94636a2c863e89c3a0f969d9ee23d95baf97ca1c4a5cb02925eeecda311"
+    }
+   },
+   "lines_added": 13,
+   "lines_removed": 4,
+   "options": [
+    "cite_arxiv",
+    "day_of_source"
+   ],
+   "options_with_an_edit": [
+    "cite_arxiv",
+    "day_of_source"
+   ],
+   "patch": "tests/fixtures/repro/availability_owner_patches/cite_arxiv_and_day_of_source.patch",
+   "patch_sha256": "29f6356ec655bd3949a5c8ddb67623f57d4a4778dacd6a9e399a12d06ba1b84d",
+   "taking_it_back_gives_the_bytes_before": true
+  },
+  "day_of_source": {
+   "consequences": {
+    "checks_after": [
+     {
+      "holds": true,
+      "id": "citation_files_parse",
+      "question": "Is .zenodo.json a JSON object with its identifiers, and has CITATION.cff its keys?",
+      "read_from": ".zenodo.json; CITATION.cff",
+      "required": true,
+      "values": {
+       "citation_cff_keys_missing": [],
+       "zenodo_json_parses": true
+      }
+     },
+     {
+      "holds": true,
+      "id": "one_label_on_every_surface",
+      "question": "Do the four places that label this text give one label?",
+      "read_from": ".zenodo.json version, notes; CITATION.cff version; the paper's \\date",
+      "required": true,
+      "values": {
+       "label": "paper-v2.3-draft",
+       "label_in_citation_cff": "paper-v2.3-draft",
+       "label_in_paper_date_line": "paper-v2.3-draft",
+       "label_in_zenodo_notes": "paper-v2.3-draft"
+      }
+     },
+     {
+      "holds": true,
+      "id": "one_day_on_every_surface",
+      "question": "Do the four places that date this text give one day?",
+      "read_from": "the paper's \\date; CITATION.cff date-released; .zenodo.json publication_date, notes",
+      "required": true,
+      "values": {
+       "citation_cff_date_released": "2026-12-02",
+       "paper_date_line_this_version": "2026-12-02",
+       "zenodo_notes_this_version": "2026-12-02",
+       "zenodo_publication_date": "2026-12-02"
+      }
+     },
+     {
+      "holds": true,
+      "id": "tree_label_is_the_draft_after_the_latest_deposited_version",
+      "question": "Is the tree's label the latest deposited label's next minor version, as a draft?",
+      "read_from": ".zenodo.json version; artifacts/availability.json zenodo.*.datacite.version",
+      "required": true,
+      "values": {
+       "latest_deposited": "paper-v2.2",
+       "tree": "paper-v2.3-draft"
+      }
+     },
+     {
+      "holds": true,
+      "id": "stated_day_is_not_before_the_latest_deposited_version_s",
+      "question": "Is every day the draft is given on or after the day DataCite gives the latest deposit?",
+      "read_from": "the four dated surfaces; artifacts/availability.json zenodo.*.datacite.issued",
+      "required": true,
+      "values": {
+       "issued": [
+        "2026-11-30"
+       ],
+       "stated": [
+        "2026-12-02"
+       ]
+      }
+     },
+     {
+      "holds": true,
+      "id": "every_doi_of_citation_cff_is_in_the_lookup_under_the_label_given",
+      "question": "Is each DOI in CITATION.cff one the lookup resolved, a version's under DataCite's label?",
+      "read_from": "CITATION.cff doi, identifiers; artifacts/availability.json zenodo",
+      "required": true,
+      "values": {
+       "dois": [
+        "10.5281/zenodo.24453637",
+        "10.5281/zenodo.24484013",
+        "10.5281/zenodo.24693360"
+       ],
+       "label_not_datacite_s": [],
+       "not_in_the_lookup": []
+      }
+     },
+     {
+      "holds": true,
+      "id": "arxiv_records_named_are_the_lookup_s_with_its_version_and_label",
+      "question": "Is each arXiv record the citation files give as the paper's a record of the lookup, in CITATION.cff with the lookup's last version and the label of its comment?",
+      "read_from": "CITATION.cff identifiers; .zenodo.json related_identifiers; artifacts/availability.json arxiv.confirmed",
+      "required": true,
+      "values": {
+       "citation_cff": [],
+       "wrong": [],
+       "zenodo_json": []
+      }
+     },
+     {
+      "holds": true,
+      "id": "citation_cff_and_zenodo_json_name_the_same_arxiv_records",
+      "question": "Do CITATION.cff and .zenodo.json give the same arXiv records as the paper's?",
+      "read_from": "CITATION.cff identifiers; .zenodo.json related_identifiers",
+      "required": true,
+      "values": {
+       "citation_cff": [],
+       "zenodo_json": []
+      }
+     },
+     {
+      "holds": false,
+      "id": "build_record_holds_the_hash_of_every_source_of_the_paper",
+      "question": "Has each source of the paper the SHA-256 the record of the last build holds?",
+      "read_from": "paper/lacuna-v1.build.json sources; the files under paper/",
+      "required": false,
+      "values": {
+       "differ": [
+        "lacuna-v1.tex"
+       ]
+      }
+     },
+     {
+      "holds": true,
+      "id": "stated_day_is_the_day_of_the_last_source_change",
+      "question": "Is that day the UTC day of the commit that last changed a source?",
+      "read_from": "paper/lacuna-v1.build.json source_date_epoch (D162)",
+      "required": false,
+      "values": {
+       "last_source_change_day_utc": "2026-12-02",
+       "stated": [
+        "2026-12-02"
+       ]
+      }
+     }
+    ],
+    "checks_that_move": {
+     "build_record_holds_the_hash_of_every_source_of_the_paper": {
+      "after": false,
+      "before": true
+     },
+     "stated_day_is_the_day_of_the_last_source_change": {
+      "after": true,
+      "before": false
+     }
+    },
+    "d218_findings_that_move": {
+     "draft_carries_the_day_of_the_latest_deposited_version": {
+      "after": false,
+      "before": true
+     },
+     "stated_day_is_the_day_of_the_last_source_change": {
+      "after": true,
+      "before": false
+     }
+    },
+    "dataset_scripts_that_carry_an_edited_text": [],
+    "dataset_scripts_that_name_an_edited_file": [
+     "scripts/build_dataset.py"
+    ],
+    "edited_files_every_release_archive_packs": [
+     "CITATION.cff"
+    ],
+    "edited_files_in_the_dataset_listing": [],
+    "every_required_check_holds_after": true,
+    "paper_sources_edited": [
+     "lacuna-v1.tex"
+    ],
+    "records_that_carry_a_hash_of_an_edited_file": {
+     ".zenodo.json": [],
+     "CITATION.cff": [],
+     "paper/lacuna-v1.tex": [
+      "paper/lacuna-v1.build.json"
+     ]
+    },
+    "scripts_that_name_an_edited_file": {
+     ".zenodo.json": [
+      "scripts/availability_owner_decision.py",
+      "scripts/availability_owner_execution.py",
+      "scripts/check_availability.py",
+      "scripts/paper_versions.py"
+     ],
+     "CITATION.cff": [
+      "scripts/availability_owner_decision.py",
+      "scripts/availability_owner_execution.py",
+      "scripts/check_availability.py",
+      "scripts/paper_versions.py",
+      "scripts/release_bundle.py"
+     ],
+     "paper/lacuna-v1.tex": [
+      "scripts/availability_owner_decision.py",
+      "scripts/availability_owner_execution.py",
+      "scripts/availability_owner_rehearsal.py",
+      "scripts/build_dataset.py",
+      "scripts/check_bibliography.py",
+      "scripts/floor_report.py",
+      "scripts/paper_epoch_record.py",
+      "scripts/paper_tables.py",
+      "scripts/paper_versions.py",
+      "scripts/sim_gate_decision.py"
+     ]
+    },
+    "tests_that_name_an_edited_file": {
+     ".zenodo.json": [
+      "tests/test_availability.py",
+      "tests/test_availability_owner_decision.py",
+      "tests/test_availability_owner_execution.py",
+      "tests/test_paper_versions.py",
+      "tests/test_zenodo_and_bib.py"
+     ],
+     "CITATION.cff": [
+      "tests/test_availability.py",
+      "tests/test_availability_owner_decision.py",
+      "tests/test_availability_owner_execution.py",
+      "tests/test_paper_versions.py",
+      "tests/test_release_bundle.py",
+      "tests/test_zenodo_and_bib.py"
+     ],
+     "paper/lacuna-v1.tex": [
+      "tests/test_availability_owner_execution.py",
+      "tests/test_clean_sidecars.py",
+      "tests/test_floor.py",
+      "tests/test_floor_summary.py",
+      "tests/test_framing_surfaces.py",
+      "tests/test_hygiene.py",
+      "tests/test_paper.py",
+      "tests/test_paper_number_ledger.py",
+      "tests/test_paper_toolchain.py",
+      "tests/test_paper_versions.py",
+      "tests/test_release_bundle.py",
+      "tests/test_two_list_exact_coverage.py",
+      "tests/test_zenodo_and_bib.py"
+     ]
+    }
+   },
+   "day": "2026-12-02",
+   "edits": [
+    {
+     "file": "paper/lacuna-v1.tex",
+     "new": "this version 2 December 2026 (\\texttt{paper-v2.3-draft})",
+     "old": "this version 30 November 2026 (\\texttt{paper-v2.3-draft})",
+     "option": "day_of_source"
+    },
+    {
+     "file": "CITATION.cff",
+     "new": "date-released: 2026-12-02\n",
+     "old": "date-released: 2026-11-30\n",
+     "option": "day_of_source"
+    },
+    {
+     "file": ".zenodo.json",
+     "new": "\"publication_date\": \"2026-12-02\"",
+     "old": "\"publication_date\": \"2026-11-30\"",
+     "option": "day_of_source"
+    },
+    {
+     "file": ".zenodo.json",
+     "new": "This version, paper-v2.3-draft, is of 2 December 2026",
+     "old": "This version, paper-v2.3-draft, is of 30 November 2026",
+     "option": "day_of_source"
+    }
+   ],
+   "files": {
+    ".zenodo.json": {
+     "after_git_blob": "fcb011722528d89a8c881a5b938b3ba4062d846a",
+     "after_sha256": "570eba5fb99675dc7392c2427005d9b7267293e317c2255839f224ea04d8ff85",
+     "before_git_blob": "3ec58883f9def225ab72c50204646b0f9add5bd6",
+     "before_sha256": "c8e94bd05ef2f76c31687b22f7500cb6ad2d3974375fa58d7cc3fae8c370496a"
+    },
+    "CITATION.cff": {
+     "after_git_blob": "72ab183925b6ea5309563f0f204f40d0d835acf8",
+     "after_sha256": "253e4cbc5f400a2643bbe27fe42f4f0820eea369c21ead2e8e3e75e4ef61e9d2",
+     "before_git_blob": "a1d785401ed51fce8633ede52087479282d54a0d",
+     "before_sha256": "66d7e6d4050bcfb3d64d3cbb9af10b738bff61398f56974398fc58e69032664a"
+    },
+    "paper/lacuna-v1.tex": {
+     "after_git_blob": "087a8ba71040473d026dd5dc1da6fa71279d643a",
+     "after_sha256": "41eeb3b064f3b70911ccf11370950f89e5ab69f6db08a8a73f277ca4fb3c2153",
+     "before_git_blob": "fc06be781c08ee48a545c997fd9021d72a00cf05",
+     "before_sha256": "4cf7d94636a2c863e89c3a0f969d9ee23d95baf97ca1c4a5cb02925eeecda311"
+    }
+   },
+   "lines_added": 4,
+   "lines_removed": 4,
+   "options": [
+    "day_of_source"
+   ],
+   "options_with_an_edit": [
+    "day_of_source"
+   ],
+   "patch": "tests/fixtures/repro/availability_owner_patches/day_of_source.patch",
+   "patch_sha256": "97308d3141fe17c5bf7b57f7fde3a6cf6f551a19dfe74a18db8f586882ab67a4",
+   "taking_it_back_gives_the_bytes_before": true
+  }
+ },
+ "plans_in_order": [
+  "cite_arxiv",
+  "day_of_source",
+  "cite_arxiv_and_day_of_source"
+ ],
+ "reversal": [
+  {
+   "how": "`uv run python scripts/availability_owner_execution.py --revert`",
+   "stage": "applied, nothing committed",
+   "what_comes_back": "Every edited file, to the hash recorded before, and the adoption file, to empty. Nothing else was written.",
+   "what_does_not": "Nothing."
+  },
+  {
+   "how": "`uv run python scripts/availability_owner_execution.py --revert`, then `git checkout -- paper/lacuna-v1.build.json` and `make paper`",
+   "stage": "applied and `make paper` run, nothing committed",
+   "what_comes_back": "The sources and the record of the build. The sources are then the ones the record lists, so the build takes the record's epoch (D162) and gives the recorded PDF.",
+   "what_does_not": "The PDF on disk until it is built again; it is not committed."
+  },
+  {
+   "how": "`git reset --hard <the commit before the plan>` on the branch of the plan",
+   "stage": "committed, not pushed",
+   "what_comes_back": "The tree and its history, as if the plan had not been made.",
+   "what_does_not": "Nothing, if no other work was committed on top."
+  },
+  {
+   "how": "`git revert <the plan's commits>`, then the two records made again",
+   "stage": "committed and pushed, or with work on top",
+   "what_comes_back": "The bytes of every file the plan and its records changed.",
+   "what_does_not": "The history: both commits stay, on GitHub too. For a plan that edited a source of the paper, the commit that last changed a source is now the revert, so the time git gives for the last source change is no longer the epoch the record of the build holds, although the bytes are the ones it lists."
+  },
+  {
+   "how": "Not by this script, and not rehearsed.",
+   "stage": "merged to the default branch, released, deposited or sent to arXiv",
+   "what_comes_back": "Not read here.",
+   "what_does_not": "Whatever a service keeps of what it was sent. No plan sends anything to a service."
+  }
+ ],
+ "the_two_options_edit_apart": true
+}

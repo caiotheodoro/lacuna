@@ -100,3 +100,4 @@ After it:
 - Settled by this record: which text each identifier names, by the labels the registries give; that the four dated surfaces agree; whether their day is the source's; which roads answered the lookup.
 - Not settled, and the owner's: whether `CITATION.cff` and `.zenodo.json` name the arXiv record; whether the record is replaced; the day on the draft. The label `paper-v2.3-draft` is not in question here (D134).
 - Not read: any file a registry holds; who submitted the arXiv record; a record under another title.
+- Each option with edits as a plan, with its patch, the hash of every file before and after, how it is taken back and which commands reach which service: `docs/AVAILABILITY-OWNER-EXECUTION.md` (D227).
