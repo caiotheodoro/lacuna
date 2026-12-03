@@ -384,12 +384,14 @@ and `tests/test_release_manifest.py` and `tests/test_release_rehearsal.py`, with
 build and no network. Exit 1 unless all pass. It then prints, with the holder's and the
 release commit's ids in them, the steps that follow, and runs none:
 
-1. Send the holder and nothing after it: `git push origin <branch>`, then
+1. Before it is sent (D239, "Before the holder is sent" below): `make
+   release-holder-sweep`, then `make validate`, both at the holder, in a clone that has
+   the history and the tags. Validate is the exit condition. A holder that fails either
+   is not sent.
+2. Send the holder and nothing after it: `git push origin <branch>`, then
    `git ls-remote origin refs/heads/<branch>` gives the holder's id. A commit of ordinary
    work after the holder is a release commit with no holder, and the records are made
    again.
-2. `make validate`, in a clone that has the history and the tags. It is the exit
-   condition and passes at a holder.
 3. `make release-manifest-check`: the commit the manifest names is rebuilt and its hashes
    are the manifest's. No network.
 4. `make release-drift`: what is public has not moved since the rehearsal read it.
@@ -405,6 +407,64 @@ release commit's ids in them, the steps that follow, and runs none:
    branch that carries its own records (see below, and `release-commit`).
 
 Publishing is not among them: `make release-runbook TAG=...` writes those commands.
+
+### Before the holder is sent (D239)
+
+A holder may change the two records and nothing else. A third committed file that
+copies a value out of a record is therefore right until the next holder and wrong at
+it, and the holder cannot repair it. The commit of work passes `make validate`, the
+hour of `make release-holder` is spent, the holder's own three test files pass (they do
+not read the third file), and `make validate` fails at the holder. Before D239 the
+steps printed after a holder sent it first and ran validate second, so the failure was
+found on the branch. The eleventh wave's tip had such a file: D227's record of the
+availability plans copied the rehearsal's read time of GitHub. D239 says which runs
+of these commands at that commit ended and which did not.
+
+Two commands, `scripts/release_holder_prevalidate.py`. Neither sends, tags or moves a
+branch; each reads commits and not the working copy, and runs tests in a worktree
+inside the git directory that it removes.
+
+| when | command | what it asks | exit 1 means |
+|---|---|---|---|
+| at the commit of work, before `make release-holder-preflight` | `make release-holder-predict` | which tests pass at HEAD and fail at the least holder there can be after it: HEAD's two records with the run's own times (keys ending `_utc`) a day later and the manifest's hash in the rehearsal worked out again, committed on no branch | a test fails at every holder whatever the hour builds: repair the commit of work first |
+| at the holder, before it is sent | `make release-holder-sweep` | which committed files still hold a value the holder superseded (carriers), and whether any test that can read the records fails at the holder | the holder is stale: do not send it |
+
+The tests either runs are the files of `tests/` that reach the path of a record, by
+their own text or through a script they name (`uv run python
+scripts/release_holder_prevalidate.py tests` lists them and why), less the three files
+`make release-holder` runs itself (`--holder-tests` adds them). A carrier is not a
+fault by itself: a record of a hosted run at an earlier holder and a decision entry
+hold old values and are right to. It is stale when a test holds it to HEAD's records,
+and the failing test is printed with the carriers its file reads.
+
+The order for an integration, start to end:
+
+1. At the last commit of work: `make validate`, then `make release-holder-predict`. If
+   it exits 1, the file it names must stop copying what every holder rewrites; that is
+   a commit of work with a decision entry, and this step is run again.
+2. `make release-holder-preflight`, `make release-holder`.
+3. At the holder: `make release-holder-verify`, `make release-holder-sweep`, `make
+   validate`. All three exit 0, or the holder is not sent.
+4. If one fails: nothing was sent, so the branch on the remote is where it was. Leave
+   the holder where it is until the cause is read (`git show --stat HEAD` is the two
+   records), then put the branch back on the release commit `make
+   release-holder-status` names, repair as a commit of work, and go to step 1. The
+   records of the holder that failed are not kept: they are of a commit that is no
+   longer the tip.
+5. Send the holder; then the steps of the list above from its third.
+
+What neither command is. Not `make validate`: a test that reads git's HEAD and not the
+records is outside them, and step 3 runs validate for that reason. `predict` moves only
+what a second run of the same commit would move; a file that copies the commit's id or
+an archive's hash goes stale when the commit of work moves, which the order of D202
+exists for. Values shorter than twelve characters and numbers are not looked for among
+carriers. The made-up holder's records were never built, so the holder's own tests are
+not judged at it.
+
+A run written with `--out` under `tests/fixtures/release/prevalidate_*.json` is a
+record: `make release-holder-prevalidate-check` makes the part of each that git alone
+gives (the superseded values by where they were and by hash, the carriers) again and
+compares; it does not run the tests again.
 
 ### A run at the holder (D201)
 

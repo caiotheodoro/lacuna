@@ -127,9 +127,10 @@ one of another commit, `--resume` is `make`.
 
 `verify` is for the holder once it exists, from this run or another: `holder_problems`,
 a working copy that is the commit, and the two records' tests, with no build and no
-network; then the steps that follow in order with the holder's ids in them (send it,
-`make validate`, `make release-manifest-check`, `make release-drift`, the hosted run and
-its record). It runs none of those and has no code that could send.
+network; then the steps that follow in order with the holder's ids in them
+(`make release-holder-sweep` and `make validate` at the holder before it is sent, D239;
+send it; `make release-manifest-check`, `make release-drift`, the hosted run and its
+record). It runs none of those and has no code that could send.
 """
 
 from __future__ import annotations
@@ -1111,12 +1112,16 @@ def after_steps(head: str, named: str, branch: str | None) -> list[str]:
         "The steps after the holder, in order. This script runs none of them.",
         f"  holder {head}",
         f"  release commit {named}",
-        "1. Send the holder, and nothing after it. Any later commit of ordinary work is a",
+        "1. Before it is sent (D239). What the holder left stale (minutes), then the exit",
+        "   condition, both here, at the holder, in a clone with the history and the tags.",
+        "   A holder that fails either is not sent: a holder may change the two records",
+        "   alone, so the repair is a commit of work and the holder is made again.",
+        "     make release-holder-sweep",
+        "     make validate",
+        "2. Send the holder, and nothing after it. Any later commit of ordinary work is a",
         "   release commit with no holder, and the records are made again.",
         f"     git push origin {b}",
         f"     git ls-remote origin refs/heads/{b}    # expect {head}",
-        "2. The exit condition, in a clone that has the history and the tags:",
-        "     make validate",
         "3. The commit the manifest names builds the manifest's hashes (no network):",
         "     make release-manifest-check",
         "4. What is public has not moved since the rehearsal read it (network, no key):",
