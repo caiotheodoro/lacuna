@@ -1,4 +1,4 @@
-"""scripts/two_list_exact_peak_audit.py: D183's listing against the library's top (D227)."""
+"""scripts/two_list_exact_peak_audit.py: D183's listing against the library's top (D233)."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def test_the_quick_check_passes_on_the_committed_artifact_and_page(art):
 def test_the_page_is_the_artifacts_and_says_post_hoc(art):
     text = pa.PAGE.read_text()
     assert text == pa.page(art)
-    assert "Post hoc (D227)" in text and "no verdict depends on it" in text
+    assert "Post hoc (D233)" in text and "no verdict depends on it" in text
     assert "## What this does not show" in text
 
 

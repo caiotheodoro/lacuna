@@ -368,7 +368,7 @@ NOT_SHIPPED = {
     "robustness/two-list-blocks-mnar.json",
     # The dispersion and the statistic between the lists, from the plans (D223): post hoc.
     "robustness/study5-dispersion-law.json",
-    # D183's listing held to the library's own top of the profile (D227): post hoc.
+    # D183's listing held to the library's own top of the profile (D233): post hoc.
     "robustness/two-list-exact-peak-audit.json",
     # The rehearsal of a release beside that manifest (D149).
     "release/rehearsal.json",

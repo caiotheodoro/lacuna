@@ -617,7 +617,7 @@ NOT_SHIPPED = {
     "robustness/two-list-exact-peak-audit.json": (
         "how far the coverage listed for the two-list profile interval under its own model "
         "(D183) sits from the library's, which finds the top of the profile the listing takes "
-        "from five whole counts (D227): post hoc, a property of a listing and not of any run, "
+        "from five whole counts (D233): post hoc, a property of a listing and not of any run, "
         "not a result; it reads a record that reads study 5's analysis, which is not shipped; "
         "in the code repository"
     ),

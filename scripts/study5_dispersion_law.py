@@ -269,7 +269,7 @@ def circular_law(shown: np.ndarray, length: int) -> dict:
         "mean_square": float((t**2).mean()),
         "mean_square_by_the_identity": (n - 1) / (n - length) * (1 + 2 * weighted),
         "variance_of_the_square": float((t**2).var()),
-        # Taken before anything is rounded (D227): the gap between two figures each
+        # Taken before anything is rounded (D233): the gap between two figures each
         # rounded to six places is 0 or a millionth and says nothing of the identity.
         "gap_between_the_listing_and_the_identity": abs(
             float((t**2).mean()) - (n - 1) / (n - length) * (1 + 2 * weighted)

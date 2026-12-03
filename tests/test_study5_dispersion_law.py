@@ -157,7 +157,7 @@ def test_the_tables_are_what_the_library_is_given(confirm, pools):
 def test_the_law_and_the_ladder_say_what_the_page_says(art):
     law, lad = art["law"], art["ladder"]
     s, d = law["statistic"], law["dispersion"]
-    # Each is taken before rounding (D227): two figures rounded to six places differ by 0
+    # Each is taken before rounding (D233): two figures rounded to six places differ by 0
     # or a millionth, and the page printed that 0 as the gap. Neither is 0 on a machine.
     assert 0 < s["largest_gap_between_the_listing_and_the_identity"] < dl.RAW_CEILING
     assert 0 < s["largest_absolute_mean_over_starts"] < dl.RAW_CEILING

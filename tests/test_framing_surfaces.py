@@ -152,7 +152,7 @@ def test_llms_txt_names_the_later_pages_and_which_to_read():
     assert "D208" not in tex and "D209" not in tex
 
 
-# --- D222, D223 and D227 are later again, and two of them qualify what is above them ------
+# --- D222, D223 and D233 are later again, and two of them qualify what is above them ------
 
 LATER_AGAIN = (
     "docs/TWO-LIST-ALT-DEPENDENCE.md",
@@ -167,11 +167,11 @@ def test_the_readme_says_what_the_three_later_records_change_in_the_items_above_
     above one is "stated there as not explained", and D223, merged in the same wave, gives
     a partial account; no item or line of the index pointed at D222's or D223's page. And
     the generated block on D183 prints a listing's figures as found with nothing simulated,
-    where D222 had found the listing and the library apart on four tables (D227)."""
+    where D222 had found the listing and the library apart on four tables (D233)."""
     readme = (ROOT / "README.md").read_text()
     item = _bullet(readme, "- **Three things later than the items above.**")
     assert "Post hoc, no criterion" in item and "no estimator, table or verdict changes" in item
-    for page, entry in zip(LATER_AGAIN, ("D222", "D223", "D227"), strict=True):
+    for page, entry in zip(LATER_AGAIN, ("D222", "D223", "D233"), strict=True):
         assert f"`{page}`, {entry})" in item and (ROOT / page).exists()
     # words alone: the figures are the pages'
     bare = re.sub(r"D2\d\d", "", item)
@@ -194,7 +194,7 @@ def test_the_readme_says_what_the_three_later_records_change_in_the_items_above_
     assert all(0 < v <= summ["dependent_worlds"] for v in summ["below_nominal"].values())
     assert summ["no_phi_of_the_grid_at_nominal"] < summ["dependent_worlds"]
     assert summ["union_bound_lowest_coverage"] == 1.0
-    # (c) D227: no figure higher, no count of the block changes, study 5's do not move,
+    # (c) D233: no figure higher, no count of the block changes, study 5's do not move,
     # the grid's lowest is lower at the four places the block prints
     audit = json.loads((ROBUSTNESS / "two-list-exact-peak-audit.json").read_text())
     assert audit["totals"]["figures_the_library_puts_higher"] == 0
@@ -222,7 +222,7 @@ def test_llms_txt_names_the_three_later_pages():
     assert re.findall(r"\d+\.\d+|\b\d{2,}\b", item) == []
     assert "The paper says none of the three." in item
     tex = (ROOT / "paper" / "lacuna-v1.tex").read_text()
-    assert not any(entry in tex for entry in ("D222", "D223", "D227"))
+    assert not any(entry in tex for entry in ("D222", "D223", "D233"))
     for page in LATER_AGAIN:
         assert Path(page).name not in tex
 

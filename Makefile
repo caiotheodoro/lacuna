@@ -124,7 +124,7 @@ study5-dispersion-law: ## Why study 5's dispersion is above 1 in every scored ru
 study5-dispersion-law-check: ## That record made again and compared, every part. About a minute.
 	PYTHONPATH=src uv run python scripts/study5_dispersion_law.py --check
 
-two-list-exact-peak-audit: ## How far the coverage D183 lists for the two-list profile interval sits from the library's: the listing takes the top of the profile from five whole counts, the library finds it; every table that moves is given to the library, beside the floor (D227, post hoc). Writes artifacts/robustness/two-list-exact-peak-audit.json and docs/TWO-LIST-EXACT-PEAK-AUDIT.md. Edits no record of D183 and changes no estimator. Minutes.
+two-list-exact-peak-audit: ## How far the coverage D183 lists for the two-list profile interval sits from the library's: the listing takes the top of the profile from five whole counts, the library finds it; every table that moves is given to the library, beside the floor (D233, post hoc). Writes artifacts/robustness/two-list-exact-peak-audit.json and docs/TWO-LIST-EXACT-PEAK-AUDIT.md. Edits no record of D183 and changes no estimator. Minutes.
 	PYTHONPATH=src uv run python scripts/two_list_exact_peak_audit.py
 
 two-list-exact-peak-audit-check: ## That record made again and compared, every count. Minutes; `--quick` (the small counts, seconds) is what tests/test_two_list_exact_peak_audit.py runs inside `make test`.
