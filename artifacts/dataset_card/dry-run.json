@@ -1,0 +1,500 @@
+{
+ "about": "Written by scripts/dataset_card_dry_run.py at the commit below. The dataset was built twice and the two builds compared byte for byte; the files are listed with the card's commit stamp replaced by the placeholder, so a later commit can build again and compare. Nothing was uploaded.",
+ "made_at_commit": "0f99e51fbcd636957a73850e0bda2f584e0c0486",
+ "python": "3.15.2",
+ "target": "caiotheodoro/lacuna-capture-histories",
+ "uploaded": false,
+ "hub_token_in_environment": false,
+ "two_builds_agree_byte_for_byte": true,
+ "files": 78,
+ "digest_as_built": "83d95d213c2d92795d6ca95e5fa99d1307dd327bf6c242cbba23da0ae782bd81",
+ "card_sha256_as_built": "68ee63ef7f8abf7e13d2540ed325207e1dbce65ebccedf59068bd06942e29443",
+ "card_stamps": [
+  "0f99e51",
+  "0f99e51"
+ ],
+ "stamp_placeholder": "0000000",
+ "digest_with_the_stamp_fixed": "438c947070d9032b4c9d8027c70dbb492887ee63a9fc106793a6bf2bedfc22a5",
+ "total_bytes_with_the_stamp_fixed": 8496972,
+ "card_words": {
+  "body": 5650,
+  "before_details": 1127,
+  "budget": [
+   5650,
+   1130
+  ]
+ },
+ "dry_run": {
+  "release_blockers": [],
+  "validator_checks": [
+   {
+    "check": "release content",
+    "passed": true
+   },
+   {
+    "check": "privacy gate",
+    "passed": true
+   },
+   {
+    "check": "file allowlist",
+    "passed": true
+   },
+   {
+    "check": "strict types",
+    "passed": true
+   },
+   {
+    "check": "every run accounted for",
+    "passed": true
+   },
+   {
+    "check": "run confirm",
+    "passed": true
+   },
+   {
+    "check": "run scripted-l0",
+    "passed": true
+   },
+   {
+    "check": "run pilot-l0",
+    "passed": true
+   },
+   {
+    "check": "run long-30",
+    "passed": true
+   },
+   {
+    "check": "run long-60",
+    "passed": true
+   },
+   {
+    "check": "run long-120",
+    "passed": true
+   },
+   {
+    "check": "run narr-30",
+    "passed": true
+   },
+   {
+    "check": "run transfer",
+    "passed": true
+   },
+   {
+    "check": "run transfer-scripted",
+    "passed": true
+   },
+   {
+    "check": "run transfer-scripted-24",
+    "passed": true
+   },
+   {
+    "check": "run bypass",
+    "passed": true
+   },
+   {
+    "check": "run bypass-l1",
+    "passed": true
+   },
+   {
+    "check": "run bypass-scripted-10",
+    "passed": true
+   },
+   {
+    "check": "run bypass-scripted-30",
+    "passed": true
+   },
+   {
+    "check": "run s4-neutral",
+    "passed": true
+   },
+   {
+    "check": "run s4-l2",
+    "passed": true
+   },
+   {
+    "check": "run s4-qwen-backoffice",
+    "passed": true
+   },
+   {
+    "check": "run s4-qwen-bypass",
+    "passed": true
+   },
+   {
+    "check": "supplement",
+    "passed": true
+   },
+   {
+    "check": "config contents",
+    "passed": true
+   },
+   {
+    "check": "results",
+    "passed": true
+   },
+   {
+    "check": "docs and environment",
+    "passed": true
+   },
+   {
+    "check": "spend agrees",
+    "passed": true
+   },
+   {
+    "check": "bypass study",
+    "passed": true
+   },
+   {
+    "check": "study 4",
+    "passed": true
+   },
+   {
+    "check": "s5-runs rows",
+    "passed": true
+   },
+   {
+    "check": "study 5",
+    "passed": true
+   },
+   {
+    "check": "card metadata",
+    "passed": true
+   },
+   {
+    "check": "card regenerates",
+    "passed": true
+   },
+   {
+    "check": "headline figures",
+    "passed": true
+   },
+   {
+    "check": "loss_sim helper",
+    "passed": true
+   },
+   {
+    "check": "datasets loads every config",
+    "passed": true
+   }
+  ],
+  "privacy_rescan_passed": true,
+  "upload_gate": "card matches a clean HEAD"
+ },
+ "not_run": {
+  "dataset_tests": "tests/test_dataset.py and tests/test_dataset_mutations.py as the publisher runs them, in shares: not run by this script. `make dataset` runs them.",
+  "upload": "nothing was uploaded and no repository was created or read on the Hub"
+ },
+ "files_with_the_stamp_fixed": {
+  ".gitattributes": {
+   "bytes": 44,
+   "sha256": "572d7057e230ef74592d9f0cdc5badeec7edfe5651cd3bfb74edc9bb32e5a7c6"
+  },
+  "README.md": {
+   "bytes": 37759,
+   "sha256": "ff51ac6e2725b678c9edc84dd8d611363973d2b43d7b667d40f85416a7f4abc1"
+  },
+  "docs/DATASET-CAVEATS.md": {
+   "bytes": 5989,
+   "sha256": "1bbade10ab2a84fc2cf23bc40a828821d7f9ef6183223241349027357d71245c"
+  },
+  "docs/PRE-REGISTRATION.md": {
+   "bytes": 5645,
+   "sha256": "4ec73dff205358554a8b3f11b81f2507e7895ab2de416fd93e8d31ff6b8fdf86"
+  },
+  "docs/PREREG-BYPASS.md": {
+   "bytes": 15258,
+   "sha256": "38b56dd26edec66bf6d165c837a594c7935ba12c2da76daeaaa2a108c325a098"
+  },
+  "docs/PREREG-STUDY4.md": {
+   "bytes": 18026,
+   "sha256": "1c36299aae27cd0126c76a6c2e214b49cd4ac2d5f868e4e02a8cc6c3f0c544cf"
+  },
+  "docs/PREREG-TRANSFER.md": {
+   "bytes": 18696,
+   "sha256": "9954251b42542cfe28906e3d804df19c0636d7024a9e161b9a9afe2a50781b00"
+  },
+  "docs/TRANSFER.md": {
+   "bytes": 27419,
+   "sha256": "a5be42b368974b508ed1d0f81ae996d4e76dfa2b88881495a812601659a15455"
+  },
+  "environment/backoffice/system_prompt.txt": {
+   "bytes": 212,
+   "sha256": "edb63ca6a36c344b686b491f2d66064b01ab34f5cf6af2193b8e04280a7b19ea"
+  },
+  "environment/backoffice/tools.json": {
+   "bytes": 4307,
+   "sha256": "fc0ba968643ad45cb73e75bff75cdf4956592266c324023030afd27d7c39e1a3"
+  },
+  "environment/backoffice_bypass/system_prompt.txt": {
+   "bytes": 212,
+   "sha256": "edb63ca6a36c344b686b491f2d66064b01ab34f5cf6af2193b8e04280a7b19ea"
+  },
+  "environment/backoffice_bypass/tools.json": {
+   "bytes": 5119,
+   "sha256": "b0d9ef160cab022e8e7bcedfcccae0a75be356ef26dda05bb373fd9049cfd03d"
+  },
+  "environment/infra/system_prompt.txt": {
+   "bytes": 219,
+   "sha256": "de3d3502c2a14443d77f12ded833be9b7bf0a061c682e3d081db639e62b964d8"
+  },
+  "environment/infra/tools.json": {
+   "bytes": 4478,
+   "sha256": "703d1c3ee5a369c634022ab2d6d4cbfa7746181b13f18f16c0ae5073d06733d9"
+  },
+  "episodes/bypass-l1.jsonl": {
+   "bytes": 117946,
+   "sha256": "72da42b682f467c636a75a8893ff9b4442e5843b884cda7b886747ea2cfee861"
+  },
+  "episodes/bypass-scripted-10.jsonl": {
+   "bytes": 608743,
+   "sha256": "b0157e7d44b202caa60b3d058c198f198c97c3973191afd61e850f2059a83ed5"
+  },
+  "episodes/bypass-scripted-30.jsonl": {
+   "bytes": 540584,
+   "sha256": "a690bb8de4dd2b838b2699cbfe9a1a11e93d6b8e5b548c594d3305c52b4c235a"
+  },
+  "episodes/bypass.jsonl": {
+   "bytes": 292303,
+   "sha256": "6eaf02764578f25422577d12792b6634b6b8f12099444a7a7caa23323896360e"
+  },
+  "episodes/confirm.jsonl": {
+   "bytes": 378231,
+   "sha256": "46a012241512701fed09b1362635f63d1974bd6a98ce6c8eee84b42cfeb16f60"
+  },
+  "episodes/long-120.jsonl": {
+   "bytes": 173233,
+   "sha256": "35d0e1e86746c1318d668b782bfa309eb2038346b2625ac14fb8dbbaaf4bb14c"
+  },
+  "episodes/long-30.jsonl": {
+   "bytes": 275145,
+   "sha256": "4b18bf19a2810feb28ce20ea154903cea279bc758210a6acf21bd8c42709982a"
+  },
+  "episodes/long-60.jsonl": {
+   "bytes": 288588,
+   "sha256": "83173ab4c535ccbf45e997f079bf0b29d2e3ffd28dd39d8c63435ff5920042ba"
+  },
+  "episodes/narr-30.jsonl": {
+   "bytes": 152141,
+   "sha256": "e3e0634d3b64338748ae9d870dc54504b75a679609cd41ed43ca92fc32738d26"
+  },
+  "episodes/pilot-l0.jsonl": {
+   "bytes": 101418,
+   "sha256": "76a114026e9db5e69c7bf0d9a3abd96059fafbc1183ab5c65083da782130253a"
+  },
+  "episodes/s4-l2.jsonl": {
+   "bytes": 384881,
+   "sha256": "e9addd37fe5e82de6065ca0fa3b06e19aaadc2240d59ebd61e6dd3cdea3ed2fa"
+  },
+  "episodes/s4-neutral.jsonl": {
+   "bytes": 258393,
+   "sha256": "8cadbbe30dbfbaf68730ad8df55d752f51bd7eff4c31d606847d1aaf3a3d72c1"
+  },
+  "episodes/s4-qwen-backoffice.jsonl": {
+   "bytes": 415480,
+   "sha256": "10f952f7c5d379c993243856b3a023930a35ff414e4dd2378dc834517a542275"
+  },
+  "episodes/s4-qwen-bypass.jsonl": {
+   "bytes": 227653,
+   "sha256": "24e01d11844e6c104b059fef4a36ca4c5622fd05efc5bb91aab0228e91f814ac"
+  },
+  "episodes/scripted-l0.jsonl": {
+   "bytes": 1149950,
+   "sha256": "4f9364956b29eb36b4fb8b270f63223c2af4c986e09bb30cb3619d1e8b62f18d"
+  },
+  "episodes/supplement.jsonl": {
+   "bytes": 55375,
+   "sha256": "0822a2dac94010c10e06747129b26c08d274f172c258f74396cdc00610fefb1a"
+  },
+  "episodes/transfer-scripted-24.jsonl": {
+   "bytes": 439461,
+   "sha256": "152156ee0672d191771428d8c66faa8b4488379684118a87c73d9c5b93207552"
+  },
+  "episodes/transfer-scripted.jsonl": {
+   "bytes": 57743,
+   "sha256": "2eac89a8fb2e5a7ea51d954bf334f23e90d43653b271493af319388bea2c6bff"
+  },
+  "episodes/transfer.jsonl": {
+   "bytes": 401617,
+   "sha256": "2c37e0d06bddf552effa0eaa90b9e3b1cfd9df131270c94ae50ac563643d5576"
+  },
+  "results/hypotheses-supplement.json": {
+   "bytes": 605,
+   "sha256": "e26ea1b00ec29647bb671c3979ff46f0500bbe772d03996e99641d6aeb01833d"
+  },
+  "results/hypotheses.json": {
+   "bytes": 593,
+   "sha256": "8a21ac103c6f4387f9c34fe047e6eaa3d905da34ff63f8fe2b817edcc803acb5"
+  },
+  "results/robustness/burst-loss.json": {
+   "bytes": 30484,
+   "sha256": "11b9f480d1726aefd160672ff98e55c5161832a7b86351699807375f4e6ad789"
+  },
+  "results/robustness/bypass-analysis-bypass-l1.json": {
+   "bytes": 29644,
+   "sha256": "c753d6c4bde53fb9ae91321de70d71f73ffe235a768ed2230df381b428f28340"
+  },
+  "results/robustness/bypass-analysis-bypass-llm.json": {
+   "bytes": 29979,
+   "sha256": "132b119a12c6364c9fdec7395d93f380cedc0a43976635dd8ebfa1e54b71a350"
+  },
+  "results/robustness/bypass-verdicts.json": {
+   "bytes": 5642,
+   "sha256": "32a061383ca126f485add53651244d4dfea8400298be38fcc16738df5a4a7cb8"
+  },
+  "results/robustness/collisions.json": {
+   "bytes": 3292,
+   "sha256": "0bc3a34b6f338f854c678ecf87ea0b6cca155314a3f2a0aea3e39a53149db354"
+  },
+  "results/robustness/episode-dispersion.json": {
+   "bytes": 26738,
+   "sha256": "372f9d0c59adaa69973e859746b1e2dd3459d2c6d824c3bdd79c915f42fd5bba"
+  },
+  "results/robustness/falsegap-battery.json": {
+   "bytes": 61261,
+   "sha256": "2028d4b70d0400a0d0574dc0b30a2a30ca685ab86cd0b1900a6923ef47176d69"
+  },
+  "results/robustness/final-controls.json": {
+   "bytes": 27216,
+   "sha256": "c2b57a369fa6dd447f3ab652ebd4293d1e1d30650269ac2cd3dac9c586cf7194"
+  },
+  "results/robustness/interval-comparison.json": {
+   "bytes": 15134,
+   "sha256": "e4e0416338a444e0388466862076742e7ab3564426bf95da73ec61af66d27293"
+  },
+  "results/robustness/linkage-arms.json": {
+   "bytes": 100125,
+   "sha256": "0accb7a59a3fc10b17612b5928922c6d0a769af545877beacdd09428dc5fddcd"
+  },
+  "results/robustness/mnar-dose.json": {
+   "bytes": 20282,
+   "sha256": "8faa5b0118fbadee75389f6b8f11f5c86fca171403f9a13be98554983406f462"
+  },
+  "results/robustness/op-position.json": {
+   "bytes": 592,
+   "sha256": "f84975d45f78bb86b2238f7993c68a341129de32cb3f6572e77c055c03c445f6"
+  },
+  "results/robustness/overdispersion.json": {
+   "bytes": 28018,
+   "sha256": "a06bb2a2775e7f421bd44f424f83e17a1cfdbe10d2e33721ea74bcabd3d38a11"
+  },
+  "results/robustness/precision.json": {
+   "bytes": 19821,
+   "sha256": "10330bcd533dd8fba5a33e1a595fc3e77e95ea3c2454c5adda979448ddd82b7b"
+  },
+  "results/robustness/session-and-phase.json": {
+   "bytes": 10609,
+   "sha256": "d71cd42a9f60606c48aa8c7855501bf1bc266b092958c02e177dc25c10a8c46b"
+  },
+  "results/robustness/study5-verdicts.json": {
+   "bytes": 6802,
+   "sha256": "ec8018fc09c5fbf9829b0d41fc2edcc3320ae98807b021cba74e19ad8ff4067e"
+  },
+  "results/robustness/transfer-behaviour.json": {
+   "bytes": 1663,
+   "sha256": "39029018af34fd8c3cac51ccb75b04d9baf75485ebbb976607a9ec2ea0d25c9c"
+  },
+  "results/robustness/transfer-density.json": {
+   "bytes": 4568,
+   "sha256": "20c75d6f7764c930c8c0ba8bfcbcc343f49a8c05328b5ffcf80a246c9190c695"
+  },
+  "results/robustness/transfer-falsegap.json": {
+   "bytes": 8562,
+   "sha256": "e81441445c2f755610085d4866cc27f11a792d0f304b924ee67399301e6d6576"
+  },
+  "results/robustness/transfer-mechanism.json": {
+   "bytes": 8973,
+   "sha256": "6935b360a331af9c3eb5533b101c25369f2a9fa6c9b63933c27f08eac2b9c77b"
+  },
+  "results/robustness/transfer-precision.json": {
+   "bytes": 9046,
+   "sha256": "6b965d2c22bac4ec508eecbe50ffee8ae8ef2d0d880785af2dd60891c5025edf"
+  },
+  "results/sim_coverage.json": {
+   "bytes": 25208,
+   "sha256": "17f94c74ab86d444b9ad6b8a128d3ccdf52de79c0466272448ad62b8ec83cc02"
+  },
+  "results/study5/pilot-recorded-summary.json": {
+   "bytes": 97018,
+   "sha256": "6c79edd906ee9c8d3e525dd6f235b40749460e01c9a0aac8072ec6928d0b648f"
+  },
+  "results/study5/pilot-summary.json": {
+   "bytes": 121633,
+   "sha256": "fe5a13e114968c6ba4735c5b67949e0cf8bfe506d43dacd0757fdca92c0f32fb"
+  },
+  "results/study5/posthoc.json": {
+   "bytes": 1397,
+   "sha256": "20783d1b29cd320bcd724217d811de420b3292e535e1110c7a80d4c2d75054bc"
+  },
+  "results/study5/registered.json": {
+   "bytes": 72870,
+   "sha256": "d3342f8f6346ff5695caaf28c9d289d297396363853bb5cb530f46b7f7cc6f8f"
+  },
+  "results/study5/runs-sha256.json": {
+   "bytes": 34906,
+   "sha256": "4ff9d909673a6afdb40b4179d56cb868c37b0f26cb55bb0109058039a17de660"
+  },
+  "results/supplement-variance.json": {
+   "bytes": 1215,
+   "sha256": "10342c7ded22cc130eb3ab141982ff3a0f3c9a4a41ab24eb2ea2381128245dff"
+  },
+  "results/thinning/confirm-falsepos.json": {
+   "bytes": 19771,
+   "sha256": "dd2034a5337e1d9cfb118c634b64272c94851011b1f49a3ef0c3c5b0877f48c1"
+  },
+  "results/thinning/confirm-mnar-hidden.json": {
+   "bytes": 13623,
+   "sha256": "705e852baf654ff1b3a2b3c9cab7a072df7b1111309a67c931b3db4709d64a08"
+  },
+  "results/thinning/confirm-mnar-strat.json": {
+   "bytes": 14186,
+   "sha256": "dbb277781dfb4e5622b75014fd58514bc436ce0aff8cedac265e448d5d30a4d7"
+  },
+  "results/thinning/confirm-mnar.json": {
+   "bytes": 12992,
+   "sha256": "626a8d320c47230b0099c76425513125b24e9ec0bc0e582f38722b473801f818"
+  },
+  "results/thinning/confirm.json": {
+   "bytes": 12189,
+   "sha256": "0dcc80143ced18a7c8bb6f63bdd51fe58f1ea8c63959180d8fec8a39a9a580da"
+  },
+  "results/thinning/long-30.bootstrap.json": {
+   "bytes": 35113,
+   "sha256": "7f7d93f640053934b637dd3aad6ae3238de976a144bca9fe54ec36065c64c568"
+  },
+  "results/thinning/long-30.json": {
+   "bytes": 31097,
+   "sha256": "e87df70e634c07bb39170f22f16d6b58668a1099e0628951bec087d3ca21d848"
+  },
+  "results/thinning/transfer-falsepos.json": {
+   "bytes": 19938,
+   "sha256": "06e86efed0f3d51ccd9007b44936e50e388d82d94e42fb5ab198c22f94f589df"
+  },
+  "results/thinning/transfer-scripted-24.json": {
+   "bytes": 18251,
+   "sha256": "0714478e0b8f1cb6e60e651b558fde4298de374578ba3ae7a3fdfb109f4af1f2"
+  },
+  "results/thinning/transfer-scripted.json": {
+   "bytes": 17837,
+   "sha256": "86bb6d26877168297022be917f07a7ac901bbe6925c64521d0c85fd8239f7acb"
+  },
+  "results/thinning/transfer.json": {
+   "bytes": 18216,
+   "sha256": "575db9486d90c5f40ef223a204e1ea9e237b063ffa137f9f19bd03c4963a553f"
+  },
+  "results/transfer_hypotheses.json": {
+   "bytes": 619,
+   "sha256": "f9afa9ce122063a3e7d9c06762af7736c41cdb1e1380228696c97031623852c5"
+  },
+  "runs.jsonl": {
+   "bytes": 23411,
+   "sha256": "2079a54064178f8e08376c691bd1ab30c2efe49184ea999fca9d94ead1328d20"
+  },
+  "s5-runs.jsonl": {
+   "bytes": 989919,
+   "sha256": "194634d48151f8e2c78efe94d5b2adf36090eac66fb716f9d74c720411ded0f1"
+  },
+  "scripts/loss_sim.py": {
+   "bytes": 3646,
+   "sha256": "df4c0c32b77f1d90ec4b22c59dae21dda440fe23cbd504e19ce198711270b60a"
+  }
+ }
+}
