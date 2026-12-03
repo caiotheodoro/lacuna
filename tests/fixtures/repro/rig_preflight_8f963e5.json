@@ -1,0 +1,526 @@
+{
+ "about": "Written by scripts/rig_inputs_equal.py preflight. NOT a record of a run of the rig: no container was started, no image built and nothing pulled. What git says of the rig records at one commit, and what docker on one machine answered to questions that read. Not an artifact.",
+ "ran_the_rig": false,
+ "docker_commands_given": [
+  "version",
+  "image inspect",
+  "ps"
+ ],
+ "observed_utc": "2026-12-03T03:40:32Z",
+ "status": {
+  "schema": "lacuna-rig-inputs-equal/1",
+  "decision": "D229",
+  "ref": "8f963e57e8657c71f8aeead29add6c64c5035b5a",
+  "is_holder": true,
+  "releases": "f738902d615967b75fd73c19a5889bf43393e1a2",
+  "records": [
+   {
+    "record": "tests/fixtures/repro/rig_smoke_61f205b.json",
+    "commit": "61f205b952e98275d3e014ac4d4a7bf44b54a31b",
+    "word": "inputs-equal",
+    "holds": true,
+    "passed": true,
+    "counts": true,
+    "run_at_this_holder": false,
+    "docker_server_then": "29.9.2",
+    "built_image_then": "sha256:bc890ed3fc39e8cefdc30cfaf87395eeea0fa5e12812fa35c3b2b7eb80f4e6dd",
+    "params_then": {
+     "env": "backoffice",
+     "sessions": 4,
+     "seed0": 0,
+     "tickets": 7,
+     "pace": 0.5,
+     "timeline": false,
+     "draw_seed": 0,
+     "stagger": 1.0,
+     "lead": 6.0,
+     "warmup_max": 5.0,
+     "max_lag": 0.25,
+     "condition": "none",
+     "stress_seed": 0,
+     "settle": 8.0
+    },
+    "commits_since": 234,
+    "paths_moved_since": 193,
+    "hashed_moved": [],
+    "read_not_hashed": [
+     {
+      "path": ".dockerignore",
+      "reaches": "run",
+      "what": "the build's context: it decides which files of the tree `COPY src` and `COPY rig/requirements.txt` can see. The manifest hashes `src` as the driver lists it, which follows this file only by convention (`source_files` in scripts/rig_run.py); a change here can change the image and leave `source_sha256` as it was. The id of the built image would show it.",
+      "moved": false,
+      "in_the_record_commit": true,
+      "in_the_ref": true,
+      "matters": false
+     },
+     {
+      "path": "Makefile",
+      "reaches": "run",
+      "what": "the recipes of `rig-smoke` and `rig-smoke-record`: the parameters of the run (sessions, pace, stagger) and the refusal of a working copy with changes. The record keeps the parameters it ran with, so they are compared with the recipe.",
+      "moved": true,
+      "in_the_record_commit": true,
+      "in_the_ref": true,
+      "matters": true,
+      "targets_moved": true
+     },
+     {
+      "path": "pyproject.toml",
+      "reaches": "run",
+      "what": "the project `uv run` makes the driver's environment for. `uv.lock` is hashed and is made from this file; a change here that leaves the lock as it was changes no package.",
+      "moved": false,
+      "in_the_record_commit": true,
+      "in_the_ref": true,
+      "matters": false
+     },
+     {
+      "path": "scripts/repro_record.py",
+      "reaches": "record",
+      "what": "writes the record from the files the run left, after the run. It decides what the record says, not what ran.",
+      "moved": true,
+      "in_the_record_commit": true,
+      "in_the_ref": true,
+      "matters": false
+     },
+     {
+      "path": "scripts/release_evidence.py",
+      "reaches": "record",
+      "what": "starts the target for `make release-evidence-run KIND=rig-smoke` and reads the record's verdict (`_rig`). It decides which record counts, not what ran.",
+      "moved": true,
+      "in_the_record_commit": false,
+      "in_the_ref": true,
+      "matters": false
+     }
+    ],
+    "unhashed_equal": false,
+    "target_params_at_ref": {
+     "sessions": 4.0,
+     "pace": 0.5,
+     "stagger": 1.0
+    },
+    "target_asks_same": true,
+    "pinned_images_then": [
+     "sha256:60216aafb03d37f94e952ff3d51d2f630a65b10ecaebdc0a864882f92610c45b",
+     "sha256:e40d61f10c9a617cca1ffd1be4d7e2b3a4b0f0001798ff07e58cabe82e618cea"
+    ],
+    "images_pinned_same": true
+   },
+   {
+    "record": "tests/fixtures/repro/rig_smoke_7e63ea4.json",
+    "commit": "7e63ea482df512e4ef76669184e34e2967ad5e83",
+    "word": "inputs-equal",
+    "holds": true,
+    "passed": true,
+    "counts": true,
+    "run_at_this_holder": false,
+    "docker_server_then": "29.9.2",
+    "built_image_then": "sha256:bc890ed3fc39e8cefdc30cfaf87395eeea0fa5e12812fa35c3b2b7eb80f4e6dd",
+    "params_then": {
+     "env": "backoffice",
+     "sessions": 4,
+     "seed0": 0,
+     "tickets": 7,
+     "pace": 0.5,
+     "timeline": false,
+     "draw_seed": 0,
+     "stagger": 1.0,
+     "lead": 6.0,
+     "warmup_max": 5.0,
+     "max_lag": 0.25,
+     "condition": "none",
+     "stress_seed": 0,
+     "settle": 8.0
+    },
+    "commits_since": 196,
+    "paths_moved_since": 172,
+    "hashed_moved": [],
+    "read_not_hashed": [
+     {
+      "path": ".dockerignore",
+      "reaches": "run",
+      "what": "the build's context: it decides which files of the tree `COPY src` and `COPY rig/requirements.txt` can see. The manifest hashes `src` as the driver lists it, which follows this file only by convention (`source_files` in scripts/rig_run.py); a change here can change the image and leave `source_sha256` as it was. The id of the built image would show it.",
+      "moved": false,
+      "in_the_record_commit": true,
+      "in_the_ref": true,
+      "matters": false
+     },
+     {
+      "path": "Makefile",
+      "reaches": "run",
+      "what": "the recipes of `rig-smoke` and `rig-smoke-record`: the parameters of the run (sessions, pace, stagger) and the refusal of a working copy with changes. The record keeps the parameters it ran with, so they are compared with the recipe.",
+      "moved": true,
+      "in_the_record_commit": true,
+      "in_the_ref": true,
+      "matters": false,
+      "targets_moved": false
+     },
+     {
+      "path": "pyproject.toml",
+      "reaches": "run",
+      "what": "the project `uv run` makes the driver's environment for. `uv.lock` is hashed and is made from this file; a change here that leaves the lock as it was changes no package.",
+      "moved": false,
+      "in_the_record_commit": true,
+      "in_the_ref": true,
+      "matters": false
+     },
+     {
+      "path": "scripts/repro_record.py",
+      "reaches": "record",
+      "what": "writes the record from the files the run left, after the run. It decides what the record says, not what ran.",
+      "moved": true,
+      "in_the_record_commit": true,
+      "in_the_ref": true,
+      "matters": false
+     },
+     {
+      "path": "scripts/release_evidence.py",
+      "reaches": "record",
+      "what": "starts the target for `make release-evidence-run KIND=rig-smoke` and reads the record's verdict (`_rig`). It decides which record counts, not what ran.",
+      "moved": true,
+      "in_the_record_commit": false,
+      "in_the_ref": true,
+      "matters": false
+     }
+    ],
+    "unhashed_equal": true,
+    "target_params_at_ref": {
+     "sessions": 4.0,
+     "pace": 0.5,
+     "stagger": 1.0
+    },
+    "target_asks_same": true,
+    "pinned_images_then": [
+     "sha256:60216aafb03d37f94e952ff3d51d2f630a65b10ecaebdc0a864882f92610c45b",
+     "sha256:e40d61f10c9a617cca1ffd1be4d7e2b3a4b0f0001798ff07e58cabe82e618cea"
+    ],
+    "images_pinned_same": true
+   },
+   {
+    "record": "tests/fixtures/repro/rig_smoke_a729ad9.json",
+    "commit": "a729ad9349d9169d77cd382ce8c55c48bafd7478",
+    "word": "inputs-equal",
+    "holds": true,
+    "passed": true,
+    "counts": true,
+    "run_at_this_holder": false,
+    "docker_server_then": "29.9.2",
+    "built_image_then": "sha256:bc890ed3fc39e8cefdc30cfaf87395eeea0fa5e12812fa35c3b2b7eb80f4e6dd",
+    "params_then": {
+     "env": "backoffice",
+     "sessions": 4,
+     "seed0": 0,
+     "tickets": 7,
+     "pace": 0.5,
+     "timeline": false,
+     "draw_seed": 0,
+     "stagger": 1.0,
+     "lead": 6.0,
+     "warmup_max": 5.0,
+     "max_lag": 0.25,
+     "condition": "none",
+     "stress_seed": 0,
+     "settle": 8.0
+    },
+    "commits_since": 48,
+    "paths_moved_since": 65,
+    "hashed_moved": [],
+    "read_not_hashed": [
+     {
+      "path": ".dockerignore",
+      "reaches": "run",
+      "what": "the build's context: it decides which files of the tree `COPY src` and `COPY rig/requirements.txt` can see. The manifest hashes `src` as the driver lists it, which follows this file only by convention (`source_files` in scripts/rig_run.py); a change here can change the image and leave `source_sha256` as it was. The id of the built image would show it.",
+      "moved": false,
+      "in_the_record_commit": true,
+      "in_the_ref": true,
+      "matters": false
+     },
+     {
+      "path": "Makefile",
+      "reaches": "run",
+      "what": "the recipes of `rig-smoke` and `rig-smoke-record`: the parameters of the run (sessions, pace, stagger) and the refusal of a working copy with changes. The record keeps the parameters it ran with, so they are compared with the recipe.",
+      "moved": true,
+      "in_the_record_commit": true,
+      "in_the_ref": true,
+      "matters": false,
+      "targets_moved": false
+     },
+     {
+      "path": "pyproject.toml",
+      "reaches": "run",
+      "what": "the project `uv run` makes the driver's environment for. `uv.lock` is hashed and is made from this file; a change here that leaves the lock as it was changes no package.",
+      "moved": false,
+      "in_the_record_commit": true,
+      "in_the_ref": true,
+      "matters": false
+     },
+     {
+      "path": "scripts/repro_record.py",
+      "reaches": "record",
+      "what": "writes the record from the files the run left, after the run. It decides what the record says, not what ran.",
+      "moved": false,
+      "in_the_record_commit": true,
+      "in_the_ref": true,
+      "matters": false
+     },
+     {
+      "path": "scripts/release_evidence.py",
+      "reaches": "record",
+      "what": "starts the target for `make release-evidence-run KIND=rig-smoke` and reads the record's verdict (`_rig`). It decides which record counts, not what ran.",
+      "moved": true,
+      "in_the_record_commit": true,
+      "in_the_ref": true,
+      "matters": false
+     }
+    ],
+    "unhashed_equal": true,
+    "target_params_at_ref": {
+     "sessions": 4.0,
+     "pace": 0.5,
+     "stagger": 1.0
+    },
+    "target_asks_same": true,
+    "pinned_images_then": [
+     "sha256:60216aafb03d37f94e952ff3d51d2f630a65b10ecaebdc0a864882f92610c45b",
+     "sha256:e40d61f10c9a617cca1ffd1be4d7e2b3a4b0f0001798ff07e58cabe82e618cea"
+    ],
+    "images_pinned_same": true
+   },
+   {
+    "record": "tests/fixtures/repro/rig_smoke_ef56b0e.json",
+    "commit": "ef56b0ea43bbd514c3b6acb8387d100be7d8100e",
+    "word": "stale",
+    "holds": false,
+    "passed": true,
+    "counts": false,
+    "run_at_this_holder": false,
+    "docker_server_then": "29.9.2",
+    "built_image_then": "sha256:bc890ed3fc39e8cefdc30cfaf87395eeea0fa5e12812fa35c3b2b7eb80f4e6dd",
+    "params_then": {
+     "env": "backoffice",
+     "sessions": 4,
+     "seed0": 0,
+     "tickets": 7,
+     "pace": 0.5,
+     "timeline": false,
+     "draw_seed": 0,
+     "stagger": 1.0,
+     "lead": 6.0,
+     "warmup_max": 5.0,
+     "max_lag": 0.25,
+     "condition": "none",
+     "stress_seed": 0,
+     "settle": 8.0
+    },
+    "commits_since": 264,
+    "paths_moved_since": 220,
+    "hashed_moved": [
+     "uv.lock"
+    ],
+    "read_not_hashed": [
+     {
+      "path": ".dockerignore",
+      "reaches": "run",
+      "what": "the build's context: it decides which files of the tree `COPY src` and `COPY rig/requirements.txt` can see. The manifest hashes `src` as the driver lists it, which follows this file only by convention (`source_files` in scripts/rig_run.py); a change here can change the image and leave `source_sha256` as it was. The id of the built image would show it.",
+      "moved": false,
+      "in_the_record_commit": true,
+      "in_the_ref": true,
+      "matters": false
+     },
+     {
+      "path": "Makefile",
+      "reaches": "run",
+      "what": "the recipes of `rig-smoke` and `rig-smoke-record`: the parameters of the run (sessions, pace, stagger) and the refusal of a working copy with changes. The record keeps the parameters it ran with, so they are compared with the recipe.",
+      "moved": true,
+      "in_the_record_commit": true,
+      "in_the_ref": true,
+      "matters": true,
+      "targets_moved": true
+     },
+     {
+      "path": "pyproject.toml",
+      "reaches": "run",
+      "what": "the project `uv run` makes the driver's environment for. `uv.lock` is hashed and is made from this file; a change here that leaves the lock as it was changes no package.",
+      "moved": true,
+      "in_the_record_commit": true,
+      "in_the_ref": true,
+      "matters": true
+     },
+     {
+      "path": "scripts/repro_record.py",
+      "reaches": "record",
+      "what": "writes the record from the files the run left, after the run. It decides what the record says, not what ran.",
+      "moved": true,
+      "in_the_record_commit": true,
+      "in_the_ref": true,
+      "matters": false
+     },
+     {
+      "path": "scripts/release_evidence.py",
+      "reaches": "record",
+      "what": "starts the target for `make release-evidence-run KIND=rig-smoke` and reads the record's verdict (`_rig`). It decides which record counts, not what ran.",
+      "moved": true,
+      "in_the_record_commit": false,
+      "in_the_ref": true,
+      "matters": false
+     }
+    ],
+    "unhashed_equal": false,
+    "target_params_at_ref": {
+     "sessions": 4.0,
+     "pace": 0.5,
+     "stagger": 1.0
+    },
+    "target_asks_same": true,
+    "pinned_images_then": [
+     "sha256:60216aafb03d37f94e952ff3d51d2f630a65b10ecaebdc0a864882f92610c45b",
+     "sha256:e40d61f10c9a617cca1ffd1be4d7e2b3a4b0f0001798ff07e58cabe82e618cea"
+    ],
+    "images_pinned_same": true
+   },
+   {
+    "record": "tests/fixtures/repro/rig_smoke_f00de30.json",
+    "commit": "f00de302f79dc8ea3215ebd4af8dac8f788380b7",
+    "word": "inputs-equal",
+    "holds": true,
+    "passed": true,
+    "counts": true,
+    "run_at_this_holder": false,
+    "docker_server_then": "29.9.2",
+    "built_image_then": "sha256:bc890ed3fc39e8cefdc30cfaf87395eeea0fa5e12812fa35c3b2b7eb80f4e6dd",
+    "params_then": {
+     "env": "backoffice",
+     "sessions": 4,
+     "seed0": 0,
+     "tickets": 7,
+     "pace": 0.5,
+     "timeline": false,
+     "draw_seed": 0,
+     "stagger": 1.0,
+     "lead": 6.0,
+     "warmup_max": 5.0,
+     "max_lag": 0.25,
+     "condition": "none",
+     "stress_seed": 0,
+     "settle": 8.0
+    },
+    "commits_since": 159,
+    "paths_moved_since": 135,
+    "hashed_moved": [],
+    "read_not_hashed": [
+     {
+      "path": ".dockerignore",
+      "reaches": "run",
+      "what": "the build's context: it decides which files of the tree `COPY src` and `COPY rig/requirements.txt` can see. The manifest hashes `src` as the driver lists it, which follows this file only by convention (`source_files` in scripts/rig_run.py); a change here can change the image and leave `source_sha256` as it was. The id of the built image would show it.",
+      "moved": false,
+      "in_the_record_commit": true,
+      "in_the_ref": true,
+      "matters": false
+     },
+     {
+      "path": "Makefile",
+      "reaches": "run",
+      "what": "the recipes of `rig-smoke` and `rig-smoke-record`: the parameters of the run (sessions, pace, stagger) and the refusal of a working copy with changes. The record keeps the parameters it ran with, so they are compared with the recipe.",
+      "moved": true,
+      "in_the_record_commit": true,
+      "in_the_ref": true,
+      "matters": false,
+      "targets_moved": false
+     },
+     {
+      "path": "pyproject.toml",
+      "reaches": "run",
+      "what": "the project `uv run` makes the driver's environment for. `uv.lock` is hashed and is made from this file; a change here that leaves the lock as it was changes no package.",
+      "moved": false,
+      "in_the_record_commit": true,
+      "in_the_ref": true,
+      "matters": false
+     },
+     {
+      "path": "scripts/repro_record.py",
+      "reaches": "record",
+      "what": "writes the record from the files the run left, after the run. It decides what the record says, not what ran.",
+      "moved": false,
+      "in_the_record_commit": true,
+      "in_the_ref": true,
+      "matters": false
+     },
+     {
+      "path": "scripts/release_evidence.py",
+      "reaches": "record",
+      "what": "starts the target for `make release-evidence-run KIND=rig-smoke` and reads the record's verdict (`_rig`). It decides which record counts, not what ran.",
+      "moved": true,
+      "in_the_record_commit": false,
+      "in_the_ref": true,
+      "matters": false
+     }
+    ],
+    "unhashed_equal": true,
+    "target_params_at_ref": {
+     "sessions": 4.0,
+     "pace": 0.5,
+     "stagger": 1.0
+    },
+    "target_asks_same": true,
+    "pinned_images_then": [
+     "sha256:60216aafb03d37f94e952ff3d51d2f630a65b10ecaebdc0a864882f92610c45b",
+     "sha256:e40d61f10c9a617cca1ffd1be4d7e2b3a4b0f0001798ff07e58cabe82e618cea"
+    ],
+    "images_pinned_same": true
+   }
+  ],
+  "read": "tests/fixtures/repro/rig_smoke_a729ad9.json",
+  "claims": {
+   "record-holds": true,
+   "run-at-this-holder": false,
+   "unhashed-equal": true,
+   "target-asks-same": true,
+   "images-pinned-same": true
+  },
+  "image_history": [
+   {
+    "source_sha256": "946b4b03170660319efe23f302b6f1fd9d0fe01af7503d12260426954fd70c21",
+    "records": [
+     "tests/fixtures/repro/rig_smoke_61f205b.json",
+     "tests/fixtures/repro/rig_smoke_7e63ea4.json",
+     "tests/fixtures/repro/rig_smoke_a729ad9.json",
+     "tests/fixtures/repro/rig_smoke_ef56b0e.json",
+     "tests/fixtures/repro/rig_smoke_f00de30.json"
+    ],
+    "built_image_ids": [
+     "sha256:bc890ed3fc39e8cefdc30cfaf87395eeea0fa5e12812fa35c3b2b7eb80f4e6dd"
+    ],
+    "docker_servers": [
+     "29.9.2"
+    ],
+    "pinned_image_ids": [
+     "sha256:60216aafb03d37f94e952ff3d51d2f630a65b10ecaebdc0a864882f92610c45b",
+     "sha256:e40d61f10c9a617cca1ffd1be4d7e2b3a4b0f0001798ff07e58cabe82e618cea"
+    ]
+   }
+  ],
+  "not_said": [
+   "that the rig runs at the ref, on this machine or another: no container was started",
+   "that a run now would pass: the records on file are passes and give no rate",
+   "anything of study 5, whose runs are stressed, sealed and not compared with a smoke run",
+   "that a record of this release exists: `inputs-equal` is the word for one that does not"
+  ]
+ },
+ "docker": {
+  "reachable": true,
+  "server": "29.9.2",
+  "pinned_images_here": {
+   "sha256:60216aafb03d37f94e952ff3d51d2f630a65b10ecaebdc0a864882f92610c45b": true,
+   "sha256:e40d61f10c9a617cca1ffd1be4d7e2b3a4b0f0001798ff07e58cabe82e618cea": true
+  },
+  "base_image_here": false,
+  "built_tag_here": "sha256:bc890ed3fc39e8cefdc30cfaf87395eeea0fa5e12812fa35c3b2b7eb80f4e6dd",
+  "rig_containers_up": 0
+ },
+ "compared_with_the_record_read": {
+  "record": "tests/fixtures/repro/rig_smoke_a729ad9.json",
+  "server_is_the_records": true,
+  "image_tagged_here_is_the_one_it_ran": true
+ },
+ "ready_to_run": true,
+ "the_run": "make release-evidence-run KIND=rig-smoke, at a commit with no change in the working copy; then make release-evidence-collect",
+ "what_ready_means": "docker answers, the pinned images are on the machine so no pull is needed for them, and no container of the compose project is up. It does not mean the run would pass, and the image tagged here is built again by a run."
+}

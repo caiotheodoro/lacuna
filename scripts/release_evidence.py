@@ -13,7 +13,10 @@
   uv run python scripts/release_evidence.py run KIND [--again] [--dry-run] [--with-dataset]
                                              # one run, with a note of it kept in the git
                                              # directory; a run that stopped is taken up
-  uv run python scripts/release_evidence.py collect   # copy what the runs wrote into the tree
+  uv run python scripts/release_evidence.py collect [--require-run KIND[,KIND]]
+                                             # copy what the runs wrote into the tree; a
+                                             # kind `plan` did not ask for is named as not
+                                             # run, with the record it stands on (D229)
   uv run python scripts/release_evidence.py commit    # commit those files and nothing else
 
 Uploads nothing, pushes nothing, makes no tag. `status` and `plan` run nothing and write
@@ -866,8 +869,31 @@ def run(
     return 0 if attempt["passed"] else 1
 
 
-def collect(repo: Path, say: Callable[[str], None] = print) -> int:
-    """Copy the last ended attempt of each kind into the tree, and name every other one."""
+def stands_on(repo: Path, kind: str, report: dict | None = None) -> list[str]:
+    """For a kind that was not run at HEAD: the records in HEAD that `status` counts for
+    it (they hold there and passed), each with the commit it ran and its word. Empty if
+    none does. What `plan` reads when it does not ask for a kind (D229)."""
+    k = (report or status(repo))["kinds"][kind]
+    return [
+        f"{path}, of {str(k['records'][path]['commit'])[:12]}, "
+        f"{k['records'][path]['relation']['class']} here"
+        for path in k["counting"]
+    ]
+
+
+def collect(
+    repo: Path, say: Callable[[str], None] = print, require_run: tuple[str, ...] = ()
+) -> int:
+    """Copy the last ended attempt of each kind into the tree, and name every other one.
+
+    A kind with no attempt in the note is not a failure of the collection when `plan`
+    did not ask for it: when a record in HEAD holds there and passed (`stands_on`). It is
+    then said, with the record, its commit and its word, that the kind was not run at
+    this tree, and the exit status is 0 if every other kind was copied (D229). Until
+    D229 the exit status was 1 for such a kind, whatever `plan` had asked for, which is
+    what D226 met for the rig. A kind in `require_run` is not excused by a record; an
+    attempt that began and did not end never is.
+    """
     ledger = Ledger.open(repo)
     short = _git(repo, "rev-parse", "--short=7", ledger.body["commit"]).strip()
     copied, left, pending = [], [], []
@@ -901,8 +927,21 @@ def collect(repo: Path, say: Callable[[str], None] = print) -> int:
         say(f"evidence: {dest.relative_to(repo)} is attempt {a['n']} of {kind}: {a['verdict']}")
     for line in left:
         say(f"evidence: not copied, and to be said where the record is registered: {line}")
+    report = status(repo) if pending else None
+    not_run = []
     for kind in pending:
-        say(f"evidence: {kind} has no attempt that ended: `run {kind}`")
+        on = [] if ledger.attempts(kind) or kind in require_run else stands_on(repo, kind, report)
+        if not on:
+            say(f"evidence: {kind} has no attempt that ended: `run {kind}`")
+            continue
+        not_run.append(kind)
+        say(
+            f"evidence: {kind} was not run at this tree, and no record of it is copied. "
+            f"`plan` did not ask for it: {'; '.join(on)}. That is a record of another "
+            "commit, not a run of this one, and is to be said so where the records are "
+            f"registered. `run {kind}` makes one; --require-run {kind} makes this exit 1."
+        )
+    pending = [k for k in pending if k not in not_run]
     say("evidence: now register what was copied, by hand, in the paths `commit` allows:")
     say("evidence:   make repro-runs; make dataset-tests-profile-doc; the rig record's name in")
     say(
@@ -1041,7 +1080,14 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="repro-fresh alone: ask the clone for its `dataset` step as well (D216)",
     )
-    sub.add_parser("collect")
+    c = sub.add_parser("collect")
+    c.add_argument(
+        "--require-run",
+        default="",
+        metavar="KIND[,KIND]",
+        help="exit 1 unless each of these kinds has an attempt that ended at this tree, "
+        "whatever record of another commit holds here (D229)",
+    )
     sub.add_parser("commit")
     args = ap.parse_args(argv)
     try:
@@ -1057,7 +1103,11 @@ def main(argv: list[str] | None = None) -> int:
                 ROOT, args.kind, args.again, args.new, args.dry_run, with_dataset=args.with_dataset
             )
         if args.what == "collect":
-            return collect(ROOT)
+            wanted = tuple(k for k in args.require_run.split(",") if k)
+            unknown = [k for k in wanted if k not in RUNNABLE]
+            if unknown:
+                raise EvidenceError(f"--require-run: {', '.join(unknown)} is not a kind run here")
+            return collect(ROOT, require_run=wanted)
         return commit(ROOT)
     except (EvidenceError, rh.HolderError) as e:
         print(f"evidence: {e}", file=sys.stderr)

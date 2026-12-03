@@ -691,6 +691,84 @@ def test_collect_refuses_a_file_that_is_not_the_one_the_run_wrote(at_holder):
         ev.collect(repo, say=lambda _: None)
 
 
+@pytest.fixture
+def second_release(at_holder):
+    """What D226 met: a release whose records are in the tree, then work that moves the
+    file the profile hashes and nothing the rig hashes, then the holder of that work."""
+    repo, h1 = at_holder["repo"], at_holder["H1"]
+    _all_runs(repo)
+    assert ev.collect(repo, say=lambda _: None) == 0
+    (repo / "docs/REPRODUCE.md").write_text(f"runs\nof {h1[:7]}\n")
+    assert ev.commit(repo, say=lambda _: None) == 0
+    _holder(repo, _git(repo, "rev-parse", "HEAD"))
+    work = _commit(repo, {"scripts/build_dataset.py": "build = 2\n", "README.md": "more\n"})
+    return {"repo": repo, "old": h1, "H1": _holder(repo, work)}
+
+
+def _asked_for(repo: Path) -> list[str]:
+    assert ev.stage(repo)["stage"] == "runs"
+    return ev.status(repo)["missing"]
+
+
+def test_collect_does_not_fail_for_a_kind_the_plan_did_not_ask_for(second_release):
+    """D229. `plan` asked for the clone and the profile; the rig's record of the earlier
+    holder holds as `inputs-equal`. `collect` exited 1 for the rig all the same (D226)."""
+    repo, old, said = second_release["repo"], second_release["old"], []
+    assert _asked_for(repo) == ["repro-fresh", "dataset-profile"]
+    for kind in _asked_for(repo):
+        assert ev.run(repo, kind, new=True, runner=_runner(repo, []), say=lambda _: None) == 0
+    assert ev.collect(repo, say=said.append) == 0
+    (line,) = [x for x in said if "rig-smoke" in x]
+    assert "was not run at this tree, and no record of it is copied" in line
+    assert f"{RIG.format(old[:7])}, of {old[:12]}, inputs-equal here" in line
+    assert "a record of another commit, not a run of this one" in line
+    # Nothing of the rig is written: no record of this holder exists, and none is made up.
+    assert ev.dirty(repo) == sorted([FRESH.format(second_release["H1"][:7]), PROFILE])
+    assert not (repo / RIG.format(second_release["H1"][:7])).exists()
+    assert "rig-smoke" not in json.loads(ev.ledger_path(repo).read_text())["kinds"]
+
+
+def test_collect_still_fails_where_the_plan_asked_or_a_run_is_required(second_release):
+    repo, said = second_release["repo"], []
+    ev.run(repo, "repro-fresh", new=True, runner=_runner(repo, []), say=lambda _: None)
+    # The profile was asked for and not run: a record of another tree does not excuse it.
+    assert ev.collect(repo, say=said.append) == 1
+    assert any("dataset-profile has no attempt that ended" in x for x in said)
+    ev.run(repo, "dataset-profile", runner=_runner(repo, []), say=lambda _: None)
+    # The owner's other answer to D226: a run of the rig at every holder.
+    said.clear()
+    assert ev.collect(repo, say=said.append, require_run=("rig-smoke",)) == 1
+    assert any("rig-smoke has no attempt that ended" in x for x in said)
+    assert not any("was not run at this tree" in x for x in said)
+
+
+def test_an_attempt_that_began_and_did_not_end_is_never_excused_by_a_record(second_release):
+    repo, said = second_release["repo"], []
+    for kind in _asked_for(repo):
+        ev.run(repo, kind, new=True, runner=_runner(repo, []), say=lambda _: None)
+
+    def stops(cmd, cwd):
+        raise KeyboardInterrupt
+
+    assert ev.run(repo, "rig-smoke", runner=stops, say=lambda _: None) == 3
+    assert ev.collect(repo, say=said.append) == 1
+    assert any("rig-smoke has no attempt that ended" in x for x in said)
+
+
+def test_a_failed_rig_run_at_this_tree_is_not_hidden_behind_the_earlier_record(second_release):
+    repo, said = second_release["repo"], []
+    for kind in _asked_for(repo):
+        ev.run(repo, kind, new=True, runner=_runner(repo, []), say=lambda _: None)
+    assert ev.run(repo, "rig-smoke", runner=_runner(repo, [], code=1), say=lambda _: None) == 1
+    assert ev.collect(repo, say=said.append) == 0  # as before D229: it ended, and is named
+    assert any("rig-smoke attempt 1 (exit 1) wrote no record" in x for x in said)
+    assert not any("was not run at this tree" in x for x in said)
+
+
+def test_a_kind_with_no_record_that_holds_stands_on_nothing(at_holder):
+    assert ev.stands_on(at_holder["repo"], "rig-smoke") == []
+
+
 def test_commit_refuses_work_and_records_of_another_tree(at_holder):
     repo, h1 = at_holder["repo"], at_holder["H1"]
     _all_runs(repo)

@@ -683,6 +683,15 @@ during which HEAD moved or the working copy changed is of no commit and is not k
 ended. A note of a tree with other files is never used and never written over; `--new`
 moves it aside. A holder made again has the same files, so the note stays.
 
+**A kind that was not run (D229).** `plan` asks for a kind only when no record of it in
+HEAD holds there and passed. `collect` used to return 1 for every kind with no attempt
+that ended, asked for or not, which is what D226 met for the rig. It now names such a
+kind in one line (not run at this tree, no record copied, the record it stands on, that
+record's commit and its word) and returns 0 if the kinds that were asked for were
+copied. `--require-run KIND` keeps it at 1 until the kind has run at this tree. For the
+rig, `make rig-inputs-equal` says what the word `inputs-equal` compared and what a run
+reads beyond it, and `docs/RIG-INPUTS-EQUAL.md` is the page.
+
 **The commit.** `commit` refuses any change outside the paths of evidence, a commit with
 no record in it, and a record that names a commit whose files are not HEAD's; it commits
 by path and takes the commit back if it is not one of records alone.
