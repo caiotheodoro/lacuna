@@ -990,7 +990,7 @@ Not said by it: which interpreter, BLAS kernel or machine an install lands on (t
 sections above are about those), anything about the rig's images, which install from
 `rig/requirements.txt`, or what `uv sync` puts on one machine.
 
-## The card's floor rows, tried in a copy (D249, post hoc)
+## The card's floor rows, tried in a copy (D256, post hoc)
 
 `scripts/card_floor_block_consequences.py` adopts nothing. It copies the tracked files to
 a scratch folder and, there only, adds a block of the library's figures and the floor rows

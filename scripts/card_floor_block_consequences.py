@@ -1,6 +1,6 @@
 """What adding the library's figures and the floor rows to the card would move, tried in scratch.
 
-Post hoc; D249. Not registered, no criterion, written knowing every result; no verdict,
+Post hoc; D256. Not registered, no criterion, written knowing every result; no verdict,
 table or estimator depends on it. Nothing is adopted: `MEASUREMENT_CARD.json`,
 `scripts/make_card.py`, D234's script and record and every other file of the tree are read
 and none is written but this script's own record and page.
@@ -52,7 +52,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DECISION = "D249"
+DECISION = "D256"
 CARD = "MEASUREMENT_CARD.json"
 MAKE_CARD = "scripts/make_card.py"
 ME = "scripts/card_floor_block_consequences.py"
@@ -218,7 +218,7 @@ def with_floor_rows(block: dict, peak: dict) -> dict:
 # Put before the line of scripts/make_card.py that writes the card, in the copy only.
 MAKE_CARD_ANCHOR = "    args.out.parent.mkdir(parents=True, exist_ok=True)\n"
 MAKE_CARD_LINES = (
-    '    if "two_list_exact" in card:  # the prototype of D249; in a copy of the tree only\n'
+    '    if "two_list_exact" in card:  # the prototype of D256; in a copy of the tree only\n'
     "        import card_floor_block_consequences as _d249\n\n"
     '        _peak = json.loads((rob / "two-list-exact-peak-audit.json").read_text())\n'
     '        card["two_list_exact"] = _d249.with_floor_rows(card["two_list_exact"], _peak)\n'

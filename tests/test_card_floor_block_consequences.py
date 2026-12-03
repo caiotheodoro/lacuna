@@ -1,4 +1,4 @@
-"""scripts/card_floor_block_consequences.py: the card's floor rows, tried in a copy (D249).
+"""scripts/card_floor_block_consequences.py: the card's floor rows, tried in a copy (D256).
 
 The record is made by copying the tree and running its checks there, about a minute. That
 is `make card-floor-block-consequences-check`. Here: the record's pins, its page, what it
@@ -48,7 +48,7 @@ def test_the_page_is_the_records(rec):
     assert cf.PAGE.read_text() == cf.page(rec)
     text = cf.PAGE.read_text()
     for phrase in (
-        "Post hoc (D249)",
+        "Post hoc (D256)",
         "the owner has not read it",
         "Nothing is adopted",
         "## What this does not show",
