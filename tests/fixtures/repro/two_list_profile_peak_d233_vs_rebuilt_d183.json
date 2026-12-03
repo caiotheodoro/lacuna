@@ -1,0 +1,136 @@
+{
+ "note": "Post hoc (D239). A part only: every figure of D233's record held to the D183 that a run of D234's whole check rebuilt with the corrected listing. The run had not ended when this was written, so this says nothing of whether the check passes. Nothing is adopted.",
+ "tolerance": 2e-06,
+ "rebuilt_d183_sha256": "2e412c85b07da47843e7e4aa8370fd5c577402dd829b266b4ba8dbab7c3fb32e",
+ "pinned": {
+  "artifacts/robustness/two-list-exact-peak-audit.json": "d6ca3ef2e59fb548be9184e9f65c3f8f0918f065a2c8907a37e99832160c8bb6",
+  "artifacts/robustness/two-list-exact-coverage.json": "dffc109c42a1480d643cf213f9b632bceed8aa6bf8f7dc9081476e6596207360",
+  "scripts/two_list_profile_peak_audit.py": "a9bc0cf999522026ee81868876f4eaec48653533303140a9df000c94ce7164fd"
+ },
+ "figures": {
+  "worlds": 285,
+  "figures": 565,
+  "d233s_listed_coverage_is_not_the_file": 0,
+  "corrected_coverage_the_same_at_six_places": 559,
+  "past_the_tolerance": {
+   "coverage": 0,
+   "ends_below_the_true_count": 0,
+   "starts_above_the_true_count": 0
+  },
+  "furthest_apart": {
+   "coverage": 1e-06,
+   "ends_below_the_true_count": 1e-06,
+   "starts_above_the_true_count": 1e-06
+  },
+  "figures_d233_moves": 38,
+  "figures_the_rebuilt_d183_moves": 38,
+  "figures_only_one_of_them_moves": 0,
+  "figures_the_rebuilt_d183_puts_higher": 0
+ },
+ "tables": {
+  "counts_both_give": [
+   {
+    "n": 10,
+    "phi": 1.0,
+    "d233": 0,
+    "d234": 0
+   },
+   {
+    "n": 12,
+    "phi": 1.0,
+    "d233": 0,
+    "d234": 0
+   },
+   {
+    "n": 20,
+    "phi": 1.0,
+    "d233": 0,
+    "d234": 0
+   },
+   {
+    "n": 25,
+    "phi": 1.0,
+    "d233": 0,
+    "d234": 0
+   },
+   {
+    "n": 30,
+    "phi": 1.0,
+    "d233": 4,
+    "d234": 4
+   },
+   {
+    "n": 50,
+    "phi": 1.0,
+    "d233": 6,
+    "d234": 6
+   },
+   {
+    "n": 100,
+    "phi": 1.0,
+    "d233": 22,
+    "d234": 22
+   },
+   {
+    "n": 150,
+    "phi": 1.0,
+    "d233": 84,
+    "d234": 84
+   },
+   {
+    "n": 200,
+    "phi": 1.0,
+    "d233": 164,
+    "d234": 164
+   },
+   {
+    "n": 333,
+    "phi": 1.0,
+    "d233": 446,
+    "d234": 446
+   },
+   {
+    "n": 333,
+    "phi": 1.7358,
+    "d233": 318,
+    "d234": 318
+   },
+   {
+    "n": 400,
+    "phi": 1.0,
+    "d233": 668,
+    "d234": 668
+   }
+  ],
+  "counts_that_differ": 0,
+  "furthest_top_both_give": [
+   {
+    "n": 12,
+    "d233": 4,
+    "d234": 4
+   },
+   {
+    "n": 30,
+    "d233": 13,
+    "d234": 13
+   },
+   {
+    "n": 100,
+    "d233": 48,
+    "d234": 48
+   },
+   {
+    "n": 333,
+    "d233": 164,
+    "d234": 164
+   }
+  ],
+  "furthest_tops_that_differ": 0,
+  "library_verdicts_against_the_corrected_listing": {
+   "d233": 0,
+   "d233_asked": 210,
+   "d234": 0,
+   "d234_asked": 1282
+  }
+ }
+}
