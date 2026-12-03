@@ -218,20 +218,20 @@ dataset-card-dry-run: ## At a clean commit: build the dataset twice, fail unless
 dataset-card-dry-run-status: ## Build the dataset of this tree once (seconds) and say whether, with the stamp fixed, it is file for file the build artifacts/dataset_card/dry-run.json records (CURRENT) or not (STALE, each file named). Exits 0 on stale; DRY_RUN_ARGS=--check exits 1. Not part of validate: `make test` holds the record to itself.
 	uv run --group dataset python scripts/dataset_card_dry_run.py $(or $(DRY_RUN_ARGS),--status)
 
-dataset-upload-readiness: ## Write tests/fixtures/dataset_upload/readiness.json and docs/DATASET-UPLOAD.md (D239): the recorded build against a dated snapshot of the Hub file by file, each option for the records that do not ship built in memory and asked of the validator and the privacy scan, and the commands of an upload and of the way back. Builds four times (a minute or more); no network, no key, uploads nothing. The snapshot is kept from the record: `uv run python scripts/dataset_upload_readiness.py --refresh-hub` copies it from the rehearsal.
+dataset-upload-readiness: ## Write tests/fixtures/dataset_upload/readiness.json and docs/DATASET-UPLOAD.md (D244): the recorded build against a dated snapshot of the Hub file by file, each option for the records that do not ship built in memory and asked of the validator and the privacy scan, and the commands of an upload and of the way back. Builds four times (a minute or more); no network, no key, uploads nothing. The snapshot is kept from the record: `uv run python scripts/dataset_upload_readiness.py --refresh-hub` copies it from the rehearsal.
 	uv run --group dataset python scripts/dataset_upload_readiness.py
 
-dataset-upload-readiness-check: ## Make the record and the page of D239 again and fail unless they are the ones on file. Not part of validate: `make test` holds the record to itself, to the dry-run record and to the page without building.
+dataset-upload-readiness-check: ## Make the record and the page of D244 again and fail unless they are the ones on file. Not part of validate: `make test` holds the record to itself, to the dry-run record and to the page without building.
 	uv run --group dataset python scripts/dataset_upload_readiness.py --check
 
-dataset-upload-repeat: ## Build the dataset twice where this runs, with the Python that runs it, hold it to artifacts/dataset_card/dry-run.json and write REPEAT_OUT=tests/fixtures/dataset_upload/repeats/NAME.json (D239). Exit 1 if it is not the recorded build. Then `make dataset-upload-readiness`.
+dataset-upload-repeat: ## Build the dataset twice where this runs, with the Python that runs it, hold it to artifacts/dataset_card/dry-run.json and write REPEAT_OUT=tests/fixtures/dataset_upload/repeats/NAME.json (D244). Exit 1 if it is not the recorded build. Then `make dataset-upload-readiness`.
 	@test -n "$(REPEAT_OUT)" || { echo "dataset-upload-repeat: REPEAT_OUT=tests/fixtures/dataset_upload/repeats/NAME.json is needed" >&2; exit 2; }
 	uv run --group dataset python scripts/dataset_upload_readiness.py --repeat "$(REPEAT_OUT)"
 
-dataset-upload-live: ## Read the dataset repository's public listings again, with no key, and note beside the record's snapshot whether head, visibility, tags and files are the same (D239). Needs the network; downloads no file. Then `make dataset-upload-readiness`.
+dataset-upload-live: ## Read the dataset repository's public listings again, with no key, and note beside the record's snapshot whether head, visibility, tags and files are the same (D244). Needs the network; downloads no file. Then `make dataset-upload-readiness`.
 	uv run python scripts/dataset_upload_readiness.py --live
 
-dataset-rollback-dry-run: ## What putting the dataset repository back to the Hub commit TO=... would restore and delete, from two public listings, with no key (D239). Sends nothing: a real rollback is the owner's, by scripts/dataset_rollback.py --yes-rollback.
+dataset-rollback-dry-run: ## What putting the dataset repository back to the Hub commit TO=... would restore and delete, from two public listings, with no key (D244). Sends nothing: a real rollback is the owner's, by scripts/dataset_rollback.py --yes-rollback.
 	@test -n "$(TO)" || { echo "dataset-rollback-dry-run: TO=<a commit of the dataset repository> is needed" >&2; exit 2; }
 	uv run python scripts/dataset_rollback.py --to "$(TO)"
 

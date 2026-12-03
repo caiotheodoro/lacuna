@@ -1,5 +1,5 @@
 """The record of what an upload of the dataset would do, the options for the records that
-do not ship, and the way back (D239). Builds nothing, reads no network, sends nothing: the
+do not ship, and the way back (D244). Builds nothing, reads no network, sends nothing: the
 rollback is run against a stand-in for the Hub's client."""
 
 from __future__ import annotations

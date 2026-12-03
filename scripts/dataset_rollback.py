@@ -7,7 +7,7 @@
 
 The publisher (scripts/publish_dataset.py) sends a build as one commit and has no way
 back. This is the way back, written before an upload so that it exists when one is made
-(D239). It was never run against the Hub: tests/test_dataset_upload_readiness.py runs it
+(D244). It was never run against the Hub: tests/test_dataset_upload_readiness.py runs it
 against a stand-in for the Hub's client.
 
 The dry run reads two public listings of the repository, at `main` and at `--to`, with no

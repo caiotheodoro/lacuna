@@ -8,7 +8,7 @@
   uv run python scripts/dataset_upload_readiness.py --live                         # public read
 
 Writes tests/fixtures/dataset_upload/readiness.json and docs/DATASET-UPLOAD.md from it
-(D239). Nothing is uploaded and no key is read: this file imports no client of the Hub.
+(D244). Nothing is uploaded and no key is read: this file imports no client of the Hub.
 
 1. The build. artifacts/dataset_card/dry-run.json (D236) holds a build file by file. Here
    it is held to builds made elsewhere: `--repeat FILE` builds the tree twice where it is
@@ -59,7 +59,7 @@ RECORD = FOLDER / "readiness.json"
 REPEATS = FOLDER / "repeats"
 PAGE = ROOT / "docs" / "DATASET-UPLOAD.md"
 REHEARSAL = ROOT / "artifacts" / "release" / "rehearsal.json"
-DECISION = "D239"
+DECISION = "D244"
 CAVEATS_DOC = "DATASET-CAVEATS.md"
 SIX = tuple(f"robustness/{name}" for name, _ in caveats.SOURCES.values())
 AUDITS = tuple(f"robustness/{name}" for name, _ in caveats.AUDITS.values())
