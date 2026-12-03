@@ -370,7 +370,7 @@ NOT_SHIPPED = {
     "robustness/study5-dispersion-law.json",
     # The rehearsal of a release beside that manifest (D149).
     "release/rehearsal.json",
-    # A build of the dataset by file with the stamp held fixed, and its dry run (D227).
+    # A build of the dataset by file with the stamp held fixed, and its dry run (D236).
     "dataset_card/dry-run.json",
     *STUDY4_RESULTS,
     *STUDY5_NOT_SHIPPED,
@@ -411,7 +411,7 @@ SHIPPED_DOCS = (
     "PREREG-BYPASS.md",
     "PREREG-STUDY4.md",
     "TRANSFER.md",
-    # Generated from six post hoc records that are not shipped (D227).
+    # Generated from six post hoc records that are not shipped (D236).
     "DATASET-CAVEATS.md",
 )
 SHIPPED_SCRIPTS = ("loss_sim.py",)

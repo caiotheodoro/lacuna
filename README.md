@@ -321,7 +321,7 @@ trail is in `docs/DECISIONS.md` (D44–D54, D61–D73, D92–D95).
   stays unidentified is listed on the page (`docs/STUDY5-DISPERSION-LAW.md`, D223). None
   of these records ships in the dataset. `docs/DATASET-CAVEATS.md` is generated from six
   of them, ships in the dataset's `docs/`, and is what the card's sentence on study 5's
-  interval names (D227; `make dataset-card-caveats-check`).
+  interval names (D236; `make dataset-card-caveats-check`).
 
 ## Layout
 

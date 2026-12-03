@@ -178,13 +178,13 @@ dataset: ## Run the tests of the publisher's own sharding (tests/test_dataset_sh
 	uv run --group dataset python scripts/build_dataset.py
 	uv run --group dataset python scripts/publish_dataset.py --dry-run
 
-dataset-card-caveats: ## Rewrite docs/DATASET-CAVEATS.md, the page shipped in the dataset's docs/ that the card's sentence on study 5's interval names, from the six post hoc records it reads (D183, D193, D208, D209, D222, D223; D227). Every figure is read from a record and a sentence that says "every" or "none" of one is written only if the record says so.
+dataset-card-caveats: ## Rewrite docs/DATASET-CAVEATS.md, the page shipped in the dataset's docs/ that the card's sentence on study 5's interval names, from the six post hoc records it reads (D183, D193, D208, D209, D222, D223; D236). Every figure is read from a record and a sentence that says "every" or "none" of one is written only if the record says so.
 	uv run python scripts/dataset_card_caveats.py
 
 dataset-card-caveats-check: ## Run nothing else: fail if docs/DATASET-CAVEATS.md is not what the six records give now, or if a record no longer says what a sentence of the page says of it.
 	uv run python scripts/dataset_card_caveats.py --check
 
-dataset-card-dry-run: ## At a clean commit: build the dataset twice, fail unless the two builds agree byte for byte, run the publisher's release check, the validator with the `datasets` load, the privacy scan and the upload gate on it, and write artifacts/dataset_card/dry-run.json with every file's hash, the card's commit stamp held at a placeholder (D227). Does NOT run the dataset tests (`make dataset` does) and uploads nothing; reads no Hub and no token. Commit the record after.
+dataset-card-dry-run: ## At a clean commit: build the dataset twice, fail unless the two builds agree byte for byte, run the publisher's release check, the validator with the `datasets` load, the privacy scan and the upload gate on it, and write artifacts/dataset_card/dry-run.json with every file's hash, the card's commit stamp held at a placeholder (D236). Does NOT run the dataset tests (`make dataset` does) and uploads nothing; reads no Hub and no token. Commit the record after.
 	uv run --group dataset python scripts/dataset_card_dry_run.py
 
 dataset-card-dry-run-status: ## Build the dataset of this tree once (seconds) and say whether, with the stamp fixed, it is file for file the build artifacts/dataset_card/dry-run.json records (CURRENT) or not (STALE, each file named). Exits 0 on stale; DRY_RUN_ARGS=--check exits 1. Not part of validate: `make test` holds the record to itself.

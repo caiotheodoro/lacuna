@@ -1,5 +1,5 @@
 """The shipped page on study 5's interval, the card's sentence that names it, and the
-record of a dry run of the dataset (D227). Runs no model, no network, no upload."""
+record of a dry run of the dataset (D236). Runs no model, no network, no upload."""
 
 from __future__ import annotations
 

@@ -64,7 +64,7 @@ def test_the_dataset_card_names_the_placebo_and_the_nominal_level_beside_the_pas
     The branch wrote a longer item that also named the two pages and the placebo's file. The
     built card was then over the word budget the validator holds (D66, D72), which the
     branch had not run; the budget is not raised (D212), and the sentence is what fits.
-    Since D227 it names the later entries too and, in place of the README, a page generated
+    Since D236 it names the later entries too and, in place of the README, a page generated
     from their records that ships in the dataset's docs/: two words more, inside the budget.
     """
     source = (ROOT / "scripts" / "build_dataset.py").read_text()

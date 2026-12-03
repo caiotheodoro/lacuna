@@ -642,7 +642,7 @@ NOT_SHIPPED = {
     "dataset_card/dry-run.json": (
         "what a build of this dataset was at one commit, file by file, with the card's "
         "commit stamp held fixed, and what the validator and the publisher's gates said of "
-        "it with nothing uploaded (D227): a record about the release, not a result, and it "
+        "it with nothing uploaded (D236): a record about the release, not a result, and it "
         "could not hold the hash of a build that held it; in the code repository"
     ),
     "release/rehearsal.json": (
@@ -806,7 +806,7 @@ SHIPPED_DOCS = (
     "PREREG-STUDY4.md",
     "TRANSFER.md",
     # What six post hoc records that do not ship say of study 5's interval, generated from
-    # them by scripts/dataset_card_caveats.py and short enough to ship (D227).
+    # them by scripts/dataset_card_caveats.py and short enough to ship (D236).
     "DATASET-CAVEATS.md",
 )
 # Copied byte for byte into the dataset's scripts/; standard library only.
