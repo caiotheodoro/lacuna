@@ -280,10 +280,10 @@
  "inputs": {
   ".zenodo.json": "c8e94bd05ef2f76c31687b22f7500cb6ad2d3974375fa58d7cc3fae8c370496a",
   "CITATION.cff": "66d7e6d4050bcfb3d64d3cbb9af10b738bff61398f56974398fc58e69032664a",
-  "README.md": "cc673d0729e8a747130c0ab2b53919403ae43b7e4fe5062f6d7b5f00fc233d2b",
+  "README.md": "7c05a385e0a22da00740c75e2c341e812b3f88ee2d8fae6fdaae53ddbf64c178",
   "artifacts/availability.json": "190662fcacfb74535e5dbb9639f3eaef3c1fc72c949b5a3f398391c05cb77bc3",
   "artifacts/paper_versions.json": "bef764b4e773e0920c756a617186c63e9c815f16fadd2aebad934872f53eab7c",
-  "llms.txt": "3330b0ab331f4928e0ba447f6140cc9ce6e32f2302b39d12925d179622613f32",
+  "llms.txt": "234addcfb71f0b9a839d4f20765bd39ebfaeebc3831452b41ccdc868e23586ad",
   "paper/lacuna-v1.build.json": "a57d7322e6fa28a3529e5bd429bba78268b39e815e84d655e55ad0871073828b",
   "paper/lacuna-v1.tex": "4cf7d94636a2c863e89c3a0f969d9ee23d95baf97ca1c4a5cb02925eeecda311",
   "paper/refs.bib": "4b91a99e4728a97c8b17b34c125fa578b7f2ee3fb4506b4d9411ee8c4723a976"

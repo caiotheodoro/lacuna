@@ -436,8 +436,15 @@ def test_llms_txt_names_the_audit_of_the_listing():
     assert "none of them too low" in item and "for the owner" in item
     assert re.findall(r"\d+\.\d+|\b\d{2,}\b", item) == []
     assert "The paper does not say it." in item
+    second = "docs/TWO-LIST-PROFILE-PEAK-AUDIT.md"  # D234: the same cause, the records rebuilt
+    assert f"]({second})" in item and (ROOT / second).exists()
+    readme = (ROOT / "README.md").read_text()
+    assert f"`{second}`, D234)" in _bullet(
+        readme, "- **The figures of the generated block above are a listing's.**"
+    )
     tex = (ROOT / "paper" / "lacuna-v1.tex").read_text()
-    assert "D233" not in tex and Path(PEAK_AUDIT_PAGE).name not in tex
+    assert "D233" not in tex and "D234" not in tex
+    assert Path(PEAK_AUDIT_PAGE).name not in tex and Path(second).name not in tex
 
 
 # --- a table a reader sees is a table ----------------------------------------------------

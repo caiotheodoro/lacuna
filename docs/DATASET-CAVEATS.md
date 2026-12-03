@@ -98,4 +98,4 @@ it can be computed by an audit, which has neither the true count nor the lost ac
 | D208 | `artifacts/robustness/two-list-alt-intervals.json` | `docs/TWO-LIST-ALT-INTERVALS.md` | `56a73811fd33a189063e99c8181fbe9585170b6ec9df3f5894320fe2d9854fca` |
 | D209 | `artifacts/robustness/two-list-blocks-mnar.json` | `docs/TWO-LIST-BLOCKS-MNAR.md` | `dc7908e8f101f33f34a43708b3a1243b40f4291198cd19e2bf72805fb6256bd5` |
 | D222 | `artifacts/robustness/two-list-alt-dependence.json` | `docs/TWO-LIST-ALT-DEPENDENCE.md` | `8bac25b4880ecdf818f9fc21248c7b307f82f7954292ba56c52f56da1df13518` |
-| D223 | `artifacts/robustness/study5-dispersion-law.json` | `docs/STUDY5-DISPERSION-LAW.md` | `b594b0d9b4ff089c49d3b953a34a202968f9b1a57bb73d69df84c4fcee9f1b52` |
+| D223 | `artifacts/robustness/study5-dispersion-law.json` | `docs/STUDY5-DISPERSION-LAW.md` | `a20908f1982c12ea62dd61a6da341b7f699e4f33d23265046dd4d923cc6d1870` |
