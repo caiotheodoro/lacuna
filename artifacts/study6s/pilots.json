@@ -1,0 +1,5028 @@
+{
+ "by_pilot_and_condition": {
+  "pilot1/q1": {
+   "ll_sa_hom_covered": 4,
+   "lost": 351,
+   "lost_shown": 180,
+   "rest": 831,
+   "rest_shown": 473,
+   "runs": 4,
+   "scored": 4,
+   "with_an_event_over_5_s_late": 0
+  },
+  "pilot1/q2": {
+   "ll_sa_hom_covered": 2,
+   "lost": 96,
+   "lost_shown": 51,
+   "rest": 521,
+   "rest_shown": 297,
+   "runs": 2,
+   "scored": 2,
+   "with_an_event_over_5_s_late": 0
+  },
+  "pilot1/q3": {
+   "ll_sa_hom_covered": 3,
+   "lost": 284,
+   "lost_shown": 146,
+   "rest": 922,
+   "rest_shown": 562,
+   "runs": 4,
+   "scored": 4,
+   "with_an_event_over_5_s_late": 0
+  },
+  "pilot2/q0": {
+   "ll_sa_hom_covered": 2,
+   "lost": 0,
+   "lost_shown": 0,
+   "rest": 596,
+   "rest_shown": 351,
+   "runs": 2,
+   "scored": 2,
+   "with_an_event_over_5_s_late": 0
+  },
+  "pilot2/q1": {
+   "ll_sa_hom_covered": 2,
+   "lost": 86,
+   "lost_shown": 58,
+   "rest": 527,
+   "rest_shown": 297,
+   "runs": 2,
+   "scored": 2,
+   "with_an_event_over_5_s_late": 0
+  },
+  "pilot2/q3": {
+   "ll_sa_hom_covered": 4,
+   "lost": 159,
+   "lost_shown": 76,
+   "rest": 1047,
+   "rest_shown": 601,
+   "runs": 4,
+   "scored": 4,
+   "with_an_event_over_5_s_late": 0
+  },
+  "pilot3/q3": {
+   "ll_sa_hom_covered": 1,
+   "lost": 660,
+   "lost_shown": 430,
+   "rest": 548,
+   "rest_shown": 261,
+   "runs": 8,
+   "scored": 4,
+   "with_an_event_over_5_s_late": 3
+  },
+  "pilot4/q3": {
+   "ll_sa_hom_covered": 5,
+   "lost": 641,
+   "lost_shown": 412,
+   "rest": 1774,
+   "rest_shown": 971,
+   "runs": 8,
+   "scored": 8,
+   "with_an_event_over_5_s_late": 4
+  },
+  "pilot5/q0": {
+   "ll_sa_hom_covered": 2,
+   "lost": 0,
+   "lost_shown": 0,
+   "rest": 613,
+   "rest_shown": 354,
+   "runs": 2,
+   "scored": 2,
+   "with_an_event_over_5_s_late": 0
+  },
+  "pilot5/q1": {
+   "ll_sa_hom_covered": 6,
+   "lost": 384,
+   "lost_shown": 213,
+   "rest": 1425,
+   "rest_shown": 803,
+   "runs": 6,
+   "scored": 6,
+   "with_an_event_over_5_s_late": 0
+  },
+  "pilot5/q2": {
+   "ll_sa_hom_covered": 2,
+   "lost": 141,
+   "lost_shown": 81,
+   "rest": 451,
+   "rest_shown": 271,
+   "runs": 2,
+   "scored": 2,
+   "with_an_event_over_5_s_late": 0
+  },
+  "pilot5/q3": {
+   "ll_sa_hom_covered": 2,
+   "lost": 322,
+   "lost_shown": 184,
+   "rest": 290,
+   "rest_shown": 162,
+   "runs": 2,
+   "scored": 2,
+   "with_an_event_over_5_s_late": 0
+  }
+ },
+ "runs": [
+  {
+   "actions": 310,
+   "dirty": true,
+   "duration_s": 112.656,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 312.637,
+     "lo": 277.331,
+     "point": 294.984
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 314.0,
+     "lo": 280.0,
+     "point": 295.262
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 314.0,
+     "lo": 280.0,
+     "point": 295.262
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 279.0,
+     "lo": 265.0,
+     "point": 271.877
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 321.0,
+     "lo": 276.0,
+     "point": 295.262
+    },
+    "placebo_width": {
+     "covers": false,
+     "hi": 306.0,
+     "lo": 261,
+     "point": 283.5
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 204,
+     "lo": 204,
+     "point": 204
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 261,
+     "point": 261
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 261,
+     "lo": 261,
+     "point": 261
+    }
+   },
+   "events_late_s": [
+    2.3,
+    2.6,
+    0.4,
+    1.0
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane0",
+   "lost_by_both": {
+    "actions": 93,
+    "no_link": 0,
+    "rest": 217,
+    "rest_shown": 122,
+    "shown_by_end_state": 44
+   },
+   "max_call_lag_s": 0.016,
+   "params": {
+    "condition": "s1",
+    "lead": 6.0,
+    "pace": 1.5,
+    "seed0": 5000000,
+    "stagger": 100.0,
+    "stress_seed": 95000,
+    "tickets": 8
+   },
+   "pilot": "pilot1",
+   "run": "p6s-q1-000",
+   "shown_by_position": [
+    [
+     72,
+     22
+    ],
+    [
+     64,
+     34
+    ],
+    [
+     59,
+     36
+    ],
+    [
+     64,
+     35
+    ],
+    [
+     51,
+     39
+    ]
+   ],
+   "span_relay_outage_s": 43.971,
+   "union_count": 261
+  },
+  {
+   "actions": 288,
+   "dirty": true,
+   "duration_s": 104.187,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 312.265,
+     "lo": 272.439,
+     "point": 292.352
+    },
+    "ll_bic": {
+     "covers": false,
+     "hi": 286.0,
+     "lo": 257.0,
+     "point": 268.0
+    },
+    "ll_bic_extended": {
+     "covers": false,
+     "hi": 286.0,
+     "lo": 257.0,
+     "point": 268.0
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 268.0,
+     "lo": 256.0,
+     "point": 261.648
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 322.0,
+     "lo": 272.0,
+     "point": 292.71
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 304.0,
+     "lo": 254,
+     "point": 279.0
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 199,
+     "lo": 199,
+     "point": 199
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 254,
+     "point": 254
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 254,
+     "lo": 254,
+     "point": 254
+    }
+   },
+   "events_late_s": [
+    0.6,
+    1.1,
+    0.4,
+    0.7
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane0",
+   "lost_by_both": {
+    "actions": 72,
+    "no_link": 0,
+    "rest": 216,
+    "rest_shown": 107,
+    "shown_by_end_state": 38
+   },
+   "max_call_lag_s": 0.03,
+   "params": {
+    "condition": "s1",
+    "lead": 6.0,
+    "pace": 1.5,
+    "seed0": 5000192,
+    "stagger": 100.0,
+    "stress_seed": 95008,
+    "tickets": 8
+   },
+   "pilot": "pilot1",
+   "run": "p6s-q1-003",
+   "shown_by_position": [
+    [
+     67,
+     22
+    ],
+    [
+     59,
+     26
+    ],
+    [
+     56,
+     26
+    ],
+    [
+     59,
+     38
+    ],
+    [
+     47,
+     33
+    ]
+   ],
+   "span_relay_outage_s": 38.79,
+   "union_count": 254
+  },
+  {
+   "actions": 306,
+   "dirty": true,
+   "duration_s": 124.776,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 314.878,
+     "lo": 278.686,
+     "point": 296.782
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 317.0,
+     "lo": 281.0,
+     "point": 297.073
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 317.0,
+     "lo": 281.0,
+     "point": 297.073
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 271.0,
+     "lo": 262.0,
+     "point": 266.478
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 325.0,
+     "lo": 277.0,
+     "point": 297.073
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 309.0,
+     "lo": 261,
+     "point": 285.0
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 192,
+     "lo": 192,
+     "point": 192
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 261,
+     "point": 261
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 261,
+     "lo": 261,
+     "point": 261
+    }
+   },
+   "events_late_s": [
+    0.5,
+    0.5,
+    0.6,
+    0.6
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane0",
+   "lost_by_both": {
+    "actions": 96,
+    "no_link": 0,
+    "rest": 210,
+    "rest_shown": 123,
+    "shown_by_end_state": 51
+   },
+   "max_call_lag_s": 0.028,
+   "params": {
+    "condition": "relays",
+    "lead": 6.0,
+    "pace": 1.5,
+    "seed0": 5000048,
+    "stagger": 100.0,
+    "stress_seed": 95002,
+    "tickets": 8
+   },
+   "pilot": "pilot1",
+   "run": "p6s-q2-000",
+   "shown_by_position": [
+    [
+     72,
+     24
+    ],
+    [
+     61,
+     28
+    ],
+    [
+     61,
+     40
+    ],
+    [
+     61,
+     43
+    ],
+    [
+     51,
+     39
+    ]
+   ],
+   "span_relay_outage_s": 36.453,
+   "union_count": 261
+  },
+  {
+   "actions": 295,
+   "dirty": true,
+   "duration_s": 138.787,
+   "estimates": {
+    "chapman_te": {
+     "covers": false,
+     "hi": 291.433,
+     "lo": 264.895,
+     "point": 278.164
+    },
+    "ll_bic": {
+     "covers": false,
+     "hi": 293.0,
+     "lo": 267.0,
+     "point": 278.331
+    },
+    "ll_bic_extended": {
+     "covers": false,
+     "hi": 293.0,
+     "lo": 267.0,
+     "point": 278.331
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 263.0,
+     "lo": 256.0,
+     "point": 259.281
+    },
+    "ll_sa_hom": {
+     "covers": false,
+     "hi": 293.0,
+     "lo": 267.0,
+     "point": 278.331
+    },
+    "placebo_width": {
+     "covers": false,
+     "hi": 282.0,
+     "lo": 256,
+     "point": 269.0
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 218,
+     "lo": 218,
+     "point": 218
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 256,
+     "point": 256
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 256,
+     "lo": 256,
+     "point": 256
+    }
+   },
+   "events_late_s": [
+    0.4,
+    0.7,
+    0.5,
+    1.0
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane0",
+   "lost_by_both": {
+    "actions": 72,
+    "no_link": 0,
+    "rest": 223,
+    "rest_shown": 133,
+    "shown_by_end_state": 33
+   },
+   "max_call_lag_s": 0.016,
+   "params": {
+    "condition": "node-down",
+    "lead": 6.0,
+    "pace": 6.0,
+    "seed0": 5000096,
+    "stagger": 0.0,
+    "stress_seed": 95004,
+    "tickets": 8
+   },
+   "pilot": "pilot1",
+   "run": "p6s-q3-001",
+   "shown_by_position": [
+    [
+     71,
+     34
+    ],
+    [
+     58,
+     27
+    ],
+    [
+     60,
+     31
+    ],
+    [
+     58,
+     36
+    ],
+    [
+     48,
+     38
+    ]
+   ],
+   "span_relay_outage_s": 34.889,
+   "union_count": 256
+  },
+  {
+   "actions": 307,
+   "dirty": true,
+   "duration_s": 150.352,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 309.383,
+     "lo": 279.458,
+     "point": 294.42
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 311.0,
+     "lo": 281.0,
+     "point": 294.62
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 311.0,
+     "lo": 281.0,
+     "point": 294.62
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 280.0,
+     "lo": 269.0,
+     "point": 274.23
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 311.0,
+     "lo": 281.0,
+     "point": 294.62
+    },
+    "placebo_width": {
+     "covers": false,
+     "hi": 297.0,
+     "lo": 267,
+     "point": 282.0
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 211,
+     "lo": 211,
+     "point": 211
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 267,
+     "point": 267
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 267,
+     "lo": 267,
+     "point": 267
+    }
+   },
+   "events_late_s": [
+    0.3,
+    0.8,
+    0.6,
+    1.1
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane0",
+   "lost_by_both": {
+    "actions": 84,
+    "no_link": 0,
+    "rest": 223,
+    "rest_shown": 137,
+    "shown_by_end_state": 44
+   },
+   "max_call_lag_s": 0.023,
+   "params": {
+    "condition": "node-down",
+    "lead": 6.0,
+    "pace": 6.0,
+    "seed0": 5000144,
+    "stagger": 0.0,
+    "stress_seed": 95006,
+    "tickets": 8
+   },
+   "pilot": "pilot1",
+   "run": "p6s-q3-002",
+   "shown_by_position": [
+    [
+     73,
+     34
+    ],
+    [
+     63,
+     29
+    ],
+    [
+     57,
+     39
+    ],
+    [
+     63,
+     42
+    ],
+    [
+     51,
+     37
+    ]
+   ],
+   "span_relay_outage_s": 44.565,
+   "union_count": 267
+  },
+  {
+   "actions": 290,
+   "dirty": true,
+   "duration_s": 127.299,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 295.654,
+     "lo": 258.275,
+     "point": 276.964
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 298.0,
+     "lo": 261.0,
+     "point": 277.297
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 298.0,
+     "lo": 261.0,
+     "point": 277.297
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 256.0,
+     "lo": 243.0,
+     "point": 249.249
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 303.0,
+     "lo": 258.0,
+     "point": 277.297
+    },
+    "placebo_width": {
+     "covers": false,
+     "hi": 285.0,
+     "lo": 240,
+     "point": 262.5
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 176,
+     "lo": 176,
+     "point": 176
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 240,
+     "point": 240
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 240,
+     "lo": 240,
+     "point": 240
+    }
+   },
+   "events_late_s": [
+    0.7,
+    1.1,
+    0.5,
+    0.9
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane1",
+   "lost_by_both": {
+    "actions": 110,
+    "no_link": 0,
+    "rest": 180,
+    "rest_shown": 111,
+    "shown_by_end_state": 60
+   },
+   "max_call_lag_s": 0.023,
+   "params": {
+    "condition": "s1",
+    "lead": 6.0,
+    "pace": 1.5,
+    "seed0": 5000072,
+    "stagger": 100.0,
+    "stress_seed": 95003,
+    "tickets": 8
+   },
+   "pilot": "pilot1",
+   "run": "p6s-q1-001",
+   "shown_by_position": [
+    [
+     68,
+     23
+    ],
+    [
+     57,
+     31
+    ],
+    [
+     59,
+     39
+    ],
+    [
+     57,
+     40
+    ],
+    [
+     49,
+     38
+    ]
+   ],
+   "span_relay_outage_s": 40.812,
+   "union_count": 240
+  },
+  {
+   "actions": 294,
+   "dirty": true,
+   "duration_s": 125.22,
+   "estimates": {
+    "chapman_te": {
+     "covers": false,
+     "hi": 293.99,
+     "lo": 266.219,
+     "point": 280.104
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 295.0,
+     "lo": 268.0,
+     "point": 280.286
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 295.0,
+     "lo": 268.0,
+     "point": 280.286
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 265.0,
+     "lo": 257.0,
+     "point": 260.652
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 303.0,
+     "lo": 265.0,
+     "point": 280.286
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 294.0,
+     "lo": 256,
+     "point": 275.0
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 218,
+     "lo": 218,
+     "point": 218
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 256,
+     "point": 256
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 256,
+     "lo": 256,
+     "point": 256
+    }
+   },
+   "events_late_s": [
+    0.7,
+    1.0,
+    0.4,
+    0.8
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane1",
+   "lost_by_both": {
+    "actions": 76,
+    "no_link": 0,
+    "rest": 218,
+    "rest_shown": 133,
+    "shown_by_end_state": 38
+   },
+   "max_call_lag_s": 0.01,
+   "params": {
+    "condition": "s1",
+    "lead": 6.0,
+    "pace": 1.5,
+    "seed0": 5000120,
+    "stagger": 100.0,
+    "stress_seed": 95005,
+    "tickets": 8
+   },
+   "pilot": "pilot1",
+   "run": "p6s-q1-002",
+   "shown_by_position": [
+    [
+     67,
+     29
+    ],
+    [
+     58,
+     24
+    ],
+    [
+     60,
+     33
+    ],
+    [
+     58,
+     44
+    ],
+    [
+     51,
+     41
+    ]
+   ],
+   "span_relay_outage_s": 37.577,
+   "union_count": 256
+  },
+  {
+   "actions": 311,
+   "dirty": true,
+   "duration_s": 126.378,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 311,
+     "lo": 311,
+     "point": 311.0
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 312.0,
+     "lo": 311.0,
+     "point": 311.0
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 312.0,
+     "lo": 311.0,
+     "point": 311.0
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 325.0,
+     "lo": 314.0,
+     "point": 319.082
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 314.0,
+     "lo": 311.0,
+     "point": 311.0
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 314.0,
+     "lo": 311,
+     "point": 312.5
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 273,
+     "lo": 273,
+     "point": 273
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 311,
+     "point": 311
+    },
+    "union_count": {
+     "covers": true,
+     "hi": 311,
+     "lo": 311,
+     "point": 311
+    }
+   },
+   "events_late_s": [
+    0.3,
+    0.3,
+    0.6,
+    0.3
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane1",
+   "lost_by_both": {
+    "actions": 0,
+    "no_link": 0,
+    "rest": 311,
+    "rest_shown": 174,
+    "shown_by_end_state": 0
+   },
+   "max_call_lag_s": 0.018,
+   "params": {
+    "condition": "relays",
+    "lead": 6.0,
+    "pace": 1.5,
+    "seed0": 5000168,
+    "stagger": 100.0,
+    "stress_seed": 95007,
+    "tickets": 8
+   },
+   "pilot": "pilot1",
+   "run": "p6s-q2-001",
+   "shown_by_position": [
+    [
+     72,
+     34
+    ],
+    [
+     62,
+     32
+    ],
+    [
+     62,
+     35
+    ],
+    [
+     62,
+     39
+    ],
+    [
+     53,
+     34
+    ]
+   ],
+   "span_relay_outage_s": 27.647,
+   "union_count": 311
+  },
+  {
+   "actions": 302,
+   "dirty": true,
+   "duration_s": 136.947,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 306.196,
+     "lo": 283.308,
+     "point": 294.752
+    },
+    "ll_bic": {
+     "covers": false,
+     "hi": 1444.0,
+     "lo": 323.0,
+     "point": 527.133
+    },
+    "ll_bic_extended": {
+     "covers": false,
+     "hi": 1444.0,
+     "lo": 323.0,
+     "point": 527.133
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 285.0,
+     "lo": 278.0,
+     "point": 280.862
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 307.0,
+     "lo": 285.0,
+     "point": 294.868
+    },
+    "placebo_width": {
+     "covers": false,
+     "hi": 299.0,
+     "lo": 277,
+     "point": 288.0
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 237,
+     "lo": 237,
+     "point": 237
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 277,
+     "point": 277
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 277,
+     "lo": 277,
+     "point": 277
+    }
+   },
+   "events_late_s": [
+    0.5,
+    0.9,
+    0.3,
+    0.7
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane1",
+   "lost_by_both": {
+    "actions": 53,
+    "no_link": 0,
+    "rest": 249,
+    "rest_shown": 152,
+    "shown_by_end_state": 28
+   },
+   "max_call_lag_s": 0.016,
+   "params": {
+    "condition": "node-down",
+    "lead": 6.0,
+    "pace": 6.0,
+    "seed0": 5000024,
+    "stagger": 0.0,
+    "stress_seed": 95001,
+    "tickets": 8
+   },
+   "pilot": "pilot1",
+   "run": "p6s-q3-000",
+   "shown_by_position": [
+    [
+     68,
+     29
+    ],
+    [
+     61,
+     26
+    ],
+    [
+     61,
+     39
+    ],
+    [
+     61,
+     45
+    ],
+    [
+     51,
+     41
+    ]
+   ],
+   "span_relay_outage_s": 34.652,
+   "union_count": 277
+  },
+  {
+   "actions": 302,
+   "dirty": true,
+   "duration_s": 151.091,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 307.49,
+     "lo": 279.106,
+     "point": 293.298
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 268.0,
+     "point": "inf"
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 309.0,
+     "lo": 281.0,
+     "point": 293.479
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 277.0,
+     "lo": 269.0,
+     "point": 272.443
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 309.0,
+     "lo": 281.0,
+     "point": 293.479
+    },
+    "placebo_width": {
+     "covers": false,
+     "hi": 296.0,
+     "lo": 268,
+     "point": 282.0
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 224,
+     "lo": 224,
+     "point": 224
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 268,
+     "point": 268
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 268,
+     "lo": 268,
+     "point": 268
+    }
+   },
+   "events_late_s": [
+    0.5,
+    0.9,
+    0.4,
+    0.9
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane1",
+   "lost_by_both": {
+    "actions": 75,
+    "no_link": 0,
+    "rest": 227,
+    "rest_shown": 140,
+    "shown_by_end_state": 41
+   },
+   "max_call_lag_s": 0.012,
+   "params": {
+    "condition": "node-down",
+    "lead": 6.0,
+    "pace": 6.0,
+    "seed0": 5000216,
+    "stagger": 0.0,
+    "stress_seed": 95009,
+    "tickets": 8
+   },
+   "pilot": "pilot1",
+   "run": "p6s-q3-003",
+   "shown_by_position": [
+    [
+     73,
+     33
+    ],
+    [
+     60,
+     28
+    ],
+    [
+     59,
+     37
+    ],
+    [
+     60,
+     42
+    ],
+    [
+     50,
+     41
+    ]
+   ],
+   "span_relay_outage_s": 35.646,
+   "union_count": 268
+  },
+  {
+   "actions": 310,
+   "dirty": true,
+   "duration_s": 221.766,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 312.46,
+     "lo": 289.921,
+     "point": 301.19
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 313.0,
+     "lo": 292.0,
+     "point": 301.301
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 313.0,
+     "lo": 292.0,
+     "point": 301.301
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 289.0,
+     "lo": 285.0,
+     "point": 286.892
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 313.0,
+     "lo": 292.0,
+     "point": 301.301
+    },
+    "placebo_width": {
+     "covers": false,
+     "hi": 306.0,
+     "lo": 285,
+     "point": 295.5
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 260,
+     "lo": 260,
+     "point": 260
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 285,
+     "point": 285
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 285,
+     "lo": 285,
+     "point": 285
+    }
+   },
+   "events_late_s": [
+    0.6,
+    0.9,
+    0.3,
+    0.8
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane0",
+   "lost_by_both": {
+    "actions": 45,
+    "no_link": 0,
+    "rest": 265,
+    "rest_shown": 146,
+    "shown_by_end_state": 20
+   },
+   "max_call_lag_s": 0.018,
+   "params": {
+    "condition": "node-down",
+    "lead": 6.0,
+    "pace": 10.0,
+    "seed0": 5000000,
+    "stagger": 0.0,
+    "stress_seed": 95000,
+    "tickets": 8
+   },
+   "pilot": "pilot2",
+   "run": "p6s-q3-000",
+   "shown_by_position": [
+    [
+     72,
+     22
+    ],
+    [
+     64,
+     34
+    ],
+    [
+     59,
+     36
+    ],
+    [
+     64,
+     35
+    ],
+    [
+     51,
+     39
+    ]
+   ],
+   "span_relay_outage_s": 39.693,
+   "union_count": 285
+  },
+  {
+   "actions": 295,
+   "dirty": true,
+   "duration_s": 231.243,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 304.046,
+     "lo": 281.333,
+     "point": 292.69
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 305.0,
+     "lo": 283.0,
+     "point": 292.806
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 305.0,
+     "lo": 283.0,
+     "point": 292.806
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 280.0,
+     "lo": 276.0,
+     "point": 277.805
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 305.0,
+     "lo": 283.0,
+     "point": 292.806
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 298.0,
+     "lo": 276,
+     "point": 287.0
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 250,
+     "lo": 250,
+     "point": 250
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 276,
+     "point": 276
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 276,
+     "lo": 276,
+     "point": 276
+    }
+   },
+   "events_late_s": [
+    0.6,
+    0.8,
+    0.4,
+    0.7
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane0",
+   "lost_by_both": {
+    "actions": 41,
+    "no_link": 0,
+    "rest": 254,
+    "rest_shown": 144,
+    "shown_by_end_state": 22
+   },
+   "max_call_lag_s": 0.009,
+   "params": {
+    "condition": "node-down",
+    "lead": 6.0,
+    "pace": 10.0,
+    "seed0": 5000096,
+    "stagger": 0.0,
+    "stress_seed": 95004,
+    "tickets": 8
+   },
+   "pilot": "pilot2",
+   "run": "p6s-q3-002",
+   "shown_by_position": [
+    [
+     71,
+     34
+    ],
+    [
+     58,
+     27
+    ],
+    [
+     60,
+     31
+    ],
+    [
+     58,
+     36
+    ],
+    [
+     48,
+     38
+    ]
+   ],
+   "span_relay_outage_s": 34.889,
+   "union_count": 276
+  },
+  {
+   "actions": 302,
+   "dirty": true,
+   "duration_s": 131.715,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 302,
+     "lo": 302,
+     "point": 302.0
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 302.0,
+     "lo": 302.0,
+     "point": 302.0
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 302.0,
+     "lo": 302.0,
+     "point": 302.0
+    },
+    "ll_independence": {
+     "covers": true,
+     "hi": 302.0,
+     "lo": 302.0,
+     "point": 302.0
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 303.0,
+     "lo": 302.0,
+     "point": 302.0
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 303.0,
+     "lo": 302,
+     "point": 302.5
+    },
+    "trust_trace": {
+     "covers": true,
+     "hi": 302,
+     "lo": 302,
+     "point": 302
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 302,
+     "point": 302
+    },
+    "union_count": {
+     "covers": true,
+     "hi": 302,
+     "lo": 302,
+     "point": 302
+    }
+   },
+   "events_late_s": [],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane1",
+   "lost_by_both": {
+    "actions": 0,
+    "no_link": 0,
+    "rest": 302,
+    "rest_shown": 180,
+    "shown_by_end_state": 0
+   },
+   "max_call_lag_s": 0.009,
+   "params": {
+    "condition": "s0",
+    "lead": 6.0,
+    "pace": 1.5,
+    "seed0": 5000024,
+    "stagger": 100.0,
+    "stress_seed": 95001,
+    "tickets": 8
+   },
+   "pilot": "pilot2",
+   "run": "p6s-q0-000",
+   "shown_by_position": [
+    [
+     68,
+     29
+    ],
+    [
+     61,
+     26
+    ],
+    [
+     61,
+     39
+    ],
+    [
+     61,
+     45
+    ],
+    [
+     51,
+     41
+    ]
+   ],
+   "span_relay_outage_s": null,
+   "union_count": 302
+  },
+  {
+   "actions": 294,
+   "dirty": true,
+   "duration_s": 125.71,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 294,
+     "lo": 294,
+     "point": 294.0
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 295.0,
+     "lo": 294.0,
+     "point": 294.0
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 294.0,
+     "lo": 294.0,
+     "point": 294.0
+    },
+    "ll_independence": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 294.0,
+     "point": "inf"
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 295.0,
+     "lo": 294.0,
+     "point": 294.0
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 295.0,
+     "lo": 294,
+     "point": 294.5
+    },
+    "trust_trace": {
+     "covers": true,
+     "hi": 294,
+     "lo": 294,
+     "point": 294
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 294,
+     "point": 294
+    },
+    "union_count": {
+     "covers": true,
+     "hi": 294,
+     "lo": 294,
+     "point": 294
+    }
+   },
+   "events_late_s": [],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane1",
+   "lost_by_both": {
+    "actions": 0,
+    "no_link": 0,
+    "rest": 294,
+    "rest_shown": 171,
+    "shown_by_end_state": 0
+   },
+   "max_call_lag_s": 0.006,
+   "params": {
+    "condition": "s0",
+    "lead": 6.0,
+    "pace": 1.5,
+    "seed0": 5000120,
+    "stagger": 100.0,
+    "stress_seed": 95005,
+    "tickets": 8
+   },
+   "pilot": "pilot2",
+   "run": "p6s-q0-001",
+   "shown_by_position": [
+    [
+     67,
+     29
+    ],
+    [
+     58,
+     24
+    ],
+    [
+     60,
+     33
+    ],
+    [
+     58,
+     44
+    ],
+    [
+     51,
+     41
+    ]
+   ],
+   "span_relay_outage_s": null,
+   "union_count": 294
+  },
+  {
+   "actions": 306,
+   "dirty": true,
+   "duration_s": 124.806,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 308.004,
+     "lo": 305,
+     "point": 305.753
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 306.0,
+     "lo": 305.0,
+     "point": 305.199
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 306.0,
+     "lo": 305.0,
+     "point": 305.199
+    },
+    "ll_independence": {
+     "covers": true,
+     "hi": 306.0,
+     "lo": 305.0,
+     "point": 305.199
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 309.0,
+     "lo": 305.0,
+     "point": 305.757
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 309.0,
+     "lo": 305,
+     "point": 307.0
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 302,
+     "lo": 302,
+     "point": 302
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 305,
+     "point": 305
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 305,
+     "lo": 305,
+     "point": 305
+    }
+   },
+   "events_late_s": [
+    0.5,
+    0.9,
+    0.5,
+    1.0
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane2",
+   "lost_by_both": {
+    "actions": 2,
+    "no_link": 0,
+    "rest": 304,
+    "rest_shown": 173,
+    "shown_by_end_state": 1
+   },
+   "max_call_lag_s": 0.014,
+   "params": {
+    "condition": "s1",
+    "lead": 6.0,
+    "pace": 1.5,
+    "seed0": 5000048,
+    "stagger": 100.0,
+    "stress_seed": 95002,
+    "tickets": 8
+   },
+   "pilot": "pilot2",
+   "run": "p6s-q1-000",
+   "shown_by_position": [
+    [
+     72,
+     24
+    ],
+    [
+     61,
+     28
+    ],
+    [
+     61,
+     40
+    ],
+    [
+     61,
+     43
+    ],
+    [
+     51,
+     39
+    ]
+   ],
+   "span_relay_outage_s": 17.889,
+   "union_count": 305
+  },
+  {
+   "actions": 307,
+   "dirty": true,
+   "duration_s": 122.851,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 346.331,
+     "lo": 303.957,
+     "point": 325.144
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 349.0,
+     "lo": 307.0,
+     "point": 325.508
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 349.0,
+     "lo": 307.0,
+     "point": 325.508
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 295.0,
+     "lo": 283.0,
+     "point": 288.434
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 361.0,
+     "lo": 300.0,
+     "point": 325.508
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 341.0,
+     "lo": 280,
+     "point": 310.5
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 220,
+     "lo": 220,
+     "point": 220
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 280,
+     "point": 280
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 280,
+     "lo": 280,
+     "point": 280
+    }
+   },
+   "events_late_s": [
+    0.4,
+    0.7,
+    0.6,
+    0.9
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane2",
+   "lost_by_both": {
+    "actions": 84,
+    "no_link": 0,
+    "rest": 223,
+    "rest_shown": 124,
+    "shown_by_end_state": 57
+   },
+   "max_call_lag_s": 0.009,
+   "params": {
+    "condition": "s1",
+    "lead": 6.0,
+    "pace": 1.5,
+    "seed0": 5000144,
+    "stagger": 100.0,
+    "stress_seed": 95006,
+    "tickets": 8
+   },
+   "pilot": "pilot2",
+   "run": "p6s-q1-001",
+   "shown_by_position": [
+    [
+     73,
+     34
+    ],
+    [
+     63,
+     29
+    ],
+    [
+     57,
+     39
+    ],
+    [
+     63,
+     42
+    ],
+    [
+     51,
+     37
+    ]
+   ],
+   "span_relay_outage_s": 43.968,
+   "union_count": 280
+  },
+  {
+   "actions": 290,
+   "dirty": true,
+   "duration_s": 240.181,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 291.304,
+     "lo": 271.676,
+     "point": 281.49
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 292.0,
+     "lo": 273.0,
+     "point": 281.58
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 292.0,
+     "lo": 273.0,
+     "point": 281.58
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 271.0,
+     "lo": 268.0,
+     "point": 269.114
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 292.0,
+     "lo": 273.0,
+     "point": 281.58
+    },
+    "placebo_width": {
+     "covers": false,
+     "hi": 287.0,
+     "lo": 268,
+     "point": 277.5
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 245,
+     "lo": 245,
+     "point": 245
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 268,
+     "point": 268
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 268,
+     "lo": 268,
+     "point": 268
+    }
+   },
+   "events_late_s": [
+    0.3,
+    0.7,
+    0.4,
+    0.6
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane3",
+   "lost_by_both": {
+    "actions": 43,
+    "no_link": 0,
+    "rest": 247,
+    "rest_shown": 150,
+    "shown_by_end_state": 21
+   },
+   "max_call_lag_s": 0.015,
+   "params": {
+    "condition": "node-down",
+    "lead": 6.0,
+    "pace": 10.0,
+    "seed0": 5000072,
+    "stagger": 0.0,
+    "stress_seed": 95003,
+    "tickets": 8
+   },
+   "pilot": "pilot2",
+   "run": "p6s-q3-001",
+   "shown_by_position": [
+    [
+     68,
+     23
+    ],
+    [
+     57,
+     31
+    ],
+    [
+     59,
+     39
+    ],
+    [
+     57,
+     40
+    ],
+    [
+     49,
+     38
+    ]
+   ],
+   "span_relay_outage_s": 36.052,
+   "union_count": 268
+  },
+  {
+   "actions": 311,
+   "dirty": true,
+   "duration_s": 241.141,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 311.944,
+     "lo": 295.315,
+     "point": 303.63
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 312.0,
+     "lo": 297.0,
+     "point": 303.689
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 312.0,
+     "lo": 297.0,
+     "point": 303.689
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 297.0,
+     "lo": 294.0,
+     "point": 294.971
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 312.0,
+     "lo": 297.0,
+     "point": 303.689
+    },
+    "placebo_width": {
+     "covers": false,
+     "hi": 309.0,
+     "lo": 294,
+     "point": 301.5
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 275,
+     "lo": 275,
+     "point": 275
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 294,
+     "point": 294
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 294,
+     "lo": 294,
+     "point": 294
+    }
+   },
+   "events_late_s": [
+    0.5,
+    0.8,
+    0.7,
+    1.0
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane3",
+   "lost_by_both": {
+    "actions": 30,
+    "no_link": 0,
+    "rest": 281,
+    "rest_shown": 161,
+    "shown_by_end_state": 13
+   },
+   "max_call_lag_s": 0.017,
+   "params": {
+    "condition": "node-down",
+    "lead": 6.0,
+    "pace": 10.0,
+    "seed0": 5000168,
+    "stagger": 0.0,
+    "stress_seed": 95007,
+    "tickets": 8
+   },
+   "pilot": "pilot2",
+   "run": "p6s-q3-003",
+   "shown_by_position": [
+    [
+     72,
+     34
+    ],
+    [
+     62,
+     32
+    ],
+    [
+     62,
+     35
+    ],
+    [
+     62,
+     39
+    ],
+    [
+     53,
+     34
+    ]
+   ],
+   "span_relay_outage_s": 28.145,
+   "union_count": 294
+  },
+  {
+   "actions": 310,
+   "dirty": true,
+   "duration_s": 101.389,
+   "estimates": {
+    "chapman_te": {
+     "covers": false,
+     "hi": 571.292,
+     "lo": 371.683,
+     "point": 471.488
+    },
+    "ll_bic": {
+     "covers": false,
+     "hi": 603.0,
+     "lo": 390.0,
+     "point": 477.25
+    },
+    "ll_bic_extended": {
+     "covers": false,
+     "hi": 603.0,
+     "lo": 390.0,
+     "point": 477.25
+    },
+    "ll_independence": {
+     "covers": true,
+     "hi": 315.0,
+     "lo": 272.0,
+     "point": 291.354
+    },
+    "ll_sa_hom": {
+     "covers": false,
+     "hi": 603.0,
+     "lo": 390.0,
+     "point": 477.25
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 454.0,
+     "lo": 241,
+     "point": 347.5
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 98,
+     "lo": 98,
+     "point": 98
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 241,
+     "point": 241
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 241,
+     "lo": 241,
+     "point": 241
+    }
+   },
+   "events_late_s": [
+    0.5,
+    0.9,
+    42.5,
+    43.2
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane0",
+   "lost_by_both": {
+    "actions": 195,
+    "no_link": 0,
+    "rest": 115,
+    "rest_shown": 40,
+    "shown_by_end_state": 126
+   },
+   "max_call_lag_s": 0.007,
+   "params": {
+    "condition": "node-down",
+    "lead": 6.0,
+    "pace": 2.5,
+    "seed0": 5000000,
+    "stagger": 0.0,
+    "stress_seed": 95000,
+    "tickets": 8
+   },
+   "pilot": "pilot3",
+   "run": "p6s-q3-000",
+   "shown_by_position": [
+    [
+     72,
+     22
+    ],
+    [
+     64,
+     34
+    ],
+    [
+     59,
+     36
+    ],
+    [
+     64,
+     35
+    ],
+    [
+     51,
+     39
+    ]
+   ],
+   "span_relay_outage_s": 39.693,
+   "union_count": 241
+  },
+  {
+   "dirty": true,
+   "events_late_s": [],
+   "integrity": {
+    "ok": false,
+    "problems": [
+     "the run driver stopped: RuntimeError: originators were not up before the start: ['agent-a', 'agent-b']"
+    ]
+   },
+   "lane": "lane0",
+   "max_call_lag_s": null,
+   "params": {
+    "condition": "node-down",
+    "lead": 6.0,
+    "pace": 2.5,
+    "seed0": 5000096,
+    "stagger": 0.0,
+    "stress_seed": 95004,
+    "tickets": 8
+   },
+   "pilot": "pilot3",
+   "run": "p6s-q3-004"
+  },
+  {
+   "actions": 302,
+   "dirty": true,
+   "duration_s": 102.724,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 302.954,
+     "lo": 263.903,
+     "point": 283.429
+    },
+    "ll_bic": {
+     "covers": false,
+     "hi": 283.0,
+     "lo": 254.0,
+     "point": 266.292
+    },
+    "ll_bic_extended": {
+     "covers": false,
+     "hi": 283.0,
+     "lo": 254.0,
+     "point": 266.292
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 283.0,
+     "lo": 257.0,
+     "point": 269.031
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 306.0,
+     "lo": 266.0,
+     "point": 283.784
+    },
+    "placebo_width": {
+     "covers": false,
+     "hi": 284.0,
+     "lo": 244,
+     "point": 264.0
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 156,
+     "lo": 156,
+     "point": 156
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 244,
+     "point": 244
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 244,
+     "lo": 244,
+     "point": 244
+    }
+   },
+   "events_late_s": [
+    0.3,
+    1.0,
+    0.7,
+    1.5
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane1",
+   "lost_by_both": {
+    "actions": 127,
+    "no_link": 0,
+    "rest": 175,
+    "rest_shown": 111,
+    "shown_by_end_state": 69
+   },
+   "max_call_lag_s": 0.012,
+   "params": {
+    "condition": "node-down",
+    "lead": 6.0,
+    "pace": 2.5,
+    "seed0": 5000024,
+    "stagger": 0.0,
+    "stress_seed": 95001,
+    "tickets": 8
+   },
+   "pilot": "pilot3",
+   "run": "p6s-q3-001",
+   "shown_by_position": [
+    [
+     68,
+     29
+    ],
+    [
+     61,
+     26
+    ],
+    [
+     61,
+     39
+    ],
+    [
+     61,
+     45
+    ],
+    [
+     51,
+     41
+    ]
+   ],
+   "span_relay_outage_s": 34.652,
+   "union_count": 244
+  },
+  {
+   "dirty": true,
+   "events_late_s": [],
+   "integrity": {
+    "ok": false,
+    "problems": [
+     "the run driver stopped: RuntimeError: originators were not up before the start: ['agent-a', 'agent-b']"
+    ]
+   },
+   "lane": "lane1",
+   "max_call_lag_s": null,
+   "params": {
+    "condition": "node-down",
+    "lead": 6.0,
+    "pace": 2.5,
+    "seed0": 5000120,
+    "stagger": 0.0,
+    "stress_seed": 95005,
+    "tickets": 8
+   },
+   "pilot": "pilot3",
+   "run": "p6s-q3-005"
+  },
+  {
+   "actions": 306,
+   "dirty": true,
+   "duration_s": 103.734,
+   "estimates": {
+    "chapman_te": {
+     "covers": false,
+     "hi": 597.293,
+     "lo": 370.707,
+     "point": 484.0
+    },
+    "ll_bic": {
+     "covers": false,
+     "hi": 638.0,
+     "lo": 393.0,
+     "point": 491.294
+    },
+    "ll_bic_extended": {
+     "covers": false,
+     "hi": 638.0,
+     "lo": 393.0,
+     "point": 491.294
+    },
+    "ll_independence": {
+     "covers": true,
+     "hi": 322.0,
+     "lo": 271.0,
+     "point": 294.002
+    },
+    "ll_sa_hom": {
+     "covers": false,
+     "hi": 638.0,
+     "lo": 393.0,
+     "point": 491.294
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 481.0,
+     "lo": 236,
+     "point": 358.5
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 83,
+     "lo": 83,
+     "point": 83
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 236,
+     "point": 236
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 236,
+     "lo": 236,
+     "point": 236
+    }
+   },
+   "events_late_s": [
+    0.6,
+    1.0,
+    46.4,
+    50.3
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane2",
+   "lost_by_both": {
+    "actions": 210,
+    "no_link": 0,
+    "rest": 96,
+    "rest_shown": 34,
+    "shown_by_end_state": 140
+   },
+   "max_call_lag_s": 0.032,
+   "params": {
+    "condition": "node-down",
+    "lead": 6.0,
+    "pace": 2.5,
+    "seed0": 5000048,
+    "stagger": 0.0,
+    "stress_seed": 95002,
+    "tickets": 8
+   },
+   "pilot": "pilot3",
+   "run": "p6s-q3-002",
+   "shown_by_position": [
+    [
+     72,
+     24
+    ],
+    [
+     61,
+     28
+    ],
+    [
+     61,
+     40
+    ],
+    [
+     61,
+     43
+    ],
+    [
+     51,
+     39
+    ]
+   ],
+   "span_relay_outage_s": 37.842,
+   "union_count": 236
+  },
+  {
+   "dirty": true,
+   "events_late_s": [],
+   "integrity": {
+    "ok": false,
+    "problems": [
+     "the run driver stopped: RuntimeError: originators were not up before the start: ['agent-a', 'agent-b']"
+    ]
+   },
+   "lane": "lane2",
+   "max_call_lag_s": null,
+   "params": {
+    "condition": "node-down",
+    "lead": 6.0,
+    "pace": 2.5,
+    "seed0": 5000144,
+    "stagger": 0.0,
+    "stress_seed": 95006,
+    "tickets": 8
+   },
+   "pilot": "pilot3",
+   "run": "p6s-q3-006"
+  },
+  {
+   "actions": 290,
+   "dirty": true,
+   "duration_s": 106.254,
+   "estimates": {
+    "chapman_te": {
+     "covers": false,
+     "hi": 406.724,
+     "lo": 319.484,
+     "point": 363.104
+    },
+    "ll_bic": {
+     "covers": false,
+     "hi": 415.0,
+     "lo": 326.0,
+     "point": 364.5
+    },
+    "ll_bic_extended": {
+     "covers": false,
+     "hi": 415.0,
+     "lo": 326.0,
+     "point": 364.5
+    },
+    "ll_independence": {
+     "covers": true,
+     "hi": 291.0,
+     "lo": 269.0,
+     "point": 279.128
+    },
+    "ll_sa_hom": {
+     "covers": false,
+     "hi": 415.0,
+     "lo": 326.0,
+     "point": 364.5
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 346.0,
+     "lo": 257,
+     "point": 301.5
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 143,
+     "lo": 143,
+     "point": 143
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 257,
+     "point": 257
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 257,
+     "lo": 257,
+     "point": 257
+    }
+   },
+   "events_late_s": [
+    0.3,
+    0.7,
+    31.6,
+    42.5
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane3",
+   "lost_by_both": {
+    "actions": 128,
+    "no_link": 0,
+    "rest": 162,
+    "rest_shown": 76,
+    "shown_by_end_state": 95
+   },
+   "max_call_lag_s": 0.007,
+   "params": {
+    "condition": "node-down",
+    "lead": 6.0,
+    "pace": 2.5,
+    "seed0": 5000072,
+    "stagger": 0.0,
+    "stress_seed": 95003,
+    "tickets": 8
+   },
+   "pilot": "pilot3",
+   "run": "p6s-q3-003",
+   "shown_by_position": [
+    [
+     68,
+     23
+    ],
+    [
+     57,
+     31
+    ],
+    [
+     59,
+     39
+    ],
+    [
+     57,
+     40
+    ],
+    [
+     49,
+     38
+    ]
+   ],
+   "span_relay_outage_s": 36.052,
+   "union_count": 257
+  },
+  {
+   "dirty": true,
+   "events_late_s": [],
+   "integrity": {
+    "ok": false,
+    "problems": [
+     "the run driver stopped: RuntimeError: originators were not up before the start: ['agent-a', 'agent-b']"
+    ]
+   },
+   "lane": "lane3",
+   "max_call_lag_s": null,
+   "params": {
+    "condition": "node-down",
+    "lead": 6.0,
+    "pace": 2.5,
+    "seed0": 5000168,
+    "stagger": 0.0,
+    "stress_seed": 95007,
+    "tickets": 8
+   },
+   "pilot": "pilot3",
+   "run": "p6s-q3-007"
+  },
+  {
+   "actions": 310,
+   "dirty": true,
+   "duration_s": 64.452,
+   "estimates": {
+    "chapman_te": {
+     "covers": false,
+     "hi": 487.738,
+     "lo": 341.987,
+     "point": 414.863
+    },
+    "ll_bic": {
+     "covers": false,
+     "hi": 292.0,
+     "lo": 242.0,
+     "point": 254.889
+    },
+    "ll_bic_extended": {
+     "covers": false,
+     "hi": 292.0,
+     "lo": 242.0,
+     "point": 254.889
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 307.0,
+     "lo": 268.0,
+     "point": 285.757
+    },
+    "ll_sa_hom": {
+     "covers": false,
+     "hi": 507.0,
+     "lo": 354.0,
+     "point": 418.32
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 395.0,
+     "lo": 242,
+     "point": 318.5
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 110,
+     "lo": 110,
+     "point": 110
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 242,
+     "point": 242
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 242,
+     "lo": 242,
+     "point": 242
+    }
+   },
+   "events_late_s": [
+    0.6,
+    1.2,
+    2.2,
+    2.8
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane0",
+   "lost_by_both": {
+    "actions": 184,
+    "no_link": 0,
+    "rest": 126,
+    "rest_shown": 50,
+    "shown_by_end_state": 116
+   },
+   "max_call_lag_s": 0.01,
+   "params": {
+    "condition": "node-down",
+    "lead": 20.0,
+    "pace": 2.5,
+    "seed0": 5000000,
+    "stagger": 0.0,
+    "stress_seed": 95000,
+    "tickets": 8
+   },
+   "pilot": "pilot4",
+   "run": "p6s-q3-000",
+   "shown_by_position": [
+    [
+     72,
+     22
+    ],
+    [
+     64,
+     34
+    ],
+    [
+     59,
+     36
+    ],
+    [
+     64,
+     35
+    ],
+    [
+     51,
+     39
+    ]
+   ],
+   "span_relay_outage_s": 39.693,
+   "union_count": 242
+  },
+  {
+   "actions": 295,
+   "dirty": true,
+   "duration_s": 64.58,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 295,
+     "lo": 295,
+     "point": 295.0
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 295.0,
+     "lo": 295.0,
+     "point": 295.0
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 295.0,
+     "lo": 295.0,
+     "point": 295.0
+    },
+    "ll_independence": {
+     "covers": true,
+     "hi": 295.0,
+     "lo": 295.0,
+     "point": 295.0
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 296.0,
+     "lo": 295.0,
+     "point": 295.0
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 296.0,
+     "lo": 295,
+     "point": 295.5
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 80,
+     "lo": 80,
+     "point": 80
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 295,
+     "point": 295
+    },
+    "union_count": {
+     "covers": true,
+     "hi": 295,
+     "lo": 295,
+     "point": 295
+    }
+   },
+   "events_late_s": [
+    42.9,
+    45.2,
+    10.9,
+    12.5
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane0",
+   "lost_by_both": {
+    "actions": 0,
+    "no_link": 0,
+    "rest": 295,
+    "rest_shown": 166,
+    "shown_by_end_state": 0
+   },
+   "max_call_lag_s": 0.016,
+   "params": {
+    "condition": "node-down",
+    "lead": 20.0,
+    "pace": 2.5,
+    "seed0": 5000096,
+    "stagger": 0.0,
+    "stress_seed": 95004,
+    "tickets": 8
+   },
+   "pilot": "pilot4",
+   "run": "p6s-q3-004",
+   "shown_by_position": [
+    [
+     71,
+     34
+    ],
+    [
+     58,
+     27
+    ],
+    [
+     60,
+     31
+    ],
+    [
+     58,
+     36
+    ],
+    [
+     48,
+     38
+    ]
+   ],
+   "span_relay_outage_s": 34.889,
+   "union_count": 295
+  },
+  {
+   "actions": 302,
+   "dirty": true,
+   "duration_s": 59.138,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 330.815,
+     "lo": 269.01,
+     "point": 299.913
+    },
+    "ll_bic": {
+     "covers": false,
+     "hi": 293.0,
+     "lo": 244.0,
+     "point": 263.606
+    },
+    "ll_bic_extended": {
+     "covers": false,
+     "hi": 293.0,
+     "lo": 244.0,
+     "point": 263.606
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 284.0,
+     "lo": 252.0,
+     "point": 266.283
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 338.0,
+     "lo": 272.0,
+     "point": 300.759
+    },
+    "placebo_width": {
+     "covers": false,
+     "hi": 299.0,
+     "lo": 233,
+     "point": 266.0
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 112,
+     "lo": 112,
+     "point": 112
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 233,
+     "point": 233
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 233,
+     "lo": 233,
+     "point": 233
+    }
+   },
+   "events_late_s": [
+    0.4,
+    1.0,
+    0.6,
+    1.2
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane1",
+   "lost_by_both": {
+    "actions": 170,
+    "no_link": 0,
+    "rest": 132,
+    "rest_shown": 79,
+    "shown_by_end_state": 101
+   },
+   "max_call_lag_s": 0.011,
+   "params": {
+    "condition": "node-down",
+    "lead": 20.0,
+    "pace": 2.5,
+    "seed0": 5000024,
+    "stagger": 0.0,
+    "stress_seed": 95001,
+    "tickets": 8
+   },
+   "pilot": "pilot4",
+   "run": "p6s-q3-001",
+   "shown_by_position": [
+    [
+     68,
+     29
+    ],
+    [
+     61,
+     26
+    ],
+    [
+     61,
+     39
+    ],
+    [
+     61,
+     45
+    ],
+    [
+     51,
+     41
+    ]
+   ],
+   "span_relay_outage_s": 34.652,
+   "union_count": 233
+  },
+  {
+   "actions": 294,
+   "dirty": true,
+   "duration_s": 71.086,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 294,
+     "lo": 294,
+     "point": 294.0
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 294.0,
+     "lo": 294.0,
+     "point": 294.0
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 294.0,
+     "lo": 294.0,
+     "point": 294.0
+    },
+    "ll_independence": {
+     "covers": true,
+     "hi": 294.0,
+     "lo": 294.0,
+     "point": 294.0
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 295.0,
+     "lo": 294.0,
+     "point": 294.0
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 295.0,
+     "lo": 294,
+     "point": 294.5
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 151,
+     "lo": 151,
+     "point": 151
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 294,
+     "point": 294
+    },
+    "union_count": {
+     "covers": true,
+     "hi": 294,
+     "lo": 294,
+     "point": 294
+    }
+   },
+   "events_late_s": [
+    32.9,
+    34.7,
+    1.3,
+    2.1
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane1",
+   "lost_by_both": {
+    "actions": 0,
+    "no_link": 0,
+    "rest": 294,
+    "rest_shown": 171,
+    "shown_by_end_state": 0
+   },
+   "max_call_lag_s": 0.008,
+   "params": {
+    "condition": "node-down",
+    "lead": 20.0,
+    "pace": 2.5,
+    "seed0": 5000120,
+    "stagger": 0.0,
+    "stress_seed": 95005,
+    "tickets": 8
+   },
+   "pilot": "pilot4",
+   "run": "p6s-q3-005",
+   "shown_by_position": [
+    [
+     67,
+     29
+    ],
+    [
+     58,
+     24
+    ],
+    [
+     60,
+     33
+    ],
+    [
+     58,
+     44
+    ],
+    [
+     51,
+     41
+    ]
+   ],
+   "span_relay_outage_s": 38.979,
+   "union_count": 294
+  },
+  {
+   "actions": 306,
+   "dirty": true,
+   "duration_s": 60.682,
+   "estimates": {
+    "chapman_te": {
+     "covers": false,
+     "hi": 431.229,
+     "lo": 319.271,
+     "point": 375.25
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 307.0,
+     "lo": 251.0,
+     "point": 271.75
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 307.0,
+     "lo": 251.0,
+     "point": 271.75
+    },
+    "ll_independence": {
+     "covers": true,
+     "hi": 326.0,
+     "lo": 278.0,
+     "point": 299.568
+    },
+    "ll_sa_hom": {
+     "covers": false,
+     "hi": 444.0,
+     "lo": 328.0,
+     "point": 377.492
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 359.0,
+     "lo": 243,
+     "point": 301.0
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 99,
+     "lo": 99,
+     "point": 99
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 243,
+     "point": 243
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 243,
+     "lo": 243,
+     "point": 243
+    }
+   },
+   "events_late_s": [
+    0.5,
+    1.1,
+    0.7,
+    3.3
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane2",
+   "lost_by_both": {
+    "actions": 178,
+    "no_link": 0,
+    "rest": 128,
+    "rest_shown": 59,
+    "shown_by_end_state": 115
+   },
+   "max_call_lag_s": 0.007,
+   "params": {
+    "condition": "node-down",
+    "lead": 20.0,
+    "pace": 2.5,
+    "seed0": 5000048,
+    "stagger": 0.0,
+    "stress_seed": 95002,
+    "tickets": 8
+   },
+   "pilot": "pilot4",
+   "run": "p6s-q3-002",
+   "shown_by_position": [
+    [
+     72,
+     24
+    ],
+    [
+     61,
+     28
+    ],
+    [
+     61,
+     40
+    ],
+    [
+     61,
+     43
+    ],
+    [
+     51,
+     39
+    ]
+   ],
+   "span_relay_outage_s": 37.842,
+   "union_count": 243
+  },
+  {
+   "actions": 307,
+   "dirty": true,
+   "duration_s": 64.713,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 307,
+     "lo": 307,
+     "point": 307.0
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 308.0,
+     "lo": 307.0,
+     "point": 307.379
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 308.0,
+     "lo": 307.0,
+     "point": 307.379
+    },
+    "ll_independence": {
+     "covers": true,
+     "hi": 308.0,
+     "lo": 307.0,
+     "point": 307.379
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 308.0,
+     "lo": 307.0,
+     "point": 307.0
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 308.0,
+     "lo": 307,
+     "point": 307.5
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 102,
+     "lo": 102,
+     "point": 102
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 307,
+     "point": 307
+    },
+    "union_count": {
+     "covers": true,
+     "hi": 307,
+     "lo": 307,
+     "point": 307
+    }
+   },
+   "events_late_s": [
+    42.8,
+    45.1,
+    1.8,
+    2.9
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane2",
+   "lost_by_both": {
+    "actions": 0,
+    "no_link": 0,
+    "rest": 307,
+    "rest_shown": 181,
+    "shown_by_end_state": 0
+   },
+   "max_call_lag_s": 0.01,
+   "params": {
+    "condition": "node-down",
+    "lead": 20.0,
+    "pace": 2.5,
+    "seed0": 5000144,
+    "stagger": 0.0,
+    "stress_seed": 95006,
+    "tickets": 8
+   },
+   "pilot": "pilot4",
+   "run": "p6s-q3-006",
+   "shown_by_position": [
+    [
+     73,
+     34
+    ],
+    [
+     63,
+     29
+    ],
+    [
+     57,
+     39
+    ],
+    [
+     63,
+     42
+    ],
+    [
+     51,
+     37
+    ]
+   ],
+   "span_relay_outage_s": 44.565,
+   "union_count": 307
+  },
+  {
+   "actions": 290,
+   "dirty": true,
+   "duration_s": 68.577,
+   "estimates": {
+    "chapman_te": {
+     "covers": false,
+     "hi": 372.427,
+     "lo": 306.095,
+     "point": 339.261
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 296.0,
+     "lo": 261.0,
+     "point": 272.429
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 296.0,
+     "lo": 261.0,
+     "point": 272.429
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 288.0,
+     "lo": 269.0,
+     "point": 278.081
+    },
+    "ll_sa_hom": {
+     "covers": false,
+     "hi": 377.0,
+     "lo": 310.0,
+     "point": 340.121
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 328.0,
+     "lo": 261,
+     "point": 294.5
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 169,
+     "lo": 169,
+     "point": 169
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 261,
+     "point": 261
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 261,
+     "lo": 261,
+     "point": 261
+    }
+   },
+   "events_late_s": [
+    0.9,
+    1.4,
+    0.5,
+    1.0
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane3",
+   "lost_by_both": {
+    "actions": 109,
+    "no_link": 0,
+    "rest": 181,
+    "rest_shown": 91,
+    "shown_by_end_state": 80
+   },
+   "max_call_lag_s": 0.007,
+   "params": {
+    "condition": "node-down",
+    "lead": 20.0,
+    "pace": 2.5,
+    "seed0": 5000072,
+    "stagger": 0.0,
+    "stress_seed": 95003,
+    "tickets": 8
+   },
+   "pilot": "pilot4",
+   "run": "p6s-q3-003",
+   "shown_by_position": [
+    [
+     68,
+     23
+    ],
+    [
+     57,
+     31
+    ],
+    [
+     59,
+     39
+    ],
+    [
+     57,
+     40
+    ],
+    [
+     49,
+     38
+    ]
+   ],
+   "span_relay_outage_s": 36.052,
+   "union_count": 261
+  },
+  {
+   "actions": 311,
+   "dirty": true,
+   "duration_s": 61.034,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 311,
+     "lo": 311,
+     "point": 311.0
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 315.0,
+     "lo": 311.0,
+     "point": 312.546
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 315.0,
+     "lo": 311.0,
+     "point": 312.546
+    },
+    "ll_independence": {
+     "covers": true,
+     "hi": 315.0,
+     "lo": 311.0,
+     "point": 312.546
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 312.0,
+     "lo": 311.0,
+     "point": 311.0
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 312.0,
+     "lo": 311,
+     "point": 311.5
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 116,
+     "lo": 116,
+     "point": 116
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 311,
+     "point": 311
+    },
+    "union_count": {
+     "covers": true,
+     "hi": 311,
+     "lo": 311,
+     "point": 311
+    }
+   },
+   "events_late_s": [
+    38.3,
+    40.8,
+    13.5,
+    14.9
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane3",
+   "lost_by_both": {
+    "actions": 0,
+    "no_link": 0,
+    "rest": 311,
+    "rest_shown": 174,
+    "shown_by_end_state": 0
+   },
+   "max_call_lag_s": 0.011,
+   "params": {
+    "condition": "node-down",
+    "lead": 20.0,
+    "pace": 2.5,
+    "seed0": 5000168,
+    "stagger": 0.0,
+    "stress_seed": 95007,
+    "tickets": 8
+   },
+   "pilot": "pilot4",
+   "run": "p6s-q3-007",
+   "shown_by_position": [
+    [
+     72,
+     34
+    ],
+    [
+     62,
+     32
+    ],
+    [
+     62,
+     35
+    ],
+    [
+     62,
+     39
+    ],
+    [
+     53,
+     34
+    ]
+   ],
+   "span_relay_outage_s": 28.145,
+   "union_count": 311
+  },
+  {
+   "actions": 310,
+   "dirty": true,
+   "duration_s": 112.838,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 311.06,
+     "lo": 275.546,
+     "point": 293.303
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 313.0,
+     "lo": 278.0,
+     "point": 293.587
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 313.0,
+     "lo": 278.0,
+     "point": 293.587
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 278.0,
+     "lo": 263.0,
+     "point": 269.947
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 320.0,
+     "lo": 275.0,
+     "point": 293.587
+    },
+    "placebo_width": {
+     "covers": false,
+     "hi": 304.0,
+     "lo": 259,
+     "point": 281.5
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 202,
+     "lo": 202,
+     "point": 202
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 259,
+     "point": 259
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 259,
+     "lo": 259,
+     "point": 259
+    }
+   },
+   "events_late_s": [
+    1.1,
+    1.8,
+    0.9,
+    1.4
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane0",
+   "lost_by_both": {
+    "actions": 96,
+    "no_link": 0,
+    "rest": 214,
+    "rest_shown": 121,
+    "shown_by_end_state": 45
+   },
+   "max_call_lag_s": 0.012,
+   "params": {
+    "condition": "s1",
+    "lead": 20.0,
+    "pace": 1.5,
+    "seed0": 5000000,
+    "stagger": 100.0,
+    "stress_seed": 95000,
+    "tickets": 8
+   },
+   "pilot": "pilot5",
+   "run": "p6s-q1-000",
+   "shown_by_position": [
+    [
+     72,
+     22
+    ],
+    [
+     64,
+     34
+    ],
+    [
+     59,
+     36
+    ],
+    [
+     64,
+     35
+    ],
+    [
+     51,
+     39
+    ]
+   ],
+   "span_relay_outage_s": 43.971,
+   "union_count": 259
+  },
+  {
+   "actions": 288,
+   "dirty": true,
+   "duration_s": 104.481,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 306.839,
+     "lo": 269.9,
+     "point": 288.369
+    },
+    "ll_bic": {
+     "covers": false,
+     "hi": 282.0,
+     "lo": 257.0,
+     "point": 266.25
+    },
+    "ll_bic_extended": {
+     "covers": false,
+     "hi": 282.0,
+     "lo": 257.0,
+     "point": 266.25
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 267.0,
+     "lo": 256.0,
+     "point": 261.064
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 316.0,
+     "lo": 269.0,
+     "point": 288.682
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 301.0,
+     "lo": 254,
+     "point": 277.5
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 201,
+     "lo": 201,
+     "point": 201
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 254,
+     "point": 254
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 254,
+     "lo": 254,
+     "point": 254
+    }
+   },
+   "events_late_s": [
+    1.1,
+    1.4,
+    0.7,
+    1.7
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane0",
+   "lost_by_both": {
+    "actions": 69,
+    "no_link": 0,
+    "rest": 219,
+    "rest_shown": 110,
+    "shown_by_end_state": 35
+   },
+   "max_call_lag_s": 0.083,
+   "params": {
+    "condition": "s1",
+    "lead": 20.0,
+    "pace": 1.5,
+    "seed0": 5000192,
+    "stagger": 100.0,
+    "stress_seed": 95008,
+    "tickets": 8
+   },
+   "pilot": "pilot5",
+   "run": "p6s-q1-004",
+   "shown_by_position": [
+    [
+     67,
+     22
+    ],
+    [
+     59,
+     26
+    ],
+    [
+     56,
+     26
+    ],
+    [
+     59,
+     38
+    ],
+    [
+     47,
+     33
+    ]
+   ],
+   "span_relay_outage_s": 38.79,
+   "union_count": 254
+  },
+  {
+   "actions": 295,
+   "dirty": true,
+   "duration_s": 58.281,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 322.975,
+     "lo": 267.116,
+     "point": 295.045
+    },
+    "ll_bic": {
+     "covers": false,
+     "hi": 275.0,
+     "lo": 240.0,
+     "point": 254.314
+    },
+    "ll_bic_extended": {
+     "covers": false,
+     "hi": 275.0,
+     "lo": 240.0,
+     "point": 254.314
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 281.0,
+     "lo": 251.0,
+     "point": 265.091
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 327.0,
+     "lo": 271.0,
+     "point": 295.747
+    },
+    "placebo_width": {
+     "covers": false,
+     "hi": 290.0,
+     "lo": 234,
+     "point": 262.0
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 122,
+     "lo": 122,
+     "point": 122
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 234,
+     "point": 234
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 234,
+     "lo": 234,
+     "point": 234
+    }
+   },
+   "events_late_s": [
+    0.7,
+    2.1,
+    1.1,
+    2.4
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane0",
+   "lost_by_both": {
+    "actions": 140,
+    "no_link": 0,
+    "rest": 155,
+    "rest_shown": 87,
+    "shown_by_end_state": 79
+   },
+   "max_call_lag_s": 0.162,
+   "params": {
+    "condition": "node-down",
+    "lead": 20.0,
+    "pace": 2.5,
+    "seed0": 5000096,
+    "stagger": 0.0,
+    "stress_seed": 95004,
+    "tickets": 8
+   },
+   "pilot": "pilot5",
+   "run": "p6s-q3-000",
+   "shown_by_position": [
+    [
+     71,
+     34
+    ],
+    [
+     58,
+     27
+    ],
+    [
+     60,
+     31
+    ],
+    [
+     58,
+     36
+    ],
+    [
+     48,
+     38
+    ]
+   ],
+   "span_relay_outage_s": 34.889,
+   "union_count": 234
+  },
+  {
+   "actions": 302,
+   "dirty": true,
+   "duration_s": 131.78,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 302,
+     "lo": 302,
+     "point": 302.0
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 302.0,
+     "lo": 302.0,
+     "point": 302.0
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 302.0,
+     "lo": 302.0,
+     "point": 302.0
+    },
+    "ll_independence": {
+     "covers": true,
+     "hi": 302.0,
+     "lo": 302.0,
+     "point": 302.0
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 303.0,
+     "lo": 302.0,
+     "point": 302.0
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 303.0,
+     "lo": 302,
+     "point": 302.5
+    },
+    "trust_trace": {
+     "covers": true,
+     "hi": 302,
+     "lo": 302,
+     "point": 302
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 302,
+     "point": 302
+    },
+    "union_count": {
+     "covers": true,
+     "hi": 302,
+     "lo": 302,
+     "point": 302
+    }
+   },
+   "events_late_s": [],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane1",
+   "lost_by_both": {
+    "actions": 0,
+    "no_link": 0,
+    "rest": 302,
+    "rest_shown": 180,
+    "shown_by_end_state": 0
+   },
+   "max_call_lag_s": 0.01,
+   "params": {
+    "condition": "s0",
+    "lead": 20.0,
+    "pace": 1.5,
+    "seed0": 5000024,
+    "stagger": 100.0,
+    "stress_seed": 95001,
+    "tickets": 8
+   },
+   "pilot": "pilot5",
+   "run": "p6s-q0-000",
+   "shown_by_position": [
+    [
+     68,
+     29
+    ],
+    [
+     61,
+     26
+    ],
+    [
+     61,
+     39
+    ],
+    [
+     61,
+     45
+    ],
+    [
+     51,
+     41
+    ]
+   ],
+   "span_relay_outage_s": null,
+   "union_count": 302
+  },
+  {
+   "actions": 294,
+   "dirty": true,
+   "duration_s": 126.04,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 295.118,
+     "lo": 266.731,
+     "point": 280.925
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 296.0,
+     "lo": 269.0,
+     "point": 281.114
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 296.0,
+     "lo": 269.0,
+     "point": 281.114
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 266.0,
+     "lo": 257.0,
+     "point": 260.928
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 305.0,
+     "lo": 265.0,
+     "point": 281.114
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 296.0,
+     "lo": 256,
+     "point": 276.0
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 217,
+     "lo": 217,
+     "point": 217
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 256,
+     "point": 256
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 256,
+     "lo": 256,
+     "point": 256
+    }
+   },
+   "events_late_s": [
+    0.9,
+    1.7,
+    0.5,
+    1.4
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane1",
+   "lost_by_both": {
+    "actions": 77,
+    "no_link": 0,
+    "rest": 217,
+    "rest_shown": 132,
+    "shown_by_end_state": 39
+   },
+   "max_call_lag_s": 0.029,
+   "params": {
+    "condition": "s1",
+    "lead": 20.0,
+    "pace": 1.5,
+    "seed0": 5000120,
+    "stagger": 100.0,
+    "stress_seed": 95005,
+    "tickets": 8
+   },
+   "pilot": "pilot5",
+   "run": "p6s-q1-002",
+   "shown_by_position": [
+    [
+     67,
+     29
+    ],
+    [
+     58,
+     24
+    ],
+    [
+     60,
+     33
+    ],
+    [
+     58,
+     44
+    ],
+    [
+     51,
+     41
+    ]
+   ],
+   "span_relay_outage_s": 37.577,
+   "union_count": 256
+  },
+  {
+   "actions": 302,
+   "dirty": true,
+   "duration_s": 127.189,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 312.946,
+     "lo": 275.808,
+     "point": 294.377
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 315.0,
+     "lo": 278.0,
+     "point": 294.686
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 315.0,
+     "lo": 278.0,
+     "point": 294.686
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 269.0,
+     "lo": 259.0,
+     "point": 263.852
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 326.0,
+     "lo": 273.0,
+     "point": 294.686
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 310.0,
+     "lo": 257,
+     "point": 283.5
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 196,
+     "lo": 196,
+     "point": 196
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 257,
+     "point": 257
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 257,
+     "lo": 257,
+     "point": 257
+    }
+   },
+   "events_late_s": [
+    0.9,
+    0.5,
+    0.7,
+    1.2
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane1",
+   "lost_by_both": {
+    "actions": 105,
+    "no_link": 0,
+    "rest": 197,
+    "rest_shown": 121,
+    "shown_by_end_state": 60
+   },
+   "max_call_lag_s": 0.028,
+   "params": {
+    "condition": "relays",
+    "lead": 20.0,
+    "pace": 1.5,
+    "seed0": 5000216,
+    "stagger": 100.0,
+    "stress_seed": 95009,
+    "tickets": 8
+   },
+   "pilot": "pilot5",
+   "run": "p6s-q2-001",
+   "shown_by_position": [
+    [
+     73,
+     33
+    ],
+    [
+     60,
+     28
+    ],
+    [
+     59,
+     37
+    ],
+    [
+     60,
+     42
+    ],
+    [
+     50,
+     41
+    ]
+   ],
+   "span_relay_outage_s": 39.895,
+   "union_count": 257
+  },
+  {
+   "actions": 306,
+   "dirty": true,
+   "duration_s": 124.852,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 312.279,
+     "lo": 306,
+     "point": 308.302
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 312.0,
+     "lo": 306.0,
+     "point": 308.316
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 312.0,
+     "lo": 306.0,
+     "point": 308.316
+    },
+    "ll_independence": {
+     "covers": true,
+     "hi": 307.0,
+     "lo": 306.0,
+     "point": 306.35
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 313.0,
+     "lo": 306.0,
+     "point": 308.316
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 313.0,
+     "lo": 306,
+     "point": 309.5
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 301,
+     "lo": 301,
+     "point": 301
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 306,
+     "point": 306
+    },
+    "union_count": {
+     "covers": true,
+     "hi": 306,
+     "lo": 306,
+     "point": 306
+    }
+   },
+   "events_late_s": [
+    1.0,
+    1.5,
+    0.9,
+    1.8
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane2",
+   "lost_by_both": {
+    "actions": 3,
+    "no_link": 0,
+    "rest": 303,
+    "rest_shown": 171,
+    "shown_by_end_state": 3
+   },
+   "max_call_lag_s": 0.01,
+   "params": {
+    "condition": "s1",
+    "lead": 20.0,
+    "pace": 1.5,
+    "seed0": 5000048,
+    "stagger": 100.0,
+    "stress_seed": 95002,
+    "tickets": 8
+   },
+   "pilot": "pilot5",
+   "run": "p6s-q1-001",
+   "shown_by_position": [
+    [
+     72,
+     24
+    ],
+    [
+     61,
+     28
+    ],
+    [
+     61,
+     40
+    ],
+    [
+     61,
+     43
+    ],
+    [
+     51,
+     39
+    ]
+   ],
+   "span_relay_outage_s": 17.889,
+   "union_count": 306
+  },
+  {
+   "actions": 307,
+   "dirty": true,
+   "duration_s": 124.632,
+   "estimates": {
+    "chapman_te": {
+     "covers": false,
+     "hi": 356.062,
+     "lo": 309.272,
+     "point": 332.667
+    },
+    "ll_bic": {
+     "covers": false,
+     "hi": 359.0,
+     "lo": 312.0,
+     "point": 333.101
+    },
+    "ll_bic_extended": {
+     "covers": false,
+     "hi": 359.0,
+     "lo": 312.0,
+     "point": 333.101
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 298.0,
+     "lo": 285.0,
+     "point": 290.854
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 371.0,
+     "lo": 306.0,
+     "point": 333.101
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 346.0,
+     "lo": 281,
+     "point": 313.5
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 210,
+     "lo": 210,
+     "point": 210
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 281,
+     "point": 281
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 281,
+     "lo": 281,
+     "point": 281
+    }
+   },
+   "events_late_s": [
+    1.0,
+    1.9,
+    0.4,
+    1.0
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane2",
+   "lost_by_both": {
+    "actions": 88,
+    "no_link": 0,
+    "rest": 219,
+    "rest_shown": 119,
+    "shown_by_end_state": 62
+   },
+   "max_call_lag_s": 0.008,
+   "params": {
+    "condition": "s1",
+    "lead": 20.0,
+    "pace": 1.5,
+    "seed0": 5000144,
+    "stagger": 100.0,
+    "stress_seed": 95006,
+    "tickets": 8
+   },
+   "pilot": "pilot5",
+   "run": "p6s-q1-003",
+   "shown_by_position": [
+    [
+     73,
+     34
+    ],
+    [
+     63,
+     29
+    ],
+    [
+     57,
+     39
+    ],
+    [
+     63,
+     42
+    ],
+    [
+     51,
+     37
+    ]
+   ],
+   "span_relay_outage_s": 43.968,
+   "union_count": 281
+  },
+  {
+   "actions": 317,
+   "dirty": true,
+   "duration_s": 58.393,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 359.494,
+     "lo": 286.295,
+     "point": 322.895
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 366.0,
+     "lo": 292.0,
+     "point": 324.0
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 366.0,
+     "lo": 292.0,
+     "point": 324.0
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 288.0,
+     "lo": 258.0,
+     "point": 271.838
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 366.0,
+     "lo": 292.0,
+     "point": 324.0
+    },
+    "placebo_width": {
+     "covers": false,
+     "hi": 314.0,
+     "lo": 240,
+     "point": 277.0
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 121,
+     "lo": 121,
+     "point": 121
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 240,
+     "point": 240
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 240,
+     "lo": 240,
+     "point": 240
+    }
+   },
+   "events_late_s": [
+    0.4,
+    1.3,
+    1.6,
+    2.4
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane2",
+   "lost_by_both": {
+    "actions": 182,
+    "no_link": 0,
+    "rest": 135,
+    "rest_shown": 75,
+    "shown_by_end_state": 105
+   },
+   "max_call_lag_s": 0.041,
+   "params": {
+    "condition": "node-down",
+    "lead": 20.0,
+    "pace": 2.5,
+    "seed0": 5000240,
+    "stagger": 0.0,
+    "stress_seed": 95010,
+    "tickets": 8
+   },
+   "pilot": "pilot5",
+   "run": "p6s-q3-001",
+   "shown_by_position": [
+    [
+     71,
+     35
+    ],
+    [
+     64,
+     37
+    ],
+    [
+     66,
+     35
+    ],
+    [
+     64,
+     34
+    ],
+    [
+     52,
+     39
+    ]
+   ],
+   "span_relay_outage_s": 34.312,
+   "union_count": 240
+  },
+  {
+   "actions": 311,
+   "dirty": true,
+   "duration_s": 126.743,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 311,
+     "lo": 311,
+     "point": 311.0
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 311.0,
+     "lo": 311.0,
+     "point": 311.0
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 311.0,
+     "lo": 311.0,
+     "point": 311.0
+    },
+    "ll_independence": {
+     "covers": true,
+     "hi": 311.0,
+     "lo": 311.0,
+     "point": 311.0
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 312.0,
+     "lo": 311.0,
+     "point": 311.0
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 312.0,
+     "lo": 311,
+     "point": 311.5
+    },
+    "trust_trace": {
+     "covers": true,
+     "hi": 311,
+     "lo": 311,
+     "point": 311
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 311,
+     "point": 311
+    },
+    "union_count": {
+     "covers": true,
+     "hi": 311,
+     "lo": 311,
+     "point": 311
+    }
+   },
+   "events_late_s": [],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane3",
+   "lost_by_both": {
+    "actions": 0,
+    "no_link": 0,
+    "rest": 311,
+    "rest_shown": 174,
+    "shown_by_end_state": 0
+   },
+   "max_call_lag_s": 0.011,
+   "params": {
+    "condition": "s0",
+    "lead": 20.0,
+    "pace": 1.5,
+    "seed0": 5000168,
+    "stagger": 100.0,
+    "stress_seed": 95007,
+    "tickets": 8
+   },
+   "pilot": "pilot5",
+   "run": "p6s-q0-001",
+   "shown_by_position": [
+    [
+     72,
+     34
+    ],
+    [
+     62,
+     32
+    ],
+    [
+     62,
+     35
+    ],
+    [
+     62,
+     39
+    ],
+    [
+     53,
+     34
+    ]
+   ],
+   "span_relay_outage_s": null,
+   "union_count": 311
+  },
+  {
+   "actions": 304,
+   "dirty": true,
+   "duration_s": 117.943,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 314.085,
+     "lo": 289.478,
+     "point": 301.781
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 315.0,
+     "lo": 291.0,
+     "point": 301.913
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 315.0,
+     "lo": 291.0,
+     "point": 301.913
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 291.0,
+     "lo": 283.0,
+     "point": 286.747
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 319.0,
+     "lo": 289.0,
+     "point": 301.913
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 312.0,
+     "lo": 282,
+     "point": 297.0
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 244,
+     "lo": 244,
+     "point": 244
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 282,
+     "point": 282
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 282,
+     "lo": 282,
+     "point": 282
+    }
+   },
+   "events_late_s": [
+    1.2,
+    1.9,
+    0.8,
+    1.6
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane3",
+   "lost_by_both": {
+    "actions": 51,
+    "no_link": 0,
+    "rest": 253,
+    "rest_shown": 150,
+    "shown_by_end_state": 29
+   },
+   "max_call_lag_s": 0.022,
+   "params": {
+    "condition": "s1",
+    "lead": 20.0,
+    "pace": 1.5,
+    "seed0": 5000264,
+    "stagger": 100.0,
+    "stress_seed": 95011,
+    "tickets": 8
+   },
+   "pilot": "pilot5",
+   "run": "p6s-q1-005",
+   "shown_by_position": [
+    [
+     71,
+     26
+    ],
+    [
+     61,
+     32
+    ],
+    [
+     63,
+     40
+    ],
+    [
+     61,
+     42
+    ],
+    [
+     48,
+     39
+    ]
+   ],
+   "span_relay_outage_s": 22.558,
+   "union_count": 282
+  },
+  {
+   "actions": 290,
+   "dirty": true,
+   "duration_s": 127.423,
+   "estimates": {
+    "chapman_te": {
+     "covers": true,
+     "hi": 299.768,
+     "lo": 279.159,
+     "point": 289.464
+    },
+    "ll_bic": {
+     "covers": true,
+     "hi": 300.0,
+     "lo": 281.0,
+     "point": 289.56
+    },
+    "ll_bic_extended": {
+     "covers": true,
+     "hi": 300.0,
+     "lo": 281.0,
+     "point": 289.56
+    },
+    "ll_independence": {
+     "covers": false,
+     "hi": 279.0,
+     "lo": 275.0,
+     "point": 276.611
+    },
+    "ll_sa_hom": {
+     "covers": true,
+     "hi": 307.0,
+     "lo": 278.0,
+     "point": 289.56
+    },
+    "placebo_width": {
+     "covers": true,
+     "hi": 304.0,
+     "lo": 275,
+     "point": 289.5
+    },
+    "trust_trace": {
+     "covers": false,
+     "hi": 254,
+     "lo": 254,
+     "point": 254
+    },
+    "union_bound": {
+     "covers": true,
+     "hi": "inf",
+     "lo": 275,
+     "point": 275
+    },
+    "union_count": {
+     "covers": false,
+     "hi": 275,
+     "lo": 275,
+     "point": 275
+    }
+   },
+   "events_late_s": [
+    0.8,
+    0.8,
+    0.5,
+    0.7
+   ],
+   "integrity": {
+    "ok": true,
+    "problems": []
+   },
+   "lane": "lane3",
+   "lost_by_both": {
+    "actions": 36,
+    "no_link": 0,
+    "rest": 254,
+    "rest_shown": 150,
+    "shown_by_end_state": 21
+   },
+   "max_call_lag_s": 0.017,
+   "params": {
+    "condition": "relays",
+    "lead": 20.0,
+    "pace": 1.5,
+    "seed0": 5000072,
+    "stagger": 100.0,
+    "stress_seed": 95003,
+    "tickets": 8
+   },
+   "pilot": "pilot5",
+   "run": "p6s-q2-000",
+   "shown_by_position": [
+    [
+     68,
+     23
+    ],
+    [
+     57,
+     31
+    ],
+    [
+     59,
+     39
+    ],
+    [
+     57,
+     40
+    ],
+    [
+     49,
+     38
+    ]
+   ],
+   "span_relay_outage_s": 27.624,
+   "union_count": 275
+  }
+ ]
+}

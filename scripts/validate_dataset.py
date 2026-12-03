@@ -295,6 +295,13 @@ NOT_SHIPPED = {
     "paper_versions.json",
     "study6/registration-draft.json",
     "release/manifest.json",
+    # Study 6S (D146, D148) and the simulated coverage of `ll_bic_extended` (D147).
+    "study6s/pilots.json",
+    "study6s/registered.json",
+    "study6s/runs-sha256.json",
+    "study6s/records.json",
+    "study6s/confirm.json",
+    "sim_ll_bic_extended.json",
     *STUDY4_RESULTS,
     *STUDY5_NOT_SHIPPED,
     "derived.json",

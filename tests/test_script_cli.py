@@ -49,7 +49,7 @@ def _help(name: str) -> subprocess.CompletedProcess:
 # has no entry point and writes nothing, so it needs no CLI.
 # study5_lib.py is imported by study5_analysis.py and study5_verdicts.py, has no entry
 # point and writes nothing.
-LIBRARIES = {"loss_sim.py", "study5_lib.py"}
+LIBRARIES = {"loss_sim.py", "study5_lib.py", "study6s_lib.py"}
 
 
 def test_every_script_has_a_cli():
