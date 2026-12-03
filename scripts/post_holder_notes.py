@@ -263,14 +263,21 @@ def status(repo: Path = ROOT) -> dict:
         if not row["checks"] or row["in_tree"] or at in listed:
             continue
         if at != head and ph._is_ancestor(repo, at, head):
+            # A holder under HEAD while HEAD is a holder still (a commit on top that changes
+            # no file, or one more commit of records): `carry` refuses there, so the run is
+            # not due, whatever the list above made of the link (D249).
+            due = not report["ref_is_a_holder"]
             owed.append(
                 {
                     "release_commit": row["release_commit"],
                     "holder": at,
                     "state": "noted",
                     "noted_run": row["run"],
-                    "due": True,
-                    "how": f"`post_holder_chain.py carry {row['run']}`, one commit, alone",
+                    "due": due,
+                    "how": f"`post_holder_chain.py carry {row['run']}`, one commit, alone"
+                    if due
+                    else "not yet: HEAD is a holder, and the carry is refused at one. The "
+                    "note is made; export it beside the report",
                 }
             )
     return {

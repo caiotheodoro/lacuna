@@ -149,6 +149,28 @@ def test_status_says_what_is_owed_and_when_it_falls_due(toy: Path):
     assert any("owed: nothing" in x for x in said) and any("in this tree too" in x for x in said)
 
 
+def test_a_noted_holder_under_a_head_that_is_a_holder_still_is_owed_and_not_due(toy: Path):
+    """D249. A commit that changes no file leaves HEAD a holder, and the noted holder is no
+    longer the last link. `carry` refuses at a holder, so `status` must not call the run
+    due there; with a commit of work on top it is due, and the carry pays it."""
+    work, tip = _noted(toy)
+    _git(toy, "commit", "-q", "--allow-empty", "-m", "nothing changed")
+    assert rh.release_commit(toy) == work and rh.head_of(toy) != tip
+    code, said = _run(pc.carry, toy, RUN_B)
+    assert code == 1 and "without --carried" in said
+    s = pn.status(toy)
+    assert s["ref_is_a_holder"] is True
+    (o,) = [o for o in s["owed"] if o["holder"] == tip]
+    assert (o["state"], o["noted_run"], o["due"]) == ("noted", RUN_B, False)
+    assert "not yet" in o["how"] and "carry" in o["how"] and "refused" in o["how"]
+    assert not [o for o in s["owed"] if o["due"]]
+    _commit(toy, {"a.txt": "later\n"})
+    (o,) = [o for o in pn.status(toy)["owed"] if o["holder"] == tip]
+    assert o["due"] is True and f"carry {RUN_B}" in o["how"]
+    assert pc.carry(toy, RUN_B, say=lambda s: None) == 0
+    assert not [o for o in pn.status(toy)["owed"] if o["holder"] == tip]
+
+
 def test_a_clone_without_the_note_owes_the_run_and_is_told_both_ways_to_pay(toy: Path):
     work, tip = _noted(toy)
     clone = _clone(toy)

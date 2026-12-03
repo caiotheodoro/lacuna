@@ -193,10 +193,26 @@ At the next release, after its first commit of work, in whichever clone does it:
 
 ```sh
 make post-holder-notes-status                   # what is owed
+make post-holder-carry-rehearsal RUN=<id> FILE=<that file> FILE_SHA256=<hex> NOTE_SHA256=<hex>
+                                                # in a clone thrown away; writes nothing here
 make post-holder-notes-import FILE=<that file>  # only if this clone lacks the note
 make post-holder-carry RUN=<id>                 # one commit, alone
-make post-holder-notes-status REQUIRE=1         # exit 0: nothing is due
+make post-holder-notes-status REQUIRE=1         # exit 0 if nothing is due (see below)
 ```
+
+The rehearsal (D249) can be run at the holder too, before any commit of work: it shows the
+refusal there, makes the commit of work in its own clone, and prints the path and the
+SHA-256 of the record the carry will write. The record's bytes are fixed by the note and by
+the folder in HEAD's tree, so the file the real carry commits is held to that hash; the
+commit's id is not foretold.
+
+`REQUIRE=1` exits 0 only if no chain HEAD has left has an unrecorded last link. A commit
+of records that was sent together with later commits has no run of its own on the host
+(the host runs the newest commit of a push). If it is the last link of its chain, it
+stays `open-carriable` with nothing to carry (rule 4 of section 5, "else nothing"), and
+`REQUIRE=1` exits 1 for it after every carry that can be made has been made. `make
+post-holder-last-link` asks the host and says how many runs it has at that commit; no file
+of the tree records the answer (D249).
 
 ## 7. What the last link still cannot have
 
