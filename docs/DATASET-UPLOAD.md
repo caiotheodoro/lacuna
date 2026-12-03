@@ -68,10 +68,10 @@ then asked of the validator (the `datasets` load included) and the privacy scan:
 | A | the page alone, as the tree builds today (D236) | 78 | 8498658 | 0 / 0 / 0 | 37 of 37 | pass | 5650 of 5650 |
 | B | the page and the six records it is made from | 84 | 9530734 | 6 / 0 / 0 | 37 of 37 | pass | 5650 of 5650 |
 | C | the page, the six records and the two audits of them | 86 | 9932101 | 8 / 0 / 0 | 37 of 37 | pass | 5650 of 5650 |
-| D | neither the page nor the records (D236 taken back) | 77 | 8490983 | 0 / 1 / 0 | 37 of 37 | pass | 5650 of 5650 |
+| D | neither the page nor the records (D236 taken back) | 77 | 8490983 | 0 / 1 / 0 | 36 of 37 (failed: docs and environment) | pass | 5650 of 5650 |
 
 Files of today's build an option changes: B none; C none; D none.
-In B the card is byte for byte today's: it would not name the records. In C the card is byte for byte today's: it would not name the records. In D the card still sends a reader to the page and every validator check passes: no check holds that sentence of the card to a file that ships.
+In B the card is byte for byte today's: it would not name the records. In C the card is byte for byte today's: it would not name the records. In D the card still sends a reader to the page, which that build does not ship, and the validator fails on it (`docs and environment`): the option needs the card's sentence edited with the lists.
 
 The dataset tests (tests/test_dataset.py, tests/test_dataset_mutations.py) were not run on any option: they pin the lists of what ships and would be edited with them. No option was uploaded. An option's build is made by changing the builder's and the validator's lists in memory; the edit to the two scripts, their tests, the card's words and the release records is not made. A record that ships can be read by a user of the dataset and
 cannot be made again from the dataset alone, since its inputs stay in the code repository:

@@ -1540,10 +1540,43 @@ def check_results(dataset_dir: Path, artifacts: Path) -> Check:
     )
 
 
+# A doc the card or a row of runs.jsonl names by its path, `docs/NAME.md`.
+NAMED_DOC = re.compile(r"(?<![A-Za-z0-9_./-])docs/([A-Za-z0-9][A-Za-z0-9._-]*\.md)\b")
+NAMING_FILES = ("README.md", "runs.jsonl")
+
+
+def named_doc_problems(dataset_dir: Path) -> list[str]:
+    """Each doc the card or runs.jsonl names is a file of this dataset's docs/, or is one
+    of NOT_SHIPPED_DOCS and a file of the repository (D249).
+
+    The names are read from the built files and the docs from the built folder, never from
+    SHIPPED_DOCS: a list that drops a doc in the builder and here alike leaves the card's
+    sentence standing, and the loop over the list below then has nothing to miss. D244's
+    option D was that build, and every check passed on it.
+    """
+    problems = []
+    for source in NAMING_FILES:
+        path = dataset_dir / source
+        if not path.is_file():
+            continue
+        for name in sorted(set(NAMED_DOC.findall(path.read_text(errors="replace")))):
+            shipped = (dataset_dir / "docs" / name).is_file()
+            if name in NOT_SHIPPED_DOCS:
+                if shipped:
+                    problems.append(
+                        f"{source} names docs/{name}, placed as not shipped; it is here"
+                    )
+                elif not (DOCS / name).is_file():
+                    problems.append(f"{source} names docs/{name}, which the repo does not have")
+            elif not shipped:
+                problems.append(f"{source} names docs/{name}, which the dataset does not ship")
+    return problems
+
+
 def check_docs_and_environment(dataset_dir: Path, artifacts: Path = ARTIFACTS) -> Check:
     from lacuna.envs.registry import ENVS as REGISTRY
 
-    problems = []
+    problems = named_doc_problems(dataset_dir)
     for name in SHIPPED_DOCS:
         p = dataset_dir / "docs" / name
         if not p.exists() or p.read_bytes() != (DOCS / name).read_bytes():

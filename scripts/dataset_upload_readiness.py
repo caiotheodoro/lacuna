@@ -469,6 +469,12 @@ def page(r: dict) -> str:
             "In D the card still sends a reader to the page and every validator check "
             "passes: no check holds that sentence of the card to a file that ships."
         )
+    elif by["D"]["builds"]:
+        notes.append(
+            "In D the card still sends a reader to the page, which that build does not ship, "
+            f"and the validator fails on it ({_list(by['D']['validator_checks_failed'])}): "
+            "the option needs the card's sentence edited with the lists."
+        )
     notes = " ".join(notes)
     if seen:
         again = (
