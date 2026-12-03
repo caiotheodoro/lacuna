@@ -1,0 +1,381 @@
+{
+ "note": "Post hoc (D252): not registered, no criterion, no verdict depends on it. One run of D234's whole check (`make two-list-profile-peak-audit-check`, as the script it calls) as one command in one process, and what it left: the rebuilt records' hashes, and D233's figures held to the D183 it rebuilt. Written by an AI assistant; the owner has not read it. No record, script or page it is about is edited. Nothing is adopted.",
+ "tolerance": 2e-06,
+ "run": {
+  "commit": "1c9c8dc960b1a2b9d630ddc527aa67a6cc0f53b6",
+  "tree_was_clean_at_the_start": true,
+  "make_target": "two-list-profile-peak-audit-check",
+  "command": "PYTHONPATH=src python scripts/two_list_profile_peak_audit.py --check --scratch DIR, with OMP_NUM_THREADS, OPENBLAS_NUM_THREADS and MKL_NUM_THREADS at 1",
+  "why_not_through_make": "the target is `PYTHONPATH=src uv run python` of the same script with the same arguments; `uv run` would have made an environment in a folder shared with other jobs, so an interpreter already on the machine ran the script. No `--reuse`: every part was computed in the one process.",
+  "processes": 1,
+  "exit_status": 0,
+  "last_line": "two-list profile peak audit: the artifact and the page are what the script gives",
+  "passed": true,
+  "started_utc": "2026-12-03T17:20:37Z",
+  "ended_utc": "2026-12-03T18:13:34Z",
+  "output_sha256": "59c4c4decf744307724166c3579196ae6de83612531ef280d257c61669f9e1ec",
+  "error_output_sha256": "929056a0dc8d527609cd966f2d812282779d91bed4b9ba45e2a6bcdc46b99bae",
+  "processor": {
+   "user_seconds": 1930.03,
+   "system_seconds": 385.2,
+   "share_of_one_processor": "72%",
+   "largest_resident_set_kb": 1787820,
+   "exit_status_time_saw": 0
+  },
+  "lines_of_progress": 197,
+  "records_the_run_said_it_built": [
+   "D183",
+   "D193",
+   "D208",
+   "D210",
+   "D222"
+  ],
+  "python": "3.15.2",
+  "numpy": "2.5.4",
+  "numpy_is_a_version_uv_lock_names": true,
+  "machine": "one machine shared with the jobs of many other branches of the same wave; one run"
+ },
+ "pinned": {
+  "MEASUREMENT_CARD.json": "ec5d6037ea5d88ae21a9e0dda50397bcdd1590af8eb3e52e2a16b3ab6153fe78",
+  "artifacts/robustness/two-list-alt-dependence.json": "8bac25b4880ecdf818f9fc21248c7b307f82f7954292ba56c52f56da1df13518",
+  "artifacts/robustness/two-list-alt-intervals.json": "56a73811fd33a189063e99c8181fbe9585170b6ec9df3f5894320fe2d9854fca",
+  "artifacts/robustness/two-list-blocks-mnar.json": "dc7908e8f101f33f34a43708b3a1243b40f4291198cd19e2bf72805fb6256bd5",
+  "artifacts/robustness/two-list-dependence.json": "868fbe5643a33723c8ab6d3b4023a33ac5c050e47cf17b118de4482e8fcd136d",
+  "artifacts/robustness/two-list-exact-coverage.json": "dffc109c42a1480d643cf213f9b632bceed8aa6bf8f7dc9081476e6596207360",
+  "artifacts/robustness/two-list-exact-peak-audit.json": "d6ca3ef2e59fb548be9184e9f65c3f8f0918f065a2c8907a37e99832160c8bb6",
+  "artifacts/robustness/two-list-profile-peak-audit.json": "cd9d97a3798b56f9ad0fee08d0a64d57904f072ab6bcc24702959fe2ddb68b5c",
+  "docs/TWO-LIST-PROFILE-PEAK-AUDIT.md": "5501c4e2103312978cba2b0f24ddade79b86abb45e5da23c0a05ff8c278db92c",
+  "scripts/two_list_alt_dependence.py": "8536e09f655b0b4cf29bcb20990aaf6bd56933cb10c2c00107894d625ddab009",
+  "scripts/two_list_alt_intervals.py": "702a580ccd8eb3311bdca3598505f81ffa6cb3cf4b26581d96cef1809aa5b6f8",
+  "scripts/two_list_blocks_mnar.py": "89023c1c5d4f039c8226f6947f25818897ea513038cb746a4c02709a026c6fb2",
+  "scripts/two_list_dependence.py": "e9e69ed60e858e32562dfc6cf242b8a62ebe7bed2c7480c95f3ea6f58928b928",
+  "scripts/two_list_exact_coverage.py": "8949d841e48b2a126c12205ebaab83c275e43984b5f4c1c399bb98eb1ab25c27",
+  "scripts/two_list_exact_surface.py": "253c8a22fbba90a61bc656451b961342935abb96230d941e4683b2083bdee153",
+  "scripts/two_list_profile_peak_audit.py": "a9bc0cf999522026ee81868876f4eaec48653533303140a9df000c94ce7164fd",
+  "src/lacuna/estimators/bounds.py": "38aaa36c0c0e72adcd446984599e8bd4bd9649a67b7392b61314f94a854057d2",
+  "src/lacuna/estimators/loglinear.py": "c6087f530ba36f26b736d844085657ae32b22fd0e1452ed1cf827d8f5955cc29",
+  "src/lacuna/estimators/sa_hom.py": "4937f562ef62dad421b00a2b46e6931faf6ce511682e95bfb9d40f30b82b37d2"
+ },
+ "rebuilt": {
+  "D183": {
+   "sha256": "2e412c85b07da47843e7e4aa8370fd5c577402dd829b266b4ba8dbab7c3fb32e",
+   "bytes": 217209,
+   "compared_again_it_gives_the_audits_block": true,
+   "leaves_that_are_not_the_files": 137,
+   "leaves_of_the_file_under_a_list_the_rebuilt_record_has_empty": 0,
+   "given_back_by_the_file_and_the_leaves": true
+  },
+  "D193": {
+   "sha256": "f445a68ba12c526ab73e998cae5ce35d5e11e1533f1502c8859a76011b590710",
+   "bytes": 60402,
+   "compared_again_it_gives_the_audits_block": true,
+   "leaves_that_are_not_the_files": 34,
+   "leaves_of_the_file_under_a_list_the_rebuilt_record_has_empty": 0,
+   "given_back_by_the_file_and_the_leaves": true
+  },
+  "D208": {
+   "sha256": "f821ffb07fc2cd7401d7b8b86735785505c2d2aa269573b151ceb43374f3a6e7",
+   "bytes": 230309,
+   "compared_again_it_gives_the_audits_block": true,
+   "leaves_that_are_not_the_files": 48,
+   "leaves_of_the_file_under_a_list_the_rebuilt_record_has_empty": 0,
+   "given_back_by_the_file_and_the_leaves": true
+  },
+  "D210": {
+   "sha256": "dc7908e8f101f33f34a43708b3a1243b40f4291198cd19e2bf72805fb6256bd5",
+   "bytes": 134221,
+   "compared_again_it_gives_the_audits_block": true,
+   "leaves_that_are_not_the_files": 0,
+   "leaves_of_the_file_under_a_list_the_rebuilt_record_has_empty": 0,
+   "given_back_by_the_file_and_the_leaves": true
+  },
+  "D222": {
+   "sha256": "eba89f07fe691d5b4223b369d92f63658bce374db3c9d56230ecdaf5d3cb8686",
+   "bytes": 199170,
+   "compared_again_it_gives_the_audits_block": true,
+   "leaves_that_are_not_the_files": 64,
+   "leaves_of_the_file_under_a_list_the_rebuilt_record_has_empty": 32,
+   "given_back_by_the_file_and_the_leaves": true
+  }
+ },
+ "d233_against_d234": {
+  "figures": {
+   "worlds": 285,
+   "figures": 565,
+   "d233s_listed_coverage_is_not_the_file": 0,
+   "corrected_coverage_the_same_at_six_places": 559,
+   "past_the_tolerance": {
+    "coverage": 0,
+    "ends_below_the_true_count": 0,
+    "starts_above_the_true_count": 0
+   },
+   "furthest_apart": {
+    "coverage": 1e-06,
+    "ends_below_the_true_count": 1e-06,
+    "starts_above_the_true_count": 1e-06
+   },
+   "figures_d233_moves": 38,
+   "figures_the_rebuilt_d183_moves": 38,
+   "figures_only_one_of_them_moves": 0,
+   "figures_the_rebuilt_d183_puts_higher": 0
+  },
+  "tables": {
+   "counts_both_give": [
+    {
+     "n": 10,
+     "phi": 1.0,
+     "d233": 0,
+     "d234": 0
+    },
+    {
+     "n": 12,
+     "phi": 1.0,
+     "d233": 0,
+     "d234": 0
+    },
+    {
+     "n": 20,
+     "phi": 1.0,
+     "d233": 0,
+     "d234": 0
+    },
+    {
+     "n": 25,
+     "phi": 1.0,
+     "d233": 0,
+     "d234": 0
+    },
+    {
+     "n": 30,
+     "phi": 1.0,
+     "d233": 4,
+     "d234": 4
+    },
+    {
+     "n": 50,
+     "phi": 1.0,
+     "d233": 6,
+     "d234": 6
+    },
+    {
+     "n": 100,
+     "phi": 1.0,
+     "d233": 22,
+     "d234": 22
+    },
+    {
+     "n": 150,
+     "phi": 1.0,
+     "d233": 84,
+     "d234": 84
+    },
+    {
+     "n": 200,
+     "phi": 1.0,
+     "d233": 164,
+     "d234": 164
+    },
+    {
+     "n": 333,
+     "phi": 1.0,
+     "d233": 446,
+     "d234": 446
+    },
+    {
+     "n": 333,
+     "phi": 1.7358,
+     "d233": 318,
+     "d234": 318
+    },
+    {
+     "n": 400,
+     "phi": 1.0,
+     "d233": 668,
+     "d234": 668
+    }
+   ],
+   "counts_that_differ": 0,
+   "furthest_top_both_give": [
+    {
+     "n": 12,
+     "d233": 4,
+     "d234": 4
+    },
+    {
+     "n": 30,
+     "d233": 13,
+     "d234": 13
+    },
+    {
+     "n": 100,
+     "d233": 48,
+     "d234": 48
+    },
+    {
+     "n": 333,
+     "d233": 164,
+     "d234": 164
+    }
+   ],
+   "furthest_tops_that_differ": 0,
+   "library_verdicts_against_the_corrected_listing": {
+    "d233": 0,
+    "d233_asked": 210,
+    "d234": 0,
+    "d234_asked": 1282
+   }
+  }
+ },
+ "consequences": {
+  "records": {
+   "D183": {
+    "leaves": 5854,
+    "leaves_moved_past_the_check_tolerance": 84,
+    "of_which_move_in_the_fourth_decimal": 52,
+    "coverage_leaves_moved": 38,
+    "coverage_leaves_that_rise": 0,
+    "would_pass_its_own_check": false,
+    "largest_change": -0.000911
+   },
+   "D193": {
+    "leaves": 1754,
+    "leaves_moved_past_the_check_tolerance": 2,
+    "of_which_move_in_the_fourth_decimal": 0,
+    "coverage_leaves_moved": 1,
+    "coverage_leaves_that_rise": 0,
+    "would_pass_its_own_check": false,
+    "largest_change": -3e-06
+   },
+   "D208": {
+    "leaves": 5718,
+    "leaves_moved_past_the_check_tolerance": 40,
+    "of_which_move_in_the_fourth_decimal": 25,
+    "coverage_leaves_moved": 18,
+    "coverage_leaves_that_rise": 0,
+    "would_pass_its_own_check": false,
+    "largest_change": -0.000911
+   },
+   "D210": {
+    "leaves": 3746,
+    "leaves_moved_past_the_check_tolerance": 0,
+    "of_which_move_in_the_fourth_decimal": 0,
+    "coverage_leaves_moved": 0,
+    "coverage_leaves_that_rise": 0,
+    "would_pass_its_own_check": true,
+    "largest_change": null
+   },
+   "D222": {
+    "leaves": 5014,
+    "leaves_moved_past_the_check_tolerance": 33,
+    "of_which_move_in_the_fourth_decimal": 23,
+    "coverage_leaves_moved": 7,
+    "coverage_leaves_that_rise": 0,
+    "would_pass_its_own_check": false,
+    "largest_change": -0.000901
+   }
+  },
+  "surfaces": {
+   "generated_pages_lines_that_change": {
+    "docs/TWO-LIST-EXACT-COVERAGE.md": 4,
+    "docs/TWO-LIST-DEPENDENCE.md": 0,
+    "docs/TWO-LIST-ALT-INTERVALS.md": 2,
+    "docs/TWO-LIST-BLOCKS-MNAR.md": 0,
+    "docs/TWO-LIST-ALT-DEPENDENCE.md": 7
+   },
+   "blocks_of_d192_that_change": [
+    "README.md"
+   ],
+   "generated_lines_of_sim_findings_that_change": {
+    "D193": false,
+    "D208": false,
+    "D222": false
+   },
+   "measurement_card_cells_that_change": {
+    "grid_chosen_after_the_results/lowest": {
+     "on_file": 0.7111,
+     "corrected": 0.7109
+    }
+   },
+   "paper_figures_that_change": {},
+   "scripts_each_record_pins_by_hash": {
+    "D183": [],
+    "D193": [
+     "scripts/two_list_exact_coverage.py"
+    ],
+    "D208": [
+     "scripts/two_list_dependence.py",
+     "scripts/two_list_exact_coverage.py"
+    ],
+    "D210": [
+     "scripts/two_list_dependence.py",
+     "scripts/two_list_exact_coverage.py"
+    ],
+    "D222": [
+     "scripts/two_list_alt_intervals.py",
+     "scripts/two_list_dependence.py",
+     "scripts/two_list_exact_coverage.py"
+    ]
+   }
+  }
+ },
+ "options": [
+  {
+   "option": "A",
+   "what": "Leave every record as it is and keep this page beside them.",
+   "touches": "Nothing. D183's page keeps figures that are not the library's in the leaves this record lists; D222's page and this one say so.",
+   "records_with_figures_that_differ_from_the_library": [
+    "D183",
+    "D193",
+    "D208",
+    "D222"
+   ]
+  },
+  {
+   "option": "B",
+   "what": "Put the walk to the top (`climb`) into `two_list_exact_coverage.verdicts` and D210's copy of it, and make the records again.",
+   "touches": "Both scripts' hashes move, and every record that pins either must be made again whether or not a figure of its own moves; then the pages, the generated blocks, the card and the floor report from them.",
+   "records_to_make_again": [
+    "D183",
+    "D193",
+    "D208",
+    "D210",
+    "D222"
+   ],
+   "records_whose_figures_move": [
+    "D183",
+    "D193",
+    "D208",
+    "D222"
+   ],
+   "pages_with_changed_lines": [
+    "docs/TWO-LIST-ALT-DEPENDENCE.md",
+    "docs/TWO-LIST-ALT-INTERVALS.md",
+    "docs/TWO-LIST-EXACT-COVERAGE.md"
+   ],
+   "paper_figures_that_change": [],
+   "card_cells_that_change": [
+    "grid_chosen_after_the_results/lowest"
+   ]
+  },
+  {
+   "option": "C",
+   "what": "Leave D183's listing and send to the library every table whose top is outside the five counts, as it already sends the tables at the cutoff.",
+   "touches": "The same files as B: it is an edit of the same function, and gives the same verdicts wherever the library agrees with the corrected listing. It is slower by the share of tables part 1 gives.",
+   "records_to_make_again": [
+    "D183",
+    "D193",
+    "D208",
+    "D210",
+    "D222"
+   ]
+  }
+ ],
+ "earlier_run": {
+  "file": "tests/fixtures/repro/two_list_profile_peak_d233_vs_rebuilt_d183.json",
+  "why_it_was_not_recorded": "D247",
+  "its_rebuilt_d183_sha256": "2e412c85b07da47843e7e4aa8370fd5c577402dd829b266b4ba8dbab7c3fb32e",
+  "the_same_bytes_as_this_runs": true,
+  "files_it_pinned_that_are_not_this_trees": [],
+  "its_figures_are_this_runs": true
+ }
+}

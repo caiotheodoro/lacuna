@@ -890,6 +890,33 @@ PYTHONPATH=src uv run python scripts/two_list_profile_peak_audit.py --check --qu
 whole count on every table of a small count, holds the tables at 30 actions to D222's and
 to the library, and holds the corrected listing to D183's wherever no table differs.
 
+## D234's whole check as one command (D252, post hoc)
+
+D234's record (`artifacts/robustness/two-list-profile-peak-audit.json`) was assembled from
+parts, and its whole check had not been run as one command. A run begun in the twelfth
+wave did not end before its branch was written and could not be recorded (D247); the one
+file it left, `tests/fixtures/repro/two_list_profile_peak_d233_vs_rebuilt_d183.json`, is
+kept. One run that ended is recorded in
+`tests/fixtures/repro/two_list_profile_peak_full_check.json` and
+`docs/TWO-LIST-PROFILE-PEAK-FULL-CHECK.md`, both written by
+`scripts/two_list_profile_peak_full_check.py --record` from the run's two files of output
+and its scratch folder: the commit, the exit status and last line, the processor time, the
+hash of each rebuilt record, D233's figures against the rebuilt D183, and D234's
+consequences and options copied from its record. The rebuilt records are not in the tree;
+`tests/fixtures/repro/two_list_profile_peak_full_check_rebuilt_leaves.json` holds the
+leaves by which each differs from the record on file, and the check makes them again from
+those and holds their hashes.
+
+```bash
+make two-list-profile-peak-audit-check SCRATCH=/tmp/peak-audit   # the run itself; one processor, see the page for its time
+make two-list-profile-peak-full-check                            # the record of that run held; runs nothing of the audit again; seconds
+make two-list-profile-peak-full-check SCRATCH=/tmp/peak-audit    # the same, held to the folder of another run
+```
+
+The record is of its commit: the check says `current` or `of an earlier tree`, and fails
+on the second only with `--require-current`. `tests/test_two_list_profile_peak_full_check.py`
+holds the record, the page and the leaves. Neither target is in `make validate`.
+
 ## The printed statistical claims against the later records and the floor ledgers (D243, post hoc)
 
 `scripts/statistical_claim_audit.py` reads committed records and computes no coverage. It
