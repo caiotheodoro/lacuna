@@ -40,6 +40,9 @@ Read on 2026-12-03 in a fresh clone of `hillclimb/w10-integrated-lacuna` at `8f9
   test holds this (`tests/test_post_holder_notes.py`). So a hash quoted in a report can be
   checked only against the bytes that report's clone had; an exported file keeps them.
 
+What was then done with it is in D227 ("Made here"): the run was noted, exported, imported
+into a clone without the note, and carried, and the wave-10 chain is closed in this tree.
+
 So D217's carrier worked only while one clone lived from one release to the next. The
 fallback (read the run from the host again) worked this time because the host still had
 the run.
