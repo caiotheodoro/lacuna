@@ -1,5 +1,5 @@
 {
- "about": "The choices docs/DECISIONS.md leaves to the owner, each with its options, the files an option edits, the tracked files that hold a hash of those, the commands that follow, the way back and what it means. Written by scripts/owner_decision_packets.py (D249). It adopts nothing and ranks nothing: `adopted` is null in every packet because this script has no way to write anything else.",
+ "about": "The choices docs/DECISIONS.md leaves to the owner, each with its options, the files an option edits, the tracked files that hold a hash of those, the commands that follow, the way back and what it means. Written by scripts/owner_decision_packets.py (D258). It adopts nothing and ranks nothing: `adopted` is null in every packet because this script has no way to write anything else.",
  "adopted": null,
  "decided_by": null,
  "ledger": {

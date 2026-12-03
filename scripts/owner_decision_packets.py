@@ -42,7 +42,7 @@ again. A frozen file is never written again, so the walk stops at it and names i
 
 READERS are the files of `scripts/` and `tests/` that contain the path as a string.
 
-No network. Git is asked for the list of tracked files and nothing else. D249.
+No network. Git is asked for the list of tracked files and nothing else. D258.
 """
 
 from __future__ import annotations
@@ -1780,7 +1780,7 @@ def build(root: Path = ROOT, packets: list[dict] | None = None, tree: Tree | Non
         "about": "The choices docs/DECISIONS.md leaves to the owner, each with its options, "
         "the files an option edits, the tracked files that hold a hash of those, the "
         "commands that follow, the way back and what it means. Written by "
-        "scripts/owner_decision_packets.py (D249). It adopts nothing and ranks nothing: "
+        "scripts/owner_decision_packets.py (D258). It adopts nothing and ranks nothing: "
         "`adopted` is null in every packet because this script has no way to write "
         "anything else.",
         "adopted": None,

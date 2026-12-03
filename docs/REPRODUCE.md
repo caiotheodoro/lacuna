@@ -911,7 +911,7 @@ make statistical-claim-audit MEASURE=1             # part 3's gap before roundin
 `tests/test_statistical_claim_audit.py` holds the record, the page, the block and the
 card's block to the records they are read from.
 
-## The owner's open choices as packets (D249, post hoc)
+## The owner's open choices as packets (D258, post hoc)
 
 ```sh
 make owner-decision-packets         # writes the record and docs/OWNER-DECISION-PACKETS.md; seconds

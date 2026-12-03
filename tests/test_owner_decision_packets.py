@@ -1,4 +1,4 @@
-"""The owner's open choices as packets (docs/DECISIONS.md D249).
+"""The owner's open choices as packets (docs/DECISIONS.md D258).
 
 `scripts/owner_decision_packets.py` writes a packet for each choice the log leaves to the
 owner. These hold the record and the page to the tree, the typed words to the entries they
