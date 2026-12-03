@@ -1,6 +1,6 @@
 """scripts/statistical_claim_audit.py: the printed statistical claims against later records.
 
-Post hoc; D239. The record, the page and the README's block are what the script writes
+Post hoc; D243. The record, the page and the README's block are what the script writes
 from the committed records; the findings the entry states in words are held to the record;
 and the card's new block is D233's record, cell for cell, beside cells it leaves alone.
 """

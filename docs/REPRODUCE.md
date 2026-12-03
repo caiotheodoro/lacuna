@@ -865,7 +865,7 @@ PYTHONPATH=src uv run python scripts/two_list_profile_peak_audit.py --check --qu
 whole count on every table of a small count, holds the tables at 30 actions to D222's and
 to the library, and holds the corrected listing to D183's wherever no table differs.
 
-## The printed statistical claims against the later records and the floor ledgers (D239, post hoc)
+## The printed statistical claims against the later records and the floor ledgers (D243, post hoc)
 
 `scripts/statistical_claim_audit.py` reads committed records and computes no coverage. It
 sets each coverage the paper's limitations, the README's generated block and

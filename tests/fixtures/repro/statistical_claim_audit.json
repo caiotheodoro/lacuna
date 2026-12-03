@@ -1,5 +1,5 @@
 {
- "note": "Post hoc (D239): not registered, no criterion, no verdict depends on it. The statistical claims the paper, the README and the card print, read against D222, D223, D233, D234 and the floor ledgers. Every figure is read from a committed record; this script computes no coverage but part 3's gap, by D222's own function.",
+ "note": "Post hoc (D243): not registered, no criterion, no verdict depends on it. The statistical claims the paper, the README and the card print, read against D222, D223, D233, D234 and the floor ledgers. Every figure is read from a committed record; this script computes no coverage but part 3's gap, by D222's own function.",
  "pinned": {
   "artifacts/robustness/two-list-exact-coverage.json": "dffc109c42a1480d643cf213f9b632bceed8aa6bf8f7dc9081476e6596207360",
   "artifacts/robustness/two-list-exact-peak-audit.json": "d6ca3ef2e59fb548be9184e9f65c3f8f0918f065a2c8907a37e99832160c8bb6",
