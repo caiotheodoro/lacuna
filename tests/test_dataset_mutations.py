@@ -1776,6 +1776,7 @@ def test_the_study5_results_ship_byte_for_byte_and_the_rest_do_not(clean):
         not (clean / "results" / "rig").exists() and not (clean / "results" / "rig-spikes").exists()
     )
     assert sorted(p.name for p in (clean / "docs").iterdir()) == [
+        "DATASET-CAVEATS.md",
         "PRE-REGISTRATION.md",
         "PREREG-BYPASS.md",
         "PREREG-STUDY4.md",

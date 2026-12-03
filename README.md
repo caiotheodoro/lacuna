@@ -309,6 +309,20 @@ trail is in `docs/DECISIONS.md` (D44–D54, D61–D73, D92–D95).
   dispersion is above one in every scored run is stated there as not explained. No
   estimator, table or verdict changes. Figures: `docs/TWO-LIST-BLOCKS-MNAR.md` (D209).
 
+- **The later pages on the two-list interval, and what the dataset ships of them.** Post
+  hoc, no criterion. Two pages are later than the items above. The other intervals of D208,
+  each at or above nominal with the model true, were listed where the two lists depend on
+  each other: every one of them is under nominal in some of those worlds, as `anchor_g1`
+  is, and `union_bound` covers in all of them, so an interval exact under the model is not
+  thereby robust and none is adopted (`docs/TWO-LIST-ALT-DEPENDENCE.md`, D222). The line
+  the item above calls not explained has since a partial account: a burst raises the
+  dispersion and leaves the statistic between the lists near one, in plans rebuilt from
+  the pools and seeds; it is not a variance estimate, it is not about `s2`, and what
+  stays unidentified is listed on the page (`docs/STUDY5-DISPERSION-LAW.md`, D223). None
+  of these records ships in the dataset. `docs/DATASET-CAVEATS.md` is generated from six
+  of them, ships in the dataset's `docs/`, and is what the card's sentence on study 5's
+  interval names (D227; `make dataset-card-caveats-check`).
+
 ## Layout
 
 - `src/lacuna/sim.py`: capture-history simulator across the threat ladder

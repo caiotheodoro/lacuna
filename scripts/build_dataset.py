@@ -639,6 +639,12 @@ NOT_SHIPPED = {
         "machine with no verdict (D220): a record about the checks, not a result; in the "
         "code repository"
     ),
+    "dataset_card/dry-run.json": (
+        "what a build of this dataset was at one commit, file by file, with the card's "
+        "commit stamp held fixed, and what the validator and the publisher's gates said of "
+        "it with nothing uploaded (D227): a record about the release, not a result, and it "
+        "could not hold the hash of a build that held it; in the code repository"
+    ),
     "release/rehearsal.json": (
         "the publisher's dry run of a build of this dataset at one commit, and what was "
         "public when it ran (D149): a record about the release, not a result; "
@@ -799,6 +805,9 @@ SHIPPED_DOCS = (
     "PREREG-BYPASS.md",
     "PREREG-STUDY4.md",
     "TRANSFER.md",
+    # What six post hoc records that do not ship say of study 5's interval, generated from
+    # them by scripts/dataset_card_caveats.py and short enough to ship (D227).
+    "DATASET-CAVEATS.md",
 )
 # Copied byte for byte into the dataset's scripts/; standard library only.
 SHIPPED_SCRIPTS = ("loss_sim.py",)
@@ -3152,7 +3161,7 @@ Every verdict is on the {c5["runs"]} `s1` runs left of {a5["planned"]} planned;
   baseline built after the results were seen, the point is closer in
   {s5["posthoc_gap"]["wins"]} of {s5["posthoc_gap"]["runs"]} runs
   (`results/study5/posthoc.json`). Coverage is not placement, and P1's interval is not
-  a nominal one (D129, D183, D193; code repository's README).
+  a nominal one (D129, D183, D193, D208, D209, D222, D223; `docs/DATASET-CAVEATS.md`).
 - **Not in this dataset.** The raw runs are an asset of the GitHub release
   `{STUDY5_RELEASE}`; `results/study5/runs-sha256.json` holds each run folder's hash. The
   session pools are model output and stay in the code repository under its notice's

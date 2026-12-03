@@ -59,19 +59,22 @@ def test_llms_txt_says_it_and_points_at_both_pages():
 
 
 def test_the_dataset_card_names_the_placebo_and_the_nominal_level_beside_the_pass():
-    """One sentence, in the item marked post hoc, that sends the reader to the README.
+    """One sentence, in the item marked post hoc, that sends the reader to a shipped page.
 
     The branch wrote a longer item that also named the two pages and the placebo's file. The
     built card was then over the word budget the validator holds (D66, D72), which the
     branch had not run; the budget is not raised (D212), and the sentence is what fits.
+    Since D227 it names the later entries too and, in place of the README, a page generated
+    from their records that ships in the dataset's docs/: two words more, inside the budget.
     """
     source = (ROOT / "scripts" / "build_dataset.py").read_text()
     section = source.split("\n## Study 5\n", 1)[1].split("\n## Known caveats\n", 1)[0]
     item = _bullet(section, "- **Post hoc, after the verdicts were read")
     said = (
         "Coverage is not placement, and P1's interval is not a nominal one "
-        "(D129, D183, D193; code repository's README)."
+        "(D129, D183, D193, D208, D209, D222, D223; `docs/DATASET-CAVEATS.md`)."
     )
+    assert "DATASET-CAVEATS.md" in source.split("SHIPPED_DOCS = (", 1)[1].split(")", 1)[0]
     assert item.endswith(said) and " ".join(section.split()).count(said) == 1
     # words alone: no figure and nothing filled in from a file
     assert "{" not in said and re.findall(r"\d+\.\d+", said) == []
@@ -80,7 +83,7 @@ def test_the_dataset_card_names_the_placebo_and_the_nominal_level_beside_the_pas
     assert adds in section and section.index(adds) < section.index(
         "Coverage is not placement, and P1's"
     )
-    # the README it sends the reader to says both, with the numbers of the same entries
+    # the README says both too, with the numbers of the same entries
     readme = (ROOT / "README.md").read_text()
     assert "- Coverage is not placement. Post hoc" in readme and "D129" in readme
     assert "That interval is not a nominal interval" in readme
