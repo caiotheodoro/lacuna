@@ -955,10 +955,14 @@ def test_verify_passes_at_a_holder_and_prints_the_steps_after_it_and_runs_none(t
     assert _everything(toy) == before
     assert f"holder {holder}" in said and f"release commit {work}" in said
     assert "this clone's own run made it" in said and "has no upstream" in said
+    # The holder is checked where it was made before it is sent (D246): the sweep of
+    # what it left stale and the exit condition come before the push, and validate is
+    # asked for once.
     order = [
+        "make release-holder-sweep",
+        "make validate",
         "git push origin main",
         f"expect {holder}",
-        "make validate",
         "make release-manifest-check",
         "make release-drift",
         "make ci-runs",
@@ -966,7 +970,8 @@ def test_verify_passes_at_a_holder_and_prints_the_steps_after_it_and_runs_none(t
     ]
     at = [said.index(w) for w in order]
     assert at == sorted(at) and "runs none of them" in said
-    assert rh.after_steps(holder, work, None)[5].endswith("git push origin <branch>")
+    assert said.count("make validate") == 1
+    assert rh.after_steps(holder, work, None)[11].endswith("git push origin <branch>")
 
 
 def test_verify_refuses_a_holder_that_does_not_check_or_a_working_copy_that_is_not_it(toy: Path):
