@@ -1610,6 +1610,76 @@
         0,
         "simulated_coverage"
       ]
+    },
+    {
+      "context": "otherwise in 1 of the [[5]] in that block",
+      "source": "tests/fixtures/repro/statistical_claim_audit.json",
+      "path": [
+        "printed_from_d183",
+        "by_surface",
+        "README.md",
+        "figures"
+      ]
+    },
+    {
+      "context": "1 of the [[8]] in `MEASUREMENT_CARD.json`",
+      "source": "tests/fixtures/repro/statistical_claim_audit.json",
+      "path": [
+        "printed_from_d183",
+        "by_surface",
+        "card",
+        "figures"
+      ]
+    },
+    {
+      "context": "prints [[39]] simulated coverages",
+      "source": "tests/fixtures/repro/statistical_claim_audit.json",
+      "path": [
+        "readme_status_against_the_floor",
+        "figures"
+      ]
+    },
+    {
+      "context": "for [[29]] of them a floor ledger",
+      "source": "tests/fixtures/repro/statistical_claim_audit.json",
+      "path": [
+        "readme_status_against_the_floor",
+        "with_a_ledger_reading"
+      ]
+    },
+    {
+      "context": "by its rule [[21]] lose to `union_bound`",
+      "source": "tests/fixtures/repro/statistical_claim_audit.json",
+      "path": [
+        "readme_status_against_the_floor",
+        "tally",
+        "loses"
+      ]
+    },
+    {
+      "context": "and [[8]] beat it; the other",
+      "source": "tests/fixtures/repro/statistical_claim_audit.json",
+      "path": [
+        "readme_status_against_the_floor",
+        "tally",
+        "beats"
+      ]
+    },
+    {
+      "context": "the other [[10]] are listed on the page",
+      "source": "tests/fixtures/repro/statistical_claim_audit.json",
+      "path": [
+        "readme_status_against_the_floor",
+        "without"
+      ]
+    },
+    {
+      "context": "already rounded to [[6]] places",
+      "source": "tests/fixtures/repro/statistical_claim_audit.json",
+      "path": [
+        "d222_printed_zero",
+        "places_the_record_keeps"
+      ]
     }
   ],
   "paper_abstract": {
