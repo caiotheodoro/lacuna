@@ -394,7 +394,7 @@ two records, one repeat on one shared machine, and draws no verdict.
 The first of the two is the record of `a729ad9`, kept as
 `artifacts/dataset_tests/profile_eight_shares.json` (D225): the profile above is a later
 one, of files that have since moved, and neither of the two compared is a record of this
-tree. What is done with them is an owner choice that is open (D249):
+tree. What is done with them is an owner choice that is open (D254):
 `docs/PROFILE-ONE-SHARE-DECISION.md` gives the three choices (keep the pair as a dated
 record, time this tree in one share with `make dataset-tests-one-share-refresh`, remove
 the repeat), each with its cost and what it leaves, in figures read from the records;

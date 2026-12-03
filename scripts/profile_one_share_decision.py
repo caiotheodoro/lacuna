@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The one-share record of the dataset tests is a record of another tree: what the owner
-can do about it, with what each choice costs and what evidence it leaves (D249).
+can do about it, with what each choice costs and what evidence it leaves (D254).
 
     (default)        rewrite docs/PROFILE-ONE-SHARE-DECISION.md and say what holds now
     --check          run nothing, write nothing: fail if the page is not what the records,
@@ -54,7 +54,7 @@ import dataset_tests_profile_repeat as repeat  # noqa: E402
 import dataset_tests_profile_staleness as staleness  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-DECISION = "D249"
+DECISION = "D254"
 DIR = "artifacts/dataset_tests"
 ONE_SHARE = f"{DIR}/profile_one_share.json"
 PAIRED = f"{DIR}/profile_eight_shares.json"

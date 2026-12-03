@@ -1,4 +1,4 @@
-"""The owner's choices for the one-share record of the dataset tests (D249).
+"""The owner's choices for the one-share record of the dataset tests (D254).
 
 `scripts/profile_one_share_decision.py` runs no test unless it is told to refresh, and
 nothing here runs the dataset tests: the profiler is replaced by a function that writes
@@ -13,7 +13,7 @@ refresh places nothing when the profiler fails, writes no record, or writes one 
 files or of more than one share; and that what it does place is the record on file byte
 for byte, the new record byte for byte, and a comparison its own script accepts.
 
-Not held here: that a refresh was ever run on this repository. It was not (D249).
+Not held here: that a refresh was ever run on this repository. It was not (D254).
 """
 
 from __future__ import annotations

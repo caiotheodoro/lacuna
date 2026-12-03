@@ -25,7 +25,7 @@ The records, and the rule each is judged by (none of the rules is this script's)
   one-share      artifacts/dataset_tests/profile_one_share.json: D203's rule. A repeat
                  (D220); a stale one fails nothing and is not asked for. What is done
                  with a stale one is an owner choice, open, with its costs on
-                 docs/PROFILE-ONE-SHARE-DECISION.md (D249).
+                 docs/PROFILE-ONE-SHARE-DECISION.md (D254).
   repeat         artifacts/dataset_tests/repeat.json: what the two records it reads give.
   dry-run        artifacts/dataset_card/dry-run.json (D236): a build of this tree, the
                  card's commit stamp held fixed, is file for file the build recorded.
@@ -368,14 +368,14 @@ RECORDS: dict[str, dict] = {
     },
     "one-share": {
         "when_stale": "nothing fails; whether it is kept as a dated record, made again or "
-        "removed is an owner choice that is open (D249: docs/PROFILE-ONE-SHARE-DECISION.md, "
+        "removed is an owner choice that is open (D254: docs/PROFILE-ONE-SHARE-DECISION.md, "
         "`make dataset-tests-one-share-decision`)",
         "paths": ("artifacts/dataset_tests/profile_one_share.json",),
         "rule": "D203, of the repeat (D220): a stale one fails nothing",
         "reads": profile.INPUTS,
         "refresh": [
             "make dataset-tests-one-share-refresh ONE_SHARE_ARGS=--run   # only if the owner "
-            "chooses a repeat of this tree (D249); refused unless the tree is a clean commit "
+            "chooses a repeat of this tree (D254); refused unless the tree is a clean commit "
             "and the profile is current for it; it writes the record the repeat is read "
             "against from artifacts/dataset_tests/profile.json",
         ],
