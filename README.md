@@ -357,6 +357,12 @@ trail is in `docs/DECISIONS.md` (D44–D54, D61–D73, D92–D95).
   grid is lower in the last place printed; the listing and the records that use it are
   left as they are, for the owner (`docs/TWO-LIST-EXACT-PEAK-AUDIT.md`, D233).
 
+- **What the dataset ships of the later pages on the two-list interval.** Post hoc, no
+  criterion. None of the records behind the items above on that interval ships in the
+  dataset. `docs/DATASET-CAVEATS.md` is generated from six of them, ships in the
+  dataset's `docs/`, and is what the card's sentence on study 5's interval names (D236;
+  `make dataset-card-caveats-check`).
+
 ## Layout
 
 - `src/lacuna/sim.py`: capture-history simulator across the threat ladder
