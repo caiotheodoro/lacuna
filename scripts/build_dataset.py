@@ -597,7 +597,7 @@ NOT_SHIPPED = {
     ),
     "robustness/two-list-profile-peak-audit.json": (
         "an audit of how one of those listings finds the top of the profile, with the "
-        "records built again in memory and compared (D227): post hoc, about records and "
+        "records built again in memory and compared (D234): post hoc, about records and "
         "not about any run, not a result; it reads records that read study 5's analysis, "
         "which is not shipped; in the code repository"
     ),

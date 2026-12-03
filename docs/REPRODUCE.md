@@ -838,7 +838,7 @@ holds the summary and the page's conditional sentences to the rows. The full `--
 not in `make validate`. The listing moves with no seed; the draws are compared within a
 stated slack of covered draws (D169).
 
-## The top of the profile in D183's listing (D227, post hoc)
+## The top of the profile in D183's listing (D234, post hoc)
 
 D222 found D183's listing placing a few tables otherwise than the library, because the
 listing takes the top of the profile from five whole counts, and left open what that means

@@ -112,7 +112,7 @@ two-list-alt-dependence: ## D208's other two-list intervals and a wider cutoff w
 two-list-alt-dependence-check: ## That record made again and compared, every part; the draws within a stated slack. `--check --quick` on the script takes seconds.
 	PYTHONPATH=src uv run python scripts/two_list_alt_dependence.py --check
 
-two-list-profile-peak-audit: ## What D183's listing loses by taking the top of the profile from five whole counts (found by D222): the cause, a corrected listing held to the library, each of the five records built again in memory with it and compared leaf by leaf, and what each choice open to the owner would touch (D227, post hoc). Writes artifacts/robustness/two-list-profile-peak-audit.json and docs/TWO-LIST-PROFILE-PEAK-AUDIT.md; the rebuilt records go to SCRATCH and no record, script or page it is about is edited. Tens of minutes of processor time.
+two-list-profile-peak-audit: ## What D183's listing loses by taking the top of the profile from five whole counts (found by D222): the cause, a corrected listing held to the library, each of the five records built again in memory with it and compared leaf by leaf, and what each choice open to the owner would touch (D234, post hoc). Writes artifacts/robustness/two-list-profile-peak-audit.json and docs/TWO-LIST-PROFILE-PEAK-AUDIT.md; the rebuilt records go to SCRATCH and no record, script or page it is about is edited. Tens of minutes of processor time.
 	PYTHONPATH=src uv run python scripts/two_list_profile_peak_audit.py --scratch $(or $(SCRATCH),/tmp/lacuna-profile-peak-audit)
 
 two-list-profile-peak-audit-check: ## That record made again and compared, every part. `--check --quick` on the script takes seconds.

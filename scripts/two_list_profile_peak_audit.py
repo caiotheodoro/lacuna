@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """D183's listing looks for the top of the profile in five whole counts: what that costs.
 
-Post hoc; D227. Not registered, no criterion, written knowing every result, and no verdict
+Post hoc; D234. Not registered, no criterion, written knowing every result, and no verdict
 depends on it. Nothing registered, sealed or frozen is edited, and neither is any record
 this script is about: `scripts/two_list_exact_coverage.py` (D183) and the four scripts that
 use its listing (D193, D208, D210, D222) are imported and run in memory, never written.
@@ -78,7 +78,7 @@ from lacuna.estimators import bounds, loglinear  # noqa: E402
 OUT = ROOT / "artifacts" / "robustness" / "two-list-profile-peak-audit.json"
 PAGE = ROOT / "docs" / "TWO-LIST-PROFILE-PEAK-AUDIT.md"
 CARD = ROOT / "MEASUREMENT_CARD.json"
-DECISION = "D227"
+DECISION = "D234"
 RECORDS = {
     "D183": ("scripts/two_list_exact_coverage.py", tl),
     "D193": ("scripts/two_list_dependence.py", td),

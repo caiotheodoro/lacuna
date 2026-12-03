@@ -364,7 +364,7 @@ NOT_SHIPPED = {
     "robustness/two-list-alt-intervals.json",
     # The same intervals with the two lists dependent (D222): post hoc, not a result.
     "robustness/two-list-alt-dependence.json",
-    # How D183's listing finds the top of the profile (D227): post hoc, not a result.
+    # How D183's listing finds the top of the profile (D234): post hoc, not a result.
     "robustness/two-list-profile-peak-audit.json",
     # Blocks, bursts and a class both lists lose (D209): post hoc, not a result.
     "robustness/two-list-blocks-mnar.json",

@@ -1,4 +1,4 @@
-"""scripts/two_list_profile_peak_audit.py: the top of the profile in D183's listing (D227)."""
+"""scripts/two_list_profile_peak_audit.py: the top of the profile in D183's listing (D234)."""
 
 from __future__ import annotations
 
@@ -151,7 +151,7 @@ def test_the_record_says_what_the_page_says_it_says(art):
         assert sum(w["leaves_that_differ_by_part_of_the_record"].values()) == w[
             "leaves_moved_past_the_check_tolerance"
         ] + len(w["leaves_that_are_not_numbers_and_differ"])
-    # what D227's entry says in words
+    # what D234's entry says in words
     assert "study5" not in art["what_if"]["D183"]["leaves_that_differ_by_part_of_the_record"]
     assert art["what_if"]["D210"]["would_pass_its_own_check"] is True
     assert art["what_if"]["D222"]["tables_d222_would_then_name"] == 0
@@ -162,7 +162,7 @@ def test_the_record_says_what_the_page_says_it_says(art):
 def test_the_page_adopts_nothing_and_says_whose_it_is():
     text = pa.PAGE.read_text()
     for phrase in (
-        "Post hoc (D227)",
+        "Post hoc (D234)",
         "the owner has not read it",
         "Nothing is adopted.",
         "## What this does not show",
