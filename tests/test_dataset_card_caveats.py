@@ -54,9 +54,13 @@ def _numbers(o) -> set[str]:
 def test_no_figure_on_the_page_is_typed():
     """Every number in the page's prose is a number of a record, or a count of things the
     page itself lists. The table of hashes and the entry numbers are left out."""
-    known = _numbers(caveats.load())
+    known = _numbers(caveats.load()) | _numbers(caveats.load_audits())
     f = caveats.facts(caveats.load())
     known |= {str(len(f["others"])), str(len(caveats.SOURCES)), "0", "1", "5"}
+    # the records the second audit builds again that this page reads, and the rest of them
+    known |= {str(n) for n in range(len(caveats.SOURCES))}
+    # the tolerance of the second audit, printed in full and not as a power of ten
+    known |= {f"{caveats.load_audits()['D234']['check_tolerance']:.6f}"}
     prose = caveats.PAGE.read_text().split("## The records")[0]
     prose = re.sub(r"\bD\d+\b|`[^`]*`|\bs[0-9]\b", " ", prose)
     typed = [
@@ -94,13 +98,79 @@ def test_a_record_that_changes_its_answer_stops_the_page(entry, path, value):
         caveats.facts(rec)
 
 
+def _seen() -> dict:
+    return {d: caveats._Seen(r) for d, r in caveats.load().items()}
+
+
+def test_the_page_reports_the_two_audits_of_the_listing_and_what_it_reads_does_not_move():
+    """D233 and D234 audit the listing four of the six records use. The page says what
+    they found from their records, names both by hash, and says that the parts it reads
+    hold no leaf the second audit found to move: the parts are those `facts` read."""
+    text = caveats.PAGE.read_text()
+    for entry, (name, doc) in caveats.AUDITS.items():
+        assert entry in text and f"`artifacts/robustness/{name}`" in text and doc in text
+    for sha in caveats.hashes(sources=caveats.AUDITS).values():
+        assert sha in text
+    rec = _seen()
+    caveats.facts(rec)
+    audits = caveats.load_audits()
+    au = caveats.audit_facts(rec, audits, caveats.hashes())
+    assert set(au["what_if"]) == {"D183", "D193", "D208", "D222"}
+    for d, parts in au["read"].items():
+        assert parts and not set(parts) & set(
+            audits["D234"]["what_if"][d]["leaves_that_differ_by_part_of_the_record"]
+        )
+        assert all(f"`{k}`" in text for k in parts)
+    assert "Every coverage that moves, moves down." in text
+    assert "The\nrecords are not written again: that choice is the owner's and is open" in text
+
+
+AUDIT_MUTATIONS = [
+    ("D233", ("totals", "figures_the_library_puts_higher"), 1),
+    ("D234", ("what_if", "D208", "coverage_leaves_that_rise"), 1),
+    (
+        "D234",
+        ("what_if", "D183", "leaves_that_differ_by_part_of_the_record"),
+        {"grid": 1, "sim_anchor_summary": 1},
+    ),
+    ("D234", ("pinned", "artifacts/robustness/two-list-dependence.json"), "0" * 64),
+]
+
+
+@pytest.mark.parametrize(
+    "entry,path,value", AUDIT_MUTATIONS, ids=[f"{m[0]}-{m[1][-1]}" for m in AUDIT_MUTATIONS]
+)
+def test_an_audit_that_changes_its_answer_stops_the_page(entry, path, value):
+    rec = _seen()
+    caveats.facts(rec)
+    audits = copy.deepcopy(caveats.load_audits())
+    node = audits[entry]
+    for key in path[:-1]:
+        node = node[key]
+    assert node[path[-1]] != value
+    node[path[-1]] = value
+    with pytest.raises(caveats.CaveatError):
+        caveats.audit_facts(rec, audits, caveats.hashes())
+
+
 def test_a_changed_figure_changes_the_page(tmp_path):
-    for name, _ in caveats.SOURCES.values():
+    for name, _ in list(caveats.SOURCES.values()) + list(caveats.AUDITS.values()):
         (tmp_path / name).write_bytes((caveats.ROBUSTNESS / name).read_bytes())
     p = tmp_path / caveats.SOURCES["D222"][0]
     rec = json.loads(p.read_text())
     rec["summary"]["below_nominal"]["hyper_midp"] += 1
     rec["summary"]["loses_to_union_bound"]["hyper_midp"] += 1
+    p.write_text(json.dumps(rec))
+    # D234 pins that record by hash: once it is another file the audit is not of it, and
+    # the page is not written with the audit's words standing
+    with pytest.raises(caveats.CaveatError, match="D234 audits the record"):
+        caveats.page(tmp_path)
+    p.write_bytes((caveats.ROBUSTNESS / p.name).read_bytes())
+    assert caveats.page(tmp_path) == caveats.PAGE.read_text()
+    # a record no audit pins: a changed figure is a changed page
+    p = tmp_path / caveats.SOURCES["D223"][0]
+    rec = json.loads(p.read_text())
+    rec["record"]["dispersion_by_condition"]["s0"]["runs"] += 1
     p.write_text(json.dumps(rec))
     assert caveats.page(tmp_path) != caveats.PAGE.read_text()
 

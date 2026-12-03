@@ -19,6 +19,11 @@ only if the record says so: `page` raises `CaveatError` otherwise, so a record t
 changes its answer fails the build of the page instead of leaving words that no longer
 hold. The page lists the sha256 of each record it was made from.
 
+Two later records audit the listing four of the six are built on (D233, D234). The page
+says what they found, and that the parts of the records it reads hold no leaf the second
+audit found to move past the records' tolerance: which parts it reads is recorded as it
+reads them (`_Seen`), not typed, and the sentence is written only if that holds.
+
 Post hoc. Nothing is computed that the records do not hold, no estimator is run, no
 verdict, table or row changes. Runs no model and reads no network.
 """
@@ -44,6 +49,12 @@ SOURCES = {
     "D222": ("two-list-alt-dependence.json", "TWO-LIST-ALT-DEPENDENCE.md"),
     "D223": ("study5-dispersion-law.json", "STUDY5-DISPERSION-LAW.md"),
 }
+# Two audits of the listing behind D183, D193, D208 and D222, made after the page was
+# (D233, D234). The page reports them and quotes no figure the records below do not hold.
+AUDITS = {
+    "D233": ("two-list-exact-peak-audit.json", "TWO-LIST-EXACT-PEAK-AUDIT.md"),
+    "D234": ("two-list-profile-peak-audit.json", "TWO-LIST-PROFILE-PEAK-AUDIT.md"),
+}
 # The sentence of the card that sends a reader here, held by tests/test_framing_surfaces.py
 # and tests/test_dataset_card_caveats.py to the builder's source.
 CARD_SENTENCE = (
@@ -62,14 +73,68 @@ def _need(said: bool, what: str) -> None:
         raise CaveatError(f"the records no longer say that {what}; the page's words must change")
 
 
+class _Seen(dict):
+    """A record that keeps which of its top-level parts were read."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.read: set[str] = set()
+
+    def __getitem__(self, key):
+        self.read.add(key)
+        return super().__getitem__(key)
+
+
 def load(folder: Path = ROBUSTNESS) -> dict[str, dict]:
     return {d: json.loads((folder / name).read_text()) for d, (name, _) in SOURCES.items()}
 
 
-def hashes(folder: Path = ROBUSTNESS) -> dict[str, str]:
+def load_audits(folder: Path = ROBUSTNESS) -> dict[str, dict]:
+    return {d: json.loads((folder / name).read_text()) for d, (name, _) in AUDITS.items()}
+
+
+def hashes(folder: Path = ROBUSTNESS, sources: dict | None = None) -> dict[str, str]:
     return {
         name: hashlib.sha256((folder / name).read_bytes()).hexdigest()
-        for name, _ in SOURCES.values()
+        for name, _ in (SOURCES if sources is None else sources).values()
+    }
+
+
+def audit_facts(rec: dict[str, dict], audits: dict[str, dict], digest: dict[str, str]) -> dict:
+    """What the page says of the two audits. `rec` is read through `_Seen` first, by
+    `facts`, so that the parts of each record the page reads are known here."""
+    d233, d234 = audits["D233"], audits["D234"]
+    for name, _ in SOURCES.values():
+        for d, audit in audits.items():
+            pinned = audit["pinned"].get(f"artifacts/robustness/{name}")
+            _need(
+                pinned is None or pinned == digest[name],
+                f"{d} audits the record this page reads ({name})",
+            )
+    totals = d233["totals"]
+    _need(totals["figures_the_library_puts_higher"] == 0, "the library puts no figure higher")
+    _need(
+        totals["verdicts_where_the_library_and_the_closed_form_differ"] == 0,
+        "the library and the closed form agree on every verdict D233 asked",
+    )
+    what_if = {d: w for d, w in d234["what_if"].items() if d in rec}
+    _need(len(what_if) >= 1, "D234 builds again a record this page reads")
+    _need(
+        all(w["coverage_leaves_that_rise"] == 0 for w in d234["what_if"].values()),
+        "no coverage rises with the listing corrected",
+    )
+    for d, w in what_if.items():
+        _need(isinstance(rec[d], _Seen), "the parts read of each record are kept")
+        moved = set(w["leaves_that_differ_by_part_of_the_record"])
+        _need(
+            not moved & rec[d].read,
+            f"the parts of {d} this page reads hold no leaf that moves past the tolerance",
+        )
+    return {
+        "totals": totals,
+        "what_if": what_if,
+        "tolerance": d234["check_tolerance"],
+        "read": {d: sorted(rec[d].read) for d in what_if},
     }
 
 
@@ -184,7 +249,21 @@ def facts(rec: dict[str, dict]) -> dict:
 
 
 def page(folder: Path = ROBUSTNESS) -> str:
-    f = facts(load(folder))
+    rec = {d: _Seen(r) for d, r in load(folder).items()}
+    f = facts(rec)
+    au = audit_facts(rec, load_audits(folder), hashes(folder))
+    t233 = au["totals"]
+    moved = "; ".join(
+        f"{d} {w['leaves_moved_past_the_check_tolerance']} of {w['leaves']}"
+        for d, w in au["what_if"].items()
+    )
+    read = "; ".join(f"{d} {', '.join(f'`{k}`' for k in ks)}" for d, ks in au["read"].items())
+    audit_rows = "\n".join(
+        f"| {d} | `artifacts/robustness/{name}` | `docs/{doc}` | `{sha}` |"
+        for (d, (name, doc)), sha in zip(
+            AUDITS.items(), hashes(folder, AUDITS).values(), strict=True
+        )
+    )
     a, r193, fl193 = f["anchor"], f["d193"]["record"], f["floor193"]
     s208, s222, fl209 = f["s208"], f["s222"], f["floor209"]
     seen, by, stat, law = f["seen"], f["by"], f["stat"], f["law"]
@@ -200,8 +279,8 @@ def page(folder: Path = ROBUSTNESS) -> str:
 # Study 5's interval: what later records say of it (post hoc)
 
 Generated by `scripts/dataset_card_caveats.py` of the code repository from the six records
-listed at the end; do not edit. `make dataset-card-caveats-check` there makes it again and
-compares.
+and the two audits of them listed at the end; do not edit.
+`make dataset-card-caveats-check` there makes it again and compares.
 
 Post hoc: none of this was registered, none has a criterion, and all of it was written
 knowing study 5's results. No verdict, table, estimator or row of this dataset is changed by
@@ -279,6 +358,25 @@ should have. It is not about `s2`, whose runs the rebuilt plan does not match. W
 burst or a small dependence between the lists is the truth is not identified, and nothing in
 it can be computed by an audit, which has neither the true count nor the lost actions.
 
+## The listing behind {len(au["what_if"])} of these records, audited (D233, D234)
+
+D183 lists every table by a closed form that takes the top of the profile from a few whole
+counts around the estimate, and {len(au["what_if"]) - 1} of the other records here use that
+listing. Two later audits hold it to the library's own interval. Over the {t233["worlds"]}
+worlds D183 lists ({t233["figures"]} coverage figures), the library puts
+{t233["figures_the_library_puts_lower_at_six_places"]} lower at six places and
+{t233["figures_the_library_puts_higher"]} higher; {t233["figures_moved_at_four_places"]} differ
+at four places and the largest difference is {t233["largest_move"]}. With the listing
+corrected and each record built again in memory, the leaves that move past the records'
+tolerance of {au["tolerance"]:.6f}:
+{moved}.
+Every coverage that moves, moves down. The parts of those records this page reads
+({read})
+hold no leaf that moves past that tolerance. The
+records are not written again: that choice is the owner's and is open, and until it is made
+D183's own page in the code repository prints, in the cells the audit lists, a coverage
+slightly above the library's.
+
 ## What a reader of the rows should take from it
 
 - `union_bound` is the floor: it covered every scored run and every world listed above, and
@@ -293,6 +391,12 @@ it can be computed by an audit, which has neither the true count nor the lost ac
 | entry | record (code repository) | its page there | sha256 of the record |
 |---|---|---|---|
 {rows}
+
+The audits, which are not in the dataset either:
+
+| entry | record (code repository) | its page there | sha256 of the record |
+|---|---|---|---|
+{audit_rows}
 """
 
 
@@ -309,7 +413,7 @@ def main(argv: list[str] | None = None) -> int:
         if not PAGE.is_file() or PAGE.read_text() != text:
             print(f"FAIL: {PAGE.relative_to(ROOT)} is not what the records give; rewrite it")
             return 1
-        print(f"PASS: {PAGE.relative_to(ROOT)} is what the six records give")
+        print(f"PASS: {PAGE.relative_to(ROOT)} is what the records give")
         return 0
     PAGE.write_text(text)
     print(f"wrote {PAGE.relative_to(ROOT)} ({len(text.split())} words)")
