@@ -771,9 +771,12 @@ def say_report(report: dict, say: Callable[[str], None] = print) -> None:
                 say(f"  {key.replace('_', ' ')}: {t[key]}")
         if q == "predict" and t["failing_at_both"]:
             say(
-                f"  {len(t['failing_at_both'])} fail at both and are not judged by this: "
-                "at a commit that is not a holder the holder's own tests fail"
+                f"  {len(t['failing_at_both'])} fail at both and are not judged by this "
+                "(at a commit that is not a holder the holder's own tests do; any other is "
+                "the commit's or this machine's to answer for):"
             )
+            for name in t["failing_at_both"]:
+                say(f"    {name}")
         key = "failing" if q == "sweep" else "pass_at_the_commit_and_fail_at_the_made_up_holder"
         for f in t[key]:
             say(f"  STALE {f['test']}")

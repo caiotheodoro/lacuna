@@ -897,6 +897,37 @@ def test_at_the_commit_of_the_finding_the_first_made_up_holder_was_no_holder_and
     assert rh.release_commit(clone, made) == work and rh.holders_of(clone, made) == [made]
 
 
+@pytest.mark.parametrize(("work", "holder"), REAL, ids=[h for _, h in REAL])
+def test_at_a_real_holder_nothing_is_named_and_the_made_up_holder_is_a_holder_of_the_same_commit(
+    work, holder, tmp_path, monkeypatch
+):
+    """The negative control at the holders that were sent: their records are about the
+    commit they release already, so only the times move, and the made-up holder on top is
+    a second holder of that commit by the checks that build nothing. In a clone made
+    here; no test is run at either commit."""
+    shallow = _git(ROOT, "rev-parse", "--is-shallow-repository") == "true"
+    if shallow or not (_has(work) and _has(holder)):
+        pytest.skip(f"this clone does not hold the history of {holder}")
+    for name in ("GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"):
+        monkeypatch.setenv(name, "t")
+    for name in ("GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"):
+        monkeypatch.setenv(name, "t@example.invalid")
+    clone = tmp_path / "clone"
+    _git(tmp_path, "clone", "-q", "--shared", "--no-checkout", str(ROOT), str(clone))
+    at = _git(clone, "rev-parse", holder)
+    plan = pv.made_up(clone, at)
+    assert plan["release"] == work
+    assert plan["report"]["made_up_holder"] == {"releases": work, "named_anew": [], "built": False}
+    # What it holds is the real holder's records with the run's own times moved.
+    shifted, _ = pv.synthetic_records(pv.records_at(clone, at))
+    assert plan["records"] == shifted
+    _git(clone, "checkout", "-q", "--detach", at)
+    made = pv.commit_synthetic(clone, plan["records"])
+    assert pv.made_up_problems(clone, work) == []
+    assert rh.release_commit(clone, made) == work
+    assert rh.holders_of(clone, made) == [made, at]
+
+
 def test_the_holders_own_tests_are_among_the_tests_that_can_read_the_records():
     files = pv.record_tests(ROOT)
     assert set(rh.RECORD_TESTS) <= set(files)
