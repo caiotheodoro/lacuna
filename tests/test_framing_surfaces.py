@@ -382,6 +382,61 @@ def test_a_surface_that_overstates_the_account_would_fail():
     assert not _no_figure(item + " In 277 of the runs.", "D223")
 
 
+# --- D233 is later again: the generated block's figures are a listing's ------------------
+# The branch wrote one README item for D222, D223 and its own audit, and one line of
+# llms.txt for the three pages. D228's items above already say the first two, each clause
+# held to its artifact, so the integration kept of the branch's item the clause on the
+# audit, as an item of its own, and of its test the part that holds that clause.
+
+PEAK_AUDIT_PAGE = "docs/TWO-LIST-EXACT-PEAK-AUDIT.md"
+ROBUSTNESS = ROOT / "artifacts" / "robustness"
+
+
+def test_the_readme_says_the_generated_block_is_a_listing_and_how_it_sits_to_the_library():
+    """The generated block on D183 prints a listing's figures as found with nothing
+    simulated, where D222 had found the listing and the library apart on four tables
+    (D233)."""
+    readme = (ROOT / "README.md").read_text()
+    item = _bullet(readme, "- **The figures of the generated block above are a listing's.**")
+    assert "Post hoc, no criterion" in item and "no estimator, table or verdict changes" in item
+    assert f"`{PEAK_AUDIT_PAGE}`, D233)" in item and (ROOT / PEAK_AUDIT_PAGE).exists()
+    # words alone: the figures are the page's
+    bare = re.sub(r"D2\d\d", "", item)
+    assert re.findall(r"\d+\.\d+|\b\d{2,}\b", bare) == []
+    # it is below the block it reads and below D228's items
+    assert readme.index("<!-- two-list-exact:begin") < readme.index(item[:40])
+    assert readme.index("- **Why the dispersion is above one in every scored run") < readme.index(
+        item[:40]
+    )
+    # no figure higher, no count of the block changes, study 5's do not move, the grid's
+    # lowest is lower at the four places the block prints
+    audit = json.loads((ROBUSTNESS / "two-list-exact-peak-audit.json").read_text())
+    assert audit["totals"]["figures_the_library_puts_higher"] == 0
+    for part in ("curve", "grid"):
+        for s in audit[part]["summary"].values():
+            for k in ("below_nominal", "below_the_bar"):
+                assert s["listed"][k] == s["corrected"][k]
+    for r in audit["study5"]:
+        for e in ("ll_sa_hom", "anchor_g1"):
+            assert e not in r or r[e]["coverage"] == r[e]["listed_coverage"]
+    g = audit["grid"]["summary"]["anchor_g1"]
+    assert round(g["corrected"]["min"], 4) < round(g["listed"]["min"], 4)
+    assert f"{g['listed']['min']:.4f}" in readme  # the figure the block prints is the listing's
+    # the block is the surface script's and is not edited by hand: its own check holds it
+    assert "<!-- two-list-exact:begin" in readme
+
+
+def test_llms_txt_names_the_audit_of_the_listing():
+    text = (ROOT / "llms.txt").read_text()
+    item = _bullet(text, "- [docs/TWO-LIST-EXACT-PEAK-AUDIT.md]")
+    assert f"]({PEAK_AUDIT_PAGE})" in item and (ROOT / PEAK_AUDIT_PAGE).exists()
+    assert "none of them too low" in item and "for the owner" in item
+    assert re.findall(r"\d+\.\d+|\b\d{2,}\b", item) == []
+    assert "The paper does not say it." in item
+    tex = (ROOT / "paper" / "lacuna-v1.tex").read_text()
+    assert "D233" not in tex and Path(PEAK_AUDIT_PAGE).name not in tex
+
+
 # --- a table a reader sees is a table ----------------------------------------------------
 
 

@@ -157,8 +157,12 @@ def test_the_tables_are_what_the_library_is_given(confirm, pools):
 def test_the_law_and_the_ladder_say_what_the_page_says(art):
     law, lad = art["law"], art["ladder"]
     s, d = law["statistic"], law["dispersion"]
-    assert s["largest_gap_between_the_listing_and_the_identity"] < 1e-5
-    assert s["largest_absolute_mean_over_starts"] < 1e-5
+    # Each is taken before rounding (D233): two figures rounded to six places differ by 0
+    # or a millionth, and the page printed that 0 as the gap. Neither is 0 on a machine.
+    assert 0 < s["largest_gap_between_the_listing_and_the_identity"] < dl.RAW_CEILING
+    assert 0 < s["largest_absolute_mean_over_starts"] < dl.RAW_CEILING
+    worst = max(x["gap_between_the_listing_and_the_identity"] for x in art["law"]["per_run"])
+    assert s["largest_gap_between_the_listing_and_the_identity"] == worst
     assert abs(s["recorded_less_expected_in_standard_deviations"]) < 2
     assert d["starts_with_dispersion_above_1"] / d["starts"] > 0.99
     one, burst = lad["one_action_at_a_time"], lad["one_burst"]

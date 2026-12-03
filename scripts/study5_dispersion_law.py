@@ -98,6 +98,10 @@ PLACINGS = ("access_before_spans_after", "spans_before_access_after", "scattered
 # The closer to the recorded dispersions at the recorded start; chosen on seeing all three.
 LAW_PLACING = PLACINGS[1]
 CHECK_TOL = 2e-6
+# Two figures of part 4 kept unrounded, to two significant digits: each is a rounding
+# error of the machine's arithmetic, and `_close` compares them as sizes, not as values.
+RAW = ("gap_between_the_listing_and_the_identity", "absolute_mean")
+RAW_CEILING = 1e-9
 SPANS, ACCESS, ENV = 1, 2, 4  # a cell of a table is the sum of the logs that hold the action
 
 
@@ -265,6 +269,12 @@ def circular_law(shown: np.ndarray, length: int) -> dict:
         "mean_square": float((t**2).mean()),
         "mean_square_by_the_identity": (n - 1) / (n - length) * (1 + 2 * weighted),
         "variance_of_the_square": float((t**2).var()),
+        # Taken before anything is rounded (D233): the gap between two figures each
+        # rounded to six places is 0 or a millionth and says nothing of the identity.
+        "gap_between_the_listing_and_the_identity": abs(
+            float((t**2).mean()) - (n - 1) / (n - length) * (1 + 2 * weighted)
+        ),
+        "absolute_mean": abs(float(t.mean())),
         "weighted_autocorrelation": weighted,
         "rho_1": rho[0] if rho else None,
     }
@@ -478,7 +488,8 @@ def law_part(confirm: dict, pl: dict[str, Plan], progress=None) -> dict:
             "run": r["run"],
             "actions": p.n,
             "burst": c["both"],
-            **{k: (None if v is None else _r(v, 6)) for k, v in law.items()},
+            **{k: (None if v is None else _r(v, 6)) for k, v in law.items() if k not in RAW},
+            **{k: float(f"{law[k]:.1e}") for k in RAW},
             "starts": p.n,
             "starts_with_dispersion_above_1": int((phis > 1).sum()),
             "dispersion_median_over_starts": _r(np.median(phis), 6),
@@ -490,7 +501,6 @@ def law_part(confirm: dict, pl: dict[str, Plan], progress=None) -> dict:
         if progress and (i + 1) % 50 == 0:
             progress(f"law: {i + 1} of {len(runs)} runs")
     ms = np.array([x["mean_square"] for x in per])
-    ident = np.array([x["mean_square_by_the_identity"] for x in per])
     var = np.array([x["variance_of_the_square"] for x in per])
     rec_t = np.array([x["recorded_statistic"] for x in per], dtype=float)
     have = ~np.isnan(rec_t)
@@ -506,8 +516,10 @@ def law_part(confirm: dict, pl: dict[str, Plan], progress=None) -> dict:
         "placing_of_the_actions_one_log_lost": LAW_PLACING,
         "runs": len(per),
         "statistic": {
-            "largest_gap_between_the_listing_and_the_identity": float(np.abs(ms - ident).max()),
-            "largest_absolute_mean_over_starts": float(max(abs(x["mean"]) for x in per)),
+            "largest_gap_between_the_listing_and_the_identity": max(
+                x["gap_between_the_listing_and_the_identity"] for x in per
+            ),
+            "largest_absolute_mean_over_starts": max(x["absolute_mean"] for x in per),
             "mean_square_over_starts_quartiles": _quartiles(ms),
             "runs_whose_mean_square_over_starts_is_above_1": int((ms > 1).sum()),
             "weighted_autocorrelation_quartiles": _quartiles(
