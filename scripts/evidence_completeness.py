@@ -24,7 +24,12 @@ of those apart, from the records, as CLAIMS: a name, true or false, and the reas
                        record is committed after the commit it names, so the commit of
                        evidence lies between the two (D202). It can be true of a record
                        kept outside the tree, and the claim is here to say that it is
-                       not what the tree holds.
+                       not what the tree holds. A record in the tree that reads as of
+                       the whole content is not a stronger record: no run of a commit
+                       can have written a file of that commit, and a record that names
+                       its commit by a few characters can be made to read so. It is
+                       named, and the claim is false (D230;
+                       scripts/evidence_out_of_tree.py reads a report kept outside).
   clone-dataset-step   a report of a clone that holds and passed ran `dataset`.
   dataset-dry-run      the holder's own rehearsal (artifacts/release/rehearsal.json) holds
                        a dry run of the publisher that would upload, of the commit the
@@ -110,7 +115,8 @@ NEXT = {
     "exact": "not to be had in the tree (D202). Out of the tree: at the last holder, "
     "`uv run python scripts/fresh_clone_repro.py --lanes "
     "--report FILE` with FILE outside the clone, and the report named, with its SHA-256, "
-    "in the integration's own report",
+    "in the integration's own report; `make evidence-out-of-tree FILES=FILE` reads it and "
+    "writes that receipt (D230)",
     "clone-dataset-step": "at the first holder, `make release-evidence-run "
     "KIND=repro-fresh RELEASE_EVIDENCE_ARGS=--with-dataset` in place of the run without "
     "it (the dataset group needs the network)",
@@ -122,7 +128,8 @@ NEXT = {
     "(`uv run python scripts/fresh_clone_repro.py --ref <first holder> --lanes --report "
     "tests/fixtures/repro/fresh_clone_<name>_<short>.json`), in the same commit of "
     "evidence; `collect` copies one attempt of a kind and names the others, so the "
-    "second file is added by hand and registered like the first",
+    "second file is added by hand and registered like the first; a report kept outside "
+    "the tree is read with the records by `make evidence-out-of-tree` (D230)",
 }
 
 
@@ -330,6 +337,10 @@ def report(repo: Path = ROOT, ref: str = "HEAD") -> dict:
         h for h in hosted if h["holds"] and h["class"] in WHOLE and h["conclusion"] == "success"
     ]
     not_whole = [k for k, v in kinds.items() if v["strongest_class"] not in WHOLE]
+    # A record in the tree of a commit cannot be of that commit's whole content (D230).
+    impossible = sorted(
+        p for v in kinds.values() if v["strongest_class"] in WHOLE for p in v["strongest"]
+    )
     once = [k for k, v in kinds.items() if v["attempts_in_strongest_class"] < 2]
     claims = {
         "held": (
@@ -343,8 +354,11 @@ def report(repo: Path = ROOT, ref: str = "HEAD") -> dict:
             ),
         ),
         "exact": (
-            status["ok"] and not not_whole,
-            f"not of the whole content: {', '.join(not_whole)}"
+            status["ok"] and not not_whole and not impossible,
+            "a record in the tree reads as of the whole content of the commit that holds "
+            f"it, which no run of that commit can have written: {', '.join(impossible)}"
+            if impossible
+            else f"not of the whole content: {', '.join(not_whole)}"
             if not_whole
             else "every kind's strongest record is of the whole content",
         ),
@@ -382,6 +396,7 @@ def report(repo: Path = ROOT, ref: str = "HEAD") -> dict:
         "is_holder": status["is_holder"],
         "releases": status["releases"],
         "kinds": kinds,
+        "impossible_in_tree": impossible,
         "hosted": hosted,
         "hosted_of_this_content": [h["path"] for h in whole_hosted],
         "rehearsal_dry_run": dry,
