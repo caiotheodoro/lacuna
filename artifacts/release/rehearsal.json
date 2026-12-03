@@ -2,11 +2,11 @@
  "about": "Written by scripts/release_rehearsal.py for the commit below, which is the one artifacts/release/manifest.json names. Nothing was uploaded and no command under `commands` was run. Each lookup of a public state has its time.",
  "commands": {
   "archives": {
-   "lacuna-01c337f0347c-artifacts-open.tar.gz": "ba657da5521b25d6909787b4b39a44781a0ec2713be4867e30a7cb979078ad9e",
-   "lacuna-01c337f0347c-artifacts.tar.gz": "b1de5037c1303e36a6d434ca7daf41589dfb2259b93b2bcf209bd5c0538a52fa",
-   "lacuna-01c337f0347c-paper-source.tar.gz": "f2c8225d234ee87bf8bb57fc3d519bde51e3e3b2ce863dd45abb7d5cf147dfe6",
-   "lacuna-01c337f0347c-registrations.tar.gz": "938c036f3f61c876b4ce1873359dc2f783b0ab48d3a2a948fa3864908fb4f23e",
-   "lacuna-01c337f0347c-source.tar.gz": "aa4c08d0baae039725a835ff6ff4a61243c938776aa51fc72f1cecdf5f687de0"
+   "lacuna-5afce75c1bb0-artifacts-open.tar.gz": "b453c991516fb881e6cf65a636ae574c6298d290fa72733df69a607015537ff7",
+   "lacuna-5afce75c1bb0-artifacts.tar.gz": "281c401efbb138c63874f3e55e9879aabea7c0193929865f49b7cdbede9dac60",
+   "lacuna-5afce75c1bb0-paper-source.tar.gz": "bbc073ef4296ae6198d13eeca574f90e652dc8c1ef0c76541cf55c28f56ab9c4",
+   "lacuna-5afce75c1bb0-registrations.tar.gz": "83ae94dbce9391f9fd2bde5993875bc3434caf550afe5b4c72ed0f4046e724da",
+   "lacuna-5afce75c1bb0-source.tar.gz": "1c481024e8bfc37a360b3bbe86a07a399d64f14cb52897d1e3a0b4385258fafb"
   },
   "check_at_the_holder": [
    "git checkout --detach <holder>",
@@ -15,46 +15,46 @@
    "make release-rehearsal-check"
   ],
   "check_at_the_release_commit": [
-   "git checkout --detach 01c337f0347c658fcbaba4b5e2eeeee3e0ad8d67",
+   "git checkout --detach 5afce75c1bb0a3cad73b74d0795c59784ebae38a",
    "make release-bundle",
    "(cd release && sha256sum -c SHA256SUMS)",
-   "echo \"7cccee7b1f96008947ecd70933f4b79ddf09bb0d9a400d9f9bce3ff6ee0a03b0  release/SHA256SUMS\" | sha256sum -c",
+   "echo \"3369b04db090877de9110cc24e8a32954d4e942552e165c4e45a7d1bd46aaada  release/SHA256SUMS\" | sha256sum -c",
    "make dataset",
    "git show <holder>:artifacts/release/manifest.json > release/manifest.json",
-   "echo \"1336541c53361411d40e2a1662ec7e3603adf4baff9f716420a8e813ef90d23f  release/manifest.json\" | sha256sum -c",
+   "echo \"3856994857d1ee4d47bbc23b8bbf6fd40ab28d387af6c3c1b0fc1126032b9127  release/manifest.json\" | sha256sum -c",
    "uv run python scripts/release_rehearsal.py --built release/manifest.json"
   ],
-  "commit12": "01c337f0347c",
+  "commit12": "5afce75c1bb0",
   "dataset": [
    "uv run --group dataset hf repos tag create caiotheodoro/lacuna-capture-histories <tag-of-current-state> --repo-type dataset",
    "uv run --group dataset python scripts/publish_dataset.py --yes-upload --public"
   ],
   "dataset_current_state_is_the_tagged_revision": true,
-  "dataset_digest": "e08924f5d2aeddb09260a3badcbd69183543e075d9b3b7816c7e8d05aeff9486",
+  "dataset_digest": "e4c13c081985dbe9a1d39db48cb891e168911ef3277aa0ff08a5d04db7c7b1be",
   "dataset_files_to_delete_by_hand": [],
   "github_release": [
-   "git tag -s <tag> 01c337f0347c658fcbaba4b5e2eeeee3e0ad8d67",
+   "git tag -s <tag> 5afce75c1bb0a3cad73b74d0795c59784ebae38a",
    "git push origin <tag>",
-   "gh release create <tag> release/lacuna-01c337f0347c-artifacts-open.tar.gz release/lacuna-01c337f0347c-artifacts.tar.gz release/lacuna-01c337f0347c-paper-source.tar.gz release/lacuna-01c337f0347c-registrations.tar.gz release/lacuna-01c337f0347c-source.tar.gz release/SHA256SUMS release/RELEASE-INDEX.json release/manifest.json --notes-file release/RELEASE-INDEX.md --verify-tag"
+   "gh release create <tag> release/lacuna-5afce75c1bb0-artifacts-open.tar.gz release/lacuna-5afce75c1bb0-artifacts.tar.gz release/lacuna-5afce75c1bb0-paper-source.tar.gz release/lacuna-5afce75c1bb0-registrations.tar.gz release/lacuna-5afce75c1bb0-source.tar.gz release/SHA256SUMS release/RELEASE-INDEX.json release/manifest.json --notes-file release/RELEASE-INDEX.md --verify-tag"
   ],
   "login": [
    "uv run --group dataset hf auth login",
    "gh auth login"
   ],
-  "manifest_sha256": "1336541c53361411d40e2a1662ec7e3603adf4baff9f716420a8e813ef90d23f",
+  "manifest_sha256": "3856994857d1ee4d47bbc23b8bbf6fd40ab28d387af6c3c1b0fc1126032b9127",
   "note": "Not run. <tag> is the owner's choice of name for the release and <holder> is the commit that holds this file, which the file cannot name; every other word is the release commit's. The records are checked at the holder; the build, the dataset and the upload are the release commit's, from a clean checkout of it.",
-  "open_archive_to_hub": "release/lacuna-01c337f0347c-artifacts-open.tar.gz",
-  "sha256sums": "7cccee7b1f96008947ecd70933f4b79ddf09bb0d9a400d9f9bce3ff6ee0a03b0"
+  "open_archive_to_hub": "release/lacuna-5afce75c1bb0-artifacts-open.tar.gz",
+  "sha256sums": "3369b04db090877de9110cc24e8a32954d4e942552e165c4e45a7d1bd46aaada"
  },
- "commit": "01c337f0347c658fcbaba4b5e2eeeee3e0ad8d67",
+ "commit": "5afce75c1bb0a3cad73b74d0795c59784ebae38a",
  "credentials_present": {
   "github": true,
   "hub": false
  },
  "dry_run": {
-  "built_digest": "e08924f5d2aeddb09260a3badcbd69183543e075d9b3b7816c7e8d05aeff9486",
+  "built_digest": "e4c13c081985dbe9a1d39db48cb891e168911ef3277aa0ff08a5d04db7c7b1be",
   "built_files": 78,
-  "card": "card built from lacuna commit 01c337f; HEAD is 01c337f",
+  "card": "card built from lacuna commit 5afce75; HEAD is 5afce75",
   "command": "scripts/build_dataset.py && scripts/publish_dataset.py --dry-run, in a clean worktree of the commit",
   "exit_code": 0,
   "last_line": "Dry run. Nothing uploaded, no repo created on the Hub. Target: caiotheodoro/lacuna-capture-histories.",
@@ -171,7 +171,7 @@
    "[PASS]  run s4-qwen-bypass              24 rows, N=1129, confirmatory (study 4, separately pre-registered), tickets 30",
    "[PASS]  supplement                      3 rows match confirm-plus-supp's composition [('confirm-supp', 7022), ('diag-7009', 7009), ('diag-batch', 7012)]; N 121, pool N 949",
    "[PASS]  config contents                 each file holds its config",
-   "[PASS]  results                         42 shipped byte for byte; 140 placed, not shipped",
+   "[PASS]  results                         42 shipped byte for byte; 141 placed, not shipped",
    "[PASS]  docs and environment            docs match; every pre-registration at its pinned text and freeze; prompts and tools match the code for backoffice, backoffice_bypass, infra",
    "[PASS]  spend agrees                    receipts and derived.json: total 11.47, study 11.18, diagnostic 0.29",
    "[PASS]  bypass study                    1098/1283 bypassed in bypass, share 0.8558; flags, records, verdict accounting and episode hashes agree",
@@ -179,7 +179,7 @@
    "[PASS]  s5-runs rows                    420 rows equal the plan and the analysis, in the plan's order; 34 set aside carry kinds of reason and nothing measured; every table is in the documented cell order",
    "[PASS]  study 5                         300 planned s1 runs, 277 in the test, 269 covered by ll_sa_hom, 23 set aside: the rows reproduce every verdict count; plan at a77f6ec, tag prereg-study5, seal of 420 runs",
    "[PASS]  card metadata                   21 configs, hub keys only, front door in order, 5650 words",
-   "[PASS]  card regenerates                README.md is exactly card() of the shipped files; stamp 01c337f is HEAD",
+   "[PASS]  card regenerates                README.md is exactly card() of the shipped files; stamp 5afce75 is HEAD",
    "[PASS]  headline figures                58 labelled figures match the shipped results",
    "[PASS]  loss_sim helper                 the repo's file, stdlib only; snippet prints the card's 3 lines and its 0.5 line agrees with an independent draw (64 unseen)",
    "[PASS]  datasets loads every config     confirm=21, supplement=3, scripted-l0=200, pilot-l0=20, long-30=15, long-60=10, long-120=5, narr-30=10, transfer=23, transfer-scripted=3, transfer-scripted-24=24, bypass=24, bypass-l1=12, bypass-scripted-10=24, bypass-scripted-30=24, s4-neutral=23, s4-l2=23, s4-qwen-backoffice=24, s4-qwen-bypass=24, runs=19, s5-runs=420; schema as pinned"
@@ -237,6 +237,7 @@
    "hillclimb/w12/lacuna-release-holder-prevalidate-harness": "dd6ea66315328f2adef3fe54417623eb4aee2b57",
    "hillclimb/w12/lacuna-rig-current-holder-evidence-infrastructure": "0a55bd3e16506b269c97300b99b99381c2eb990d",
    "hillclimb/w12/lacuna-two-list-profile-peak-full-audit": "09faa52898df4513121580aed993e72d4e28a5f6",
+   "hillclimb/w13-integrated-lacuna": "0c91c9c42af3fc4d2c85a700e5729d95d8be7d41",
    "hillclimb/w13/lacuna-HEAVY_ALLOWED-two-list-profile-peak-full-check": "8ff00af3d6eb7ec184eb6a1f5a74a70e2de1928a",
    "hillclimb/w13/lacuna-adversarial-w12-release-statistical-audit": "d0efde05fb845d8ab5b5030c5668475e9bbc501f",
    "hillclimb/w13/lacuna-bundle-error-cutoff-history-test-fix": "225fd5baaa0d47ff08f3cc097c3e78f72fda28dc",
@@ -346,7 +347,7 @@
    "v1.0-study5": "da729e31de0d2dfa19570147465269c232974cb3"
   },
   "branches_at_commit": [],
-  "checked_utc": "2026-12-03T20:52:23Z",
+  "checked_utc": "2026-12-03T22:41:38Z",
   "default_branch": "main",
   "public": true,
   "releases": [
@@ -696,7 +697,7 @@
   "branches": {
    "main": "38ab2b6322aee4d9d04c4eacff5356c6351eb8f2"
   },
-  "checked_utc": "2026-12-03T20:52:10Z",
+  "checked_utc": "2026-12-03T22:41:27Z",
   "downloaded": {
    "bytes": 8490750,
    "digest": "bb3d060bfd3e05f89cd3f35eb66e8bbd2f833158da5295df0b760c45192622a0",
@@ -1102,7 +1103,7 @@
    "v1.0.0": "dc7367f326fcf87d3bbb3c52bdcf9f0c9f854744"
   }
  },
- "manifest_sha256": "1336541c53361411d40e2a1662ec7e3603adf4baff9f716420a8e813ef90d23f",
+ "manifest_sha256": "3856994857d1ee4d47bbc23b8bbf6fd40ab28d387af6c3c1b0fc1126032b9127",
  "schema": "lacuna-release-rehearsal/2",
  "uploaded": false
 }
