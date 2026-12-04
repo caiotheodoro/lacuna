@@ -667,9 +667,19 @@ def test_the_stale_lines_are_asked_of_the_command_of_each_kind_and_of_no_other(t
     fails = tmp_path / "fails"
     fails.write_text("#!/bin/sh\nexit 1\n")
     fails.chmod(0o755)
+    # Since D272 the timing also names D254's page, and every kind D258's packets.
+    packets = (
+        "tests/fixtures/repro/owner_decision_packets.json, docs/OWNER-DECISION-PACKETS.md "
+        "does not carry the lines of the records on file: `make owner-decision-packets`"
+    )
     assert eo.stale_generated(ROOT, {"dataset-profile"}, python=str(fails)) == [
         "docs/REPRODUCE.md does not carry the lines of the records on file: "
-        "`make dataset-tests-profile-doc`"
+        "`make dataset-tests-profile-doc`",
+        "docs/PROFILE-ONE-SHARE-DECISION.md does not carry the lines of the records on file: "
+        "`make dataset-tests-one-share-decision`",
+        packets,
     ]
-    assert len(eo.stale_generated(ROOT, {"rig-smoke"}, python=str(fails))) == 2
+    rig = eo.stale_generated(ROOT, {"rig-smoke"}, python=str(fails))
+    assert len(rig) == 3 and rig[-1] == packets
+    assert not any("one-share" in line for line in rig)
     assert eo.stale_generated(ROOT, set(), python=str(fails)) == []

@@ -205,6 +205,23 @@ GENERATORS: dict[str, dict] = {
         "writes": ("docs/RIG-RUN-ENVELOPE.md",),
         "kinds": ("rig-smoke",),
     },
+    # The two D261 put into release_evidence.GENERATED: D254's page reads the timing, and
+    # the scan of D258's packets finds any record placed as a new holder of a hash (D270).
+    # `make release-evidence-register` writes both; a prediction that left them out would
+    # name the tests that hold them as flipping when the walk itself would not (D272).
+    "scripts/profile_one_share_decision.py": {
+        "target": "dataset-tests-one-share-decision",
+        "writes": ("docs/PROFILE-ONE-SHARE-DECISION.md",),
+        "kinds": ("dataset-profile",),
+    },
+    "scripts/owner_decision_packets.py": {
+        "target": "owner-decision-packets",
+        "writes": (
+            "tests/fixtures/repro/owner_decision_packets.json",
+            "docs/OWNER-DECISION-PACKETS.md",
+        ),
+        "kinds": ("repro-fresh", "dataset-profile", "rig-smoke"),
+    },
 }
 LOG = "docs/DECISIONS.md"
 

@@ -454,6 +454,11 @@
     },
     {
      "hashed_by_the_profile": false,
+     "kind": "by-hand",
+     "path": "scripts/evidence_order.py"
+    },
+    {
+     "hashed_by_the_profile": false,
      "kind": "loads-the-removed-script",
      "path": "scripts/profile_one_share_decision.py"
     },
@@ -643,6 +648,7 @@
       "docs/REPRODUCE.md",
       "scripts/dataset_records_freshness.py",
       "scripts/evidence_completeness.py",
+      "scripts/evidence_order.py",
       "scripts/profile_one_share_decision.py",
       "scripts/profile_one_share_execution.py",
       "scripts/release_evidence.py",
