@@ -65,7 +65,7 @@ STEPS = (
     ("R4", "make release-evidence-run KIND=dataset-profile"),
     ("R5", "make release-evidence-run KIND=rig-smoke"),
     ("R6", "make release-evidence-collect"),
-    ("R7", "docs/REPRODUCE.md"),
+    ("R7", "make release-evidence-register"),
     ("R8", "make release-evidence-commit"),
     ("R9", "make release-holder"),
     ("R10", "make release-evidence-status"),
@@ -222,10 +222,17 @@ def test_the_whole_order_is_walked_in_the_order_of_the_page_with_three_calls_sto
     assert "not copied, and to be said where the record is registered: rig-smoke attempt 1" in text
     assert _stage(toy) == "collected"
 
-    # R7. The registration, by hand, in the paths the commit allows.
+    # R7. The registration in the paths the commit allows: the generated half by the
+    # script, the written half by hand, and the script again (D261). The toy has none of
+    # the scripts that write a generated file, which `register` says; the walk with
+    # stand-ins for them is tests/test_release_evidence_register.py.
     step("R7")
+    reg: list[str] = []
+    assert ev.register(toy, say=reg.append) == 0
+    assert all("is not in this repository" in ln for ln in reg[:-1]) and len(reg) > 1
     (toy / "docs/REPRODUCE.md").write_text(f"runs\nof {short}\n")
     (toy / "docs/DECISIONS.md").write_text("log\nthe walk, and each call that stopped\n")
+    assert ev.register(toy, say=reg.append, check=True) == 0
     assert ev.commit_problems(toy) == [] and _stage(toy) == "collected"
 
     # R8. The commit of the records alone.

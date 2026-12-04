@@ -25,8 +25,8 @@ check says what this page says it says. It does not show that a real run passes.
 | R4 | H1 | `make release-evidence-run KIND=dataset-profile` | Exit 0. One run at a time: the profile is a timing. |
 | R5 | H1 | `make release-evidence-run KIND=rig-smoke` | Exit 0. `make rig-preflight` first, where docker may be missing. If `plan` did not ask for the rig, it may be left out, and R6 says so in one line (D229). |
 | R6 | H1 | `make release-evidence-collect` | Exit 0. Every line it prints that ends `To be said where the record is registered` or begins `not copied` goes into the log entry of R7. |
-| R7 | H1, records in the working copy | by hand: `make repro-runs`, `make dataset-tests-profile-doc`, the rig record's name in `docs/REPRODUCE.md` and `tests/test_repro_record.py`, the entry in `docs/DECISIONS.md` | `make release-evidence-plan` has the arrow at `the records are in the working copy` and names no change that is not a record. |
-| R8 | H1 | `make release-evidence-commit` | Exit 0 and one new commit, E. It is taken back if it is not of records alone. |
+| R7 | H1, records in the working copy | `make release-evidence-register`; then by hand: the rig record's name in `docs/REPRODUCE.md` and `tests/test_repro_record.py`, a test of a new report of a clone in `tests/test_repro_runs.py`, the entry in `docs/DECISIONS.md`; then `make release-evidence-register` again | The second call exits 0: every file a script writes from the records is what the script gives, and the reports of a clone are no part of a repeat (D261). `make release-evidence-plan` has the arrow at `the records are in the working copy` and names no change that is not a record. |
+| R8 | H1 | `make release-evidence-commit` | Exit 0 and one new commit, E. It refuses a working copy that R7's check refuses, and is taken back if it is not of records alone. |
 | R9 | E | `make release-holder` | Exit 0 and one new commit, H2. The cost of R1 again. |
 | R10 | H2 | `make release-holder-verify`, `make validate`, `make release-evidence-status`, `make release-evidence-plan` | All exit 0; each of the three kinds has a record that holds and passed, with the word `evidence-only`; the arrow is at H2. Then the branch is sent. No script here sends it. |
 | R11 | H2, sent, its hosted run ended | `make post-holder-record RUN=<id>` | One new commit, O, that adds one file. `make release-evidence-status` exits 0 with the same words. O is sent. |
@@ -36,6 +36,33 @@ check says what this page says it says. It does not show that a real run passes.
 `make evidence-completeness` at R10, and a report kept outside the tree
 (`make evidence-out-of-tree`), are what `docs/EVIDENCE-COMPLETENESS.md` asks for beyond
 this, and are not steps of the order.
+
+## Before R0: what the commit of work owes the order (D261)
+
+A file that a script writes from a record moves when the record moves. If a test holds
+it to its script and a commit of records may not change it, R8 cannot carry the record,
+and that is found at R7, after the holder and the runs. The thirteenth wave met it
+twice (D260). So, at C and before R1:
+
+- `make release-evidence-register REGISTER_ARGS=--check` exits 0: every generated file
+  the order knows is current before any record is added.
+- A branch that adds a generated file which reads `artifacts/dataset_tests/profile.json`,
+  a report of a clone or a rig record adds it to `GENERATED` and `REGISTRATION` of
+  `scripts/release_evidence.py` in the same commit; `tests/test_release_evidence_register.py`
+  holds the two lists to one another and to the Makefile, and cannot find a file no
+  list names.
+- A record kept from an earlier walk is not copied into a commit of work. `commit`
+  refuses a record of a commit whose files are not HEAD's; `make release-evidence-status`
+  says of a record that counts where it came in, and
+  `RELEASE_EVIDENCE_ARGS=--require-in-order` exits 1 for one of the clone or of the
+  dataset profile that came in another way.
+
+For a repeat of the clone, R3 is run twice (the second with `RELEASE_EVIDENCE_ARGS=--again`)
+and R6 with `RELEASE_EVIDENCE_ARGS="--repeats --require-dataset-step"`: the earlier
+attempt comes into the working copy under the name of an attempt, beside the last.
+Only R6 places one, from the note of the runs; a file under that name without the
+report it came before, a copy, or one that differs is refused at R7 and R8 and fails
+`tests/test_repro_repeat.py`.
 
 ## What each word at the end means
 
