@@ -192,7 +192,7 @@ def test_a_question_that_cannot_be_asked_exits_two(order, outside, monkeypatch, 
     assert "not written inside the clone" in capsys.readouterr().err
 
 
-# A name of a commit shorter than its id (D261) ---------------------------------------------
+# A name of a commit shorter than its id (D262) ---------------------------------------------
 
 
 def _short(repo: Path, of: str, n: int = 7, wall_s: float = 3.0, **more) -> str:
@@ -208,7 +208,7 @@ def _short(repo: Path, of: str, n: int = 7, wall_s: float = 3.0, **more) -> str:
 def test_the_timed_dataset_tests_named_by_seven_characters_are_read_and_for_less(
     order, outside, monkeypatch, capsys
 ):
-    """Until D261 this file was refused: its writer gives `git rev-parse --short`."""
+    """Until D262 this file was refused: its writer gives `git rev-parse --short`."""
     repo, h1, h2 = order["repo"], order["H1"], order["H2"]
     text = _short(repo, h2)
     f = _put(outside, "profile.json", text)
@@ -290,7 +290,7 @@ def test_a_short_name_of_a_run_that_did_not_pass_or_of_a_commit_aside_does_not_c
         assert not by[name]["passed"] and not by[name]["counts"], name
     assert not by["aside.json"]["in_history"] and not by["aside.json"]["counts"]
     # A run on hand in the class that did not pass is counted against `repeated`, short
-    # name or not: nothing is left out for having been read by D261.
+    # name or not: nothing is left out for having been read by D262.
     again = _put(outside, "again.json", _short(repo, h2, wall_s=9.0))
     base._git(repo, "checkout", "-q", "main")
     top = base._commit(repo, {base.PROFILE: "{}\n"}, "the record taken out")

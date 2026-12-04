@@ -61,7 +61,7 @@ The claims, over the records in the tree and the files together:
 `exact-out-of-tree:<kind>` and `repeated:<kind>` ask one kind. `--require a,b` exits 1
 unless each named is true; the default asks for `no-impossible-record` alone.
 
-## A name shorter than the id (D261)
+## A name shorter than the id (D262)
 
 Added after the thirteenth wave. Its verifier gave this command the record of the timed
 dataset tests made at the first holder of that wave, which D260 kept outside the tree,
@@ -115,7 +115,7 @@ of the file, unedited:
 
 ```
   dataset-profile-d8d5b6c.json sha256 bc3a698141c23294722d21f37f34bfdfbd65219c8b880420c1311c91ec4fc3d8: dataset-profile, of d8d5b6cfb5bf, `inputs-equal`, passed; counts
-    names its commit by 7 characters (d8d5b6c), read as d8d5b6cfb5bf (D261): the one commit of the clone whose id begins so, and whose files have the hashes the record holds; counted for no more than the hashes show; `inputs-equal`, where the name alone would give `evidence-only`
+    names its commit by 7 characters (d8d5b6c), read as d8d5b6cfb5bf (D262): the one commit of the clone whose id begins so, and whose files have the hashes the record holds; counted for no more than the hashes show; `inputs-equal`, where the name alone would give `evidence-only`
 ```
 
 Nothing of what that record measured is written here. The lines are of one reading on
