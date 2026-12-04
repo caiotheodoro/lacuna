@@ -463,6 +463,16 @@
      "path": "scripts/profile_one_share_execution.py"
     },
     {
+     "hashed_by_the_profile": false,
+     "kind": "by-hand",
+     "path": "scripts/release_evidence.py"
+    },
+    {
+     "hashed_by_the_profile": false,
+     "kind": "by-hand",
+     "path": "tests/fixtures/release/evidence_order_predict_854f2f6.json"
+    },
+    {
      "command": "make owner-decision-packets",
      "hashed_by_the_profile": false,
      "kind": "generated",
@@ -481,6 +491,11 @@
     },
     {
      "hashed_by_the_profile": false,
+     "kind": "by-hand",
+     "path": "tests/test_evidence_order.py"
+    },
+    {
+     "hashed_by_the_profile": false,
      "kind": "loads-the-removed-script",
      "path": "tests/test_profile_one_share_decision.py"
     },
@@ -488,6 +503,11 @@
      "hashed_by_the_profile": false,
      "kind": "by-hand",
      "path": "tests/test_profile_one_share_execution.py"
+    },
+    {
+     "hashed_by_the_profile": false,
+     "kind": "by-hand",
+     "path": "tests/test_release_evidence_register.py"
     }
    ],
    "owed_by_hand": [
@@ -625,9 +645,13 @@
       "scripts/evidence_completeness.py",
       "scripts/profile_one_share_decision.py",
       "scripts/profile_one_share_execution.py",
+      "scripts/release_evidence.py",
+      "tests/fixtures/release/evidence_order_predict_854f2f6.json",
       "tests/test_dataset_records_freshness.py",
+      "tests/test_evidence_order.py",
       "tests/test_profile_one_share_decision.py",
-      "tests/test_profile_one_share_execution.py"
+      "tests/test_profile_one_share_execution.py",
+      "tests/test_release_evidence_register.py"
      ]
     },
     {
