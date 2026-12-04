@@ -291,6 +291,7 @@
        "scripts/hygiene.py",
        "scripts/paper_epoch_record.py",
        "scripts/profile_one_share_decision.py",
+       "scripts/profile_one_share_execution.py",
        "scripts/release_bundle.py",
        "scripts/release_holder.py",
        "scripts/rig_inputs_equal.py",
@@ -867,6 +868,7 @@
        "scripts/dataset_card_dry_run.py",
        "scripts/dataset_tests_profile.py",
        "scripts/dataset_upload_readiness.py",
+       "scripts/profile_one_share_execution.py",
        "scripts/release_bundle.py",
        "scripts/release_manifest.py",
        "scripts/release_movement.py",
@@ -884,6 +886,7 @@
        "scripts/build_dataset.py",
        "scripts/dataset_tests_profile.py",
        "scripts/dataset_upload_readiness.py",
+       "scripts/profile_one_share_execution.py",
        "scripts/release_bundle.py",
        "tests/test_dataset_profile_staleness.py"
       ],
@@ -948,6 +951,7 @@
        "scripts/dataset_card_dry_run.py",
        "scripts/dataset_tests_profile.py",
        "scripts/dataset_upload_readiness.py",
+       "scripts/profile_one_share_execution.py",
        "scripts/release_bundle.py",
        "scripts/release_manifest.py",
        "scripts/release_movement.py",
@@ -965,6 +969,7 @@
        "scripts/build_dataset.py",
        "scripts/dataset_tests_profile.py",
        "scripts/dataset_upload_readiness.py",
+       "scripts/profile_one_share_execution.py",
        "scripts/release_bundle.py",
        "tests/test_dataset_profile_staleness.py"
       ]
@@ -1502,6 +1507,7 @@
        "scripts/hygiene.py",
        "scripts/paper_epoch_record.py",
        "scripts/profile_one_share_decision.py",
+       "scripts/profile_one_share_execution.py",
        "scripts/release_bundle.py",
        "scripts/release_holder.py",
        "scripts/rig_inputs_equal.py",
