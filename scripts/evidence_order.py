@@ -227,17 +227,11 @@ LEFT_OUT: dict[str, str] = {
 # Tests known to pass at the commit of work and fail once a record is placed, with the
 # placement and the entry that says so. A line is taken out when the test no longer
 # flips; `predict` names it then.
-OWED: dict[str, dict] = {
-    "tests/test_repro_repeat.py::test_the_reports_in_this_tree_of_one_commit_are_copies_or_none": {
-        "placement": "repeat",
-        "said_in": "D260",
-    },
-    "tests/test_profile_one_share_decision.py::"
-    "test_the_committed_page_is_what_the_records_and_the_tree_give": {
-        "placement": "profile",
-        "said_in": "D260",
-    },
-}
+# None is owed since the wave-14 integration (D271): D261 replaced the test of D253 that
+# held the tree to no repeat by `repro_repeat.tree_problems`, and made D254's page a path
+# a commit of records may change, written again by `make release-evidence-register`. The
+# two lines D268 held here, both said in D260, are taken out as D268 says they are to be.
+OWED: dict[str, dict] = {}
 ATTEMPT = re.compile(r"^(?P<last>.+)_attempt(?P<n>[1-9][0-9]*)\.json$")
 SHOWN = 10
 
@@ -331,7 +325,14 @@ def model_problems(root: Path = ROOT, steps: dict[str, dict] = STEPS) -> list[st
         for kind in g["kinds"]:
             if kind not in rel.RUNNABLE:
                 found.append(f"{script} reads records of {kind}, which is no kind that is run")
-        if "rig-smoke" not in g["kinds"] and f"make {g['target']}" not in targets:
+        # Since D261 the row names one command, `make release-evidence-register`, which
+        # runs every script of release_evidence.GENERATED; a generator is named by the
+        # row if it is named itself or is one of those (D271).
+        by_register = "make release-evidence-register" in targets and any(
+            script == g2[1] for g2 in rel.GENERATED
+        )
+        named = f"make {g['target']}" in targets or by_register
+        if "rig-smoke" not in g["kinds"] and not named:
             found.append(f"row R7 of {RUNBOOK} does not name `make {g['target']}`")
     if rel.path_class(LOG) != "registration":
         found.append(f"{LOG} is not a path a commit of records may change")

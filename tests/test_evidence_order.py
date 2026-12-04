@@ -39,7 +39,10 @@ _git, _commit, _holder = te._git, te._commit, te._holder
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="no git on this machine")
 
 RECORDS = sorted((ROOT / "tests/fixtures/release").glob("evidence_order_predict_*.json"))
-PAGE = "docs/PROFILE-ONE-SHARE-DECISION.md"
+# A page made from a record that no commit of records may change. Until D261 this was
+# D254's page itself, docs/PROFILE-ONE-SHARE-DECISION.md; D261 made that one a path of
+# evidence, so the cases below stand on a page of the same kind that is in no list (D271).
+PAGE = "docs/A-PAGE-MADE-FROM-A-RECORD.md"
 
 
 def _has(problems: list[str], text: str) -> bool:
