@@ -808,6 +808,27 @@ one row a step, with what is checked between two steps; `make release-evidence-r
 takes every row on a toy repository with stand-ins for the holder's builders, the runs
 and the host. It holds the order and the words, and is not a run of anything.
 
+**The order as a table, and what a walk left behind (D261).** `scripts/evidence_order.py`
+holds the order as data: each step, the steps it needs and where it writes, with eight
+rules. `make evidence-order-model` prints it, and `tests/test_evidence_order.py` fails
+if the table, `scripts/release_evidence.py`, the registering commands and the rows of
+`docs/EVIDENCE-ORDER-RUNBOOK.md` stop saying one order. Three commands follow from it;
+none sends, tags or moves a branch.
+
+| when | command | what it asks | exit 1 means |
+|---|---|---|---|
+| at the last commit of work, with `make release-holder-predict` | `make evidence-order-predict` | which tests pass at HEAD and fail once a record of a run is placed: in a worktree it places a made-up timing and a made-up second attempt of the clone as `collect` would, runs the registering commands and runs the test files that can read a record, before and after | a test, or a file a registering command writes, stands between a record and the tree and no entry says so: a commit of work repairs it now, not after the runs |
+| between R6 and R8, records in the working copy | `make evidence-order-closure` | whether the changes are a whole commit of records: every record of this holder, whole, with its entry and its generated lines; a first attempt beside the report it repeats and not a copy of it; no record taken out; nothing changed that is not a path of evidence | the copy is partial, or a file follows from a record and the order cannot place it (rule 7) |
+| at R10, and at any tip | `make evidence-order-walk` | the commits of the walk by role, what each commit of records placed, and for each kind whether a record that held and passed at the tip before this walk has one here | the walk is out of order, or a kind `regressed` (rule 8) |
+
+A made-up record is not a run, and `predict` says nothing of whether a clone reproduces.
+`walk` at the thirteenth wave's tip, `854f2f6`, says `dataset-profile` regressed against
+`19a12b1`, which is what `make release-evidence-status` exiting 1 there meant and did not
+say; at a commit of work it says what is owed and judges nothing. The tests `predict`
+finds and an entry already names are listed in `OWED` of the script; the list is not a
+waiver, and a line leaves it when its test no longer flips. None of the three is part
+of `make validate`.
+
 **A kind that was not run (D229).** `plan` asks for a kind only when no record of it in
 HEAD holds there and passed. `collect` used to return 1 for every kind with no attempt
 that ended, asked for or not, which is what D226 met for the rig. It now names such a

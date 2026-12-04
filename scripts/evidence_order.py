@@ -93,8 +93,10 @@ the processor time of the suite, and the three files the holder's own command ru
 The report lists the files it did not run. `make validate` at H2 is still the whole.
 
 `OWED` lists the tests known to flip, each with the entry that says so. `predict` exits
-1 on a flip that is not listed, and names a listed test that no longer flips: its line
-is then taken out. The list is not a waiver of the rule: `walk` still says `regressed`.
+1 on a flip that is not listed, and names a listed test that passes at the commit and
+no longer flips: its line is then taken out. A listed test that does not pass at the
+commit cannot flip; it is named as not judged and never as settled. The list is not a
+waiver of the rule: `walk` still says `regressed`.
 
 `closure`, in a working copy after `collect`. A partial copy is a set of changes that
 would make a commit of records which is not whole: a second attempt without the report
@@ -821,8 +823,18 @@ def predict(
     out["flipped"] = {t: flipped_by[t] for t in sorted(flipped_by)}
     out["owed"] = {t: owed[t] for t in sorted(asked)}
     out["new"] = sorted(t for t in flipped_by if t not in owed)
-    out["settled"] = sorted(t for t in asked if t not in flipped_by and t not in not_judged)
+    # A test that fails at the commit already cannot flip: it is not judged, and is
+    # not called settled. Settled is passed at the commit and not failed with the record.
+    failing = sorted(
+        t
+        for t in asked
+        if t not in not_judged and t not in flipped_by and before.get(t) != "passed"
+    )
+    out["settled"] = sorted(
+        t for t in asked if t not in flipped_by and t not in not_judged and t not in failing
+    )
     out["owed_and_not_run"] = not_judged
+    out["owed_and_not_passing_at_the_commit"] = failing
     out["outside"] = sorted(
         {p for v in out["placements"].values() for p in v["changed_outside_the_paths_of_evidence"]}
     )
@@ -882,6 +894,10 @@ def predict_lines(r: dict) -> list[str]:
         f"order: owed and no longer flips; its line in OWED is taken out: {t}" for t in r["settled"]
     ]
     out += [f"order: owed, and its file was not run here: {t}" for t in r["owed_and_not_run"]]
+    out += [
+        f"order: owed, and does not pass at the commit, so it cannot flip and is not judged: {t}"
+        for t in r.get("owed_and_not_passing_at_the_commit", ())
+    ]
     out.append(f"order: {r['verdict']}")
     if r["flipped"]:
         out.append(

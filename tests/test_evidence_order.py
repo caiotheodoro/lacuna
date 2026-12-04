@@ -283,14 +283,42 @@ def test_an_owed_test_that_no_longer_flips_is_named_so_its_line_is_taken_out(wor
     r = eo.predict(
         toy,
         owed=owed,
-        run=lambda tree, files: {f"{f}::test_it": "passed" for f in files},
+        run=lambda tree, files: {
+            f"{f}::{t}": "passed" for f in files for t in ("test_it", "test_gone")
+        },
         registers=_no_command,
         placements=_placements(),
     )
     assert r["settled"] == ["tests/test_page.py::test_gone"]
     assert r["owed_and_not_run"] == ["tests/test_far.py::test_it"]
+    assert r["owed_and_not_passing_at_the_commit"] == []
     assert r["verdict"] == "every made-up record can be placed" and eo.exit_code(r) == 0
     assert _has(eo.predict_lines(r), "its line in OWED is taken out")
+
+
+@pytest.mark.parametrize("outcome", ["failed", "error", None])
+def test_an_owed_test_that_does_not_pass_at_the_commit_is_not_judged_and_not_settled(work, outcome):
+    """What `predict` met at 79f4412: D254's page was stale at the commit, so its test
+    failed before any record was placed. A test that fails cannot flip; calling it
+    settled would take a line out of OWED that is still owed."""
+    toy, _ = work
+    test = "tests/test_page.py::test_it"
+
+    def run(tree: Path, files: list[str]) -> dict[str, str]:
+        out = {f"{f}::test_other": "passed" for f in files}
+        return out | ({test: outcome} if outcome else {})
+
+    r = eo.predict(
+        toy,
+        owed={test: {"placement": "profile", "said_in": "D260"}},
+        run=run,
+        registers=_no_command,
+        placements=_placements(),
+    )
+    assert r["settled"] == [] and r["flipped"] == {} and r["new"] == []
+    assert r["owed_and_not_passing_at_the_commit"] == [test]
+    assert _has(eo.predict_lines(r), "does not pass at the commit, so it cannot flip")
+    assert not _has(eo.predict_lines(r), "its line in OWED is taken out")
 
 
 def test_every_file_that_reaches_a_record_is_run_at_any_depth(work):

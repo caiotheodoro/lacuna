@@ -1,0 +1,136 @@
+{
+  "schema": "lacuna-evidence-order/1",
+  "question": "predict",
+  "commit": "854f2f6e65dc167fe9bbdd0bf36d08cb8a8e982e",
+  "depth": 1,
+  "files": [
+    "tests/test_availability_owner_execution.py",
+    "tests/test_dataset.py",
+    "tests/test_dataset_card_caveats.py",
+    "tests/test_dataset_named_docs.py",
+    "tests/test_dataset_profile.py",
+    "tests/test_dataset_profile_repeat.py",
+    "tests/test_dataset_profile_staleness.py",
+    "tests/test_dataset_records_freshness.py",
+    "tests/test_dataset_upload_readiness.py",
+    "tests/test_evidence_completeness.py",
+    "tests/test_evidence_out_of_tree.py",
+    "tests/test_framing_surfaces.py",
+    "tests/test_fresh_clone_repro.py",
+    "tests/test_placement_design.py",
+    "tests/test_placement_refutation.py",
+    "tests/test_profile_one_share_decision.py",
+    "tests/test_release_evidence.py",
+    "tests/test_release_evidence_rehearsal.py",
+    "tests/test_repro_repeat.py",
+    "tests/test_repro_runs.py",
+    "tests/test_rig_inputs_equal.py",
+    "tests/test_rig_run_envelope.py",
+    "tests/test_study6_decisions.py"
+  ],
+  "not_run": {
+    "scripts/test_shares.py": "2 names from a record, beyond --depth 1",
+    "tests/test_availability_owner_decision.py": "3 names from a record, beyond --depth 1",
+    "tests/test_card_floor_block_consequences.py": "3 names from a record, beyond --depth 1",
+    "tests/test_ci_hermetic.py": "2 names from a record, beyond --depth 1",
+    "tests/test_ci_runs.py": "3 names from a record, beyond --depth 1",
+    "tests/test_ci_shares.py": "2 names from a record, beyond --depth 1",
+    "tests/test_dataset_mutations.py": "reaches the timing because the dataset ships it; most of the suite's processor time; the clone's dataset step and `make validate` at the second holder run it",
+    "tests/test_dataset_shards.py": "2 names from a record, beyond --depth 1",
+    "tests/test_mutations_in_validate.py": "runs the file above in shares",
+    "tests/test_owner_decision_packets.py": "2 names from a record, beyond --depth 1",
+    "tests/test_post_holder_adversarial.py": "2 names from a record, beyond --depth 1",
+    "tests/test_post_holder_carry_rehearsal.py": "3 names from a record, beyond --depth 1",
+    "tests/test_post_holder_chain.py": "2 names from a record, beyond --depth 1",
+    "tests/test_post_holder_notes.py": "2 names from a record, beyond --depth 1",
+    "tests/test_post_holder_record.py": "2 names from a record, beyond --depth 1",
+    "tests/test_release_bundle.py": "2 names from a record, beyond --depth 1",
+    "tests/test_release_drift.py": "2 names from a record, beyond --depth 1",
+    "tests/test_release_holder.py": "2 names from a record, beyond --depth 1",
+    "tests/test_release_holder_prevalidate.py": "2 names from a record, beyond --depth 1",
+    "tests/test_release_manifest.py": "run by `make release-holder` at the commit it makes",
+    "tests/test_release_movement.py": "run by `make release-holder` at the commit it makes",
+    "tests/test_release_rehearsal.py": "run by `make release-holder` at the commit it makes",
+    "tests/test_repro_record.py": "2 names from a record, beyond --depth 1",
+    "tests/test_script_cli.py": "2 names from a record, beyond --depth 1"
+  },
+  "at_the_commit": {
+    "passed": 735,
+    "failed": 0,
+    "error": 7,
+    "skipped": 2
+  },
+  "not_collected": [
+    "tests/test_dataset_named_docs.py"
+  ],
+  "placements": {
+    "profile": {
+      "kind": "dataset-profile",
+      "placed": {
+        "artifacts/dataset_tests/profile.json": "d96dbc936363d1d38f639cfb2953ac8e9b780df9fc473020dce754e090e18efb"
+      },
+      "registering_commands_failed": [],
+      "changed": [
+        "artifacts/dataset_tests/profile.json",
+        "docs/REPRODUCE.md"
+      ],
+      "changed_outside_the_paths_of_evidence": [],
+      "files_run": 23,
+      "with_the_record_placed": {
+        "passed": 734,
+        "failed": 1,
+        "error": 7,
+        "skipped": 2
+      },
+      "pass_at_the_commit_and_fail_with_the_record_placed": [
+        "tests/test_profile_one_share_decision.py::test_the_committed_page_is_what_the_records_and_the_tree_give"
+      ]
+    },
+    "repeat": {
+      "kind": "repro-fresh",
+      "placed": {
+        "tests/fixtures/repro/fresh_clone_lanes_d8d5b6c_attempt1.json": "719f1c37631f9445e2454af17e6bb05a479e9a08751b67bac9a364cae408c1ee"
+      },
+      "registering_commands_failed": [],
+      "changed": [
+        "docs/REPRODUCE.md",
+        "tests/fixtures/repro/fresh_clone_lanes_d8d5b6c_attempt1.json"
+      ],
+      "changed_outside_the_paths_of_evidence": [],
+      "files_run": 9,
+      "with_the_record_placed": {
+        "passed": 320,
+        "failed": 1,
+        "error": 0,
+        "skipped": 0
+      },
+      "pass_at_the_commit_and_fail_with_the_record_placed": [
+        "tests/test_repro_repeat.py::test_the_reports_in_this_tree_of_one_commit_are_copies_or_none"
+      ]
+    }
+  },
+  "flipped": {
+    "tests/test_profile_one_share_decision.py::test_the_committed_page_is_what_the_records_and_the_tree_give": [
+      "profile"
+    ],
+    "tests/test_repro_repeat.py::test_the_reports_in_this_tree_of_one_commit_are_copies_or_none": [
+      "repeat"
+    ]
+  },
+  "owed": {
+    "tests/test_profile_one_share_decision.py::test_the_committed_page_is_what_the_records_and_the_tree_give": {
+      "placement": "profile",
+      "said_in": "D260"
+    },
+    "tests/test_repro_repeat.py::test_the_reports_in_this_tree_of_one_commit_are_copies_or_none": {
+      "placement": "repeat",
+      "said_in": "D260"
+    }
+  },
+  "new": [],
+  "settled": [],
+  "owed_and_not_run": [],
+  "outside": [],
+  "registering_commands_failed": [],
+  "verdict": "a record cannot be placed, as an entry says"
+}
