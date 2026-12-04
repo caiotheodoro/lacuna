@@ -641,7 +641,7 @@ def test_two_reports_that_hold_the_same_results_are_repeated_and_agree(repo):
     # `repeated` asks two records of every kind, and the other two have one.
     assert not r["claims"]["repeated"]["true"]
     assert "AGREE" in "\n".join(ec.lines(r))
-    # The reason ends on what the reports say of the load (D261), true or not.
+    # The reason ends on what the reports say of the load (D267), true or not.
     assert "; load: " in r["claims"]["repeated-agree"]["why"]
     assert r["claims"]["repeated-agree"]["why"].endswith(r["repeat"]["load"]["word"])
 

@@ -103,7 +103,7 @@ machine was doing besides (`disclosed`): it is kept as said, no reading shows it
 makes nothing true. A report made before D253 holds neither field, and is read as
 having said nothing of the load, never as quiet.
 
-When a run was started is part of what it is (D261). A quiet start can be had by waiting
+When a run was started is part of what it is (D267). A quiet start can be had by waiting
 for one or by asking again until one comes, and a report that kept the one quiet moment
 alone would read as a machine that was quiet. So:
 
@@ -762,7 +762,7 @@ def reproduce(
             # The readings of the starts before this one, and what was said then, are kept.
             earlier = (prior.get("load") or {}).get("before_each_start") or [None]
             starts = [*earlier, before]
-            # A state written before D261 holds no wait and no time: None, never a guess.
+            # A state written before D267 holds no wait and no time: None, never a guess.
             held = (prior.get("load") or {}).get("waits") or []
             waits = [*held, *[None] * (len(earlier) - len(held)), waited]
             times = (prior.get("clock") or {}).get("each_start_utc") or []

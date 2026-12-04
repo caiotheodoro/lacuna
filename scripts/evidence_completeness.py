@@ -52,7 +52,7 @@ of those apart, from the records, as CLAIMS: a name, true or false, and the reas
                        another, and hold the same results (scripts/repro_repeat.py,
                        D253). `repeated` counts; this reads. Where they agree or
                        differ, the reason given ends on what the reports say of the
-                       load (D261), which makes the claim neither more nor less true:
+                       load (D267), which makes the claim neither more nor less true:
                        two runs that agree under load agree, and read as under load.
                        Of the report of a clone
                        alone: the other two kinds have comparisons of their own

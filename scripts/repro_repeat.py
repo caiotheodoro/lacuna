@@ -44,7 +44,7 @@ without the `dataset` step agree on nothing about it. A result that only some re
 hold (a report made before D253 has no reading of the dataset step or of the load) is
 said to be absent there, and is not a difference and not an agreement.
 
-  LOAD         (D261) what each report says of the machine as it began: whether it was
+  LOAD         (D267) what each report says of the machine as it began: whether it was
                quiet at the start by its own rule, the reading and the processors, the
                greatest reading at a step, what was waited for a quiet start and how
                often one was refused first, and the times it began and ended. Read out
@@ -96,7 +96,7 @@ from pathlib import Path
 
 SCHEMA = "lacuna-repro-repeat/1"
 DECISION = "D253"
-LOAD_DECISION = "D261"
+LOAD_DECISION = "D267"
 NOT_AS_ASKED = 3  # `agree`, and a criterion asked for with a flag is not met
 NOT_TOLD = "not told"
 NOT_KEPT = "not kept"
@@ -488,7 +488,7 @@ def load_lines(load: dict) -> list[str]:
             f"seconds of all steps {v['seconds_of_all_steps']}, not judged"
         )
         if v["waited"] == ABSENT:
-            waited = "no wait on record (made before D261)"
+            waited = "no wait on record (made before D267)"
         elif not v["waited"]:
             waited = "no wait asked for"
         else:
@@ -499,14 +499,14 @@ def load_lines(load: dict) -> list[str]:
             )
         refused = v["refused_before"]
         refusals = (
-            "refusals not on record (made before D261)"
+            "refusals not on record (made before D267)"
             if refused == ABSENT
             else "refusals not kept: not known, which is not none"
             if refused == NOT_KEPT
             else f"refused {refused} time(s) before it began"
         )
         times = (
-            "times not on record (made before D261)"
+            "times not on record (made before D267)"
             if v["began_utc"] == ABSENT
             else f"began {v['began_utc']}, ended {v['ended_utc']}"
         )

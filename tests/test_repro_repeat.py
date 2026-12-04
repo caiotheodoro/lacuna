@@ -209,7 +209,7 @@ def test_the_command_reads_files_and_exits_on_the_verdict(tmp_path, capsys):
 def test_no_report_in_this_tree_is_a_copy_of_another_of_its_commit():
     """Two reports of one commit in the tree are two runs or they are not both there.
 
-    Until D261 this held the tree to no second run of any commit, which was so when D253
+    Until D267 this held the tree to no second run of any commit, which was so when D253
     wrote it and which the first real repeat ended (D260): the attempt could not be
     placed. A repeat may be on file, agreeing or differing; a run that differs is kept
     like any other. What may not be is a copy under a second name: the count of records

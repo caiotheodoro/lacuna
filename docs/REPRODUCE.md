@@ -121,7 +121,7 @@ the clone and are recorded in the report under `declared_environment`. The first
 only lengthen the wait for the dataset tests and the second sets how many processes run
 them (`scripts/publish_dataset.py`); neither changes which tests run or what passes.
 
-### When a run is started: the load, a wait, a refusal (D253, D261)
+### When a run is started: the load, a wait, a refusal (D253, D267)
 
 A report holds, under `load`, the load averages the machine gave before the first step
 and after the last, and one judgement: `quiet_at_start`, by the rule
@@ -146,7 +146,7 @@ asking until one comes:
 The report also holds `clock`, the UTC time of each start and of the end.
 
 `make repro-repeat FILES="A B"` sets two or more reports of one commit beside one
-another (`scripts/repro_repeat.py`). Since D261 it reads the load out of every report
+another (`scripts/repro_repeat.py`). Since D267 it reads the load out of every report
 whatever the verdict, and its last line ends on it: two runs that agree under load read
 as agreeing under load. Reports whose times overlap are said to have run at once (each
 was part of the other's load); a report with no times is `not told`, never taken as
@@ -162,7 +162,7 @@ make repro-repeat FILES="A B" REPRO_REPEAT_ARGS="--quiet-attempts 1 --successive
 result and no verdict; one that is not met makes `agree` exit 3, and the last line says
 which. The tests of both (`tests/test_repro_quiet_start.py`) run toy repositories under
 a load and a clock the test supplies; no run of this repository was made for them, and
-no report on file holds a wait, a refusal or a time (each was made before D261).
+no report on file holds a wait, a refusal or a time (each was made before D267).
 
 `repro-headline` passing is not an exact reproduction on every machine. The four
 estimators that fit a W1:W2 term at `fin_mid_rho100` are held to a declared envelope

@@ -1,4 +1,4 @@
-"""When a clone was started, and what a comparison of attempts says of the load (D261).
+"""When a clone was started, and what a comparison of attempts says of the load (D267).
 
 Every run here is of a toy repository made in the test, with toy steps, a load that the
 test supplies and a clock that the test supplies: nothing of this repository is cloned,
@@ -256,7 +256,7 @@ def test_a_run_taken_up_keeps_the_wait_and_the_time_of_each_start(
     one = {"asked_s": 60, "waited_s": 20.0, "readings": 2, "load_1m_first": 4.0, "found": True}
     first = fc.reproduce(repo, "HEAD", steps, keep=keep, partial=partial, waited=one)
     assert first["verdict"] == "unfinished" and first["clock"]["ended_utc"] is None
-    # A state written before D261 holds no wait and no time for its start.
+    # A state written before D267 holds no wait and no time for its start.
     old = copy.deepcopy(first)
     del old["clock"], old["load"]["waits"], old["load"]["refused_before"]
     flag.write_text("")
@@ -457,10 +457,10 @@ def test_the_makefile_and_the_page_name_what_was_added():
     make = (ROOT / "Makefile").read_text()
     fresh = next(ln for ln in make.splitlines() if ln.startswith("repro-fresh:"))
     repeat = next(ln for ln in make.splitlines() if ln.startswith("repro-repeat:"))
-    assert "--wait-quiet" in fresh and "--refusals" in fresh and "D261" in fresh
+    assert "--wait-quiet" in fresh and "--refusals" in fresh and "D267" in fresh
     for flag in ("--quiet-attempts", "--successive", "--load-told", "--refusals-told"):
         assert flag in repeat, flag
     assert "exit 3" in repeat.lower()
     page = (ROOT / "docs/REPRODUCE.md").read_text()
-    for word in ("--wait-quiet", "--refusals", "--quiet-attempts", "--successive", "D261"):
+    for word in ("--wait-quiet", "--refusals", "--quiet-attempts", "--successive", "D267"):
         assert word in page, word
