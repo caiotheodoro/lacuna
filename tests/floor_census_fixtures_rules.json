@@ -1,0 +1,370 @@
+{
+ "_": "The rules scripts/floor_census_fixtures.py reads (D269). `files` has one entry for each record of tests/fixtures/repro that holds a figure: its kind (one of `kinds`), why it is not in the floor census, the entry that made it, `rows` for figures stored as fields of a row (`at` is a path, `*` one key; `figures` the fields), and `no_floor_beside` for figures that have no floor row beside them: where, what it is, why, and `floor_in` (an artifact under artifacts/, a block of it with `{1}` for the first `*` of `at`, the witness set, `same_draw` for the fields of the record that must equal the artifact's seed and count of replicates, and `copy_of` when the figure is a copy of a row of the block) or null when it is not the coverage of an interval. The script stops on a file with a figure and no entry, an entry with no file, a figure without a reason, a reason without a figure, and a `floor_in` that does not hold. An entry is added only with a docs/DECISIONS.md entry.",
+ "decision": "D269",
+ "choice": "The floor census (`scripts/floor_report.py`, `docs/FLOOR-REPORT.md`) reads `artifacts/` and does not read `tests/fixtures/repro/`. That is kept, and it is now a rule with a check and not an omission: every record of the folder that holds a coverage is listed on this page with its floor, or with where its floor is, and a new one that is not listed stops the script. No count of the floor report changes.",
+ "why_not_in_the_census": [
+  "The records are not new cells. They are reruns of cells the census already reads, copies of such cells set beside a rerun, or figures of an artifact copied into a row. Read by the census, the same cell would be tallied once per copy; D257 found that fault in another tally and corrected it.",
+  "The ones that are new cells are worlds written after the results to attack an option, and the entries that made them (D221, D232) say they are in no sweep and no artifact. In the report's third section they would be tallied with the registered scenarios.",
+  "The census knows a method by the name of its key. The gates these records weigh (`registered`, `tolerance_alone`, `refuse_tolerant`, `drop_tolerant`) are not estimators of the library and none is adopted; to read them the census would need a name for options that may never exist. Section 3 counts them.",
+  "The report's counts are held by other records (the README's tally, D243's audit, the dataset). Moving them for cells that are copies would move those with no new reading of anything.",
+  "Out of the census is not out of sight: rule 5 is about tables, and what it needs of a record is that the floor of each figure can be found. Sections 1 and 2 hold that for every figure the script can see."
+ ],
+ "kinds": {
+  "rerun of cells the census reads": "the cells of a committed artifact computed again on another build or kernel. The same replicates and the same floor rows as cells the census already counts; counted again they would be the same cells twice.",
+  "one registered cell, set beside itself": "one estimator's summary in registered scenarios, copied from the artifact and computed again here, or computed under gates that were weighed and not adopted. The floor of the cell is the artifact's.",
+  "worlds that are not registered scenarios": "summaries of worlds written after the results to attack an option. Each block stores its three floor rows. The entries that made them say they are in no sweep and no artifact.",
+  "figures of an artifact, set beside its floor": "figures another record prints, copied into rows that hold the three floor rows of the same world.",
+  "differences, not coverages": "the key `coverage` names which figure two records were compared on; the number under it is a count of figures or a largest difference."
+ },
+ "numbers_that_say_cover_and_are_not_a_coverage": {
+  "link_coverage": "in the records of `make rig-smoke`: of the actions either of two of the rig's witnesses saw, the share the linkage paired, per plane. A property of the linkage, with no interval."
+ },
+ "files": {
+  "kernel_sensitivity.json": {
+   "kind": "rerun of cells the census reads",
+   "decision": "D121",
+   "why_not_in_the_census": "reruns of one configuration of the registered held-out replay under other numpy builds and BLAS kernels. Every block stores its three floor rows. The record says the replayed tables are the same in every rerun, so the reruns are one configuration's cells over again; the census reads that configuration where the replay is stored, under `artifacts/thinning/`."
+  },
+  "sim_gate_decision.json": {
+   "kind": "one registered cell, set beside itself",
+   "decision": "D175",
+   "why_not_in_the_census": "one estimator in the registered scenarios: the artifact's summary, a rerun, and the ways of settling the gate that were weighed. None is a cell of an artifact other than the copy.",
+   "no_floor_beside": [
+    {
+     "at": "/committed_seed/*/summary_committed",
+     "what": "a copy of a cell of the artifact",
+     "why": "the summary of `lc_gated@trace+proxy+env` of one registered scenario, copied from `artifacts/sim_coverage.json` to be set beside a rerun. The census reads that cell where it is stored, with its floor.",
+     "floor_in": {
+      "artifact": "sim_coverage.json",
+      "block": "/scenarios/{1}/estimators",
+      "set": "trace+proxy+env",
+      "copy_of": "lc_gated@trace+proxy+env",
+      "same_draw": {
+       "seed": "/seed",
+       "reps": "/reps"
+      }
+     }
+    },
+    {
+     "at": "/committed_seed/*/summary_here",
+     "what": "the same cell computed again",
+     "why": "the same estimator on the tables of the same registered scenario, seed and count of replicates as the artifact's cell. The tables are the artifact's, so the floor rows of the cell are the ones stored in `artifacts/sim_coverage.json`; the record stores none of its own.",
+     "floor_in": {
+      "artifact": "sim_coverage.json",
+      "block": "/scenarios/{1}/estimators",
+      "set": "trace+proxy+env",
+      "same_draw": {
+       "seed": "/seed",
+       "reps": "/reps"
+      }
+     }
+    },
+    {
+     "at": "/committed_seed/*/options/*/summary",
+     "what": "the cell under a gate that was weighed",
+     "why": "the same estimator on the tables of the same registered scenario, seed and count of replicates as the artifact's cell, with the gate replaced by one of the options the record weighs; no option is adopted. The tables are the artifact's, so the floor rows of the cell are the ones stored in `artifacts/sim_coverage.json`; the record stores none of its own.",
+     "floor_in": {
+      "artifact": "sim_coverage.json",
+      "block": "/scenarios/{1}/estimators",
+      "set": "trace+proxy+env",
+      "same_draw": {
+       "seed": "/seed",
+       "reps": "/reps"
+      }
+     }
+    }
+   ]
+  },
+  "sim_gate_indeterminate.json": {
+   "kind": "one registered cell, set beside itself",
+   "decision": "D165",
+   "why_not_in_the_census": "one estimator in the scenarios where a rerun differs from the artifact: the artifact's summary, the rerun, and the summary under gates that do not compare an undefined number.",
+   "no_floor_beside": [
+    {
+     "at": "/scenarios/*/summary_committed",
+     "what": "a copy of a cell of the artifact",
+     "why": "the summary of `lc_gated@trace+proxy+env` of one registered scenario, copied from `artifacts/sim_coverage.json` to be set beside a rerun. The census reads that cell where it is stored, with its floor.",
+     "floor_in": {
+      "artifact": "sim_coverage.json",
+      "block": "/scenarios/{1}/estimators",
+      "set": "trace+proxy+env",
+      "copy_of": "lc_gated@trace+proxy+env",
+      "same_draw": {
+       "seed": "/seed",
+       "reps": "/reps"
+      }
+     }
+    },
+    {
+     "at": "/scenarios/*/summary_here",
+     "what": "the same cell computed again",
+     "why": "the same estimator on the tables of the same registered scenario, seed and count of replicates as the artifact's cell. The tables are the artifact's, so the floor rows of the cell are the ones stored in `artifacts/sim_coverage.json`; the record stores none of its own.",
+     "floor_in": {
+      "artifact": "sim_coverage.json",
+      "block": "/scenarios/{1}/estimators",
+      "set": "trace+proxy+env",
+      "same_draw": {
+       "seed": "/seed",
+       "reps": "/reps"
+      }
+     }
+    },
+    {
+     "at": "/scenarios/*/what_if/*/summary",
+     "what": "the cell under a gate that was weighed",
+     "why": "the same estimator on the tables of the same registered scenario, seed and count of replicates as the artifact's cell, with the gate replaced by one of the options the record weighs; no option is adopted. The tables are the artifact's, so the floor rows of the cell are the ones stored in `artifacts/sim_coverage.json`; the record stores none of its own.",
+     "floor_in": {
+      "artifact": "sim_coverage.json",
+      "block": "/scenarios/{1}/estimators",
+      "set": "trace+proxy+env",
+      "same_draw": {
+       "seed": "/seed",
+       "reps": "/reps"
+      }
+     }
+    }
+   ]
+  },
+  "sim_knife_edge.json": {
+   "kind": "one registered cell, set beside itself",
+   "decision": "D155",
+   "why_not_in_the_census": "one estimator in the scenarios where a rerun differs from the artifact: the artifact's summary and the rerun's.",
+   "no_floor_beside": [
+    {
+     "at": "/scenarios/*/summary_committed",
+     "what": "a copy of a cell of the artifact",
+     "why": "the summary of `lc_gated@trace+proxy+env` of one registered scenario, copied from `artifacts/sim_coverage.json` to be set beside a rerun. The census reads that cell where it is stored, with its floor.",
+     "floor_in": {
+      "artifact": "sim_coverage.json",
+      "block": "/scenarios/{1}/estimators",
+      "set": "trace+proxy+env",
+      "copy_of": "lc_gated@trace+proxy+env",
+      "same_draw": {
+       "seed": "/seed",
+       "reps": "/reps"
+      }
+     }
+    },
+    {
+     "at": "/scenarios/*/summary_here",
+     "what": "the same cell computed again",
+     "why": "the same estimator on the tables of the same registered scenario, seed and count of replicates as the artifact's cell. The tables are the artifact's, so the floor rows of the cell are the ones stored in `artifacts/sim_coverage.json`; the record stores none of its own.",
+     "floor_in": {
+      "artifact": "sim_coverage.json",
+      "block": "/scenarios/{1}/estimators",
+      "set": "trace+proxy+env",
+      "same_draw": {
+       "seed": "/seed",
+       "reps": "/reps"
+      }
+     }
+    }
+   ]
+  },
+  "sim_knife_edge_nehalem.json": {
+   "kind": "one registered cell, set beside itself",
+   "decision": "D155",
+   "why_not_in_the_census": "the same as `sim_knife_edge.json`, under another BLAS kernel.",
+   "no_floor_beside": [
+    {
+     "at": "/scenarios/*/summary_committed",
+     "what": "a copy of a cell of the artifact",
+     "why": "the summary of `lc_gated@trace+proxy+env` of one registered scenario, copied from `artifacts/sim_coverage.json` to be set beside a rerun. The census reads that cell where it is stored, with its floor.",
+     "floor_in": {
+      "artifact": "sim_coverage.json",
+      "block": "/scenarios/{1}/estimators",
+      "set": "trace+proxy+env",
+      "copy_of": "lc_gated@trace+proxy+env",
+      "same_draw": {
+       "seed": "/seed",
+       "reps": "/reps"
+      }
+     }
+    },
+    {
+     "at": "/scenarios/*/summary_here",
+     "what": "the same cell computed again",
+     "why": "the same estimator on the tables of the same registered scenario, seed and count of replicates as the artifact's cell. The tables are the artifact's, so the floor rows of the cell are the ones stored in `artifacts/sim_coverage.json`; the record stores none of its own.",
+     "floor_in": {
+      "artifact": "sim_coverage.json",
+      "block": "/scenarios/{1}/estimators",
+      "set": "trace+proxy+env",
+      "same_draw": {
+       "seed": "/seed",
+       "reps": "/reps"
+      }
+     }
+    }
+   ]
+  },
+  "sim_gate_owner_choice.json": {
+   "kind": "one registered cell, set beside itself",
+   "decision": "D195",
+   "why_not_in_the_census": "one estimator in the registered scenarios under the options left to the owner. None is adopted, so none is a method of the library.",
+   "no_floor_beside": [
+    {
+     "at": "/sweep/*/candidates/*/summary",
+     "what": "the cell under a gate that was weighed",
+     "why": "the same estimator on the tables of the same registered scenario, seed and count of replicates as the artifact's cell, with the gate replaced by one of the options the record weighs; no option is adopted. The tables are the artifact's, so the floor rows of the cell are the ones stored in `artifacts/sim_coverage.json`; the record stores none of its own.",
+     "floor_in": {
+      "artifact": "sim_coverage.json",
+      "block": "/scenarios/{1}/estimators",
+      "set": "trace+proxy+env",
+      "same_draw": {
+       "seed": "/seed",
+       "reps": "/reps"
+      }
+     }
+    }
+   ]
+  },
+  "sim_gate_owner_decision.json": {
+   "kind": "one registered cell, set beside itself",
+   "decision": "D182",
+   "why_not_in_the_census": "the one scenario whose summary no rerun gives: the artifact's summary and this machine's.",
+   "no_floor_beside": [
+    {
+     "at": "/unreproduced/artifact",
+     "what": "a copy of a cell of the artifact",
+     "why": "the summary of `lc_gated@trace+proxy+env` in `l0_auditor_copies_trace`, copied from `artifacts/sim_coverage.json`. The scenario is a field of the record and not a part of the path, so the rule names the block.",
+     "floor_in": {
+      "artifact": "sim_coverage.json",
+      "block": "/scenarios/l0_auditor_copies_trace/estimators",
+      "set": "trace+proxy+env",
+      "copy_of": "lc_gated@trace+proxy+env",
+      "same_draw": {
+       "seed": "/source/seed",
+       "reps": "/source/reps"
+      }
+     }
+    },
+    {
+     "at": "/unreproduced/this_machine",
+     "what": "the same cell computed again",
+     "why": "the same estimator on the tables of the same scenario, seed and count of replicates. The floor rows of the cell are the ones stored in `artifacts/sim_coverage.json`.",
+     "floor_in": {
+      "artifact": "sim_coverage.json",
+      "block": "/scenarios/l0_auditor_copies_trace/estimators",
+      "set": "trace+proxy+env",
+      "same_draw": {
+       "seed": "/source/seed",
+       "reps": "/source/reps"
+      }
+     }
+    }
+   ]
+  },
+  "sim_gate_owner_package.json": {
+   "kind": "one registered cell, set beside itself",
+   "decision": "D206",
+   "why_not_in_the_census": "the registered scenario with a fourth witness: the artifact's summary of the gated estimator over four witnesses, and the same cell under the registered gate and the others, computed as functions.",
+   "no_floor_beside": [
+    {
+     "at": "/four_witnesses/*/artifact",
+     "what": "a copy of a cell of the artifact",
+     "why": "the summary of `lc_gated@trace+proxy+env+auditor` of the scenario, copied from `artifacts/sim_coverage.json`. The census reads that cell where it is stored, with its floor.",
+     "floor_in": {
+      "artifact": "sim_coverage.json",
+      "block": "/scenarios/{1}/estimators",
+      "set": "trace+proxy+env+auditor",
+      "copy_of": "lc_gated@trace+proxy+env+auditor",
+      "same_draw": {
+       "seed": "/seed",
+       "reps": "/reps"
+      }
+     }
+    },
+    {
+     "at": "/four_witnesses/*/summaries/*/summary",
+     "what": "the cell under a gate that was weighed",
+     "why": "the same estimator on the four-witness tables of the same registered scenario, seed and count of replicates as the artifact's cell, under the registered gate computed again and under gates that were weighed; no option is adopted. The tables are the artifact's, so the floor rows of the cell are the ones stored in `artifacts/sim_coverage.json`.",
+     "floor_in": {
+      "artifact": "sim_coverage.json",
+      "block": "/scenarios/{1}/estimators",
+      "set": "trace+proxy+env+auditor",
+      "same_draw": {
+       "seed": "/seed",
+       "reps": "/reps"
+      }
+     }
+    }
+   ]
+  },
+  "sim_gate_owner_attack.json": {
+   "kind": "worlds that are not registered scenarios",
+   "decision": "D221",
+   "why_not_in_the_census": "worlds written to attack the two options, seeded and listed exactly. Every block stores `trust_trace`, `union_count` and `union_bound`. D221 says the worlds are in no sweep and no artifact and that none of its tables is a table of the paper; in the census their cells would be tallied with the registered scenarios'."
+  },
+  "sim_gate_owner_consequences.json": {
+   "kind": "worlds that are not registered scenarios",
+   "decision": "D232",
+   "why_not_in_the_census": "more such worlds, seeded, and D221's family at other unseen shares, exactly (those under `cover`, which the census cannot see). Every block stores the three floor rows, and the record's own page reads every gate against `union_bound`. D232 says the same of them as D221."
+  },
+  "statistical_claim_audit.json": {
+   "kind": "figures of an artifact, set beside its floor",
+   "decision": "D243",
+   "why_not_in_the_census": "each coverage the paper, the README and the card print from D183's listing, with the library's figure and the three floor rows of the same world. Copies of figures of `artifacts/robustness/`, which the census reads where they are stored. The rows of its other table hold a coverage as printed text and are not counted here.",
+   "rows": [
+    {
+     "at": "/printed_from_d183/rows/*",
+     "figures": [
+      "listed",
+      "library"
+     ]
+    }
+   ]
+  },
+  "card_floor_block_consequences.json": {
+   "kind": "figures of an artifact, set beside its floor",
+   "decision": "D256",
+   "why_not_in_the_census": "the worlds of the card's block of D183's figures, each with the library's figure and the three floor rows. Copies of figures of artifacts; nothing is adopted.",
+   "rows": [
+    {
+     "at": "/figures/rows/*",
+     "figures": [
+      "listed",
+      "library"
+     ]
+    }
+   ]
+  },
+  "two_list_profile_peak_d233_vs_rebuilt_d183.json": {
+   "kind": "differences, not coverages",
+   "decision": "D252",
+   "why_not_in_the_census": "holds no coverage: two records compared figure by figure.",
+   "no_floor_beside": [
+    {
+     "at": "/figures/past_the_tolerance",
+     "what": "a count of figures",
+     "why": "how many coverage figures of D233's record differ from the rebuilt D183 by more than the tolerance. A count, with no interval and no floor to set beside it.",
+     "floor_in": null
+    },
+    {
+     "at": "/figures/furthest_apart",
+     "what": "a largest difference",
+     "why": "the largest difference between a coverage figure of D233's record and the rebuilt D183's. A difference of two figures of one world, not a coverage.",
+     "floor_in": null
+    }
+   ]
+  },
+  "two_list_profile_peak_full_check.json": {
+   "kind": "differences, not coverages",
+   "decision": "D252",
+   "why_not_in_the_census": "holds no coverage: the same comparison, inside the record of the whole check's one run.",
+   "no_floor_beside": [
+    {
+     "at": "/d233_against_d234/figures/past_the_tolerance",
+     "what": "a count of figures",
+     "why": "how many coverage figures differ by more than the tolerance. A count.",
+     "floor_in": null
+    },
+    {
+     "at": "/d233_against_d234/figures/furthest_apart",
+     "what": "a largest difference",
+     "why": "the largest difference between two records' figures of one world. Not a coverage.",
+     "floor_in": null
+    }
+   ]
+  }
+ }
+}

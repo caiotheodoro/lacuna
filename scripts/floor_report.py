@@ -752,6 +752,14 @@ def markdown(r: dict) -> str:
     w("")
     for kind, why in nr["reasons"].items():
         w(f"- **{kind}**: {why}.")
+    w("")
+    w(
+        "The census reads `artifacts/` and no other folder. Records under "
+        "`tests/fixtures/repro/` that hold a coverage are in no count of this report: "
+        "`docs/FLOOR-CENSUS-FIXTURES.md` lists each with its floor rows, or with the block "
+        "of an artifact where they are, and says why the folder is left out "
+        "(`docs/DECISIONS.md` D269)."
+    )
 
     w("")
     w("## 5. The paper's tables")
