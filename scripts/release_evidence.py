@@ -179,6 +179,17 @@ REGISTRATION = (
     "docs/RIG-INPUTS-EQUAL.md",
     "docs/RIG-RUN-ENVELOPE.md",
 )
+# The record and the page of scripts/owner_decision_packets.py (D258) list, for each file
+# an option edits, the tracked files that hold its hash. A record of a run holds the
+# hashes of what it read, so a record placed here is a new holder there, a test holds
+# both files to what their script writes, and a commit of records that could not carry
+# them leaves a holder at which that test fails: D241's reason, found for these two by
+# placing the timing of the thirteenth wave's first holder (D261).
+HOLDER_SCAN = (
+    "tests/fixtures/repro/owner_decision_packets.json",
+    "docs/OWNER-DECISION-PACKETS.md",
+)
+REGISTRATION += HOLDER_SCAN
 # What a rig run's manifest hashes (scripts/repro_record.py, RIG_INPUTS), as paths.
 RIG_PATHS = (
     "src",
@@ -1221,6 +1232,10 @@ def collect(
     say(
         "evidence:   for a rig record also: make rig-inputs-equal-doc rig-run-envelope-doc "
         "(the two pages list the records on file; D241)"
+    )
+    say(
+        "evidence:   for any record that holds a hash of a file it read (the timing, the "
+        "rig): make owner-decision-packets (its page lists who holds a hash of whom; D261)"
     )
     if require_dataset_step and (without_dataset or not beside):
         return 1
