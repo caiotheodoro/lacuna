@@ -192,6 +192,226 @@ def test_a_question_that_cannot_be_asked_exits_two(order, outside, monkeypatch, 
     assert "not written inside the clone" in capsys.readouterr().err
 
 
+# A name of a commit shorter than its id (D262) ---------------------------------------------
+
+
+def _short(repo: Path, of: str, n: int = 7, wall_s: float = 3.0, **more) -> str:
+    """The timed dataset tests' record as its writer leaves it: the commit by `n`
+    characters, and the hash of the file the toy run read as that commit holds it."""
+    body = json.loads(_profile(repo, of, wall_s)) | {
+        "commit": of[:n],
+        "commit_at_start": of[:n],
+    }
+    return json.dumps(body | more) + "\n"
+
+
+def test_the_timed_dataset_tests_named_by_seven_characters_are_read_and_for_less(
+    order, outside, monkeypatch, capsys
+):
+    """Until D262 this file was refused: its writer gives `git rev-parse --short`."""
+    repo, h1, h2 = order["repo"], order["H1"], order["H2"]
+    text = _short(repo, h2)
+    f = _put(outside, "profile.json", text)
+    r = oot.report(repo, h2, [f])
+    assert r["refused"] == []
+    (entry,) = r["files"]
+    assert entry["commit"] == h2 and entry["kind"] == "dataset-profile"
+    assert entry["short_name"] == {
+        "decision": oot.SHORT_DECISION,
+        "written": h2[:7],
+        "characters": 7,
+        "read_as": h2,
+        "class_by_the_name": "exact",
+        "class_given": "inputs-equal",
+        "why": entry["short_name"]["why"],
+    }
+    # Read, and counted: but never as of the whole content of a commit.
+    assert entry["class"] == oot.SHORT_CAP == "inputs-equal" and entry["counts"]
+    assert entry["not_seen"] is None
+    kind = r["kinds"]["dataset-profile"]
+    assert kind["whole_outside_the_tree"] == []
+    assert not _true(r, "exact-out-of-tree:dataset-profile")
+    # The same record with the forty characters is of the whole content, as before.
+    whole = _put(outside, "whole.json", _profile(repo, h2))
+    full = oot.report(repo, h2, [whole])
+    assert full["files"][0]["class"] == "exact" and full["files"][0]["short_name"] is None
+    assert _true(full, "exact-out-of-tree:dataset-profile")
+    # A weaker class is not a second attempt beside a stronger one: the record in the
+    # tree is `evidence-only` at the second holder, and stays the one attempt.
+    assert kind["strongest_class"] == "evidence-only" and kind["attempts"] == [base.PROFILE]
+    # The file is read and is not written.
+    assert f.read_text() == text and entry["sha256"] == hashlib.sha256(text.encode()).hexdigest()
+    # Of the first holder: the name alone would say `evidence-only`.
+    g = _put(outside, "first.json", _short(repo, h1, 9))
+    first = oot.report(repo, h2, [g])["files"][0]
+    assert first["commit"] == h1 and first["short_name"]["characters"] == 9
+    assert first["short_name"]["class_by_the_name"] == "evidence-only"
+    assert first["class"] == "inputs-equal" and first["counts"]
+    # The command says it, exits 0, and the receipt is made again from the file.
+    monkeypatch.setattr(oot, "ROOT", repo)
+    receipt = outside / "receipt.json"
+    assert oot.main([str(f), "--ref", h2, "--out", str(receipt)]) == 0
+    said = capsys.readouterr().out
+    assert f"names its commit by 7 characters ({h2[:7]}), read as {h2[:12]}" in said
+    assert "REFUSED" not in said
+    assert json.loads(receipt.read_text())["files"][0]["short_name"]["written"] == h2[:7]
+    assert oot.main(["--verify", str(receipt), str(f)]) == 0
+    f.write_text(_short(repo, h2, 8))
+    assert oot.main(["--verify", str(receipt), str(f)]) == 1
+    capsys.readouterr()
+
+
+def test_a_short_name_at_a_commit_where_a_hashed_file_moved_is_stale_and_does_not_count(
+    order, outside
+):
+    repo, h2 = order["repo"], order["H2"]
+    f = _put(outside, "profile.json", _short(repo, h2))
+    later = base._commit(repo, {"scripts/build_dataset.py": "build = 2\n"}, "work")
+    (entry,) = oot.report(repo, later, [f])["files"]
+    assert entry["commit"] == h2 and entry["in_history"]
+    assert entry["class"] == "stale" and not entry["holds"] and not entry["counts"]
+    assert entry["short_name"]["class_by_the_name"] == entry["short_name"]["class_given"] == "stale"
+
+
+def test_a_short_name_of_a_run_that_did_not_pass_or_of_a_commit_aside_does_not_count(
+    order, outside
+):
+    repo, h2 = order["repo"], order["H2"]
+    failed = _put(outside, "failed.json", _short(repo, h2, validator={"failed": ["a check"]}))
+    moved = _put(outside, "moved.json", _short(repo, h2, commit_at_start=order["H1"][:7]))
+    base._git(repo, "checkout", "-q", "-b", "side", order["C"])
+    side = base._commit(repo, {"src/a.py": "a = 2\n"}, "other work")
+    aside = _put(outside, "aside.json", _short(repo, side))
+    r = oot.report(repo, h2, [failed, moved, aside])
+    by = {f["name"]: f for f in r["files"]}
+    assert r["refused"] == [] and set(by) == {"failed.json", "moved.json", "aside.json"}
+    for name in ("failed.json", "moved.json"):
+        assert by[name]["class"] == "inputs-equal" and by[name]["holds"], name
+        assert not by[name]["passed"] and not by[name]["counts"], name
+    assert not by["aside.json"]["in_history"] and not by["aside.json"]["counts"]
+    # A run on hand in the class that did not pass is counted against `repeated`, short
+    # name or not: nothing is left out for having been read by D262.
+    again = _put(outside, "again.json", _short(repo, h2, wall_s=9.0))
+    base._git(repo, "checkout", "-q", "main")
+    top = base._commit(repo, {base.PROFILE: "{}\n"}, "the record taken out")
+    r = oot.report(repo, top, [failed, again])
+    kind = r["kinds"]["dataset-profile"]
+    assert kind["strongest_class"] == "inputs-equal"
+    assert kind["held_and_not_passed_in_that_class"] == ["outside the tree: failed.json"]
+    assert not kind["repeated"]
+
+
+SHORT_REFUSED = {
+    "a report of a clone": "40 characters of its id",
+    "a record of a rig run": "40 characters of its id",
+    "six characters": "and not by 7 to 39 characters",
+    "thirty-nine and one that is no digit": "and not by 7 to 39 characters",
+    "capitals": "and not by 7 to 39 characters",
+    "a tree with changes": "and not by 7 to 39 characters",
+    "unknown": "and not by 7 to 39 characters",
+    "the name of a branch": "and not by 7 to 39 characters",
+    "not a string": "40 characters of its id",
+    "a commit not here": "does not have",
+    "a tree, not a commit": "does not have",
+    "no hash of a file": "holds no hash of a file",
+    "something that is no hash": "holds no hash of a file",
+    "hashes of other bytes": "has hashes of: scripts/build_dataset.py",
+    "a hash of a file the commit has not": "has hashes of: scripts/no_such.py",
+}
+
+
+@pytest.mark.parametrize("case", sorted(SHORT_REFUSED))
+def test_a_short_name_that_shows_too_little_is_refused_and_said(
+    order, outside, case, monkeypatch, capsys
+):
+    repo, h2 = order["repo"], order["H2"]
+    good = json.loads(_short(repo, h2))["inputs"]
+    tree = base._git(repo, "rev-parse", f"{h2}^{{tree}}")
+    text = {
+        "a report of a clone": lambda: _fresh(h2[:7]),
+        "a record of a rig run": lambda: _rig(h2[:7]),
+        "six characters": lambda: _short(repo, h2, 6),
+        "thirty-nine and one that is no digit": lambda: _short(repo, h2, commit=h2[:39] + "g"),
+        "capitals": lambda: _short(repo, h2, commit=h2[:7].upper() + "A"),
+        "a tree with changes": lambda: _short(repo, h2, commit=h2[:7] + "-dirty"),
+        "unknown": lambda: _short(repo, h2, commit="unknown"),
+        "the name of a branch": lambda: _short(repo, h2, commit="main"),
+        "not a string": lambda: _short(repo, h2, commit=int(h2[:7], 16)),
+        "a commit not here": lambda: _short(repo, h2, commit="1212121"),
+        "a tree, not a commit": lambda: _short(repo, h2, commit=tree[:10]),
+        "no hash of a file": lambda: _short(repo, h2, inputs={}),
+        "something that is no hash": lambda: _short(repo, h2, inputs={"src/a.py": "a = 1"}),
+        "hashes of other bytes": lambda: _short(
+            repo, h2, inputs={k: hashlib.sha256(b"other").hexdigest() for k in good}
+        ),
+        "a hash of a file the commit has not": lambda: _short(
+            repo, h2, inputs=good | {"scripts/no_such.py": hashlib.sha256(b"").hexdigest()}
+        ),
+    }[case]()
+    f = _put(outside, "run.json", text)
+    r = oot.report(repo, h2, [f])
+    assert r["files"] == [] and SHORT_REFUSED[case] in r["refused"][0]["refused"]
+    for kind in ev.RUNNABLE:
+        assert r["kinds"][kind] == oot.report(repo, h2)["kinds"][kind], kind
+    assert r["claims"] == oot.report(repo, h2)["claims"]
+    monkeypatch.setattr(oot, "ROOT", repo)
+    assert oot.main([str(f), "--ref", h2]) == 1
+    said = capsys.readouterr().out
+    assert "REFUSED run.json" in said and "1 file(s) refused and counted for nothing" in said
+    assert f.read_text() == text
+
+
+def test_a_short_name_that_begins_the_ids_of_two_commits_is_refused_and_none_is_chosen(
+    repo, outside, monkeypatch
+):
+    """A commit made again until its id begins with the characters of another, as the
+    IMPOSSIBLE test makes one. Four characters here, so that the test is quick: the rule
+    asks seven, and is the same rule."""
+    if base._git(repo, "rev-parse", "--show-object-format") != "sha1":
+        pytest.skip("the toy repository is not of SHA-1 objects")
+    o = base._order(repo)
+    h2 = o["H2"]
+    monkeypatch.setattr(oot, "SHORT_MIN", 4)
+    f = _put(outside, "profile.json", _short(repo, h2, 4))
+    assert oot.report(repo, h2, [f])["files"][0]["commit"] == h2
+    twin = _made_until(repo, o["E"], h2[:4])
+    assert twin != h2 and twin.startswith(h2[:4])
+    assert oot.commits_beginning(repo, h2[:4]) == sorted([h2, twin])
+    # Asked at either: the twin holds the same files, so nothing but the count tells.
+    for ref in (h2, twin):
+        r = oot.report(repo, ref, [f])
+        assert r["files"] == [], ref
+        assert (
+            "begin the ids of 2 commits of this clone: none is chosen"
+            in (r["refused"][0]["refused"])
+        )
+    # One character more tells them apart, if the ids differ there.
+    n = next(i for i in range(4, 40) if h2[i] != twin[i]) + 1
+    g = _put(outside, "longer.json", _short(repo, h2, max(n, 5)))
+    assert oot.report(repo, h2, [g])["files"][0]["commit"] == h2
+
+
+def test_a_short_name_is_read_by_the_id_and_not_as_a_branch_of_that_name(order, outside):
+    """`git rev-parse` reads a name of a branch before the beginning of an id."""
+    repo, h1, h2 = order["repo"], order["H1"], order["H2"]
+    base._git(repo, "branch", h2[:7], order["C"])
+    f = _put(outside, "profile.json", _short(repo, h2))
+    (entry,) = oot.report(repo, h2, [f])["files"]
+    assert entry["commit"] == h2 and entry["short_name"]["class_by_the_name"] == "exact"
+    assert h1 != h2
+
+
+def test_the_page_and_the_log_say_what_a_short_name_is_read_for():
+    text = oot.DOC.read_text()
+    for word in ("## A name shorter than the id", oot.SHORT_DECISION, f"`{oot.SHORT_CAP}`"):
+        assert word in text, word
+    assert f"**{oot.SHORT_DECISION}." in (ROOT / "docs" / "DECISIONS.md").read_text()
+    assert set(oot.SHORT_NAMED) <= set(ev.RUNNABLE)
+    assert oot.RANK.index(oot.SHORT_CAP) > max(oot.RANK.index(w) for w in oot.WHOLE)
+    for kind in oot.SHORT_NAMED:
+        assert ev.KINDS[kind]["inputs"] is ev._profile_moved, kind
+
+
 # One attempt and two -----------------------------------------------------------------------
 
 ONE_ATTEMPT = {

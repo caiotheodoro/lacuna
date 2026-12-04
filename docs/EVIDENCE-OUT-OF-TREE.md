@@ -45,8 +45,9 @@ is read with the reader `scripts/release_evidence.py` has for its kind and given
 same six words. It is **refused**, printed with the reason, and the command exits 1,
 when it is inside the clone (the working copy or the git directory), is not a JSON
 object of a kind the script knows, names its commit by anything but the forty characters
-of its id, or names a commit the clone does not have. It **counts** when its record
-holds at the commit asked about and passed.
+of its id (with one exception, read for less: "A name shorter than the id" below), or
+names a commit the clone does not have. It **counts** when its record holds at the
+commit asked about and passed.
 
 The claims, over the records in the tree and the files together:
 
@@ -59,6 +60,67 @@ The claims, over the records in the tree and the files together:
 
 `exact-out-of-tree:<kind>` and `repeated:<kind>` ask one kind. `--require a,b` exits 1
 unless each named is true; the default asks for `no-impossible-record` alone.
+
+## A name shorter than the id (D262)
+
+Added after the thirteenth wave. Its verifier gave this command the record of the timed
+dataset tests made at the first holder of that wave, which D260 kept outside the tree,
+and the command refused it: `scripts/dataset_tests_profile.py` writes the commit as
+`git rev-parse --short` gives it, and no other field of the record holds the id. So no
+record of that kind could be read here at all, and D230's receipt could not carry one.
+The record is not changed, and neither is its writer (it is one of the files a record
+of that kind hashes: to change it is to make every such record stale). The reader
+changed.
+
+A file that names its commit by fewer than forty characters is read only if all four
+hold, and is refused with the reason if one does not:
+
+| condition | refused when |
+|---|---|
+| the record holds the SHA-256 of each file its run read (`inputs`); today that is the timed dataset tests alone | a report of a clone or a record of a rig run gives a short name: their writers give forty characters, and nothing in them but the name says what they are of |
+| the name is 7 to 39 characters of `0-9a-f` | it is shorter, or ends `-dirty`, or is `unknown`, a capital, a name of a branch |
+| one commit of the clone has an id that begins so | none has; or two have, and the count is printed: none is chosen |
+| every file `inputs` names has, in that commit, the bytes whose hash the record holds | `inputs` is empty or holds something that is no hash; a file has other bytes there, or is not there |
+
+It is then read as of that commit, and its entry (and the receipt) says so under
+`short_name`: the characters written, how many, the id they were read as, the class the
+name alone would have given, and the class given.
+
+**It is counted for less.** The class of such a file is never above `inputs-equal`: the
+files the run hashed are the files of the commit asked about. The hashes in the record
+show that, read against that commit, whichever commit the characters are of. `exact`,
+`same-content` and `evidence-only` say more, that the run saw every file of a commit,
+and for a file named short that would rest on the characters: a commit can be made
+whose id begins with characters chosen before (the tests do it). So:
+
+- a file named short is never of the whole content, and makes `exact-out-of-tree` true
+  for no kind. For the timed dataset tests that claim stays false until a record is
+  written with the forty characters, which is a change to the writer and not made here;
+- it is not a second attempt beside a record of a stronger class: attempts are counted
+  in the strongest class on hand;
+- one that did not pass, and holds in the class, is counted against `repeated` like any
+  other.
+
+What the name still decides is which commit under the one asked about the run is said to
+be of, and so whether the file holds at all. One who can put a commit into that history
+can choose it. That is as true of every record in the tree that names its commit by
+seven characters (D202), and no rule here ends it: a record is not signed.
+
+The record this was made for is read so. It is not in this repository; the page gives
+its name and hash so that one who is handed the file can check both.
+`dataset-profile-d8d5b6c.json`, SHA-256
+`bc3a698141c23294722d21f37f34bfdfbd65219c8b880420c1311c91ec4fc3d8`, read at the tip of
+the thirteenth wave (`--ref 854f2f6`), the two lines of the command's output that are
+of the file, unedited:
+
+```
+  dataset-profile-d8d5b6c.json sha256 bc3a698141c23294722d21f37f34bfdfbd65219c8b880420c1311c91ec4fc3d8: dataset-profile, of d8d5b6cfb5bf, `inputs-equal`, passed; counts
+    names its commit by 7 characters (d8d5b6c), read as d8d5b6cfb5bf (D262): the one commit of the clone whose id begins so, and whose files have the hashes the record holds; counted for no more than the hashes show; `inputs-equal`, where the name alone would give `evidence-only`
+```
+
+Nothing of what that record measured is written here. The lines are of one reading on
+one machine; `tests/test_evidence_out_of_tree.py` holds the rule on a toy repository and
+does not read that file, which a clone does not have.
 
 ## One attempt, and two
 
