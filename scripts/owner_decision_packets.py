@@ -1977,6 +1977,10 @@ def page(record: dict) -> str:
         "pages and was measured on one shared machine.",
         "- Any choice the log leaves to the owner in an entry before D207, or in words "
         "this script's author did not find. The list above says which entries are covered.",
+        f"- Any choice an entry after D{LEDGER + 1} leaves to the owner. The packets were "
+        f"written from the log as it stood at D{LEDGER}, and an entry written since has "
+        "none unless it is in the list above. `make owner-decision-status` reads the log "
+        "as it is and names each later entry that has a line for the owner and no packet.",
         "- An owner's decision. That is an entry of the log in the owner's words, and for "
         "the choices with a record of their own, the command that record's page gives.",
         "",
@@ -1991,6 +1995,20 @@ def dump(record: dict) -> str:
 def later_entries(log: dict[int, str], n: int) -> list[int]:
     return sorted(
         k for k, text in log.items() if k > n and n in {int(c) for c in _CITES.findall(text)}
+    )
+
+
+def later_with_a_line_for_the_owner(log: dict[int, str], packets: list[dict]) -> list[int]:
+    """Entries written after the ledger and its integration that carry a line for the
+    owner and have no packet. The packets were typed from the log as it stood at D247;
+    an entry after it that leaves a choice is on no page of this script's (D270)."""
+    have = {p["decision"] for p in packets}
+    return sorted(
+        n
+        for n, text in log.items()
+        if n > LEDGER + 1
+        and n not in have
+        and any(_OWNER_BULLET.match(line) for line in text.splitlines())
     )
 
 
@@ -2014,6 +2032,14 @@ def status(root: Path = ROOT) -> tuple[int, list[str]]:
                 + ", ".join(f"D{k}" for k in later)
                 + ": read them for a decision this script cannot see"
             )
+    unpacked = later_with_a_line_for_the_owner(log, record["packets"])
+    if unpacked:
+        lines += [
+            "",
+            f"entries after D{LEDGER + 1} with a line for the owner and no packet here: "
+            + ", ".join(f"D{n}" for n in unpacked)
+            + ": what each leaves to the owner is in the entry alone",
+        ]
     return (3 if closed else 0), lines
 
 

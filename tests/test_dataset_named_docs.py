@@ -205,6 +205,11 @@ def test_placing_the_page_as_not_shipped_does_not_quiet_the_rule_for_a_doc_never
         ("https://example.invalid/repo/docs/OTHER.md", []),
         ("artifacts/docs/OTHER.md and mydocs/OTHER.md", []),
         ("docs/notes.txt", []),
+        # The same file named from the card's own folder is a name (D270); a path that
+        # climbs out of that folder, or has the dot as the end of another name, is not.
+        ("[the caveats](./docs/DATASET-CAVEATS.md)", ["DATASET-CAVEATS.md"]),
+        ("see ./docs/TRANSFER.md and docs/TRANSFER.md", ["TRANSFER.md", "TRANSFER.md"]),
+        ("../docs/OTHER.md and a/./docs/OTHER.md and x./docs/OTHER.md", []),
     ],
 )
 def test_what_counts_as_naming_a_doc(text, found):
@@ -230,3 +235,16 @@ def test_the_page_of_the_options_says_which_of_the_two_it_found():
     next(o for o in passing["options"] if o["option"] == "D")["validator_checks_failed"] = []
     assert "no check holds that sentence of the card" in ready.page(passing)
     assert "the validator fails on it" not in ready.page(passing)
+
+
+def test_the_page_named_from_the_cards_own_folder_is_held_like_any_other(copy):
+    """D244's option D with the card's sentence written as a relative link: the rule read
+    `./docs/NAME.md` as a path inside a longer one and passed the build (D270)."""
+    card = copy / "README.md"
+    assert f"docs/{PAGE}" in card.read_text()
+    card.write_text(card.read_text().replace(f"docs/{PAGE}", f"./docs/{PAGE}"))
+    assert gate.named_doc_problems(copy) == []
+    (copy / "docs" / PAGE).unlink()
+    assert gate.named_doc_problems(copy) == [
+        f"README.md names docs/{PAGE}, which the dataset does not ship"
+    ]

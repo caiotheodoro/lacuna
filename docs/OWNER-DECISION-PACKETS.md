@@ -1003,4 +1003,5 @@ The entry does not carry the words `the owner has not read it`.
 - Every file an option moves. The holders are found by hash; a generated page that prints a figure of a record moves with it and is named only where the entry's own record names it.
 - The cost in time of any command, which is on the commands' own help lines and pages and was measured on one shared machine.
 - Any choice the log leaves to the owner in an entry before D207, or in words this script's author did not find. The list above says which entries are covered.
+- Any choice an entry after D248 leaves to the owner. The packets were written from the log as it stood at D247, and an entry written since has none unless it is in the list above. `make owner-decision-status` reads the log as it is and names each later entry that has a line for the owner and no packet.
 - An owner's decision. That is an entry of the log in the owner's words, and for the choices with a record of their own, the command that record's page gives.

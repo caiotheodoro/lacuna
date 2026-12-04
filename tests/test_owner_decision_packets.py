@@ -329,3 +329,30 @@ def test_the_ledgers_line_is_read_with_its_ranges():
     )
     assert odp.ledger_counts(line) == {3: 3, 4: 2}
     assert odp.ledger_still_open(line) == [1, 2, 7, 8, 9]
+
+
+def test_a_later_entry_with_a_line_for_the_owner_and_no_packet_is_named(on_file):
+    """The packets were typed from the log as it stood at the ledger's entry. An entry
+    written since that leaves a choice is on no page here, and nothing said so (D270)."""
+    after = odp.LEDGER + 2
+    log = {
+        odp.LEDGER: "**D0. the ledger.**\n- **For the owner.** before the line: not asked\n",
+        after: "**D0. one.**\n- **For the owner.** Whether a thing.\n",
+        after + 1: "**D0. two.**\n- **Why.** For the owner. In a sentence, not a line.\n",
+        after + 2: "**D0. three.**\n- **The owner's part.** To say.\n",
+        after + 3: "**D0. four.**\n- **For the owner.** It has a packet.\n",
+    }
+    packets = [{"decision": after + 3}]
+    assert odp.later_with_a_line_for_the_owner(log, packets) == [after, after + 2]
+    assert odp.later_with_a_line_for_the_owner(log, [{"decision": n} for n in log]) == []
+
+    here = odp.entries((ROOT / odp.LOG).read_text())
+    named = odp.later_with_a_line_for_the_owner(here, on_file["packets"])
+    _, lines = odp.status()
+    said = [ln for ln in lines if "with a line for the owner and no packet here" in ln]
+    assert len(said) == (1 if named else 0)
+    for n in named:
+        assert re.search(rf"\bD{n}\b", said[0])
+    # Naming them is not a verdict on any choice: the exit code is the packets' alone.
+    assert odp.status()[0] == 0
+    assert f"Any choice an entry after D{odp.LEDGER + 1} leaves to the owner" in odp.page(on_file)
