@@ -180,11 +180,11 @@
   }
  },
  "clone_at_the_start_is_the_commit": true,
- "commit": "2e88be79aa82a484e0b965dca75f6f8e238d3952",
+ "commit": "bf6c48077b076641fc722d05b622707807c741c5",
  "decision": "D265",
  "every_check_held": true,
  "measured": true,
- "package_sha256": "70b0fdf515d46f031777ebfa4bb094b3940bc61559d0c0ee4228f5a94b0ced4a",
+ "package_sha256": "82a80c44aff895c4ed5c30ea5d3937e19a70e744c37c325ac8d3cc883697a823",
  "stand_ins": "In the clone alone. `artifacts/dataset_tests/profile.json` is written again with the clone's commit and the hashes of the clone's files, its figures copied from the record on file: a refresh is refused unless the profile is current, and timing the tests is what this rehearsal does not do. The profiler of the refresh is replaced by a function that writes that record with its shares as one. Neither is a measurement; no figure of either is in this record.",
  "tests_not_passing_before": {
   "tests/test_dataset_profile_repeat.py": [],
