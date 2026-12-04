@@ -1061,7 +1061,7 @@ block inside `make test`, and that nothing of the prototype is in the tree; it d
 make the copy. Not run by it: D234's record or D245's built again (one leaf of each is
 written in the copy), the dataset, the paper, a release holder.
 
-## The commits of a branch over its base, for a report of an integration (D261, post hoc)
+## The commits of a branch over its base, for a report of an integration (D263, post hoc)
 
 ```sh
 make integration-counts BASE=<the commit the branch was cut from>            # prints the block; TIP=<ref> for a tip other than HEAD

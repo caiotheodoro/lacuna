@@ -1,4 +1,4 @@
-"""A report's count of commits is what git gives for the tip it names (D261).
+"""A report's count of commits is what git gives for the tip it names (D263).
 
 The report of the thirteenth wave's integration typed a count of the commits its branch
 had over its base that was one short of git's (the verifier's N3). These tests hold

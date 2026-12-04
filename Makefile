@@ -542,7 +542,7 @@ post-holder-notes-trigger-check: ## After the notes ref was sent: ask GitHub (GI
 ci-runs-live: ## Read every recorded run from GitHub again (GITHUB_TOKEN) and fail if a record is not what the host gives now. Only while GitHub keeps the run's logs and the shares' reports (14 days for the reports). Not part of validate.
 	uv run python scripts/ci_runs.py --live
 
-integration-counts: ## What git gives for TIP (default HEAD) over BASE=<ref>, as the block a report of an integration pastes (D261): both commit ids in full, the commits (all, non-merge, merges, first-parent), the files that differ with lines added and removed, each author and committer, the messages with an attribution line. Run it after the last commit is made, not before. Reads git; writes nothing. Exit 2 if the repository is shallow or BASE is not behind TIP.
+integration-counts: ## What git gives for TIP (default HEAD) over BASE=<ref>, as the block a report of an integration pastes (D263): both commit ids in full, the commits (all, non-merge, merges, first-parent), the files that differ with lines added and removed, each author and committer, the messages with an attribution line. Run it after the last commit is made, not before. Reads git; writes nothing. Exit 2 if the repository is shallow or BASE is not behind TIP.
 	@test -n "$(BASE)" || { echo "integration-counts: BASE=<ref> is needed" >&2; exit 2; }
 	@uv run python scripts/integration_counts.py --base $(BASE) --tip $(or $(TIP),HEAD) $(INTEGRATION_COUNTS_ARGS)
 

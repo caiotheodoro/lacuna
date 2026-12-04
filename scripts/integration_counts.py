@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """What git gives for a branch over its base, as a block a report pastes and a check that
-holds a report to it. D261.
+holds a report to it. D263.
 
   uv run python scripts/integration_counts.py --base REF [--tip REF] [--json]
   uv run python scripts/integration_counts.py --base REF [--tip REF] --check REPORT

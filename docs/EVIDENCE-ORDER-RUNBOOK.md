@@ -60,7 +60,7 @@ this, and are not steps of the order.
   How many commits the branch has over its base is not typed: after O exists,
   `make integration-counts BASE=<the base>` prints a block that is pasted whole, and
   `make integration-counts-check BASE=<the base> REPORT=<the report>` is run on the
-  report before it is handed over (D261). A count made before O is one short at O.
+  report before it is handed over (D263). A count made before O is one short at O.
 
 ## A call that stopped
 
