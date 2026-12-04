@@ -208,7 +208,7 @@ commit's id is not foretold.
 
 When more than one carry is owed (a wave that made two holders and sent the commit of
 records on top of the first one alone owes two), `make post-holder-carry-sequence
-CARRIES="<id>:<file>:<hex>:<hex> <id>:<file>:<hex>:<hex>"` (D261) is the rehearsal of all of
+CARRIES="<id>:<file>:<hex>:<hex> <id>:<file>:<hex>:<hex>"` (D264) is the rehearsal of all of
 them: each alone as above, then one after another in clones that are thrown away, in the
 order given and in every other. The carries are then made oldest holder first, each by the
 import and the carry above. That order is the command's, so the commits read in the order

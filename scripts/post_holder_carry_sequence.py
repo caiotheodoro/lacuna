@@ -14,7 +14,7 @@ rehearses one carry and is what this script calls first, once per run. It then d
 that rehearsal cannot: makes the carries one after another in one clone, with the
 functions `make post-holder-notes-import` and `make post-holder-carry` call.
 
-What it is for (docs/DECISIONS.md D261). A wave that makes two holders ends with two last
+What it is for (docs/DECISIONS.md D264). A wave that makes two holders ends with two last
 links whose runs are in no tree: the run at the commit of records on top of the first
 holder, if that commit was sent alone, and the run at the tip. Both are kept as notes and
 exported beside the report (D217, D231), and the next wave owes both carries. Each
@@ -72,12 +72,12 @@ import release_bundle as rb  # noqa: E402
 import release_holder as rh  # noqa: E402
 import release_manifest as rm  # noqa: E402
 
-DECISION = "D261"
+DECISION = "D264"
 SCHEMA = "lacuna-post-holder-carry-sequence/1"
 ALL_ORDERS_UP_TO = 3
 WHAT = (
     "A rehearsal of several `make post-holder-carry` made one after another, by "
-    "scripts/post_holder_carry_sequence.py (docs/DECISIONS.md D261) in clones of `head` that "
+    "scripts/post_holder_carry_sequence.py (docs/DECISIONS.md D264) in clones of `head` that "
     "were thrown away. `carries` are the runs in the order given, each with the hashes of "
     "its file and note, the commit its note is on, whether its rehearsal alone (D249) "
     "passed, and the path and SHA-256 of the record its carry will write; `orders` are the "

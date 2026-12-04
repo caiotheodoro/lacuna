@@ -602,7 +602,7 @@ reads the run, and carries it to the next release:
   and the checks after it. It prints the path and the SHA-256 of the record the carry
   will write, so the real commit, which is never undone (D215), can be held to them.
 - **`make post-holder-carry-sequence CARRIES="<run>:<file>:<hex>:<hex> <run>:<file>:..."`**
-  (D261; no network, writes nothing in this clone). For a wave that owes more than one
+  (D264; no network, writes nothing in this clone). For a wave that owes more than one
   carry: each rehearsed alone as above, then all made one after another in clones of HEAD
   that are thrown away, in the order given (oldest holder first) and in every other. Each
   record is held to the bytes its rehearsal alone foretold whichever carry is made first,

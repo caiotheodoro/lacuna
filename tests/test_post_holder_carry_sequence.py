@@ -1,5 +1,5 @@
 """Several carries owed at once, rehearsed one after another in clones that are thrown
-away (D261).
+away (D264).
 
 `scripts/post_holder_carry_sequence.py` calls the rehearsal of one carry (D249) for each
 run and then makes the carries in one clone of HEAD, in the order given and in every
