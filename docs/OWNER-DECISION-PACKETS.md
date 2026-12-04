@@ -100,7 +100,7 @@ A packet is listed after every packet it waits for; otherwise in the order of th
 
 **`hash_in_the_driver`.** `scripts/rig_run.py` writes the modes and the `.dockerignore` into the manifest of each run.
 - Edits: `scripts/rig_run.py`.
-- Holds a hash of `scripts/rig_run.py`: `artifacts/robustness/study5-recompute.json`, `artifacts/study5/registered.json`, `artifacts/study6/decision-matrix.json`, `docs/PREREG-STUDY5.md`, `tests/fixtures/repro/rig_failed_7e63ea4.json`, `tests/fixtures/repro/rig_smoke.json`, `tests/fixtures/repro/rig_smoke_61f205b.json`, `tests/fixtures/repro/rig_smoke_7e63ea4.json`, `tests/fixtures/repro/rig_smoke_8879672.json`, `tests/fixtures/repro/rig_smoke_a729ad9.json`, `tests/fixtures/repro/rig_smoke_ef56b0e.json`, `tests/fixtures/repro/rig_smoke_f00de30.json`, `tests/fixtures/repro/study5_lock_envelope.json`, `tests/fixtures/repro/study5_recompute_nehalem.json`.
+- Holds a hash of `scripts/rig_run.py`: `artifacts/robustness/study5-recompute.json`, `artifacts/study5/registered.json`, `artifacts/study6/decision-matrix.json`, `docs/PREREG-STUDY5.md`, `tests/fixtures/repro/rig_failed_7e63ea4.json`, `tests/fixtures/repro/rig_smoke.json`, `tests/fixtures/repro/rig_smoke_43c0f17.json`, `tests/fixtures/repro/rig_smoke_61f205b.json`, `tests/fixtures/repro/rig_smoke_7e63ea4.json`, `tests/fixtures/repro/rig_smoke_8879672.json`, `tests/fixtures/repro/rig_smoke_a729ad9.json`, `tests/fixtures/repro/rig_smoke_ef56b0e.json`, `tests/fixtures/repro/rig_smoke_f00de30.json`, `tests/fixtures/repro/study5_lock_envelope.json`, `tests/fixtures/repro/study5_recompute_nehalem.json`.
 - **Frozen files among the holders: `artifacts/study5/registered.json`, `docs/PREREG-STUDY5.md`.**
 - Further holders, if every holder is written again: `artifacts/robustness/study5-exact-profile.json`.
 - Names `scripts/rig_run.py`: `scripts/release_evidence.py`, `scripts/repro_record.py`, `scripts/rig_inputs_equal.py`, `scripts/rig_run_envelope.py`, `scripts/study5_runs.py`, `scripts/study6_decisions.py`, `scripts/study6_runs.py`, `tests/test_ci_hermetic.py`, `tests/test_evidence_completeness.py`, `tests/test_release_evidence.py`, `tests/test_repro_record.py`, `tests/test_rig_inputs_equal.py`, `tests/test_rig_run_envelope.py`, `tests/test_study5_recompute.py`, `tests/test_study5_runs.py`.
@@ -255,7 +255,7 @@ A packet is listed after every packet it waits for; otherwise in the order of th
 **`ship_the_records`.** Options B or C of the page: the six records, or those and the two audits, move from `NOT_SHIPPED` to `SHIPPED_RESULTS` in the builder and the validator, and the dataset tests' pins follow.
 - Edits: `scripts/build_dataset.py`, `scripts/validate_dataset.py`, `tests/test_dataset.py`, `tests/test_dataset_mutations.py`.
 - Holds a hash of `scripts/build_dataset.py`: `artifacts/dataset_tests/profile.json`.
-- Holds a hash of `scripts/validate_dataset.py`: none.
+- Holds a hash of `scripts/validate_dataset.py`: `artifacts/dataset_tests/profile.json`.
 - Holds a hash of `tests/test_dataset.py`: `artifacts/dataset_tests/profile.json`.
 - Holds a hash of `tests/test_dataset_mutations.py`: `artifacts/dataset_tests/profile.json`.
 - Frozen files among the holders: none.
@@ -272,7 +272,7 @@ A packet is listed after every packet it waits for; otherwise in the order of th
 **`ship_neither`.** Option D of the page: D236 taken back, so the page of caveats does not ship.
 - Edits: `scripts/build_dataset.py`, `scripts/validate_dataset.py`.
 - Holds a hash of `scripts/build_dataset.py`: `artifacts/dataset_tests/profile.json`.
-- Holds a hash of `scripts/validate_dataset.py`: none.
+- Holds a hash of `scripts/validate_dataset.py`: `artifacts/dataset_tests/profile.json`.
 - Frozen files among the holders: none.
 - Further holders, if every holder is written again: none.
 - Names `scripts/build_dataset.py`: `scripts/availability_owner_execution.py`, `scripts/dataset_card_caveats.py`, `scripts/dataset_card_dry_run.py`, `scripts/dataset_tests_profile.py`, `scripts/dataset_upload_readiness.py`, `scripts/profile_one_share_execution.py`, `scripts/release_bundle.py`, `scripts/release_manifest.py`, `scripts/release_movement.py`, `scripts/release_rehearsal.py`, `scripts/validate_dataset.py`, `tests/test_availability_owner_execution.py`, `tests/test_dataset_records_freshness.py`, `tests/test_evidence_completeness.py`, `tests/test_evidence_order.py`, `tests/test_evidence_out_of_tree.py`, `tests/test_release_evidence.py`, `tests/test_release_movement.py`.

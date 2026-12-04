@@ -100,6 +100,7 @@ def test_the_rig_records_on_file_are_the_ones_the_documents_name():
     # docs/REPRODUCE.md names each by its file; a record added or removed is named there.
     assert RIG_RECORDS == [
         "rig_smoke.json",
+        "rig_smoke_43c0f17.json",
         "rig_smoke_61f205b.json",
         "rig_smoke_7e63ea4.json",
         "rig_smoke_8879672.json",
@@ -260,6 +261,18 @@ def test_the_record_of_the_first_wave_12_holder_ran_what_the_one_of_the_wave_9_h
     assert b["source_worktree_dirty"] is False
     assert b["timing"]["command"] == "make rig-smoke" and b["timing"]["exit_status"] == 0
     assert not (FIXTURES / "rig_failed_8879672.json").exists()
+
+
+def test_the_record_of_the_first_wave_14_holder_ran_what_the_one_of_the_wave_12_holder_ran():
+    # D273: nothing a run hashes moved between the two. One attempt, kept.
+    a, b = _load("rig_smoke_8879672.json"), _load("rig_smoke_43c0f17.json")
+    assert a["commit"] != b["commit"] and b["commit"].startswith("43c0f17")
+    keys = ("source_sha256", "driver_sha256", "lock_sha256", "configs", "images", "params")
+    for key in (*keys, "headline", "integrity", "agent_exit_codes"):
+        assert a[key] == b[key], key
+    assert b["source_worktree_dirty"] is False
+    assert b["timing"]["command"] == "make rig-smoke" and b["timing"]["exit_status"] == 0
+    assert not (FIXTURES / "rig_failed_43c0f17.json").exists()
 
 
 def test_a_release_holder_moves_nothing_a_rig_record_is_compared_on():

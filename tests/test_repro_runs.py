@@ -396,3 +396,20 @@ def test_the_report_of_the_first_wave_13_holder_is_reproduced_with_the_dataset_s
     assert "| `reproduced` |" in rr.row("fresh_clone_lanes_d8d5b6c.json", report)
     path = rr.FIXTURES / "fresh_clone_lanes_d8d5b6c.json"
     assert "/home/" not in path.read_text()
+
+
+def test_the_report_of_the_first_wave_14_holder_is_reproduced_with_the_dataset_step():
+    """D273: the second of two attempts at the first holder of the fourteenth wave.
+    Every step passed, `dataset` among them; it holds its load, which was not quiet by
+    its own rule, what was said of the machine, and the times of its start and end."""
+    name = "fresh_clone_lanes_43c0f17.json"
+    report = dict(rr.reports())[name]
+    assert report["verdict"] == "reproduced" and report["exit_status"] == 0
+    assert report["commit"].startswith("43c0f17") and report["source_worktree_dirty"] is False
+    assert report["not_requested"] == [] and "resumed" not in report
+    by = {s["step"]: s for s in report["steps"]}
+    assert len(by) == 12 and all(s["status"] == "passed" for s in by.values())
+    assert by["dataset"]["dataset"]["release_check"] == "RELEASE CHECK: PASS"
+    assert report["load"]["quiet_at_start"] is False and report["disclosed"]
+    assert len(report["clock"]["each_start_utc"]) == 1 and report["clock"]["ended_utc"]
+    assert "/home/" not in (rr.FIXTURES / name).read_text()

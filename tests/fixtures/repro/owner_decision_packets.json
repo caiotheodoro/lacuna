@@ -195,6 +195,7 @@
        "docs/PREREG-STUDY5.md",
        "tests/fixtures/repro/rig_failed_7e63ea4.json",
        "tests/fixtures/repro/rig_smoke.json",
+       "tests/fixtures/repro/rig_smoke_43c0f17.json",
        "tests/fixtures/repro/rig_smoke_61f205b.json",
        "tests/fixtures/repro/rig_smoke_7e63ea4.json",
        "tests/fixtures/repro/rig_smoke_8879672.json",
@@ -855,7 +856,9 @@
       "scripts/build_dataset.py": [
        "artifacts/dataset_tests/profile.json"
       ],
-      "scripts/validate_dataset.py": [],
+      "scripts/validate_dataset.py": [
+       "artifacts/dataset_tests/profile.json"
+      ],
       "tests/test_dataset.py": [
        "artifacts/dataset_tests/profile.json"
       ],
@@ -946,7 +949,9 @@
       "scripts/build_dataset.py": [
        "artifacts/dataset_tests/profile.json"
       ],
-      "scripts/validate_dataset.py": []
+      "scripts/validate_dataset.py": [
+       "artifacts/dataset_tests/profile.json"
+      ]
      },
      "means": "Option D of the page: D236 taken back, so the page of caveats does not ship.",
      "name": "ship_neither",

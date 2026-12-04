@@ -20,6 +20,7 @@ Not read, and refused where met: a character class or an escape in a .dockerigno
 | Record | Commit | Of its commit | Files copied | Executable | Copied is hashed | Fingerprint |
 |---|---|---|---|---|---|---|
 | `rig_smoke.json` | `b9da59d` | yes | 52 | 0 | yes | `8e80c01d29c0` |
+| `rig_smoke_43c0f17.json` | `43c0f17` | yes | 52 | 0 | yes | `12cc3523c13a` |
 | `rig_smoke_61f205b.json` | `61f205b` | yes | 52 | 0 | yes | `dbd68b00dcaf` |
 | `rig_smoke_7e63ea4.json` | `7e63ea4` | yes | 52 | 0 | yes | `12cc3523c13a` |
 | `rig_smoke_8879672.json` | `8879672` | yes | 52 | 0 | yes | `12cc3523c13a` |
