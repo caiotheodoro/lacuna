@@ -1,0 +1,697 @@
+{
+ "note": "Written by scripts/floor_census_fixtures.py (D261). Post hoc. Which records of tests/fixtures/repro hold a coverage, whether the floor rows are beside it, and where they are when they are not. Counts, paths and reasons; no figure of a coverage is copied here. Adopts nothing and changes no estimator, artifact or table.",
+ "decision": "D261",
+ "folder": "tests/fixtures/repro",
+ "rules": "tests/floor_census_fixtures_rules.json",
+ "choice": "The floor census (`scripts/floor_report.py`, `docs/FLOOR-REPORT.md`) reads `artifacts/` and does not read `tests/fixtures/repro/`. That is kept, and it is now a rule with a check and not an omission: every record of the folder that holds a coverage is listed on this page with its floor, or with where its floor is, and a new one that is not listed stops the script. No count of the floor report changes.",
+ "why_not_in_the_census": [
+  "The records are not new cells. They are reruns of cells the census already reads, copies of such cells set beside a rerun, or figures of an artifact copied into a row. Read by the census, the same cell would be tallied once per copy; D257 found that fault in another tally and corrected it.",
+  "The ones that are new cells are worlds written after the results to attack an option, and the entries that made them (D221, D232) say they are in no sweep and no artifact. In the report's third section they would be tallied with the registered scenarios.",
+  "The census knows a method by the name of its key. The gates these records weigh (`registered`, `tolerance_alone`, `refuse_tolerant`, `drop_tolerant`) are not estimators of the library and none is adopted; to read them the census would need a name for options that may never exist. Section 3 counts them.",
+  "The report's counts are held by other records (the README's tally, D243's audit, the dataset). Moving them for cells that are copies would move those with no new reading of anything.",
+  "Out of the census is not out of sight: rule 5 is about tables, and what it needs of a record is that the floor of each figure can be found. Sections 1 and 2 hold that for every figure the script can see."
+ ],
+ "what_is_a_figure": "a dict with a number under `coverage` or `cover`, or a field a rule names in a row; a coverage printed as text, or stored under a name no rule names, is not seen",
+ "kinds": {
+  "rerun of cells the census reads": "the cells of a committed artifact computed again on another build or kernel. The same replicates and the same floor rows as cells the census already counts; counted again they would be the same cells twice.",
+  "one registered cell, set beside itself": "one estimator's summary in registered scenarios, copied from the artifact and computed again here, or computed under gates that were weighed and not adopted. The floor of the cell is the artifact's.",
+  "worlds that are not registered scenarios": "summaries of worlds written after the results to attack an option. Each block stores its three floor rows. The entries that made them say they are in no sweep and no artifact.",
+  "figures of an artifact, set beside its floor": "figures another record prints, copied into rows that hold the three floor rows of the same world.",
+  "differences, not coverages": "the key `coverage` names which figure two records were compared on; the number under it is a count of figures or a largest difference."
+ },
+ "totals": {
+  "files_with_a_figure": 14,
+  "figures": 697,
+  "floor_rows": 180,
+  "methods_with_the_floor_beside": 412,
+  "figures_with_no_floor_beside": 105,
+  "of_them_with_the_floor_in_an_artifact_the_census_reads": 101,
+  "of_them_not_a_coverage_of_an_interval": 4,
+  "files_by_kind": {
+   "rerun of cells the census reads": 1,
+   "one registered cell, set beside itself": 7,
+   "worlds that are not registered scenarios": 2,
+   "figures of an artifact, set beside its floor": 2,
+   "differences, not coverages": 2
+  }
+ },
+ "files": {
+  "card_floor_block_consequences.json": {
+   "kind": "figures of an artifact, set beside its floor",
+   "why_not_in_the_census": "the worlds of the card's block of D183's figures, each with the library's figure and the three floor rows. Copies of figures of artifacts; nothing is adopted.",
+   "decision": "D256",
+   "figures": 16,
+   "by_shape": {
+    "a row with `listed` and `library`": 16
+   },
+   "floor_rows": 0,
+   "methods_with_the_floor_beside": 16,
+   "figures_with_no_floor_beside": 0,
+   "no_floor_beside": []
+  },
+  "kernel_sensitivity.json": {
+   "kind": "rerun of cells the census reads",
+   "why_not_in_the_census": "reruns of one configuration of the registered held-out replay under other numpy builds and BLAS kernels. Every block stores its three floor rows. The record says the replayed tables are the same in every rerun, so the reruns are one configuration's cells over again; the census reads that configuration where the replay is stored, under `artifacts/thinning/`.",
+   "decision": "D121",
+   "figures": 192,
+   "by_shape": {
+    "a dict with `coverage`": 192
+   },
+   "floor_rows": 48,
+   "methods_with_the_floor_beside": 144,
+   "figures_with_no_floor_beside": 0,
+   "no_floor_beside": []
+  },
+  "sim_gate_decision.json": {
+   "kind": "one registered cell, set beside itself",
+   "why_not_in_the_census": "one estimator in the registered scenarios: the artifact's summary, a rerun, and the ways of settling the gate that were weighed. None is a cell of an artifact other than the copy.",
+   "decision": "D175",
+   "figures": 56,
+   "by_shape": {
+    "a dict with `coverage`": 56
+   },
+   "floor_rows": 0,
+   "methods_with_the_floor_beside": 0,
+   "figures_with_no_floor_beside": 56,
+   "no_floor_beside": [
+    {
+     "at": "/committed_seed/*/summary_committed",
+     "figures": 7,
+     "what": "a copy of a cell of the artifact",
+     "why": "the summary of `lc_gated@trace+proxy+env` of one registered scenario, copied from `artifacts/sim_coverage.json` to be set beside a rerun. The census reads that cell where it is stored, with its floor.",
+     "floor_in": {
+      "artifact": "artifacts/sim_coverage.json",
+      "blocks": [
+       "/scenarios/l0_auditor_copies_trace/estimators",
+       "/scenarios/l0_heterogeneous/estimators",
+       "/scenarios/l0_independent/estimators",
+       "/scenarios/l0_siloed/estimators",
+       "/scenarios/l1_hides_from_trace/estimators",
+       "/scenarios/l2_bypasses_proxy/estimators",
+       "/scenarios/l2_env_blind/estimators"
+      ],
+      "held": "each block holds the three floor rows, the census counts every block of the artifact as carrying the floor, and the record's seed and count of replicates are the artifact's; the figure is `lc_gated@trace+proxy+env` of its block, field for field"
+     }
+    },
+    {
+     "at": "/committed_seed/*/summary_here",
+     "figures": 7,
+     "what": "the same cell computed again",
+     "why": "the same estimator on the tables of the same registered scenario, seed and count of replicates as the artifact's cell. The tables are the artifact's, so the floor rows of the cell are the ones stored in `artifacts/sim_coverage.json`; the record stores none of its own.",
+     "floor_in": {
+      "artifact": "artifacts/sim_coverage.json",
+      "blocks": [
+       "/scenarios/l0_auditor_copies_trace/estimators",
+       "/scenarios/l0_heterogeneous/estimators",
+       "/scenarios/l0_independent/estimators",
+       "/scenarios/l0_siloed/estimators",
+       "/scenarios/l1_hides_from_trace/estimators",
+       "/scenarios/l2_bypasses_proxy/estimators",
+       "/scenarios/l2_env_blind/estimators"
+      ],
+      "held": "each block holds the three floor rows, the census counts every block of the artifact as carrying the floor, and the record's seed and count of replicates are the artifact's"
+     }
+    },
+    {
+     "at": "/committed_seed/*/options/*/summary",
+     "figures": 42,
+     "what": "the cell under a gate that was weighed",
+     "why": "the same estimator on the tables of the same registered scenario, seed and count of replicates as the artifact's cell, with the gate replaced by one of the options the record weighs; no option is adopted. The tables are the artifact's, so the floor rows of the cell are the ones stored in `artifacts/sim_coverage.json`; the record stores none of its own.",
+     "floor_in": {
+      "artifact": "artifacts/sim_coverage.json",
+      "blocks": [
+       "/scenarios/l0_auditor_copies_trace/estimators",
+       "/scenarios/l0_heterogeneous/estimators",
+       "/scenarios/l0_independent/estimators",
+       "/scenarios/l0_siloed/estimators",
+       "/scenarios/l1_hides_from_trace/estimators",
+       "/scenarios/l2_bypasses_proxy/estimators",
+       "/scenarios/l2_env_blind/estimators"
+      ],
+      "held": "each block holds the three floor rows, the census counts every block of the artifact as carrying the floor, and the record's seed and count of replicates are the artifact's"
+     }
+    }
+   ]
+  },
+  "sim_gate_indeterminate.json": {
+   "kind": "one registered cell, set beside itself",
+   "why_not_in_the_census": "one estimator in the scenarios where a rerun differs from the artifact: the artifact's summary, the rerun, and the summary under gates that do not compare an undefined number.",
+   "decision": "D165",
+   "figures": 16,
+   "by_shape": {
+    "a dict with `coverage`": 16
+   },
+   "floor_rows": 0,
+   "methods_with_the_floor_beside": 0,
+   "figures_with_no_floor_beside": 16,
+   "no_floor_beside": [
+    {
+     "at": "/scenarios/*/summary_committed",
+     "figures": 2,
+     "what": "a copy of a cell of the artifact",
+     "why": "the summary of `lc_gated@trace+proxy+env` of one registered scenario, copied from `artifacts/sim_coverage.json` to be set beside a rerun. The census reads that cell where it is stored, with its floor.",
+     "floor_in": {
+      "artifact": "artifacts/sim_coverage.json",
+      "blocks": [
+       "/scenarios/l0_auditor_copies_trace/estimators",
+       "/scenarios/l2_env_blind/estimators"
+      ],
+      "held": "each block holds the three floor rows, the census counts every block of the artifact as carrying the floor, and the record's seed and count of replicates are the artifact's; the figure is `lc_gated@trace+proxy+env` of its block, field for field"
+     }
+    },
+    {
+     "at": "/scenarios/*/summary_here",
+     "figures": 2,
+     "what": "the same cell computed again",
+     "why": "the same estimator on the tables of the same registered scenario, seed and count of replicates as the artifact's cell. The tables are the artifact's, so the floor rows of the cell are the ones stored in `artifacts/sim_coverage.json`; the record stores none of its own.",
+     "floor_in": {
+      "artifact": "artifacts/sim_coverage.json",
+      "blocks": [
+       "/scenarios/l0_auditor_copies_trace/estimators",
+       "/scenarios/l2_env_blind/estimators"
+      ],
+      "held": "each block holds the three floor rows, the census counts every block of the artifact as carrying the floor, and the record's seed and count of replicates are the artifact's"
+     }
+    },
+    {
+     "at": "/scenarios/*/what_if/*/summary",
+     "figures": 12,
+     "what": "the cell under a gate that was weighed",
+     "why": "the same estimator on the tables of the same registered scenario, seed and count of replicates as the artifact's cell, with the gate replaced by one of the options the record weighs; no option is adopted. The tables are the artifact's, so the floor rows of the cell are the ones stored in `artifacts/sim_coverage.json`; the record stores none of its own.",
+     "floor_in": {
+      "artifact": "artifacts/sim_coverage.json",
+      "blocks": [
+       "/scenarios/l0_auditor_copies_trace/estimators",
+       "/scenarios/l2_env_blind/estimators"
+      ],
+      "held": "each block holds the three floor rows, the census counts every block of the artifact as carrying the floor, and the record's seed and count of replicates are the artifact's"
+     }
+    }
+   ]
+  },
+  "sim_gate_owner_attack.json": {
+   "kind": "worlds that are not registered scenarios",
+   "why_not_in_the_census": "worlds written to attack the two options, seeded and listed exactly. Every block stores `trust_trace`, `union_count` and `union_bound`. D221 says the worlds are in no sweep and no artifact and that none of its tables is a table of the paper; in the census their cells would be tallied with the registered scenarios'.",
+   "decision": "D221",
+   "figures": 72,
+   "by_shape": {
+    "a dict with `coverage`": 72
+   },
+   "floor_rows": 27,
+   "methods_with_the_floor_beside": 45,
+   "figures_with_no_floor_beside": 0,
+   "no_floor_beside": []
+  },
+  "sim_gate_owner_choice.json": {
+   "kind": "one registered cell, set beside itself",
+   "why_not_in_the_census": "one estimator in the registered scenarios under the options left to the owner. None is adopted, so none is a method of the library.",
+   "decision": "D195",
+   "figures": 14,
+   "by_shape": {
+    "a dict with `coverage`": 14
+   },
+   "floor_rows": 0,
+   "methods_with_the_floor_beside": 0,
+   "figures_with_no_floor_beside": 14,
+   "no_floor_beside": [
+    {
+     "at": "/sweep/*/candidates/*/summary",
+     "figures": 14,
+     "what": "the cell under a gate that was weighed",
+     "why": "the same estimator on the tables of the same registered scenario, seed and count of replicates as the artifact's cell, with the gate replaced by one of the options the record weighs; no option is adopted. The tables are the artifact's, so the floor rows of the cell are the ones stored in `artifacts/sim_coverage.json`; the record stores none of its own.",
+     "floor_in": {
+      "artifact": "artifacts/sim_coverage.json",
+      "blocks": [
+       "/scenarios/l0_auditor_copies_trace/estimators",
+       "/scenarios/l0_heterogeneous/estimators",
+       "/scenarios/l0_independent/estimators",
+       "/scenarios/l0_siloed/estimators",
+       "/scenarios/l1_hides_from_trace/estimators",
+       "/scenarios/l2_bypasses_proxy/estimators",
+       "/scenarios/l2_env_blind/estimators"
+      ],
+      "held": "each block holds the three floor rows, the census counts every block of the artifact as carrying the floor, and the record's seed and count of replicates are the artifact's"
+     }
+    }
+   ]
+  },
+  "sim_gate_owner_consequences.json": {
+   "kind": "worlds that are not registered scenarios",
+   "why_not_in_the_census": "more such worlds, seeded, and D221's family at other unseen shares, exactly (those under `cover`, which the census cannot see). Every block stores the three floor rows, and the record's own page reads every gate against `union_bound`. D232 says the same of them as D221.",
+   "decision": "D232",
+   "figures": 280,
+   "by_shape": {
+    "a dict with `coverage`": 64,
+    "a dict with `cover`": 216
+   },
+   "floor_rows": 105,
+   "methods_with_the_floor_beside": 175,
+   "figures_with_no_floor_beside": 0,
+   "no_floor_beside": []
+  },
+  "sim_gate_owner_decision.json": {
+   "kind": "one registered cell, set beside itself",
+   "why_not_in_the_census": "the one scenario whose summary no rerun gives: the artifact's summary and this machine's.",
+   "decision": "D182",
+   "figures": 2,
+   "by_shape": {
+    "a dict with `coverage`": 2
+   },
+   "floor_rows": 0,
+   "methods_with_the_floor_beside": 0,
+   "figures_with_no_floor_beside": 2,
+   "no_floor_beside": [
+    {
+     "at": "/unreproduced/artifact",
+     "figures": 1,
+     "what": "a copy of a cell of the artifact",
+     "why": "the summary of `lc_gated@trace+proxy+env` in `l0_auditor_copies_trace`, copied from `artifacts/sim_coverage.json`. The scenario is a field of the record and not a part of the path, so the rule names the block.",
+     "floor_in": {
+      "artifact": "artifacts/sim_coverage.json",
+      "blocks": [
+       "/scenarios/l0_auditor_copies_trace/estimators"
+      ],
+      "held": "each block holds the three floor rows, the census counts every block of the artifact as carrying the floor, and the record's seed and count of replicates are the artifact's; the figure is `lc_gated@trace+proxy+env` of its block, field for field"
+     }
+    },
+    {
+     "at": "/unreproduced/this_machine",
+     "figures": 1,
+     "what": "the same cell computed again",
+     "why": "the same estimator on the tables of the same scenario, seed and count of replicates. The floor rows of the cell are the ones stored in `artifacts/sim_coverage.json`.",
+     "floor_in": {
+      "artifact": "artifacts/sim_coverage.json",
+      "blocks": [
+       "/scenarios/l0_auditor_copies_trace/estimators"
+      ],
+      "held": "each block holds the three floor rows, the census counts every block of the artifact as carrying the floor, and the record's seed and count of replicates are the artifact's"
+     }
+    }
+   ]
+  },
+  "sim_gate_owner_package.json": {
+   "kind": "one registered cell, set beside itself",
+   "why_not_in_the_census": "the registered scenario with a fourth witness: the artifact's summary of the gated estimator over four witnesses, and the same cell under the registered gate and the others, computed as functions.",
+   "decision": "D206",
+   "figures": 5,
+   "by_shape": {
+    "a dict with `coverage`": 5
+   },
+   "floor_rows": 0,
+   "methods_with_the_floor_beside": 0,
+   "figures_with_no_floor_beside": 5,
+   "no_floor_beside": [
+    {
+     "at": "/four_witnesses/*/artifact",
+     "figures": 1,
+     "what": "a copy of a cell of the artifact",
+     "why": "the summary of `lc_gated@trace+proxy+env+auditor` of the scenario, copied from `artifacts/sim_coverage.json`. The census reads that cell where it is stored, with its floor.",
+     "floor_in": {
+      "artifact": "artifacts/sim_coverage.json",
+      "blocks": [
+       "/scenarios/l0_auditor_copies_trace/estimators"
+      ],
+      "held": "each block holds the three floor rows, the census counts every block of the artifact as carrying the floor, and the record's seed and count of replicates are the artifact's; the figure is `lc_gated@trace+proxy+env+auditor` of its block, field for field"
+     }
+    },
+    {
+     "at": "/four_witnesses/*/summaries/*/summary",
+     "figures": 4,
+     "what": "the cell under a gate that was weighed",
+     "why": "the same estimator on the four-witness tables of the same registered scenario, seed and count of replicates as the artifact's cell, under the registered gate computed again and under gates that were weighed; no option is adopted. The tables are the artifact's, so the floor rows of the cell are the ones stored in `artifacts/sim_coverage.json`.",
+     "floor_in": {
+      "artifact": "artifacts/sim_coverage.json",
+      "blocks": [
+       "/scenarios/l0_auditor_copies_trace/estimators"
+      ],
+      "held": "each block holds the three floor rows, the census counts every block of the artifact as carrying the floor, and the record's seed and count of replicates are the artifact's"
+     }
+    }
+   ]
+  },
+  "sim_knife_edge.json": {
+   "kind": "one registered cell, set beside itself",
+   "why_not_in_the_census": "one estimator in the scenarios where a rerun differs from the artifact: the artifact's summary and the rerun's.",
+   "decision": "D155",
+   "figures": 4,
+   "by_shape": {
+    "a dict with `coverage`": 4
+   },
+   "floor_rows": 0,
+   "methods_with_the_floor_beside": 0,
+   "figures_with_no_floor_beside": 4,
+   "no_floor_beside": [
+    {
+     "at": "/scenarios/*/summary_committed",
+     "figures": 2,
+     "what": "a copy of a cell of the artifact",
+     "why": "the summary of `lc_gated@trace+proxy+env` of one registered scenario, copied from `artifacts/sim_coverage.json` to be set beside a rerun. The census reads that cell where it is stored, with its floor.",
+     "floor_in": {
+      "artifact": "artifacts/sim_coverage.json",
+      "blocks": [
+       "/scenarios/l0_auditor_copies_trace/estimators",
+       "/scenarios/l2_env_blind/estimators"
+      ],
+      "held": "each block holds the three floor rows, the census counts every block of the artifact as carrying the floor, and the record's seed and count of replicates are the artifact's; the figure is `lc_gated@trace+proxy+env` of its block, field for field"
+     }
+    },
+    {
+     "at": "/scenarios/*/summary_here",
+     "figures": 2,
+     "what": "the same cell computed again",
+     "why": "the same estimator on the tables of the same registered scenario, seed and count of replicates as the artifact's cell. The tables are the artifact's, so the floor rows of the cell are the ones stored in `artifacts/sim_coverage.json`; the record stores none of its own.",
+     "floor_in": {
+      "artifact": "artifacts/sim_coverage.json",
+      "blocks": [
+       "/scenarios/l0_auditor_copies_trace/estimators",
+       "/scenarios/l2_env_blind/estimators"
+      ],
+      "held": "each block holds the three floor rows, the census counts every block of the artifact as carrying the floor, and the record's seed and count of replicates are the artifact's"
+     }
+    }
+   ]
+  },
+  "sim_knife_edge_nehalem.json": {
+   "kind": "one registered cell, set beside itself",
+   "why_not_in_the_census": "the same as `sim_knife_edge.json`, under another BLAS kernel.",
+   "decision": "D155",
+   "figures": 4,
+   "by_shape": {
+    "a dict with `coverage`": 4
+   },
+   "floor_rows": 0,
+   "methods_with_the_floor_beside": 0,
+   "figures_with_no_floor_beside": 4,
+   "no_floor_beside": [
+    {
+     "at": "/scenarios/*/summary_committed",
+     "figures": 2,
+     "what": "a copy of a cell of the artifact",
+     "why": "the summary of `lc_gated@trace+proxy+env` of one registered scenario, copied from `artifacts/sim_coverage.json` to be set beside a rerun. The census reads that cell where it is stored, with its floor.",
+     "floor_in": {
+      "artifact": "artifacts/sim_coverage.json",
+      "blocks": [
+       "/scenarios/l0_auditor_copies_trace/estimators",
+       "/scenarios/l2_env_blind/estimators"
+      ],
+      "held": "each block holds the three floor rows, the census counts every block of the artifact as carrying the floor, and the record's seed and count of replicates are the artifact's; the figure is `lc_gated@trace+proxy+env` of its block, field for field"
+     }
+    },
+    {
+     "at": "/scenarios/*/summary_here",
+     "figures": 2,
+     "what": "the same cell computed again",
+     "why": "the same estimator on the tables of the same registered scenario, seed and count of replicates as the artifact's cell. The tables are the artifact's, so the floor rows of the cell are the ones stored in `artifacts/sim_coverage.json`; the record stores none of its own.",
+     "floor_in": {
+      "artifact": "artifacts/sim_coverage.json",
+      "blocks": [
+       "/scenarios/l0_auditor_copies_trace/estimators",
+       "/scenarios/l2_env_blind/estimators"
+      ],
+      "held": "each block holds the three floor rows, the census counts every block of the artifact as carrying the floor, and the record's seed and count of replicates are the artifact's"
+     }
+    }
+   ]
+  },
+  "statistical_claim_audit.json": {
+   "kind": "figures of an artifact, set beside its floor",
+   "why_not_in_the_census": "each coverage the paper, the README and the card print from D183's listing, with the library's figure and the three floor rows of the same world. Copies of figures of `artifacts/robustness/`, which the census reads where they are stored. The rows of its other table hold a coverage as printed text and are not counted here.",
+   "decision": "D243",
+   "figures": 32,
+   "by_shape": {
+    "a row with `listed` and `library`": 32
+   },
+   "floor_rows": 0,
+   "methods_with_the_floor_beside": 32,
+   "figures_with_no_floor_beside": 0,
+   "no_floor_beside": []
+  },
+  "two_list_profile_peak_d233_vs_rebuilt_d183.json": {
+   "kind": "differences, not coverages",
+   "why_not_in_the_census": "holds no coverage: two records compared figure by figure.",
+   "decision": "D252",
+   "figures": 2,
+   "by_shape": {
+    "a dict with `coverage`": 2
+   },
+   "floor_rows": 0,
+   "methods_with_the_floor_beside": 0,
+   "figures_with_no_floor_beside": 2,
+   "no_floor_beside": [
+    {
+     "at": "/figures/past_the_tolerance",
+     "figures": 1,
+     "what": "a count of figures",
+     "why": "how many coverage figures of D233's record differ from the rebuilt D183 by more than the tolerance. A count, with no interval and no floor to set beside it.",
+     "floor_in": null
+    },
+    {
+     "at": "/figures/furthest_apart",
+     "figures": 1,
+     "what": "a largest difference",
+     "why": "the largest difference between a coverage figure of D233's record and the rebuilt D183's. A difference of two figures of one world, not a coverage.",
+     "floor_in": null
+    }
+   ]
+  },
+  "two_list_profile_peak_full_check.json": {
+   "kind": "differences, not coverages",
+   "why_not_in_the_census": "holds no coverage: the same comparison, inside the record of the whole check's one run.",
+   "decision": "D252",
+   "figures": 2,
+   "by_shape": {
+    "a dict with `coverage`": 2
+   },
+   "floor_rows": 0,
+   "methods_with_the_floor_beside": 0,
+   "figures_with_no_floor_beside": 2,
+   "no_floor_beside": [
+    {
+     "at": "/d233_against_d234/figures/past_the_tolerance",
+     "figures": 1,
+     "what": "a count of figures",
+     "why": "how many coverage figures differ by more than the tolerance. A count.",
+     "floor_in": null
+    },
+    {
+     "at": "/d233_against_d234/figures/furthest_apart",
+     "figures": 1,
+     "what": "a largest difference",
+     "why": "the largest difference between two records' figures of one world. Not a coverage.",
+     "floor_in": null
+    }
+   ]
+  }
+ },
+ "numbers_that_say_cover_and_are_not_a_coverage": {
+  "link_coverage": "in the records of `make rig-smoke`: of the actions either of two of the rig's witnesses saw, the share the linkage paired, per plane. A property of the linkage, with no interval."
+ },
+ "if_the_census_read_the_folder": {
+  "note": "By scripts/floor_report.py's own functions (`_blocks`, ESTIMATOR, NOT_READ) and lacuna.floor's, at the nominal level the file names or the census's default. Not a reading this entry adopts: it is what the other choice would put in the report.",
+  "files_it_would_add": 3,
+  "blocks_it_would_add": 33,
+  "of_them_with_all_three_floor_rows": 33,
+  "methods_by_the_census_names_against_union_bound": {
+   "beats": 104,
+   "says no more": 32,
+   "under nominal, not below the floor": 0,
+   "loses": 25
+  },
+  "keys_of_no_kind": [
+   "artifact",
+   "drop_tolerant",
+   "furthest_apart",
+   "past_the_tolerance",
+   "refuse_tolerant",
+   "registered",
+   "summary_committed",
+   "summary_here",
+   "this_machine",
+   "tolerance_alone"
+  ],
+  "summaries_under_a_key_of_no_kind": 100,
+  "tests_test_floor_would_fail_on_them": true,
+  "files": {
+   "kernel_sensitivity.json": {
+    "blocks": 16,
+    "with_floor": 16,
+    "with_part_of_floor": 0,
+    "without_floor": 0,
+    "methods_by_the_census_names_against_union_bound": {
+     "beats": 96,
+     "says no more": 32,
+     "under nominal, not below the floor": 0,
+     "loses": 16
+    },
+    "summaries_under_a_key_of_no_kind": 0,
+    "keys_of_no_kind": []
+   },
+   "sim_gate_decision.json": {
+    "blocks": 0,
+    "with_floor": 0,
+    "with_part_of_floor": 0,
+    "without_floor": 0,
+    "methods_by_the_census_names_against_union_bound": {
+     "beats": 0,
+     "says no more": 0,
+     "under nominal, not below the floor": 0,
+     "loses": 0
+    },
+    "summaries_under_a_key_of_no_kind": 14,
+    "keys_of_no_kind": [
+     "summary_committed",
+     "summary_here"
+    ]
+   },
+   "sim_gate_indeterminate.json": {
+    "blocks": 0,
+    "with_floor": 0,
+    "with_part_of_floor": 0,
+    "without_floor": 0,
+    "methods_by_the_census_names_against_union_bound": {
+     "beats": 0,
+     "says no more": 0,
+     "under nominal, not below the floor": 0,
+     "loses": 0
+    },
+    "summaries_under_a_key_of_no_kind": 4,
+    "keys_of_no_kind": [
+     "summary_committed",
+     "summary_here"
+    ]
+   },
+   "sim_gate_owner_attack.json": {
+    "blocks": 9,
+    "with_floor": 9,
+    "with_part_of_floor": 0,
+    "without_floor": 0,
+    "methods_by_the_census_names_against_union_bound": {
+     "beats": 5,
+     "says no more": 0,
+     "under nominal, not below the floor": 0,
+     "loses": 4
+    },
+    "summaries_under_a_key_of_no_kind": 36,
+    "keys_of_no_kind": [
+     "drop_tolerant",
+     "refuse_tolerant",
+     "registered",
+     "tolerance_alone"
+    ]
+   },
+   "sim_gate_owner_consequences.json": {
+    "blocks": 8,
+    "with_floor": 8,
+    "with_part_of_floor": 0,
+    "without_floor": 0,
+    "methods_by_the_census_names_against_union_bound": {
+     "beats": 3,
+     "says no more": 0,
+     "under nominal, not below the floor": 0,
+     "loses": 5
+    },
+    "summaries_under_a_key_of_no_kind": 32,
+    "keys_of_no_kind": [
+     "drop_tolerant",
+     "refuse_tolerant",
+     "registered",
+     "tolerance_alone"
+    ]
+   },
+   "sim_gate_owner_decision.json": {
+    "blocks": 0,
+    "with_floor": 0,
+    "with_part_of_floor": 0,
+    "without_floor": 0,
+    "methods_by_the_census_names_against_union_bound": {
+     "beats": 0,
+     "says no more": 0,
+     "under nominal, not below the floor": 0,
+     "loses": 0
+    },
+    "summaries_under_a_key_of_no_kind": 2,
+    "keys_of_no_kind": [
+     "artifact",
+     "this_machine"
+    ]
+   },
+   "sim_knife_edge.json": {
+    "blocks": 0,
+    "with_floor": 0,
+    "with_part_of_floor": 0,
+    "without_floor": 0,
+    "methods_by_the_census_names_against_union_bound": {
+     "beats": 0,
+     "says no more": 0,
+     "under nominal, not below the floor": 0,
+     "loses": 0
+    },
+    "summaries_under_a_key_of_no_kind": 4,
+    "keys_of_no_kind": [
+     "summary_committed",
+     "summary_here"
+    ]
+   },
+   "sim_knife_edge_nehalem.json": {
+    "blocks": 0,
+    "with_floor": 0,
+    "with_part_of_floor": 0,
+    "without_floor": 0,
+    "methods_by_the_census_names_against_union_bound": {
+     "beats": 0,
+     "says no more": 0,
+     "under nominal, not below the floor": 0,
+     "loses": 0
+    },
+    "summaries_under_a_key_of_no_kind": 4,
+    "keys_of_no_kind": [
+     "summary_committed",
+     "summary_here"
+    ]
+   },
+   "two_list_profile_peak_d233_vs_rebuilt_d183.json": {
+    "blocks": 0,
+    "with_floor": 0,
+    "with_part_of_floor": 0,
+    "without_floor": 0,
+    "methods_by_the_census_names_against_union_bound": {
+     "beats": 0,
+     "says no more": 0,
+     "under nominal, not below the floor": 0,
+     "loses": 0
+    },
+    "summaries_under_a_key_of_no_kind": 2,
+    "keys_of_no_kind": [
+     "furthest_apart",
+     "past_the_tolerance"
+    ]
+   },
+   "two_list_profile_peak_full_check.json": {
+    "blocks": 0,
+    "with_floor": 0,
+    "with_part_of_floor": 0,
+    "without_floor": 0,
+    "methods_by_the_census_names_against_union_bound": {
+     "beats": 0,
+     "says no more": 0,
+     "under nominal, not below the floor": 0,
+     "loses": 0
+    },
+    "summaries_under_a_key_of_no_kind": 2,
+    "keys_of_no_kind": [
+     "furthest_apart",
+     "past_the_tolerance"
+    ]
+   }
+  }
+ },
+ "controls": [
+  "every file of the folder with a figure has a rule, and every rule a file with one",
+  "every figure with no floor beside it has a reason, every reason a figure, and no reason is given for a figure that has its floor",
+  "where a reason names an artifact: its block holds the three floor rows, the census counts every block of the artifact as carrying the floor, the record's seed and count of replicates are the artifact's, and a figure called a copy of a cell equals it field for field",
+  "a second walk of each file gives the same count of floor rows, of methods with the floor beside them and of figures without",
+  "the count of figures of each file is the count of `\"coverage\": <number>` and `\"cover\": <number>` in its text",
+  "no number with a fraction sits under a key that says cover, outside a figure, unless a rule names the key",
+  "the census reads no file of the folder"
+ ]
+}

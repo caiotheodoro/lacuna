@@ -380,6 +380,8 @@ The census knows an estimator by the name of its key. A key that holds a coverag
 - **assumed odds ratio**: a bound at an assumed odds ratio (study 5, D118), keyed by the ratio.
 - **count**: the first list's count in study 5's record, set beside the floor; a count with no interval (D209).
 
+The census reads `artifacts/` and no other folder. Records under `tests/fixtures/repro/` that hold a coverage are in no count of this report: `docs/FLOOR-CENSUS-FIXTURES.md` lists each with its floor rows, or with the block of an artifact where they are, and says why the folder is left out (`docs/DECISIONS.md` D261).
+
 ## 5. The paper's tables
 
 Every file in `paper/tables/`. A table that reports a method and leaves a floor row out is listed with what its source artifacts hold. The set of such tables is held by `tests/floor_debt.json`: a new table cannot join it without failing the test.
