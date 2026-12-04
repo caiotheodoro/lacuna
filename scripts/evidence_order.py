@@ -17,7 +17,7 @@
 
 Sends nothing, pushes nothing, makes no tag and no branch. `model`, `walk` and `closure`
 run no test and write nothing. `predict` writes in a worktree inside the git directory,
-removed after, and the file `--out` names. D261.
+removed after, and the file `--out` names. D268.
 
 What it is for. D202 fixed an order: the last commit of work C, its holder H1, the runs
 at H1, the commit E of their records and of the lines that register them and nothing
@@ -131,7 +131,7 @@ import release_manifest as rm  # noqa: E402
 import repro_repeat  # noqa: E402
 
 SCHEMA = "lacuna-evidence-order/1"
-DECISION = "D261"
+DECISION = "D268"
 RUNBOOK = "docs/EVIDENCE-ORDER-RUNBOOK.md"
 PROFILE = rel.KINDS["dataset-profile"]["tree_path"]
 FAILED = pv.FAILED
@@ -345,7 +345,7 @@ def model_problems(root: Path = ROOT, steps: dict[str, dict] = STEPS) -> list[st
 
 
 def model_lines(root: Path = ROOT) -> list[str]:
-    out = ["order: the steps, each after the steps it needs (D202, D261):"]
+    out = ["order: the steps, each after the steps it needs (D202, D268):"]
     for name in linear():
         s = STEPS[name]
         out.append(

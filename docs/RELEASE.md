@@ -808,7 +808,7 @@ one row a step, with what is checked between two steps; `make release-evidence-r
 takes every row on a toy repository with stand-ins for the holder's builders, the runs
 and the host. It holds the order and the words, and is not a run of anything.
 
-**The order as a table, and what a walk left behind (D261).** `scripts/evidence_order.py`
+**The order as a table, and what a walk left behind (D268).** `scripts/evidence_order.py`
 holds the order as data: each step, the steps it needs and where it writes, with eight
 rules. `make evidence-order-model` prints it, and `tests/test_evidence_order.py` fails
 if the table, `scripts/release_evidence.py`, the registering commands and the rows of
