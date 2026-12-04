@@ -20,7 +20,7 @@ record gave. The decision trail on reproduction is D60 and D119 to D121 in
 | `make rig-run-envelope` | nothing more | Reads git; starts nothing. The files the rig image copies at a commit, the recipes, and each rig record held to the commit it names (`docs/RIG-RUN-ENVELOPE.md`, D241). |
 | `make rig-run-gate` | `docker` | Every reason not to start a run of the rig in this working copy, or none. Starts no container, builds and pulls nothing. Not a run. |
 | `make rig-run-steps` | nothing more | Prints the commands of a run at a holder in order. Runs none. |
-| `make rig-current-evidence`, `-plan`, `-controls`, `-accept` | nothing more | Read git; start nothing. How far back each rig record is, where in the order of a release a run of the rig goes, and the acceptance check of a record with its controls (`docs/RIG-CURRENT-EVIDENCE.md`, D261). |
+| `make rig-current-evidence`, `-plan`, `-controls`, `-accept` | nothing more | Read git; start nothing. How far back each rig record is, where in the order of a release a run of the rig goes, and the acceptance check of a record with its controls (`docs/RIG-CURRENT-EVIDENCE.md`, D266). |
 | `make rig-current-evidence-run` | `docker`, GNU `time` at `/usr/bin/time` | The gate, the controls, one run of the rig by `make release-evidence-run KIND=rig-smoke`, and the acceptance check on what it wrote. Not part of any target below. |
 
 No key and no GPU. `make validate` needs no network after `make install`.

@@ -23,7 +23,7 @@ and one command that makes the run and holds what it wrote before it is collecte
   uv run python scripts/rig_current_evidence.py doc [--check]
         # docs/RIG-CURRENT-EVIDENCE.md, written from the lists below
 
-D261. The thirteenth wave ended with no run of the rig: `make release-evidence-plan`
+D266. The thirteenth wave ended with no run of the rig: `make release-evidence-plan`
 asks for a kind only when no record in HEAD holds there and passed, a rig record of an
 earlier release holds as `inputs-equal` (D229), and so the plan never named the rig and
 the wave walked the order without it. Nothing was wrong in any one step. What was
@@ -87,7 +87,7 @@ import rig_inputs_equal as rie  # noqa: E402
 import rig_run_envelope as env  # noqa: E402
 
 SCHEMA = "lacuna-rig-current-evidence/1"
-DECISION = "D261"
+DECISION = "D266"
 DOC = ROOT / "docs" / "RIG-CURRENT-EVIDENCE.md"
 KIND = "rig-smoke"
 LOG_NAME = "lacuna-rig-current-evidence"

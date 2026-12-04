@@ -1,4 +1,4 @@
-"""How old the rig's record is at a release, and a run that is held (D261).
+"""How old the rig's record is at a release, and a run that is held (D266).
 
 `scripts/rig_current_evidence.py` reads git and the records on file; its one command
 that starts anything is given here a docker that is a function and a run that is a

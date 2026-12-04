@@ -1,6 +1,6 @@
 # The rig at a release: how old its record is, and a run that is held
 
-Written by `scripts/rig_current_evidence.py doc` (D261) from the lists in that script; `tests/test_rig_current_evidence.py` holds it to them. No run of the rig was made to write it, and it holds no figure of any run: the ages are printed by `make rig-current-evidence`, at the commit it is asked at.
+Written by `scripts/rig_current_evidence.py doc` (D266) from the lists in that script; `tests/test_rig_current_evidence.py` holds it to them. No run of the rig was made to write it, and it holds no figure of any run: the ages are printed by `make rig-current-evidence`, at the commit it is asked at.
 
 ## Why
 
