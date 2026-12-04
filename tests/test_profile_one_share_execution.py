@@ -1,4 +1,4 @@
-"""D254's choices for the one-share record of the dataset tests, each as a package (D261).
+"""D254's choices for the one-share record of the dataset tests, each as a package (D265).
 
 Nothing here runs a dataset test, and no choice is made in the working tree: a removal is
 computed in memory or written in a copy, and the rehearsal works in a clone under a
@@ -16,7 +16,7 @@ the commit and after it; and that the rehearsal on file does not contradict itse
 
 Not held here: that the rehearsal on file is of this tree (the script says, and fails
 nothing: it is a dated record). That a refresh or a removal was ever made on this
-repository. Neither was (D254, D261).
+repository. Neither was (D254, D265).
 """
 
 from __future__ import annotations

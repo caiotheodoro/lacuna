@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """D254's three choices for the one-share record of the dataset tests, as packages that
-can be run, rehearsed and taken back (D261). No choice is taken here.
+can be run, rehearsed and taken back (D265). No choice is taken here.
 
     (default)            write tests/fixtures/repro/profile_one_share_execution.json and
                          docs/PROFILE-ONE-SHARE-EXECUTION.md
@@ -71,7 +71,7 @@ import dataset_tests_profile as profile  # noqa: E402
 import profile_one_share_decision as dec  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-DECISION = "D261"
+DECISION = "D265"
 OF = dec.DECISION
 RECORD = "tests/fixtures/repro/profile_one_share_execution.json"
 REHEARSAL = "tests/fixtures/repro/profile_one_share_rehearsal.json"
