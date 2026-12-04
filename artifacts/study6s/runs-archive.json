@@ -1,0 +1,10 @@
+{
+ "branch": "data/study6s-runs",
+ "bytes": 15439804,
+ "commit": "f26c1fe25e4266950d206747eb7f3a86eb91f307",
+ "file": "study6s-runs.tar.xz",
+ "files_in_archive": 3964,
+ "ledgers": 4,
+ "run_folders": 264,
+ "sha256": "70138aaae4aab785df11a6d4771a691294d1b9e5a96e78ee0e3adec65fcf3942"
+}

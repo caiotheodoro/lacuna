@@ -7,7 +7,7 @@ export COPYFILE_DISABLE := 1
 # What privacy-gate greps for. scripts/hygiene.py holds the same shapes, and
 # tests/test_hygiene.py holds both to one planted corpus.
 KEY_SHAPES := (sk-[A-Za-z0-9]{20,}|sk-(ant|proj|or-v1|svcacct|admin)-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{20,}|A[KS]IA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abposr]-[A-Za-z0-9-]{10,}|gsk_[A-Za-z0-9]{40,}|xai-[A-Za-z0-9]{40,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)
-.PHONY: help install lint test sim sim-smoke privacy-gate hygiene validate repro-headline repro-fresh card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check floor floor-check paper-versions outage-floor outage-floor-check study6s-report study6s-report-check
+.PHONY: help install lint test sim sim-smoke privacy-gate hygiene validate repro-headline repro-fresh card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check floor floor-check paper-versions outage-floor outage-floor-check study6s-report study6s-report-check study6s-verify study7s-verify study7s-report study7s-report-check pypi-diff pypi-diff-check
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -57,6 +57,24 @@ study6s-report: ## Rewrite docs/STUDY6S.md from artifacts/study6s/confirm.json (
 
 study6s-report-check: ## Fail if docs/STUDY6S.md is stale. Also run by `make test`.
 	uv run python scripts/study6s_report.py --check
+
+study6s-verify: ## Fetch study 6S's 264 run folders (branch data/study6s-runs), check them against the committed hashes, rerun the registered analysis and compare it with artifacts/study6s (D149). Needs the network; about 9 CPU-minutes.
+	uv run python scripts/study6s_verify.py
+
+study7s-verify: ## The same for study 7S's 96 run folders (branch data/study7s-runs).
+	uv run python scripts/study6s_verify.py --study 7s
+
+study7s-report: ## Rewrite docs/STUDY7S.md from artifacts/study7s/confirm.json. The runs are scripts/study7s_runs.py; see docs/PREREG-STUDY7S.md.
+	uv run python scripts/study7s_report.py
+
+study7s-report-check: ## Fail if docs/STUDY7S.md is stale.
+	uv run python scripts/study7s_report.py --check
+
+pypi-diff: ## Download the wheel PyPI serves as 1.0.0 and rewrite artifacts/release/pypi-diff.json: which modules differ from this tree (D151). Needs the network.
+	uv run python scripts/pypi_diff.py
+
+pypi-diff-check: ## Fail if artifacts/release/pypi-diff.json is not true of this tree. No network.
+	uv run python scripts/pypi_diff.py --check
 
 card: ## Rewrite MEASUREMENT_CARD.json from the artifacts on disk.
 	uv run python scripts/make_card.py
