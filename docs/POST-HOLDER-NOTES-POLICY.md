@@ -206,6 +206,14 @@ SHA-256 of the record the carry will write. The record's bytes are fixed by the 
 the folder in HEAD's tree, so the file the real carry commits is held to that hash; the
 commit's id is not foretold.
 
+When more than one carry is owed (a wave that made two holders and sent the commit of
+records on top of the first one alone owes two), `make post-holder-carry-sequence
+CARRIES="<id>:<file>:<hex>:<hex> <id>:<file>:<hex>:<hex>"` (D264) is the rehearsal of all of
+them: each alone as above, then one after another in clones that are thrown away, in the
+order given and in every other. The carries are then made oldest holder first, each by the
+import and the carry above. That order is the command's, so the commits read in the order
+of the runs; the records are the same bytes in any order, which the command checks.
+
 `REQUIRE=1` exits 0 only if no chain HEAD has left has an unrecorded last link. A commit
 of records that was sent together with later commits has no run of its own on the host
 (the host runs the newest commit of a push). If it is the last link of its chain, it
