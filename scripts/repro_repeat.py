@@ -44,12 +44,44 @@ without the `dataset` step agree on nothing about it. A result that only some re
 hold (a report made before D253 has no reading of the dataset step or of the load) is
 said to be absent there, and is not a difference and not an agreement.
 
+  LOAD         (D267) what each report says of the machine as it began: whether it was
+               quiet at the start by its own rule, the reading and the processors, the
+               greatest reading at a step, what was waited for a quiet start and how
+               often one was refused first, and the times it began and ended. Read out
+               for every report in every comparison, whatever the verdict, and never
+               left out of the last line: `agree` under load reads as agreeing under
+               load. The load is not a reason: a result that differs differs, and no
+               difference is put down to a busy machine here. Two things follow that
+               the count of results does not show:
+                 at once      two reports whose times overlap ran together: each was
+                              part of the other's load, and they are two attempts of
+                              one stretch of the machine, not one after the other. A
+                              report that holds no times is `not told`, never taken as
+                              having run apart.
+                 chosen       a quiet start that came after a wait or after refusals
+                              is the quiet of a moment that was waited for; a report
+                              that kept no file of refusals is `not kept`, never taken
+                              as having been started at the first asking.
+               A quiet start says nothing of the run after it: the readings at the
+               steps hold the run's own work, and are shown and not judged.
+
+Criteria. What a reader wants of the load is asked for before the files are read, with
+a flag, and is never read off afterwards:
+  --quiet-attempts N   at least N of the reports were quiet at the start by their rule
+  --successive         every pair of reports holds times and no two overlap
+  --load-told          every report holds a reading of the load the rule can be asked of
+  --refusals-told      every report kept a file of refusals (whatever it held)
+A criterion that is not met does not change the verdict or a result. It changes the
+exit status of `agree` alone, to 3, and the last line says which was not met. With no
+flag nothing is asked and `agree` exits 0 as before, with the load in its last line.
+
 What it does not show: that the reports are of two machines (none holds a name of
 one), that either is true (a report is not signed), or anything of a step that was
 not run. Two runs that agree on one shared machine show that the result came out
 twice there.
 
-Exit 0 on `agree`, 1 on `differ`, 2 on `one-attempt` and `not-comparable`.
+Exit 0 on `agree`, 1 on `differ`, 2 on `one-attempt` and `not-comparable`, and 3 on
+`agree` where a criterion that was asked for is not met.
 
 What a tree may hold of one commit (`tree_problems`, D261). `collect --repeats`
 (scripts/release_evidence.py) puts an earlier attempt that passed beside the last one
@@ -68,11 +100,17 @@ import argparse
 import json
 import re
 import sys
+import time
+from calendar import timegm
 from pathlib import Path
 
 SCHEMA = "lacuna-repro-repeat/1"
 DECISION = "D253"
 TREE_DECISION = "D261"
+LOAD_DECISION = "D267"
+NOT_AS_ASKED = 3  # `agree`, and a criterion asked for with a flag is not met
+NOT_TOLD = "not told"
+NOT_KEPT = "not kept"
 MUTATIONS = "dataset mutation tests, run in shares: "
 COUNTED = ("failed", "errors", "error", "passed", "skipped")
 EXIT = {"agree": 0, "differ": 1, "one-attempt": 2, "not-comparable": 2}
@@ -172,6 +210,177 @@ def seconds(body: dict) -> dict[str, float]:
     return out
 
 
+def _when(text: object) -> int | None:
+    """Seconds of a UTC time as the reports write it, or None for anything else."""
+    try:
+        return timegm(time.strptime(str(text), "%Y-%m-%dT%H:%M:%SZ"))
+    except ValueError:
+        return None
+
+
+def span(body: dict) -> tuple[int, int] | None:
+    """From the first start of the run to its end, or None where the report does not say."""
+    clock = body.get("clock") or {}
+    starts = clock.get("each_start_utc") or []
+    first, last = _when(starts[0] if starts else None), _when(clock.get("ended_utc"))
+    return None if first is None or last is None or last < first else (first, last)
+
+
+def load_of(body: dict) -> dict:
+    """What one report says of the load, with `absent` for what it does not hold."""
+    load = body.get("load")
+    if not isinstance(load, dict):
+        return {"held": False, "quiet_at_start": None}
+    n, before = load.get("cpus"), load.get("before")
+    each = load.get("before_each_start") or [before]
+    waits = [w for w in load.get("waits") or [] if w]
+    refused = load.get("refused_before") or {}
+    clock = body.get("clock") or {}
+    took = [s for s in seconds(body).values()]
+    greatest = load.get("greatest_step_reading_1m")
+    return {
+        "held": True,
+        "quiet_at_start": load.get("quiet_at_start"),
+        "cpus": n,
+        "rule_per_cpu_at_most": (load.get("rule") or {}).get("quiet_start_load_1m_per_cpu_at_most"),
+        "before_1m_each_start": [r[0] if r else None for r in each],
+        "before_1m_per_cpu": round(before[0] / n, 2) if before and n else None,
+        "greatest_step_reading_1m": greatest,
+        "greatest_step_reading_1m_per_cpu": round(greatest / n, 2)
+        if isinstance(greatest, (int, float)) and n
+        else None,
+        "waited": [
+            {k: w.get(k) for k in ("asked_s", "waited_s", "load_1m_first", "found")} for w in waits
+        ]
+        if "waits" in load
+        else ABSENT,
+        "refused_before": (refused.get("times") if refused.get("kept") else NOT_KEPT)
+        if "refused_before" in load
+        else ABSENT,
+        "said_of_the_machine": len(body["disclosed"]) if "disclosed" in body else ABSENT,
+        "began_utc": (clock.get("each_start_utc") or [None])[0] if clock else ABSENT,
+        "ended_utc": clock.get("ended_utc") if clock else ABSENT,
+        "seconds_of_all_steps": round(sum(took), 1) if took else None,
+    }
+
+
+def load_section(found: list[tuple[str, dict]]) -> dict:
+    """The LOAD part of a comparison. Never a verdict; see the module's text."""
+    views = {n: load_of(b) for n, b in found}
+    by = {True: [], False: [], None: []}
+    for n, v in views.items():
+        by[v["quiet_at_start"] if v["quiet_at_start"] in (True, False) else None].append(n)
+    quiet, busy, untold = by[True], by[False], by[None]
+    if untold:
+        word = (
+            f"{len(untold)} of {len(views)} report(s) do not say whether the start was "
+            f"quiet; {len(quiet)} quiet at the start, {len(busy)} not"
+        )
+    elif not busy:
+        word = f"every one of the {len(views)} attempts was quiet at the start by its rule"
+    elif not quiet:
+        word = f"no attempt of the {len(views)} was quiet at the start by its rule"
+    else:
+        word = f"{len(quiet)} of the {len(views)} attempts quiet at the start by the rule"
+    spans = {n: span(b) for n, b in found}
+    names = [n for n, _ in found]
+    at_once, apart = [], []
+    for i, a in enumerate(names):
+        for b in names[i + 1 :]:
+            if spans[a] and spans[b]:
+                both = spans[a][0] <= spans[b][1] and spans[b][0] <= spans[a][1]
+                (at_once if both else apart).append([a, b])
+    timeless = [n for n in names if not spans[n]]
+    chosen = [
+        n
+        for n, v in views.items()
+        if v["quiet_at_start"] is True
+        and (
+            (isinstance(v["refused_before"], int) and v["refused_before"] > 0)
+            or (isinstance(v["waited"], list) and any(w["waited_s"] for w in v["waited"]))
+        )
+    ]
+    unknown = [
+        n
+        for n, v in views.items()
+        if v["quiet_at_start"] is True and v["refused_before"] in (NOT_KEPT, ABSENT)
+    ]
+    return {
+        "decision": LOAD_DECISION,
+        "about": "What each report says of the machine. Not a verdict and not a reason: "
+        "no difference is put down to the load, and no agreement is made more by a "
+        "quiet start.",
+        "attempts": views,
+        "quiet_at_start": {"yes": quiet, "no": busy, "not_told": untold},
+        "word": word,
+        "at_once": at_once,
+        "one_after_the_other": apart,
+        "times_not_told": timeless,
+        "quiet_start_chosen": chosen,
+        "quiet_start_refusals_not_known": unknown,
+    }
+
+
+def criteria(load: dict, n: int, asked: dict | None) -> list[dict]:
+    """What was asked of the load with a flag, and whether the reports meet it."""
+    asked = asked or {}
+    out = []
+    want = asked.get("quiet_attempts")
+    if want is not None:
+        got = len(load["quiet_at_start"]["yes"])
+        out.append(
+            {
+                "criterion": f"at least {want} attempt(s) quiet at the start",
+                "met": got >= want,
+                "why": f"{got} of {n} quiet at the start",
+            }
+        )
+    if asked.get("successive"):
+        bad = load["at_once"]
+        untold = load["times_not_told"]
+        out.append(
+            {
+                "criterion": "every pair one after the other",
+                "met": not bad and not untold,
+                "why": "ran at once: " + "; ".join(" and ".join(pair) for pair in bad)
+                if bad
+                else f"holds no times: {', '.join(untold)}"
+                if untold
+                else "no two overlap",
+            }
+        )
+    if asked.get("load_told"):
+        untold = load["quiet_at_start"]["not_told"]
+        out.append(
+            {
+                "criterion": "every report holds a reading of the load",
+                "met": not untold,
+                "why": f"not told in: {', '.join(untold)}" if untold else "held by every report",
+            }
+        )
+    if asked.get("refusals_told"):
+        none = [
+            name
+            for name, v in load["attempts"].items()
+            if not isinstance(v.get("refused_before"), int)
+        ]
+        out.append(
+            {
+                "criterion": "every report kept a file of refusals",
+                "met": not none,
+                "why": f"not kept in: {', '.join(none)}" if none else "kept by every report",
+            }
+        )
+    return out
+
+
+def exit_status(r: dict) -> int:
+    """The exit of a comparison: the verdict's, or 3 for `agree` not as asked."""
+    if r["verdict"] == "agree" and not all(c["met"] for c in r.get("criteria") or []):
+        return NOT_AS_ASKED
+    return EXIT[r["verdict"]]
+
+
 def is_report(body: object) -> bool:
     return isinstance(body, dict) and isinstance(body.get("steps"), list) and "verdict" in body
 
@@ -181,8 +390,11 @@ def _show(value: object) -> str:
     return text if len(text) <= 120 else text[:117] + "..."
 
 
-def compare(found: list[tuple[str, dict]]) -> dict:
-    """The comparison of the reports named, in the order given. See the module's text."""
+def compare(found: list[tuple[str, dict]], wanted: dict | None = None) -> dict:
+    """The comparison of the reports named, in the order given. See the module's text.
+
+    `wanted` holds the criteria of the load asked for with a flag; they are answered in
+    `criteria` and change no result and no verdict."""
     names = [n for n, _ in found]
     out: dict = {"schema": SCHEMA, "decision": DECISION, "reports": names}
 
@@ -268,6 +480,79 @@ def compare(found: list[tuple[str, dict]]) -> dict:
         if differ
         else f"all {len(same)} results held by every report are the same"
     )
+    out["load"] = load_section(found)
+    out["criteria"] = criteria(out["load"], len(found), wanted)
+    return out
+
+
+def load_lines(load: dict) -> list[str]:
+    out = []
+    for name, v in load["attempts"].items():
+        if not v["held"]:
+            out.append(f"repeat: load: {name}: holds no reading of the load (made before D253)")
+            continue
+        word = {True: "quiet", False: "NOT QUIET", None: NOT_TOLD}[v["quiet_at_start"]]
+        out.append(
+            f"repeat: load: {name}: {word} at the start by its rule (at most "
+            f"{v['rule_per_cpu_at_most']} for each processor): 1-minute load "
+            f"{v['before_1m_each_start']} on {v['cpus']} processor(s), "
+            f"{v['before_1m_per_cpu']} for each; greatest reading at a step "
+            f"{v['greatest_step_reading_1m']} (the run's own work is in it); "
+            f"seconds of all steps {v['seconds_of_all_steps']}, not judged"
+        )
+        if v["waited"] == ABSENT:
+            waited = "no wait on record (made before D267)"
+        elif not v["waited"]:
+            waited = "no wait asked for"
+        else:
+            waited = "; ".join(
+                f"waited {w['waited_s']} s of {w['asked_s']} from a load of "
+                f"{w['load_1m_first']}, quiet {'found' if w['found'] else 'not found'}"
+                for w in v["waited"]
+            )
+        refused = v["refused_before"]
+        refusals = (
+            "refusals not on record (made before D267)"
+            if refused == ABSENT
+            else "refusals not kept: not known, which is not none"
+            if refused == NOT_KEPT
+            else f"refused {refused} time(s) before it began"
+        )
+        times = (
+            "times not on record (made before D267)"
+            if v["began_utc"] == ABSENT
+            else f"began {v['began_utc']}, ended {v['ended_utc']}"
+        )
+        out.append(f"repeat: load: {name}: {waited}; {refusals}; {times}")
+    for pair in load["at_once"]:
+        out.append(
+            f"repeat: load: AT ONCE: {pair[0]} and {pair[1]} overlap in time: each was "
+            "part of the other's load, and they are not one after the other"
+        )
+    if load["times_not_told"]:
+        out.append(
+            "repeat: load: whether these ran apart from the others is not told (no times): "
+            + ", ".join(load["times_not_told"])
+        )
+    for name in load["quiet_start_chosen"]:
+        out.append(
+            f"repeat: load: {name}: its quiet start came after a wait or a refusal: the "
+            "quiet of a moment that was waited for"
+        )
+    return out
+
+
+def last_line(r: dict) -> str:
+    """The verdict, the load beside it always, and any criterion asked for and not met."""
+    unmet = [c for c in r.get("criteria") or [] if not c["met"]]
+    word = r["verdict"].upper()
+    if r["verdict"] == "agree" and unmet:
+        word += ", NOT AS ASKED"
+    out = f"repeat: {word}: {r['why']}; load: {r['load']['word']}"
+    if r["load"]["at_once"]:
+        out += f"; {len(r['load']['at_once'])} pair(s) ran at once"
+    for c in unmet:
+        out += f"; not met: {c['criterion']} ({c['why']})"
     return out
 
 
@@ -364,7 +649,18 @@ def lines(r: dict) -> list[str]:
             ratio = f" ({v / base:.2f} of the first)" if v is not None and base else ""
             cells.append(f"{n} {v if v is not None else ABSENT}{ratio}")
         out.append(f"repeat: seconds, not judged: {step}: {'; '.join(cells)}")
-    out.append(f"repeat: {r['verdict'].upper()}: {r['why']}")
+    out += load_lines(r["load"])
+    if r["verdict"] == "differ" and (
+        r["load"]["quiet_at_start"]["no"] or r["load"]["quiet_at_start"]["not_told"]
+    ):
+        out.append(
+            "repeat: load: a result that differs differs: the load is not read as its reason"
+        )
+    for c in r["criteria"]:
+        out.append(
+            f"repeat: asked: {c['criterion']}: {'met' if c['met'] else 'NOT MET'} ({c['why']})"
+        )
+    out.append(last_line(r))
     return out
 
 
@@ -387,14 +683,46 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("files", nargs="*", type=Path, metavar="FILE")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument(
+        "--quiet-attempts",
+        type=int,
+        metavar="N",
+        help="ask that at least N reports were quiet at the start by their rule",
+    )
+    ap.add_argument(
+        "--successive",
+        action="store_true",
+        help="ask that every pair of reports holds times and no two overlap",
+    )
+    ap.add_argument(
+        "--load-told",
+        action="store_true",
+        help="ask that every report holds a reading of the load the rule can be asked of",
+    )
+    ap.add_argument(
+        "--refusals-told",
+        action="store_true",
+        help="ask that every report kept a file of refusals",
+    )
     args = ap.parse_args(argv)
+    asked = {
+        "quiet_attempts": args.quiet_attempts,
+        "successive": args.successive,
+        "load_told": args.load_told,
+        "refusals_told": args.refusals_told,
+    }
     try:
-        r = compare(read(args.files))
+        r = compare(read(args.files), asked)
     except RepeatError as e:
         print(f"repeat: {e}", file=sys.stderr)
         return 2
     print(json.dumps(r, indent=1) if args.json else "\n".join(lines(r)))
-    return EXIT[r["verdict"]]
+    if "load" not in r and any(v for v in asked.values()):
+        print(
+            "repeat: nothing was compared, so nothing asked of the load is answered",
+            file=sys.stderr,
+        )
+    return exit_status(r)
 
 
 if __name__ == "__main__":

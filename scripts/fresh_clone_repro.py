@@ -103,9 +103,40 @@ machine was doing besides (`disclosed`): it is kept as said, no reading shows it
 makes nothing true. A report made before D253 holds neither field, and is read as
 having said nothing of the load, never as quiet.
 
+When a run was started is part of what it is (D267). A quiet start can be had by waiting
+for one or by asking again until one comes, and a report that kept the one quiet moment
+alone would read as a machine that was quiet. So:
+
+  --wait-quiet SECONDS   before the first step, read the load every QUIET_POLL_S seconds
+                         until it is quiet by the rule or SECONDS have passed. The
+                         report keeps the wait under `load.waits` (one for each start):
+                         how long was asked and waited, how many readings, the first,
+                         the least and the last, and whether quiet was found. Without
+                         --require-quiet a wait that found none starts the run under
+                         the load it found, and `quiet_at_start` is false: waiting never
+                         turns a reading into a quiet one. `before` is read after the
+                         wait, so the load that was waited out is in `waits`, not lost.
+  --require-quiet        as before, and after the wait if one is asked for.
+  --refusals FILE        a file outside the tree that keeps every refusal of
+                         --require-quiet as one line of JSON (the time, the commit, the
+                         load, the processors, the rule, the wait). A refusal is not an
+                         attempt: nothing was cloned or run. A run that starts with the
+                         file named carries, under `load.refused_before`, how many
+                         refusals of its commit the file holds and each one's time and
+                         load, and the file's hash. A run started without it says
+                         `kept: false`, which is not "never refused". A line that is
+                         not what this script writes stops the run (exit 2): a file of
+                         refusals is not repaired.
+  `clock`                the UTC time of each start and of the end, so that two reports
+                         can be told to have run one after the other or at once
+                         (`scripts/repro_repeat.py`). Read from this machine's clock.
+
+None of these changes `verdict`, `exit_status` or what a step established.
+
 Usage: uv run python scripts/fresh_clone_repro.py [--ref REF] [--steps a,b,..]
            [--skip a,b,..] [--python X.Y] [--keep DIR] [--report FILE] [--lanes]
            [--resume] [--logs DIR] [--disclose TEXT ..] [--require-quiet]
+           [--wait-quiet SECONDS] [--refusals FILE]
 """
 
 from __future__ import annotations
@@ -157,6 +188,8 @@ MAKE_WORD = {
 # for (tests/test_fresh_clone_repro.py holds the two equal). Fixed before any run read by it.
 QUIET_START_LOAD_PER_CPU = 0.25
 NOT_QUIET = 4  # the exit status of --require-quiet on a machine that is not: nothing ran
+QUIET_POLL_S = 20.0  # --wait-quiet reads the load this often
+REFUSAL_SCHEMA = "lacuna-repro-fresh-refusal/1"
 # The last line of a pytest run under -q, without the seconds: a time is not a result.
 PYTEST_END = re.compile(r"^(\d+ [a-z]+(?:, \d+ [a-z]+)*) in [0-9.]+s(?: \([0-9:]+\))?$")
 # One line of pytest's progress under -q: marks, then perhaps "[ 43%]".
@@ -227,16 +260,115 @@ def quiet(reading: list[float] | None, n: int | None) -> bool | None:
     return reading[0] <= QUIET_START_LOAD_PER_CPU * n
 
 
-def load_block(starts: list[list[float] | None], after, records: list[dict]) -> dict:
+def utc() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def wait_for_quiet(asked_s: float, sleep=time.sleep, load=None, clock=time.monotonic) -> dict:
+    """Read the load until it is quiet by the rule or `asked_s` have passed. Runs nothing.
+
+    What is returned is kept in the report whether or not quiet was found: the first
+    reading is the load that was waited out."""
+    load = load or load_reading
+    n = cpus()
+    started = clock()
+    seen: list[float] = []
+    while True:
+        now = load()
+        waited = clock() - started
+        if now is not None:
+            seen.append(now[0])
+        found = quiet(now, n)
+        if found or waited >= asked_s:
+            return {
+                "asked_s": asked_s,
+                "waited_s": round(waited, 1),
+                "readings": len(seen),
+                "load_1m_first": seen[0] if seen else None,
+                "load_1m_least": min(seen) if seen else None,
+                "load_1m_last": seen[-1] if seen else None,
+                "found": found,  # None where the rule cannot be asked: never read as quiet
+            }
+        sleep(min(QUIET_POLL_S, max(0.0, asked_s - waited)))
+
+
+def refusal(sha: str, reading: list[float] | None, waited: dict | None) -> dict:
+    """One refusal of --require-quiet, as the line --refusals keeps."""
+    return {
+        "schema": REFUSAL_SCHEMA,
+        "utc": utc(),
+        "commit": sha,
+        "load": reading,
+        "cpus": cpus(),
+        "rule": {"quiet_start_load_1m_per_cpu_at_most": QUIET_START_LOAD_PER_CPU},
+        "waited": waited,
+    }
+
+
+def note_refusal(path: Path, line: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as f:
+        f.write(json.dumps(line, sort_keys=True) + "\n")
+
+
+def refused_before(path: Path | None, sha: str) -> dict:
+    """What a file of refusals says of the commit `sha`; SystemExit on a line not ours.
+
+    No file named is `kept: false`: nothing is known of refusals, which is not none."""
+    if path is None:
+        return {"kept": False}
+    if not path.exists():
+        return {"kept": True, "file_sha256": None, "times": 0, "each": [], "of_other_commits": 0}
+    raw = path.read_bytes()
+    lines = []
+    for i, text in enumerate(raw.decode("utf-8", "replace").splitlines(), 1):
+        try:
+            line = json.loads(text)
+        except json.JSONDecodeError:
+            line = None
+        if (
+            not isinstance(line, dict)
+            or line.get("schema") != REFUSAL_SCHEMA
+            or not isinstance(line.get("utc"), str)
+            or not re.fullmatch(r"[0-9a-f]{40}", str(line.get("commit")))
+        ):
+            raise SystemExit(
+                f"fresh-clone: line {i} of {path.name} is not a refusal this script wrote; "
+                "the file is not repaired and nothing was started"
+            )
+        lines.append(line)
+    mine = [x for x in lines if x["commit"] == sha]
+    return {
+        "kept": True,
+        "file_sha256": hashlib.sha256(raw).hexdigest(),
+        "times": len(mine),
+        "each": [{"utc": x["utc"], "load": x.get("load"), "cpus": x.get("cpus")} for x in mine],
+        "of_other_commits": len(lines) - len(mine),
+    }
+
+
+def load_block(
+    starts: list[list[float] | None],
+    after,
+    records: list[dict],
+    waits: list[dict | None] | None = None,
+    refused: dict | None = None,
+) -> dict:
     """The `load` of a report: what was read, and the one judgement the rule gives.
 
     `starts` are the readings before the first step of each start of the run (one, or
     one more for each time it was taken up). A run is quiet at the start only if every
-    start was."""
+    start was. `waits` holds, for each start, the wait asked for before it or None;
+    `refused` what a file of refusals says. Neither is read by the judgement."""
     n = cpus()
     during = [x for r in records for x in (r.get("load_1m") or []) if x is not None]
     words = [quiet(s, n) for s in starts]
-    return {
+    more = {}
+    if waits is not None:
+        more["waits"] = waits
+    if refused is not None:
+        more["refused_before"] = refused
+    return more | {
         "about": "Load averages as the system gave them. Only `quiet_at_start` is a "
         "judgement, of the readings before the first step; the others hold the run's "
         "own work as well as whatever else ran.",
@@ -594,9 +726,12 @@ def reproduce(
     resume: bool = False,
     logs: Path | None = None,
     disclosed: list[str] | None = None,
+    waited: dict | None = None,
+    refusals: Path | None = None,
 ) -> dict:
     env = clean_env(python)
     before = load_reading()
+    began = utc()
     lanes_planned = plan(steps, lanes)
     with tempfile.TemporaryDirectory(prefix="lacuna-fresh-") as tmp:
         base = keep or Path(tmp) / "clone"
@@ -619,10 +754,22 @@ def reproduce(
         installs: dict[str, dict] = {}
         resumed: dict | None = None
         starts = [before]
+        waits: list[dict | None] = [waited]
+        began_each: list[str | None] = [began]
+        refused = refused_before(refusals, sha)
         said = list(disclosed or [])
         if prior:
             # The readings of the starts before this one, and what was said then, are kept.
-            starts = [*((prior.get("load") or {}).get("before_each_start") or [None]), before]
+            earlier = (prior.get("load") or {}).get("before_each_start") or [None]
+            starts = [*earlier, before]
+            # A state written before D267 holds no wait and no time: None, never a guess.
+            held = (prior.get("load") or {}).get("waits") or []
+            waits = [*held, *[None] * (len(earlier) - len(held)), waited]
+            times = (prior.get("clock") or {}).get("each_start_utc") or []
+            began_each = [*times, *[None] * (len(earlier) - len(times)), began]
+            was = (prior.get("load") or {}).get("refused_before")
+            if refusals is None and was:
+                refused = was  # what an earlier start read of a file this start was not given
             said = [
                 *(prior.get("disclosed") or []),
                 *(d for d in said if d not in set(prior.get("disclosed") or [])),
@@ -667,7 +814,14 @@ def reproduce(
                 out["lanes"] = True
                 out["lane_installs"] = [installs[k] for k in sorted(installs)]
             out["declared_environment"] = declared(env)
-            out["load"] = load_block(starts, load_reading() if finished else None, recs)
+            out["load"] = load_block(
+                starts, load_reading() if finished else None, recs, waits, refused
+            )
+            out["clock"] = {
+                "about": "UTC by this machine's clock: each start, and the end.",
+                "each_start_utc": list(began_each),
+                "ended_utc": utc() if finished else None,
+            }
             out["disclosed"] = list(said)
             out["steps"] = recs
             return out
@@ -795,20 +949,57 @@ def main(argv: list[str] | None = None) -> int:
         help=f"start nothing unless the one-minute load average is at most "
         f"{QUIET_START_LOAD_PER_CPU} for each processor (exit {NOT_QUIET})",
     )
+    ap.add_argument(
+        "--wait-quiet",
+        type=float,
+        metavar="SECONDS",
+        help="before the first step, wait at most this long for the load to be quiet by "
+        "the rule; the report keeps the wait and what it found, and a wait that found "
+        "none starts the run under load unless --require-quiet is given",
+    )
+    ap.add_argument(
+        "--refusals",
+        type=Path,
+        metavar="FILE",
+        help="keep every refusal of --require-quiet as a line of FILE (outside the "
+        "tree), and carry the refusals of this commit in the report",
+    )
     args = ap.parse_args(argv)
     if args.resume and not (args.keep and args.report):
         ap.error("--resume needs --keep and --report")
+    if args.wait_quiet is not None and args.wait_quiet < 0:
+        ap.error("--wait-quiet takes a number of seconds that is not negative")
 
     steps = select(args.steps, args.skip)
     for tool in ("git", "make", "uv"):
         if shutil.which(tool) is None:
             raise SystemExit(f"fresh-clone: needs {tool}")
     partial = args.report.with_name(args.report.name + ".partial") if args.report else None
-    if args.require_quiet and not quiet(load_reading(), cpus()):
+    sha = None
+    if args.refusals:
+        sha = git(["rev-parse", "--verify", f"{args.ref}^{{commit}}"], ROOT).strip()
+        refused_before(args.refusals, sha)  # a file that is not read stops the run here
+    waited = None if args.wait_quiet is None else wait_for_quiet(args.wait_quiet)
+    if waited:
         print(
-            f"fresh-clone: not started: the load averages are {load_reading()} on {cpus()} "
+            f"fresh-clone: waited {waited['waited_s']} s of {waited['asked_s']} for a quiet "
+            f"machine: {waited['readings']} reading(s), first {waited['load_1m_first']}, "
+            f"least {waited['load_1m_least']}, last {waited['load_1m_last']}: "
+            + ("quiet was found" if waited["found"] else "quiet was not found")
+        )
+    if args.require_quiet and not quiet(load_reading(), cpus()):
+        now = load_reading()
+        if args.refusals:
+            note_refusal(args.refusals, refusal(sha, now, waited))
+        print(
+            f"fresh-clone: not started: the load averages are {now} on {cpus()} "
             f"processor(s), and --require-quiet asks for at most {QUIET_START_LOAD_PER_CPU} "
-            "for each. Nothing was cloned, run or written."
+            "for each. "
+            + (
+                f"Nothing was cloned or run; the refusal is a line of {args.refusals.name}."
+                if args.refusals
+                else "Nothing was cloned, run or written."
+            )
         )
         return NOT_QUIET
     report = reproduce(
@@ -822,6 +1013,8 @@ def main(argv: list[str] | None = None) -> int:
         args.resume,
         args.logs,
         args.disclose,
+        waited,
+        args.refusals,
     )
     unfinished = report["verdict"] == UNFINISHED[1]
     if args.report:
@@ -845,6 +1038,20 @@ def main(argv: list[str] | None = None) -> int:
         f"fresh-clone: load before the first step {load.get('before')} on {load.get('cpus')} "
         f"processor(s): {word} at the start by the rule (at most "
         f"{QUIET_START_LOAD_PER_CPU} for each)"
+    )
+    if waited and not waited["found"]:
+        print(
+            "fresh-clone: the wait found no quiet and the run was started under the load "
+            "above: the report says both"
+        )
+    told = load.get("refused_before") or {"kept": False}
+    print(
+        "fresh-clone: refusals before this start: "
+        + (
+            f"{told['times']} of this commit on file"
+            if told.get("kept")
+            else "not kept (no --refusals): not known, which is not none"
+        )
     )
     for text in report.get("disclosed") or []:
         print(f"fresh-clone: said of the machine by the one who started the run: {text}")

@@ -320,6 +320,14 @@ def test_a_part_of_a_repeat_put_into_this_trees_reports_is_found():
     assert "an attempt without the report it came before" in problem
 
 
+def test_a_copy_placed_beside_a_report_is_what_that_rule_refuses():
+    a = _report(10.0)
+    assert rr.compare([("r.json", a), ("r_attempt1.json", copy.deepcopy(a))])["verdict"] == (
+        "one-attempt"
+    )
+    assert rr.compare([("r.json", a), ("r_attempt1.json", _report(11.0))])["verdict"] == "agree"
+
+
 def test_the_makefile_has_the_target_and_names_it_phony():
     text = (ROOT / "Makefile").read_text()
     phony = next(ln for ln in text.splitlines() if ln.startswith(".PHONY:")).split()
