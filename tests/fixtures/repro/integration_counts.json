@@ -1,0 +1,37 @@
+{
+  "ranges": [
+    {
+      "attribution_commits": [],
+      "base": "1c9c8dc960b1a2b9d630ddc527aa67a6cc0f53b6",
+      "binary_files": 0,
+      "commits": 45,
+      "distinct_authors": 1,
+      "distinct_committers": 1,
+      "files": 59,
+      "first_parent": 17,
+      "lines_added": 17496,
+      "lines_removed": 148,
+      "merges": 10,
+      "name": "w13-second-holder",
+      "non_merge": 35,
+      "tip": "128b164f64b1ce1c68a4062228c5cd15880183ca"
+    },
+    {
+      "attribution_commits": [],
+      "base": "1c9c8dc960b1a2b9d630ddc527aa67a6cc0f53b6",
+      "binary_files": 0,
+      "commits": 46,
+      "distinct_authors": 1,
+      "distinct_committers": 1,
+      "files": 60,
+      "first_parent": 18,
+      "lines_added": 17989,
+      "lines_removed": 148,
+      "merges": 10,
+      "name": "w13-tip",
+      "non_merge": 36,
+      "tip": "854f2f6e65dc167fe9bbdd0bf36d08cb8a8e982e"
+    }
+  ],
+  "what": "Counts git gives for ranges between two commits named by their full ids, made by scripts/integration_counts.py --record. A range between two commits does not change. `ranges` are asked for by `name`, `base` and `tip`; every other key is read from git. People are kept as a number, not by name."
+}

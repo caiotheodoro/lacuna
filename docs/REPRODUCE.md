@@ -1061,6 +1061,22 @@ block inside `make test`, and that nothing of the prototype is in the tree; it d
 make the copy. Not run by it: D234's record or D245's built again (one leaf of each is
 written in the copy), the dataset, the paper, a release holder.
 
+## The commits of a branch over its base, for a report of an integration (D261, post hoc)
+
+```sh
+make integration-counts BASE=<the commit the branch was cut from>            # prints the block; TIP=<ref> for a tip other than HEAD
+make integration-counts-check BASE=<the same> REPORT=<the report, anywhere>  # exit 1 if the report is not git's
+make integration-counts-record-check                                        # the two past ranges of the record, counted again
+```
+
+Reads git and the file named; writes nothing. The block is made after the last commit of
+the branch exists and is pasted whole into the report; the check is run on the report
+before it is handed over. A count is kept in the tree only for a range between two commits
+named in full (`tests/fixtures/repro/integration_counts.json`), which does not move; no
+file holds a count to a branch name. Refused, exit 2, in a shallow repository and when the
+base is not behind the tip. The check reads three forms of a typed count and prints every
+other mention of commits as not judged.
+
 ## What a clone cannot regenerate
 
 - The live episodes (`artifacts/episodes/`) and the study-5 rig runs came from models
