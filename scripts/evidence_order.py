@@ -53,9 +53,10 @@ grammar of the order; for each commit of records, the records it added or change
 whether each is of the holder it was made on; for each kind, whether this walk placed a
 record, and what counts for it at REF. Then the tip before this walk (the last commit
 before C on its first-parent line that changed the manifest, or `--against`): a kind
-that had a record that held and passed there and has none here is `regressed`. Exit 1
-on a problem of order or a regression. It says what `release-evidence-status` says of
-REF and adds the comparison; it does not replace it.
+that had a record that held and passed there and has none here is `regressed`. At a
+commit of work, where no walk has been made, the same kind is `owed to the walk` and
+nothing is judged. Exit 1 on a problem of order or a regression. It says what
+`release-evidence-status` says of REF and adds the comparison; it does not replace it.
 
 `predict`, at a commit of work, before the hour of the holder. In a worktree of the
 commit it places made-up records as `collect` would (`PLACEMENTS`), runs the commands
@@ -97,11 +98,11 @@ is then taken out. The list is not a waiver of the rule: `walk` still says `regr
 
 `closure`, in a working copy after `collect`. A partial copy is a set of changes that
 would make a commit of records which is not whole: a second attempt without the report
-it repeats, a copy under another name given as a repeat, a record without the generated
-lines that carry it, no entry in the log, a file that follows from a record and is not
-a path of evidence. `closure_problems` names each. It reads the files and runs the
-`--check` of each registering command; it runs no test. `release_evidence.commit` still
-decides what is committed.
+it repeats, a copy under another name given as a repeat, a record on file taken out, a
+record cut short, a record without the generated lines that carry it, no entry in the
+log, a file that follows from a record and is not a path of evidence. `closure_problems`
+names each. It reads the files and runs the `--check` of each registering command; it
+runs no test. `release_evidence.commit` still decides what is committed.
 """
 
 from __future__ import annotations
@@ -462,7 +463,9 @@ def walk(repo: Path = ROOT, ref: str = "HEAD", against: str | None = None) -> di
             before = rel.status(repo, old)
         except (rel.EvidenceError, rh.HolderError) as e:
             problems.append(f"the tip before this walk, {old[:12]}, could not be read: {e}")
-    kinds, regressed = {}, []
+    # At a commit of work no walk has been made: what held before is owed, not lost.
+    no_walk = not steps
+    kinds, regressed, owed = {}, [], []
     for kind in rel.RUNNABLE:
         k = report["kinds"][kind]
         was = bool(before and before["kinds"][kind]["counting"])
@@ -478,12 +481,16 @@ def walk(repo: Path = ROOT, ref: str = "HEAD", against: str | None = None) -> di
             if row["placed_in_this_walk"] and row["counting"]
             else "stands on an earlier record"
             if row["counting"]
-            else "regressed"
-            if was
             else "none holds"
+            if not was
+            else "owed to the walk"
+            if no_walk
+            else "regressed"
         )
         if row["state"] == "regressed":
             regressed.append(kind)
+        if row["state"] == "owed to the walk":
+            owed.append(kind)
         kinds[kind] = row
     return {
         "schema": SCHEMA,
@@ -499,10 +506,13 @@ def walk(repo: Path = ROOT, ref: str = "HEAD", against: str | None = None) -> di
         "status_ok": report["ok"],
         "order_problems": problems,
         "regressed": regressed,
+        "owed_to_the_walk": owed,
         "verdict": "out of order"
         if problems
         else "regressed"
         if regressed
+        else "a commit of work: no walk is above it, and nothing is judged of one"
+        if no_walk
         else "in order"
         if report["ok"]
         else "in order, and the tip does not hold every kind",
@@ -547,6 +557,12 @@ def walk_lines(r: dict) -> list[str]:
         f"order: REGRESSED: {kind} had a record that held and passed at "
         f"{r['before_this_walk'][:12]} and has none here (rule 8)"
         for kind in r["regressed"]
+    ]
+    out += [
+        f"order: owed: {kind} had a record that held and passed at "
+        f"{r['before_this_walk'][:12]}; the walk above this commit places one or the "
+        "tip regresses (rule 8)"
+        for kind in r["owed_to_the_walk"]
     ]
     out.append(f"order: {r['verdict']}")
     return out
@@ -956,6 +972,12 @@ def closure_problems(
             kinds.add(kind)
     if records and LOG not in paths:
         found.append(f"{LOG} is unchanged: a record is registered with an entry")
+    for path in records:
+        if not (repo / path).exists():
+            found.append(
+                f"{path} is a record on file and is taken out: a commit of records adds "
+                "records and removes none"
+            )
     folder = repo / Path(rel.KINDS["repro-fresh"]["tree_path"]).parent
     for path in records:
         m = ATTEMPT.match(Path(path).name)

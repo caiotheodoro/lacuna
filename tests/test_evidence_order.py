@@ -204,7 +204,11 @@ def test_at_a_commit_of_work_nothing_is_placed_and_the_tip_before_is_compared(or
     r = eo.walk(toy)
     assert r["commits"] == [] and r["is_holder"] is False
     assert r["before_this_walk"] == order["H2"]
-    assert "repro-fresh" in r["regressed"]
+    # No walk has been made above the work: what held before is owed, not lost.
+    assert r["regressed"] == [] and "repro-fresh" in r["owed_to_the_walk"]
+    assert r["kinds"]["repro-fresh"]["state"] == "owed to the walk"
+    assert r["verdict"].startswith("a commit of work") and r["order_problems"] == []
+    assert _has(eo.walk_lines(r), "owed: repro-fresh had a record that held")
 
 
 # The prediction -------------------------------------------------------------------------
@@ -525,6 +529,106 @@ def test_a_record_of_the_holder_copied_after_the_holder_moved(at_holder):
     problems = eo.closure_problems(toy, stale=_not_stale)
     assert sum("whose files are not HEAD's" in p for p in problems) == 3
     assert _has(problems, f"{last} is of {h1[:12]}")
+
+
+def test_a_test_changed_with_the_attempt_it_would_fail_on_is_a_gap_of_the_order(at_holder):
+    """D260's other case: the first attempt in place, and D253's test, which holds the
+    tree to no real repeat, changed so that it passes. A test is not a path of evidence."""
+    toy, h1, _, _ = _whole(at_holder)
+    held = "tests/test_repro_repeat.py"
+    (toy / held).parent.mkdir(parents=True, exist_ok=True)
+    (toy / held).write_text("# changed to let the attempt in\n")
+    problems = eo.closure_problems(toy, stale=_not_stale)
+    assert _has(problems, f"{held}: changed with a record and not a path of evidence")
+    assert ev.commit(toy, say=lambda _: None) == 1 and _git(toy, "rev-parse", "HEAD") == h1
+
+
+def test_a_record_on_file_taken_out_by_the_copy_is_named(at_holder):
+    """A copy that replaces: the timing on file removed while new records are added."""
+    toy, _, _, _ = _whole(at_holder)
+    assert te.PROFILE in _git(toy, "ls-files", "--", te.PROFILE)
+    (toy / te.PROFILE).unlink()
+    (problem,) = eo.closure_problems(toy, stale=_not_stale)
+    assert problem.startswith(f"{te.PROFILE} is a record on file and is taken out")
+
+
+@pytest.mark.parametrize("which", ["last", "first", "timing"])
+def test_a_record_cut_short_by_the_copy_is_named(at_holder, which):
+    """Half of the bytes of a record: a copy that was interrupted."""
+    toy, _, last, first = _whole(at_holder)
+    path = {"last": last, "first": first, "timing": te.PROFILE}[which]
+    whole = (toy / path).read_bytes()
+    (toy / path).write_bytes(whole[: len(whole) // 2])
+    problems = eo.closure_problems(toy, stale=_not_stale)
+    assert problems and _has(problems, "is not JSON")
+    assert ev.commit(toy, say=lambda _: None) == 1
+
+
+def test_the_entry_alone_or_the_lines_alone_is_no_commit_of_records(at_holder):
+    toy, _, _, _ = _whole(at_holder)
+    for path in ev.dirty(toy):
+        if path != "docs/DECISIONS.md":
+            _git(toy, "checkout", "--", path) if _git(toy, "ls-files", "--", path) else (
+                toy / path
+            ).unlink()
+    assert ev.dirty(toy) == ["docs/DECISIONS.md"]
+    assert eo.closure_problems(toy, stale=_not_stale) == ["no record of a run is added or changed"]
+
+
+def test_a_record_copied_one_commit_late_is_of_no_holder(at_holder):
+    """A report of H1 left behind by a first copy and copied on the commit of records:
+    that commit's files are no longer H1's, so the record is of another tree."""
+    toy, h1, _, _ = _whole(at_holder)
+    assert ev.commit(toy, say=lambda _: None) == 0
+    made = _git(toy, "rev-parse", "HEAD")
+    late = te.FRESH.format("late")
+    (toy / late).write_text(_clone(h1, 30.0))
+    (toy / "docs/DECISIONS.md").write_text("log\nan entry\nanother\n")
+    (problem,) = eo.closure_problems(toy, stale=_not_stale)
+    assert problem.startswith(f"{late} is of {h1[:12]}, whose files are not HEAD's")
+    assert ev.commit(toy, say=lambda _: None) == 1 and _git(toy, "rev-parse", "HEAD") == made
+
+
+# The history of this repository ---------------------------------------------------------
+
+W12_TIP = "1c9c8dc960b1"
+W13_TIP = "854f2f6e65dc167fe9bbdd0bf36d08cb8a8e982e"
+
+
+def _in_this_clone(commit: str) -> bool:
+    r = subprocess.run(
+        ["git", "-C", str(ROOT), "cat-file", "-e", f"{commit}^{{commit}}"], capture_output=True
+    )
+    shallow = subprocess.run(
+        ["git", "-C", str(ROOT), "rev-parse", "--is-shallow-repository"],
+        capture_output=True,
+        text=True,
+    )
+    return r.returncode == 0 and shallow.stdout.strip() == "false"
+
+
+def test_the_tip_of_the_thirteenth_wave_is_said_to_have_regressed_and_the_twelfth_not():
+    """What the verifier of the thirteenth wave found by hand (N1), read from git: the
+    walk under 854f2f6 is in the order's grammar, places the clone's report, and leaves
+    the timing, which held at the tip before it, with no record that holds."""
+    if not (_in_this_clone(W13_TIP) and _in_this_clone(W12_TIP)):
+        pytest.skip("the history of the twelfth and thirteenth waves is not in this clone")
+    try:
+        r, before = eo.walk(ROOT, W13_TIP), eo.walk(ROOT, W12_TIP)
+    except (ev.EvidenceError, eo.OrderError, eo.rh.HolderError) as e:
+        pytest.skip(f"the history could not be read: {e}")
+    assert [c["role"] for c in r["commits"]] == [
+        "holder",
+        "observation",
+        "evidence",
+        "holder",
+        "observation",
+    ]
+    assert r["order_problems"] == [] and r["regressed"] == ["dataset-profile"]
+    assert r["kinds"]["repro-fresh"]["state"] == "placed" and r["repeat_placed"] == []
+    assert r["before_was_ok"] is True and r["status_ok"] is False
+    assert before["verdict"] == "in order" and before["regressed"] == []
+    assert {k["state"] for k in before["kinds"].values()} == {"placed"}
 
 
 def test_the_stale_lines_are_asked_of_the_command_of_each_kind_and_of_no_other(tmp_path):
