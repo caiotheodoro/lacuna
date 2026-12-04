@@ -333,7 +333,7 @@ def test_the_ledgers_line_is_read_with_its_ranges():
 
 def test_a_later_entry_with_a_line_for_the_owner_and_no_packet_is_named(on_file):
     """The packets were typed from the log as it stood at the ledger's entry. An entry
-    written since that leaves a choice is on no page here, and nothing said so (D261)."""
+    written since that leaves a choice is on no page here, and nothing said so (D270)."""
     after = odp.LEDGER + 2
     log = {
         odp.LEDGER: "**D0. the ledger.**\n- **For the owner.** before the line: not asked\n",

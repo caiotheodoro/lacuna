@@ -1542,7 +1542,7 @@ def check_results(dataset_dir: Path, artifacts: Path) -> Check:
 
 # A doc the card or a row of runs.jsonl names by its path, `docs/NAME.md`, or by the same
 # path from the folder the card is in, `./docs/NAME.md`: a link written that way is the
-# dataset's own file and was read as a path inside a longer one, so the rule passed it (D261).
+# dataset's own file and was read as a path inside a longer one, so the rule passed it (D270).
 NAMED_DOC = re.compile(r"(?<![A-Za-z0-9_./-])(?:\./)?docs/([A-Za-z0-9][A-Za-z0-9._-]*\.md)\b")
 NAMING_FILES = ("README.md", "runs.jsonl")
 

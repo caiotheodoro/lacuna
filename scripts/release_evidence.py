@@ -184,7 +184,7 @@ REGISTRATION = (
 # hashes of what it read, so a record placed here is a new holder there, a test holds
 # both files to what their script writes, and a commit of records that could not carry
 # them leaves a holder at which that test fails: D241's reason, found for these two by
-# placing the timing of the thirteenth wave's first holder (D261).
+# placing the timing of the thirteenth wave's first holder (D270).
 HOLDER_SCAN = (
     "tests/fixtures/repro/owner_decision_packets.json",
     "docs/OWNER-DECISION-PACKETS.md",
@@ -1235,7 +1235,7 @@ def collect(
     )
     say(
         "evidence:   for any record that holds a hash of a file it read (the timing, the "
-        "rig): make owner-decision-packets (its page lists who holds a hash of whom; D261)"
+        "rig): make owner-decision-packets (its page lists who holds a hash of whom; D270)"
     )
     if require_dataset_step and (without_dataset or not beside):
         return 1

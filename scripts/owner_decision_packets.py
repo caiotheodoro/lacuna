@@ -2001,7 +2001,7 @@ def later_entries(log: dict[int, str], n: int) -> list[int]:
 def later_with_a_line_for_the_owner(log: dict[int, str], packets: list[dict]) -> list[int]:
     """Entries written after the ledger and its integration that carry a line for the
     owner and have no packet. The packets were typed from the log as it stood at D247;
-    an entry after it that leaves a choice is on no page of this script's (D261)."""
+    an entry after it that leaves a choice is on no page of this script's (D270)."""
     have = {p["decision"] for p in packets}
     return sorted(
         n

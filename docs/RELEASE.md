@@ -828,7 +828,7 @@ both; they are among the paths `commit` allows (`REGISTRATION`), which they were
 before D241, when a commit of a rig record would have left a holder at which
 `tests/test_rig_inputs_equal.py` fails. No run of the rig was made for D241.
 
-**A record that holds a hash of a file it read (D261).** The timing of the dataset tests
+**A record that holds a hash of a file it read (D270).** The timing of the dataset tests
 and a rig record hold the hashes of their inputs, and `make owner-decision-packets`
 (D258) lists, for each file one of its options edits, the tracked files that hold its
 hash. A record of this tree placed in the tree is therefore a new name in those lists
