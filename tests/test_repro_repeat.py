@@ -1,7 +1,7 @@
 """Two reports of a clone set beside one another (scripts/repro_repeat.py, D253).
 
-Every report here is made in the test: no clone is run, and no report of this
-repository is compared, because the tree holds no two reports of one commit.
+Every report here is made in the test: no clone is run. The reports of this
+repository are read once, to hold that none is a copy of another of its commit.
 """
 
 from __future__ import annotations
@@ -206,16 +206,29 @@ def test_the_command_reads_files_and_exits_on_the_verdict(tmp_path, capsys):
     assert rr.main([str(a), str(tmp_path / "none.json")]) == 2
 
 
-def test_the_reports_in_this_tree_of_one_commit_are_copies_or_none():
-    """The tree holds no second run of any commit: what reads as one is a copy kept
-    under another name, and the script says so and compares nothing."""
+def test_no_report_in_this_tree_is_a_copy_of_another_of_its_commit():
+    """Two reports of one commit in the tree are two runs or they are not both there.
+
+    Until D261 this held the tree to no second run of any commit, which was so when D253
+    wrote it and which the first real repeat ended (D260): the attempt could not be
+    placed. A repeat may be on file, agreeing or differing; a run that differs is kept
+    like any other. What may not be is a copy under a second name: the count of records
+    (`repeated`, scripts/evidence_completeness.py) would take it for a second run."""
     by_commit: dict[str, list[tuple[str, dict]]] = {}
     for p in sorted((ROOT / "tests/fixtures/repro").glob("fresh_clone*.json")):
         body = json.loads(p.read_text())
         by_commit.setdefault(body["commit"], []).append((p.name, body))
     for found in by_commit.values():
         if len(found) > 1:
-            assert rr.compare(found)["verdict"] in ("one-attempt", "not-comparable"), found[0][0]
+            assert rr.compare(found)["verdict"] != "one-attempt", [n for n, _ in found]
+
+
+def test_a_copy_placed_beside_a_report_is_what_that_rule_refuses():
+    a = _report(10.0)
+    assert rr.compare([("r.json", a), ("r_attempt1.json", copy.deepcopy(a))])["verdict"] == (
+        "one-attempt"
+    )
+    assert rr.compare([("r.json", a), ("r_attempt1.json", _report(11.0))])["verdict"] == "agree"
 
 
 def test_the_makefile_has_the_target_and_names_it_phony():

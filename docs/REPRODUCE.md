@@ -60,7 +60,8 @@ against the built `dataset/` under a time limit of its own
 (`scripts/publish_dataset.py`), which is the longest step here. Ask for it with
 `make repro-fresh REPRO_FRESH_ARGS="--steps install,dataset"`. Other arguments:
 `--python 3.11`, `--ref <commit>`, `--skip <steps>`, `--keep <dir>`, `--report <file>`,
-`--lanes`, `--resume`, `--logs <dir>`.
+`--lanes`, `--resume`, `--logs <dir>`, `--disclose <text>`, `--require-quiet`,
+`--wait-quiet <seconds>`, `--refusals <file>`.
 
 `--lanes` runs the same steps in up to four clones of the commit at once instead of
 one after another in one (D176). The steps that regenerate and build (`install`, `lint`,
@@ -119,6 +120,49 @@ collected, which `make test` does.
 the clone and are recorded in the report under `declared_environment`. The first can
 only lengthen the wait for the dataset tests and the second sets how many processes run
 them (`scripts/publish_dataset.py`); neither changes which tests run or what passes.
+
+### When a run is started: the load, a wait, a refusal (D253, D261)
+
+A report holds, under `load`, the load averages the machine gave before the first step
+and after the last, and one judgement: `quiet_at_start`, by the rule
+`QUIET_START_LOAD_PER_CPU` of `scripts/fresh_clone_repro.py` (the profiler's own). A
+start that was not quiet takes nothing from a step that passed; it changes the seconds
+and what a time limit does. Three arguments decide when a run starts, and each leaves
+what it did in the report, because a quiet start can be had by waiting for one or by
+asking until one comes:
+
+- `--require-quiet` starts nothing on a machine that is not quiet (exit status 4).
+- `--wait-quiet SECONDS` reads the load until it is quiet or the seconds have passed.
+  The report keeps the wait under `load.waits`: how long was asked and waited, the first
+  reading (the load that was waited out), the least and the last, and whether quiet was
+  found. A wait that found none starts the run under the load it found, with
+  `quiet_at_start` false, unless `--require-quiet` is given.
+- `--refusals FILE` keeps every refusal of `--require-quiet` as one line of a file
+  outside the tree. A refusal is not an attempt. A run that starts with the file named
+  carries the refusals of its commit under `load.refused_before`; a run started without
+  it says `"kept": false`, which is not "never refused". A line the script did not
+  write stops the run: the file is not repaired.
+
+The report also holds `clock`, the UTC time of each start and of the end.
+
+`make repro-repeat FILES="A B"` sets two or more reports of one commit beside one
+another (`scripts/repro_repeat.py`). Since D261 it reads the load out of every report
+whatever the verdict, and its last line ends on it: two runs that agree under load read
+as agreeing under load. Reports whose times overlap are said to have run at once (each
+was part of the other's load); a report with no times is `not told`, never taken as
+having run apart; a quiet start that came after a wait or a refusal is said to have
+been waited for. A result that differs is a difference, and the load is not read as its
+reason. What a reader wants of the load is asked for before the files are read:
+
+```bash
+make repro-repeat FILES="A B" REPRO_REPEAT_ARGS="--quiet-attempts 1 --successive"
+```
+
+`--quiet-attempts N`, `--successive`, `--load-told` and `--refusals-told` change no
+result and no verdict; one that is not met makes `agree` exit 3, and the last line says
+which. The tests of both (`tests/test_repro_quiet_start.py`) run toy repositories under
+a load and a clock the test supplies; no run of this repository was made for them, and
+no report on file holds a wait, a refusal or a time (each was made before D261).
 
 `repro-headline` passing is not an exact reproduction on every machine. The four
 estimators that fit a W1:W2 term at `fin_mid_rho100` are held to a declared envelope

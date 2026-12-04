@@ -50,7 +50,11 @@ of those apart, from the records, as CLAIMS: a name, true or false, and the reas
   repeated-agree       two or more reports of a clone in the strongest class are of one
                        commit, were asked for the same steps, are not copies of one
                        another, and hold the same results (scripts/repro_repeat.py,
-                       D253). `repeated` counts; this reads. Of the report of a clone
+                       D253). `repeated` counts; this reads. Where they agree or
+                       differ, the reason given ends on what the reports say of the
+                       load (D261), which makes the claim neither more nor less true:
+                       two runs that agree under load agree, and read as under load.
+                       Of the report of a clone
                        alone: the other two kinds have comparisons of their own
                        (`make rig-inputs-equal`, `make dataset-tests-profile-repeat`).
   load-disclosed       every report of a clone in the strongest class holds the load
@@ -568,6 +572,7 @@ def report(repo: Path = ROOT, ref: str = "HEAD") -> dict:
         "repeated-agree": (
             bool(repeat) and repeat["verdict"] == "agree",
             f"{repeat['verdict']}: {repeat['why']}"
+            + (f"; load: {repeat['load']['word']}" if "load" in repeat else "")
             if repeat
             else "fewer than two reports of a clone in the strongest class: nothing to compare",
         ),

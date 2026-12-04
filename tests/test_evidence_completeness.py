@@ -641,6 +641,9 @@ def test_two_reports_that_hold_the_same_results_are_repeated_and_agree(repo):
     # `repeated` asks two records of every kind, and the other two have one.
     assert not r["claims"]["repeated"]["true"]
     assert "AGREE" in "\n".join(ec.lines(r))
+    # The reason ends on what the reports say of the load (D261), true or not.
+    assert "; load: " in r["claims"]["repeated-agree"]["why"]
+    assert r["claims"]["repeated-agree"]["why"].endswith(r["repeat"]["load"]["word"])
 
 
 def test_two_reports_that_differ_in_a_result_are_two_records_and_do_not_agree(repo):
@@ -648,6 +651,7 @@ def test_two_reports_that_differ_in_a_result_are_two_records_and_do_not_agree(re
     assert r["kinds"]["repro-fresh"]["attempts_in_strongest_class"] == 2
     assert not r["claims"]["repeated-agree"]["true"]
     assert r["claims"]["repeated-agree"]["why"].startswith("differ: 1 result(s) differ")
+    assert "; load: " in r["claims"]["repeated-agree"]["why"]
     assert "DIFFERS: dataset: tests" in "\n".join(ec.lines(r))
 
 
