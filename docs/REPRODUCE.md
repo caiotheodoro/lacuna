@@ -402,7 +402,13 @@ record, time this tree in one share with `make dataset-tests-one-share-refresh`,
 the repeat), each with its cost and what it leaves, in figures read from the records;
 `make dataset-tests-one-share-decision` writes it again and prints which record is a
 record of the tree in front of you. Until a choice is written into `docs/DECISIONS.md`
-the pair is kept as it is, and it is not a record of this tree.
+the pair is kept as it is, and it is not a record of this tree. Each choice as a package
+(the paths it moves, what a removal leaves naming the record, which records read a moved
+path, the runs of the dataset tests owed as counts, the rollback) is
+`docs/PROFILE-ONE-SHARE-EXECUTION.md` (D261); `make dataset-tests-one-share-plan
+ONE_SHARE_CHOICE=refresh` prints one at this tree with what the records measured, and
+`make dataset-tests-one-share-rehearsal` makes the three in a clone with the profiler
+replaced, and takes each back. It runs no dataset test and chooses nothing.
 
 Friction that is the machine's, not the repository's:
 
