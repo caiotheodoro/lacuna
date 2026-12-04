@@ -16,6 +16,8 @@ record gave. The decision trail on reproduction is D60 and D119 to D121 in
 | `make rig-status` | nothing more | Reads the records and the tree; starts nothing. |
 | `make rig-inputs-equal` | nothing more | Reads git; starts nothing. What a rig record of an earlier commit compares with this one and what it does not (`docs/RIG-INPUTS-EQUAL.md`, D229). |
 | `make release-evidence-rehearsal` | nothing more | The order of a release (`docs/EVIDENCE-ORDER-RUNBOOK.md`, D240) on a toy repository, with stand-ins for every run. Seconds. Not a run of anything. |
+| `make evidence-order-model`, `make evidence-order-walk`, `make evidence-order-closure` | the history, for `walk` | The order of the evidence as a table held to the scripts and the runbook; the walk under HEAD against it and against the tip before it; what a partial copy of records has left out (D268). Seconds. Reads, runs no test, writes nothing. |
+| `make evidence-order-predict` | the history; the packages of the dataset group, or the files that need them are listed as not judged | At a commit of work: the tests that pass there and fail once a made-up record of a run is placed (D268). Minutes. A made-up record is not a run. |
 | `make rig-preflight` | `docker` | Asks docker what is on the machine; starts no container, builds and pulls nothing. Not a run. |
 | `make rig-run-envelope` | nothing more | Reads git; starts nothing. The files the rig image copies at a commit, the recipes, and each rig record held to the commit it names (`docs/RIG-RUN-ENVELOPE.md`, D241). |
 | `make rig-run-gate` | `docker` | Every reason not to start a run of the rig in this working copy, or none. Starts no container, builds and pulls nothing. Not a run. |
