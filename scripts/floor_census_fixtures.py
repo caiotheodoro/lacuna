@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The records under tests/fixtures/repro/ that hold a coverage, and where their floor is (D261).
+"""The records under tests/fixtures/repro/ that hold a coverage, and where their floor is (D269).
 
 The floor census (`scripts/floor_report.py`, D125) reads `artifacts/` and nothing else. Since
 D121 records of reruns and of post hoc worlds are kept under `tests/fixtures/repro/`, and some
@@ -57,7 +57,7 @@ FIXTURES = ROOT / "tests" / "fixtures" / "repro"
 OUT_JSON = FIXTURES / "floor_census_fixtures.json"
 OUT_MD = ROOT / "docs" / "FLOOR-CENSUS-FIXTURES.md"
 RULES = ROOT / "tests" / "floor_census_fixtures_rules.json"
-DECISION = "D261"
+DECISION = "D269"
 # A dict with a number under one of these is a figure. `coverage` is the census's own
 # test of a summary; `cover` is the name D232's exact grid stores the same thing under.
 FIGURE_KEYS = ("coverage", "cover")

@@ -1,6 +1,6 @@
 {
- "note": "Written by scripts/floor_census_fixtures.py (D261). Post hoc. Which records of tests/fixtures/repro hold a coverage, whether the floor rows are beside it, and where they are when they are not. Counts, paths and reasons; no figure of a coverage is copied here. Adopts nothing and changes no estimator, artifact or table.",
- "decision": "D261",
+ "note": "Written by scripts/floor_census_fixtures.py (D269). Post hoc. Which records of tests/fixtures/repro hold a coverage, whether the floor rows are beside it, and where they are when they are not. Counts, paths and reasons; no figure of a coverage is copied here. Adopts nothing and changes no estimator, artifact or table.",
+ "decision": "D269",
  "folder": "tests/fixtures/repro",
  "rules": "tests/floor_census_fixtures_rules.json",
  "choice": "The floor census (`scripts/floor_report.py`, `docs/FLOOR-REPORT.md`) reads `artifacts/` and does not read `tests/fixtures/repro/`. That is kept, and it is now a rule with a check and not an omission: every record of the folder that holds a coverage is listed on this page with its floor, or with where its floor is, and a new one that is not listed stops the script. No count of the floor report changes.",

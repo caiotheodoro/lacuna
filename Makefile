@@ -213,7 +213,7 @@ floor-linkage: ## Rewrite artifacts/floor/linkage-ledger.json and docs/FLOOR-LIN
 floor-linkage-check: ## Fail if that ledger or its page is stale, or if a summary keyed by linkage has neither a floor of its own draw nor a reason. Also run by `make test`.
 	uv run python scripts/floor_linkage.py --check
 
-floor-census-fixtures: ## Rewrite tests/fixtures/repro/floor_census_fixtures.json and docs/FLOOR-CENSUS-FIXTURES.md: every record under tests/fixtures/repro that holds a coverage, whether the floor rows are beside it, the block of an artifact where they are when they are not, why the folder stays out of the floor census, and what the census would say if it read it (D261, post hoc). Stops on a record with a coverage and no rule in tests/floor_census_fixtures_rules.json. Fits and draws nothing. Seconds.
+floor-census-fixtures: ## Rewrite tests/fixtures/repro/floor_census_fixtures.json and docs/FLOOR-CENSUS-FIXTURES.md: every record under tests/fixtures/repro that holds a coverage, whether the floor rows are beside it, the block of an artifact where they are when they are not, why the folder stays out of the floor census, and what the census would say if it read it (D269, post hoc). Stops on a record with a coverage and no rule in tests/floor_census_fixtures_rules.json. Fits and draws nothing. Seconds.
 	uv run python scripts/floor_census_fixtures.py
 
 floor-census-fixtures-check: ## Fail if that record or its page is stale, or if one of its controls does not hold. Also run by `make test`.

@@ -1,5 +1,5 @@
 """The records under tests/fixtures/repro that hold a coverage are out of the floor census
-by a rule, not by an omission (rule 5, D261).
+by a rule, not by an omission (rule 5, D269).
 
 `scripts/floor_census_fixtures.py` lists every such record with its floor rows or with the
 block of an artifact where they are. These tests hold the committed record and page to the

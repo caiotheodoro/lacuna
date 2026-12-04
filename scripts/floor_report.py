@@ -758,7 +758,7 @@ def markdown(r: dict) -> str:
         "`tests/fixtures/repro/` that hold a coverage are in no count of this report: "
         "`docs/FLOOR-CENSUS-FIXTURES.md` lists each with its floor rows, or with the block "
         "of an artifact where they are, and says why the folder is left out "
-        "(`docs/DECISIONS.md` D261)."
+        "(`docs/DECISIONS.md` D269)."
     )
 
     w("")
