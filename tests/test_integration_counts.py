@@ -1,0 +1,261 @@
+"""A report's count of commits is what git gives for the tip it names (D263).
+
+The report of the thirteenth wave's integration typed a count of the commits its branch
+had over its base that was one short of git's (the verifier's N3). These tests hold
+`scripts/integration_counts.py` to git on a toy repository made here, hold its check to
+failing on that kind of report, and count the two past ranges of the record again when
+this copy of the tree has their history.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / "scripts" / "integration_counts.py"
+RECORD = ROOT / "tests" / "fixtures" / "repro" / "integration_counts.json"
+
+_spec = importlib.util.spec_from_file_location("integration_counts", SCRIPT)
+ic = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(ic)
+
+WHO = "A Person <person@example.invalid>"
+_ENV = {
+    **{k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
+    "GIT_AUTHOR_NAME": "A Person",
+    "GIT_AUTHOR_EMAIL": "person@example.invalid",
+    "GIT_COMMITTER_NAME": "A Person",
+    "GIT_COMMITTER_EMAIL": "person@example.invalid",
+    "GIT_CONFIG_GLOBAL": os.devnull,
+    "GIT_CONFIG_SYSTEM": os.devnull,
+}
+
+
+def git(repo: Path, *args: str) -> str:
+    r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, env=_ENV)
+    assert r.returncode == 0, r.stderr
+    return r.stdout.strip()
+
+
+def commit(repo: Path, name: str, text: str, message: str | None = None) -> str:
+    (repo / name).write_text(text)
+    git(repo, "add", name)
+    git(repo, "commit", "-q", "-m", message or f"add {name}")
+    return git(repo, "rev-parse", "HEAD")
+
+
+@pytest.fixture
+def toy(tmp_path: Path) -> tuple[Path, str]:
+    """A base, then a branch with two merged lanes of two commits each and one commit of
+    its own: seven commits over the base, five with one parent, two merges."""
+    repo = tmp_path / "toy"
+    repo.mkdir()
+    git(repo, "init", "-q", "-b", "main")
+    base = commit(repo, "base.txt", "base\n")
+    git(repo, "checkout", "-q", "-b", "integrated")
+    for lane in ("a", "b"):
+        git(repo, "checkout", "-q", "-b", f"lane-{lane}", base)
+        commit(repo, f"{lane}1.txt", "one\ntwo\n")
+        commit(repo, f"{lane}2.txt", "one\n")
+        git(repo, "checkout", "-q", "integrated")
+        git(repo, "merge", "-q", "--no-ff", "-m", f"merge lane {lane}", f"lane-{lane}")
+    commit(repo, "base.txt", "base, changed\n", "change the base file")
+    return repo, base
+
+
+def run(*args: str, repo: Path) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), "--repo", str(repo), *args],
+        capture_output=True,
+        text=True,
+        env=_ENV,
+    )
+
+
+def test_the_counts_are_gits(toy):
+    repo, base = toy
+    c = ic.counts(repo, base, "HEAD")
+    assert (c["commits"], c["non_merge"], c["merges"], c["first_parent"]) == (7, 5, 2, 3)
+    assert (c["files"], c["lines_added"], c["lines_removed"]) == (5, 7, 1)
+    assert c["authors"] == {WHO: 7} and c["committers"] == {WHO: 7}
+    assert c["attribution_commits"] == []
+    assert c["base"] == base and c["tip"] == git(repo, "rev-parse", "HEAD")
+    # The base may be named by any ref; the block names both commits in full.
+    assert ic.counts(repo, "main", "integrated") == c
+    text = ic.block(c)
+    assert f"- base `{base}`" in text and f"- tip `{c['tip']}`" in text
+    assert "- 7 commits over the base (5 non-merge, 2 merges; 3 on the first-parent line)" in text
+    assert "- 5 files differ, +7/-1\n" in text
+
+
+def test_a_report_with_the_block_of_the_tip_holds(toy, tmp_path):
+    repo, base = toy
+    report = tmp_path / "report.md"
+    made = run("--base", base, repo=repo)
+    assert made.returncode == 0
+    report.write_text(f"# report\n\n{made.stdout}\n7 commits over the base, as the block says.\n")
+    r = run("--base", base, "--check", str(report), repo=repo)
+    assert r.returncode == 0, r.stderr
+    assert "7 commits over the base" in r.stdout
+
+
+def test_a_block_made_before_the_last_commit_fails_once_that_commit_exists(toy, tmp_path):
+    """How the thirteenth wave's figure came about: counted, then one more commit made."""
+    repo, base = toy
+    report = tmp_path / "report.md"
+    report.write_text(run("--base", base, repo=repo).stdout)
+    commit(repo, "record.json", "{}\n", "the record of the hosted run, on top")
+    r = run("--base", base, "--check", str(report), repo=repo)
+    assert r.returncode == 1
+    assert "the block is not of the tip" in r.stderr
+    assert "report `- 7 commits over the base" in r.stderr
+    assert "git `- 8 commits over the base" in r.stderr
+
+
+def test_a_typed_count_that_is_not_gits_fails_with_or_without_a_block(toy, tmp_path):
+    repo, base = toy
+    good = run("--base", base, repo=repo).stdout
+    report = tmp_path / "report.md"
+    for typed, word in (
+        ("6 commits over the base, all by one author.", "commits"),
+        ("Base `x`. 7 commits (4 non-merge), and more.", "non-merge"),
+        ("7 commits, 6 files, +7/-1.", "files"),
+    ):
+        report.write_text(good + "\n" + typed + "\n")
+        r = run("--base", base, "--check", str(report), repo=repo)
+        assert r.returncode == 1, typed
+        assert "typed outside the block" in r.stderr and f"for {word}" in r.stderr
+    # No block at all is a failure of its own, whatever is typed.
+    report.write_text("7 commits over the base.\n")
+    r = run("--base", base, "--check", str(report), repo=repo)
+    assert r.returncode == 1 and "holds 0 generated blocks" in r.stderr
+    report.write_text(good + good)
+    assert run("--base", base, "--check", str(report), repo=repo).returncode == 1
+
+
+def test_an_edited_block_fails_line_by_line(toy, tmp_path):
+    repo, base = toy
+    good = run("--base", base, repo=repo).stdout
+    report = tmp_path / "report.md"
+    report.write_text(good.replace("7 commits over", "6 commits over"))
+    r = run("--base", base, "--check", str(report), repo=repo)
+    assert r.returncode == 1 and "block line 4" in r.stderr
+    assert "the block is not of the tip" not in r.stderr
+
+
+def test_other_mentions_of_commits_are_printed_and_not_judged(toy, tmp_path):
+    repo, base = toy
+    report = tmp_path / "report.md"
+    report.write_text(run("--base", base, repo=repo).stdout + "\nHEAD is a holder, 2 commits.\n")
+    r = run("--base", base, "--check", str(report), repo=repo)
+    assert r.returncode == 0
+    assert "not judged: `2 commits`" in r.stdout
+
+
+def test_an_attribution_line_and_a_second_author_are_counted(toy):
+    repo, base = toy
+    env = {**_ENV, "GIT_AUTHOR_NAME": "Other", "GIT_AUTHOR_EMAIL": "other@example.invalid"}
+    (repo / "x.txt").write_text("x\n")
+    git(repo, "add", "x.txt")
+    message = "add x\n\nCo-authored-by: Some Tool <tool@example.invalid>\n"
+    subprocess.run(["git", "-C", str(repo), "commit", "-q", "-m", message], check=True, env=env)
+    c = ic.counts(repo, base, "HEAD")
+    assert c["attribution_commits"] == [git(repo, "rev-parse", "HEAD")]
+    assert c["authors"] == {WHO: 7, "Other <other@example.invalid>": 1}
+    assert c["committers"] == {WHO: 8}
+    assert "messages with an attribution line: 1 (" in ic.block(c)
+
+
+def test_a_count_that_would_be_wrong_is_refused(toy, tmp_path):
+    repo, base = toy
+    # A history cut off: rev-list would stop at the cut and give a smaller count.
+    shallow = tmp_path / "shallow"
+    subprocess.run(
+        ["git", "clone", "-q", "--depth", "2", "--branch", "integrated", f"file://{repo}", shallow],
+        check=True,
+        env=_ENV,
+    )
+    r = run("--base", "HEAD~1", repo=shallow)
+    assert r.returncode == 2 and "shallow" in r.stderr
+    # A base that is not behind the tip.
+    r = run("--base", "integrated", "--tip", "lane-a", repo=repo)
+    assert r.returncode == 2 and "not an ancestor" in r.stderr
+    r = run("--base", "no-such-ref", repo=repo)
+    assert r.returncode == 2 and "does not know" in r.stderr
+    r = run("--base", base, "--check", str(tmp_path / "absent.md"), repo=repo)
+    assert r.returncode == 2
+
+
+def test_a_record_of_past_ranges_is_made_and_compared(toy, tmp_path):
+    repo, base = toy
+    record = tmp_path / "record.json"
+    tip = git(repo, "rev-parse", "HEAD")
+    r = run("--record", str(record), "--range", f"all={base}..HEAD", repo=repo)
+    assert r.returncode == 0, r.stderr
+    held = json.loads(record.read_text())["ranges"]
+    assert [(x["name"], x["base"], x["tip"], x["commits"]) for x in held] == [("all", base, tip, 7)]
+    # A later commit does not move a range between two commits.
+    commit(repo, "later.txt", "later\n")
+    assert run("--record", str(record), "--check", repo=repo).returncode == 0
+    record.write_text(record.read_text().replace('"commits": 7', '"commits": 6'))
+    r = run("--record", str(record), "--check", repo=repo)
+    assert r.returncode == 1 and "not what git gives" in r.stderr
+
+
+def _history_of_the_record() -> list[dict]:
+    if not (ROOT / ".git").exists():
+        pytest.skip("this copy of the tree is not a repository")
+    ranges = json.loads(RECORD.read_text())["ranges"]
+    try:
+        for x in ranges:
+            ic.counts(ROOT, x["base"], x["tip"])
+    except ic.Refused as e:
+        pytest.skip(f"this repository cannot count the record's ranges: {e}")
+    return ranges
+
+
+def test_the_record_in_the_tree_is_what_git_gives():
+    ranges = _history_of_the_record()
+    asked = [{k: x[k] for k in ("name", "base", "tip")} for x in ranges]
+    assert RECORD.read_text() == ic.dump(ic.make_record(ROOT, asked))
+
+
+def test_the_thirteenth_waves_typed_count_is_the_second_holders_and_fails_at_the_tip():
+    """The figure the report typed is one less than the tip's count. Git gives that
+    figure one commit earlier on the first-parent line, at the second holder; a block of
+    that commit, or the sentence typed from it, fails against the tip."""
+    by_name = {x["name"]: x for x in _history_of_the_record()}
+    tip, holder = (
+        ic.counts(ROOT, by_name[n]["base"], by_name[n]["tip"])
+        for n in ("w13-tip", "w13-second-holder")
+    )
+    assert tip["commits"] == by_name["w13-tip"]["commits"]
+    assert tip["base"] == holder["base"]
+    assert tip["commits"] == holder["commits"] + 1
+    assert tip["first_parent"] == holder["first_parent"] + 1
+    assert (
+        subprocess.run(
+            ["git", "-C", str(ROOT), "rev-parse", f"{tip['tip']}^1"], capture_output=True, text=True
+        ).stdout.strip()
+        == holder["tip"]
+    )
+    typed = f"- {holder['commits']} commits over the base, all authored by one person.\n"
+    problems, _ = ic.check_report(ic.block(tip) + typed, tip)
+    assert len(problems) == 1 and f"git gives {tip['commits']} for commits" in problems[0]
+    problems, _ = ic.check_report(ic.block(holder), tip)
+    assert any("the block is not of the tip" in p for p in problems)
+    assert ic.check_report(ic.block(tip), tip) == ([], [])
+
+
+def test_the_record_holds_no_count_of_a_moving_ref():
+    """A count to a branch name would be stale at the next commit; the record names
+    commits by their full ids only."""
+    for x in json.loads(RECORD.read_text())["ranges"]:
+        assert ic._ID.fullmatch(x["base"]) and ic._ID.fullmatch(x["tip"])
