@@ -18,6 +18,10 @@
                                              # copy what the runs wrote into the tree; a
                                              # kind `plan` did not ask for is named as not
                                              # run, with the record it stands on (D229)
+  uv run python scripts/release_evidence.py register [--check]
+                                             # write again every generated file that
+                                             # reads a record, from the working copy
+                                             # (D261); --check writes nothing
   uv run python scripts/release_evidence.py commit    # commit those files and nothing else
 
 Uploads nothing, pushes nothing, makes no tag. `status` and `plan` run nothing and write
@@ -118,8 +122,31 @@ passed, beside the last one, as `fresh_clone_lanes_<short>_attempt<n>.json`, and
 what `scripts/repro_repeat.py` says of them set beside one another; an attempt that did
 not pass is named as before and is not copied.
 
-Not done by this script: the registration of a record (the generated tables of
-docs/REPRODUCE.md, the names in tests/test_repro_record.py, the entry in
+The generated half of the registration (D261). Some files of the tree are written by
+a script from the records on file (GENERATED: the tables of docs/REPRODUCE.md, the
+pages on the rig records, D254's page on the one-share record, D258's packets and
+their page). A new record moves them, a test holds each to its script, and the thirteenth
+wave found two that a commit of records could not carry and so could place neither a
+new timing nor a repeat (D260); a rehearsal on the files that walk kept found a third.
+`register` runs every script of GENERATED in order and says which files moved;
+`register --check` and `commit` run each script's own check and refuse a working copy
+in which a record was copied and a file that reads it was not written again, and
+`commit` refuses reports of a clone that are a part of a repeat
+(`repro_repeat.tree_problems`). Every path of GENERATED is a path a commit of records
+may change, and a test holds the two lists to one another. A script of GENERATED that
+the repository does not have (a toy repository of a test) is said and is no problem.
+
+Where a record came in (`entered`, D261). `status` says of each record that counts the
+commit that last wrote its path, and whether that commit is a commit of records made on
+the files of the commit the record names (`in-order`) or anything else (`out-of-order`):
+a record of an earlier run copied into a commit of work can read `inputs-equal` and
+count, and the order was not walked for it. It changes no word and not `ok`;
+`status --require-in-order` exits 1 if a record that counts for the clone or for the
+dataset profile came in out of order. The rig's records of early waves came in before
+there was an order and are said as they are.
+
+Not done by this script: the written half of the registration of a record (the names in
+tests/test_repro_record.py and tests/test_repro_runs.py, the entry in
 docs/DECISIONS.md), which a person or an assistant writes between `collect` and `commit`;
 the holder (`scripts/release_holder.py`); a check that a record's content is true (each
 record's own tests). `status` reads the records in the commit, not in the working copy.
@@ -178,7 +205,55 @@ REGISTRATION = (
     "tests/test_repro_runs.py",
     "docs/RIG-INPUTS-EQUAL.md",
     "docs/RIG-RUN-ENVELOPE.md",
+    # D261: D254's page prints figures of the dataset profile on file, and D258's record
+    # and page list which records hold the present hash of a file, the profile among
+    # them. Each is written by a script and held to it by a test and by `commit`.
+    "docs/PROFILE-ONE-SHARE-DECISION.md",
+    "tests/fixtures/repro/owner_decision_packets.json",
+    "docs/OWNER-DECISION-PACKETS.md",
 )
+# The files a script writes from the records on file, in the order in which each comes
+# after what it reads: (name, script, arguments to write, arguments to check, paths).
+# The packets are last: they read the log and the hashes every other file here holds.
+GENERATED = (
+    ("repro-runs", "scripts/repro_runs.py", (), ("--check",), ("docs/REPRODUCE.md",)),
+    (
+        "dataset-tests-profile-doc",
+        "scripts/dataset_tests_profile_doc.py",
+        (),
+        ("--check",),
+        ("docs/REPRODUCE.md",),
+    ),
+    (
+        "rig-inputs-equal-doc",
+        "scripts/rig_inputs_equal.py",
+        ("doc",),
+        ("doc", "--check"),
+        ("docs/RIG-INPUTS-EQUAL.md",),
+    ),
+    (
+        "rig-run-envelope-doc",
+        "scripts/rig_run_envelope.py",
+        ("doc",),
+        ("doc", "--check"),
+        ("docs/RIG-RUN-ENVELOPE.md",),
+    ),
+    (
+        "dataset-tests-one-share-decision",
+        "scripts/profile_one_share_decision.py",
+        (),
+        ("--check",),
+        ("docs/PROFILE-ONE-SHARE-DECISION.md",),
+    ),
+    (
+        "owner-decision-packets",
+        "scripts/owner_decision_packets.py",
+        (),
+        ("--check",),
+        ("tests/fixtures/repro/owner_decision_packets.json", "docs/OWNER-DECISION-PACKETS.md"),
+    ),
+)
+REGISTER_DECISION = "D261"
 # What a rig run's manifest hashes (scripts/repro_record.py, RIG_INPUTS), as paths.
 RIG_PATHS = (
     "src",
@@ -206,7 +281,11 @@ ORDER = (
         "`make release-holder-preflight`, `make release-holder`",
     ),
     ("runs", "H1, a holder with no record of every run", "`run KIND` for each, then `collect`"),
-    ("collected", "the records are in the working copy", "register them by hand, then `commit`"),
+    (
+        "collected",
+        "the records are in the working copy",
+        "`register`, the names and the entry by hand, `register` again, then `commit`",
+    ),
     ("evidence", "E, the commit of the records alone", "`make release-holder` again"),
     (
         "final",
@@ -581,6 +660,25 @@ def read_record(repo: Path, kind: str, body: dict, ref: str) -> dict:
     return {**facts, "relation": rel, "counts": bool(rel["holds"] and facts["passed"])}
 
 
+def entered(repo: Path, path: str, named: str, ref: str = "HEAD") -> dict:
+    """The commit of `ref`'s history that last wrote `path`, and whether the record came
+    in by the order: in a commit of records alone, made on the files of the commit the
+    record names. Anything else is `out-of-order`: a record copied into a commit of work,
+    or into a commit of records of another tree. Reads git."""
+    out = _try(repo, "log", "-1", "--format=%H", rh.head_of(repo, ref), "--", path)
+    commit = (out or "").strip()
+    if not commit:
+        return {"commit": None, "word": "unknown"}
+    ps, of = rh.parents(repo, commit), resolve(repo, named)
+    in_order = (
+        of is not None
+        and len(ps) == 1
+        and evidence_only(repo, commit)
+        and not changed(repo, of, ps[0], observed=rh.release_commit(repo, ps[0]))
+    )
+    return {"commit": commit, "word": "in-order" if in_order else "out-of-order"}
+
+
 def status(repo: Path = ROOT, ref: str = "HEAD") -> dict:
     """Every record on file at `ref` and what it is worth there. `ok` needs a holder and,
     for each kind that is asked for, a record that holds and passed."""
@@ -592,12 +690,15 @@ def status(repo: Path = ROOT, ref: str = "HEAD") -> dict:
             for path, body in records_at(repo, ref, kind).items()
         }
         counting = sorted(p for p, r in found.items() if r["counts"])
+        for p in counting:
+            found[p]["entered"] = entered(repo, p, str(found[p]["commit"]), ref)
         failed_here = sorted(
             p for p, r in found.items() if r["relation"]["holds"] and not r["passed"]
         )
         kinds[kind] = {
             "required": spec["required"],
             "counting": counting,
+            "out_of_order": [p for p in counting if found[p]["entered"]["word"] != "in-order"],
             "held_and_not_passed": failed_here,
             "records": found,
         }
@@ -665,6 +766,13 @@ def status_lines(report: dict) -> list[str]:
                 what += f" ({n} paths it read moved: {', '.join(moved[:3])}"
                 what += ", ...)" if n > 3 else ")"
             lines.append(f"evidence: {what}; {r['verdict']}; {r['says']}")
+            came = r.get("entered")
+            if came and came["word"] != "in-order":
+                lines.append(
+                    f"evidence:     it came into the tree in {str(came['commit'])[:12]}, which is "
+                    "not a commit of records made on the files of the commit it names "
+                    f"({came['word']}): the order was not walked for it ({REGISTER_DECISION})"
+                )
         for path in k["held_and_not_passed"]:
             lines.append(f"evidence:   {path} is of this tree and did not pass")
     for kind in report["missing"]:
@@ -1212,15 +1320,19 @@ def collect(
             f"registered. `run {kind}` makes one; --require-run {kind} makes this exit 1."
         )
     pending = [k for k in pending if k not in not_run]
-    say("evidence: now register what was copied, by hand, in the paths `commit` allows:")
-    say("evidence:   make repro-runs; make dataset-tests-profile-doc; the rig record's name in")
+    say("evidence: now register what was copied, in the paths `commit` allows:")
     say(
-        "evidence:   docs/REPRODUCE.md and tests/test_repro_record.py; "
-        "an entry in docs/DECISIONS.md"
+        "evidence:   make release-evidence-register (every generated file that reads a "
+        f"record, written again; {REGISTER_DECISION})"
     )
     say(
-        "evidence:   for a rig record also: make rig-inputs-equal-doc rig-run-envelope-doc "
-        "(the two pages list the records on file; D241)"
+        "evidence:   by hand: the rig record's name in docs/REPRODUCE.md and "
+        "tests/test_repro_record.py; a test of a new report of a clone in "
+        "tests/test_repro_runs.py; an entry in docs/DECISIONS.md"
+    )
+    say(
+        "evidence:   then make release-evidence-register again (the packets read the log), "
+        "and make release-evidence-commit, which refuses what is not registered whole"
     )
     if require_dataset_step and (without_dataset or not beside):
         return 1
@@ -1261,8 +1373,115 @@ def commit_problems(repo: Path) -> list[str]:
     return found
 
 
-def commit(repo: Path, say: Callable[[str], None] = print) -> int:
+def _script(repo: Path, script: str, args: tuple[str, ...]) -> tuple[int, str]:
+    """One script of GENERATED run in `repo` with the interpreter that runs this one."""
+    r = subprocess.run(
+        [sys.executable, str(repo / script), *args], cwd=repo, capture_output=True, text=True
+    )
+    return r.returncode, (r.stdout + r.stderr).strip()
+
+
+def _fresh_reports(repo: Path) -> list[tuple[str, dict]]:
+    out = []
+    for p in sorted((repo / "tests/fixtures/repro").glob("fresh_clone*.json")):
+        try:
+            out.append((p.name, json.loads(p.read_text())))
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            out.append((p.name, {}))
+    return out
+
+
+def registration_problems(
+    repo: Path,
+    runner: Callable[[Path, str, tuple[str, ...]], tuple[int, str]] = _script,
+    absent: list[str] | None = None,
+) -> list[str]:
+    """Why the working copy is not registered whole: a generated file that is not what
+    its script gives with the records now in the working copy, or reports of a clone
+    that are a part of a repeat. Runs each script's own check and writes nothing. A
+    script the repository does not have is appended to `absent` and is no problem."""
+    import repro_repeat
+
+    found = []
+    for name, script, _, check, paths in GENERATED:
+        if not (repo / script).is_file():
+            if absent is not None:
+                absent.append(script)
+            continue
+        code, text = runner(repo, script, check)
+        if code != 0:
+            last = text.splitlines()[-1] if text else "no output"
+            found.append(
+                f"{', '.join(paths)} is not what {script} gives with the records in the "
+                f"working copy (`make {name}`, or `make release-evidence-register` for "
+                f"all; its check said: {last})"
+            )
+    found += [
+        f"the reports of a clone are a part of a repeat: {why}"
+        for why in repro_repeat.tree_problems(_fresh_reports(repo))
+    ]
+    return found
+
+
+def register(
+    repo: Path,
+    say: Callable[[str], None] = print,
+    check: bool = False,
+    runner: Callable[[Path, str, tuple[str, ...]], tuple[int, str]] = _script,
+) -> int:
+    """Write again every file of GENERATED from the working copy, in order, and say
+    which moved; then check all of them. With `check`, write nothing."""
+    absent: list[str] = []
+    if not check:
+        for name, script, write, _, paths in GENERATED:
+            if not (repo / script).is_file():
+                continue
+            before = {p: _sha256(repo / p) if (repo / p).is_file() else None for p in paths}
+            code, text = runner(repo, script, write)
+            if code != 0:
+                last = text.splitlines()[-1] if text else "no output"
+                say(f"evidence: {script} did not write {', '.join(paths)} (exit {code}): {last}")
+                return 1
+            moved = [
+                p
+                for p in paths
+                if (_sha256(repo / p) if (repo / p).is_file() else None) != before[p]
+            ]
+            say(
+                f"evidence: {name}: "
+                + (f"wrote {', '.join(moved)} again" if moved else "nothing moved")
+            )
+    problems = registration_problems(repo, runner, absent)
+    for script in absent:
+        say(f"evidence: {script} is not in this repository: nothing of it is written or checked")
+    for line in problems:
+        say(f"evidence: {line}")
+    if problems:
+        return 1
+    other = [p for p in dirty(repo) if not path_class(p)]
+    if other:
+        say(
+            f"evidence: {len(other)} changes outside the paths of evidence, which `commit` "
+            f"refuses: {', '.join(other[:SHOWN])}"
+        )
+        return 1
+    say(
+        "evidence: every generated file that reads a record is what its script gives. "
+        "Left by hand: the names in tests/test_repro_record.py and tests/test_repro_runs.py, "
+        "the entry in docs/DECISIONS.md; then this again, then `commit`"
+    )
+    return 0
+
+
+def commit(
+    repo: Path,
+    say: Callable[[str], None] = print,
+    runner: Callable[[Path, str, tuple[str, ...]], tuple[int, str]] = _script,
+) -> int:
     problems = commit_problems(repo)
+    if not problems:
+        # Asked only of a working copy the paths allow: the checks run scripts.
+        problems = registration_problems(repo, runner)
     if problems:
         for line in problems:
             say(f"evidence: {line}")
@@ -1448,13 +1667,31 @@ def main(argv: list[str] | None = None) -> int:
         help="exit 1 unless each of these kinds has an attempt that ended at this tree, "
         "whatever record of another commit holds here (D229)",
     )
+    g = sub.add_parser("register")
+    g.add_argument("--check", action="store_true", help="write nothing: exit 1 if not whole")
     sub.add_parser("commit")
+    s.add_argument(
+        "--require-in-order",
+        action="store_true",
+        help="exit 1 as well if a record that counts for the clone or the dataset "
+        "profile came into the tree otherwise than by the order (D261)",
+    )
     args = ap.parse_args(argv)
     try:
         if args.what == "status":
             report = status(ROOT, args.ref)
             print(json.dumps(report, indent=1) if args.json else "\n".join(status_lines(report)))
+            late = [
+                p
+                for k in ("repro-fresh", "dataset-profile")
+                for p in report["kinds"][k]["out_of_order"]
+            ]
+            if args.require_in_order and late:
+                print(f"evidence: --require-in-order: out of order: {', '.join(late)}")
+                return 1
             return 0 if report["ok"] else 1
+        if args.what == "register":
+            return register(ROOT, check=args.check)
         if args.what == "plan":
             print("\n".join(plan_lines(ROOT)))
             return 0

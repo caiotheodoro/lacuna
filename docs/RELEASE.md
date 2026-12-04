@@ -691,7 +691,7 @@ steps. It adds no run of its own and uploads, pushes and tags nothing.
 | C | the last commit of work | the work | everything but records |
 | H1 | the holder of C | `make release-holder` | C's files and the two release records |
 | | | `make release-evidence-run KIND=...`, three times, at H1 | nothing in the tree: each record is written into the git directory |
-| E | the evidence commit | `make release-evidence-collect`, the registration by hand, `make release-evidence-commit` | H1 plus the records of the runs and the lines that register them, and no other change |
+| E | the evidence commit | `make release-evidence-collect`, `make release-evidence-register` and the written half of the registration by hand (D261), `make release-evidence-commit` | H1 plus the records of the runs and the lines that register them, and no other change |
 | H2 | the holder of E, the tip | `make release-holder` | E's files and the two release records |
 
 `make release-evidence-plan` says where HEAD is in this and what follows. The order costs
@@ -832,9 +832,12 @@ before D241, when a commit of a rig record would have left a holder at which
 no record in it, and a record that names a commit whose files are not HEAD's; it commits
 by path and takes the commit back if it is not one of records alone.
 
-What it does not do: the registration (the generated tables of `docs/REPRODUCE.md`, the
-names in `tests/test_repro_record.py`, the entry in the log) is written by hand between
-`collect` and `commit`; whether a record's content is true is for the record's own tests;
+What it does not do: the written half of the registration (the names in
+`tests/test_repro_record.py` and `tests/test_repro_runs.py`, the entry in the log) is
+written by hand between `collect` and `commit`. The generated half (the tables of
+`docs/REPRODUCE.md` and every other file a script writes from the records) is
+`make release-evidence-register`, and `commit` refuses a working copy in which a record
+was copied and a file that reads it was not written again (D261); whether a record's content is true is for the record's own tests;
 the pass rule of the dataset profile here is the run's own flags, and whether the record
 agrees with itself is `make dataset-tests-profile-check`'s. No run was made for D202
 itself, which ran the order on a toy repository by the tests; D213 walked it on this

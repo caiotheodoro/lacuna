@@ -1,13 +1,15 @@
 """Two reports of a clone set beside one another (scripts/repro_repeat.py, D253).
 
-Every report here is made in the test: no clone is run, and no report of this
-repository is compared, because the tree holds no two reports of one commit.
+Every report compared here is made in the test and no clone is run. What the tree
+itself holds of one commit is held to `tree_problems` (D261): nothing, a copy, or a
+whole repeat that agrees.
 """
 
 from __future__ import annotations
 
 import copy
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -206,16 +208,116 @@ def test_the_command_reads_files_and_exits_on_the_verdict(tmp_path, capsys):
     assert rr.main([str(a), str(tmp_path / "none.json")]) == 2
 
 
-def test_the_reports_in_this_tree_of_one_commit_are_copies_or_none():
-    """The tree holds no second run of any commit: what reads as one is a copy kept
-    under another name, and the script says so and compares nothing."""
-    by_commit: dict[str, list[tuple[str, dict]]] = {}
-    for p in sorted((ROOT / "tests/fixtures/repro").glob("fresh_clone*.json")):
-        body = json.loads(p.read_text())
-        by_commit.setdefault(body["commit"], []).append((p.name, body))
-    for found in by_commit.values():
-        if len(found) > 1:
-            assert rr.compare(found)["verdict"] in ("one-attempt", "not-comparable"), found[0][0]
+FIXTURES = ROOT / "tests/fixtures/repro"
+
+
+def _tree() -> list[tuple[str, dict]]:
+    return rr.read(sorted(FIXTURES.glob("fresh_clone*.json")))
+
+
+def test_the_reports_in_this_tree_of_one_commit_are_copies_or_a_whole_repeat_that_agrees():
+    """What the tree holds of one commit is a copy kept under another name, or an
+    attempt under the name `collect --repeats` gives it, whole and agreeing (D261).
+    Until D261 this test held the tree to no repeat at all, which a real one ended
+    (D260). It passes with none and with a whole one, and with no part of one."""
+    assert rr.tree_problems(_tree()) == []
+
+
+def _pair(short: str = COMMIT[:7]) -> list[tuple[str, dict]]:
+    return [
+        (f"fresh_clone_lanes_{short}_attempt1.json", _report(seconds=10.0)),
+        (f"fresh_clone_lanes_{short}.json", _report(seconds=14.0)),
+    ]
+
+
+def test_a_whole_repeat_that_agrees_is_no_problem():
+    assert rr.tree_problems(_pair()) == []
+    three = [*_pair(), (f"fresh_clone_lanes_{COMMIT[:7]}_attempt2.json", _report(seconds=12.0))]
+    assert rr.tree_problems(three) == []
+
+
+def _alone(found):
+    return found[:1]
+
+
+def _copied(found):
+    return [(found[0][0], copy.deepcopy(found[1][1])), found[1]]
+
+
+def _differing(found):
+    body = copy.deepcopy(found[0][1])
+    body["steps"][1]["exit_status"] = 1
+    return [(found[0][0], body), found[1]]
+
+
+def _failed(found):
+    return [(found[0][0], found[0][1] | {"verdict": "failed", "exit_status": 1}), found[1]]
+
+
+def _of_another_commit(found):
+    return [(found[0][0], found[0][1] | {"commit": "b" * 40}), found[1]]
+
+
+def _named_for_another(found):
+    return [("fresh_clone_lanes_bbbbbbb_attempt1.json", found[0][1]), found[1]]
+
+
+def _other_steps(found):
+    return [(found[0][0], _report(seconds=10.0, dataset=False)), found[1]]
+
+
+def _not_a_report(found):
+    return [(found[0][0], {"commit": COMMIT}), found[1]]
+
+
+def _under_another_name(found):
+    return [("fresh_clone_again.json", found[0][1]), found[1]]
+
+
+@pytest.mark.parametrize(
+    ("part", "says"),
+    [
+        (_alone, "an attempt without the report it came before"),
+        (_copied, "one-attempt"),
+        (_differing, "differ"),
+        (_failed, "did not pass"),
+        (_of_another_commit, "is not of the commit"),
+        (_named_for_another, "an attempt without the report it came before"),
+        (_other_steps, "not-comparable"),
+        (_not_a_report, "is not a report of a clone"),
+        (_under_another_name, "neither is named as `collect --repeats` names an attempt"),
+    ],
+)
+def test_a_part_of_a_repeat_is_a_problem_whatever_part_it_is(part, says):
+    (problem,) = rr.tree_problems(part(_pair()))
+    assert says in problem, problem
+
+
+def test_a_part_of_a_repeat_put_into_this_trees_reports_is_found():
+    """The same on the reports on file: the last report of the tree copied under the
+    name of an attempt is a copy and is said; with its seconds changed and one result
+    changed it differs; with its seconds alone changed it would read as a repeat that
+    agrees, which is why no test can tell a made-up attempt from a real one and the
+    commit of records takes attempts from the note of the runs alone
+    (scripts/release_evidence.py, `collect --repeats`)."""
+    found = _tree()
+    lanes = [(n, b) for n, b in found if re.fullmatch(r"fresh_clone_lanes_[0-9a-f]{7}\.json", n)]
+    name, body = next((n, b) for n, b in reversed(lanes) if b.get("verdict") == "reproduced")
+    attempt = name.replace(".json", "_attempt1.json")
+    if any(n == attempt for n, _ in found):
+        pytest.skip("the tree holds an attempt of its last report that reproduced")
+    (problem,) = rr.tree_problems([*found, (attempt, copy.deepcopy(body))])
+    assert "one-attempt" in problem
+    moved = copy.deepcopy(body)
+    for s in moved["steps"]:
+        if isinstance(s.get("seconds"), (int, float)):
+            s["seconds"] += 1.0
+    moved["steps"][0]["exit_status"] = 1
+    (problem,) = rr.tree_problems([*found, (attempt, moved)])
+    assert "differ" in problem and "exit_status differs" in problem
+    orphan = [(n, b) for n, b in found if n != name]
+    (problem,) = rr.tree_problems([*orphan, (attempt, moved)])
+    assert "an attempt without the report it came before" in problem
 
 
 def test_the_makefile_has_the_target_and_names_it_phony():

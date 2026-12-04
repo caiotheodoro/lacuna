@@ -1,0 +1,297 @@
+"""The generated half of a registration, and where a record came in (D261).
+
+The thirteenth wave made a timing of the dataset tests and a second run of the clone at
+its first holder and could place neither: a generated page moved with the timing and
+was no path a commit of records may change, and a test held the tree to no repeat
+(D260). This file holds what was changed for that, on toy repositories: `register`
+writes every generated file from the working copy, `commit` refuses a record that was
+copied without the file that reads it, or a part of a repeat, and `status` says of a
+record that counts whether it came in by the order.
+
+The script that writes a generated file is a stand-in here, a few lines that copy the
+profile's commit into a page. Nothing here runs a clone, a rig or a dataset test, and
+nothing here is evidence that a run of this repository passes.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "tests"))
+
+import release_evidence as ev  # noqa: E402
+import test_release_evidence as te  # noqa: E402
+import test_repro_repeat as tr  # noqa: E402
+
+repo = te.repo
+_git, _commit, _holder = te._git, te._commit, te._holder
+
+pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="no git on this machine")
+
+SCRIPT = "scripts/profile_one_share_decision.py"
+PAGE = "docs/PROFILE-ONE-SHARE-DECISION.md"
+# What stands in for a script of GENERATED: the page is one line read from the profile.
+STAND_IN = """import json, sys
+from pathlib import Path
+body = json.loads(Path("artifacts/dataset_tests/profile.json").read_text())
+text = f"the profile on file is of {body.get('commit')}\\n"
+page = Path("docs/PROFILE-ONE-SHARE-DECISION.md")
+if "--check" in sys.argv:
+    ok = page.is_file() and page.read_text() == text
+    print("the page is current" if ok else "the page is not what the profile gives")
+    sys.exit(0 if ok else 1)
+page.write_text(text)
+"""
+WORK = te.WORK | {SCRIPT: STAND_IN, PAGE: "the profile on file is of None\n"}
+
+
+def _report(commit: str, seconds: float) -> str:
+    """A report of a clone of the shape scripts/repro_repeat.py reads, made here."""
+    body = tr._report(seconds=seconds) | {"commit": commit, "source_worktree_dirty": False}
+    return json.dumps(body) + "\n"
+
+
+def _clone(repo: Path, seconds: float):
+    def run(cmd: list[str], cwd: Path) -> int:
+        Path(cmd[cmd.index("--report") + 1]).write_text(
+            _report(_git(repo, "rev-parse", "HEAD"), seconds)
+        )
+        return 0
+
+    return run
+
+
+@pytest.fixture
+def held(repo: Path) -> dict:
+    c = _commit(repo, WORK, "work")
+    return {"repo": repo, "C": c, "H1": _holder(repo, c)}
+
+
+def _runs(repo: Path, repeat: bool = False) -> None:
+    say: list[str] = []
+    assert ev.run(repo, "repro-fresh", runner=_clone(repo, 10.0), say=say.append) == 0
+    if repeat:
+        again = _clone(repo, 14.0)
+        assert ev.run(repo, "repro-fresh", again=True, runner=again, say=say.append) == 0
+    for kind in ("rig-smoke", "dataset-profile"):
+        assert ev.run(repo, kind, runner=te._runner(repo, []), say=say.append) == 0
+
+
+def _by_hand(repo: Path) -> None:
+    (repo / "docs/DECISIONS.md").write_text("log\nthe runs at the holder\n")
+
+
+# The lists -------------------------------------------------------------------------------
+
+
+def test_every_generated_file_is_a_path_a_commit_of_records_may_change():
+    for name, script, write, check, paths in ev.GENERATED:
+        assert (ROOT / script).is_file(), script
+        assert "--check" in check and "--check" not in write, name
+        for path in paths:
+            assert ev.path_class(path) == "registration", path
+            assert (ROOT / path).is_file(), path
+    make = (ROOT / "Makefile").read_text()
+    for name, script, write, _, _ in ev.GENERATED:
+        recipe = re.search(rf"^{re.escape(name)}:.*\n\t(.*)$", make, re.M)
+        assert recipe, name
+        assert f"{script} {' '.join(write)}".strip() in recipe.group(1), name
+    phony = next(ln for ln in make.splitlines() if ln.startswith(".PHONY:")).split()
+    assert "release-evidence-register" in phony
+    assert "uv run python scripts/release_evidence.py register $(REGISTER_ARGS)" in make
+
+
+def test_the_three_files_the_thirteenth_wave_could_not_carry_are_carried_and_no_test_is():
+    for path in (
+        "docs/PROFILE-ONE-SHARE-DECISION.md",
+        "tests/fixtures/repro/owner_decision_packets.json",
+        "docs/OWNER-DECISION-PACKETS.md",
+    ):
+        assert ev.path_class(path) == "registration"
+        assert any(path in paths for *_, paths in ev.GENERATED), path
+    # The way out of D260 was not to let a commit of records change the test that failed.
+    for path in (
+        "tests/test_repro_repeat.py",
+        "tests/test_profile_one_share_decision.py",
+        "tests/test_owner_decision_packets.py",
+        "scripts/repro_repeat.py",
+        "scripts/release_evidence.py",
+    ):
+        assert ev.path_class(path) is None, path
+    # The packets come last: they read what every other generated file holds.
+    assert ev.GENERATED[-1][0] == "owner-decision-packets"
+
+
+# A record copied without the file that reads it --------------------------------------------
+
+
+def test_a_record_copied_and_a_page_not_written_again_is_refused_and_then_carried(held):
+    repo = held["repo"]
+    said: list[str] = []
+    assert ev.register(repo, say=said.append, check=True) == 0  # current before any record
+    _runs(repo)
+    assert ev.collect(repo, say=said.append) == 0
+    assert "make release-evidence-register" in "\n".join(said)
+    _by_hand(repo)
+    # The partial copy: the record is in the working copy and the page is the old one.
+    assert ev.commit_problems(repo) == []  # the paths alone are allowed
+    (problem,) = ev.registration_problems(repo)
+    assert PAGE in problem and "the page is not what the profile gives" in problem
+    before = _git(repo, "rev-parse", "HEAD")
+    refused: list[str] = []
+    assert ev.commit(repo, say=refused.append) == 1
+    assert _git(repo, "rev-parse", "HEAD") == before and PAGE in refused[0]
+    assert ev.register(repo, say=refused.append, check=True) == 1
+    assert (repo / PAGE).read_text() == "the profile on file is of None\n"  # --check wrote nothing
+    # The whole registration.
+    wrote: list[str] = []
+    assert ev.register(repo, say=wrote.append) == 0
+    text = "\n".join(wrote)
+    assert f"dataset-tests-one-share-decision: wrote {PAGE} again" in text
+    assert "scripts/owner_decision_packets.py is not in this repository" in text
+    assert (repo / PAGE).read_text() == f"the profile on file is of {held['H1'][:7]}\n"
+    again: list[str] = []
+    assert ev.register(repo, say=again.append) == 0
+    assert again[0] == "evidence: dataset-tests-one-share-decision: nothing moved"
+    assert ev.commit(repo, say=wrote.append) == 0
+    e = _git(repo, "rev-parse", "HEAD")
+    assert ev.evidence_only(repo, e) and PAGE in ev.changed(repo, held["H1"], e)
+    _holder(repo, e)
+    report = ev.status(repo)
+    assert report["ok"]
+    for kind in ev.RUNNABLE:
+        k = report["kinds"][kind]
+        assert k["out_of_order"] == [] and k["counting"]
+        for path in k["counting"]:
+            r = k["records"][path]
+            assert r["relation"]["class"] == "evidence-only"
+            assert r["entered"] == {"commit": e, "word": "in-order"}
+    assert (
+        PAGE
+        in report["kinds"]["dataset-profile"]["records"][te.PROFILE]["relation"][
+            "registration_moved"
+        ]
+    )
+
+
+def test_a_change_that_is_not_of_records_is_said_by_register_and_refused_by_commit(held):
+    repo = held["repo"]
+    _runs(repo)
+    assert ev.collect(repo, say=lambda _: None) == 0
+    (repo / "src/a.py").write_text("a = 2\n")
+    said: list[str] = []
+    assert ev.register(repo, say=said.append) == 1
+    assert "1 changes outside the paths of evidence, which `commit` refuses: src/a.py" in said[-1]
+    assert ev.commit(repo, say=said.append) == 1
+
+
+def test_a_script_that_fails_to_write_stops_the_registration(held):
+    repo = held["repo"]
+
+    def broken(repo_: Path, script: str, args: tuple[str, ...]) -> tuple[int, str]:
+        return 3, "Traceback\nboom"
+
+    said: list[str] = []
+    assert ev.register(repo, say=said.append, runner=broken) == 1
+    assert said == [f"evidence: {SCRIPT} did not write {PAGE} (exit 3): boom"]
+
+
+# A repeat, and a part of one ---------------------------------------------------------------
+
+
+def test_a_whole_repeat_from_the_note_of_the_runs_is_carried(held):
+    repo, short = held["repo"], held["H1"][:7]
+    _runs(repo, repeat=True)
+    said: list[str] = []
+    assert ev.collect(repo, say=said.append, repeats=True) == 0
+    attempt = f"tests/fixtures/repro/fresh_clone_lanes_{short}_attempt1.json"
+    assert attempt in ev.dirty(repo) and te.FRESH.format(short) in ev.dirty(repo)
+    assert "AGREE" in "\n".join(said)
+    _by_hand(repo)
+    assert ev.register(repo, say=said.append) == 0
+    assert ev.commit(repo, say=said.append) == 0
+    e = _git(repo, "rev-parse", "HEAD")
+    _holder(repo, e)
+    k = ev.status(repo)["kinds"]["repro-fresh"]
+    assert sorted(k["counting"]) == sorted([attempt, te.FRESH.format(short)])
+    assert k["out_of_order"] == []
+
+
+@pytest.mark.parametrize(
+    ("part", "says"),
+    [
+        ("the attempt alone", "an attempt without the report it came before"),
+        ("a copy of the last under the attempt's name", "one-attempt"),
+        ("an attempt that differs", "differ"),
+        ("an attempt that did not pass", "did not pass"),
+    ],
+)
+def test_a_part_of_a_repeat_is_refused_by_register_and_by_commit(held, part, says):
+    repo, short = held["repo"], held["H1"][:7]
+    _runs(repo, repeat=True)
+    assert ev.collect(repo, say=lambda _: None, repeats=True) == 0
+    attempt = repo / f"tests/fixtures/repro/fresh_clone_lanes_{short}_attempt1.json"
+    last = repo / te.FRESH.format(short)
+    body = json.loads(attempt.read_text())
+    if part == "the attempt alone":
+        last.unlink()
+    elif part == "a copy of the last under the attempt's name":
+        shutil.copyfile(last, attempt)
+    elif part == "an attempt that differs":
+        body["steps"][1]["exit_status"] = 1
+        attempt.write_text(json.dumps(body))
+    else:
+        attempt.write_text(json.dumps(body | {"verdict": "failed", "exit_status": 1}))
+    _by_hand(repo)
+    said: list[str] = []
+    assert ev.register(repo, say=said.append) == 1
+    assert "a part of a repeat" in said[-1] and says in said[-1]
+    before = _git(repo, "rev-parse", "HEAD")
+    assert ev.commit(repo, say=said.append) == 1 and _git(repo, "rev-parse", "HEAD") == before
+
+
+# Where a record came in --------------------------------------------------------------------
+
+
+def test_a_record_of_an_earlier_run_copied_into_a_commit_of_work_counts_and_is_out_of_order(held):
+    """The way round the order that the words alone do not close: a timing kept from an
+    earlier walk, whose hashed files have not moved, put into the tree by a commit of
+    work. It reads `inputs-equal` and counts. `status` says where it came in."""
+    repo, h1 = held["repo"], held["H1"]
+    kept = te._profile(repo, h1)
+    work = _commit(repo, {"src/a.py": "a = 2\n", te.PROFILE: kept}, "work, and a record in it")
+    assert not ev.evidence_only(repo, work)
+    _commit(repo, {PAGE: f"the profile on file is of {h1[:7]}\n"}, "the page")
+    c = _git(repo, "rev-parse", "HEAD")
+    _holder(repo, c)
+    report = ev.status(repo)
+    k = report["kinds"]["dataset-profile"]
+    r = k["records"][te.PROFILE]
+    assert r["relation"]["class"] == "inputs-equal" and r["counts"]
+    assert r["entered"] == {"commit": work, "word": "out-of-order"}
+    assert k["out_of_order"] == [te.PROFILE]
+    text = "\n".join(ev.status_lines(report))
+    assert f"it came into the tree in {work[:12]}" in text and "the order was not walked" in text
+    # And `commit` does not take it either: it is a record of a commit whose files are
+    # not HEAD's.
+    (repo / te.PROFILE).write_text(kept.replace('"comparison": null', '"comparison":  null'))
+    (problem,) = [p for p in ev.commit_problems(repo) if te.PROFILE in p]
+    assert "whose files are not HEAD's" in problem
+
+
+def test_a_commit_of_records_made_on_another_tree_than_the_records_is_out_of_order(held):
+    repo, h1 = held["repo"], held["H1"]
+    _commit(repo, {"README.md": "read again\n"}, "work")
+    # By hand, past `commit`: records alone, of the first holder, on a later tree.
+    e = _commit(repo, {te.PROFILE: te._profile(repo, h1), PAGE: "p\n"}, "records")
+    assert ev.evidence_only(repo, e)
+    assert ev.entered(repo, te.PROFILE, h1[:7])["word"] == "out-of-order"
+    assert ev.entered(repo, "no/such/file.json", h1[:7]) == {"commit": None, "word": "unknown"}

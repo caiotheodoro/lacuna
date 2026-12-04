@@ -126,9 +126,12 @@
       "scripts/release_evidence.py": [
        "scripts/evidence_completeness.py",
        "scripts/evidence_out_of_tree.py",
+       "scripts/repro_repeat.py",
        "scripts/rig_inputs_equal.py",
        "tests/test_evidence_completeness.py",
        "tests/test_release_evidence.py",
+       "tests/test_release_evidence_register.py",
+       "tests/test_repro_repeat.py",
        "tests/test_rig_inputs_equal.py"
       ]
      },
@@ -316,6 +319,7 @@
        "tests/test_profile_one_share_decision.py",
        "tests/test_release_bundle.py",
        "tests/test_release_evidence.py",
+       "tests/test_release_evidence_register.py",
        "tests/test_release_evidence_rehearsal.py",
        "tests/test_release_holder.py",
        "tests/test_release_holder_prevalidate.py",
@@ -691,6 +695,7 @@
        "tests/test_release_bundle.py",
        "tests/test_release_drift.py",
        "tests/test_release_evidence.py",
+       "tests/test_release_evidence_register.py",
        "tests/test_release_holder.py",
        "tests/test_release_holder_prevalidate.py",
        "tests/test_release_manifest.py",
@@ -1523,6 +1528,7 @@
        "tests/test_profile_one_share_decision.py",
        "tests/test_release_bundle.py",
        "tests/test_release_evidence.py",
+       "tests/test_release_evidence_register.py",
        "tests/test_release_evidence_rehearsal.py",
        "tests/test_release_holder.py",
        "tests/test_release_holder_prevalidate.py",

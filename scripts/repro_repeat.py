@@ -50,6 +50,16 @@ not run. Two runs that agree on one shared machine show that the result came out
 twice there.
 
 Exit 0 on `agree`, 1 on `differ`, 2 on `one-attempt` and `not-comparable`.
+
+What a tree may hold of one commit (`tree_problems`, D261). `collect --repeats`
+(scripts/release_evidence.py) puts an earlier attempt that passed beside the last one
+as `fresh_clone_lanes_<short>_attempt<n>.json`. A file under that name is held to
+being what the name says: the report it came before is beside it, both name one commit
+and the name's, it passed, and set beside the others of its commit the verdict is
+`agree`. A copy under that name, an attempt without its last report, one of another
+commit, one that did not pass and one that differs are each a problem: a part of a
+repeat is not a repeat. Reports of one commit under any other name are, as before
+D261, copies or not comparable; a second run does not enter under another name.
 """
 
 from __future__ import annotations
@@ -62,10 +72,13 @@ from pathlib import Path
 
 SCHEMA = "lacuna-repro-repeat/1"
 DECISION = "D253"
+TREE_DECISION = "D261"
 MUTATIONS = "dataset mutation tests, run in shares: "
 COUNTED = ("failed", "errors", "error", "passed", "skipped")
 EXIT = {"agree": 0, "differ": 1, "one-attempt": 2, "not-comparable": 2}
 ABSENT = "absent"  # what a report that does not hold a field is shown as
+# The name `collect --repeats` gives an earlier attempt of the clone that passed.
+ATTEMPT = re.compile(r"(fresh_clone_lanes_([0-9a-f]{7,40}))_attempt([1-9][0-9]*)\.json")
 
 
 class RepeatError(Exception):
@@ -255,6 +268,61 @@ def compare(found: list[tuple[str, dict]]) -> dict:
         if differ
         else f"all {len(same)} results held by every report are the same"
     )
+    return out
+
+
+def tree_problems(found: list[tuple[str, dict]]) -> list[str]:
+    """Why the reports of a clone in one folder are not what a tree may hold. Empty if
+    every file named as an attempt is a whole repeat that agrees, and every other two
+    reports of one commit are copies or not comparable. See the module's text."""
+    out: list[str] = []
+    bodies = dict(found)
+    groups: dict[str, list[str]] = {}
+    for name in sorted(bodies):
+        m = ATTEMPT.fullmatch(name)
+        if not m:
+            continue
+        last, short, body = m.group(1) + ".json", m.group(2), bodies[name]
+        if not is_report(body):
+            out.append(f"{name} is not a report of a clone")
+            continue
+        if last not in bodies:
+            out.append(
+                f"{name} is an attempt without the report it came before ({last}): "
+                "a part of a repeat"
+            )
+            continue
+        commit = str(body.get("commit"))
+        if not commit.startswith(short) or commit != str(bodies[last].get("commit")):
+            out.append(f"{name} is not of the commit {last} names, or not of the one in its name")
+            continue
+        if body.get("verdict") != "reproduced" or body.get("exit_status") != 0:
+            out.append(f"{name} did not pass ({body.get('verdict')}): not placed as an attempt")
+            continue
+        groups.setdefault(last, []).append(name)
+    grouped = set()
+    for last, names in sorted(groups.items()):
+        names = sorted(names, key=lambda n: int(ATTEMPT.fullmatch(n).group(3)))
+        grouped |= {last, *names}
+        r = compare([(n, bodies[n]) for n in (*names, last)])
+        if r["verdict"] != "agree":
+            out.append(
+                f"{', '.join(names)} beside {last}: {r['verdict']}: {r['why']}"
+                + "".join(f"; {d['result']} differs" for d in r.get("results_differ", []))
+            )
+    by_commit: dict[str, list[str]] = {}
+    for name, body in sorted(bodies.items()):
+        if isinstance(body, dict) and not ATTEMPT.fullmatch(name):
+            by_commit.setdefault(str(body.get("commit")), []).append(name)
+    for names in by_commit.values():
+        for i, a in enumerate(names):
+            for b in names[i + 1 :]:
+                r = compare([(a, bodies[a]), (b, bodies[b])])
+                if r["verdict"] not in ("one-attempt", "not-comparable"):
+                    out.append(
+                        f"{a} and {b} are two runs of one commit ({r['verdict']}), and neither "
+                        "is named as `collect --repeats` names an attempt"
+                    )
     return out
 
 
