@@ -1,0 +1,494 @@
+{
+ "schema": "lacuna-post-holder-observation/1",
+ "what": "One run of this repository's validate workflow at a release holder, recorded after the holder was sent by scripts/post_holder_record.py (docs/DECISIONS.md D201). `release_commit` is the commit the holder releases and the name of this file's folder; `holder` is the commit the run was of: the release commit plus the records about it, and observations like this one, and no other change. `observed` is the record scripts/ci_runs.py --fetch makes of the run, unchanged. `sequence` counts the records of this folder from 1 and `previous` names the run before this one and the SHA-256 of its file. The file is not part of the release it observes: the content hash of that release's manifest leaves this folder out, and that of every later release holds it. It says what a run did, green or not, and nothing about what was released.",
+ "release_commit": "4e49b1256a125e073aa843519df4e2781cc49e95",
+ "holder": "deae8a62c3a8cb8f81e763abb696fd385463c850",
+ "sequence": 1,
+ "previous": null,
+ "observed": {
+  "schema": "lacuna-ci-run/1",
+  "what": "One run of a workflow of this repository on GitHub's machines, read once by scripts/ci_runs.py --fetch from GitHub's API (the run, its jobs and their steps), from each job's log (the lines under `lines`, the image and the interpreter) and from the report each share uploaded (scripts/pytest_shard.py: per test outcome, wall and processor seconds), reduced under `shares` to counts, sums and the names of what was skipped or failed. GitHub keeps the uploaded reports 14 days and the logs for its own retention; after that this file cannot be checked against them (--live says which it is). Times are of one run on machines shared with nothing this repository controls, and are not effort. A job's wall_s runs from its start to its end and includes checkout and install; wall_s_in_tests is the sum over the share's tests; pytest_wall_s is what pytest's last line says.",
+  "read_at": "2026-12-04T09:33:01Z",
+  "repository": "caiotheodoro/lacuna",
+  "workflow": ".github/workflows/validate.yml",
+  "run": {
+   "id": 47305317191,
+   "attempt": 1,
+   "event": "push",
+   "branch": "hillclimb/w14-integrated-lacuna",
+   "commit": "deae8a62c3a8cb8f81e763abb696fd385463c850",
+   "started": "2026-12-04T09:18:38Z",
+   "conclusion": "success"
+  },
+  "jobs": [
+   {
+    "name": "tests (share 0)",
+    "conclusion": "success",
+    "started": "2026-12-04T09:18:41Z",
+    "completed": "2026-12-04T09:25:24Z",
+    "wall_s": 403,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "wall_s": 1
+     },
+     {
+      "name": "Run actions/checkout@v4",
+      "conclusion": "success",
+      "wall_s": 2
+     },
+     {
+      "name": "Run astral-sh/setup-uv@v6",
+      "conclusion": "success",
+      "wall_s": 2
+     },
+     {
+      "name": "Install",
+      "conclusion": "success",
+      "wall_s": 2
+     },
+     {
+      "name": "Test share",
+      "conclusion": "success",
+      "wall_s": 391
+     },
+     {
+      "name": "Keep the report",
+      "conclusion": "success",
+      "wall_s": 1
+     },
+     {
+      "name": "Post Run astral-sh/setup-uv@v6",
+      "conclusion": "success",
+      "wall_s": 0
+     },
+     {
+      "name": "Post Run actions/checkout@v4",
+      "conclusion": "success",
+      "wall_s": 0
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "wall_s": 0
+     }
+    ],
+    "log": "read",
+    "image": "ubuntu-26.04",
+    "image_version": "20261129.15.1",
+    "python": "3.11.18",
+    "lines": {
+     "pytest": "934 passed, 7 skipped, 2557 deselected, 3 warnings in 389.32s (0:06:29)"
+    },
+    "pytest_wall_s": 389.32
+   },
+   {
+    "name": "tests (share 1)",
+    "conclusion": "success",
+    "started": "2026-12-04T09:18:41Z",
+    "completed": "2026-12-04T09:22:40Z",
+    "wall_s": 239,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "wall_s": 1
+     },
+     {
+      "name": "Run actions/checkout@v4",
+      "conclusion": "success",
+      "wall_s": 3
+     },
+     {
+      "name": "Run astral-sh/setup-uv@v6",
+      "conclusion": "success",
+      "wall_s": 2
+     },
+     {
+      "name": "Install",
+      "conclusion": "success",
+      "wall_s": 1
+     },
+     {
+      "name": "Test share",
+      "conclusion": "success",
+      "wall_s": 228
+     },
+     {
+      "name": "Keep the report",
+      "conclusion": "success",
+      "wall_s": 1
+     },
+     {
+      "name": "Post Run astral-sh/setup-uv@v6",
+      "conclusion": "success",
+      "wall_s": 0
+     },
+     {
+      "name": "Post Run actions/checkout@v4",
+      "conclusion": "success",
+      "wall_s": 1
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "wall_s": 0
+     }
+    ],
+    "log": "read",
+    "image": "ubuntu-26.04",
+    "image_version": "20261129.15.1",
+    "python": "3.11.18",
+    "lines": {
+     "pytest": "929 passed, 5 skipped, 2564 deselected, 4 warnings in 226.92s (0:03:46)"
+    },
+    "pytest_wall_s": 226.92
+   },
+   {
+    "name": "tests (share 2)",
+    "conclusion": "success",
+    "started": "2026-12-04T09:18:41Z",
+    "completed": "2026-12-04T09:32:03Z",
+    "wall_s": 802,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "wall_s": 1
+     },
+     {
+      "name": "Run actions/checkout@v4",
+      "conclusion": "success",
+      "wall_s": 4
+     },
+     {
+      "name": "Run astral-sh/setup-uv@v6",
+      "conclusion": "success",
+      "wall_s": 2
+     },
+     {
+      "name": "Install",
+      "conclusion": "success",
+      "wall_s": 2
+     },
+     {
+      "name": "Test share",
+      "conclusion": "success",
+      "wall_s": 787
+     },
+     {
+      "name": "Keep the report",
+      "conclusion": "success",
+      "wall_s": 1
+     },
+     {
+      "name": "Post Run astral-sh/setup-uv@v6",
+      "conclusion": "success",
+      "wall_s": 0
+     },
+     {
+      "name": "Post Run actions/checkout@v4",
+      "conclusion": "success",
+      "wall_s": 1
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "wall_s": 0
+     }
+    ],
+    "log": "read",
+    "image": "ubuntu-26.04",
+    "image_version": "20261129.15.1",
+    "python": "3.11.18",
+    "lines": {
+     "mutation_gate": "dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 298 s",
+     "pytest": "924 passed, 6 skipped, 2568 deselected, 1 warning in 785.53s (0:13:05)"
+    },
+    "pytest_wall_s": 785.53
+   },
+   {
+    "name": "tests (share 3)",
+    "conclusion": "success",
+    "started": "2026-12-04T09:18:41Z",
+    "completed": "2026-12-04T09:24:17Z",
+    "wall_s": 336,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "wall_s": 2
+     },
+     {
+      "name": "Run actions/checkout@v4",
+      "conclusion": "success",
+      "wall_s": 6
+     },
+     {
+      "name": "Run astral-sh/setup-uv@v6",
+      "conclusion": "success",
+      "wall_s": 2
+     },
+     {
+      "name": "Install",
+      "conclusion": "success",
+      "wall_s": 2
+     },
+     {
+      "name": "Test share",
+      "conclusion": "success",
+      "wall_s": 319
+     },
+     {
+      "name": "Keep the report",
+      "conclusion": "success",
+      "wall_s": 1
+     },
+     {
+      "name": "Post Run astral-sh/setup-uv@v6",
+      "conclusion": "success",
+      "wall_s": 0
+     },
+     {
+      "name": "Post Run actions/checkout@v4",
+      "conclusion": "success",
+      "wall_s": 0
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "wall_s": 1
+     }
+    ],
+    "log": "read",
+    "image": "ubuntu-26.04",
+    "image_version": "20261129.15.1",
+    "python": "3.11.18",
+    "lines": {
+     "pytest": "691 passed, 2 skipped, 2805 deselected in 316.98s (0:05:16)"
+    },
+    "pytest_wall_s": 316.98
+   },
+   {
+    "name": "validate",
+    "conclusion": "success",
+    "started": "2026-12-04T09:32:06Z",
+    "completed": "2026-12-04T09:32:34Z",
+    "wall_s": 28,
+    "steps": [
+     {
+      "name": "Set up job",
+      "conclusion": "success",
+      "wall_s": 1
+     },
+     {
+      "name": "Run actions/checkout@v4",
+      "conclusion": "success",
+      "wall_s": 4
+     },
+     {
+      "name": "Run astral-sh/setup-uv@v6",
+      "conclusion": "success",
+      "wall_s": 2
+     },
+     {
+      "name": "Install",
+      "conclusion": "success",
+      "wall_s": 2
+     },
+     {
+      "name": "Fetch the reports",
+      "conclusion": "success",
+      "wall_s": 1
+     },
+     {
+      "name": "Validate",
+      "conclusion": "success",
+      "wall_s": 14
+     },
+     {
+      "name": "Every share job succeeded",
+      "conclusion": "success",
+      "wall_s": 0
+     },
+     {
+      "name": "Post Run astral-sh/setup-uv@v6",
+      "conclusion": "success",
+      "wall_s": 0
+     },
+     {
+      "name": "Post Run actions/checkout@v4",
+      "conclusion": "success",
+      "wall_s": 0
+     },
+     {
+      "name": "Complete job",
+      "conclusion": "success",
+      "wall_s": 0
+     }
+    ],
+    "log": "read",
+    "image": "ubuntu-26.04",
+    "image_version": "20261129.15.1",
+    "python": "3.11.18",
+    "lines": {
+     "test_shares": "TEST SHARES: PASS (3478 passed, 20 skipped, all 3498 collected, each run once, in 4 shares)"
+    }
+   }
+  ],
+  "shares": [
+   {
+    "index": 0,
+    "of": 4,
+    "by": "file",
+    "finished": true,
+    "exit": 0,
+    "collected": 3498,
+    "collected_sha256": "bb03904d0621e2de67fb1ef57597465b7545f31922dac70baedc1ef05a78c56e",
+    "tests": 941,
+    "passed": 934,
+    "skipped": [
+     "tests/test_clean_sidecars.py::test_every_sealed_run_folder_is_the_sealed_one_with_no_file_left_out",
+     "tests/test_clean_sidecars.py::test_the_raw_runs_hold_no_sidecar",
+     "tests/test_dist.py::test_the_installed_command_lints_and_estimates_and_refuses_one_recorder",
+     "tests/test_dist.py::test_the_installed_package_imports_without_httpx_or_any_extra",
+     "tests/test_dist.py::test_the_sdist_holds_the_source_and_the_guide_and_no_study",
+     "tests/test_dist.py::test_the_wheel_holds_the_package_and_nothing_else",
+     "tests/test_repro_record.py::test_the_sim_record_is_about_the_committed_sweep_and_is_consistent[sim_rerun.json]"
+    ],
+    "failed": [],
+    "not_run": [],
+    "wall_s_in_tests": 383.5,
+    "cpu_s_in_tests": 402.4,
+    "report_bytes": 628884,
+    "report_sha256": "b071aba92a2da298b8bf7a75269c550577317d4ecf549349581a44c2f4be4b0f",
+    "artifact": {
+     "name": "test-share-0",
+     "id": 15826037696,
+     "digest": "sha256:86aab54a7ecbbb233e31fd1c258da001fca39735a0a5f31ac3b86c74a60b92db",
+     "bytes": 105148,
+     "created": "2026-12-04T09:25:21Z",
+     "expires": "2026-12-18T09:25:20Z"
+    }
+   },
+   {
+    "index": 1,
+    "of": 4,
+    "by": "file",
+    "finished": true,
+    "exit": 0,
+    "collected": 3498,
+    "collected_sha256": "bb03904d0621e2de67fb1ef57597465b7545f31922dac70baedc1ef05a78c56e",
+    "tests": 934,
+    "passed": 929,
+    "skipped": [
+     "tests/test_dataset.py::test_load_check_leaves_this_process_online",
+     "tests/test_study5_posthoc3.py::test_the_artifact_is_what_the_script_writes",
+     "tests/test_study5_recompute.py::test_the_artifact_is_what_the_script_writes_from_the_archive",
+     "tests/test_zenodo_and_bib.py::test_the_built_paper_has_no_box_far_over_the_margin",
+     "tests/test_zenodo_and_bib.py::test_the_built_paper_has_no_unresolved_citation"
+    ],
+    "failed": [],
+    "not_run": [],
+    "wall_s_in_tests": 218.1,
+    "cpu_s_in_tests": 220.7,
+    "report_bytes": 631749,
+    "report_sha256": "f83e6c26a1eeefaec5c757106ffd71403c67dc530d2a642051ab9c9faad686ee",
+    "artifact": {
+     "name": "test-share-1",
+     "id": 15826677295,
+     "digest": "sha256:8ea00f3a059864e7580a047625416909100c7ddc538e58ef13f38a6613594b15",
+     "bytes": 105952,
+     "created": "2026-12-04T09:22:37Z",
+     "expires": "2026-12-18T09:22:36Z"
+    }
+   },
+   {
+    "index": 2,
+    "of": 4,
+    "by": "file",
+    "finished": true,
+    "exit": 0,
+    "collected": 3498,
+    "collected_sha256": "bb03904d0621e2de67fb1ef57597465b7545f31922dac70baedc1ef05a78c56e",
+    "tests": 930,
+    "passed": 924,
+    "skipped": [
+     "tests/test_paper.py::test_paper_is_finished[lacuna-v1.tex]",
+     "tests/test_paper.py::test_the_built_paper_has_no_overfull_box_and_its_appendices_can_be_reached",
+     "tests/test_paper.py::test_the_built_paper_is_the_one_the_manifest_records",
+     "tests/test_paper.py::test_the_built_paper_prints_the_figures_the_source_has",
+     "tests/test_paper.py::test_the_failure_map_draws_its_rows",
+     "tests/test_study5_posthoc4.py::test_the_artifact_is_what_the_script_writes"
+    ],
+    "failed": [],
+    "not_run": [],
+    "wall_s_in_tests": 775.0,
+    "cpu_s_in_tests": 1551.8,
+    "report_bytes": 654871,
+    "report_sha256": "185832b1f4d34e0ac0adf9d17feac457f593e85cf4e9e5518b2cff9b326f08ed",
+    "mutation_gate": {
+     "outcome": "passed",
+     "wall_s": 298.407,
+     "cpu_s": 1062.32
+    },
+    "artifact": {
+     "name": "test-share-2",
+     "id": 15826103617,
+     "digest": "sha256:3ac65633fe55b6b569b98c22923226b4e3b3441f87624f017356a04805b2cc8b",
+     "bytes": 106230,
+     "created": "2026-12-04T09:31:59Z",
+     "expires": "2026-12-18T09:31:58Z"
+    }
+   },
+   {
+    "index": 3,
+    "of": 4,
+    "by": "file",
+    "finished": true,
+    "exit": 0,
+    "collected": 3498,
+    "collected_sha256": "bb03904d0621e2de67fb1ef57597465b7545f31922dac70baedc1ef05a78c56e",
+    "tests": 693,
+    "passed": 691,
+    "skipped": [
+     "tests/test_hygiene.py::test_a_sidecar_beside_the_source_reaches_neither_the_wheel_nor_the_sdist",
+     "tests/test_release_manifest.py::test_the_committed_manifest_is_what_its_commit_builds"
+    ],
+    "failed": [],
+    "not_run": [],
+    "wall_s_in_tests": 307.7,
+    "cpu_s_in_tests": 426.3,
+    "report_bytes": 555764,
+    "report_sha256": "1197113600f2727423155dc4e09e5c50a989f155df984fa283afdceffd12eaec",
+    "artifact": {
+     "name": "test-share-3",
+     "id": 15826142198,
+     "digest": "sha256:d4b58b8f9daecde4b146238249f83e584b0177baba215facd1e11d3de6c85ae7",
+     "bytes": 95738,
+     "created": "2026-12-04T09:24:14Z",
+     "expires": "2026-12-18T09:24:13Z"
+    }
+   }
+  ],
+  "totals": {
+   "wall_s_first_job_start_to_last_job_end": 833,
+   "share_job_wall_s_min": 239,
+   "share_job_wall_s_max": 802,
+   "share_job_wall_s_sum": 1780,
+   "pytest_wall_s_min": 226.92,
+   "pytest_wall_s_max": 785.53,
+   "shares": 4,
+   "collected": 3498,
+   "tests": 3498,
+   "passed": 3478,
+   "skipped": 20,
+   "failed": 0,
+   "wall_s_in_tests_all_shares": 1684.3,
+   "cpu_s_in_tests_all_shares": 2601.2,
+   "wall_s_in_tests_min": 218.1,
+   "wall_s_in_tests_max": 775.0
+  }
+ }
+}
