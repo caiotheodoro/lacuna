@@ -870,6 +870,7 @@
        "tests/test_availability_owner_execution.py",
        "tests/test_dataset_records_freshness.py",
        "tests/test_evidence_completeness.py",
+       "tests/test_evidence_out_of_tree.py",
        "tests/test_release_evidence.py",
        "tests/test_release_movement.py"
       ],
@@ -950,6 +951,7 @@
        "tests/test_availability_owner_execution.py",
        "tests/test_dataset_records_freshness.py",
        "tests/test_evidence_completeness.py",
+       "tests/test_evidence_out_of_tree.py",
        "tests/test_release_evidence.py",
        "tests/test_release_movement.py"
       ],
