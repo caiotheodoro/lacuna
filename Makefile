@@ -61,7 +61,7 @@ owner-decision-packets: ## The choices the decision log leaves to the owner, eac
 owner-decision-packets-check: ## Both files made again from the tree and compared. Stale after any change to a file an option edits or to a record that pins one: run the target above.
 	uv run python scripts/owner_decision_packets.py --check
 
-owner-decision-status: ## Whether each of those choices still reads as open in the place an adoption would be written, and which later entries of the log name its entry. Exit 3 if one reads as made. Writes nothing. `scripts/owner_decision_packets.py --packet ID` prints one packet.
+owner-decision-status: ## Whether each of those choices still reads as open in the place an adoption would be written, and which later entries of the log name its entry. Exit 3 if one reads as made. Writes nothing. `--status-json` is the machine-readable owner-review/adoption status; `--packet ID` prints one packet and `--operator-packet ID` its exact read-only operator packet.
 	uv run python scripts/owner_decision_packets.py --status
 
 sim-gate-owner-decision: ## The owner's decision on that gate, laid out from the finished record of sim-gate-decision and from nothing else (D182): six criteria applied to each option, the options the two on arithmetic leave, what separates those, that no option gives the artifact's unreproduced values, and the choices with their steps. Adopts none; runs no sweep; seconds. Writes tests/fixtures/repro/sim_gate_owner_decision.json and docs/SIM-GATE-OWNER-DECISION.md.
