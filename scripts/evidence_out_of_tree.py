@@ -392,7 +392,7 @@ def kind_report(tree: list[dict], files: list[dict]) -> dict:
     pool = [t | {"where": t["path"]} for t in tree if t["class"] not in WHOLE]
     pool += [f | {"where": f"outside the tree: {f['name']}"} for f in files if f["holds"]]
     passing = [p for p in pool if p["passed"]]
-    best = min((p["class"] for p in passing), key=RANK.index) if passing else None
+    best = min((p["class"] for p in pool), key=RANK.index) if pool else None
     attempts: dict[str, dict] = {}
     not_told_apart = []
     for p in (p for p in passing if p["class"] == best):
