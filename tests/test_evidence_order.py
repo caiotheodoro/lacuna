@@ -97,7 +97,26 @@ def test_a_registering_command_that_writes_outside_the_paths_of_evidence_is_name
     )
     assert _has(eo.model_problems(), f"writes {PAGE}, which a commit of records may not change")
     monkeypatch.setattr(ev, "REGISTRATION", (*ev.REGISTRATION, PAGE))
+    generated = [
+        (name, script, write, check, (PAGE,) if script == SCRIPT_PAGE else paths)
+        for name, script, write, check, paths in ev.GENERATED
+    ]
+    monkeypatch.setattr(ev, "GENERATED", tuple(generated))
     assert eo.model_problems() == []
+
+
+def test_the_prediction_and_the_walk_cannot_keep_diverging_registering_tables(monkeypatch):
+    """D272's miss: the prediction ran a hand-kept list and the walk ran
+    release_evidence.GENERATED. The model now compares the shared fields directly."""
+    assert eo.model_problems() == []
+    missing = ev.GENERATED[-1][1]
+    monkeypatch.setattr(ev, "GENERATED", ev.GENERATED[:-1])
+    assert _has(eo.model_problems(), f"{missing} is a prediction generator")
+    monkeypatch.undo()
+    script = ev.GENERATED[0][1]
+    wrong = dict(eo.GENERATORS[script], target="not-the-make-target")
+    monkeypatch.setitem(eo.GENERATORS, script, wrong)
+    assert _has(eo.model_problems(), f"{script} differs in GENERATORS")
 
 
 def test_a_release_record_made_a_path_of_evidence_and_a_placed_path_that_is_no_record(monkeypatch):
@@ -216,6 +235,7 @@ def test_at_a_commit_of_work_nothing_is_placed_and_the_tip_before_is_compared(or
 
 # The prediction -------------------------------------------------------------------------
 
+SCRIPT_PAGE = "scripts/profile_one_share_decision.py"
 TOY_TESTS = {
     "tests/test_page.py": 'P = "artifacts/dataset_tests/profile.json"\n',
     "tests/test_far.py": "import reader\n",
@@ -366,6 +386,24 @@ def test_a_path_the_registering_commands_change_outside_the_evidence_is_said(wor
     assert r["registering_commands_failed"] == ["x.py exited 1"] and eo.exit_code(r) == 1
 
 
+def test_a_made_up_record_that_crosses_the_tree_limit_cannot_be_placed(work, monkeypatch):
+    """D273 found the size refusal only after real runs. The prediction now prices the
+    tree git would see with the made-up record in it, before the holder is made."""
+    toy, _ = work
+    monkeypatch.setattr(eo.hygiene, "MAX_TREE_BYTES", 1)
+    r = eo.predict(
+        toy,
+        run=lambda tree, files: {f"{f}::test_it": "passed" for f in files},
+        registers=_no_command,
+        placements=_placements(),
+        owed={},
+    )
+    assert r["placements_over_tree_limit"] == ["profile"] and eo.exit_code(r) == 1
+    assert r["placements"]["profile"]["tree_bytes_above_slim_limit"] > 0
+    assert r["verdict"] == "a record cannot be placed, and no entry says so"
+    assert _has(eo.predict_lines(r), "VISIBLE TREE TOO LARGE WITH IT")
+
+
 def test_a_placement_that_cannot_be_made_up_predicts_nothing(work):
     toy, _ = work
 
@@ -513,6 +551,15 @@ def test_an_attempt_that_differs_in_a_result_or_is_of_another_commit(at_holder):
     (toy / first).write_text(_clone(other, 10.0))
     problems = eo.closure_problems(toy, stale=_not_stale)
     assert _has(problems, "is `not-comparable` by") and _has(problems, "whose files are not HEAD's")
+
+
+def test_a_copy_that_crosses_the_tree_limit_is_named_before_the_commit(at_holder, monkeypatch):
+    clean = eo.hygiene.visible_tree_bytes(at_holder["repo"])
+    toy, _, _, _ = _whole(at_holder)
+    monkeypatch.setattr(eo.hygiene, "MAX_TREE_BYTES", clean + 1)
+    problems = eo.closure_problems(toy, stale=_not_stale)
+    assert _has(problems, "above the slim-release limit")
+    assert _has(problems, "the evidence commit would fail hygiene")
 
 
 def test_a_record_copied_without_the_generated_lines_that_carry_it(at_holder):

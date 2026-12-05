@@ -8,27 +8,45 @@
   uv run python scripts/owner_decision_packets.py --list     # the ids, in the order of reading
 
 D247 ends on a line of choices that are the owner's: three of D241, four of D243, four of
-D244, two of D245, and those of D218, D221, D222, D226, D227 and D231 to D235. This
-script makes a packet of each: the question in the entry's words, the options, edited
-files, scanned holders and readers, remake targets, the way back, consequences and
-dependencies. It decides and ranks nothing and edits only its own record and page; an
-entry author's reading is named, not adopted.
+D244, two of D245, and those of D218, D221, D222, D226, D227 and D231 to D235. Each is one
+sentence at the foot of a long entry. This script makes a packet of each: the question in
+the entry's own words, the options, the files an option would edit, the files of the working copy
+that hold a hash of those files (found by reading the tree, not typed), which of those are
+frozen, the commands that make the moved records again, the way back, what the option
+means for the results, what leaving it means, and which other choice it waits for.
 
-Typed: the option prose, written by an AI assistant and holding no figure; `clause` is
-held exactly to its entry. Read: whether a choice is open, the options of any existing
-package, and the holders and readers of every edited file.
+It decides nothing and edits nothing but its own record and page. No option is ranked, and
+a packet carries no recommendation. Where an entry's author gave a reading, the packet
+names the entry and does not repeat the reading as its own.
 
-HOLDERS. A holder is a scanned file containing the file's SHA-256 or git blob id. The
-scan is the tracked files plus untracked records of runs, read as working-copy bytes
-whether staged or not. `artifacts/release/` is left out: its manifest holds every
-released file and moves at every holder. FURTHER holders are holders of holders, and so
-on; the walk stops at a frozen file and names it. The scan cannot tell an enforced pin
-from a record of a past run, and misses pins of parts, several files together, or
-copied figures.
+What is typed here and what is read:
+  typed   the words of each option (what it is, what it means, the way back). They are
+          this script's reading of the entries and pages named beside them, written by an
+          AI assistant, and they hold no figure. `clause` is held, as a string, to the
+          entry it quotes; a clause the entry does not hold stops the script.
+  read    whether a choice is still open, from the records and the constants that would
+          hold an adoption; the options of the choices that already have a record of
+          their own; and, for every file an option edits, the holders and the readers.
+
+HOLDERS. A holder of a file is a file git sees in the working copy — tracked,
+or untracked and not ignored — that contains the SHA-256 of the file's bytes or its git
+blob id. Untracked files are part of the scan because `register` runs before the evidence
+commit is staged: a record copied into the working copy must move this record then, not
+only after `git add` (D274). After an edit a holder names bytes the tree no longer has: a
+pin that a check enforces then fails until the holder is made again, and a record of a
+past run then reads as a run of other inputs. The scan cannot tell which of the two a
+holder is, and it does not find a pin made another way (a hash of a part of a file, of
+several files together, or a figure copied). `artifacts/release/` is left out of the
+scan: the manifest there holds a hash of every released file and is written again by
+every release holder, so it is a holder of every file and would make this record stale
+at each holder (the defect D239 corrected in another record). FURTHER holders are the
+holders of the holders, and so on: they move only if the holder before them is written
+again. A frozen file is never written again, so the walk stops at it and names it.
 
 READERS are the files of `scripts/` and `tests/` that contain the path as a string.
 
-No network. Git supplies file lists only. D258.
+No network. Git is asked for the list of files it sees and nothing else. D258; the
+working-copy scan is D274.
 """
 
 from __future__ import annotations
@@ -1503,31 +1521,24 @@ PACKETS: list[dict] = [
 # --------------------------------------------------------------------------- reading the tree
 
 
-def tracked(root: Path) -> list[str]:
-    out = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=False)
-    if out.returncode != 0:
-        raise PacketError("git could not list the tracked files: " + out.stderr.decode().strip())
-    return sorted(p for p in out.stdout.decode().split("\0") if p)
+def visible(root: Path) -> list[str]:
+    """Tracked files and untracked files git sees (ignored ones excluded).
 
-
-def scanned(root: Path) -> list[str]:
-    """Tracked files, with untracked records of runs that registration is copying."""
-    here = str(Path(__file__).resolve().parent)
-    if here not in sys.path:
-        sys.path.insert(0, here)
-    import release_evidence as ev
-
+    `git ls-files` alone is the index, not the working copy. A record copied by
+    `release_evidence collect` is untracked until `release_evidence commit` stages it;
+    scanning the index alone leaves this record unchanged through the whole registration
+    (D273's gap). `-co --exclude-standard` is the same visibility rule the privacy and
+    hygiene scans use.
+    """
     out = subprocess.run(
-        ["git", "ls-files", "-z", "--others", "--exclude-standard", "--", *ev.RECORD_PATTERNS],
+        ["git", "ls-files", "-z", "-co", "--exclude-standard"],
         cwd=root,
         capture_output=True,
         check=False,
     )
     if out.returncode != 0:
-        why = out.stderr.decode().strip()
-        raise PacketError("git could not list the untracked records: " + why)
-    more = {p for p in out.stdout.decode().split("\0") if p}
-    return sorted(set(tracked(root)) | more)
+        raise PacketError("git could not list the files it sees: " + out.stderr.decode().strip())
+    return sorted(p for p in out.stdout.decode().split("\0") if p)
 
 
 def _blob_id(data: bytes) -> str:
@@ -1542,13 +1553,13 @@ def frozen_paths(root: Path) -> set[str]:
 
 
 class Tree:
-    """The scanned files of a tree, who holds a hash of whom, and who names whom."""
+    """The files git sees in a tree, who holds a hash of whom, and who names whom."""
 
     def __init__(self, root: Path, files: list[str] | None = None):
         self.root = root
         self.files = [
             f
-            for f in (scanned(root) if files is None else files)
+            for f in (visible(root) if files is None else files)
             if (root / f).is_file() and f not in SELF
         ]
         self.frozen = frozen_paths(root)
@@ -1784,7 +1795,7 @@ def build(root: Path = ROOT, packets: list[dict] | None = None, tree: Tree | Non
     named = ledger_still_open(log[LEDGER]) if LEDGER in log else []
     return {
         "about": "The choices docs/DECISIONS.md leaves to the owner, each with its options, "
-        "the files an option edits, the scanned files that hold a hash of those, the "
+        "the files an option edits, the files of the working copy that hold a hash of those, the "
         "commands that follow, the way back and what it means. Written by "
         "scripts/owner_decision_packets.py (D258). It adopts nothing and ranks nothing: "
         "`adopted` is null in every packet because this script has no way to write "
@@ -1798,9 +1809,8 @@ def build(root: Path = ROOT, packets: list[dict] | None = None, tree: Tree | Non
             "holders, frozen_holders, further_holders, readers",
         },
         "scan": {
-            "files": "the tracked files plus untracked records of runs, as working-copy bytes",
-            "holder": "a scanned file that contains the SHA-256 or the git blob id of the "
-            "edited file's bytes",
+            "holder": "a file git sees in the working copy (tracked, or untracked and not "
+            "ignored) that contains the SHA-256 or the git blob id of the edited file's bytes",
             "left_out": list(SCAN_LEFT_OUT) + list(SELF),
             "left_out_why": "artifacts/release/ is written again by every release holder "
             "and its manifest holds a hash of every released file; the other four are "
@@ -1912,16 +1922,15 @@ def page(record: dict) -> str:
         "owner has read none of them. Where an entry's author gave a reading, it is in the "
         "entry. What is read from the tree and not typed: whether a choice is open, the "
         "options of a choice that has a record of its own, and for each file an option "
-        "edits, the scanned files that hold its hash and the scripts and tests that name it.",
+        "edits, the working-copy files that hold its hash and the scripts and tests that name it.",
         "",
         "## How to read a packet",
         "",
         "- **`leave`** is first in every packet: what holds if the owner says nothing.",
         "- **Edits** are the files a person would change. **Holds a hash of** lists the "
-        "scanned files that contain the SHA-256 or the git blob id of that file as it is "
-        "now. The scan is the tracked files plus untracked records of runs, read from the "
-        "working copy whether staged or not. After the edit each names bytes the tree no "
-        "longer has: a pin that a check "
+        "files git sees in the working copy (tracked, or untracked and not ignored) "
+        "that contain the SHA-256 or the git blob id of that file as it is "
+        "now. After the edit each names bytes the tree no longer has: a pin that a check "
         "enforces fails until the holder is made again, and a record of a past run reads "
         "as a run of other inputs. The scan does not tell the two apart, and does not find "
         "a pin of part of a file, of several files together, or a copied figure.",
@@ -1998,7 +2007,8 @@ def page(record: dict) -> str:
 
 
 def dump(record: dict) -> str:
-    return json.dumps(record, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
+    # Compact JSON: the tree is at its byte limit; whitespace is not evidence.
+    return json.dumps(record, separators=(",", ":"), sort_keys=True, ensure_ascii=False) + "\n"
 
 
 def later_entries(log: dict[int, str], n: int) -> list[int]:

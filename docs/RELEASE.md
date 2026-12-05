@@ -858,7 +858,7 @@ before D241, when a commit of a rig record would have left a holder at which
 
 **A record that holds a hash of a file it read (D270).** The timing of the dataset tests
 and a rig record hold the hashes of their inputs, and `make owner-decision-packets`
-(D258) lists, for each file one of its options edits, the scanned files that hold its
+(D258, D274) lists, for each file one of its options edits, the working-copy files git sees that hold its
 hash. A record of this tree placed in the tree is therefore a new name in those lists
 wherever an input is such a file, and `tests/test_owner_decision_packets.py` holds the
 record and the page to their script. `tests/fixtures/repro/owner_decision_packets.json`

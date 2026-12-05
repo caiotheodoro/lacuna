@@ -404,7 +404,7 @@ def accept(
     if not body.get("docker_server"):
         refusals.append("docker: the version of the docker server is not in it")
     for path, on_file in sorted(ev.records_at(repo, ref, KIND).items()):
-        if path != name and on_file.get("commit") != named and _same_but_naming(body, on_file):
+        if path != name and _same_but_naming(body, on_file):
             refusals.append(
                 f"copy: it is {path} in every field but the commit and the note, the times "
                 "included: a record on file under another name"

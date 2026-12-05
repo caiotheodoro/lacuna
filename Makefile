@@ -55,10 +55,10 @@ sim-gate-decision: ## What each way of settling the gate that compares a 0/0 (D1
 sim-gate-decision-check: ## The parts of that record that take seconds, made again: the pinned files, the artifact's cells, the tables built from each option's summaries, the page. No sweep is run.
 	uv run python scripts/sim_gate_decision.py --check
 
-owner-decision-packets: ## The choices the decision log leaves to the owner, each as a packet (D258): the question in the entry's words, the options with `leave` first, the files an option edits, the scanned files that hold a hash of those (tracked files plus untracked run records; frozen ones named), the make targets that follow, the way back, what it means for the results, and which other choice it waits for. Adopts nothing, ranks nothing, edits nothing else; seconds, no network. Writes tests/fixtures/repro/owner_decision_packets.json and docs/OWNER-DECISION-PACKETS.md.
+owner-decision-packets: ## The choices the decision log leaves to the owner, each as a packet (D258): the question in the entry's words, the options with `leave` first, the files an option edits, the working-copy files git sees that hold a hash of those (frozen ones named), the make targets that follow, the way back, what it means for the results, and which other choice it waits for. Adopts nothing, ranks nothing, edits nothing else; seconds, no network. Writes tests/fixtures/repro/owner_decision_packets.json and docs/OWNER-DECISION-PACKETS.md.
 	uv run python scripts/owner_decision_packets.py
 
-owner-decision-packets-check: ## Both files made again from the scan and compared. Stale after any change to a file an option edits or to a record that pins one: run the target above.
+owner-decision-packets-check: ## Both files made again from the tree and compared. Stale after any change to a file an option edits or to a record that pins one: run the target above.
 	uv run python scripts/owner_decision_packets.py --check
 
 owner-decision-status: ## Whether each of those choices still reads as open in the place an adoption would be written, and which later entries of the log name its entry. Exit 3 if one reads as made. Writes nothing. `scripts/owner_decision_packets.py --packet ID` prints one packet.

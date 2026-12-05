@@ -198,6 +198,10 @@ def test_a_record_of_this_release_is_taken_and_one_of_the_last_is_not(released):
     assert why.startswith("release:") and "a record of another tree" in why
 
 
+def _has_copy(refusals: list[str], name: str) -> bool:
+    return any(r.startswith("copy:") and name in r for r in refusals)
+
+
 def test_a_record_on_file_under_another_commit_is_a_copy(released):  # noqa: F811
     """An old record renamed for the new release: every hash is right when no input
     moved, and every other check takes it."""
@@ -209,8 +213,11 @@ def test_a_record_on_file_under_another_commit_is_a_copy(released):  # noqa: F81
     renamed = {**old, "commit": h1, "note": "run at this release"}
     (why,) = cur.accept(repo, renamed)["refusals"]
     assert why.startswith("copy:") and name in why
-    # A record that is on file is not a copy of itself, and one second longer is a run.
+    # A record that is on file is not a copy of itself; the same bytes under a new name,
+    # even with the commit unchanged, are a copy. One second longer is what the check can
+    # read as a run; whether it was one is the note's, as NOT_SAID says.
     assert not [r for r in cur.accept(repo, old, name=name)["refusals"] if r.startswith("copy:")]
+    assert _has_copy(cur.accept(repo, old)["refusals"], name)
     again = {**renamed, "timing": {**old["timing"], "gnu_time": {"elapsed_wall_clock": "1:08.60"}}}
     assert cur.accept(repo, again)["accepted"]
 

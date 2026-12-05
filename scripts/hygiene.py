@@ -360,6 +360,22 @@ def walk_files(root: Path) -> list[str]:
     )
 
 
+def visible_tree_bytes(root: Path) -> int:
+    """Bytes of the files git sees in `root`: tracked, plus untracked and not ignored.
+
+    `slim_findings` measures the index. At the point where an evidence commit is being
+    assembled its records are intentionally untracked, so a check that asks the index
+    alone cannot say whether that commit would cross MAX_TREE_BYTES. This is the same
+    visibility rule as the key scan; ignored build residue is not prospective content.
+    """
+    total = 0
+    for rel in git_files(root, "-co", "--exclude-standard"):
+        path = root / rel
+        if path.is_file() and not path.is_symlink():
+            total += path.stat().st_size
+    return total
+
+
 def scan_keys_and_sidecars(root: Path, files: list[str]) -> list[str]:
     found = []
     for rel in files:
