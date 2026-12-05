@@ -56,7 +56,7 @@ The claims, over the records in the tree and the files together:
 | `no-impossible-record` | no record in the tree reads as of the whole content | that any record is true: a record is not signed |
 | `exact-out-of-tree` | every kind has a file that counts and is `exact` or `same-content` | that a reader of the repository can see it |
 | `clone-dataset-exact` | such a report of a clone ran `dataset`, and the report's reading of what it printed and built is the holder's manifest by the rule of D253 | that the dataset tests or the clone pass again now |
-| `repeated` | every kind has two attempts that passed in its strongest class, and none on hand in that class that did not | how often the run passes: two of two is two |
+| `repeated` | every kind has two attempts that passed in its strongest class on hand, and none in that class that did not | how often the run passes: two of two is two |
 | `second-environment` | every kind has two such attempts whose records differ in what they hold of where they ran | that there were two machines |
 
 `exact-out-of-tree:<kind>` and `repeated:<kind>` ask one kind. `--require a,b` exits 1

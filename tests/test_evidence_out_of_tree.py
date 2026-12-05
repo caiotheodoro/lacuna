@@ -524,6 +524,20 @@ def test_two_runs_that_passed_are_two_attempts_and_one_that_did_not_is_counted_a
     assert not _true(r, "repeated:repro-fresh")
 
 
+def test_a_failed_attempt_in_a_stronger_class_is_not_hidden_by_weaker_passes(order, outside):
+    repo, h1, h2 = order["repo"], order["H1"], order["H2"]
+    files = [
+        _put(outside, "a.json", _fresh(h1, 1.0)),
+        _put(outside, "b.json", _fresh(h1, 4.0)),
+        _put(outside, "failed.json", _fresh(h2, 6.0, verdict="failed")),
+    ]
+    r = oot.report(repo, h2, files)
+    k = r["kinds"]["repro-fresh"]
+    assert k["strongest_class"] == "exact"
+    assert k["held_and_not_passed_in_that_class"] == ["outside the tree: failed.json"]
+    assert not _true(r, "repeated:repro-fresh")
+
+
 def test_a_run_in_the_tree_that_did_not_pass_under_another_name_is_counted_against(repo):
     """`rig_failed_*` is not a name the status of D202 reads as a record of the rig."""
 

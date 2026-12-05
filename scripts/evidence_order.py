@@ -19,25 +19,11 @@ Sends nothing, pushes nothing, makes no tag and no branch. `model`, `walk` and `
 run no test and write nothing. `predict` writes in a worktree inside the git directory,
 removed after, and the file `--out` names. D268.
 
-What it is for. D202 fixed an order: the last commit of work C, its holder H1, the runs
-at H1, the commit E of their records and of the lines that register them and nothing
-else, the holder H2 of E. The thirteenth wave walked it and could place neither of two
-records it had made (D260). A second attempt of the clone could not be placed because a
-test added by D253 held the tree to no real repeat; the timing of the dataset tests
-could not because a page added by D254 prints figures of the record and is not a path E
-may change. Both additions were commits of work that passed `make validate`. Nothing
-failed until the records existed, hours into the walk, where the only repair is another
-commit of work and the whole walk again. So the tip held less than the tip before it
-(`make release-evidence-status` exit 1), and no check had said it would.
-
-The rule that was broken, written down (`RULES`):
-
-  A file whose bytes follow from a record of a run, or a test whose verdict follows from
-  which records are on file, is either a path E may change (`release_evidence.path_class`)
-  or is indifferent to a new record being placed. There is no third kind.
-
-D246 holds the same rule for the holder's two records (`make release-holder-predict`).
-This script holds it for the records of runs.
+What it is for. D202 fixed an order: work C, holder H1, the runs, evidence commit E
+(their records and registration alone), holder H2. Wave 13 showed that a commit of work
+could make a record impossible to place without any check saying so before the walk
+(D260). `RULES` writes the invariant; D268 gives the history. D246 holds the same rule
+for the holder's two records. This script holds it for the records of runs.
 
 `model`. The order as a table (`STEPS`): each step, the steps it needs, where it writes,
 and the rows of docs/EVIDENCE-ORDER-RUNBOOK.md that take it. `model_problems` fails if
@@ -48,55 +34,20 @@ if a file a registering command writes (`GENERATORS`) is not one E may change, o
 release record is. It reads the scripts' own tables, so a change to either side that
 is not made on the other fails `make test`.
 
-`walk`. Reads git. The commits under REF by role (`release_evidence.chain`) against the
-grammar of the order; for each commit of records, the records it added or changed and
-whether each is of the holder it was made on; for each kind, whether this walk placed a
-record, and what counts for it at REF. Then the tip before this walk (the last commit
-before C on its first-parent line that changed the manifest, or `--against`): a kind
-that had a record that held and passed there and has none here is `regressed`. At a
-commit of work, where no walk has been made, the same kind is `owed to the walk` and
-nothing is judged. Exit 1 on a problem of order or a regression. It says what
-`release-evidence-status` says of REF and adds the comparison; it does not replace it.
+`walk` reads git: the roles of the commits under REF, what each evidence commit placed,
+and whether each record is of the holder under it. The regression baseline is the last
+completed second holder before C (or `--against`): a first holder interrupted by later
+work is skipped. A kind that counted there and has none here is `regressed`; at a commit
+of work it is `owed to the walk`. Exit 1 on disorder or regression.
 
-`predict`, at a commit of work, before the hour of the holder. In a worktree of the
-commit it places made-up records as `collect` would (`PLACEMENTS`), runs the commands
-that register one (`GENERATORS`), and runs the tests that can read a record, before and
-after. A test that passes before and fails after is a test that fails at H2 once a real
-record is placed, and E cannot repair it unless the file is one E may change. A path
-the registering commands change that E may not change is said as well. The made-up
-records, and what they do not show:
-
-  profile   artifacts/dataset_tests/profile.json as on file, renamed to the commit: its
-            commit, the hashes of its inputs as they are in the worktree, its time a day
-            later. No second is changed: the record holds its own sums (`record_problems`
-            of the profiler) and a made-up row would contradict it. A file that copies
-            only a number of seconds is therefore not found by this; a file that copies
-            the commit, the time or the hash of the record is.
-  repeat    the newest report of a clone on file that passed, copied beside itself as
-            `_attempt1` with every step's seconds one more: what `collect --repeats`
-            leaves when a first attempt passed. `scripts/repro_repeat.py` must call the
-            pair two attempts that agree, or nothing is predicted (exit 2).
-
-A made-up record is not a run. Nothing here says a clone reproduces or a test of the
-dataset passes; it says where a record could not be put. A new report of a clone and a
-record of the rig also need lines written by hand (a test that names the report; the
-rig record's name), so no stand-in of them is placed: a flip there would be the missing
-hand, not a gap of the order.
-
-Which tests. A test file reaches a record if it, or a script it names, or a script that
-one names, and so on, holds the record's path (`reach`; a name matched as a word, so
-it can only name too many). The count of names between is its distance. `--depth N`
-(default 1) runs the files within N; `--depth all` runs every one. Left out at any
-depth and named (`LEFT_OUT`): the dataset mutation tests and the file that runs them
-in shares, which reach the timing only because the dataset ships it and are most of
-the processor time of the suite, and the three files the holder's own command runs.
-The report lists the files it did not run. `make validate` at H2 is still the whole.
-
-`OWED` lists the tests known to flip, each with the entry that says so. `predict` exits
-1 on a flip that is not listed, and names a listed test that passes at the commit and
-no longer flips: its line is then taken out. A listed test that does not pass at the
-commit cannot flip; it is named as not judged and never as settled. The list is not a
-waiver of the rule: `walk` still says `regressed`.
+`predict`, at a commit of work, places made-up records as `collect` would in a worktree,
+runs the registering commands, and runs reachable tests before and after. A pass that
+becomes a failure predicts a failure at H2. `profile` is renamed to the commit and the
+worktree's input hashes; `repeat` is the newest passing clone report with one second
+added, and `repro_repeat.py` must call the pair agreeing attempts. A made-up record is
+not a run and shows only where a record could not be put. `--depth` chooses how many
+files that reach a record are run; `LEFT_OUT` names the rest. `OWED` lists known flips,
+never waiving rule 8.
 
 `closure`, in a working copy after `collect`. A partial copy is a set of changes that
 would make a commit of records which is not whole: a second attempt without the report
@@ -428,15 +379,23 @@ def grammar_problems(roles: list[str]) -> list[str]:
 
 
 def before_this_walk(repo: Path, content: str) -> str | None:
-    """The last commit on the first-parent line of the commit of work, before it, that
-    changed the manifest: the holder at the tip of the walk before this one."""
+    """The last completed second holder before the commit of work. A first holder
+    interrupted by later work is no completed walk and must not reset the baseline."""
     out = subprocess.run(
-        ["git", "-C", str(repo), "log", "--first-parent", "-1", "--format=%H", content]
+        ["git", "-C", str(repo), "log", "--first-parent", "--format=%H", content]
         + ["--", rm.RECORD_PATHS[0]],
         capture_output=True,
         text=True,
-    ).stdout.strip()
-    return out or None
+    ).stdout.splitlines()
+    for commit in out:
+        parents = rh.parents(repo, commit)
+        if (
+            len(parents) == 1
+            and rh.records_only(repo, commit)
+            and rel.evidence_only(repo, parents[0])
+        ):
+            return commit
+    return None
 
 
 def _placed(repo: Path, commit: str) -> list[dict]:

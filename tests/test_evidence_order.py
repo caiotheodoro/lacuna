@@ -233,6 +233,16 @@ def test_at_a_commit_of_work_nothing_is_placed_and_the_tip_before_is_compared(or
     assert _has(eo.walk_lines(r), "owed: repro-fresh had a record that held")
 
 
+def test_an_interrupted_first_holder_is_not_the_regression_baseline(order):
+    toy = order["repo"]
+    c2 = _commit(toy, {"src/a.py": "a = 2\n"}, "work")
+    _holder(toy, c2)  # interrupted before its evidence walk completes
+    c3 = _commit(toy, {"src/a.py": "a = 3\n"}, "correction")
+    _holder(toy, c3)
+    r = eo.walk(toy)
+    assert r["before_this_walk"] == order["H2"] and "repro-fresh" in r["regressed"]
+
+
 # The prediction -------------------------------------------------------------------------
 
 SCRIPT_PAGE = "scripts/profile_one_share_decision.py"
