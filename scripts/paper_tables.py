@@ -1176,11 +1176,15 @@ def hidden_key() -> None:
                 cov(c["ll_bic"]),
                 cov(c["strat_bic"]),
                 f"{c['strat_bic']['unbounded_rate']:.2f}",
+                "--"
+                if c["strat_bic"]["coverage_among_finite"] is None
+                else f"{c['strat_bic']['coverage_among_finite']:.3f}",
+                str(c["strat_bic"]["n_finite"]),
             ]
         )
     table(
         "hidden_key",
-        "lrrrrr",
+        "lrrrrrrr",
         [
             "W3 on keyed actions",
             "logs' drop $\\times$",
@@ -1188,10 +1192,13 @@ def hidden_key() -> None:
             tt("ll_bic"),
             tt("strat_bic"),
             "refuses",
+            "finite cover",
+            "finite $n$",
         ],
         rows,
         "Every third ledger id is keyed; full env view, base drop 0.5, signature linkage, "
-        f"{d['reps']} replicates. Exploratory. "
+        f"{d['reps']} replicates. \\texttt{{strat\\_bic}}'s coverage counts a refusal as "
+        "covering; ``finite cover'' is its coverage among its bounded intervals. Exploratory. "
         "Source: \\texttt{artifacts/robustness/mnar-dose.json}.",
     )
 

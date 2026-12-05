@@ -1,12 +1,12 @@
-\begin{tabular}{lrrrrr}
+\begin{tabular}{lrrrrrrr}
 \toprule
-W3 on keyed actions & logs' drop $\times$ & hidden & \texttt{ll\_bic} & \texttt{strat\_bic} & refuses \\
+W3 on keyed actions & logs' drop $\times$ & hidden & \texttt{ll\_bic} & \texttt{strat\_bic} & refuses & finite cover & finite $n$ \\
 \midrule
-blind & 1$\times$ & 96.4 & 0.160 & 0.467 & 0.02 \\
-blind & 1.2$\times$ & 124.3 & 0.193 & 0.300 & 0.05 \\
-blind & 1.8$\times$ & 239.8 & 0.550 & 0.420 & 0.43 \\
-sees & 1.2$\times$ & 10.3 & 0.907 & 0.943 & 0.00 \\
-sees & 1.8$\times$ & 16.1 & 0.767 & 0.840 & 0.00 \\
+blind & 1$\times$ & 96.4 & 0.160 & 0.467 & 0.02 & 0.458 & 295 \\
+blind & 1.2$\times$ & 124.3 & 0.193 & 0.300 & 0.05 & 0.274 & 285 \\
+blind & 1.8$\times$ & 239.8 & 0.550 & 0.420 & 0.43 & 0.012 & 172 \\
+sees & 1.2$\times$ & 10.3 & 0.907 & 0.943 & 0.00 & 0.943 & 300 \\
+sees & 1.8$\times$ & 16.1 & 0.767 & 0.840 & 0.00 & 0.840 & 300 \\
 \bottomrule
 \end{tabular}
 \par\medskip
@@ -21,4 +21,4 @@ cells read above & cells & \texttt{trust\_trace} & \texttt{union\_count} & \text
 \texttt{1.8/w3\_sees} & 1 & 0.000 & 0.000 & 1.000 & 16.1 \\
 \bottomrule
 \end{tabular}}
-\par\smallskip{\footnotesize\raggedright Every third ledger id is keyed; full env view, base drop 0.5, signature linkage, 300 replicates. Exploratory. Source: \texttt{artifacts/robustness/mnar-dose.json}. Lower block: the floor (AGENTS.md rule 5) on the replicates of the cells read above, as coverage (a range where a row stands for several cells): the trace's own count, the count of what any witness saw, and that count as a lower bound, which has no upper end in any replicate. None of the three ever puts its lower end above the union. ``hidden'' is the mean count no witness saw. The battery did not store these rows; they were drawn again from its seeds and matched to its stored cells (\texttt{scripts/floor\_rows.py}, D144), post hoc. Source: \texttt{artifacts/floor/rows/mnar-dose.json}.\par}
+\par\smallskip{\footnotesize\raggedright Every third ledger id is keyed; full env view, base drop 0.5, signature linkage, 300 replicates. \texttt{strat\_bic}'s coverage counts a refusal as covering; ``finite cover'' is its coverage among its bounded intervals. Exploratory. Source: \texttt{artifacts/robustness/mnar-dose.json}. Lower block: the floor (AGENTS.md rule 5) on the replicates of the cells read above, as coverage (a range where a row stands for several cells): the trace's own count, the count of what any witness saw, and that count as a lower bound, which has no upper end in any replicate. None of the three ever puts its lower end above the union. ``hidden'' is the mean count no witness saw. The battery did not store these rows; they were drawn again from its seeds and matched to its stored cells (\texttt{scripts/floor\_rows.py}, D144), post hoc. Source: \texttt{artifacts/floor/rows/mnar-dose.json}.\par}
