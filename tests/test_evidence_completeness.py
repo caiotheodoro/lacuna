@@ -746,11 +746,43 @@ def test_a_kind_begun_while_another_is_running_is_said_without_being_asked(at_ho
 
 def test_require_quiet_starts_nothing_and_writes_no_attempt_on_a_busy_machine(at_holder):
     repo, wrote, said = at_holder["repo"], [], []
-    args = dict(runner=_measured(repo, wrote, [10.0]), say=said.append, require_quiet=True)
-    assert ev.run(repo, "repro-fresh", load=lambda: BUSY, **args) == 4
-    assert wrote == [] and not ev.ledger_path(repo).exists()
-    assert "No attempt is written" in said[-1]
-    assert ev.run(repo, "repro-fresh", load=lambda: QUIET, **args) == 0 and len(wrote) == 1
+
+    def refused(cmd: list[str], cwd: Path) -> int:
+        # What the clone itself does when its gate refuses: a line, exit 4, no clone.
+        wrote.append(cmd)
+        kept = Path(cmd[cmd.index("--refusals") + 1])
+        fc.note_refusal(kept, fc.refusal(_git(repo, "rev-parse", "HEAD"), BUSY["loadavg"], None))
+        return 4
+
+    args = dict(say=said.append, require_quiet=True, wait_quiet=12.5)
+    assert ev.run(repo, "repro-fresh", runner=refused, load=lambda: BUSY, **args) == 4
+    assert len(wrote) == 1  # the orchestrator handed the decision to the clone's own gate
+    assert wrote[0][wrote[0].index("--wait-quiet") + 1] == "12.5"
+    kept = Path(wrote[0][wrote[0].index("--refusals") + 1])
+    head = _git(repo, "rev-parse", "HEAD")
+    assert fc.refused_before(kept, head)["times"] == 1
+    assert not ev.ledger_path(repo).exists() and "No attempt is written" in said[-1]
+    args["runner"] = _measured(repo, wrote, [10.0, 10.0])
+    assert ev.run(repo, "repro-fresh", load=lambda: QUIET, **args) == 0 and len(wrote) == 2
+
+
+def test_the_orchestrator_hands_the_explicit_no_other_work_statement_to_the_clone(at_holder):
+    repo, said = at_holder["repo"], []
+    assert ev.run(repo, "repro-fresh", dry_run=True, disclose_none=True, say=said.append) == 0
+    command = next(x for x in said if x.startswith("evidence: uv run"))
+    assert command.split("--disclose ", 1)[1].startswith(fc.NOTHING_ELSE)
+    assert not ev.ledger_path(repo).exists()
+
+
+def test_a_refusal_of_another_kind_is_kept_but_is_not_one_of_the_clones(at_holder):
+    repo = at_holder["repo"]
+    runner = lambda *a: pytest.fail("a run was started")  # noqa: E731
+    assert ev.run(repo, "rig-smoke", runner=runner, require_quiet=True, load=lambda: BUSY) == 4
+    kept = ev.git_dir(repo) / "lacuna-release-refusals.jsonl"
+    (line,) = [json.loads(x) for x in kept.read_text().splitlines()]
+    assert line["kind"] == "rig-smoke" and line["cpus"] == BUSY["cpus"]
+    told = fc.refused_before(kept, _git(repo, "rev-parse", "HEAD"))
+    assert told["times"] == 0 and told["of_other_kinds"] == 1
 
 
 def test_collect_can_require_the_dataset_step_of_the_report_it_copies(at_holder):

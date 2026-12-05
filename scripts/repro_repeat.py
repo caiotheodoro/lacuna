@@ -71,9 +71,14 @@ a flag, and is never read off afterwards:
   --successive         every pair of reports holds times and no two overlap
   --load-told          every report holds a reading of the load the rule can be asked of
   --refusals-told      every report kept a file of refusals (whatever it held)
-A criterion that is not met does not change the verdict or a result. It changes the
-exit status of `agree` alone, to 3, and the last line says which was not met. With no
-flag nothing is asked and `agree` exits 0 as before, with the load in its last line.
+  --disclosure-told    every report says what else ran, or explicitly that none was known
+  --repeat-counts      the last three plus --successive: the scheduling/disclosure
+                       criteria for counting reports as independent attempts. Quietness
+                       is not in it: --quiet-attempts prices that separately.
+Times are seconds: a pair that meets at one second is not told to be successive. A
+criterion that is not met does not change the verdict or a result. It changes the exit
+status of `agree` alone, to 3, and the last line says which was not met. With no flag
+nothing is asked and `agree` exits 0 as before, with the load in its last line.
 
 What it does not show: that the reports are of two machines (none holds a name of
 one), that either is true (a report is not signed), or anything of a step that was
@@ -258,6 +263,7 @@ def load_of(body: dict) -> dict:
         if "refused_before" in load
         else ABSENT,
         "said_of_the_machine": len(body["disclosed"]) if "disclosed" in body else ABSENT,
+        "disclosure_told": bool(body.get("disclosed")) if "disclosed" in body else ABSENT,
         "began_utc": (clock.get("each_start_utc") or [None])[0] if clock else ABSENT,
         "ended_utc": clock.get("ended_utc") if clock else ABSENT,
         "seconds_of_all_steps": round(sum(took), 1) if took else None,
@@ -284,12 +290,13 @@ def load_section(found: list[tuple[str, dict]]) -> dict:
         word = f"{len(quiet)} of the {len(views)} attempts quiet at the start by the rule"
     spans = {n: span(b) for n, b in found}
     names = [n for n, _ in found]
-    at_once, apart = [], []
+    at_once, apart, touching = [], [], []
     for i, a in enumerate(names):
         for b in names[i + 1 :]:
             if spans[a] and spans[b]:
-                both = spans[a][0] <= spans[b][1] and spans[b][0] <= spans[a][1]
-                (at_once if both else apart).append([a, b])
+                overlap = spans[a][0] < spans[b][1] and spans[b][0] < spans[a][1]
+                touch = spans[a][1] == spans[b][0] or spans[b][1] == spans[a][0]
+                (at_once if overlap else touching if touch else apart).append([a, b])
     timeless = [n for n in names if not spans[n]]
     chosen = [
         n
@@ -315,6 +322,7 @@ def load_section(found: list[tuple[str, dict]]) -> dict:
         "word": word,
         "at_once": at_once,
         "one_after_the_other": apart,
+        "touching_at_a_second": touching,
         "times_not_told": timeless,
         "quiet_start_chosen": chosen,
         "quiet_start_refusals_not_known": unknown,
@@ -337,16 +345,23 @@ def criteria(load: dict, n: int, asked: dict | None) -> list[dict]:
         )
     if asked.get("successive"):
         bad = load["at_once"]
+        touching = load["touching_at_a_second"]
         untold = load["times_not_told"]
+        why = (
+            "ran at once: " + "; ".join(" and ".join(pair) for pair in bad)
+            if bad
+            else "touching at one second, overlap not told: "
+            + "; ".join(" and ".join(pair) for pair in touching)
+            if touching
+            else f"holds no times: {', '.join(untold)}"
+            if untold
+            else "no two overlap"
+        )
         out.append(
             {
                 "criterion": "every pair one after the other",
-                "met": not bad and not untold,
-                "why": "ran at once: " + "; ".join(" and ".join(pair) for pair in bad)
-                if bad
-                else f"holds no times: {', '.join(untold)}"
-                if untold
-                else "no two overlap",
+                "met": not bad and not touching and not untold,
+                "why": why,
             }
         )
     if asked.get("load_told"):
@@ -369,6 +384,17 @@ def criteria(load: dict, n: int, asked: dict | None) -> list[dict]:
                 "criterion": "every report kept a file of refusals",
                 "met": not none,
                 "why": f"not kept in: {', '.join(none)}" if none else "kept by every report",
+            }
+        )
+    if asked.get("disclosure_told"):
+        none = [
+            name for name, v in load["attempts"].items() if v.get("disclosure_told") is not True
+        ]
+        out.append(
+            {
+                "criterion": "every report says what else ran, or that nothing else was known to",
+                "met": not none,
+                "why": f"not said in: {', '.join(none)}" if none else "said in every report",
             }
         )
     return out
@@ -528,6 +554,11 @@ def load_lines(load: dict) -> list[str]:
         out.append(
             f"repeat: load: AT ONCE: {pair[0]} and {pair[1]} overlap in time: each was "
             "part of the other's load, and they are not one after the other"
+        )
+    for pair in load["touching_at_a_second"]:
+        out.append(
+            f"repeat: load: NOT TOLD: {pair[0]} and {pair[1]} meet at one second: "
+            "the times are seconds, so whether they overlapped is not told"
         )
     if load["times_not_told"]:
         out.append(
@@ -704,12 +735,26 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="ask that every report kept a file of refusals",
     )
+    ap.add_argument(
+        "--disclosure-told",
+        action="store_true",
+        help="ask that every report carries what else ran, or the explicit none",
+    )
+    ap.add_argument(
+        "--repeat-counts",
+        action="store_true",
+        help="ask the scheduling/disclosure criteria of an independent repeat: "
+        "successive, load told, refusals told and disclosure told",
+    )
     args = ap.parse_args(argv)
+    if args.repeat_counts:
+        args.successive = args.load_told = args.refusals_told = args.disclosure_told = True
     asked = {
         "quiet_attempts": args.quiet_attempts,
         "successive": args.successive,
         "load_told": args.load_told,
         "refusals_told": args.refusals_told,
+        "disclosure_told": args.disclosure_told,
     }
     try:
         r = compare(read(args.files), asked)

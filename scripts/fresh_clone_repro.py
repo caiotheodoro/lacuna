@@ -1,144 +1,59 @@
 #!/usr/bin/env python3
-"""Clone a commit of this repository into an empty directory and reproduce it there.
+"""Clone a commit into an empty directory and reproduce it there.
 
-What a reader does with a clone is `make install`, `make validate`, `make paper`. This
-runs those, and the other targets that regenerate something committed, in a clone that
-has nothing but the committed tree: no `.venv`, no built PDF, no ignored file. After each
-step that rewrites committed files the clone is asked `git status --porcelain`; a step
-that leaves a difference has not regenerated the committed file, and fails.
+The clone holds the committed tree alone: no `.venv`, built PDF or ignored file. Steps:
 
-    install         make install (uv sync from uv.lock); uv.lock must not change
-    lint            make lint
-    test            make test
-    privacy-gate    make privacy-gate
-    card            make card; MEASUREMENT_CARD.json must come out as committed
-    tables          scripts/paper_tables.py; paper/tables must come out as committed
-    figures         scripts/paper_figures.py; paper/figures must come out as committed
-    paper           make paper (tectonic); paper/lacuna-v1.build.json must come out as
-                    committed, which says the PDF has the recorded SHA-256
-    paper-check     make paper-check (pdftotext)
-    dist-check      make dist-check
-    repro-headline  scripts/repro_headline.py, its own report embedded
-    dataset         make dataset (builds dataset/, dry-run of the publish; uploads nothing)
+    install lint test privacy-gate card tables figures paper paper-check dist-check
+    repro-headline dataset
 
-`validate` is lint, test and privacy-gate, run one at a time so each is recorded.
-`install`, `figures`, `paper` and `dataset` use the network (packages, the TeX bundle);
-the rest do not. The clone is local: nothing is fetched from a remote and nothing is
-pushed.
+`validate` is lint, test and privacy-gate. Each step that regenerates committed files
+must leave `git status --porcelain` empty (`card` rebuilds MEASUREMENT_CARD.json).
+`install`, `figures`, `paper` and `dataset` use the network; the clone itself is local.
+`dataset` is not one of the defaults.
 
-A step whose tool is not on this machine (tectonic for `paper`, pdftotext for
-`paper-check`) is recorded as `unavailable`, never as passed, and the verdict is then
-`incomplete` and the exit status 2. A step that fails makes the verdict `failed` and the
-exit status 1. `reproduced` needs every requested step to pass, and its `scope` says
-which steps those were.
+A missing tool (tectonic, pdftotext) is `unavailable`, never passed; the verdict is
+`incomplete` and exit 2. A failed step is `failed`, exit 1. `reproduced` and exit 0
+cover the steps in `scope` and no others. The report records machine, tools, commands,
+statuses and wall-clock seconds; seconds are of that machine, not effort.
 
-The report (`--report`) records the commit, the machine, the versions of the tools and
-each step's command, exit status and wall-clock seconds. The seconds are how long the
-command ran on that machine, not effort. Nothing is written under the source tree
-unless `--report` points there.
+`--lanes` puts the build/regeneration sequence in one clone and `test`,
+`repro-headline` and `dataset` in one clone each, with a checked `make install` in
+each. No step is dropped or altered. `--report FILE` also writes `FILE.partial` after
+each step; a run cut short is `unfinished`, exit 3, never a pass. A step ended by an
+outside signal is `stopped`, stays pending, and its lane runs nothing after it.
+`--resume` with `--keep` and `--report` checks the same commit, steps, lanes and clean
+clones, then runs only pending steps; an ended step is never retried, passed or failed.
+`--logs DIR` keeps each step's whole output. The `test` record keeps pytest's progress
+marks and failure ids where printed, or names positions from collection.
 
-`--lanes` runs the steps in up to four clones of the same commit at once (LANES below):
-the steps that regenerate and build stay in one clone, in their order, and `test`,
-`repro-headline` and `dataset`, which read nothing an earlier step leaves behind, get a
-clone each. Every clone is made the same way and is given its own `make install`, held
-to the same rule as the `install` step (exit 0, `uv.lock` unchanged); a lane whose
-install fails has its steps recorded as failed, not run. No step is dropped, shortened
-or given another command; what changes is that a step no longer starts from the files
-the steps before it left in the clone, and that the wall-clock is the longest lane's and
-not the sum. The report says `"lanes": true` and names each step's lane.
+Variables in DECLARED reach the clone and are recorded. The `dataset` record keeps the
+sharding count, the publisher dry-run as `release_rehearsal.parse_dry_run` reads it,
+and the built files' hashes with and without the card, so the build can be held to the
+release manifest. It is read from the whole output.
 
-With `--report`, the state is also written to `<report>.partial` after every step, with
-the verdict `unfinished` and exit status 3, and removed when the run ends. A run that is
-stopped therefore leaves what it had established and what was pending; it is never a
-pass and is not a report (`tests/test_fresh_clone_repro.py`).
+`load` holds the processors and load averages before the first step, before each start,
+at step boundaries and after the last. Only `quiet_at_start` is a judgement: the
+one-minute reading before each start must be at most QUIET_START_LOAD_PER_CPU per
+processor. Later readings include the run's own work and are not judged. Busy starts
+affect seconds and time limits, not what a passing command established.
+`--disclose TEXT` records what the starter says else was running; `--disclose-none`
+records the explicit statement that nothing else was known. Neither is evidence of
+itself. `--require-quiet` exits 4 before cloning on a non-quiet reading. `--with-dataset` asks for every step, dataset included, and is refused with `--steps`.
 
-A step that a signal from outside ended (SIGTERM, SIGINT, SIGHUP, SIGKILL: the command's
-own exit, or make's last line naming it) is `stopped`, not `failed`: what the step would
-have done is not known from that run (D188). It is listed under `stopped` with what it
-printed, stays pending, and its lane runs nothing after it; the run then ends
-`unfinished` with exit status 3, writes no report and leaves `<report>.partial`. A test
-that fails because a process it started was killed is not told apart from any other
-failure and is a failure.
-
-`--resume`, with `--keep DIR` and `--report FILE`, takes up a run that left
-`FILE.partial` and its clones in DIR: the same commit, the same steps, the same lanes,
-each clone at that commit with `git status --porcelain` empty, or it refuses. Only the
-pending steps run. A step that ended is not run again, whether it passed or failed, so
-a failure cannot be retried into a pass; its record is carried with `"carried": true`,
-and the report says `resumed` with how many times and which steps were carried. With no
-`FILE.partial`, `--resume` starts a run as if it were not given.
-
-`--logs DIR` writes what each step printed to `DIR/<lane>-<step>.log` while it runs, so
-a run that is stopped leaves the whole of it and not the last lines. For the `test`
-step the record gains `pytest`: how many progress marks were printed, how many were `F`
-or `E`, their positions in the stream, the last percentage, and the ids of the `FAILED`
-lines when pytest lived to print them. When it did not, the marks are named by their
-position in the clone's own collection (`pytest --collect-only -q`), which is right as
-long as the tests ran in the order collected.
-
-The variables of DECLARED that are set where the run is started reach the clone like
-the rest of the environment, and the report records their values: they change how long
-the dataset tests may take, how many shares run them and which BLAS kernel is used.
-
-The `dataset` step's record gains `dataset` (D253): what the publisher's dry run printed,
-read by the reader the release rehearsal uses for its own dry run
-(`scripts/release_rehearsal.py`, `parse_dry_run`), the count the sharding tests printed,
-and the files of `dataset/` as the clone built them: how many, their hash, and their hash
-without the card, which names the commit and so differs at every commit. A step that
-exits 0 says the commands ended; this says what they ended on, so that a reader can hold
-the clone's build to the manifest of the release (`scripts/evidence_completeness.py`,
-`clone-dataset-exact`). It is read from the whole output, not from the last lines.
-
-`load` (D253) is what the machine said of itself: the processors, the load averages
-before the first step and after the last, and for each step the one-minute average as
-it began and as it ended. `quiet_at_start` is the one judgement, by a rule fixed here
-(QUIET_START_LOAD_PER_CPU, the profiler's own): the one-minute average before the first
-step, for each processor, was at most that. The readings during and after are not
-judged, because the run's own work is in them: the dataset tests alone run in as many
-shares as there are processors. A machine that was not quiet at the start changes the
-seconds and what a time limit does; it does not change what a step that passed
-established. `--require-quiet` starts nothing on such a machine (exit status 4, no
-clone, no report). `--disclose TEXT` writes what the one who starts the run says the
-machine was doing besides (`disclosed`): it is kept as said, no reading shows it, and it
-makes nothing true. A report made before D253 holds neither field, and is read as
-having said nothing of the load, never as quiet.
-
-When a run was started is part of what it is (D267). A quiet start can be had by waiting
-for one or by asking again until one comes, and a report that kept the one quiet moment
-alone would read as a machine that was quiet. So:
-
-  --wait-quiet SECONDS   before the first step, read the load every QUIET_POLL_S seconds
-                         until it is quiet by the rule or SECONDS have passed. The
-                         report keeps the wait under `load.waits` (one for each start):
-                         how long was asked and waited, how many readings, the first,
-                         the least and the last, and whether quiet was found. Without
-                         --require-quiet a wait that found none starts the run under
-                         the load it found, and `quiet_at_start` is false: waiting never
-                         turns a reading into a quiet one. `before` is read after the
-                         wait, so the load that was waited out is in `waits`, not lost.
-  --require-quiet        as before, and after the wait if one is asked for.
-  --with-dataset         asks for every step, dataset included (the default leaves
-                         dataset out); not with --steps.
-  --refusals FILE        a file outside the tree that keeps every refusal of
-                         --require-quiet as one line of JSON (the time, the commit, the
-                         load, the processors, the rule, the wait). A refusal is not an
-                         attempt: nothing was cloned or run. A run that starts with the
-                         file named carries, under `load.refused_before`, how many
-                         refusals of its commit the file holds and each one's time and
-                         load, and the file's hash. A run started without it says
-                         `kept: false`, which is not "never refused". A line that is
-                         not what this script writes stops the run (exit 2): a file of
-                         refusals is not repaired.
-  `clock`                the UTC time of each start and of the end, so that two reports
-                         can be told to have run one after the other or at once
-                         (`scripts/repro_repeat.py`). Read from this machine's clock.
-
-None of these changes `verdict`, `exit_status` or what a step established.
+Because a quiet start can be selected by waiting or repeated asking, the selection is
+part of the report (D267): `--wait-quiet SECONDS` polls every QUIET_POLL_S seconds and
+records asked/elapsed time, readings, first/least/last load and whether quiet was
+found. A wait that finds none does not make the start quiet; without `--require-quiet`
+the run starts under that load. `--refusals FILE` appends every refusal as one JSON
+line (time, commit, kind, load, processors, rule, wait). A report made with the file
+carries its matching refusals under `load.refused_before` with the file hash; no file
+is `kept: false`, not "none". A malformed line stops the run and is not repaired.
+`clock` holds the UTC time of each start and of the end, read from this machine.
 
 Usage: uv run python scripts/fresh_clone_repro.py [--ref REF] [--steps a,b,..]
            [--skip a,b,..] [--python X.Y] [--keep DIR] [--report FILE] [--lanes]
-           [--resume] [--logs DIR] [--disclose TEXT ..] [--require-quiet]
-           [--wait-quiet SECONDS] [--refusals FILE]
+           [--resume] [--logs DIR] [--disclose TEXT .. | --disclose-none]
+           [--require-quiet] [--wait-quiet SECONDS] [--refusals FILE]
 """
 
 from __future__ import annotations
@@ -192,6 +107,7 @@ QUIET_START_LOAD_PER_CPU = 0.25
 NOT_QUIET = 4  # the exit status of --require-quiet on a machine that is not: nothing ran
 QUIET_POLL_S = 20.0  # --wait-quiet reads the load this often
 REFUSAL_SCHEMA = "lacuna-repro-fresh-refusal/1"
+NOTHING_ELSE = "the one who started the run knew of nothing else running"
 # The last line of a pytest run under -q, without the seconds: a time is not a result.
 PYTEST_END = re.compile(r"^(\d+ [a-z]+(?:, \d+ [a-z]+)*) in [0-9.]+s(?: \([0-9:]+\))?$")
 # One line of pytest's progress under -q: marks, then perhaps "[ 43%]".
@@ -300,6 +216,7 @@ def refusal(sha: str, reading: list[float] | None, waited: dict | None) -> dict:
         "schema": REFUSAL_SCHEMA,
         "utc": utc(),
         "commit": sha,
+        "kind": "repro-fresh",
         "load": reading,
         "cpus": cpus(),
         "rule": {"quiet_start_load_1m_per_cpu_at_most": QUIET_START_LOAD_PER_CPU},
@@ -320,7 +237,14 @@ def refused_before(path: Path | None, sha: str) -> dict:
     if path is None:
         return {"kept": False}
     if not path.exists():
-        return {"kept": True, "file_sha256": None, "times": 0, "each": [], "of_other_commits": 0}
+        return {
+            "kept": True,
+            "file_sha256": None,
+            "times": 0,
+            "each": [],
+            "of_other_commits": 0,
+            "of_other_kinds": 0,
+        }
     raw = path.read_bytes()
     lines = []
     for i, text in enumerate(raw.decode("utf-8", "replace").splitlines(), 1):
@@ -339,13 +263,16 @@ def refused_before(path: Path | None, sha: str) -> dict:
                 "the file is not repaired and nothing was started"
             )
         lines.append(line)
-    mine = [x for x in lines if x["commit"] == sha]
+    # A line without a kind predates the kind field and is of this script: repro-fresh.
+    own = [x for x in lines if x.get("kind", "repro-fresh") == "repro-fresh"]
+    mine = [x for x in own if x["commit"] == sha]
     return {
         "kept": True,
         "file_sha256": hashlib.sha256(raw).hexdigest(),
         "times": len(mine),
         "each": [{"utc": x["utc"], "load": x.get("load"), "cpus": x.get("cpus")} for x in mine],
-        "of_other_commits": len(lines) - len(mine),
+        "of_other_commits": len(own) - len(mine),
+        "of_other_kinds": len(lines) - len(own),
     }
 
 
@@ -951,6 +878,11 @@ def main(argv: list[str] | None = None) -> int:
         "kept in the report as said (may be given more than once)",
     )
     ap.add_argument(
+        "--disclose-none",
+        action="store_true",
+        help="say in the report that the one who starts it knew of nothing else running",
+    )
+    ap.add_argument(
         "--require-quiet",
         action="store_true",
         help=f"start nothing unless the one-minute load average is at most "
@@ -976,6 +908,8 @@ def main(argv: list[str] | None = None) -> int:
         ap.error("--resume needs --keep and --report")
     if args.wait_quiet is not None and args.wait_quiet < 0:
         ap.error("--wait-quiet takes a number of seconds that is not negative")
+    if args.disclose_none and args.disclose:
+        ap.error("--disclose-none and --disclose do not go together")
     if args.with_dataset and args.steps:
         ap.error("--with-dataset asks for every step; it is not given with --steps")
 
@@ -996,8 +930,8 @@ def main(argv: list[str] | None = None) -> int:
             f"least {waited['load_1m_least']}, last {waited['load_1m_last']}: "
             + ("quiet was found" if waited["found"] else "quiet was not found")
         )
-    if args.require_quiet and not quiet(load_reading(), cpus()):
-        now = load_reading()
+    now = load_reading()
+    if args.require_quiet and not quiet(now, cpus()):
         if args.refusals:
             note_refusal(args.refusals, refusal(sha, now, waited))
         print(
@@ -1021,7 +955,7 @@ def main(argv: list[str] | None = None) -> int:
         partial,
         args.resume,
         args.logs,
-        args.disclose,
+        [*args.disclose, *([NOTHING_ELSE] if args.disclose_none else [])],
         waited,
         args.refusals,
     )
