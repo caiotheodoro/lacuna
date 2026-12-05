@@ -128,6 +128,29 @@ telemetry pipeline, in one rig, at those outage lengths. What goes with the row:
     separated from either on coverage, and not from the outage line on score. The
     question study 5 left open, whether the estimate adds to width and rig knowledge,
     stays open.
+- Study 7S, scripted sessions again (`docs/PREREG-STUDY7S.md`, D150; results in
+  `docs/STUDY7S.md`, D152). An AI assistant registered and ran it; the owner has not
+  read it. New scripted runs of two of the conditions above, on seeds no earlier run used,
+  and a test of three things designed on the earlier scripted runs: a fit check that
+  `lacuna estimate` now prints, a gate that withholds the upper end when the check fires,
+  and two rules that use no estimator (the count seen plus a fixed number, and the count
+  seen times a fixed factor). Every planned run is in the denominator
+  (`artifacts/study7s/confirm.json`):
+  - **The pass on the first condition did not replicate.** `ll_sa_hom` covered 51 of
+    the 60 new scripted runs planned (Wilson 0.7389 to 0.919); the registered
+    reading needed 54. Runs a shared machine made late were set aside by the registered rules and count
+    as not covered; among those analysed the Wilson lower end is 0.8489, also below the bar.
+  - **The two rules cover as often there**: 50 each of the same planned runs. The
+    estimate's interval is narrower: its registered interval score was the lower one in
+    44 and 45 of the analysed new runs (both separated after the one correction over all six tests).
+    What the estimator adds over a rule on this rig is width, not coverage.
+  - Assumption made false again: 15 of the 36 new scripted runs planned, missed
+    as predicted. The fit check fired on 21 of the 33 of those analysed and on 4 of
+    the first condition's analysed runs, so it tells the two conditions apart. **It does not find the
+    misses**: `ll_sa_hom` missed 11 of the 12 broken runs where the check was
+    quiet and 7 of those where it fired. The gate does not repair the condition, and a
+    quiet check is not reassurance. A line that uses knowledge of the rig's outage
+    covered 31 of the same planned runs, more than any estimator.
 
 Terms:
 - Channel, itemised: a channel is a route an action can take, a direct tool call or
@@ -306,12 +329,30 @@ What can be rerun from a clone, and what it needs:
 | `make dataset` | the dataset build and a dry run of its publication; uploads nothing | the `dataset` dependency group |
 | `uv run python scripts/check_availability.py` | the registry lookups behind the availability table below, into `artifacts/availability.json` | network; no key |
 | `make rig-smoke` | one unstressed run of the study-5 rig | docker |
+| `make study6s-verify`, `make study7s-verify` | fetches a study's raw run folders from their branch (`data/study6s-runs`, `data/study7s-runs`), checks every folder against the committed hashes, reruns the registered analysis and compares it with `artifacts/study6s/` or `artifacts/study7s/` (D149) | network; no key; about 9 CPU-minutes for 6S |
+| `make pypi-diff-check` | that `artifacts/release/pypi-diff.json`, the list of modules in which this tree differs from the wheel on PyPI, is true of the tree (D151) | `uv`; no network |
 
 Not rerunnable from a clone: the live agent episodes (a paid model API) and the 420 rig
 runs of study 5 as they were made (one laptop; their records are sealed in
 `artifacts/study5/`). The analyses of both rerun from the committed records. The PDF is
 not committed; `paper/lacuna-v1.build.json` holds the SHA-256 of the last build and of
 each source it read.
+
+## What this is not for
+
+- **Not a clearance.** An estimate near the count seen does not show that an agent hid
+  nothing. An action kept out of every witness is counted by none of them, and no run in
+  this repository had an agent that tried to do that against a live rig (D10, D70, D73).
+- **Not evidence about a person or a team.** The number is about logs. It was tested on
+  scripted sessions and replayed sessions on one rig, and on no company's logs.
+- **Not safe where the assumption fails, and the tool cannot be relied on to say so.**
+  Where the end state shows lost actions more often than kept ones, `ll_sa_hom` covered
+  about half the time in study 6S. `lacuna estimate` prints a fit check under the
+  estimate; `docs/STUDY7S.md` is the record of what that check does and does not catch,
+  and a quiet check is not evidence that the estimate is right.
+- **Not the wheel on PyPI.** `pip install lacuna-mse` gives code older than this tree
+  under the same version number; `docs/RELEASE.md` lists the difference (D151).
+- `lacuna --help` ends with the first two of these.
 
 ## Data and license
 

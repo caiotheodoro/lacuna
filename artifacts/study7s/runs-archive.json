@@ -1,0 +1,10 @@
+{
+ "branch": "data/study7s-runs",
+ "bytes": 5349232,
+ "commit": "fd5b67face371987f3a81cb8b149600347fb6f5b",
+ "file": "study7s-runs.tar.xz",
+ "files_in_archive": 1444,
+ "ledgers": 4,
+ "run_folders": 96,
+ "sha256": "149cd61f8710ef442ae533166475d3e4c4258abb289eb9f912204e0e96a04186"
+}

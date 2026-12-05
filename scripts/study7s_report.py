@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -109,6 +110,23 @@ def render(d: dict) -> str:
         f"| {k} | {v['p']:.3g} | {v['p_holm']:.3g} | {'yes' if v['below_alpha'] else 'no'} |"
         for k, v in t.items()
     ]
+    q1 = c["q1"]
+    pp = q1["per_protocol"]["ll_sa_hom"]
+    out += [
+        "",
+        "## The replication did not hold, and why the count fell short",
+        "",
+        f"`ll_sa_hom` covered {q1['itt']['covered']} of the {q1['planned']} planned q1 runs; the",
+        f"registered reading needed {math.ceil(0.9 * q1['planned'])}. Runs not analysed count "
+        "as not covered:",
+        f"{q1['planned'] - q1['analysed']} q1 runs were set aside by the registered rules (a",
+        "kill or a start more than 5 s late, or the driver's own integrity check), all of",
+        "them events of a shared machine and none decided after seeing an estimate. Among",
+        f"the {pp['runs']} analysed, `ll_sa_hom` covered {pp['covered']} (Wilson",
+        f"{pp['wilson_lo']:.4f} to {pp['wilson_hi']:.4f}). That figure is description. It is",
+        "not the registered reading, it does not rescue it, and its lower end is below 0.90.",
+        "The registered reading stands: not replicated.",
+    ]
     for cond, v in c.items():
         f, g, m = v["fit_check"], v["gate"], v["manipulation"]
         h = v["scores"].get("_hidden", {})
@@ -165,6 +183,21 @@ def render(d: dict) -> str:
         "  study 6S. Nothing here is about a model's sessions or an agent that hides work.",
         "- The check compares actions a log recorded. It cannot see whether the end state",
         "  shows the actions no log recorded as often. Read D3 and D4 before relying on it.",
+        f"- **A quiet check is not reassurance.** On q3 `ll_sa_hom` missed "
+        f"{c['q3']['fit_check']['primary_missed_when_quiet'][0]} of the "
+        f"{c['q3']['fit_check']['primary_missed_when_quiet'][1]} runs where the check was quiet",
+        f"  and {c['q3']['fit_check']['primary_missed_when_fired'][0]} of the "
+        f"{c['q3']['fit_check']['primary_missed_when_fired'][1]} where it fired. The check tells",
+        "  the two conditions apart; within the broken condition it does not find the misses.",
+        f"- **The rules that use no estimator cover as often on q1** "
+        f"({c['q1']['itt_by_estimator']['rule_add']['covered']} and "
+        f"{c['q1']['itt_by_estimator']['rule_ratio']['covered']} against "
+        f"{c['q1']['itt_by_estimator']['ll_sa_hom']['covered']} of {c['q1']['planned']}). What",
+        "  the estimator adds there is a narrower interval, not coverage.",
+        f"- **On q3 the outage line, which uses knowledge of the rig, covered "
+        f"{c['q3']['itt_by_estimator']['outage_line']['covered']} of {c['q3']['planned']}** "
+        f"against the primary's {c['q3']['itt_by_estimator']['ll_sa_hom']['covered']}. It is",
+        "  described here, not tested.",
         "- One assistant wrote the check, the rules, the predictions and the analysis and",
         "  made the runs. The owner has not read any of it.",
         "- The by-lane and by-block splits in the artifact are description, not tests.",

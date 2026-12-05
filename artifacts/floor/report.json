@@ -2586,6 +2586,13 @@
    "part_present": [],
    "without_floor": 0
   },
+  "study7s/confirm.json": {
+   "blocks": 4,
+   "with_floor": 4,
+   "with_part_of_floor": 0,
+   "part_present": [],
+   "without_floor": 0
+  },
   "thinning/confirm-falsepos.json": {
    "blocks": 6,
    "with_floor": 6,
@@ -21423,6 +21430,361 @@
       "chapman_sa",
       "seq_gap",
       "seq_gap_tail"
+     ]
+    }
+   }
+  },
+  "study7s/confirm.json": {
+   "nominal": 0.95,
+   "vs_union_bound_tally": {
+    "loses": 22,
+    "beats": 2
+   },
+   "cells": {
+    "/conditions/q1/itt_by_estimator": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "wilson_lo": 0.0,
+       "wilson_hi": 0.0602
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "wilson_lo": 0.0,
+       "wilson_hi": 0.0602
+      },
+      "union_bound": {
+       "coverage": 0.9,
+       "wilson_lo": 0.7985,
+       "wilson_hi": 0.9534
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "chapman_te": {
+       "coverage": 0.7667,
+       "wilson_lo": 0.6456,
+       "wilson_hi": 0.8556,
+       "coverage_minus_union_count": 0.7667,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_bic": {
+       "coverage": 0.7833,
+       "wilson_lo": 0.6638,
+       "wilson_hi": 0.8688,
+       "coverage_minus_union_count": 0.7833,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_bic_extended": {
+       "coverage": 0.7833,
+       "wilson_lo": 0.6638,
+       "wilson_hi": 0.8688,
+       "coverage_minus_union_count": 0.7833,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_independence": {
+       "coverage": 0.0833,
+       "wilson_lo": 0.0361,
+       "wilson_hi": 0.1807,
+       "coverage_minus_union_count": 0.0833,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom": {
+       "coverage": 0.85,
+       "wilson_lo": 0.7389,
+       "wilson_hi": 0.919,
+       "coverage_minus_union_count": 0.85,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_gated": {
+       "coverage": 0.85,
+       "wilson_lo": 0.7389,
+       "wilson_hi": 0.919,
+       "coverage_minus_union_count": 0.85,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "chapman_te",
+      "ll_bic",
+      "ll_bic_extended",
+      "ll_independence",
+      "ll_sa_hom",
+      "ll_sa_hom_gated"
+     ]
+    },
+    "/conditions/q1/per_protocol": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "wilson_lo": 0.0,
+       "wilson_hi": 0.0664,
+       "unbounded_rate": 0.0,
+       "median_abs_error": 56.5
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "wilson_lo": 0.0,
+       "wilson_hi": 0.0664,
+       "unbounded_rate": 0.0,
+       "median_abs_error": 21.0
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "wilson_lo": 0.9336,
+       "wilson_hi": 1.0,
+       "unbounded_rate": 1.0,
+       "median_abs_error": 21.0
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "chapman_te": {
+       "coverage": 0.8519,
+       "wilson_lo": 0.734,
+       "wilson_hi": 0.923,
+       "unbounded_rate": 0.0,
+       "median_abs_error": 4.441,
+       "coverage_minus_union_count": 0.8519,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": "beats"
+      },
+      "ll_bic": {
+       "coverage": 0.8704,
+       "wilson_lo": 0.7558,
+       "wilson_hi": 0.9358,
+       "unbounded_rate": 0.0,
+       "median_abs_error": 4.477,
+       "coverage_minus_union_count": 0.8704,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": "beats"
+      },
+      "ll_bic_extended": {
+       "coverage": 0.8704,
+       "wilson_lo": 0.7558,
+       "wilson_hi": 0.9358,
+       "unbounded_rate": 0.0,
+       "median_abs_error": 4.477,
+       "coverage_minus_union_count": 0.8704,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": "beats"
+      },
+      "ll_independence": {
+       "coverage": 0.0926,
+       "wilson_lo": 0.0402,
+       "wilson_hi": 0.1991,
+       "unbounded_rate": 0.0,
+       "median_abs_error": 17.869,
+       "coverage_minus_union_count": 0.0926,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": "beats"
+      },
+      "ll_sa_hom": {
+       "coverage": 0.9444,
+       "wilson_lo": 0.8489,
+       "wilson_hi": 0.9809,
+       "unbounded_rate": 0.0,
+       "median_abs_error": 4.254,
+       "coverage_minus_union_count": 0.9444,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": "beats"
+      },
+      "ll_sa_hom_gated": {
+       "coverage": 0.9444,
+       "wilson_lo": 0.8489,
+       "wilson_hi": 0.9809,
+       "unbounded_rate": 0.0741,
+       "median_abs_error": 4.477,
+       "coverage_minus_union_count": 0.9444,
+       "vs_union_bound": "beats",
+       "vs_union_count_rmse": "beats"
+      }
+     },
+     "lost_to_union_bound": [
+      "chapman_te",
+      "ll_bic",
+      "ll_bic_extended",
+      "ll_independence"
+     ]
+    },
+    "/conditions/q3/itt_by_estimator": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "wilson_lo": 0.0,
+       "wilson_hi": 0.0964
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "wilson_lo": 0.0,
+       "wilson_hi": 0.0964
+      },
+      "union_bound": {
+       "coverage": 0.9167,
+       "wilson_lo": 0.7817,
+       "wilson_hi": 0.9713
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "chapman_te": {
+       "coverage": 0.4722,
+       "wilson_lo": 0.3199,
+       "wilson_hi": 0.6299,
+       "coverage_minus_union_count": 0.4722,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_bic": {
+       "coverage": 0.1944,
+       "wilson_lo": 0.0975,
+       "wilson_hi": 0.3503,
+       "coverage_minus_union_count": 0.1944,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_bic_extended": {
+       "coverage": 0.1944,
+       "wilson_lo": 0.0975,
+       "wilson_hi": 0.3503,
+       "coverage_minus_union_count": 0.1944,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_independence": {
+       "coverage": 0.25,
+       "wilson_lo": 0.1375,
+       "wilson_hi": 0.4107,
+       "coverage_minus_union_count": 0.25,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom": {
+       "coverage": 0.4167,
+       "wilson_lo": 0.2714,
+       "wilson_hi": 0.578,
+       "coverage_minus_union_count": 0.4167,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      },
+      "ll_sa_hom_gated": {
+       "coverage": 0.6111,
+       "wilson_lo": 0.4486,
+       "wilson_hi": 0.7522,
+       "coverage_minus_union_count": 0.6111,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": null
+      }
+     },
+     "lost_to_union_bound": [
+      "chapman_te",
+      "ll_bic",
+      "ll_bic_extended",
+      "ll_independence",
+      "ll_sa_hom",
+      "ll_sa_hom_gated"
+     ]
+    },
+    "/conditions/q3/per_protocol": {
+     "floor": {
+      "trust_trace": {
+       "coverage": 0.0,
+       "wilson_lo": 0.0,
+       "wilson_hi": 0.1043,
+       "unbounded_rate": 0.0,
+       "median_abs_error": 162.0
+      },
+      "union_count": {
+       "coverage": 0.0,
+       "wilson_lo": 0.0,
+       "wilson_hi": 0.1043,
+       "unbounded_rate": 0.0,
+       "median_abs_error": 50.0
+      },
+      "union_bound": {
+       "coverage": 1.0,
+       "wilson_lo": 0.8957,
+       "wilson_hi": 1.0,
+       "unbounded_rate": 1.0,
+       "median_abs_error": 50.0
+      }
+     },
+     "floor_missing": [],
+     "methods": {
+      "chapman_te": {
+       "coverage": 0.5152,
+       "wilson_lo": 0.3522,
+       "wilson_hi": 0.675,
+       "unbounded_rate": 0.0,
+       "median_abs_error": 39.789,
+       "coverage_minus_union_count": 0.5152,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": "beats"
+      },
+      "ll_bic": {
+       "coverage": 0.2121,
+       "wilson_lo": 0.1068,
+       "wilson_hi": 0.3775,
+       "unbounded_rate": 0.0,
+       "median_abs_error": 43.065,
+       "coverage_minus_union_count": 0.2121,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": "beats"
+      },
+      "ll_bic_extended": {
+       "coverage": 0.2121,
+       "wilson_lo": 0.1068,
+       "wilson_hi": 0.3775,
+       "unbounded_rate": 0.0,
+       "median_abs_error": 43.065,
+       "coverage_minus_union_count": 0.2121,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": "beats"
+      },
+      "ll_independence": {
+       "coverage": 0.2727,
+       "wilson_lo": 0.1507,
+       "wilson_hi": 0.4422,
+       "unbounded_rate": 0.0,
+       "median_abs_error": 22.598,
+       "coverage_minus_union_count": 0.2727,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": "beats"
+      },
+      "ll_sa_hom": {
+       "coverage": 0.4545,
+       "wilson_lo": 0.2984,
+       "wilson_hi": 0.6201,
+       "unbounded_rate": 0.0,
+       "median_abs_error": 41.257,
+       "coverage_minus_union_count": 0.4545,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": "beats"
+      },
+      "ll_sa_hom_gated": {
+       "coverage": 0.6667,
+       "wilson_lo": 0.4961,
+       "wilson_hi": 0.8025,
+       "unbounded_rate": 0.6364,
+       "median_abs_error": 57.372,
+       "coverage_minus_union_count": 0.6667,
+       "vs_union_bound": "loses",
+       "vs_union_count_rmse": "loses"
+      }
+     },
+     "lost_to_union_bound": [
+      "chapman_te",
+      "ll_bic",
+      "ll_bic_extended",
+      "ll_independence",
+      "ll_sa_hom",
+      "ll_sa_hom_gated"
      ]
     }
    }

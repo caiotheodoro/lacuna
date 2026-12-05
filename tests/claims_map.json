@@ -1567,6 +1567,178 @@
       "context": "registered bar [[0.90]], passed",
       "source": "docs/PREREG-STUDY6S.md",
       "constant": true
+    },
+    {
+      "context": "licate.** `ll_sa_hom` covered [[51]] of the 60 new scrip",
+      "source": "artifacts/study7s/confirm.json",
+      "path": [
+        "conditions",
+        "q1",
+        "itt",
+        "covered"
+      ]
+    },
+    {
+      "context": "sa_hom` covered 51 of the [[60]] new scripted runs plann",
+      "source": "artifacts/study7s/confirm.json",
+      "path": [
+        "conditions",
+        "q1",
+        "planned"
+      ]
+    },
+    {
+      "context": "scripted runs planned (Wilson [[0.7389]] to 0.919); the reg",
+      "source": "artifacts/study7s/confirm.json",
+      "path": [
+        "conditions",
+        "q1",
+        "itt",
+        "wilson_lo"
+      ]
+    },
+    {
+      "context": "planned (Wilson 0.7389 to [[0.919]]); the registered readin",
+      "source": "artifacts/study7s/confirm.json",
+      "path": [
+        "conditions",
+        "q1",
+        "itt",
+        "wilson_hi"
+      ]
+    },
+    {
+      "context": "the registered reading needed [[54]]. Runs a shared machine ",
+      "source": "docs/PREREG-STUDY7S.md",
+      "constant": true
+    },
+    {
+      "context": "lysed the Wilson lower end is [[0.8489]], also below the bar. - ",
+      "source": "artifacts/study7s/confirm.json",
+      "path": [
+        "conditions",
+        "q1",
+        "per_protocol",
+        "ll_sa_hom",
+        "wilson_lo"
+      ]
+    },
+    {
+      "context": "rules cover as often there**: [[50]] each of the same planne",
+      "source": "artifacts/study7s/confirm.json",
+      "path": [
+        "conditions",
+        "q1",
+        "itt_by_estimator",
+        "rule_add",
+        "covered"
+      ]
+    },
+    {
+      "context": "al score was the lower one in [[44]] and 45 of the analy",
+      "source": "artifacts/study7s/confirm.json",
+      "path": [
+        "conditions",
+        "q1",
+        "head_to_head_rules",
+        "rule_add",
+        "interval_score",
+        "primary_better"
+      ]
+    },
+    {
+      "context": "s the lower one in 44 and [[45]] of the analysed new run",
+      "source": "artifacts/study7s/confirm.json",
+      "path": [
+        "conditions",
+        "q1",
+        "head_to_head_rules",
+        "rule_ratio",
+        "interval_score",
+        "primary_better"
+      ]
+    },
+    {
+      "context": " Assumption made false again: [[15]] of the 36 new scrip",
+      "source": "artifacts/study7s/confirm.json",
+      "path": [
+        "conditions",
+        "q3",
+        "itt",
+        "covered"
+      ]
+    },
+    {
+      "context": "de false again: 15 of the [[36]] new scripted runs plann",
+      "source": "artifacts/study7s/confirm.json",
+      "path": [
+        "conditions",
+        "q3",
+        "planned"
+      ]
+    },
+    {
+      "context": "icted. The fit check fired on [[21]] of the 33 of those ",
+      "source": "artifacts/study7s/confirm.json",
+      "path": [
+        "conditions",
+        "q3",
+        "fit_check",
+        "fired"
+      ]
+    },
+    {
+      "context": " check fired on 21 of the [[33]] of those analysed and o",
+      "source": "artifacts/study7s/confirm.json",
+      "path": [
+        "conditions",
+        "q3",
+        "analysed"
+      ]
+    },
+    {
+      "context": " misses**: `ll_sa_hom` missed [[11]] of the 12 broken ru",
+      "source": "artifacts/study7s/confirm.json",
+      "path": [
+        "conditions",
+        "q3",
+        "fit_check",
+        "primary_missed_when_quiet",
+        0
+      ]
+    },
+    {
+      "context": "_sa_hom` missed 11 of the [[12]] broken runs where the c",
+      "source": "artifacts/study7s/confirm.json",
+      "path": [
+        "conditions",
+        "q3",
+        "fit_check",
+        "primary_missed_when_quiet",
+        1
+      ]
+    },
+    {
+      "context": "where the check was quiet and [[7]] of those where it fired",
+      "source": "artifacts/study7s/confirm.json",
+      "path": [
+        "conditions",
+        "q3",
+        "fit_check",
+        "primary_missed_when_fired",
+        0
+      ]
+    },
+    {
+      "context": "e of the rig's outage covered [[31]] of the same planned run",
+      "source": "artifacts/study7s/confirm.json",
+      "path": [
+        "conditions",
+        "q3",
+        "itt_by_estimator",
+        "outage_line",
+        "covered"
+      ]
     }
   ],
   "paper_abstract": {

@@ -1942,6 +1942,185 @@
     "sessions_shared_between_runs": 0,
     "source": "artifacts/study6s/confirm.json (scripts/study6s_analysis.py)"
   },
+  "study7s": {
+    "conditions": {
+      "q1": {
+        "analysed": 54,
+        "covered_of_planned": {
+          "ll_sa_hom": 51,
+          "ll_sa_hom_gated": 51,
+          "outage_line": 51,
+          "placebo_width": 51,
+          "rule_add": 50,
+          "rule_ratio": 50,
+          "trust_trace": 0,
+          "union_bound": 54,
+          "union_count": 0
+        },
+        "fit_check": {
+          "fired": 4,
+          "p_fired_runs_miss_more": 1.0,
+          "primary_missed_when_fired": [
+            0,
+            4
+          ],
+          "primary_missed_when_quiet": [
+            3,
+            50
+          ],
+          "runs": 54,
+          "share_fired": 0.0741,
+          "undefined": 0,
+          "wilson_hi": 0.1755,
+          "wilson_lo": 0.0292
+        },
+        "gate": {
+          "answered": 50,
+          "answered_covered": 47,
+          "coverage_when_answered": 0.94,
+          "reading": "does not repair",
+          "refused": 4,
+          "runs": 54,
+          "wilson_hi": 0.9794,
+          "wilson_lo": 0.8378
+        },
+        "interval_above_truth": 2,
+        "ll_sa_hom_covered_of_analysed": 51,
+        "ll_sa_hom_wilson": [
+          0.7389,
+          0.919
+        ],
+        "ll_sa_hom_wilson_of_analysed": [
+          0.8489,
+          0.9809
+        ],
+        "mean_interval_score": {
+          "ll_sa_hom": 43.611,
+          "rule_add": 70.0,
+          "rule_ratio": 78.607
+        },
+        "planned": 60,
+        "primary_scores_lower_than_rule": {
+          "rule_add": 44,
+          "rule_ratio": 45
+        }
+      },
+      "q3": {
+        "analysed": 33,
+        "covered_of_planned": {
+          "ll_sa_hom": 15,
+          "ll_sa_hom_gated": 22,
+          "outage_line": 31,
+          "placebo_width": 25,
+          "rule_add": 17,
+          "rule_ratio": 17,
+          "trust_trace": 0,
+          "union_bound": 33,
+          "union_count": 0
+        },
+        "fit_check": {
+          "fired": 21,
+          "p_fired_runs_miss_more": 0.9999476801188848,
+          "primary_missed_when_fired": [
+            7,
+            21
+          ],
+          "primary_missed_when_quiet": [
+            11,
+            12
+          ],
+          "runs": 33,
+          "share_fired": 0.6364,
+          "undefined": 0,
+          "wilson_hi": 0.7781,
+          "wilson_lo": 0.4662
+        },
+        "gate": {
+          "answered": 12,
+          "answered_covered": 1,
+          "coverage_when_answered": 0.0833,
+          "reading": "does not repair",
+          "refused": 21,
+          "runs": 33,
+          "wilson_hi": 0.3539,
+          "wilson_lo": 0.0149
+        },
+        "interval_above_truth": 18,
+        "ll_sa_hom_covered_of_analysed": 15,
+        "ll_sa_hom_wilson": [
+          0.2714,
+          0.578
+        ],
+        "ll_sa_hom_wilson_of_analysed": [
+          0.2984,
+          0.6201
+        ],
+        "mean_interval_score": {
+          "ll_sa_hom": 530.788,
+          "rule_add": 363.939,
+          "rule_ratio": 425.661
+        },
+        "planned": 36,
+        "primary_scores_lower_than_rule": {
+          "rule_add": 16,
+          "rule_ratio": 16
+        }
+      }
+    },
+    "note": "Registered and run by an AI assistant; the owner has not read it. Scripted sessions from one generator, not a model's; one rig, one cloud VM. The check and the rules were designed on study 6S's runs and tested here on new ones.",
+    "primary": "ll_sa_hom",
+    "readings": {
+      "D1_check_quiet_on_q1": "quiet",
+      "D2_check_fires_more_on_q3": "separates the conditions",
+      "D3_check_tells_missed_runs_within_q3": "does not tell them",
+      "D4_gate_on_q3": "does not repair",
+      "H1_q1_itt_alone": "not shown",
+      "H1_q1_replication": "not replicated",
+      "H2_q3_itt": "missed",
+      "H2_q3_manipulation": "achieved",
+      "R_q1_interval_score": {
+        "rule_add": "primary better",
+        "rule_ratio": "primary better"
+      }
+    },
+    "registration": "docs/PREREG-STUDY7S.md",
+    "runs_not_analysed": 9,
+    "runs_planned": 96,
+    "sessions_shared_between_runs": 0,
+    "source": "artifacts/study7s/confirm.json (scripts/study7s_analysis.py)",
+    "tests": {
+      "D2_check_fires_more_on_q3_than_q1": {
+        "below_alpha": true,
+        "p": 2.713003042707005e-08,
+        "p_holm": 1.627801825624203e-07
+      },
+      "D3_within_q3_fired_runs_miss_more": {
+        "below_alpha": false,
+        "p": 0.9999476801188848,
+        "p_holm": 1.0
+      },
+      "R_q1_coverage_rule_add": {
+        "below_alpha": false,
+        "p": 1.0,
+        "p_holm": 1.0
+      },
+      "R_q1_coverage_rule_ratio": {
+        "below_alpha": false,
+        "p": 1.0,
+        "p_holm": 1.0
+      },
+      "R_q1_interval_score_rule_add": {
+        "below_alpha": true,
+        "p": 3.385685953372075e-06,
+        "p_holm": 1.35427438134883e-05
+      },
+      "R_q1_interval_score_rule_ratio": {
+        "below_alpha": true,
+        "p": 7.288430776686283e-07,
+        "p_holm": 3.6442153883431416e-06
+      }
+    }
+  },
   "supplement": {
     "episodes": 24,
     "h1_passed": false,
