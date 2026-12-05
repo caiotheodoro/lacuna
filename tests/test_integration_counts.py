@@ -95,6 +95,109 @@ def test_the_counts_are_gits(toy):
     assert "- 5 files differ, +7/-1\n" in text
 
 
+def _ledger(holder: str, release: str) -> dict:
+    out = json.loads(json.dumps(ic.RED_HOLDER_LEDGER))
+    out["records"] = [
+        {
+            "holder": holder,
+            "release_commit": release,
+            "outcome": "validate_failed",
+            "scope": "holder_only",
+            "surface": "local_validate",
+            "evidence": "a test",
+        }
+    ]
+    return out
+
+
+def _red_holder(repo: Path) -> tuple[str, str]:
+    """HEAD as a release commit, then a holder-shaped commit of its manifest."""
+    release = git(repo, "rev-parse", "HEAD")
+    (repo / "artifacts/release").mkdir(parents=True, exist_ok=True)
+    holder = commit(
+        repo,
+        "artifacts/release/manifest.json",
+        json.dumps({"commit": release}) + "\n",
+        "the two records, in shape",
+    )
+    commit(repo, "after-red-holder.txt", "corrected\n", "correction after the red holder")
+    return holder, release
+
+
+def test_the_red_holder_ledger_is_typed_and_has_no_validity_bool():
+    row = ic.RED_HOLDER_LEDGER["records"][0]
+    assert set(row) == {"holder", "release_commit", "outcome", "scope", "surface", "evidence"}
+    assert row["outcome"] == "validate_failed" and row["scope"] == "holder_only"
+    assert "valid" not in row and "passed" not in row
+    meaning = ic.RED_HOLDER_LEDGER["outcome_semantics"]["validate_failed"]
+    assert meaning["scope"] == "holder_only"
+    assert meaning["final_holder_validity"] == "unaffected_either_way"
+    assert ic._ID.fullmatch(row["holder"]) and ic._ID.fullmatch(row["release_commit"])
+
+
+def test_a_red_holder_is_machine_visible_in_ancestry_and_scoped_to_itself(toy):
+    repo, base = toy
+    holder, release = _red_holder(repo)
+    ledger = _ledger(holder, release)
+    c = ic.counts(repo, base, "HEAD", ledger)
+    assert [r["holder"] for r in c["red_holder_ancestry"]] == [holder]
+    row = c["red_holder_ancestry"][0]
+    assert row["outcome"] == "validate_failed" and row["scope"] == "holder_only"
+    assert row["in_counted_range"] is True
+    text = ic.block(c)
+    assert f"{holder[:12]} outcome=validate_failed scope=holder_only in-counted-range=yes" in text
+    assert "not final-holder validity" in text
+    # The same red holder stays visible when it is behind the base of a later wave,
+    # now honestly marked outside the counted range.
+    later = ic.counts(repo, "HEAD", "HEAD", ledger)
+    assert later["red_holder_ancestry"][0]["in_counted_range"] is False
+    assert "in-counted-range=no" in ic.block(later)
+
+
+def test_a_contradicted_or_unscoped_red_record_refuses_the_count(toy):
+    repo, base = toy
+    holder, release = _red_holder(repo)
+    ledger = _ledger(holder, release)
+    wrong = json.loads(json.dumps(ledger))
+    wrong["records"][0]["release_commit"] = "0" * 40
+    with pytest.raises(ic.Refused, match="not a holder"):
+        ic.counts(repo, base, "HEAD", wrong)
+    unscoped = json.loads(json.dumps(ledger))
+    unscoped["records"][0]["scope"] = "tip"
+    with pytest.raises(ic.Refused, match="outcome semantics"):
+        ic.counts(repo, base, "HEAD", unscoped)
+    boolean = json.loads(json.dumps(ledger))
+    boolean["records"][0]["valid"] = False
+    with pytest.raises(ic.Refused, match="exactly the ledger keys"):
+        ic.counts(repo, base, "HEAD", boolean)
+
+
+def test_final_report_wording_is_held_to_the_red_holder_semantics(toy):
+    repo, base = toy
+    holder, release = _red_holder(repo)
+    c = ic.counts(repo, base, "HEAD", _ledger(holder, release))
+    block = ic.block(c)
+    good = (
+        block
+        + "\nNot all holders in ancestry passed validation: the first holder failed validate. "
+        "Its red outcome is of that holder alone; final-holder validity is a separate "
+        "question with its own evidence.\n"
+    )
+    assert ic.check_report(good, c)[0] == []
+    bad = {
+        "green ancestry": "All holders in ancestry passed validation.",
+        "first green": "The first holder passed validation.",
+        "moved outcome": "The final holder failed validate.",
+        "unclear first": "The first holder remains in ancestry.",
+        "unclear id": f"{holder} remains in ancestry.",
+    }
+    for name, sentence in bad.items():
+        problems = ic.check_report(block + "\n" + sentence + "\n", c)[0]
+        assert problems, name
+        joined = "\n".join(problems)
+        assert "holder" in joined or "red outcome" in joined
+
+
 def test_a_report_with_the_block_of_the_tip_holds(toy, tmp_path):
     repo, base = toy
     report = tmp_path / "report.md"
@@ -252,6 +355,28 @@ def test_the_thirteenth_waves_typed_count_is_the_second_holders_and_fails_at_the
     problems, _ = ic.check_report(ic.block(holder), tip)
     assert any("the block is not of the tip" in p for p in problems)
     assert ic.check_report(ic.block(tip), tip) == ([], [])
+
+
+def test_the_wave15_first_failed_holder_is_red_ancestry_not_final_holder_validity():
+    """The real ledger row is checked against the real holder, in and after its wave."""
+    if not (ROOT / ".git").exists():
+        pytest.skip("this copy of the tree is not a repository")
+    w14 = "3f48e77876cf5edd07a3a3227fb3237ea7700056"
+    w15 = "c5966923df02c302158c40b349c25796dad75202"
+    red = "78056b19709577c06d63827abe8892819eada5da"
+    try:
+        in_wave = ic.counts(ROOT, w14, w15)
+        later_wave = ic.counts(ROOT, w15, w15)
+    except ic.Refused as e:
+        pytest.skip(f"this repository cannot read the wave-15 holder ancestry: {e}")
+    rows = in_wave["red_holder_ancestry"]
+    assert [r["holder"] for r in rows] == [red]
+    assert rows[0]["outcome"] == "validate_failed" and rows[0]["scope"] == "holder_only"
+    assert rows[0]["in_counted_range"] is True
+    assert rows[0]["holder"] != in_wave["tip"]
+    later = later_wave["red_holder_ancestry"][0]
+    assert later["holder"] == red and later["in_counted_range"] is False
+    assert "not final-holder validity" in ic.block(later_wave)
 
 
 def test_the_record_holds_no_count_of_a_moving_ref():
