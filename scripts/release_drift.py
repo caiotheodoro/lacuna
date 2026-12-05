@@ -50,12 +50,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import host_read as hr  # noqa: E402
 import release_bundle as rb  # noqa: E402
 import release_holder as rh  # noqa: E402
 import release_manifest as rm  # noqa: E402
 import release_rehearsal as rr  # noqa: E402
 
-SCHEMA = "lacuna-release-drift/1"
+SCHEMA = "lacuna-release-drift/2"
+SCHEMAS = ("lacuna-release-drift/1", SCHEMA)
 REHEARSAL_PATH = "artifacts/release/rehearsal.json"
 RUNBOOK = ROOT / ".release-build-runbook" / "PUBLISH.sh"
 IGNORE = (".gitattributes",)
@@ -78,14 +80,23 @@ def _f(where: str, blocks: bool, what: str) -> dict:
 # The public state now ------------------------------------------------------------------
 
 
-def hub_now(repo: str, revision: str, get_json=rr._get_json) -> dict:
+def hub_now(
+    repo: str,
+    revision: str,
+    get_json=rr._get_json,
+    provenance: list[dict] | None = None,
+) -> dict:
     """The dataset repository as anyone sees it now. Listings only; no file is downloaded."""
     rec = {"repo": repo, "revision": revision, "checked_utc": rr._now()}
+    if provenance is not None and get_json is rr._get_json:
+        get = lambda u, h=None: get_json(u, h, provenance)  # noqa: E731
+    else:
+        get = get_json
     try:
-        info = get_json(f"{rm.HUB}/api/datasets/{repo}")
-        refs = get_json(f"{rm.HUB}/api/datasets/{repo}/refs")
-        at_rev = rm.hub_listing(repo, revision, get_json)
-        at_main = rm.hub_listing(repo, "main", get_json)
+        info = get(f"{rm.HUB}/api/datasets/{repo}")
+        refs = get(f"{rm.HUB}/api/datasets/{repo}/refs")
+        at_rev = rm.hub_listing(repo, revision, get)
+        at_main = rm.hub_listing(repo, "main", get)
     except (OSError, ValueError, KeyError, TypeError, rm.ManifestError, urllib.error.URLError) as e:
         return {**rec, "error": f"{type(e).__name__}: {e}"}
     return {
@@ -377,8 +388,13 @@ def read(repo: Path = ROOT, hub=None, github=None) -> dict:
     head = rh.head_of(repo)
     releases, holders = rh.release_commit(repo), rh.holders_of(repo)
     archives = [c["archive"] for c in manifest["bundle"]["components"].values()]
-    hub = hub_now(rm.REPO, rm.HUB_REVISION) if hub is None else hub
-    github = rr.github_state(manifest["commit"], archives) if github is None else github
+    reads: list[dict] = []
+    hub = hub_now(rm.REPO, rm.HUB_REVISION, provenance=reads) if hub is None else hub
+    github = (
+        rr.github_state(manifest["commit"], archives, provenance=reads)
+        if github is None
+        else github
+    )
     findings = record_drift(manifest, releases, holders, head)
     findings += compare(manifest, rehearsal, hub, github, _content_of(repo, manifest.get("commit")))
     return {
@@ -401,6 +417,8 @@ def read(repo: Path = ROOT, hub=None, github=None) -> dict:
             "github": rr.github_credentials_present(),
         },
         "dataset_compared_by": "the hashes the Hub lists; no file was downloaded",
+        "host_reads": reads,
+        "host_read_summary": hr.summary(reads),
         "hub": hub,
         "github": github,
         "findings": findings,
@@ -420,9 +438,15 @@ def record_problems(path: Path, repo: Path = ROOT) -> list[str]:
         d = json.loads(path.read_text())
     except (OSError, ValueError) as e:
         return [f"{path.name}: {e}"]
-    if d.get("schema") != SCHEMA:
-        return [f"schema is {d.get('schema')!r}, not {SCHEMA!r}"]
+    if d.get("schema") not in SCHEMAS:
+        return [f"schema is {d.get('schema')!r}, not one of {SCHEMAS!r}"]
     why = []
+    if d.get("schema") == SCHEMA:
+        why += hr.reads_problems(d.get("host_reads"))
+        if isinstance(d.get("host_reads"), list) and d.get("host_read_summary") != hr.summary(
+            d["host_reads"]
+        ):
+            why.append("`host_read_summary` is not what the host reads give")
     if path.read_bytes() != rm.manifest_bytes(d):
         why.append("the file is not in the form artifacts are written in")
     if d.get("uploaded") is not False:
@@ -637,11 +661,19 @@ def main(argv: list[str] | None = None) -> int:
     for f in rec["findings"]:
         print(f"{'BLOCKS' if f['blocks'] else 'note  '}  {f['where']}: {f['what']}")
     when = time.strftime("%FT%TZ", time.gmtime())
+    host = rec.get("host_read_summary") or {}
     print(
         f"release-drift: {rec['verdict']} ({rec['blocking']} blocking, "
         f"{len(rec['findings']) - rec['blocking']} notes) against the rehearsal of "
         f"{rec['commit'][:12]}, at {when}; nothing was uploaded"
     )
+    if host:
+        print(
+            "release-drift: host reads "
+            f"{host.get('requests')}, failed {host.get('failed')} "
+            f"(rate-limited {host.get('rate_limited')}); the record holds each URL, "
+            "status, body hash and rate-limit headers"
+        )
     if a.record:
         a.record.parent.mkdir(parents=True, exist_ok=True)
         a.record.write_bytes(rm.manifest_bytes(rec))

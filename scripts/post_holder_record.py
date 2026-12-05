@@ -15,7 +15,10 @@
                                                                # earlier release commit, as
                                                                # ordinary work
   ... record RUN --no-commit                                   # write and check, commit nothing
-  GITHUB_TOKEN=... uv run python scripts/post_holder_record.py live   # against the host now
+  GITHUB_TOKEN=... uv run python scripts/post_holder_record.py live --record FILE
+                                                               # against the host now, with
+                                                               # host-read evidence
+  uv run python scripts/post_holder_record.py live --check FILE  # that evidence, no network
 
 Uploads nothing, pushes nothing and makes no tag, and has no code that could. `record`
 reads GitHub with scripts/ci_runs.py (the token is read from the environment and written
@@ -108,6 +111,9 @@ stays on disk and is named.
 What it does not show. That a record is what GitHub held: `live` asks again while the
 host keeps the run (14 days for the shares' reports); a record forged whole, in the
 script's bytes and of a run that never was, passes every check that reads the clone.
+`live --record` writes the public URL, status, body hash and rate-limit headers of every
+read, never the token or a signed query; a refusal, rate limit or incomplete read makes
+the verdict unknown (exit 2), never a mismatch.
 That the last record of a folder is the one first written: no later record names it,
 and a commit amended or dropped before it was sent is in no history, so a last record
 rewritten that way passes; the next record, or the next release's content hash, is what
@@ -134,11 +140,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import ci_runs as ci  # noqa: E402
+import host_read as hr  # noqa: E402
 import release_bundle as rb  # noqa: E402
 import release_holder as rh  # noqa: E402
 import release_manifest as rm  # noqa: E402
 
 SCHEMA = "lacuna-post-holder-observation/1"
+LIVE_SCHEMA = "lacuna-post-holder-live/1"
 FOLDER = rm.OBSERVATIONS_DIR
 WORKFLOW = ".github/workflows/validate.yml"
 KEYS = ("schema", "what", "release_commit", "holder", "sequence", "previous", "observed")
@@ -957,23 +965,191 @@ def status(repo: Path = ROOT, say: Callable[[str], None] = print) -> int:
     return 1 if why else 0
 
 
-def live(repo: Path, token: str, fetch=ci.fetch) -> list[str]:
-    """Each observation against the host now. A run the host no longer serves is named."""
+def live_scan(repo: Path, token: str, fetch=ci.fetch) -> dict:
+    """Read every observation's run again and write down exactly how the host was read.
+
+    A run is `match` only when every read answered and the record made now is the same object
+    as the stored one, key for key. A rate limit, refusal, network failure or incomplete read is
+    `unread`, never a mismatch: the comparison is unknown, not adverse evidence.
+    """
     import urllib.error
 
-    out = []
+    started = hr.now()
+    rows = []
     for commit in folders(repo):
-        for run, (rec, _) in read_folder(repo, "HEAD", commit).items():
+        for run, (rec, data) in read_folder(repo, "HEAD", commit).items():
             seen = rec["observed"]
+            reads: list[dict] = []
+            error = None
             try:
-                now = fetch(run, token, seen["repository"], read_at=seen["read_at"])
+                now = fetch(
+                    run,
+                    token,
+                    seen["repository"],
+                    read_at=seen["read_at"],
+                    provenance=reads,
+                )
             except urllib.error.HTTPError as err:
-                out.append(f"run {run}: the host answered HTTP {err.code}; not compared")
-                continue
-            if now != seen:
-                keys = [k for k in seen if seen.get(k) != now.get(k)]
-                out.append(f"run {run}: the host now gives another {', '.join(keys)}")
+                now, error = None, f"HTTP {err.code}"
+            except (urllib.error.URLError, OSError) as err:
+                now, error = None, f"{type(err).__name__}: {hr.clean_error(err)}"
+            except (SystemExit, ValueError, KeyError, TypeError) as err:
+                now, error = None, f"{type(err).__name__}: {hr.clean_error(err)}"
+            bad = [r for r in reads if hr.failed(r)]
+            limited = any(hr.rate_limited(r) for r in bad)
+            if error or bad:
+                first = hr.summary(reads).get("first_failure") or {}
+                outcome = "unread"
+                detail = error or first.get("error") or "the host did not answer"
+                if limited:
+                    rl = next((r.get("rate_limit") or {} for r in bad if hr.rate_limited(r)), {})
+                    rem = rl.get("x-ratelimit-remaining")
+                    reset = rl.get("x-ratelimit-reset")
+                    retry = rl.get("retry-after")
+                    detail += (
+                        " (rate-limited"
+                        + (f", remaining {rem}" if rem else "")
+                        + (f", reset {reset}" if reset else "")
+                        + (f", retry-after {retry}" if retry else "")
+                        + ")"
+                    )
+                mismatched = []
+            elif now != seen:
+                outcome, detail = "mismatch", "the host now gives another record"
+                mismatched = [k for k in seen if seen.get(k) != now.get(k)]
+            else:
+                outcome, detail, mismatched = "match", "the host gives the stored record", []
+            rows.append(
+                {
+                    "run": run,
+                    "release_commit": commit,
+                    "holder": rec["holder"],
+                    "record_sha256": _sha256(data),
+                    "read_at_of_record": seen["read_at"],
+                    "outcome": outcome,
+                    "detail": detail,
+                    "rate_limited": limited,
+                    "mismatched_keys": mismatched,
+                    "reads": reads,
+                }
+            )
+    all_reads = [r for row in rows for r in row["reads"]]
+    unread = sum(row["outcome"] == "unread" for row in rows)
+    mismatches = sum(row["outcome"] == "mismatch" for row in rows)
+    verdict = "unknown" if unread else "mismatch" if mismatches else "match"
+    return {
+        "schema": LIVE_SCHEMA,
+        "about": "Written by scripts/post_holder_record.py live --record: each observation "
+        "in the tree read from GitHub again. The rows under `reads` are the host-read "
+        "provenance (URL, status, body hash, rate-limit headers); credentials and signed "
+        "queries are not written. A run unread for a refusal or rate limit is unknown, "
+        "not a mismatch.",
+        "started_utc": started,
+        "finished_utc": hr.now(),
+        "head": rh.head_of(repo),
+        "token_present": bool(token),
+        "token_written": False,
+        "observations": len(rows),
+        "compared": sum(row["outcome"] != "unread" for row in rows),
+        "mismatches": mismatches,
+        "unread": unread,
+        "verdict": verdict,
+        "host_read_summary": hr.summary(all_reads),
+        "runs": rows,
+    }
+
+
+def live_lines(scan: dict) -> list[str]:
+    out = []
+    for row in scan["runs"]:
+        if row["outcome"] == "mismatch":
+            out.append(
+                f"run {row['run']}: the host now gives another {', '.join(row['mismatched_keys'])}"
+            )
+        elif row["outcome"] == "unread":
+            out.append(f"run {row['run']}: {row['detail']}; not compared")
     return out
+
+
+def live(repo: Path, token: str, fetch=ci.fetch) -> list[str]:
+    """The mismatch/refusal lines of `live_scan`, kept for the command's first callers."""
+    return live_lines(live_scan(repo, token, fetch))
+
+
+def live_record_problems(path: Path, repo: Path = ROOT) -> list[str]:
+    """What is wrong with a record `live --record` wrote. No network."""
+    try:
+        data, d = path.read_bytes(), json.loads(path.read_text())
+    except (OSError, ValueError) as e:
+        return [f"{path.name}: {e}"]
+    if d.get("schema") != LIVE_SCHEMA:
+        return [f"schema is {d.get('schema')!r}, not {LIVE_SCHEMA!r}"]
+    why = []
+    if data != rm.manifest_bytes(d):
+        why.append("the file is not in the form artifacts are written in")
+    if d.get("token_written") is not False:
+        why.append("`token_written` is not false")
+    runs = d.get("runs")
+    if not isinstance(runs, list):
+        return [*why, "`runs` is not a list"]
+    if any(not isinstance(row, dict) for row in runs):
+        return [*why, "a run row is not an object"]
+    need = {
+        "run",
+        "release_commit",
+        "holder",
+        "record_sha256",
+        "read_at_of_record",
+        "outcome",
+        "detail",
+        "rate_limited",
+        "mismatched_keys",
+        "reads",
+    }
+    rows = []
+    for row in runs:
+        missing = sorted(need - set(row))
+        if missing:
+            why.append(f"run {row.get('run')}: no {', '.join(missing)}")
+            continue
+        if row["outcome"] not in ("match", "mismatch", "unread"):
+            why.append(f"run {row.get('run')}: outcome is not match, mismatch or unread")
+        if not isinstance(row["reads"], list) or not isinstance(row["mismatched_keys"], list):
+            why.append(f"run {row.get('run')}: reads or mismatched_keys is not a list")
+            continue
+        rows += row["reads"]
+        limited = any(hr.failed(r) and hr.rate_limited(r) for r in row["reads"])
+        if row["rate_limited"] != limited:
+            why.append(f"run {row.get('run')}: rate_limited is not what its reads give")
+        if row["outcome"] == "match" and row["mismatched_keys"]:
+            why.append(f"run {row.get('run')}: a match names keys that differ")
+    why += hr.reads_problems(rows)
+    if d.get("host_read_summary") != hr.summary(rows):
+        why.append("`host_read_summary` is not what the rows give")
+    unread = sum(row.get("outcome") == "unread" for row in runs)
+    mismatches = sum(row.get("outcome") == "mismatch" for row in runs)
+    compared = sum(row.get("outcome") != "unread" for row in runs)
+    if (d.get("observations"), d.get("compared"), d.get("mismatches"), d.get("unread")) != (
+        len(runs),
+        compared,
+        mismatches,
+        unread,
+    ):
+        why.append("the counts are not what the runs give")
+    want = "unknown" if unread else "mismatch" if mismatches else "match"
+    if d.get("verdict") != want:
+        why.append("the verdict is not what the outcomes give")
+    ref = d.get("head")
+    if isinstance(ref, str) and rm._has_commit(repo, ref):
+        for row in runs:
+            if not isinstance(row, dict):
+                why.append("a run row is not an object")
+                continue
+            folder = read_folder(repo, ref, str(row.get("release_commit")))
+            run = row.get("run")
+            if run in folder and row.get("record_sha256") != _sha256(folder[run][1]):
+                why.append(f"run {run}: the record hash is not the observed file's at `head`")
+    return why
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -986,7 +1162,11 @@ def main(argv: list[str] | None = None) -> int:
     rec.add_argument("--from", dest="source", type=Path, help="a record scripts/ci_runs.py wrote")
     rec.add_argument("--carried", action="store_true", help="a holder of an earlier release commit")
     rec.add_argument("--no-commit", action="store_true", help="write the record, commit nothing")
-    sub.add_parser("live", help="compare every observation with the host (GITHUB_TOKEN)")
+    live_p = sub.add_parser("live", help="compare every observation with the host (GITHUB_TOKEN)")
+    live_p.add_argument("--record", type=Path, help="write the scan and its host-read provenance")
+    live_p.add_argument(
+        "--check", type=Path, metavar="FILE", help="verify a written scan; no network"
+    )
     a = p.parse_args(argv)
     try:
         if a.command == "status":
@@ -1001,12 +1181,29 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 1 if why else 0
         if a.command == "live":
-            found = live(ROOT, os.environ.get("GITHUB_TOKEN", ""))
-            for line in found:
+            if a.check:
+                why = live_record_problems(a.check)
+                if why:
+                    print("\n".join(why))
+                else:
+                    print(f"{a.check.name}: the live evidence agrees with itself")
+                return 1 if why else 0
+            scan = live_scan(ROOT, os.environ.get("GITHUB_TOKEN", ""))
+            for line in live_lines(scan):
                 print(f"post-holder-record: {line}", file=sys.stderr)
-            if not found:
+            if a.record:
+                a.record.parent.mkdir(parents=True, exist_ok=True)
+                a.record.write_bytes(rm.manifest_bytes(scan))
+                print(f"wrote {a.record}")
+            host = scan["host_read_summary"]
+            print(
+                f"post-holder-record: {scan['verdict']} ({scan['compared']} compared, "
+                f"{scan['mismatches']} mismatches, {scan['unread']} unread; host reads "
+                f"{host['requests']}, failed {host['failed']}, rate-limited {host['rate_limited']})"
+            )
+            if scan["verdict"] == "match":
                 print("post-holder-record: every observation is what the host gives now")
-            return 1 if found else 0
+            return {"match": 0, "mismatch": 1, "unknown": 2}[scan["verdict"]]
         if a.source is not None:
             seen = json.loads(a.source.read_text())
         else:

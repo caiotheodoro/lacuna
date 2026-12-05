@@ -61,6 +61,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import host_read as hr  # noqa: E402
 import release_bundle as rb  # noqa: E402
 import release_manifest as rm  # noqa: E402
 
@@ -196,16 +197,36 @@ def dry_run_at(repo: Path, commit: str, timeout_s: int = TESTS_TIMEOUT_S) -> dic
 # The Hub -------------------------------------------------------------------------------
 
 
-def _get_bytes(url: str, headers: dict[str, str] | None = None) -> bytes:
+def _get_bytes(
+    url: str,
+    headers: dict[str, str] | None = None,
+    provenance: list[dict] | None = None,
+) -> bytes:
     req = urllib.request.Request(
         url, headers={"User-Agent": "lacuna-release-rehearsal", **(headers or {})}
     )
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return r.read()
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            body = r.read()
+            if provenance is not None:
+                provenance.append(hr.row(url, status=r.status, headers=r.headers, body=body))
+            return body
+    except urllib.error.HTTPError as err:
+        if provenance is not None:
+            provenance.append(hr.http_error(url, err))
+        raise
+    except (urllib.error.URLError, OSError) as err:
+        if provenance is not None:
+            provenance.append(hr.transport_error(url, err))
+        raise
 
 
-def _get_json(url: str, headers: dict[str, str] | None = None) -> object:
-    return json.loads(_get_bytes(url, headers))
+def _get_json(
+    url: str,
+    headers: dict[str, str] | None = None,
+    provenance: list[dict] | None = None,
+) -> object:
+    return json.loads(_get_bytes(url, headers, provenance))
 
 
 def hub_served(repo: str, revision: str, paths: list[str], get=_get_bytes) -> dict[str, dict]:
@@ -300,17 +321,37 @@ def parse_ls_remote(text: str) -> dict:
     return {"branches": branches, "tags": tags}
 
 
-def _ls_remote(url: str) -> str:
+def _ls_remote(url: str, provenance: list[dict] | None = None) -> str:
+    started = hr.now()
     r = subprocess.run(
         ["git", "ls-remote", "--heads", "--tags", url],
         capture_output=True,
-        text=True,
         timeout=120,
         env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
     )
+    out, err = r.stdout, r.stderr
+    if provenance is not None:
+        err_lines = err.decode(errors="replace").strip().splitlines()
+        provenance.append(
+            hr.row(
+                url,
+                outcome="read" if r.returncode == 0 else "error",
+                error=None if r.returncode == 0 else (err_lines or ["git ls-remote failed"])[-1],
+                transport="git",
+                method="ls-remote",
+                command="git ls-remote --heads --tags",
+                exit_code=r.returncode,
+                started_utc=started,
+                stdout_bytes=len(out),
+                stdout_sha256=hashlib.sha256(out).hexdigest(),
+                stderr_bytes=len(err),
+                stderr_sha256=hashlib.sha256(err).hexdigest(),
+            )
+        )
     if r.returncode != 0:
-        raise OSError((r.stderr.strip().splitlines() or ["git ls-remote failed"])[-1])
-    return r.stdout
+        lines = err.decode(errors="replace").strip().splitlines()
+        raise OSError((lines or ["git ls-remote failed"])[-1])
+    return out.decode()
 
 
 def release_rows(rows: object) -> list[dict]:
@@ -338,12 +379,17 @@ def github_state(
     ls_remote=_ls_remote,
     get_json=_get_json,
     env=None,
+    provenance: list[dict] | None = None,
 ) -> dict:
     env = os.environ if env is None else env
     token = next((env[v] for v in GITHUB_TOKEN_VARS if env.get(v)), None)
     rec = {"repo": GITHUB_REPO, "checked_utc": _now()}
+    if provenance is not None and ls_remote is _ls_remote:
+        ls = lambda u: ls_remote(u, provenance)  # noqa: E731
+    else:
+        ls = ls_remote
     try:
-        refs = parse_ls_remote(ls_remote(url))
+        refs = parse_ls_remote(ls(url))
     except (OSError, subprocess.SubprocessError) as e:
         return {**rec, "error": f"{type(e).__name__}: {e}"}
     rec.update(
@@ -355,12 +401,16 @@ def github_state(
     if token:
         headers["Authorization"] = f"Bearer {token}"
     rec["releases_read_with_a_token"] = bool(token)
+    if provenance is not None and get_json is _get_json:
+        get = lambda u, h=None: get_json(u, h, provenance)  # noqa: E731
+    else:
+        get = get_json
     try:
-        info = get_json(f"{GITHUB_API}/repos/{GITHUB_REPO}", headers)
+        info = get(f"{GITHUB_API}/repos/{GITHUB_REPO}", headers)
         rec["public"] = info["private"] is False
         rec["default_branch"] = info["default_branch"]
         rec["releases"] = release_rows(
-            get_json(f"{GITHUB_API}/repos/{GITHUB_REPO}/releases?per_page=100", headers)
+            get(f"{GITHUB_API}/repos/{GITHUB_REPO}/releases?per_page=100", headers)
         )
     except (OSError, ValueError, KeyError, TypeError, urllib.error.URLError) as e:
         rec["releases_error"] = f"{type(e).__name__}: {e}"

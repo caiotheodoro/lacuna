@@ -505,7 +505,7 @@ evidence-out-of-tree: ## Read reports of runs kept outside the clone (FILES="a.j
 evidence-out-of-tree-doc: ## Rewrite the generated block of docs/EVIDENCE-OUT-OF-TREE.md, which is the output of `make evidence-out-of-tree` at the tip of the tenth wave with no file named (D230). Runs nothing. `make test` fails if the block is not the script's.
 	uv run python scripts/evidence_out_of_tree.py --doc
 
-release-drift: ## Read what is public now (the Hub's listings, GitHub's refs and releases) and say what has moved since artifacts/release/rehearsal.json was read (D180). Exit 0 nothing blocks, 1 something does or the records are not of the commit HEAD releases, 2 a lookup did not answer. RELEASE_DRIFT_ARGS="--record FILE" writes what was read. Needs the network; no Hub key; downloads no file. Uploads nothing. Not part of validate.
+release-drift: ## Read what is public now (the Hub's listings, GitHub's refs and releases) and say what has moved since artifacts/release/rehearsal.json was read (D180). Exit 0 nothing blocks, 1 something does or the records are not of the commit HEAD releases, 2 a lookup did not answer (a rate limit or refusal included). RELEASE_DRIFT_ARGS="--record FILE" writes what was read and, in a version-2 record, each read's public URL, status, body hash and rate-limit headers, with no token or signed query. Needs the network; no Hub key; downloads no file. Uploads nothing. Not part of validate.
 	uv run python scripts/release_drift.py $(RELEASE_DRIFT_ARGS)
 
 release-runbook: ## Write .release-build-runbook/PUBLISH.sh (ignored) from the records HEAD holds, for a release named TAG=...: the rehearsal's commands with every hash in them, in stages check, dataset, github. Refuses unless HEAD is a holder. Runs none of it, reads no network, uploads nothing (D180). Not part of validate.
@@ -555,8 +555,8 @@ post-holder-check: ## Fail unless every observation in HEAD's tree is a record i
 post-holder-status: ## The observations in HEAD's tree in order, each run's conclusion and counts, and every problem. No network, writes nothing. `make post-holder-chain` says which link each is of.
 	uv run python scripts/post_holder_record.py status
 
-post-holder-live: ## Read every observed run from GitHub again (GITHUB_TOKEN) and fail if a record is not what the host gives now. Only while GitHub keeps the run. Not part of validate.
-	uv run python scripts/post_holder_record.py live
+post-holder-live: ## Read every observed run from GitHub again (GITHUB_TOKEN) and fail if a record is not what the host gives now. Exit 0 every compared record matches, 1 one differs, 2 a read was refused, rate-limited or incomplete. POST_HOLDER_LIVE_ARGS="--record FILE" writes each read's public URL, status, body hash and rate-limit headers, with no token or signed query; "--check FILE" verifies that evidence offline. Only while GitHub keeps the run. Not part of validate.
+	uv run python scripts/post_holder_record.py live $(POST_HOLDER_LIVE_ARGS)
 
 post-holder-chain: ## For each release commit with observations, and the one HEAD releases: the commits on top that release it, the runs recorded at each, and one word per link (recorded, noted, open-inherent, open-carriable, open-earlier). The last link of a chain HEAD is on is never recorded in HEAD's tree (D217). No network, writes nothing. JSON=1 for one object on standard output.
 	uv run python scripts/post_holder_chain.py chain $(if $(JSON),--json)

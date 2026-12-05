@@ -55,7 +55,10 @@ def _help(name: str) -> subprocess.CompletedProcess:
 # sim_gate_exact_cell.py and sim_gate_exact_gate.py (D206) are imported by
 # sim_gate_owner_package.py, which is their entry point and has the CLI; they have no
 # entry point of their own and write nothing, and the package's record pins both by hash.
+# host_read.py (D274) is the evidence rows' library: imported by the network readers,
+# with no job or file of its own.
 LIBRARIES = {
+    "host_read.py",
     "loss_sim.py",
     "study5_lib.py",
     "pytest_shard.py",

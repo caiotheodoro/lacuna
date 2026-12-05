@@ -54,6 +54,8 @@ import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
 
+import host_read as hr
+
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "tests" / "fixtures" / "ci"
 RECORDS = FOLDER / "runs"
@@ -109,27 +111,72 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def _get(url: str, token: str, accept: str = "application/vnd.github+json") -> bytes:
+def _get(
+    url: str,
+    token: str,
+    accept: str = "application/vnd.github+json",
+    provenance: list[dict] | None = None,
+) -> bytes:
     """The body at `url`. A redirect (an archive, a log) is followed without the token,
-    which is for GitHub's API and no other host."""
+    which is for GitHub's API and no other host. When `provenance` is a list every
+    response or refusal is written there as scripts/host_read.py describes it."""
     head = {"Accept": accept, "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "lacuna-ci-runs"}
     if token:
         head["Authorization"] = f"Bearer {token}"
     opener = urllib.request.build_opener(_NoRedirect)
     try:
         with opener.open(urllib.request.Request(url, headers=head), timeout=120) as resp:
-            return resp.read()
+            body = resp.read()
+            if provenance is not None:
+                provenance.append(hr.row(url, status=resp.status, headers=resp.headers, body=body))
+            return body
     except urllib.error.HTTPError as err:
         where = err.headers.get("Location") if err.code in (301, 302, 303, 307, 308) else None
         if not where:
+            if provenance is not None:
+                provenance.append(hr.http_error(url, err))
             raise
+        if provenance is not None:
+            provenance.append(
+                hr.row(
+                    url,
+                    status=err.code,
+                    headers=err.headers,
+                    outcome="redirect",
+                    location=hr.public_url(where),
+                )
+            )
+    except (urllib.error.URLError, OSError) as err:
+        if provenance is not None:
+            provenance.append(hr.transport_error(url, err))
+        raise
     plain = urllib.request.Request(where, headers={"User-Agent": "lacuna-ci-runs"})
-    with urllib.request.urlopen(plain, timeout=300) as resp:
-        return resp.read()
+    try:
+        with urllib.request.urlopen(plain, timeout=300) as resp:
+            body = resp.read()
+            if provenance is not None:
+                provenance.append(
+                    hr.row(
+                        where,
+                        status=resp.status,
+                        headers=resp.headers,
+                        body=body,
+                        redirected_from=hr.public_url(url),
+                    )
+                )
+            return body
+    except urllib.error.HTTPError as err:
+        if provenance is not None:
+            provenance.append(hr.http_error(where, err, redirected_from=hr.public_url(url)))
+        raise
+    except (urllib.error.URLError, OSError) as err:
+        if provenance is not None:
+            provenance.append(hr.transport_error(where, err, redirected_from=hr.public_url(url)))
+        raise
 
 
-def _json(url: str, token: str) -> dict:
-    return json.loads(_get(url, token))
+def _json(url: str, token: str, provenance: list[dict] | None = None) -> dict:
+    return json.loads(_get(url, token, provenance=provenance))
 
 
 def _seconds(start: str | None, end: str | None) -> int | None:
@@ -242,14 +289,21 @@ def totals(record: dict) -> dict:
 
 
 def fetch(
-    run_id: int, token: str, repository: str = REPOSITORY, read_at: str | None = None
+    run_id: int,
+    token: str,
+    repository: str = REPOSITORY,
+    read_at: str | None = None,
+    provenance: list[dict] | None = None,
 ) -> dict:
     base = f"{API}/repos/{repository}/actions"
-    run = _json(f"{base}/runs/{run_id}", token)
+    run = _json(f"{base}/runs/{run_id}", token, provenance)
     if run.get("status") != "completed":
         raise SystemExit(f"ci-runs: run {run_id} is {run.get('status')}, not completed")
-    jobs_body = _json(f"{base}/runs/{run_id}/jobs?per_page=100&filter=latest", token)
-    arts = _json(f"{base}/runs/{run_id}/artifacts?per_page=100", token).get("artifacts") or []
+    jobs_body = _json(f"{base}/runs/{run_id}/jobs?per_page=100&filter=latest", token, provenance)
+    arts = (
+        _json(f"{base}/runs/{run_id}/artifacts?per_page=100", token, provenance).get("artifacts")
+        or []
+    )
     jobs = []
     for job in sorted(jobs_body.get("jobs") or [], key=lambda j: j["name"]):
         row = {
@@ -268,7 +322,9 @@ def fetch(
             ],
         }
         try:
-            log = _get(f"{base}/jobs/{job['id']}/logs", token).decode("utf-8", "replace")
+            log = _get(f"{base}/jobs/{job['id']}/logs", token, provenance=provenance).decode(
+                "utf-8", "replace"
+            )
         except urllib.error.HTTPError as err:
             row["log"] = f"not read: HTTP {err.code}"
         else:
@@ -299,7 +355,7 @@ def fetch(
                 }
             )
             continue
-        blob = _get(art["archive_download_url"], token)
+        blob = _get(art["archive_download_url"], token, provenance=provenance)
         got = "sha256:" + hashlib.sha256(blob).hexdigest()
         if about["digest"] and got != about["digest"]:
             raise SystemExit(

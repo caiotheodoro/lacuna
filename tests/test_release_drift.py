@@ -28,6 +28,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import host_read as hr  # noqa: E402
 import publish_dataset as publish  # noqa: E402
 import release_drift as rd  # noqa: E402
 import release_manifest as rm  # noqa: E402
@@ -340,6 +341,21 @@ def test_hub_now_reads_listings_and_downloads_no_file():
         raise OSError("no route")
 
     assert rd.hub_now("o/r", "v1.0.0", down)["error"] == "OSError: no route"
+
+
+def test_a_rate_limited_release_lookup_is_unknown_and_the_row_says_why():
+    read = hr.row(
+        "https://api.github.com/repos/caiotheodoro/lacuna/releases?per_page=100",
+        status=403,
+        outcome="http-error",
+        error="HTTP 403",
+        headers={"x-ratelimit-remaining": "0", "x-ratelimit-reset": "1730000000"},
+        body=b"rate limit",
+    )
+    github = {**_github(), "releases_error": "HTTPError: 403"}
+    assert rd.verdict(_findings(github=github), [_hub_now(), github]) == "unknown"
+    assert hr.rate_limited(read) is True and hr.summary([read])["rate_limited"] == 1
+    assert read["rate_limit"]["x-ratelimit-remaining"] == "0"
 
 
 def test_records_of_an_earlier_commit_block_and_so_does_a_commit_with_no_record():
@@ -689,6 +705,68 @@ def test_the_publisher_sends_only_a_card_of_a_clean_head_and_passes_the_head_on(
     assert publish.main(argv) == 0
     assert [s["parent_commit"] for s in _sent(hub)] == [HEAD]
     assert "uploaded 1 files" in capsys.readouterr().out
+
+
+def test_hub_now_records_the_exact_listing_reads(monkeypatch):
+    rows = []
+    files = [{"type": "file", "path": "README.md", "oid": "b" * 40, "size": 3}]
+
+    def fake_get(url, headers=None, provenance=None):
+        assert provenance is rows
+        provenance.append(hr.row(url, status=200, body=b"{}"))
+        if "/tree/" in url:
+            return files
+        if url.endswith("/refs"):
+            return {
+                "tags": [{"name": "v1.0.0", "targetCommit": "a" * 40}],
+                "branches": [{"name": "main", "targetCommit": HEAD}],
+            }
+        return {"private": False, "sha": HEAD, "lastModified": "t"}
+
+    monkeypatch.setattr(rr, "_get_json", fake_get)
+    now = rd.hub_now("o/r", "v1.0.0", fake_get, provenance=rows)
+    assert now["head"] == HEAD and len(rows) == 4
+    assert [r["status"] for r in rows] == [200, 200, 200, 200]
+    assert rows[2]["url"].endswith("/tree/v1.0.0?recursive=1")
+    assert rows[3]["url"].endswith("/tree/main?recursive=1")
+    assert hr.reads_problems(rows) == [] and hr.summary(rows)["failed"] == 0
+
+
+def test_git_ls_remote_provenance_is_the_command_and_bytes_read():
+    rows = []
+    out = rr._ls_remote(str(ROOT), rows)
+    assert rows and rows[0]["transport"] == "git" and rows[0]["exit_code"] == 0
+    assert rows[0]["command"] == "git ls-remote --heads --tags"
+    assert rows[0]["stdout_sha256"] == hashlib.sha256(out.encode()).hexdigest()
+    assert hr.reads_problems(rows) == []
+
+
+def test_a_version_2_drift_record_holds_its_host_reads_to_their_shape(tmp_path):
+    if not RECORDS:
+        pytest.skip("no record under tests/fixtures/release")
+    d = json.loads(RECORDS[0].read_text())
+    read = hr.row(
+        "https://api.github.com/repos/caiotheodoro/lacuna",
+        status=200,
+        headers={"x-ratelimit-remaining": "59", "x-ratelimit-reset": "1730000000"},
+        body=b"{}",
+    )
+    d["schema"] = rd.SCHEMA
+    d["host_reads"] = [read]
+    d["host_read_summary"] = hr.summary([read])
+    out = tmp_path / "drift.json"
+    out.write_bytes(rm.manifest_bytes(d))
+    assert rd.record_problems(out) == []
+
+    edited = copy.deepcopy(d)
+    edited["host_reads"] = []
+    bad = tmp_path / "bad.json"
+    bad.write_bytes(rm.manifest_bytes(edited))
+    assert any("host_read_summary" in w for w in rd.record_problems(bad))
+    edited = copy.deepcopy(d)
+    edited["host_reads"][0]["url"] += "?sig=secret"
+    bad.write_bytes(rm.manifest_bytes(edited))
+    assert any("signed or unapproved query" in w for w in rd.record_problems(bad))
 
 
 # The committed record ------------------------------------------------------------------

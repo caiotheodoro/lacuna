@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
 
 import ci_runs as ci  # noqa: E402
+import host_read as hr  # noqa: E402
 import post_holder_record as ph  # noqa: E402
 import release_holder as rh  # noqa: E402
 import release_manifest as rm  # noqa: E402
@@ -548,3 +549,99 @@ def test_the_observations_this_tree_holds_check():
         folder = ph.read_folder(ROOT, "HEAD", commit)
         on_disk = sorted(p.name for p in (ROOT / rm.observation_prefix(commit)).glob("*"))
         assert on_disk == sorted(f"{run}.json" for run in folder)
+
+
+# Live evidence and host-read provenance -------------------------------------------------------
+
+
+def _live_scan(monkeypatch, fetch, tmp_path: Path | None = None):
+    """One stored observation and a stand-in host read, without git or the network."""
+    commit, holder = "c" * 40, "d" * 40
+    seen = _seen(holder, 50000000001)
+    outer = {"holder": holder, "observed": seen}
+    monkeypatch.setattr(ph, "folders", lambda repo: [commit])
+    monkeypatch.setattr(
+        ph, "read_folder", lambda repo, ref, c: {50000000001: (outer, ph.dump(outer))}
+    )
+    monkeypatch.setattr(ph.rh, "head_of", lambda repo: "e" * 40)
+    scan = ph.live_scan(Path("not a clone"), "token-not-written", fetch)
+    if tmp_path is not None:
+        out = tmp_path / "live.json"
+        out.write_bytes(rm.manifest_bytes(scan))
+        return scan, out
+    return scan
+
+
+def _ok_fetch(seen):
+    def fetch(run, token, repository, read_at=None, provenance=None):
+        assert token == "token-not-written" and read_at == seen["read_at"]
+        provenance.append(
+            hr.row("https://api.github.com/repos/o/r/actions/runs/1", status=200, body=b"{}")
+        )
+        return copy.deepcopy(seen)
+
+    return fetch
+
+
+def test_live_evidence_records_a_match_and_every_host_read(monkeypatch, tmp_path):
+    commit, holder = "c" * 40, "d" * 40
+    seen = _seen(holder, 50000000001)
+    scan, out = _live_scan(monkeypatch, _ok_fetch(seen), tmp_path)
+    row = scan["runs"][0]
+    assert scan["verdict"] == "match" and scan["compared"] == 1 and scan["unread"] == 0
+    assert row["release_commit"] == commit and row["record_sha256"]
+    assert row["reads"][0]["status"] == 200 and row["reads"][0]["body_sha256"]
+    assert scan["token_present"] is True and scan["token_written"] is False
+    assert ph.live_record_problems(out, Path("not a clone")) == []
+
+
+def test_live_evidence_distinguishes_a_mismatch(monkeypatch):
+    holder = "d" * 40
+    seen = _seen(holder, 50000000001)
+
+    def moved(run, token, repository, read_at=None, provenance=None):
+        provenance.append(hr.row("https://api.github.com/x", status=200, body=b"{}"))
+        now = copy.deepcopy(seen)
+        now["run"]["conclusion"] = "failure"
+        return now
+
+    scan = _live_scan(monkeypatch, moved)
+    assert scan["verdict"] == "mismatch" and scan["mismatches"] == 1
+    assert scan["runs"][0]["mismatched_keys"] == ["run"]
+    assert "another run" in ph.live_lines(scan)[0]
+
+
+def test_a_rate_limited_or_refused_live_read_is_unknown_not_a_mismatch(monkeypatch, tmp_path):
+    holder = "d" * 40
+    seen = _seen(holder, 50000000001)
+
+    def limited(run, token, repository, read_at=None, provenance=None):
+        provenance.append(
+            hr.row(
+                "https://api.github.com/x",
+                status=403,
+                outcome="http-error",
+                error="HTTP 403",
+                headers={"x-ratelimit-remaining": "0", "x-ratelimit-reset": "1730000000"},
+                body=b"rate limit",
+            )
+        )
+        return copy.deepcopy(seen)
+
+    scan, out = _live_scan(monkeypatch, limited, tmp_path)
+    row = scan["runs"][0]
+    assert scan["verdict"] == "unknown" and scan["compared"] == 0 and scan["unread"] == 1
+    assert row["rate_limited"] is True and "rate-limited" in row["detail"]
+    assert "not compared" in ph.live_lines(scan)[0]
+    assert ph.live_record_problems(out, Path("not a clone")) == []
+
+    # A signed query or an edited count is not evidence the check accepts.
+    edited = copy.deepcopy(scan)
+    edited["runs"][0]["reads"][0]["url"] += "?sig=secret"
+    bad = tmp_path / "bad.json"
+    bad.write_bytes(rm.manifest_bytes(edited))
+    assert any("signed or unapproved query" in w for w in ph.live_record_problems(bad))
+    edited = copy.deepcopy(scan)
+    edited["unread"] = 0
+    bad.write_bytes(rm.manifest_bytes(edited))
+    assert any("counts" in w for w in ph.live_record_problems(bad))

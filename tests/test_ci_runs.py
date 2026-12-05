@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import ci_runs as cr  # noqa: E402
+import host_read as hr  # noqa: E402
 
 GREEN = 46649753505
 RED = 46640853134
@@ -263,10 +264,17 @@ def test_the_token_goes_to_the_api_and_not_where_it_redirects(monkeypatch):
         def open(self, request, timeout):
             seen.append(("api", request.full_url, request.get_header("Authorization")))
             raise cr.urllib.error.HTTPError(
-                request.full_url, 302, "Found", {"Location": "https://elsewhere.example/blob"}, None
+                request.full_url,
+                302,
+                "Found",
+                {"Location": "https://elsewhere.example/blob?sig=secret"},
+                None,
             )
 
     class Body:
+        status = 200
+        headers = {}
+
         def __enter__(self):
             return self
 
@@ -282,11 +290,16 @@ def test_the_token_goes_to_the_api_and_not_where_it_redirects(monkeypatch):
 
     monkeypatch.setattr(cr.urllib.request, "build_opener", lambda *a: Opener())
     monkeypatch.setattr(cr.urllib.request, "urlopen", plain)
-    assert cr._get("https://api.github.com/x", "not-a-real-token") == b"zip"
+    reads = []
+    assert cr._get("https://api.github.com/x", "not-a-real-token", provenance=reads) == b"zip"
     assert seen == [
         ("api", "https://api.github.com/x", "Bearer not-a-real-token"),
-        ("blob", "https://elsewhere.example/blob", None),
+        ("blob", "https://elsewhere.example/blob?sig=secret", None),
     ]
+    assert len(reads) == 2 and reads[0]["outcome"] == "redirect"
+    assert reads[0]["location"] == "https://elsewhere.example/blob"
+    assert reads[1]["url"] == "https://elsewhere.example/blob"
+    assert "not-a-real-token" not in str(reads) and hr.reads_problems(reads) == []
 
 
 # ---------------------------------------------------------------- the prose
