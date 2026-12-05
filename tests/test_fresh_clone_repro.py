@@ -110,6 +110,21 @@ def test_the_environment_of_the_source_tree_is_not_handed_to_the_clone(monkeypat
     assert env["UV_PYTHON"] == "3.11" and "UV_PYTHON" not in fc.clean_env()
 
 
+def test_the_clone_environment_record_carries_the_optional_feature_probe(monkeypatch, tmp_path):
+    calls = []
+
+    def fake(cmd, cwd=None, env=None):
+        calls.append(cmd)
+        if any("optional_features.py" in part for part in cmd):
+            return '{"features":{"dataset":{"installed":false}}}'
+        return '{"python":"3.11.0","implementation":"CPython","numpy":"2.0.0"}'
+
+    monkeypatch.setattr(fc, "_first_line", fake)
+    got = fc.clone_python(tmp_path, {})
+    assert got["optional_features"]["features"]["dataset"]["installed"] is False
+    assert any(any("optional_features.py" in part for part in cmd) for cmd in calls)
+
+
 @needs_git
 def test_the_clone_has_the_committed_tree_and_nothing_else(repo, tmp_path):
     (repo / "built.pdf").write_text("ignored")

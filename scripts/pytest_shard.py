@@ -33,6 +33,11 @@ from pathlib import Path
 
 import pytest
 
+try:  # direct unit tests load this file by path, without scripts/ on sys.path
+    import optional_features
+except ImportError:  # pragma: no cover - the pytest processes CI starts do import it
+    optional_features = None
+
 REPORT_VERSION = 1
 
 
@@ -74,12 +79,25 @@ def _cpu() -> float:
 
 
 class ShardPlugin:
-    def __init__(self, index: int, count: int, report: Path | None, by: str = "position") -> None:
+    def __init__(
+        self,
+        index: int,
+        count: int,
+        report: Path | None,
+        by: str = "position",
+        root: Path | None = None,
+    ) -> None:
         self.index, self.count, self.report, self.by = index, count, report, by
         self.collected: list[str] = []
         self.selected: list[str] = []
         self.results: dict[str, dict] = {}
         self.collect_only = False
+        matrix = (root or Path.cwd()) / "tests" / "optional_feature_matrix.json"
+        self.optional_features = (
+            optional_features.probe(matrix)
+            if optional_features is not None
+            else {"matrix": "probe unavailable", "features": {}}
+        )
 
     @pytest.hookimpl(trylast=True)
     def pytest_collection_modifyitems(self, config, items) -> None:
@@ -129,6 +147,7 @@ class ShardPlugin:
             "finished": finished,
             "exitstatus": exitstatus,
             "collect_only": self.collect_only,
+            "optional_features": self.optional_features,
             "collected": self.collected,
             "selected": self.selected,
             "results": self.results,
@@ -160,6 +179,12 @@ def pytest_configure(config) -> None:
         raise pytest.UsageError(str(exc)) from None
     report = config.getoption("--shard-report")
     config.pluginmanager.register(
-        ShardPlugin(index, count, Path(report) if report else None, config.getoption("--shard-by")),
+        ShardPlugin(
+            index,
+            count,
+            Path(report) if report else None,
+            config.getoption("--shard-by"),
+            Path(str(config.rootpath)),
+        ),
         "lacuna-shard",
     )

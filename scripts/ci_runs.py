@@ -96,7 +96,7 @@ _GATE = re.compile(
 )
 _CLOSING = re.compile(
     r"^TEST SHARES: PASS \((\d+) passed, (\d+) skipped, all (\d+) collected, each run once, "
-    r"in (\d+) shares\)$"
+    r"in (\d+) shares(?:; optional features: [^;]+; skip causes: [^)]+)?\)$"
 )
 _SHARE_JOB = re.compile(r"^tests \(share (\d+)\)$")
 
@@ -197,6 +197,8 @@ def reduce_report(raw: bytes) -> dict:
         "report_bytes": len(raw),
         "report_sha256": hashlib.sha256(raw).hexdigest(),
     }
+    if isinstance(body.get("optional_features"), dict):
+        share["optional_features"] = body["optional_features"]
     for nodeid, row in results.items():
         if nodeid.endswith("::test_every_dataset_mutation_test_runs_once_and_passes_in_shares"):
             share["mutation_gate"] = {
@@ -465,7 +467,7 @@ def record_problems(run_id: int, record: dict) -> list[str]:
     ]
     line = closing[0] if closing else None
     if line and _CLOSING.match(line):
-        said = tuple(int(n) for n in _CLOSING.match(line).groups())
+        said = tuple(int(n) for n in _CLOSING.match(line).groups()[:4])
         t = record.get("totals") or {}
         mine = (t.get("passed"), t.get("skipped"), t.get("collected"), t.get("shares"))
         if said != mine:
@@ -676,6 +678,31 @@ def prose_problems(root: Path = ROOT, known: dict[int, dict] | None = None) -> l
 # ---------------------------------------------------------------- the page
 
 
+def feature_cell(record: dict) -> str:
+    """The optional-feature state of a record's shares, or that none was kept."""
+    rows = []
+    for share in record.get("shares") or []:
+        state = share.get("optional_features")
+        if not isinstance(state, dict):
+            return "not recorded"
+        rows.append((share.get("index"), _feature_word(state)))
+    if not rows:
+        return "not recorded"
+    if all(word == rows[0][1] for _, word in rows):
+        return rows[0][1]
+    return "; ".join(f"share {i}: {word}" for i, word in rows)
+
+
+def _feature_word(state: dict) -> str:
+    features = state.get("features") or {}
+    if not features:
+        return "no matrix"
+    return ", ".join(
+        f"{name} {'present' if row.get('installed') else 'missing'}"
+        for name, row in sorted(features.items())
+    )
+
+
 def page(records: dict[int, dict]) -> str:
     """docs/CI-RUNS.md, every figure of it from the records."""
     rows = [
@@ -690,10 +717,16 @@ def page(records: dict[int, dict]) -> str:
         "by a script that is not in the tree; `--check` holds it to these records wherever "
         "both speak.",
         "",
+        "The passed and skipped columns are raw counts of the environment each share had, "
+        "not a currency to compare bare across clones. `tests/optional_feature_matrix.json` "
+        "is the machine-readable matrix of which skips move with an optional dependency "
+        "group; records whose shares carry `optional_features` have that state in the last "
+        "column, and `not recorded` means the report predates D274.",
+        "",
         "| run | commit | branch | started (UTC) | conclusion | share jobs, wall s | "
-        "pytest, s | tests, s (sum) | first start to last end, s | passed | skipped | "
-        "failed | collected |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "pytest, s | tests, s (sum) | first start to last end, s | passed (raw) | "
+        "skipped (raw) | failed | collected | optional features |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     ordered = sorted(records.items(), key=lambda kv: (kv[1]["run"]["started"], kv[0]))
     for run_id, rec in ordered:
@@ -705,7 +738,8 @@ def page(records: dict[int, dict]) -> str:
             f"{', '.join(str(j.get('pytest_wall_s', 'no line')) for j in share_jobs)} | "
             f"{t.get('wall_s_in_tests_all_shares')} | "
             f"{t['wall_s_first_job_start_to_last_job_end']} | {t.get('passed')} | "
-            f"{t.get('skipped')} | {t.get('failed')} | {t.get('collected')} |"
+            f"{t.get('skipped')} | {t.get('failed')} | {t.get('collected')} | "
+            f"{feature_cell(rec)} |"
         )
     for run_id, rec in ordered:
         run = rec["run"]

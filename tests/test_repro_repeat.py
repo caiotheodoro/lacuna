@@ -134,6 +134,35 @@ def test_a_condition_that_differs_is_not_a_disagreement():
     assert "condition differs (not a disagreement): quiet at the start" in "\n".join(rr.lines(r))
 
 
+def test_a_pass_count_difference_is_read_beside_the_feature_states_never_bare():
+    first, second = _report(), _report(20.0)
+    second["steps"][1]["output_tail"][1] = "31 passed, 1 skipped in 20s"
+    missing = {
+        "features": {
+            "dataset": {"installed": False, "tests": ["d"]},
+            "paper": {"installed": False, "tests": ["p"]},
+        }
+    }
+    present = {
+        "features": {
+            "dataset": {"installed": True, "tests": ["d"]},
+            "paper": {"installed": False, "tests": ["p"]},
+        }
+    }
+    first["environment"]["optional_features"] = missing
+    second["environment"]["optional_features"] = present
+    r = rr.compare([("a.json", first), ("b.json", second)])
+    assert r["verdict"] == "differ"  # the raw count did differ; it is not hidden
+    pair = r["pass_counts"]["pairs"][0]
+    assert pair["assessment"] == "consistent-in-size with the matrix, not proof"
+    assert pair["passed_delta"] == -1 and pair["package_test_shift"] == -1
+    text = "\n".join(rr.lines(r))
+    assert "pass count (raw, never bare)" in text and "optional features" in text
+    del first["environment"]["optional_features"]
+    pair = rr.compare([("a.json", first), ("b.json", second)])["pass_counts"]["pairs"][0]
+    assert pair["assessment"] == "not told: an optional-feature reading is absent"
+
+
 def test_a_copy_is_one_attempt_whatever_its_name_or_spacing():
     one = _report()
     again = json.loads(json.dumps(one, indent=4))

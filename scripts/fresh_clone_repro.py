@@ -32,7 +32,8 @@ A step whose tool is not on this machine (tectonic for `paper`, pdftotext for
 exit status 1. `reproduced` needs every requested step to pass, and its `scope` says
 which steps those were.
 
-The report (`--report`) records the commit, the machine, the versions of the tools and
+The report (`--report`) records the commit, the machine, the versions of the tools, the
+clone environment's optional-feature state (`tests/optional_feature_matrix.json`) and
 each step's command, exit status and wall-clock seconds. The seconds are how long the
 command ran on that machine, not effort. Nothing is written under the source tree
 unless `--report` points there.
@@ -553,7 +554,7 @@ def tool_versions() -> dict[str, str | None]:
 
 
 def clone_python(clone: Path, env: dict[str, str]) -> dict | None:
-    """The interpreter and numpy the clone's environment got, asked of that environment."""
+    """The interpreter, numpy and optional features of the clone's environment."""
     code = (
         "import json, platform, numpy; "
         "print(json.dumps({'python': platform.python_version(), "
@@ -561,9 +562,20 @@ def clone_python(clone: Path, env: dict[str, str]) -> dict | None:
     )
     line = _first_line(["uv", "run", "--no-sync", "python", "-c", code], cwd=clone, env=env)
     try:
-        return json.loads(line) if line else None
+        out = json.loads(line) if line else None
     except json.JSONDecodeError:
         return None
+    probe = _first_line(
+        ["uv", "run", "--no-sync", "python", "scripts/optional_features.py", "--probe"],
+        cwd=clone,
+        env=env,
+    )
+    if isinstance(out, dict):
+        try:
+            out["optional_features"] = json.loads(probe) if probe else None
+        except json.JSONDecodeError:
+            out["optional_features"] = None
+    return out
 
 
 def run_step(

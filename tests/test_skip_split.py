@@ -1,30 +1,11 @@
-"""Why each test that a clean clone skips is skipped, read from the record and the source.
+"""Why each test a clean validation run skips is skipped (D211; matrix machine-readable D274).
 
-Post hoc; D211. The wave-8 integration reported `make test` with two fewer skips than a
-fresh clone and the hosted run of the same commit gave, the total being the same, and
-neither figure came with a reason (the verifier's report of that wave, nonblocking 1).
-pytest prints no reason under `-q`, and the recipe of `make test` is held as it is.
-
-The hosted run's record names every test its shares skipped
-(`tests/fixtures/ci/runs/<id>.json`). This file gives each of them one of five causes
-and checks the cause against the test's own source, so that a skip nobody can explain
-fails here, and so that the question "which skips go away in another working copy" has
-an answer that is a function of the record:
-
-    package   an optional package is not installed (a dependency group of pyproject.toml)
-    target    the test belongs to a `make` target that sets a variable; `make test` does not
-    asset     the test reads files that are not in the repository (a release asset)
-    built     the test reads the built paper, which is not committed
-    record    the test reads a record that this tree does not hold
-
-Only `package` depends on which groups were installed, and `built` and `asset` on what
-else lies in the working copy. None is a test of `make test` that a clean clone could
-run and does not.
-
-Not shown here: which two tests ran in the integration's working copy. That copy and
-its log are not committed. What is shown is that the count of `package` skips is the
-difference that was reported, which is one arrangement that gives it and not a finding
-that it was the one.
+pytest prints no reason under `-q`. The hosted run's record names every test its shares
+skipped, and `tests/optional_feature_matrix.json` gives each one a cause checked here
+against the test's own source: `package` (an optional dependency group is absent),
+`target` (a make target's variable), `asset` (a release asset), `built` (the uncommitted
+paper), or `record` (a record this tree does not hold). Only `package` moves with the
+groups installed, so a bare passed count is not a cross-clone comparison.
 """
 
 from __future__ import annotations
@@ -32,149 +13,19 @@ from __future__ import annotations
 import ast
 import json
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import optional_features as features  # noqa: E402
+
 RUNS = ROOT / "tests" / "fixtures" / "ci" / "runs"
-
-# cause, what the test's own source (decorators included) must hold, and for a package
-# the dependency group of pyproject.toml that installs it.
-BY_FILE: dict[str, dict[str, tuple[str, str, str | None]]] = {
-    "tests/test_clean_sidecars.py": {
-        "test_every_sealed_run_folder_is_the_sealed_one_with_no_file_left_out": (
-            "asset",
-            "@raw_runs",
-            None,
-        ),
-        "test_the_raw_runs_hold_no_sidecar": (
-            "asset",
-            "@raw_runs",
-            None,
-        ),
-    },
-    "tests/test_dataset.py": {
-        "test_load_check_leaves_this_process_online": (
-            "package",
-            'importorskip("datasets")',
-            "dataset",
-        ),
-    },
-    "tests/test_dist.py": {
-        "test_the_installed_command_lints_and_estimates_and_refuses_one_recorder": (
-            "target",
-            "@building",
-            None,
-        ),
-        "test_the_installed_package_imports_without_httpx_or_any_extra": (
-            "target",
-            "@building",
-            None,
-        ),
-        "test_the_sdist_holds_the_source_and_the_guide_and_no_study": (
-            "target",
-            "@building",
-            None,
-        ),
-        "test_the_wheel_holds_the_package_and_nothing_else": (
-            "target",
-            "@building",
-            None,
-        ),
-    },
-    "tests/test_hygiene.py": {
-        "test_a_sidecar_beside_the_source_reaches_neither_the_wheel_nor_the_sdist": (
-            "target",
-            "@building",
-            None,
-        ),
-    },
-    "tests/test_paper.py": {
-        "test_paper_is_finished": (
-            "target",
-            'os.environ.get("PAPER_FINAL") != "1"',
-            None,
-        ),
-        "test_the_built_paper_has_no_overfull_box_and_its_appendices_can_be_reached": (
-            "built",
-            "_not_there",
-            None,
-        ),
-        "test_the_built_paper_is_the_one_the_manifest_records": (
-            "built",
-            "_not_there",
-            None,
-        ),
-        "test_the_built_paper_prints_the_figures_the_source_has": (
-            "built",
-            "_built_text()",
-            None,
-        ),
-        "test_the_failure_map_draws_its_rows": (
-            "package",
-            'importorskip("matplotlib")',
-            "paper",
-        ),
-    },
-    "tests/test_release_manifest.py": {
-        "test_the_committed_manifest_is_what_its_commit_builds": (
-            "target",
-            "@rebuilding",
-            None,
-        ),
-    },
-    "tests/test_repro_record.py": {
-        "test_the_sim_record_is_about_the_committed_sweep_and_is_consistent": (
-            "record",
-            "_load(",
-            None,
-        ),
-    },
-    "tests/test_study5_posthoc3.py": {
-        "test_the_artifact_is_what_the_script_writes": (
-            "asset",
-            "the raw runs are a release asset",
-            None,
-        ),
-    },
-    "tests/test_study5_posthoc4.py": {
-        "test_the_artifact_is_what_the_script_writes": (
-            "asset",
-            "the raw runs are a release asset",
-            None,
-        ),
-    },
-    "tests/test_study5_recompute.py": {
-        "test_the_artifact_is_what_the_script_writes_from_the_archive": (
-            "target",
-            "skipif(not RAW",
-            None,
-        ),
-    },
-    "tests/test_zenodo_and_bib.py": {
-        "test_the_built_paper_has_no_box_far_over_the_margin": (
-            "built",
-            "_not_there",
-            None,
-        ),
-        "test_the_built_paper_has_no_unresolved_citation": (
-            "built",
-            "_not_there",
-            None,
-        ),
-    },
-}
-CAUSES = {f"{file}::{name}": why for file, tests in BY_FILE.items() for name, why in tests.items()}
-
-# What a marker or helper named above must itself say, in the same file.
-BEHIND = {
-    "@raw_runs": "the raw runs are a release asset",
-    "@building": 'os.environ.get("LACUNA_DIST_CHECK") != "1"',
-    "@rebuilding": 'os.environ.get("LACUNA_RELEASE_CHECK") != "1"',
-    "_not_there": 'if os.environ.get("PAPER_FINAL") == "1":',
-    "_built_text()": '_not_there("paper/lacuna-v1.pdf is not built, or pdftotext is not',
-    "_load(": 'pytest.skip(f"no {name} on record")',
-    "skipif(not RAW": 'RAW = os.environ.get("LACUNA_STUDY5_RAW_RUNS")',
-}
+MATRIX = features.load_matrix()
+ROWS = features.rows(MATRIX)
+CAUSES = {r["id"]: (r["cause"], r["needle"], r["group"]) for r in ROWS}
+BEHIND = MATRIX["markers"]
 
 
 def _records() -> list[dict]:
@@ -219,6 +70,21 @@ def split(record: dict, installed_groups: set[str]) -> dict[str, int]:
     return {"passed": passed + len(run_too), "skipped": len(skipped) - len(run_too)}
 
 
+def test_the_matrix_is_machine_readable_and_internally_consistent():
+    assert MATRIX["schema"] == features.SCHEMA
+    assert MATRIX["test_fields"] == ["id", "cause", "needle", "group"]
+    ids = [r["id"] for r in ROWS]
+    assert len(ids) == len(set(ids)) and ids == sorted(ids)
+    assert {r["cause"] for r in ROWS} <= set(MATRIX["causes"])
+    groups = set(MATRIX["optional_features"])
+    for row in ROWS:
+        assert (row["group"] in groups) is (row["cause"] == "package")
+    for name, feature in MATRIX["optional_features"].items():
+        assert feature["group"] == name and feature["packages"]
+        assert any(r["group"] == name for r in ROWS), name
+    assert set(BEHIND) <= {r["needle"] for r in ROWS}
+
+
 def test_every_skip_of_the_newest_green_run_has_a_cause_its_source_shows():
     record = _newest_green()
     skipped = sorted(_plain(t) for s in record["shares"] for t in s["skipped"])
@@ -243,6 +109,7 @@ def test_a_package_skip_names_a_group_that_installs_the_package():
         assert f'"{package}' in line.group(1), f"{group} does not install {package}"
         dev = re.search(r"^dev = \[(.*?)^\]", project, re.M | re.S)
         assert dev and f'"{package}' not in dev.group(1), f"{package} is in the dev group now"
+        assert package in MATRIX["optional_features"][group]["packages"]
 
 
 def test_the_split_moves_by_the_package_skips_and_by_nothing_else_here():

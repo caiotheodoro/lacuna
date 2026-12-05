@@ -63,6 +63,7 @@ def _reports(collected: list[str], count: int) -> list[dict]:
             "finished": True,
             "exitstatus": 0,
             "collect_only": False,
+            "optional_features": {"matrix": "test fixture", "features": {}},
             "collected": list(collected),
             "selected": shard.share_by_file(collected, i, count),
             "results": {
@@ -129,6 +130,18 @@ def test_a_skipped_test_is_listed_and_is_not_a_refusal_unless_it_must_pass(tmp_p
     # The same skip on a test that runs other tests is a refusal.
     problems, _ = shares.check(folder, 4, IDS, (IDS[3],))
     assert problems == [f"{IDS[3]}: skipped, and it must pass"]
+
+
+def test_the_skip_context_is_the_matrixs_causes_not_a_bare_count():
+    got = shares.skip_context(
+        [
+            "tests/test_dataset.py::test_load_check_leaves_this_process_online",
+            "tests/test_dist.py::test_the_wheel_holds_the_package_and_nothing_else",
+            "tests/t.py::test_else",
+        ]
+    )
+    assert (got["package"], got["fixed"], got["unknown"]) == (1, 1, 1)
+    assert got["word"] == "package 1, fixed 1, unknown 1"
 
 
 def _lose_a_report(reports):
@@ -230,6 +243,10 @@ def _empty_results(reports):
         rep["results"], rep["selected"] = {}, []
 
 
+def _drop_the_feature_reading(reports):
+    del reports[0]["optional_features"]
+
+
 @pytest.mark.parametrize(
     "spoil",
     [
@@ -255,6 +272,7 @@ def _empty_results(reports):
         _collect_only,
         _skip_the_gate,
         _empty_results,
+        _drop_the_feature_reading,
     ],
     ids=lambda f: f.__name__.lstrip("_"),
 )
@@ -350,8 +368,9 @@ def test_real_shares_of_a_small_green_file_pass(project):
     # Share 0 has the first file and the fourth, whole; the others one file each.
     assert [row["tests"] for row in found["per_share"]] == [9, 2, 2]
     assert [row["exit"] for row in found["per_share"]] == [0, 0, 0]
-    ran = json.loads((folder / "share-0.json").read_text())["results"]
-    assert list(ran) == more[:2] + small
+    report = json.loads((folder / "share-0.json").read_text())
+    assert list(report["results"]) == more[:2] + small
+    assert report["optional_features"] == {"matrix": "absent", "features": {}}
 
 
 def test_a_share_that_never_ran_is_refused(project):
@@ -430,8 +449,13 @@ def test_main_exits_1_on_an_empty_folder_and_2_on_a_count_out_of_range(
     folder = _write(tmp_path / "g", _reports(IDS, 4))
     out = tmp_path / "summary.json"
     assert shares.main(["--check", str(folder), "--shares", "4", "--summary", str(out)]) == 0
-    assert "TEST SHARES: PASS (11 passed, 0 skipped, all 11 collected" in capsys.readouterr().out
-    assert json.loads(out.read_text())["problems"] == []
+    last = capsys.readouterr().out
+    assert "TEST SHARES: PASS (11 passed, 0 skipped, all 11 collected" in last
+    assert "optional features: not recorded; skip causes: none" in last
+    written = json.loads(out.read_text())
+    assert written["problems"] == []
+    assert written["skip_causes"]["word"] == "none"
+    assert written["optional_features"]["per_share"][0]["state"]["features"] == {}
     # A collection that failed is a failure whatever the reports say.
     monkeypatch.setattr(shares, "collect", lambda: ([], "collection failed (pytest exited 2): x"))
     assert shares.main(["--check", str(folder), "--shares", "4"]) == 1

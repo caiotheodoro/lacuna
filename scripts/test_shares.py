@@ -33,6 +33,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import optional_features  # noqa: E402
 from publish_dataset import SHARDS_MAX, shard_problems  # noqa: E402
 from pytest_shard import share_by_file  # noqa: E402
 
@@ -120,6 +121,55 @@ def must_pass_problems(reports: list[dict | None], must_pass: tuple[str, ...]) -
     return out
 
 
+def feature_problems(reports: list[dict | None]) -> list[str]:
+    """Why a share's report does not say which optional features it had."""
+    out = []
+    for i, rep in enumerate(reports):
+        if rep is None:
+            continue
+        state = rep.get("optional_features")
+        if not isinstance(state, dict) or not isinstance(state.get("features"), dict):
+            out.append(f"share {i}/{len(reports)}: no reading of the optional features")
+    return out
+
+
+def feature_summary(reports: list[dict | None]) -> dict:
+    """The optional-feature reading of each share, for the summary and the last line."""
+    rows = []
+    for i, rep in enumerate(reports):
+        state = (rep or {}).get("optional_features")
+        rows.append(
+            {
+                "index": i,
+                "state": state if isinstance(state, dict) else None,
+                "word": optional_features.feature_word(state, "not recorded"),
+            }
+        )
+    words = [r["word"] for r in rows]
+    return {
+        "per_share": rows,
+        "word": words[0]
+        if words and all(w == words[0] for w in words)
+        else "; ".join(f"share {r['index']}: {r['word']}" for r in rows),
+    }
+
+
+def skip_context(skipped: list[str]) -> dict:
+    """The matrix's causes of the skips, as counts and by test."""
+    causes = optional_features.skip_causes(skipped)
+    package = len(causes.get("package", []))
+    unknown = len(causes.get("unknown", []))
+    return {
+        "by_test": causes,
+        "package": package,
+        "fixed": len(skipped) - package - unknown,
+        "unknown": unknown,
+        "word": "none"
+        if not skipped
+        else f"package {package}, fixed {len(skipped) - package - unknown}, unknown {unknown}",
+    }
+
+
 def check(
     folder: Path, count: int, collected: list[str], must_pass: tuple[str, ...] | None = None
 ) -> tuple[list[str], dict]:
@@ -128,14 +178,18 @@ def check(
     reports, problems = read_reports(folder, count)
     problems += shard_problems(collected, reports, exit_codes(reports), split=share_by_file)
     problems += must_pass_problems(reports, MUST_PASS if must_pass is None else must_pass)
+    problems += feature_problems(reports)
     results = {k: v for rep in reports if rep for k, v in (rep.get("results") or {}).items()}
     outcomes = [row.get("outcome") for row in results.values()]
+    skipped = sorted(k for k, row in results.items() if row.get("outcome") == "skipped")
     found = {
         "shares": count,
         "collected": len(collected),
         "with_an_outcome": len(results),
         "passed": outcomes.count("passed"),
-        "skipped": sorted(k for k, row in results.items() if row.get("outcome") == "skipped"),
+        "skipped": skipped,
+        "skip_causes": skip_context(skipped),
+        "optional_features": feature_summary(reports),
         "not_passed_or_skipped": sorted(
             k for k, row in results.items() if row.get("outcome") not in ("passed", "skipped")
         ),
@@ -177,8 +231,13 @@ def main(argv: list[str] | None = None) -> int:
             f"share {row['index']}/{args.shares}: {row['tests']} tests, exit {row['exit']}, "
             f"{row['wall_s']:.0f} s in tests ({row['cpu_s']:.0f} s of processor)"
         )
+    cause_of = {
+        test_id: cause
+        for cause, test_ids in found["skip_causes"]["by_test"].items()
+        for test_id in test_ids
+    }
     for nodeid in found["skipped"]:
-        print(f"skipped: {nodeid}")
+        print(f"skipped: {nodeid} ({cause_of.get(nodeid, 'unknown')})")
     if problems:
         for line in problems:
             print(f"test-shares: {line}", file=sys.stderr)
@@ -186,7 +245,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     print(
         f"TEST SHARES: PASS ({found['passed']} passed, {len(found['skipped'])} skipped, all "
-        f"{found['collected']} collected, each run once, in {args.shares} shares)"
+        f"{found['collected']} collected, each run once, in {args.shares} shares; "
+        f"optional features: {found['optional_features']['word']}; "
+        f"skip causes: {found['skip_causes']['word']})"
     )
     return 0
 

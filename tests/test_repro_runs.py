@@ -87,6 +87,13 @@ def test_the_test_cell_is_the_count_pytest_printed_and_never_a_bare_pass():
     assert rr._tests(_report(steps=[_test_step(["Killed"], "failed")])) == "failed, no count kept"
     assert rr._tests(_report(steps=[_test_step(None, "unavailable")])) == "not run"
     assert rr._tests(_report()) == "not run"
+    report = _report(steps=[_test_step(tail)])
+    report["environment"]["optional_features"] = {
+        "features": {"dataset": {"installed": False}, "paper": {"installed": True}}
+    }
+    assert rr._tests(report) == (
+        "1091 passed, 18 skipped; features: dataset missing, paper present"
+    )
 
 
 def test_the_committed_test_cell_is_in_the_report_it_is_read_from():

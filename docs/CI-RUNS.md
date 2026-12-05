@@ -2,21 +2,23 @@
 
 Written by `scripts/ci_runs.py --report` from the records under `tests/fixtures/ci/runs/`, one file per run; `--check` fails if this page is not what they give. Not edited by hand. Each record was read once from GitHub's API, the jobs' logs and the reports the shares uploaded, and says when. A time is of one run on machines this repository does not control, and is not effort. `tests/fixtures/ci/shares_runs.json` is an older file of the first two runs, made by a script that is not in the tree; `--check` holds it to these records wherever both speak.
 
-| run | commit | branch | started (UTC) | conclusion | share jobs, wall s | pytest, s | tests, s (sum) | first start to last end, s | passed | skipped | failed | collected |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 46630516146 | `2dfc2ca` | `hillclimb/w6/lacuna-ci-runtime-deep-optimization` | 2026-12-01T10:50:07Z | failure | 672, 1055, 358, 555 | 658.41, 1041.22, 342.05, 541.79 | 2558.7 | 1076 | 1822 | 20 | 4 | 1846 |
-| 46635011823 | `963f2ba` | `hillclimb/w6/lacuna-ci-runtime-deep-optimization` | 2026-12-01T11:17:34Z | failure | 387, 291, 435, 156 | 369.46, 280.8, 424.56, 143.93 | 1185.9 | 459 | 1828 | 20 | 5 | 1853 |
-| 46640853134 | `613a562` | `hillclimb/w6-integrated-lacuna` | 2026-12-01T11:53:55Z | failure | 295, 387, 324, 470 | 284.1, 374.95, 314.4, 458.41 | 1410.4 | 495 | 1945 | 20 | 3 | 1968 |
-| 46647756538 | `5ab91b2` | `hillclimb/w6-integrated-lacuna` | 2026-12-01T12:36:09Z | failure | 384, 395, 447, 316 | 369.67, 379.62, 434.28, 306.14 | 1451.5 | 468 | 1958 | 20 | 2 | 1980 |
-| 46649753505 | `7e63ea4` | `hillclimb/w6-integrated-lacuna` | 2026-12-01T12:48:05Z | success | 379, 301, 351, 321 | 367.35, 286.23, 339.9, 306.63 | 1277.4 | 410 | 1960 | 20 | 0 | 1980 |
-| 46811868271 | `aeb9860` | `hillclimb/w7/lacuna-kernel-envelope-second-machine` | 2026-12-02T04:43:10Z | failure |  |  | None | 177 | None | None | None | None |
-| 46812348174 | `1f2e5e0` | `hillclimb/w7/lacuna-kernel-envelope-second-machine` | 2026-12-02T04:47:10Z | success |  |  | None | 201 | None | None | None | None |
-| 46813050769 | `fb3c5d4` | `hillclimb/w7/lacuna-kernel-envelope-second-machine` | 2026-12-02T04:53:06Z | success |  |  | None | 196 | None | None | None | None |
-| 46823267696 | `9328b77` | `hillclimb/w7-integrated-lacuna` | 2026-12-02T06:15:43Z | failure | 428, 223, 471, 273 | 413.94, 208.71, 457.06, 262.18 | 1319.6 | 490 | 2116 | 20 | 2 | 2138 |
-| 46824139436 | `f00de30` | `hillclimb/w7-integrated-lacuna` | 2026-12-02T06:22:34Z | failure | 423, 156, 480, 241 | 411.93, 136.46, 464.5, 232.55 | 1219.7 | 499 | 2119 | 20 | 2 | 2141 |
-| 46851635938 | `2e8523e` | `hillclimb/w8-integrated-lacuna` | 2026-12-02T09:30:14Z | success | 253, 509, 133, 437 | 241.07, 495.43, 122.2, 422.93 | 1255.0 | 530 | 2334 | 20 | 0 | 2354 |
-| 46920403750 | `a729ad9` | `hillclimb/w9-integrated-lacuna` | 2026-12-02T15:54:54Z | success | 177, 592, 392, 536 | 163.42, 576.36, 376.53, 522.59 | 1608.5 | 614 | 2503 | 20 | 0 | 2523 |
-| 46983970661 | `7675755` | `hillclimb/w10-integrated-lacuna` | 2026-12-02T22:20:33Z | success | 407, 197, 841, 204 | 394.52, 184.31, 828.84, 188.83 | 1570.5 | 862 | 2689 | 20 | 0 | 2709 |
+The passed and skipped columns are raw counts of the environment each share had, not a currency to compare bare across clones. `tests/optional_feature_matrix.json` is the machine-readable matrix of which skips move with an optional dependency group; records whose shares carry `optional_features` have that state in the last column, and `not recorded` means the report predates D274.
+
+| run | commit | branch | started (UTC) | conclusion | share jobs, wall s | pytest, s | tests, s (sum) | first start to last end, s | passed (raw) | skipped (raw) | failed | collected | optional features |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 46630516146 | `2dfc2ca` | `hillclimb/w6/lacuna-ci-runtime-deep-optimization` | 2026-12-01T10:50:07Z | failure | 672, 1055, 358, 555 | 658.41, 1041.22, 342.05, 541.79 | 2558.7 | 1076 | 1822 | 20 | 4 | 1846 | not recorded |
+| 46635011823 | `963f2ba` | `hillclimb/w6/lacuna-ci-runtime-deep-optimization` | 2026-12-01T11:17:34Z | failure | 387, 291, 435, 156 | 369.46, 280.8, 424.56, 143.93 | 1185.9 | 459 | 1828 | 20 | 5 | 1853 | not recorded |
+| 46640853134 | `613a562` | `hillclimb/w6-integrated-lacuna` | 2026-12-01T11:53:55Z | failure | 295, 387, 324, 470 | 284.1, 374.95, 314.4, 458.41 | 1410.4 | 495 | 1945 | 20 | 3 | 1968 | not recorded |
+| 46647756538 | `5ab91b2` | `hillclimb/w6-integrated-lacuna` | 2026-12-01T12:36:09Z | failure | 384, 395, 447, 316 | 369.67, 379.62, 434.28, 306.14 | 1451.5 | 468 | 1958 | 20 | 2 | 1980 | not recorded |
+| 46649753505 | `7e63ea4` | `hillclimb/w6-integrated-lacuna` | 2026-12-01T12:48:05Z | success | 379, 301, 351, 321 | 367.35, 286.23, 339.9, 306.63 | 1277.4 | 410 | 1960 | 20 | 0 | 1980 | not recorded |
+| 46811868271 | `aeb9860` | `hillclimb/w7/lacuna-kernel-envelope-second-machine` | 2026-12-02T04:43:10Z | failure |  |  | None | 177 | None | None | None | None | not recorded |
+| 46812348174 | `1f2e5e0` | `hillclimb/w7/lacuna-kernel-envelope-second-machine` | 2026-12-02T04:47:10Z | success |  |  | None | 201 | None | None | None | None | not recorded |
+| 46813050769 | `fb3c5d4` | `hillclimb/w7/lacuna-kernel-envelope-second-machine` | 2026-12-02T04:53:06Z | success |  |  | None | 196 | None | None | None | None | not recorded |
+| 46823267696 | `9328b77` | `hillclimb/w7-integrated-lacuna` | 2026-12-02T06:15:43Z | failure | 428, 223, 471, 273 | 413.94, 208.71, 457.06, 262.18 | 1319.6 | 490 | 2116 | 20 | 2 | 2138 | not recorded |
+| 46824139436 | `f00de30` | `hillclimb/w7-integrated-lacuna` | 2026-12-02T06:22:34Z | failure | 423, 156, 480, 241 | 411.93, 136.46, 464.5, 232.55 | 1219.7 | 499 | 2119 | 20 | 2 | 2141 | not recorded |
+| 46851635938 | `2e8523e` | `hillclimb/w8-integrated-lacuna` | 2026-12-02T09:30:14Z | success | 253, 509, 133, 437 | 241.07, 495.43, 122.2, 422.93 | 1255.0 | 530 | 2334 | 20 | 0 | 2354 | not recorded |
+| 46920403750 | `a729ad9` | `hillclimb/w9-integrated-lacuna` | 2026-12-02T15:54:54Z | success | 177, 592, 392, 536 | 163.42, 576.36, 376.53, 522.59 | 1608.5 | 614 | 2503 | 20 | 0 | 2523 | not recorded |
+| 46983970661 | `7675755` | `hillclimb/w10-integrated-lacuna` | 2026-12-02T22:20:33Z | success | 407, 197, 841, 204 | 394.52, 184.31, 828.84, 188.83 | 1570.5 | 862 | 2689 | 20 | 0 | 2709 | not recorded |
 
 ## Run 46630516146
 

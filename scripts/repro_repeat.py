@@ -104,6 +104,8 @@ import time
 from calendar import timegm
 from pathlib import Path
 
+import optional_features
+
 SCHEMA = "lacuna-repro-repeat/1"
 DECISION = "D253"
 TREE_DECISION = "D261"
@@ -139,6 +141,79 @@ def counted(step: dict) -> str | None:
         if "passed" in found or "failed" in found:
             return ", ".join(f"{found[w]} {w}" for w in COUNTED if w in found)
     return None
+
+
+def count_values(text: str | None) -> dict[str, int]:
+    """A counted string as numbers; empty where the report kept none."""
+    return {word: int(n) for n, word in re.findall(r"(\d+) ([a-z]+)", text or "")}
+
+
+def feature_count(state: dict | None, installed: bool) -> int | None:
+    """How many matrix tests a report's probe says this state runs or skips."""
+    if not isinstance(state, dict) or not isinstance(state.get("features"), dict):
+        return None
+    return sum(
+        len(row.get("tests") or [])
+        for row in state["features"].values()
+        if row.get("installed") is installed
+    )
+
+
+def pass_count_context(found: list[tuple[str, dict]]) -> dict:
+    """Raw test counts beside the optional-feature readings, with pair assessments.
+
+    `consistent-in-size` is not an explanation and not proof: it says only that the
+    difference in passed counts is exactly the number of package-caused tests the two
+    probes say did not run in one environment and did run in the other.
+    """
+    rows = {}
+    for name, body in found:
+        test = _step(body, "test") or {}
+        text = counted(test)
+        counts = count_values(text)
+        state = (body.get("environment") or {}).get("optional_features")
+        rows[name] = {
+            "counted": text,
+            "counts": counts,
+            "total": sum(counts.values()) if counts else None,
+            "optional_features": optional_features.feature_word(state),
+            "feature_reading": isinstance(state, dict),
+            "package_tests_present": feature_count(state, True),
+            "package_tests_missing": feature_count(state, False),
+        }
+    pairs = []
+    names = list(rows)
+    for i, a in enumerate(names):
+        for b in names[i + 1 :]:
+            one, other = rows[a], rows[b]
+            delta = one["counts"].get("passed", 0) - other["counts"].get("passed", 0)
+            pair = {"reports": [a, b], "passed_delta": delta}
+            if one["counted"] == other["counted"]:
+                pair["assessment"] = "same raw count"
+            elif not (
+                one["feature_reading"]
+                and other["feature_reading"]
+                and one["package_tests_present"] is not None
+                and other["package_tests_present"] is not None
+            ):
+                pair["assessment"] = "not told: an optional-feature reading is absent"
+            elif one["optional_features"] == other["optional_features"]:
+                pair["assessment"] = "not a difference the feature states predict"
+            else:
+                shift = one["package_tests_present"] - other["package_tests_present"]
+                pair["package_test_shift"] = shift
+                pair["assessment"] = (
+                    "consistent-in-size with the matrix, not proof"
+                    if delta == shift and one["total"] == other["total"]
+                    else "not the difference the matrix gives"
+                )
+            pairs.append(pair)
+    return {
+        "about": "Counts pytest printed are raw counts of each environment. Compare them "
+        "with the optional-feature readings beside them, never bare.",
+        "reports": rows,
+        "pairs": pairs,
+    }
 
 
 def mutations(step: dict) -> str | None:
@@ -182,10 +257,15 @@ def conditions(body: dict) -> dict[str, object]:
     """Where and how the run was made. A difference here is not a disagreement."""
     machine = body.get("machine") or {}
     load = body.get("load") or {}
+    environment = dict(body.get("environment") or {})
+    features = environment.pop("optional_features", ABSENT)
     return {
         "clones": "a clone for each lane" if body.get("lanes") else "one clone",
         "python asked for": body.get("python_requested"),
-        "environment": body.get("environment"),
+        "environment": environment,
+        "optional features": optional_features.feature_word(features)
+        if features != ABSENT
+        else ABSENT,
         "tools": body.get("tools"),
         "declared environment": body.get("declared_environment"),
         "system": machine.get("system"),
@@ -455,6 +535,7 @@ def compare(found: list[tuple[str, dict]], wanted: dict | None = None) -> dict:
     con = [conditions(b) for _, b in found]
     out |= {
         "verdict": "differ" if differ else "agree",
+        "pass_counts": pass_count_context(found),
         "results_same": same,
         "results_differ": differ,
         "results_absent_in_some": absent,
@@ -624,6 +705,16 @@ def lines(r: dict) -> list[str]:
             f"{', '.join(r['not_asked_for_in_any'])}"
         )
     out.append(f"repeat: results the same in every report: {len(r['results_same'])}")
+    for name, row in r["pass_counts"]["reports"].items():
+        out.append(
+            f"repeat: pass count (raw, never bare): {name}: {row['counted']}; "
+            f"optional features: {row['optional_features']}"
+        )
+    for pair in r["pass_counts"]["pairs"]:
+        out.append(
+            f"repeat: pass-count reading: {pair['reports'][0]} beside {pair['reports'][1]}: "
+            f"{pair['assessment']}"
+        )
     for d in r["results_differ"]:
         out.append(f"repeat: DIFFERS: {d['result']}")
         out += [f"repeat:   {n}: {_show(v)}" for n, v in d["values"].items()]

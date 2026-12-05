@@ -232,6 +232,11 @@ def test_a_log_is_read_for_its_lines():
             "test_shares": "TEST SHARES: FAIL (2 found)",
         },
     }
+    contextual = (
+        "TEST SHARES: PASS (5 passed, 1 skipped, all 6 collected, each run once, in 2 shares; "
+        "optional features: dataset missing; skip causes: package 1, fixed 0, unknown 0)"
+    )
+    assert cr._CLOSING.match(contextual).groups()[:4] == ("5", "1", "6", "2")
 
 
 def test_a_report_is_reduced_to_counts_sums_and_names():
@@ -242,6 +247,9 @@ def test_a_report_is_reduced_to_counts_sums_and_names():
         "finished": True,
         "exitstatus": 1,
         "collected": ["a::x", "a::y", "b::z", "b::w"],
+        "optional_features": {
+            "features": {"dataset": {"installed": False, "missing": ["datasets"]}}
+        },
         "selected": ["b::z", "b::w"],
         "results": {
             "b::z": {"outcome": "failed", "cpu_s": 0.5, "wall_s": 1.25},
@@ -254,6 +262,8 @@ def test_a_report_is_reduced_to_counts_sums_and_names():
     assert (got["passed"], got["skipped"], got["failed"]) == (0, ["b::w"], ["b::z"])
     assert (got["wall_s_in_tests"], got["cpu_s_in_tests"]) == (1.5, 0.5)
     assert got["report_bytes"] == len(raw) and "mutation_gate" not in got
+    assert got["optional_features"]["features"]["dataset"]["installed"] is False
+    assert cr.feature_cell({"shares": [got | {"index": 1}]}) == "dataset missing"
 
 
 def test_the_token_goes_to_the_api_and_not_where_it_redirects(monkeypatch):
