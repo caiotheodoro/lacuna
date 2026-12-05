@@ -494,3 +494,21 @@ def test_the_tree_check_scans_what_it_says_it_scans():
     assert len([f for f in tracked if f.endswith((".json", ".jsonl"))]) > 150
     assert set(_manifest()["sha256"]) <= set(tracked)
     assert hygiene.main([]) == 0
+
+
+def test_the_tree_size_owner_package_is_neutral_and_its_controls_hold():
+    import tree_size_owner_decision as tree_size
+
+    assert len(tree_size.self_test()) == len(tree_size.CONTROL_NAMES)
+    plan = tree_size.build()
+    tree = plan["tree"]
+    assert plan["chosen"] is None
+    assert tree["pending"] is None
+    assert tree["bytes"] == sum(x["bytes"] for x in tree_size.tracked_rows(tree_size.ROOT))
+    for c in plan["candidates"]:
+        assert not c["frozen_intersection"]
+        assert c["new_headroom_bytes"] == tree["limit_bytes"] - (tree["bytes"] - c["bytes"])
+    for row in plan["limit_options"]:
+        assert row["files_removed"] == row["content_bytes_removed"] == 0
+        assert row["headroom_after_move"] == row["bytes"] - tree["bytes"]
+    assert all("never summed" in x["rule"] for x in plan["candidate_overlaps"])
