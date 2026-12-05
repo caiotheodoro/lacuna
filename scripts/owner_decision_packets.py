@@ -1989,7 +1989,7 @@ def page(record: dict) -> str:
 
 
 def dump(record: dict) -> str:
-    return json.dumps(record, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
+    return json.dumps(record, sort_keys=True, ensure_ascii=False, separators=(",", ":")) + "\n"
 
 
 def later_entries(log: dict[int, str], n: int) -> list[int]:
