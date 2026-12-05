@@ -170,7 +170,7 @@ def row_problems(read: object) -> list[str]:
         parsed = urllib.parse.urlsplit(str(read[key]))
         if parsed.username or parsed.password:
             why.append("a host-read row carries a credential")
-        keys = {k.lower() for k, _ in urllib.parse.parse_qsl(parsed.query)}
+        keys = {k.lower() for k, _ in urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)}
         if keys & SECRET_QUERY or keys - QUERY_OK.get(parsed.netloc.lower(), set()):
             why.append("a host-read row carries a signed or unapproved query")
     if read.get("bytes") is not None and not isinstance(read.get("body_sha256"), str):
