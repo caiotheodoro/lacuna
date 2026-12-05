@@ -51,11 +51,23 @@ def _py(code: str) -> tuple[str, ...]:
 
 def test_the_default_leaves_out_only_the_dataset_and_keeps_the_order():
     assert [s.name for s in fc.select(None, None)] == [n for n in fc.NAMES if n != "dataset"]
+    assert [s.name for s in fc.select(",".join(fc.NAMES), None)] == list(fc.NAMES)
     assert [s.name for s in fc.select("paper,install", None)] == ["install", "paper"]
     assert [s.name for s in fc.select("validate", None)] == ["lint", "test", "privacy-gate"]
     assert "test" not in [s.name for s in fc.select(None, "test")]
     with pytest.raises(SystemExit):
         fc.select("instal", None)
+
+
+def test_with_dataset_asks_for_every_step_and_is_not_given_with_steps(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(fc, "select", lambda a, b: seen.setdefault("args", (a, b)) or [])
+    monkeypatch.setattr(fc.shutil, "which", lambda _: None)
+    with pytest.raises(SystemExit, match="needs git"):
+        fc.main(["--with-dataset"])
+    assert seen["args"] == (",".join(fc.NAMES), None)
+    with pytest.raises(SystemExit):
+        fc.main(["--with-dataset", "--steps", "lint"])
 
 
 def test_every_make_step_names_a_target_the_makefile_has():

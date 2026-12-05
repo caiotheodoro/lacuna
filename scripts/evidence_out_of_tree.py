@@ -1,123 +1,21 @@
-#!/usr/bin/env python3
-"""Reports of runs kept outside the tree: what one is worth at a commit, when two are two
-attempts, and where such a report may ever be committed.
+"""Read reports of runs kept outside the tree, and write or verify their receipts.
 
   uv run python scripts/evidence_out_of_tree.py [FILE ...] [--ref REF] [--json]
-                                [--require a,b,..] [--another-machine NAME ...]
-                                [--out RECEIPT]      # RECEIPT outside the clone
-  uv run python scripts/evidence_out_of_tree.py --verify RECEIPT [FILE ...]
-  uv run python scripts/evidence_out_of_tree.py --doc     # rewrite the generated block of
-                                                          # docs/EVIDENCE-OUT-OF-TREE.md
-  uv run python scripts/evidence_out_of_tree.py --check   # fail if that block is not the
-                                                          # one this script writes
+      [--require a,b,..] [--another-machine NAME ...] [--out RECEIPT]
+  uv run python scripts/evidence_out_of_tree.py --verify RECEIPT [FILE ...] | --doc | --check
 
-Reads git, the records in the commit, and the files named. Runs no clone, no rig, no
-test; no network. Writes nothing but the receipt with `--out` (never inside the clone)
-and the block of the document with `--doc`. D230.
+`docs/EVIDENCE-OUT-OF-TREE.md` is the rule and the exact path at a holder. A file inside
+the clone, of no known kind, or naming its commit other than by forty characters (or a
+commit the clone does not have) is refused. The timed dataset tests alone may use their
+writer's short name under D262, and then count for no more than `inputs-equal`.
 
-`scripts/evidence_completeness.py` (D216) says of the records in the tree of a holder
-that none is `exact` and that none is `repeated`, and names the step for each: a report
-made at the last holder and kept outside the tree, a second report made again or on
-another machine. It reads no such file. This script is the reader, and the rule it holds
-a file to is written here so that a file is not counted for more than it shows.
-
-FILE is a record one of the three runs of D202 wrote (the report of a clone, the record
-of a rig run, the dataset tests timed), in a place outside the clone. It is read with
-the reader `scripts/release_evidence.py` has for its kind and given the word that script
-gives a record in the tree (`exact` .. `stale`), at REF.
-
-A file is REFUSED, and counts for nothing, when it
-  - is inside the clone (the working copy or the git directory): a file there is a
-    record in the tree, or will be, and is read by D216's command, not this one;
-  - is not a JSON object, or is of no kind this script knows;
-  - names its commit by anything but the forty characters of its id: a shorter name can
-    be made to match (see IMPOSSIBLE below). One kind is read by a shorter name, and
-    for less (see A SHORT NAME below);
-  - names a commit this clone does not have.
-A refused file is printed with the reason, and the command exits 1: none is left out
-without being said.
-
-A file that is read COUNTS when its record holds at REF and passed, by the rules of
-D202. Two files are two ATTEMPTS only if what each measured differs (MEASURED: the
-seconds and the times of writing a run records). A file with the bytes of a record in
-the tree, a copy, a copy written out again with other spacing, and a file with another
-name and the same measurements are one attempt. A run that left no measurement is not
-told from a copy and is not a second attempt. This catches a file named twice and a
-copy made in error. It does not catch a forgery: a report is not signed, and one who
-writes the seconds can write others.
-
-The claims (CLAIMS), each true or false with its reason, over the records in the tree
-and the files together:
-
-  no-impossible-record   no record in the tree, of a kind a person runs, reads as of the
-                         whole content of REF. See IMPOSSIBLE.
-  exact-out-of-tree      every kind has a file that counts and is `exact` or
-                         `same-content` at REF: a run that saw every file REF holds.
-                         `exact-out-of-tree:<kind>` asks it of one kind.
-  repeated               every kind has two attempts that passed in its strongest
-                         class, and no attempt on hand in that class that did not pass.
-                         D216's `repeated` counts records that passed; an attempt that
-                         holds and did not pass is counted against here, and so is a
-                         file of a run that did not pass which the tree keeps under
-                         another name than a record's (NOT_PASSED_PATTERNS).
-                         `repeated:<kind>` asks it of one kind.
-  second-environment     every kind has two such attempts whose records differ in what
-                         they hold of where they ran (ENVIRONMENT). It is not `second
-                         machine`: no record holds a name of a machine, on purpose, and
-                         two machines built alike give the same fields. That a file is of
-                         another machine is said by the one who made it
-                         (`--another-machine NAME`), is written into the receipt as
-                         said, and makes no claim true.
-
-IMPOSSIBLE. A record in the tree of a commit that is of that commit's whole content
-cannot have been written by a run of it: the id of a commit is a hash of its files, so
-a file cannot hold the id of a commit that holds the file. `relation` gives `exact`
-when the name resolves to the ref, and a record may name its commit by a few characters
-(D202: "some name it by seven"); a commit can be made again, with another message or
-time, until its id begins with characters chosen before. Seven characters are some
-hundred million tries. `tests/test_evidence_out_of_tree.py` does it with five on a toy
-repository: before D230 `evidence_completeness.py` read that tip as `exact`. Both
-scripts now read such a record as impossible and count it for nothing.
-
-A SHORT NAME (D262). `scripts/dataset_tests_profile.py` writes the commit of its record
-as `git rev-parse --short` gives it, seven characters or a few more, and no other field
-of the record holds the id. Until D262 every such file was refused, so no record of
-the timed dataset tests kept outside the tree could be read here. The record is not
-changed and the writer is not: the name is read, under four conditions, and the file
-is then counted for less than a file that names its commit whole.
-  - the kind is one of SHORT_NAMED: its record holds the SHA-256 of each file its run
-    read (`inputs`). A report of a clone and a record of a rig run hold no such hashes
-    and their writers give forty characters; one that gives fewer is refused as before;
-  - the name is SHORT_MIN to thirty-nine characters of 0-9a-f, as git writes them: no
-    `-dirty`, no `unknown`, no capital;
-  - one commit of this clone, and only one, has an id that begins so. Two is refused,
-    with the count: the script does not choose;
-  - `inputs` is not empty, and every file it names has, in that commit, the bytes whose
-    hash the record holds. A record whose hashes are of other files is not of that
-    commit, whatever it is called.
-The file is then read as of that commit, and the entry says so (`short_name`: the
-characters written, how many, the id they were read as, the class the name alone would
-have given, and the class the file is given). Its class is never above SHORT_CAP,
-`inputs-equal`: the files the run hashed are the files of REF. That is shown by the
-hashes in the record, read against REF, whichever commit the characters are of. What the
-stronger classes say, that the run saw every file of a commit, would rest on the
-characters alone, and a commit can be made whose id begins with them. So such a file is
-never of the whole content, makes `exact-out-of-tree` true for nothing, and is not a
-second attempt beside a record of a stronger class. What the name still decides is
-which commit under REF the run is said to be of, and so whether the file holds at all:
-one who can put a commit into the history REF has can choose that, here as in the tree.
-
-The RECEIPT (`--out`) is the JSON this script prints: REF, the hash of its content, each
-file's name without its folder, its SHA-256 and what it was read as, the claims, and the
-hash of this script. It holds no time and no path, so the same files at the same commit
-give the same bytes. `--verify RECEIPT FILE ..` makes it again and exits 1 if anything
-differs, saying what. It is what an integration's report can carry. A receipt shows a
-reader nothing without the files: a hash is the name of a file, not its content.
-
-Where a report kept outside the tree may be committed is PLACES; the tests show each.
-
-Exit 0 if no file was refused and every claim named by `--require` is true (default:
-`no-impossible-record`), 1 if not, 2 if the question cannot be asked.
+Claims cover impossible in-tree records, `exact-out-of-tree`, `clone-dataset-exact` (the
+report's dataset artifact hashes against the manifest's), `repeated` and
+`second-environment`. The deterministic receipt carries the commit, content hash, file
+names and SHA-256s, artifact hashes, claims, and this script's hash, never inside the
+clone. Reads git and the files given; runs nothing else; no network. Exit 0 if nothing
+is refused and every required claim is true, 1 otherwise, 2 if the question cannot be
+asked. D230.
 """
 
 from __future__ import annotations
@@ -160,7 +58,13 @@ NOT_FULL = "names its commit by something other than the 40 characters of its id
 WHOLE = ec.WHOLE
 RANK = ec.RANK
 LOCAL = ev.RUNNABLE
-BASE_CLAIMS = ("no-impossible-record", "exact-out-of-tree", "repeated", "second-environment")
+BASE_CLAIMS = (
+    "no-impossible-record",
+    "exact-out-of-tree",
+    "clone-dataset-exact",
+    "repeated",
+    "second-environment",
+)
 PER_KIND = ("exact-out-of-tree", "repeated")
 CLAIMS = BASE_CLAIMS + tuple(f"{c}:{k}" for c in PER_KIND for k in LOCAL)
 # What a run measures and a copy repeats: the last key of a leaf of the record.
@@ -268,6 +172,24 @@ def measured(body: dict) -> str | None:
 
 def environment(body: dict) -> dict:
     return {k: body[k] for k in ENVIRONMENT if body.get(k) is not None}
+
+
+def dataset_artifacts(repo: Path, body: dict, ref: str) -> dict:
+    """What a report of a clone built in its `dataset` step, held to the manifest of
+    `ref` by the reading of D253. The receipt carries the hashes, not only a yes."""
+    manifest = ec.manifest_dataset(repo, ref)
+    step = next((s for s in body.get("steps") or [] if s.get("step") == "dataset"), {})
+    reading = step.get("dataset") if isinstance(step, dict) else None
+    out = {"problems": ec.dataset_exact_problems(body, manifest)}
+    out["exact"] = not out["problems"]
+    if isinstance(reading, dict):
+        for key in ("built_files", "built_digest", "built_digest_without_card"):
+            out[key] = reading.get(key)
+    if manifest is not None:
+        out["manifest"] = {
+            key: manifest.get(key) for key in ("files", "digest", "digest_without_card")
+        }
+    return out
 
 
 def inside(repo: Path, path: Path) -> bool:
@@ -406,6 +328,9 @@ def read_file(repo: Path, path: Path, ref: str) -> dict:
         "says": r["says"],
         "counts": bool(holds and r["passed"]),
         "not_seen": ec.unseen(rel) if cls == "evidence-only" else None,
+        "dataset_artifacts": dataset_artifacts(repo, as_read, ref)
+        if kind == "repro-fresh"
+        else None,
         "canonical_sha256": _digest(body),
         "measured_sha256": measured(body),
         "environment_sha256": _digest(environment(body)),
@@ -538,6 +463,20 @@ def report(
     exact = over("exact", lambda v: v["whole_outside_the_tree"])
     repeated = over("repeated", lambda v: v["repeated"])
     second = over("env", lambda v: v["repeated"] and v["environments_recorded"] >= 2)
+    whole_fresh = [
+        f for f in good if f["kind"] == "repro-fresh" and f["counts"] and f["class"] in WHOLE
+    ]
+    dataset_exact = [f["name"] for f in whole_fresh if f["dataset_artifacts"]["exact"]]
+    if dataset_exact:
+        dataset_why = (
+            f"{', '.join(dataset_exact)}: the dataset built in the clone is the manifest's"
+        )
+    elif not whole_fresh:
+        dataset_why = "no report of a clone outside the tree is of the whole content and counts"
+    else:
+        problems = whole_fresh[0]["dataset_artifacts"]["problems"]
+        dataset_why = f"{whole_fresh[0]['name']}: " + "; ".join(problems[:3])
+        dataset_why += f"; and {len(problems) - 3} more" if len(problems) > 3 else ""
     claims = {
         "no-impossible-record": (
             not impossible,
@@ -547,6 +486,7 @@ def report(
             else "no record in the tree reads as of the whole content",
         ),
         "exact-out-of-tree": exact[:2],
+        "clone-dataset-exact": (bool(dataset_exact), dataset_why),
         "repeated": repeated[:2],
         "second-environment": second[:2],
     }
@@ -605,6 +545,16 @@ def lines(r: dict) -> list[str]:
                 f"({n['written']}), read as {n['read_as'][:12]} ({n['decision']}): "
                 f"{n['why']}; `{n['class_given']}`, where the name alone would give "
                 f"`{n['class_by_the_name']}`"
+            )
+        if f["dataset_artifacts"]:
+            d = f["dataset_artifacts"]
+            out.append(
+                "out-of-tree:     dataset artifacts: "
+                + (
+                    "the clone's files and hash without the card are the manifest's"
+                    if d["exact"]
+                    else "not shown to be the manifest's: " + "; ".join(d["problems"][:2])
+                )
             )
         if f["a_copy_of_the_record_in_the_tree"]:
             out.append(

@@ -117,6 +117,8 @@ alone would read as a machine that was quiet. So:
                          turns a reading into a quiet one. `before` is read after the
                          wait, so the load that was waited out is in `waits`, not lost.
   --require-quiet        as before, and after the wait if one is asked for.
+  --with-dataset         asks for every step, dataset included (the default leaves
+                         dataset out); not with --steps.
   --refusals FILE        a file outside the tree that keeps every refusal of
                          --require-quiet as one line of JSON (the time, the commit, the
                          load, the processors, the rule, the wait). A refusal is not an
@@ -919,6 +921,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--ref", default="HEAD", help="the commit to clone (default HEAD)")
     ap.add_argument("--steps", help=f"comma-separated; default {','.join(DEFAULT)}")
+    ap.add_argument(
+        "--with-dataset",
+        action="store_true",
+        help="ask for every step, dataset included; not with --steps",
+    )
     ap.add_argument("--skip", help="comma-separated steps to leave out; they are recorded")
     ap.add_argument("--python", help="interpreter for uv in the clone (UV_PYTHON), e.g. 3.11")
     ap.add_argument("--keep", type=Path, help="clone here (an empty directory) and keep it")
@@ -969,8 +976,10 @@ def main(argv: list[str] | None = None) -> int:
         ap.error("--resume needs --keep and --report")
     if args.wait_quiet is not None and args.wait_quiet < 0:
         ap.error("--wait-quiet takes a number of seconds that is not negative")
+    if args.with_dataset and args.steps:
+        ap.error("--with-dataset asks for every step; it is not given with --steps")
 
-    steps = select(args.steps, args.skip)
+    steps = select(",".join(NAMES) if args.with_dataset else args.steps, args.skip)
     for tool in ("git", "make", "uv"):
         if shutil.which(tool) is None:
             raise SystemExit(f"fresh-clone: needs {tool}")

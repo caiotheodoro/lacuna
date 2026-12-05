@@ -192,10 +192,11 @@ part of `make validate`.
    (`tests/fixtures/repro/fresh_clone_<name>_<short>.json`) and registered like the
    first, with the log entry saying that it is of another machine. `repeated` asks the
    same of all three kinds.
-5. For `exact`: a report made at the last holder with `--report` outside the clone, and
-   its SHA-256 in the integration's report. Most of an hour, and it is the only one of
-   these that the tree cannot hold. `make evidence-out-of-tree FILES=<the report>
-   OUT=<a path outside the clone>` reads it and writes the receipt (D230).
+5. For `exact`: a report made at the last holder with `--with-dataset` and `--report`
+   outside the clone, and its SHA-256 in the integration's report. Most of an hour, and
+   it is the only one of these that the tree cannot hold. `make evidence-out-of-tree
+   FILES=<the report> OUT=<a path outside the clone>` reads it and writes the receipt
+   (D230), asked for `exact-out-of-tree:repro-fresh` and `clone-dataset-exact` (D275).
 
 What is not asked for: a third holder, or any arrangement of commits meant to make a
 record in the tree `exact`. There is none.
@@ -243,7 +244,7 @@ no  repeated: one record in its strongest class: repro-fresh, rig-smoke, dataset
 no  repeated-agree: fewer than two reports of a clone in the strongest class: nothing to compare
 no  load-disclosed: no reading of the load in: fresh_clone_lanes_a729ad9.json
 no  quiet-start: not told: fresh_clone_lanes_a729ad9.json hold no reading that the rule can be asked of
-for exact: not to be had in the tree (D202). Out of the tree: at the last holder, `uv run python scripts/fresh_clone_repro.py --lanes --report FILE` with FILE outside the clone, and the report named, with its SHA-256, in the integration's own report; `make evidence-out-of-tree FILES=FILE` reads it and writes that receipt (D230)
+for exact: not to be had in the tree (D202). Out of the tree: at the last holder, `uv run python scripts/fresh_clone_repro.py --ref <its 40 characters> --lanes --with-dataset --report FILE` with FILE outside the clone, and the report named, with its SHA-256, in the integration's own report; `make evidence-out-of-tree FILES=FILE OUT=RECEIPT EVIDENCE_OUT_OF_TREE_ARGS="--ref <the same> --require no-impossible-record,exact-out-of-tree:repro-fresh,clone-dataset-exact"` reads it and writes that receipt (D230, D275)
 for clone-dataset-step: at the first holder, `make release-evidence-run KIND=repro-fresh RELEASE_EVIDENCE_ARGS=--with-dataset` in place of the run without it (the dataset group needs the network)
 for clone-dataset-exact: the same run, made with this tree's scripts/fresh_clone_repro.py: its report holds what the step printed and built (D253). A report made before D253 cannot be made exact afterwards; `make release-evidence-collect RELEASE_EVIDENCE_ARGS=--require-dataset-step` exits 1 on a report without the step
 for repeated: a second report of the same holder, made again or on another machine (`uv run python scripts/fresh_clone_repro.py --ref <first holder> --lanes --report tests/fixtures/repro/fresh_clone_<name>_<short>.json`), in the same commit of evidence; `collect` copies one attempt of a kind and names the others, so the second file is added by hand and registered like the first; a report kept outside the tree is read with the records by `make evidence-out-of-tree` (D230)

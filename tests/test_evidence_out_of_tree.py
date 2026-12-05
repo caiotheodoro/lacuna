@@ -1,15 +1,7 @@
-"""Reports of runs kept outside the tree, and the records in it, read together (D230).
-
-`scripts/evidence_out_of_tree.py` reads a report of one of D202's three runs from a
-place outside the clone and gives it the word a record in the tree has. These tests
-make the order of D202 on a toy repository with the helpers of
-`tests/test_evidence_completeness.py`, and hold the script to what it says it refuses:
-a file inside the clone, a file named twice, a copy, a run that did not pass and is on
-hand, a record in the tree made to read as of its own commit, and each place a report
-kept outside may or may not be committed. Then they read this repository at the tip of
-the tenth wave. No test clones, starts docker, runs a dataset test or reads the network,
-and no report of this repository was made for them: every file "kept outside" here is
-written by the test, or is a copy of a record the tree already holds.
+"""Reports kept outside the tree, read with the records in it (D230). Toy repositories
+only: no clone, docker, dataset test or network; files "kept outside" are written by the
+test or copied from records the tree already holds. `docs/EVIDENCE-OUT-OF-TREE.md` is
+the rule.
 """
 
 # ruff: noqa: F811
@@ -101,6 +93,67 @@ def test_a_report_of_the_last_holder_kept_outside_is_exact_there_and_no_record_i
         _put(outside, "profile.json", _profile(repo, h2)),
     ]
     assert _true(oot.report(repo, h2, files), "exact-out-of-tree")
+
+
+def _dataset_holder(repo: Path) -> str:
+    """A second holder whose manifest names base.DATASET, as in the tests of D253."""
+    c = base._commit(repo, base.WORK, "work")
+    h1 = base._holder(repo, c)
+    e = base._commit(repo, base._records(repo, h1), "evidence")
+    manifest = {"commit": e, "dataset": base.DATASET}
+    rehearsal = {"commit": e, "dry_run": base._dry()}
+    return base._commit(
+        repo,
+        {
+            base.MANIFEST: json.dumps(manifest) + "\n",
+            base.REHEARSAL: json.dumps(rehearsal) + "\n",
+        },
+    )
+
+
+def test_an_exact_clone_report_is_held_to_the_manifests_artifact_hashes(
+    repo, outside, monkeypatch, capsys
+):
+    h2 = _dataset_holder(repo)
+    body = base._exact_fresh(h2)
+    f = _put(outside, "exact.json", json.dumps(body) + "\n")
+    r = oot.report(repo, h2, [f])
+    (entry,) = r["files"]
+    assert entry["commit"] == h2 and len(h2) == 40 and entry["class"] == "exact"
+    assert entry["dataset_artifacts"]["exact"] and entry["dataset_artifacts"]["problems"] == []
+    assert entry["dataset_artifacts"]["built_files"] == base.DATASET["files"]
+    assert (
+        entry["dataset_artifacts"]["built_digest_without_card"]
+        == base.DATASET["digest_without_card"]
+    )
+    assert (
+        entry["dataset_artifacts"]["manifest"]["digest_without_card"]
+        == base.DATASET["digest_without_card"]
+    )
+    assert _true(r, "clone-dataset-exact")
+    monkeypatch.setattr(oot, "ROOT", repo)
+    receipt = outside / "receipt.json"
+    args = [str(f), "--ref", h2, "--require", "exact-out-of-tree:repro-fresh,clone-dataset-exact"]
+    assert oot.main([*args, "--out", str(receipt)]) == 0
+    held = json.loads(receipt.read_text())
+    assert (
+        held["ref"] == h2
+        and held["files"][0]["sha256"] == hashlib.sha256(f.read_bytes()).hexdigest()
+    )
+    assert held["files"][0]["dataset_artifacts"]["built_digest_without_card"] == "d" * 64
+    assert oot.main(["--verify", str(receipt), str(f)]) == 0
+    capsys.readouterr()
+
+
+def test_a_hash_of_the_dataset_that_is_not_the_manifests_refuses_the_claim(repo, outside):
+    h2 = _dataset_holder(repo)
+    body = base._exact_fresh(h2, built_digest_without_card="e" * 64)
+    f = _put(outside, "bad.json", json.dumps(body) + "\n")
+    r = oot.report(repo, h2, [f])
+    assert r["files"][0]["class"] == "exact" and r["files"][0]["counts"]
+    assert not r["files"][0]["dataset_artifacts"]["exact"]
+    assert not _true(r, "clone-dataset-exact")
+    assert "by hash without the card" in r["claims"]["clone-dataset-exact"]["why"]
 
 
 def test_a_report_of_the_first_holder_kept_outside_is_evidence_only_at_the_last(order, outside):
@@ -691,6 +744,7 @@ def test_the_tip_of_the_tenth_wave_has_no_file_outside_and_one_rig_run_that_did_
     assert {n: r["claims"][n]["true"] for n in oot.BASE_CLAIMS} == {
         "no-impossible-record": True,
         "exact-out-of-tree": False,
+        "clone-dataset-exact": False,
         "repeated": False,
         "second-environment": False,
     }

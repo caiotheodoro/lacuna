@@ -55,6 +55,7 @@ The claims, over the records in the tree and the files together:
 |---|---|---|
 | `no-impossible-record` | no record in the tree reads as of the whole content | that any record is true: a record is not signed |
 | `exact-out-of-tree` | every kind has a file that counts and is `exact` or `same-content` | that a reader of the repository can see it |
+| `clone-dataset-exact` | such a report of a clone ran `dataset`, and the report's reading of what it printed and built is the holder's manifest by the rule of D253 | that the dataset tests or the clone pass again now |
 | `repeated` | every kind has two attempts that passed in its strongest class, and none on hand in that class that did not | how often the run passes: two of two is two |
 | `second-environment` | every kind has two such attempts whose records differ in what they hold of where they ran | that there were two machines |
 
@@ -173,6 +174,24 @@ rule. The command refuses to write a receipt inside the clone.
 A receipt is what an integration's report can carry. It shows a reader nothing without
 the files.
 
+## The exact path at a holder (D275)
+
+`make release-evidence-run` writes in the git directory, which this reader refuses. With
+`<H>` the holder's whole id and every output outside the clone:
+
+```
+uv run python scripts/fresh_clone_repro.py --ref <H> --lanes --with-dataset \
+  --report OUTSIDE/report.json --keep OUTSIDE/clones --logs OUTSIDE/logs
+make evidence-out-of-tree FILES=OUTSIDE/report.json OUT=OUTSIDE/receipt.json \
+  EVIDENCE_OUT_OF_TREE_ARGS="--ref <H> --require no-impossible-record,exact-out-of-tree:repro-fresh,clone-dataset-exact"
+uv run python scripts/evidence_out_of_tree.py --verify OUTSIDE/receipt.json OUTSIDE/report.json
+```
+
+`--with-dataset` asks every step. The clone writes the forty-character id it checked out;
+the receipt carries the report's SHA-256 and the dataset artifact counts and hashes beside
+the manifest's. Any refusal above, a failed clone or dataset check, or a hash other than
+the manifest's makes the command fail. Only the clone is long; not in `make validate`.
+
 ## Where a report kept outside the tree may be committed
 
 Each line is held by a test on a toy repository (`PLACES` in the script names it).
@@ -247,6 +266,7 @@ rig-smoke: strongest class `inputs-equal`; 4 attempt(s) that passed in it, of 4 
 dataset-profile: strongest class `evidence-only`; 1 attempt(s) that passed in it, of 1 commit(s), 0 that did not; 0 file(s) of the whole content; 1 environment(s) recorded among the attempts
 yes no-impossible-record: no record in the tree reads as of the whole content
 no  exact-out-of-tree: not for: repro-fresh, rig-smoke, dataset-profile
+no  clone-dataset-exact: no report of a clone outside the tree is of the whole content and counts
 no  repeated: not for: repro-fresh, rig-smoke, dataset-profile
 no  second-environment: not for: repro-fresh, rig-smoke, dataset-profile
 machines: no record holds a name of one. `second-environment` is of what the records hold; that a file is of another machine is said, not shown.
