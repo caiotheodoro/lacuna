@@ -1389,6 +1389,7 @@ INPUTS = (
             "scripts/study5_runs.py",
             "scripts/study5_lib.py",
             "scripts/hygiene.py",
+            "scripts/evidence_growth_policy.py",
             "scripts/rig_run.py",
             "src/lacuna/rig/sessions.py",
             "src/lacuna/rig/stress.py",

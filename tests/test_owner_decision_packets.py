@@ -32,7 +32,7 @@ def record() -> dict:
 
 @pytest.fixture(scope="module")
 def on_file() -> dict:
-    return json.loads((ROOT / odp.RECORD).read_text())
+    return odp.load((ROOT / odp.RECORD).read_text())
 
 
 def _git(root: Path, *args: str) -> None:
@@ -226,8 +226,12 @@ def test_the_page_names_every_packet_and_the_order_puts_a_packet_after_what_it_w
 
 
 def test_the_record_copies_nothing_a_release_holder_writes(on_file):
-    """The defect D239 corrected in D227's record: a value of `artifacts/release/`."""
-    text = (ROOT / odp.RECORD).read_text()
+    """The defect D239 corrected in D227's record: a value of `artifacts/release/`.
+
+    The compressed envelope's own payload hashes are metadata about the representation,
+    so the invariant is asked of the uncompressed record they losslessly carry (D279).
+    """
+    text = json.dumps(on_file, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     assert "artifacts/release/" not in text.replace('"artifacts/release/*"', "").replace(
         "artifacts/release/ is written again", ""
     )

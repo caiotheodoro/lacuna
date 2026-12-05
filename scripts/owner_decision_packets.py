@@ -60,6 +60,9 @@ import sys
 from fnmatch import fnmatch
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import evidence_growth_policy as egp  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 LOG = "docs/DECISIONS.md"
 RECORD = "tests/fixtures/repro/owner_decision_packets.json"
@@ -2007,8 +2010,13 @@ def page(record: dict) -> str:
 
 
 def dump(record: dict) -> str:
-    # Compact JSON: the tree is at its byte limit; whitespace is not evidence.
-    return json.dumps(record, separators=(",", ":"), sort_keys=True, ensure_ascii=False) + "\n"
+    # A lossless compressed envelope: representation is not evidence (D279). The payload
+    # is the compact JSON value byte for byte, with its byte count and SHA-256 declared.
+    return egp.dumps_compressed(record)
+
+
+def load(text: str) -> dict:
+    return egp.load_compressed_json(text, RECORD)
 
 
 def later_entries(log: dict[int, str], n: int) -> list[int]:
