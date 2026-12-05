@@ -30,8 +30,13 @@ an incomplete or inconsistent run, or a run of another repository/workflow. With
 with --carried, the run must be of an earlier holder in HEAD's ancestry and HEAD must not
 be a holder. After committing it reruns the checks and takes back a bad commit. A red run
 is recorded as red. `live` is the only check against what GitHub currently holds, while
-the host retains it; a forged record can pass offline checks. The newest link's own run is
-inherently unrecorded in its tree, and observations say what runs did, not what was
+the host retains it; a forged record can pass offline checks. The last record of a folder
+is named by no later record, and a commit that was amended or dropped before it was sent
+is in no history the offline checks can read: a last record rewritten that way, with the
+commit that held it, passes every check here. So does a record forged whole in this
+script's bytes of a run that never was. The missing history is never made good by a later
+record; only the host says otherwise, while it keeps the run. The newest link's own run
+is inherently unrecorded in its tree, and observations say what runs did, not what was
 released. The full rationale is D201 and D215.
 """
 

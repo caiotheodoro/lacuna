@@ -420,12 +420,6 @@
      "path": "docs/DECISIONS.md"
     },
     {
-     "command": "make owner-decision-packets",
-     "hashed_by_the_profile": false,
-     "kind": "generated",
-     "path": "docs/OWNER-DECISION-PACKETS.md"
-    },
-    {
      "command": "make dataset-tests-one-share-decision",
      "hashed_by_the_profile": false,
      "kind": "generated",
@@ -476,12 +470,6 @@
      "hashed_by_the_profile": false,
      "kind": "by-hand",
      "path": "tests/fixtures/release/evidence_order_predict_854f2f6.json"
-    },
-    {
-     "command": "make owner-decision-packets",
-     "hashed_by_the_profile": false,
-     "kind": "generated",
-     "path": "tests/fixtures/repro/owner_decision_packets.json"
     },
     {
      "command": "make dataset-tests-one-share-execution",
@@ -663,16 +651,13 @@
     {
      "commands": [
       "make dataset-tests-one-share-decision",
-      "make dataset-tests-one-share-execution",
-      "make owner-decision-packets"
+      "make dataset-tests-one-share-execution"
      ],
      "note": "after their scripts are edited; a script whose subject is gone goes with its file",
      "stage": "the generated files",
      "writes": [
-      "docs/OWNER-DECISION-PACKETS.md",
       "docs/PROFILE-ONE-SHARE-DECISION.md",
       "docs/PROFILE-ONE-SHARE-EXECUTION.md",
-      "tests/fixtures/repro/owner_decision_packets.json",
       "tests/fixtures/repro/profile_one_share_execution.json"
      ]
     },
