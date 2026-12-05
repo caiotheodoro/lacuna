@@ -4389,3 +4389,9 @@ D120 and D121 both list under "Not checked" that the all-versions DOI was not re
 - **Run.** Toy/focused tests only after compression: 107 passes in the three changed test files, 48 in `tests/test_release_evidence.py`, 70 in `tests/test_fresh_clone_repro.py` with `tests/test_script_cli.py`; ruff. No broad validation, clone reproduction, dataset mutation shard, rig or holder.
 - **Not shown and not chosen.** No quiet machine exists here; no new report exists; `--repeat-counts` is available here, and no registered claim or evidence rule is changed to require it.
 - **Reversal.** Revert this commit; refusal files already written outside the tree are operational state, not records.
+
+**D277. The two carries the fourteenth wave left owed, of the runs at `3cd5200` and at its tip `3f48e77`, are rehearsed and not made: exact record bytes are in scratch, because the tree is at its size limit (2026-12-05 UTC).** Written by an AI assistant on branch `hillclimb/w15/lacuna-post-holder-carry-two-new-runs`; the owner has not read it. Post hoc. No frozen file, result, table or verdict changes.
+
+- The exported notes on `3cd5200` and `3f48e77`, each held to the file and note hashes the wave-14 verifier confirmed, pass D249 alone and D264 together, oldest holder first; both orders give one tree. The exact note exports, record bytes, hashes and rehearsal reports are in the lane's `.git/w15-post-holder-carry-two-new-runs/`, not the tree. No note was imported here and no observation was written. The runs are named by their commits and not by their ids: no record of either is in the tree (D178).
+- The records foretold together are 29,492 bytes; the tree had 1,385 bytes of headroom before this entry, so the carries wait for the owner's tree-size path. Nothing is decided here.
+- **Reversal.** Reverting this commit removes this entry alone; the rehearsal is outside the tree and no carried record is removed.
