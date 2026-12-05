@@ -4478,3 +4478,7 @@ D120 and D121 both list under "Not checked" that the all-versions DOI was not re
 - **Not run.** `make validate`, the whole suite, dataset mutation shares, fresh-clone reproduction, rig, docker, holder, paper, live network evidence and study 5. The card-floor `--check` was not rerun after generation; the generator itself completed and wrote the files it compares.
 - **Not decided.** What leaves the tree, whether evidence expires or moves outside it, whether `MAX_TREE_BYTES` moves, the one-share choice, and every other owner packet. The foretold carries remain uncommitted. This entry cannot authorize the script: it says the owner has not read it.
 - **Reversal.** Reverting removes the package, evidence, tests and entry and restores the indented process records and writers. No carried observation is removed because none was added.
+
+**D287. Three owed hosted-run carries rehearsed in scratch; none carried (2026-12-05 UTC).** AI-written, owner-unread, post hoc; no frozen/result change.
+
+Oldest-first: 47295978453, 47307839180, 47538098724. Rehearsal passed 160/160 steps in six orders, one final tree. Exact hashes/bytes/order evidence: `.git/w16-carry-three-hosted-run-notes/carry-preparation-scratch.tar.gz` SHA-256 `3a7f6fb89bf2098c52ba6a93c99b93ca959176cc499b88cbc5efb0436aa5df74`. The rehearsal read no network; no notes were imported and no records written here. Carries await owner's tree-space path. Reversal: revert.
