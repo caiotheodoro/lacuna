@@ -101,7 +101,6 @@ Files of the copy that differ from the tree at the end:
 | `docs/STATISTICAL-CLAIM-AUDIT.md` | 1, 1 | 12176 to 12178 | 1, 1 | 12176 to 12178 |
 | `scripts/make_card.py` | 0, 5 | 55830 to 56138 | 0, 5 | 55830 to 56138 |
 | `scripts/two_list_profile_peak_audit.py` | same | same | 1, 35 | 53139 to 54756 |
-| `tests/fixtures/repro/availability_owner_execution.json` | 1, 1 | 35438 to 35438 | 1, 1 | 35438 to 35438 |
 | `tests/fixtures/repro/statistical_claim_audit.json` | 1, 1 | 21565 to 21555 | 1, 1 | 21565 to 21556 |
 | `tests/fixtures/repro/two_list_peak_audits_held.json` | 1, 1 | 174984 to 174984 | 1, 1 | 174984 to 174984 |
 

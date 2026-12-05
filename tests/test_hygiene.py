@@ -504,3 +504,30 @@ def test_the_tree_check_scans_what_it_says_it_scans():
     assert len([f for f in tracked if f.endswith((".json", ".jsonl"))]) > 150
     assert set(_manifest()["sha256"]) <= set(tracked)
     assert hygiene.main([]) == 0
+
+
+def test_the_tree_size_owner_package_is_neutral_and_exact():
+    import tree_size_owner_execution as ts
+
+    ev = json.loads((ROOT / ts.EVIDENCE).read_text())
+    w = ev["wave15_final"]
+    assert ev["chosen"] is None
+    assert w["headroom_bytes"] == w["limit_bytes"] - w["tree_bytes"]
+    assert len(ev["rejected_lanes"]) == 5
+    assert all(x["positive_bytes"] >= x["net_bytes"] for x in ev["rejected_lanes"])
+    assert sum(x["bytes"] for x in ev["carries"]) > w["headroom_bytes"]
+    plan = ts.build()
+    tree, growth = plan["tree"], plan["growth"]
+    assert plan["chosen"] is None
+    assert tree["headroom_bytes"] == tree["limit_bytes"] - tree["bytes"]
+    assert growth["total_bytes"] == growth["foretold_carry_bytes"] + growth["pending_bytes"]
+    assert growth["headroom_after_it_bytes"] == tree["headroom_bytes"] - growth["total_bytes"]
+    for c in plan["candidates"]:
+        assert not c["frozen_intersection"]
+        assert c["new_headroom_bytes"] == tree["limit_bytes"] - (tree["bytes"] - c["bytes"])
+        assert c["headroom_after_growth_bytes"] == c["new_headroom_bytes"] - growth["total_bytes"]
+    assert all(x["files_removed"] == x["content_bytes_removed"] == 0 for x in plan["limit_options"])
+    assert ts.self_test() == ["limit edit is exact", "an owner-unread entry is refused"]
+    assert ts.rollback_command(ts.ROOT, "floor-report") == (
+        "git restore --source=HEAD --staged --worktree -- artifacts/floor/report.json"
+    )

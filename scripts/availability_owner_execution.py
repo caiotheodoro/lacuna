@@ -114,7 +114,7 @@ def blob(text: str) -> str:
 
 
 def dump(value: object) -> str:
-    return json.dumps(value, indent=1, sort_keys=True) + "\n"
+    return json.dumps(value, separators=(",", ":")) + "\n"
 
 
 def adoption(root: Path = ROOT) -> dict:

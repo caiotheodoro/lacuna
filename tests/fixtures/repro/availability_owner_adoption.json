@@ -1,10 +1,1 @@
-{
- "about": "What the owner adopted of D218's options. Written only by `scripts/availability_owner_execution.py --plan NAME --apply`, which the owner runs, and emptied by its `--revert` (D227). Empty: no option is adopted and no edit is made.",
- "adopted": [],
- "day": null,
- "decided_by": null,
- "decision": null,
- "edits": [],
- "files": {},
- "plan": null
-}
+{"about":"What the owner adopted of D218's options. Written only by `scripts/availability_owner_execution.py --plan NAME --apply`, which the owner runs, and emptied by its `--revert` (D227). Empty: no option is adopted and no edit is made.","adopted":[],"day":null,"decided_by":null,"decision":null,"edits":[],"files":{},"plan":null}
