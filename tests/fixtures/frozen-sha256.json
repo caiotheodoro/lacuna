@@ -9,7 +9,7 @@
   "open": [
     "artifacts/study5/*"
   ],
-  "recorded_at": "328c62297d26dad3ddf0bc3378d91ef989019ae2",
+  "recorded_at": "ebda7216c23af34ff8bf505f3c8a1c5aaa46e659",
   "sha256": {
     "artifacts/study5/confirm.json": "5c0b19b85143a4979556d062a8219c903cd248cec2113d4498ef5b7c67a7fdb5",
     "artifacts/study5/host/pmset-2026-11-16.txt": "3e1f40fa2dfafd03101b3444a720700c1836d8aa0e235208a7687b40ba86b997",
@@ -61,6 +61,7 @@
     "docs/PREREG-STUDY4.md": "1c36299aae27cd0126c76a6c2e214b49cd4ac2d5f868e4e02a8cc6c3f0c544cf",
     "docs/PREREG-STUDY5.md": "55f83efad9f0b6f789bbc85dd63db1470724f6402bc8cdbc5a8f3106291cb477",
     "docs/PREREG-STUDY6S.md": "1475f898dfb60e984b846c7211d27c7befb7ce593260c78509e3ecdf4f768371",
+    "docs/PREREG-STUDY7S.md": "4f9554c33f50ed3bdae490200b750a861be6dd700e046d23e53f184a1c216310",
     "docs/PREREG-TRANSFER.md": "9954251b42542cfe28906e3d804df19c0636d7024a9e161b9a9afe2a50781b00",
     "rig/Dockerfile": "bbdcef0a041456e8538eb5a15c6714dad63c207d58e21fe85ece232818a39fac",
     "rig/compose.yaml": "422792d749631c37204f6f0a61367c5286f06a7bd1b9db214cbd2c81085228d0",

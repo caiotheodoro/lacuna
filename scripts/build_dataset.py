@@ -482,6 +482,9 @@ _POST_REVISION = {
 # Study 6S's files (D146, D148). Named before the runs so that no script is edited while
 # they are made: a run records whether `scripts/` was clean.
 _STUDY6S = ("pilots.json", "registered.json", "runs-sha256.json", "records.json", "confirm.json")
+# Study 7S's files (D150, D152), likewise. `design-6s.json` is not a result of study 7S
+# and `runs-archive.json` is a publication record, so both are placed separately below.
+_STUDY7S = ("registered.json", "runs-sha256.json", "records.json", "confirm.json")
 NOT_SHIPPED = {
     **_POST_REVISION,
     "paper_versions.json": (
@@ -500,6 +503,31 @@ NOT_SHIPPED = {
         )
         for name in _STUDY6S
     },
+    "study6s/runs-archive.json": (
+        "the pin for the branch archive of study 6S's raw run folders (D149): a record "
+        "about publication, not a result; in the code repository"
+    ),
+    **{
+        f"study7s/{name}": (
+            "study 7S (D150): scripted sessions on the rig, registered by an AI assistant "
+            "and not read by the owner, written after the dataset revision that carries "
+            "study 5; held until the owner decides; in the code repository"
+        )
+        for name in _STUDY7S
+    },
+    "study7s/design-6s.json": (
+        "the fit check, gate and estimator-free rules measured on study 6S's runs to design "
+        "study 7S (D150), post hoc to study 6S and not a result of study 7S; in the code "
+        "repository"
+    ),
+    "study7s/runs-archive.json": (
+        "the pin for the branch archive of study 7S's raw run folders (D152): a record "
+        "about publication, not a result; in the code repository"
+    ),
+    "release/pypi-diff.json": (
+        "the measured difference between the PyPI wheel and this tree under one version "
+        "number (D151): a record about the release, not a result; in the code repository"
+    ),
     "sim_ll_bic_extended.json": (
         "simulated coverage of the opt-in estimator `ll_bic_extended` on the tables of "
         "`sim_coverage.json`, post hoc (D147), written after the dataset revision; in the "

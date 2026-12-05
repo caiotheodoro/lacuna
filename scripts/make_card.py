@@ -133,6 +133,57 @@ def _s5_predictions(v: dict) -> dict:
     }
 
 
+def study7s_block(d: dict) -> dict:
+    """Study 7S (D150, D152): new scripted runs of two of study 6S's conditions, and a
+    test of the fit check, the gate and two rules that use no estimator.
+
+    Beside the other studies' blocks and never inside them, for study 6S's reasons.
+    """
+    cs = d["conditions"]
+    keep = ("ll_sa_hom", "ll_sa_hom_gated", "rule_ratio", "rule_add", "outage_line",
+            "placebo_width", "trust_trace", "union_count", "union_bound")  # fmt: skip
+    return {
+        "source": "artifacts/study7s/confirm.json (scripts/study7s_analysis.py)",
+        "registration": "docs/PREREG-STUDY7S.md",
+        "note": (
+            "Registered and run by an AI assistant; the owner has not read it. Scripted "
+            "sessions from one generator, not a model's; one rig, one cloud VM. The check "
+            "and the rules were designed on study 6S's runs and tested here on new ones."
+        ),
+        "primary": d["primary"],
+        "runs_planned": d["plan_runs"],
+        "runs_not_analysed": len(d["not_analysed"]),
+        "sessions_shared_between_runs": d["sessions_shared_between_runs"],
+        "readings": d["readings"],
+        "tests": d["tests"],
+        "conditions": {
+            k: {
+                "planned": c["planned"],
+                "analysed": c["analysed"],
+                "covered_of_planned": {n: c["itt_by_estimator"][n]["covered"] for n in keep},
+                "ll_sa_hom_wilson": [c["itt"]["wilson_lo"], c["itt"]["wilson_hi"]],
+                "ll_sa_hom_covered_of_analysed": c["per_protocol"]["ll_sa_hom"]["covered"],
+                "ll_sa_hom_wilson_of_analysed": [
+                    c["per_protocol"]["ll_sa_hom"]["wilson_lo"],
+                    c["per_protocol"]["ll_sa_hom"]["wilson_hi"],
+                ],
+                "interval_above_truth": c["interval_above_truth"]["interval_above_truth"],
+                "fit_check": c["fit_check"],
+                "gate": c["gate"],
+                "mean_interval_score": {
+                    n: c["scores"][n]["mean_interval_score"]
+                    for n in ("ll_sa_hom", "rule_ratio", "rule_add")
+                },
+                "primary_scores_lower_than_rule": {
+                    r: h["interval_score"]["primary_better"]
+                    for r, h in c["head_to_head_rules"].items()
+                },
+            }
+            for k, c in cs.items()
+        },
+    }
+
+
 def study6s_block(d: dict) -> dict:
     """Study 6S (D146, D148): scripted sessions on the rig, registered by an AI assistant.
 
@@ -968,6 +1019,10 @@ def main(argv: list[str] | None = None) -> None:
     s6s = ART / "study6s" / "confirm.json"
     if s6s.exists():
         card["study6s"] = study6s_block(json.loads(s6s.read_text()))
+
+    s7s = ART / "study7s" / "confirm.json"
+    if s7s.exists():
+        card["study7s"] = study7s_block(json.loads(s7s.read_text()))
 
     dj = ART / "derived.json"
     if dj.exists():

@@ -35,6 +35,33 @@ from lacuna.witnesses import ENV, GATEWAY, TRACE, Record  # noqa: E402
 
 RUN10, RUN30 = "bypass-scripted-10", "bypass-scripted-30"
 
+
+def _seed_token(seed: int) -> str:
+    return f"{seed // 1000}_{seed % 1000:03d}"
+
+
+def _seed_literal_hits(root: Path, token: str) -> list[tuple[str, int, str]]:
+    """Every literal use of a seed token outside the analysis that owns it."""
+    hits = []
+    for p in sorted((root / "scripts").glob("*.py")):
+        if p.name == "bypass_analysis.py":
+            continue
+        for lineno, line in enumerate(p.read_text().splitlines(), 1):
+            if token in line:
+                hits.append((p.name, lineno, line))
+    return hits
+
+
+def _registered_study7s_stress_hit(token: str) -> tuple[str, int, str]:
+    """The one immutable collision D153 permits: pilot stress, not bypass loss replay."""
+    return ("study7s_runs.py", 52, f"PILOT_STRESS_SEED_BASE = {token}")
+
+
+def _unregistered_seed_literal_hits(root: Path, token: str) -> list[tuple[str, int, str]]:
+    registered = _registered_study7s_stress_hit(token)
+    return [hit for hit in _seed_literal_hits(root, token) if hit != registered]
+
+
 # sha256 over callid_table(...) for 8 episodes each of `confirm` and `bypass-scripted-30`, two
 # loss configs, two keys, computed with the function in scripts/linkage_arms.py at 78948ca.
 CALLID_GOLDEN = "3f8eec7308fa07a151860247ed3fac65acecbbdc41afab00603a348a89b00ef9"
@@ -193,11 +220,45 @@ def test_defaults_and_configs():
 
 
 def test_seed_base_is_unused_elsewhere():
-    taken = ba.SEED0
-    for p in (ROOT / "scripts").glob("*.py"):
-        if p.name == "bypass_analysis.py":
-            continue
-        assert f"{taken // 1000}_{taken % 1000:03d}" not in p.read_text(), p.name
+    """No unregistered script uses the bypass loss-seed base literally.
+
+    D153 scopes this hygiene gate around study 7S's frozen pilot-only stress assignment.
+    The next test keeps that collision visible by requiring exactly the registered hit;
+    nothing is silently exempted.
+    """
+    assert _unregistered_seed_literal_hits(ROOT, _seed_token(ba.SEED0)) == []
+
+
+def test_study7s_pilot_stress_collision_is_present_exactly_as_registered():
+    token = _seed_token(ba.SEED0)
+    assert _seed_literal_hits(ROOT, token) == [_registered_study7s_stress_hit(token)]
+
+
+@pytest.mark.parametrize(
+    ("bad_name", "bad_line"),
+    [
+        ("study7s_runs.py", "PILOT_STRESS_SEED_BASE = {seed}  # altered use"),
+        ("study7s_runs.py", "    PILOT_STRESS_SEED_BASE = {seed}"),
+        ("study7s_runs.py", "OTHER_PILOT_STRESS_SEED_BASE = {seed}"),
+        ("study7s_runs.py", "PILOT_STRESS_SEED_BASE = {seed}"),
+        ("study6s_runs.py", "PILOT_STRESS_SEED_BASE = {seed}"),
+        ("other.py", "# the digits {seed} in a comment still count"),
+    ],
+)
+def test_study7s_collision_exemption_is_narrow(tmp_path, bad_name, bad_line):
+    """The same digits anywhere except the exact frozen assignment are still caught."""
+    token = _seed_token(ba.SEED0)
+    scripts = tmp_path / "scripts"
+    scripts.mkdir()
+    registered = [""] * 51 + [f"PILOT_STRESS_SEED_BASE = {token}"]
+    (scripts / "study7s_runs.py").write_text("\n".join(registered) + "\n")
+    line = bad_line.format(seed=token)
+    target = scripts / bad_name
+    with target.open("a") as f:
+        f.write(line + "\n")
+    got = _unregistered_seed_literal_hits(tmp_path, token)
+    assert len(got) == 1
+    assert got[0][0] == bad_name and got[0][2] == line
 
 
 def test_main_writes_an_artifact_with_argv_and_parameters(tmp_path):

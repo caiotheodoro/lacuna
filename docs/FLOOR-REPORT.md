@@ -75,6 +75,7 @@ Count of method cells by verdict against `union_bound`, per artifact that carrie
 | `artifacts/study5/pilot-round2.json` | 2 | 19 | 0 | 0 | 3 |
 | `artifacts/study5/pilot-round3.json` | 1 | 5 | 0 | 0 | 6 |
 | `artifacts/study5/pilot-round4.json` | 1 | 8 | 0 | 0 | 3 |
+| `artifacts/study7s/confirm.json` | 4 | 2 | 0 | 0 | 22 |
 | `artifacts/thinning/confirm-falsepos.json` | 6 | 39 | 0 | 0 | 15 |
 | `artifacts/thinning/confirm-heldout-fixed-episodes.json` | 4 | 30 | 4 | 0 | 2 |
 | `artifacts/thinning/confirm-heldout-strat.json` | 4 | 30 | 4 | 0 | 2 |
@@ -348,7 +349,7 @@ A block is a set of estimator summaries for one cell. These artifacts report a m
 | `artifacts/robustness/transfer-precision.json` | 8 | 0 | 0 | — | 8 |
 | `artifacts/sim_ll_bic_extended.json` | 16 | 0 | 0 | — | 16 |
 
-37 of 61 artifacts with estimator blocks carry the floor in all.
+38 of 62 artifacts with estimator blocks carry the floor in all.
 
 ## 5. The paper's tables
 

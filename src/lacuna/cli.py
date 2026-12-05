@@ -84,10 +84,11 @@ from pathlib import Path
 
 import numpy as np
 
-from lacuna import mapfile
+from lacuna import NOT_THE_PYPI_WHEEL, __version__, mapfile
 from lacuna.core.records import Obs
 from lacuna.core.tables import build
 from lacuna.estimators import Estimate
+from lacuna.estimators.fit_check import sa_hom_fit
 from lacuna.estimators.sa_hom import NAME as SA_HOM
 from lacuna.estimators.sa_hom import sa_hom
 from lacuna.estimators.stratified import strat_bic
@@ -109,6 +110,19 @@ TESTED = (
 NOT_TESTED = (
     "Estimator: strat_bic, which is not the one study 5 tested: that one needs two "
     "id-linked logs and one witness without an id on every plane, each with a session."
+)
+NOT_FOR = (
+    "What this is not for. An estimate near the count seen does not show that an agent hid\n"
+    "nothing: an agent that keeps an action out of every witness is counted by none of them,\n"
+    "and no run here had an agent that tried. Do not use the number as a clearance, an audit\n"
+    "result or evidence about a person. It was tested on scripted sessions on one rig\n"
+    "(docs/CONFIRMATORY.md, docs/STUDY6S.md, docs/STUDY7S.md) and on no model's or company's logs."
+)
+FIT_CHECK = (
+    "It compares the share the state diff shows among actions only the first log, only "
+    "the second, or both recorded; the estimator takes the three to be equal. A quiet "
+    "check is not evidence that the estimate is right: the actions no log recorded are "
+    "not in it. It does not change the estimate. Its record is docs/STUDY7S.md."
 )
 CLOSED_FORM = (
     "the fit study 5 registered did not converge on this table; this is the same model "
@@ -305,6 +319,9 @@ def estimate(m: mapfile.Map, sources: dict[str, list[str]]) -> dict:
             total = _estimate(sa_hom(pooled, [t for _, t in rows]))
             if not total["bounded"]:
                 total["why_unbounded"] = _why_no_ceiling(pooled)
+        # Not part of the estimate and never changes it: one consequence of the
+        # estimator's assumption that the table itself can contradict (D150).
+        out["fit_check"] = sa_hom_fit(pooled).as_dict() | {"says": FIT_CHECK}
     union = int(sum(t.sum() for t in per_plane.values()))
     out["total"] = total | {
         "union_count": union,
@@ -326,6 +343,14 @@ def _line(e: dict, union: int) -> str:
         f"estimate: {e['actions']:g} actions "
         f"(interval {e['interval_low']:g} to {e['interval_high']:g})"
     )
+
+
+def _fit_line(c: dict) -> str:
+    if c["fires"] is None:
+        state = f"nothing to compare ({c['reason']})"
+    else:
+        state = ("FIRED" if c["fires"] else "quiet") + f" (G2 {c['g2']:.2f} on {c['df']} df)"
+    return f"fit check: {state}. {FIT_CHECK}"
 
 
 def _print(out: dict) -> None:
@@ -360,6 +385,8 @@ def _print(out: dict) -> None:
             print(f"  no upper bound: {t['why_unbounded']}")
         if t.get("closed_form"):
             print(f"  {CLOSED_FORM}")
+        if "fit_check" in out:
+            print(_fit_line(out["fit_check"]))
         print(out["estimator"]["says"])
         print(ASSUMES)
 
@@ -383,7 +410,15 @@ def _lint(m: mapfile.Map, as_json: bool) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="lacuna", description=__doc__.splitlines()[0])
+    p = argparse.ArgumentParser(
+        prog="lacuna",
+        description=__doc__.splitlines()[0],
+        epilog=NOT_FOR,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    p.add_argument(
+        "--version", action="version", version=f"lacuna-mse {__version__} ({NOT_THE_PYPI_WHEEL})"
+    )
     sub = p.add_subparsers(dest="command", required=True)
     for name, text in HELP.items():
         s = sub.add_parser(name, help=text.splitlines()[0], description=text)

@@ -295,12 +295,21 @@ NOT_SHIPPED = {
     "paper_versions.json",
     "study6/registration-draft.json",
     "release/manifest.json",
-    # Study 6S (D146, D148) and the simulated coverage of `ll_bic_extended` (D147).
+    # Study 6S (D146, D148), study 7S (D150, D152), the archive pins and the PyPI
+    # comparison (D149, D151), and the simulated coverage of `ll_bic_extended` (D147).
     "study6s/pilots.json",
     "study6s/registered.json",
     "study6s/runs-sha256.json",
     "study6s/records.json",
     "study6s/confirm.json",
+    "study6s/runs-archive.json",
+    "study7s/registered.json",
+    "study7s/runs-sha256.json",
+    "study7s/records.json",
+    "study7s/confirm.json",
+    "study7s/design-6s.json",
+    "study7s/runs-archive.json",
+    "release/pypi-diff.json",
     "sim_ll_bic_extended.json",
     *STUDY4_RESULTS,
     *STUDY5_NOT_SHIPPED,

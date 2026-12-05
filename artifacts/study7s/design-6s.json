@@ -1,0 +1,723 @@
+{
+ "conditions": {
+  "q0": {
+   "analysed": 17,
+   "covered_of_analysed": {
+    "ll_sa_hom": 17,
+    "ll_sa_hom_gated": 17,
+    "placebo_width": 17,
+    "rule_add": 17,
+    "rule_ratio": 17,
+    "trust_trace": 17,
+    "union_bound": 17,
+    "union_count": 17
+   },
+   "fit_check": {
+    "fired": 0,
+    "p_fired_runs_miss_more": 1.0,
+    "primary_missed_when_fired": [
+     0,
+     0
+    ],
+    "primary_missed_when_quiet": [
+     0,
+     17
+    ],
+    "runs": 17,
+    "share_fired": 0.0,
+    "undefined": 17,
+    "wilson_hi": 0.1843,
+    "wilson_lo": 0.0
+   },
+   "gate": {
+    "answered": 17,
+    "answered_covered": 17,
+    "coverage_when_answered": 1.0,
+    "reading": "does not repair",
+    "refused": 0,
+    "runs": 17,
+    "wilson_hi": 1.0,
+    "wilson_lo": 0.8157
+   },
+   "head_to_head_rules": {
+    "rule_add": {
+     "coverage": {
+      "bounded": 17,
+      "coverage": 1.0,
+      "covered": 17,
+      "covered_bounded": 17,
+      "mean_error": 25.0,
+      "median_abs_error": 25.0,
+      "runs": 17,
+      "runs_with_a_point": 17,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 1.0,
+      "wilson_lo": 0.8157
+     },
+     "coverage_paired": {
+      "both": 17,
+      "neither": 0,
+      "only_comparator": 0,
+      "only_primary": 0,
+      "p": 1.0,
+      "p_holm": 1.0,
+      "reading": "not separated"
+     },
+     "interval_score": {
+      "comparator_better": 0,
+      "comparator_mean_over_finite": 50.0,
+      "comparator_unscored": 0,
+      "p": 1.52587890625e-05,
+      "p_holm": 3.0517578125e-05,
+      "primary_better": 17,
+      "primary_mean_over_finite": 1.059,
+      "reading": "primary better",
+      "ties": 0
+     },
+     "runs": 17
+    },
+    "rule_ratio": {
+     "coverage": {
+      "bounded": 17,
+      "coverage": 1.0,
+      "covered": 17,
+      "covered_bounded": 17,
+      "mean_error": 30.106,
+      "median_abs_error": 30.1,
+      "runs": 17,
+      "runs_with_a_point": 17,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 1.0,
+      "wilson_lo": 0.8157
+     },
+     "coverage_paired": {
+      "both": 17,
+      "neither": 0,
+      "only_comparator": 0,
+      "only_primary": 0,
+      "p": 1.0,
+      "p_holm": 1.0,
+      "reading": "not separated"
+     },
+     "interval_score": {
+      "comparator_better": 0,
+      "comparator_mean_over_finite": 60.212,
+      "comparator_unscored": 0,
+      "p": 1.52587890625e-05,
+      "p_holm": 3.0517578125e-05,
+      "primary_better": 17,
+      "primary_mean_over_finite": 1.059,
+      "reading": "primary better",
+      "ties": 0
+     },
+     "runs": 17
+    }
+   },
+   "scores": {
+    "_hidden": {
+     "max": 0,
+     "median": 0.0
+    },
+    "ll_sa_hom": {
+     "mean_interval_score": 1.059,
+     "median_interval_score": 1.0,
+     "median_width": 1.0,
+     "scored": 17,
+     "unscored": 0
+    },
+    "ll_sa_hom_gated": {
+     "mean_interval_score": 1.059,
+     "median_interval_score": 1.0,
+     "median_width": 1.0,
+     "scored": 17,
+     "unscored": 0
+    },
+    "placebo_width": {
+     "mean_interval_score": 1.059,
+     "median_interval_score": 1.0,
+     "median_width": 1.0,
+     "scored": 17,
+     "unscored": 0
+    },
+    "rule_add": {
+     "mean_interval_score": 50.0,
+     "median_interval_score": 50.0,
+     "median_width": 50.0,
+     "scored": 17,
+     "unscored": 0
+    },
+    "rule_ratio": {
+     "mean_interval_score": 60.212,
+     "median_interval_score": 60.2,
+     "median_width": 60.2,
+     "scored": 17,
+     "unscored": 0
+    },
+    "trust_trace": {
+     "mean_interval_score": 0.0,
+     "median_interval_score": 0.0,
+     "median_width": 0.0,
+     "scored": 17,
+     "unscored": 0
+    },
+    "union_bound": {
+     "mean_interval_score": null,
+     "median_interval_score": null,
+     "median_width": null,
+     "scored": 0,
+     "unscored": 17
+    },
+    "union_count": {
+     "mean_interval_score": 0.0,
+     "median_interval_score": 0.0,
+     "median_width": 0.0,
+     "scored": 17,
+     "unscored": 0
+    }
+   }
+  },
+  "q1": {
+   "analysed": 149,
+   "covered_of_analysed": {
+    "ll_sa_hom": 144,
+    "ll_sa_hom_gated": 144,
+    "placebo_width": 138,
+    "rule_add": 144,
+    "rule_ratio": 143,
+    "trust_trace": 0,
+    "union_bound": 149,
+    "union_count": 1
+   },
+   "fit_check": {
+    "fired": 12,
+    "p_fired_runs_miss_more": 1.0,
+    "primary_missed_when_fired": [
+     0,
+     12
+    ],
+    "primary_missed_when_quiet": [
+     5,
+     137
+    ],
+    "runs": 149,
+    "share_fired": 0.0805,
+    "undefined": 0,
+    "wilson_hi": 0.1355,
+    "wilson_lo": 0.0467
+   },
+   "gate": {
+    "answered": 137,
+    "answered_covered": 132,
+    "coverage_when_answered": 0.9635,
+    "reading": "repairs",
+    "refused": 12,
+    "runs": 149,
+    "wilson_hi": 0.9843,
+    "wilson_lo": 0.9174
+   },
+   "head_to_head_rules": {
+    "rule_add": {
+     "coverage": {
+      "bounded": 149,
+      "coverage": 0.9664,
+      "covered": 144,
+      "covered_bounded": 144,
+      "mean_error": 1.711,
+      "median_abs_error": 11.0,
+      "runs": 149,
+      "runs_with_a_point": 149,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 0.9856,
+      "wilson_lo": 0.9239
+     },
+     "coverage_paired": {
+      "both": 139,
+      "neither": 0,
+      "only_comparator": 5,
+      "only_primary": 5,
+      "p": 1.0,
+      "p_holm": 1.0,
+      "reading": "not separated"
+     },
+     "interval_score": {
+      "comparator_better": 26,
+      "comparator_mean_over_finite": 57.517,
+      "comparator_unscored": 0,
+      "p": 2.042211227296956e-15,
+      "p_holm": 2.042211227296956e-15,
+      "primary_better": 119,
+      "primary_mean_over_finite": 37.201,
+      "reading": "primary better",
+      "ties": 4
+     },
+     "runs": 149
+    },
+    "rule_ratio": {
+     "coverage": {
+      "bounded": 149,
+      "coverage": 0.9597,
+      "covered": 143,
+      "covered_bounded": 143,
+      "mean_error": 4.55,
+      "median_abs_error": 11.5,
+      "runs": 149,
+      "runs_with_a_point": 149,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 0.9814,
+      "wilson_lo": 0.9149
+     },
+     "coverage_paired": {
+      "both": 138,
+      "neither": 0,
+      "only_comparator": 5,
+      "only_primary": 6,
+      "p": 1.0,
+      "p_holm": 1.0,
+      "reading": "not separated"
+     },
+     "interval_score": {
+      "comparator_better": 22,
+      "comparator_mean_over_finite": 64.215,
+      "comparator_unscored": 0,
+      "p": 6.485282938356566e-19,
+      "p_holm": 1.2970565876713132e-18,
+      "primary_better": 126,
+      "primary_mean_over_finite": 37.201,
+      "reading": "primary better",
+      "ties": 1
+     },
+     "runs": 149
+    }
+   },
+   "scores": {
+    "_hidden": {
+     "max": 66,
+     "median": 24.0
+    },
+    "ll_sa_hom": {
+     "mean_interval_score": 37.201,
+     "median_interval_score": 34.0,
+     "median_width": 32.0,
+     "scored": 149,
+     "unscored": 0
+    },
+    "ll_sa_hom_gated": {
+     "mean_interval_score": 37.949,
+     "median_interval_score": 36.0,
+     "median_width": 33.0,
+     "scored": 137,
+     "unscored": 12
+    },
+    "placebo_width": {
+     "mean_interval_score": 45.792,
+     "median_interval_score": 37.0,
+     "median_width": 32.0,
+     "scored": 149,
+     "unscored": 0
+    },
+    "rule_add": {
+     "mean_interval_score": 57.517,
+     "median_interval_score": 50.0,
+     "median_width": 50.0,
+     "scored": 149,
+     "unscored": 0
+    },
+    "rule_ratio": {
+     "mean_interval_score": 64.215,
+     "median_interval_score": 56.2,
+     "median_width": 55.8,
+     "scored": 149,
+     "unscored": 0
+    },
+    "trust_trace": {
+     "mean_interval_score": 2381.745,
+     "median_interval_score": 2440.0,
+     "median_width": 0.0,
+     "scored": 149,
+     "unscored": 0
+    },
+    "union_bound": {
+     "mean_interval_score": null,
+     "median_interval_score": null,
+     "median_width": null,
+     "scored": 0,
+     "unscored": 149
+    },
+    "union_count": {
+     "mean_interval_score": 931.544,
+     "median_interval_score": 960.0,
+     "median_width": 0.0,
+     "scored": 149,
+     "unscored": 0
+    }
+   }
+  },
+  "q2": {
+   "analysed": 60,
+   "covered_of_analysed": {
+    "ll_sa_hom": 60,
+    "ll_sa_hom_gated": 60,
+    "placebo_width": 56,
+    "rule_add": 57,
+    "rule_ratio": 57,
+    "trust_trace": 0,
+    "union_bound": 60,
+    "union_count": 7
+   },
+   "fit_check": {
+    "fired": 6,
+    "p_fired_runs_miss_more": 1.0,
+    "primary_missed_when_fired": [
+     0,
+     6
+    ],
+    "primary_missed_when_quiet": [
+     0,
+     54
+    ],
+    "runs": 60,
+    "share_fired": 0.1,
+    "undefined": 0,
+    "wilson_hi": 0.2015,
+    "wilson_lo": 0.0466
+   },
+   "gate": {
+    "answered": 54,
+    "answered_covered": 54,
+    "coverage_when_answered": 1.0,
+    "reading": "repairs",
+    "refused": 6,
+    "runs": 60,
+    "wilson_hi": 1.0,
+    "wilson_lo": 0.9336
+   },
+   "head_to_head_rules": {
+    "rule_add": {
+     "coverage": {
+      "bounded": 60,
+      "coverage": 0.95,
+      "covered": 57,
+      "covered_bounded": 57,
+      "mean_error": 7.583,
+      "median_abs_error": 14.0,
+      "runs": 60,
+      "runs_with_a_point": 60,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 0.9829,
+      "wilson_lo": 0.863
+     },
+     "coverage_paired": {
+      "both": 57,
+      "neither": 0,
+      "only_comparator": 0,
+      "only_primary": 3,
+      "p": 0.25,
+      "p_holm": 0.5,
+      "reading": "not separated"
+     },
+     "interval_score": {
+      "comparator_better": 4,
+      "comparator_mean_over_finite": 62.0,
+      "comparator_unscored": 0,
+      "p": 9.084503982403902e-13,
+      "p_holm": 9.084503982403902e-13,
+      "primary_better": 56,
+      "primary_mean_over_finite": 26.733,
+      "reading": "primary better",
+      "ties": 0
+     },
+     "runs": 60
+    },
+    "rule_ratio": {
+     "coverage": {
+      "bounded": 60,
+      "coverage": 0.95,
+      "covered": 57,
+      "covered_bounded": 57,
+      "mean_error": 11.01,
+      "median_abs_error": 16.95,
+      "runs": 60,
+      "runs_with_a_point": 60,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 0.9829,
+      "wilson_lo": 0.863
+     },
+     "coverage_paired": {
+      "both": 57,
+      "neither": 0,
+      "only_comparator": 0,
+      "only_primary": 3,
+      "p": 0.25,
+      "p_holm": 0.5,
+      "reading": "not separated"
+     },
+     "interval_score": {
+      "comparator_better": 2,
+      "comparator_mean_over_finite": 72.453,
+      "comparator_unscored": 0,
+      "p": 3.1762786845135338e-15,
+      "p_holm": 6.3525573690270676e-15,
+      "primary_better": 58,
+      "primary_mean_over_finite": 26.733,
+      "reading": "primary better",
+      "ties": 0
+     },
+     "runs": 60
+    }
+   },
+   "scores": {
+    "_hidden": {
+     "max": 59,
+     "median": 14.5
+    },
+    "ll_sa_hom": {
+     "mean_interval_score": 26.733,
+     "median_interval_score": 24.0,
+     "median_width": 24.0,
+     "scored": 60,
+     "unscored": 0
+    },
+    "ll_sa_hom_gated": {
+     "mean_interval_score": 26.259,
+     "median_interval_score": 22.5,
+     "median_width": 22.5,
+     "scored": 54,
+     "unscored": 6
+    },
+    "placebo_width": {
+     "mean_interval_score": 32.733,
+     "median_interval_score": 24.0,
+     "median_width": 24.0,
+     "scored": 60,
+     "unscored": 0
+    },
+    "rule_add": {
+     "mean_interval_score": 62.0,
+     "median_interval_score": 50.0,
+     "median_width": 50.0,
+     "scored": 60,
+     "unscored": 0
+    },
+    "rule_ratio": {
+     "mean_interval_score": 72.453,
+     "median_interval_score": 57.7,
+     "median_width": 57.3,
+     "scored": 60,
+     "unscored": 0
+    },
+    "trust_trace": {
+     "mean_interval_score": 2810.0,
+     "median_interval_score": 3100.0,
+     "median_width": 0.0,
+     "scored": 60,
+     "unscored": 0
+    },
+    "union_bound": {
+     "mean_interval_score": null,
+     "median_interval_score": null,
+     "median_width": null,
+     "scored": 0,
+     "unscored": 60
+    },
+    "union_count": {
+     "mean_interval_score": 696.667,
+     "median_interval_score": 580.0,
+     "median_width": 0.0,
+     "scored": 60,
+     "unscored": 0
+    }
+   }
+  },
+  "q3": {
+   "analysed": 35,
+   "covered_of_analysed": {
+    "ll_sa_hom": 18,
+    "ll_sa_hom_gated": 26,
+    "placebo_width": 30,
+    "rule_add": 15,
+    "rule_ratio": 15,
+    "trust_trace": 0,
+    "union_bound": 35,
+    "union_count": 0
+   },
+   "fit_check": {
+    "fired": 20,
+    "p_fired_runs_miss_more": 0.935366187873805,
+    "primary_missed_when_fired": [
+     8,
+     20
+    ],
+    "primary_missed_when_quiet": [
+     9,
+     15
+    ],
+    "runs": 35,
+    "share_fired": 0.5714,
+    "undefined": 1,
+    "wilson_hi": 0.7202,
+    "wilson_lo": 0.4086
+   },
+   "gate": {
+    "answered": 15,
+    "answered_covered": 6,
+    "coverage_when_answered": 0.4,
+    "reading": "does not repair",
+    "refused": 20,
+    "runs": 35,
+    "wilson_hi": 0.6425,
+    "wilson_lo": 0.1982
+   },
+   "head_to_head_rules": {
+    "rule_add": {
+     "coverage": {
+      "bounded": 35,
+      "coverage": 0.4286,
+      "covered": 15,
+      "covered_bounded": 15,
+      "mean_error": -29.514,
+      "median_abs_error": 29.0,
+      "runs": 35,
+      "runs_with_a_point": 35,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 0.5914,
+      "wilson_lo": 0.2798
+     },
+     "coverage_paired": {
+      "both": 6,
+      "neither": 8,
+      "only_comparator": 9,
+      "only_primary": 12,
+      "p": 0.6636238098144531,
+      "p_holm": 1.0,
+      "reading": "not separated"
+     },
+     "interval_score": {
+      "comparator_better": 19,
+      "comparator_mean_over_finite": 390.571,
+      "comparator_unscored": 0,
+      "p": 0.7358788008568808,
+      "p_holm": 1.0,
+      "primary_better": 16,
+      "primary_mean_over_finite": 486.914,
+      "reading": "not separated",
+      "ties": 0
+     },
+     "runs": 35
+    },
+    "rule_ratio": {
+     "coverage": {
+      "bounded": 35,
+      "coverage": 0.4286,
+      "covered": 15,
+      "covered_bounded": 15,
+      "mean_error": -29.851,
+      "median_abs_error": 28.1,
+      "runs": 35,
+      "runs_with_a_point": 35,
+      "unbounded": 0,
+      "unbounded_rate": 0.0,
+      "wilson_hi": 0.5914,
+      "wilson_lo": 0.2798
+     },
+     "coverage_paired": {
+      "both": 6,
+      "neither": 8,
+      "only_comparator": 9,
+      "only_primary": 12,
+      "p": 0.6636238098144531,
+      "p_holm": 1.0,
+      "reading": "not separated"
+     },
+     "interval_score": {
+      "comparator_better": 17,
+      "comparator_mean_over_finite": 450.926,
+      "comparator_unscored": 0,
+      "p": 1.0,
+      "p_holm": 1.0,
+      "primary_better": 18,
+      "primary_mean_over_finite": 486.914,
+      "reading": "not separated",
+      "ties": 0
+     },
+     "runs": 35
+    }
+   },
+   "scores": {
+    "_hidden": {
+     "max": 85,
+     "median": 54.0
+    },
+    "ll_sa_hom": {
+     "mean_interval_score": 486.914,
+     "median_interval_score": 95.0,
+     "median_width": 78.0,
+     "scored": 35,
+     "unscored": 0
+    },
+    "ll_sa_hom_gated": {
+     "mean_interval_score": 735.467,
+     "median_interval_score": 910.0,
+     "median_width": 81.0,
+     "scored": 15,
+     "unscored": 20
+    },
+    "placebo_width": {
+     "mean_interval_score": 129.2,
+     "median_interval_score": 90.0,
+     "median_width": 78.0,
+     "scored": 35,
+     "unscored": 0
+    },
+    "rule_add": {
+     "mean_interval_score": 390.571,
+     "median_interval_score": 210.0,
+     "median_width": 50.0,
+     "scored": 35,
+     "unscored": 0
+    },
+    "rule_ratio": {
+     "mean_interval_score": 450.926,
+     "median_interval_score": 153.4,
+     "median_width": 49.6,
+     "scored": 35,
+     "unscored": 0
+    },
+    "trust_trace": {
+     "mean_interval_score": 6293.714,
+     "median_interval_score": 6320.0,
+     "median_width": 0.0,
+     "scored": 35,
+     "unscored": 0
+    },
+    "union_bound": {
+     "mean_interval_score": null,
+     "median_interval_score": null,
+     "median_width": null,
+     "scored": 0,
+     "unscored": 35
+    },
+    "union_count": {
+     "mean_interval_score": 2180.571,
+     "median_interval_score": 2160.0,
+     "median_width": 0.0,
+     "scored": 35,
+     "unscored": 0
+    }
+   }
+  }
+ },
+ "rules": {
+  "rule_add": 50,
+  "rule_ratio": 1.2
+ },
+ "source": "artifacts/study6s/records.json",
+ "status": "post hoc: the check and the rules were chosen on these runs",
+ "threshold": 5.991465
+}

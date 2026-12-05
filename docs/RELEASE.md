@@ -82,6 +82,46 @@ None of the three was run. The `hf` line was read against `--help` of the `hf` t
 `scripts/publish_dataset.py` line was run with `--dry-run` in place of
 `--yes-upload --public`.
 
+## The wheel on PyPI is not this tree
+
+PyPI serves one version of `lacuna-mse`, 1.0.0, built from commit `f06104a` (D103). The code
+in this repository has changed since and still carries the number 1.0.0. The comparison is
+`artifacts/release/pypi-diff.json`, written by `scripts/pypi_diff.py` (`make pypi-diff`
+downloads the wheel; `make pypi-diff-check` and `tests/test_pypi_diff.py` hold the file to
+the tree without the network):
+
+- the wheel: `lacuna_mse-1.0.0-py3-none-any.whl`, SHA-256 `11ed13b3659046db12f3e425fded99b14a1a23cf7327dc2a4bfd39b87bf5f4c1`, not yanked when read;
+- modules that differ: `lacuna/__init__.py`, `lacuna/cli.py`, `lacuna/estimators/loglinear.py`;
+- modules only in this tree: `lacuna/estimators/existence.py`, `lacuna/estimators/fit_check.py`, `lacuna/floor.py`;
+- modules only in the wheel: none.
+
+What a user of the wheel does not have: `lacuna estimate` refusing a witness that read
+nothing and the exit status that goes with it (D142), `ll_bic` naming the models it could
+not fit (D142), `ll_bic_extended` (D145), the floor module, the fit check and `--version`
+(D150, D151).
+
+`lacuna --version` on this tree prints the number and a sentence that says it is not the
+PyPI wheel. That sentence is the only thing that tells the two apart from inside Python:
+`lacuna.__version__` is `1.0.0` for both.
+
+The number was not raised on this branch, for a reason that is a constraint and not a
+preference: `uv.lock` holds the package's version, study 6S's registration hashes `uv.lock`
+(`artifacts/study6s/registered.json`), and `tests/test_study6s_report.py` fails when the
+hash moves. Raising it needs a decision entry that says the registration's lock hash is
+superseded and why the resolved dependencies are the same.
+
+What the owner would do, in order (D103's reversal clause: "A fault is fixed in 1.0.1 and
+1.0.0 yanked"). None of it was done here; no key for PyPI was present and none was asked for.
+
+1. Set `version = "1.0.1"` in `pyproject.toml`, `uv lock`, and record in a decision entry
+   that `uv.lock` differs from study 6S's and study 7S's registered one in that line only.
+2. `make dist-check`, tag, `uv publish` as in Commands below.
+3. `make pypi-diff`; the file should then list no differing module for the new version
+   (`scripts/pypi_diff.py` names the version it compares).
+4. Yank 1.0.0 on PyPI with the reason "superseded by 1.0.1; behaviour differs
+   (docs/RELEASE.md)". A yank keeps pinned installs working and stops new resolutions.
+5. Delete `NOT_THE_PYPI_WHEEL` from `src/lacuna/__init__.py`.
+
 ## Not checked
 
 - No upload was made, so no host's handling of an archive or of a new dataset revision
