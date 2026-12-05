@@ -693,7 +693,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"then: {line}", file=sys.stderr)
         return 0
     rec = collect()
-    (ROOT / RECORD).write_text(json.dumps(rec, indent=1, sort_keys=True) + "\n")
+    (ROOT / RECORD).write_text(json.dumps(rec, sort_keys=True, separators=(",", ":")) + "\n")
     (ROOT / PAGE).write_text(page(rec))
     print(f"wrote {RECORD} and {PAGE}")
     return 0

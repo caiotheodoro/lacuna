@@ -1037,7 +1037,7 @@ def check(root: Path = ROOT) -> list[str]:
 
 def write(root: Path = ROOT) -> None:
     rec = collect(root)
-    (root / RECORD).write_text(dump(rec))
+    (root / RECORD).write_text(json.dumps(rec, sort_keys=True, separators=(",", ":")) + "\n")
     (root / PATCHES).mkdir(exist_ok=True)
     want = patches(root)
     for old in (root / PATCHES).glob("*"):

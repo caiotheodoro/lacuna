@@ -475,7 +475,7 @@ A packet is listed after every packet it waits for; otherwise in the order of th
 - Holds a hash of `.zenodo.json`: `docs/AVAILABILITY-OWNER-EXECUTION.md`, `tests/fixtures/repro/availability_owner_execution.json`.
 - Holds a hash of `CITATION.cff`: `docs/AVAILABILITY-OWNER-EXECUTION.md`, `tests/fixtures/repro/availability_owner_execution.json`.
 - Frozen files among the holders: none.
-- Further holders, if every holder is written again: none.
+- Further holders, if every holder is written again: `tests/fixtures/repro/card_floor_block_consequences.json`.
 - Names `.zenodo.json`: `scripts/availability_owner_decision.py`, `scripts/availability_owner_execution.py`, `scripts/check_availability.py`, `scripts/paper_versions.py`, `tests/test_availability.py`, `tests/test_availability_owner_decision.py`, `tests/test_availability_owner_execution.py`, `tests/test_paper_versions.py`, `tests/test_zenodo_and_bib.py`.
 - Names `CITATION.cff`: `scripts/availability_owner_decision.py`, `scripts/availability_owner_execution.py`, `scripts/check_availability.py`, `scripts/paper_versions.py`, `scripts/release_bundle.py`, `tests/test_availability.py`, `tests/test_availability_owner_decision.py`, `tests/test_availability_owner_execution.py`, `tests/test_paper_versions.py`, `tests/test_release_bundle.py`, `tests/test_zenodo_and_bib.py`.
 - Made again after it: `make availability-owner-decision`, `make availability-owner-execution`.

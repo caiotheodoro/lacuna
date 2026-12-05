@@ -3,6 +3,7 @@
   uv run python scripts/evidence_out_of_tree.py [FILE ...] [--ref REF] [--json]
       [--require a,b,..] [--another-machine NAME ...] [--out RECEIPT]
   uv run python scripts/evidence_out_of_tree.py --verify RECEIPT [FILE ...] | --doc | --check
+  uv run python scripts/evidence_out_of_tree.py --prepare EMPTY-DIR [--env-bytes N]
 
 `docs/EVIDENCE-OUT-OF-TREE.md` is the rule and the exact path at a holder. A file inside
 the clone, of no known kind, or naming its commit other than by forty characters (or a
@@ -24,6 +25,9 @@ import argparse
 import hashlib
 import json
 import re
+import shlex
+import shutil
+import subprocess
 import sys
 from fnmatch import fnmatchcase
 from pathlib import Path
@@ -679,6 +683,268 @@ def doc_block(text: str) -> str | None:
     return text[text.index(BEGIN) : text.index(END) + len(END)]
 
 
+# Prepare the exact run at the current holder --------------------------------------------
+
+EXACT_SCHEMA = "lacuna-repro-exact-readiness/1"
+EXACT_CLAIMS = "no-impossible-record,exact-out-of-tree:repro-fresh,clone-dataset-exact"
+
+
+def committed_tree_bytes(repo: Path, ref: str) -> int:
+    """Bytes of the blobs of `ref`'s tree; an exact checkout-size term, not a measurement
+    of what regeneration or an environment adds."""
+    total = 0
+    for line in ev._git(repo, "ls-tree", "-r", "-l", ref).splitlines():
+        m = re.match(r"^\d+ blob [0-9a-f]{40} +(\d+)\t", line)
+        if m:
+            total += int(m.group(1))
+    return total
+
+
+def object_payload_bytes(repo: Path) -> int:
+    """Uncompressed bytes of every object reachable from the clone's refs.
+
+    This is an operational reserve term for what `git clone --no-hardlinks` may copy,
+    not a prediction of packed disk use, which is normally much smaller."""
+    listed = ev._git(repo, "rev-list", "--objects", "--all").splitlines()
+    ids = [line.split(" ", 1)[0] for line in listed]
+    if not ids:
+        return 0
+    r = subprocess.run(
+        ["git", "-C", str(repo), "cat-file", "--batch-check=%(objectsize)"],
+        input="\n".join(ids),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return sum(int(line) for line in r.stdout.splitlines() if line.isdigit())
+
+
+def path_bytes(path: Path) -> int | None:
+    if not path.exists():
+        return None
+    return sum(p.stat().st_size for p in path.rglob("*") if p.is_file() and not p.is_symlink())
+
+
+def exact_layout(outside: Path) -> dict[str, Path]:
+    return {
+        "report": outside / "report.json",
+        "partial": outside / "report.json.partial",
+        "receipt": outside / "receipt.json",
+        "clones": outside / "clones",
+        "logs": outside / "logs",
+        "refusals": outside / "refusals.jsonl",
+        "commands": outside / "commands.sh",
+        "preflight": outside / "preflight.json",
+    }
+
+
+def exact_commands(repo: Path, sha: str, layout: dict[str, Path]) -> dict[str, list[str]]:
+    """The commands the prepared shell file runs, as argv lists before shell quoting."""
+    run = [
+        "uv",
+        "run",
+        "python",
+        "scripts/fresh_clone_repro.py",
+        "--ref",
+        sha,
+        "--lanes",
+        "--with-dataset",
+        "--report",
+        str(layout["report"]),
+        "--keep",
+        str(layout["clones"]),
+        "--logs",
+        str(layout["logs"]),
+        "--refusals",
+        str(layout["refusals"]),
+    ]
+    receipt = [
+        "uv",
+        "run",
+        "python",
+        "scripts/evidence_out_of_tree.py",
+        str(layout["report"]),
+        "--ref",
+        sha,
+        "--require",
+        EXACT_CLAIMS,
+        "--out",
+        str(layout["receipt"]),
+    ]
+    verify = [
+        "uv",
+        "run",
+        "python",
+        "scripts/evidence_out_of_tree.py",
+        "--verify",
+        str(layout["receipt"]),
+        str(layout["report"]),
+    ]
+    return {"run": run, "receipt": receipt, "verify": verify, "cd": ["cd", str(repo)]}
+
+
+def exact_budget(repo: Path, ref: str, env_bytes: int | None) -> dict:
+    import fresh_clone_repro as fc
+    import hygiene
+
+    tree = committed_tree_bytes(repo, ref)
+    objects = object_payload_bytes(repo)
+    lanes = len(fc.LANES)
+    logs = sum(len(steps) + ("install" not in steps) for _, steps in fc.LANES)
+    small_files = logs + 5  # report, partial, receipt, refusals and preflight
+    small_reserve = small_files * hygiene.MAX_FILE_BYTES
+    prior = []
+    for path in (repo / "tests" / "fixtures" / "repro").glob("fresh_clone_lanes_*.json"):
+        try:
+            if "dataset" in json.loads(path.read_text()).get("scope", []):
+                prior.append(path.stat().st_size)
+        except (OSError, json.JSONDecodeError):
+            pass
+    reserve = lanes * (tree + objects + (env_bytes or 0)) + small_reserve
+    return {
+        "lanes": lanes,
+        "committed_tree_bytes_per_clone": tree,
+        "checked_out_trees_bytes": lanes * tree,
+        "git_object_payload_reserve_bytes_per_clone": objects,
+        "git_object_payload_reserve_bytes": lanes * objects,
+        "environment_reference_bytes_per_clone": env_bytes,
+        "environment_reference_bytes": None if env_bytes is None else lanes * env_bytes,
+        "small_artifact_files_budgeted": small_files,
+        "small_artifact_reserve_bytes": small_reserve,
+        "small_artifact_file_budget_bytes": hygiene.MAX_FILE_BYTES,
+        "reserve_bytes": reserve,
+        "largest_committed_dataset_report_bytes": max(prior) if prior else None,
+        "meaning": "an operational reserve, not a prediction: object bytes are uncompressed "
+        "payloads and the environment term is the reference given or measured",
+    }
+
+
+def exact_shell(repo: Path, layout: dict[str, Path], commands: dict[str, list[str]]) -> str:
+    q = shlex.join
+    run, receipt, verify = (q(commands[k]) for k in ("run", "receipt", "verify"))
+    return f"""#!/bin/sh
+set -eu
+cd {q([str(repo)])}
+if [ -n "$(git status --porcelain)" ]; then
+  echo 'exact: the source working copy is not clean; nothing is started' >&2; exit 2
+fi
+if [ -e {q([str(layout["report"])])} ]; then
+  echo 'exact: report.json exists: the run is ended or the layout is not fresh' >&2; exit 2
+fi
+if [ -e {q([str(layout["receipt"])])} ]; then
+  echo 'exact: receipt.json exists before the run; refusing to overwrite it' >&2; exit 2
+fi
+resume=
+if [ -e {q([str(layout["partial"])])} ]; then resume=--resume; fi
+if [ -z "$resume" ] && [ -n "$(ls -A {q([str(layout["clones"])])} 2>/dev/null)" ]; then
+  echo 'exact: clones/ is not empty and no partial report names a run to resume' >&2; exit 2
+fi
+if [ -z "$resume" ] && [ -n "$(ls -A {q([str(layout["logs"])])} 2>/dev/null)" ]; then
+  echo 'exact: logs/ is not empty and no partial report names a run to resume' >&2; exit 2
+fi
+{run} $resume
+{receipt}
+{verify}
+echo 'exact: report and receipt verified; keep both. clones/logs are for resume or audit.'
+"""
+
+
+def prepare_exact(
+    repo: Path,
+    ref: str,
+    outside: Path,
+    env_bytes: int | None = None,
+    write: bool = True,
+) -> dict:
+    """Prepare, and never start, the exact repro-fresh evidence path at HEAD.
+
+    The layout may be empty or absent. Anything else is refused rather than cleaned:
+    a partial clone is for `--resume`, and this preparation does not judge or delete it."""
+    sha = ev._git(repo, "rev-parse", "--verify", f"{ref}^{{commit}}").strip()
+    head = ev._git(repo, "rev-parse", "--verify", "HEAD^{commit}").strip()
+    outside = outside.expanduser().resolve()
+    layout = exact_layout(outside)
+    problems = []
+    if sha != head or sha not in rh.holders_of(repo, "HEAD"):
+        problems.append(f"{sha[:12]} is not the current final holder at HEAD")
+    if ev._git(repo, "status", "--porcelain").strip():
+        problems.append("the source working copy is not clean")
+    if inside(repo, outside):
+        problems.append("the outside directory is inside the working copy or git directory")
+    if outside.exists() and any(outside.iterdir()):
+        problems.append("the outside directory is not empty; choose an empty one or resume by hand")
+    if env_bytes is not None and env_bytes < 0:
+        problems.append("--env-bytes is negative")
+    if env_bytes is None:
+        env_bytes = path_bytes(Path(sys.prefix)) or path_bytes(repo / ".venv")
+    if env_bytes is None:
+        problems.append("the environment size is unknown; pass --env-bytes")
+        env_bytes = 0
+    budget = exact_budget(repo, sha, env_bytes)
+    parent = outside
+    while not parent.exists() and parent != parent.parent:
+        parent = parent.parent
+    free = shutil.disk_usage(parent).free if parent.exists() else 0
+    if free < budget["reserve_bytes"]:
+        problems.append(
+            f"free disk {free} bytes is under the operational reserve {budget['reserve_bytes']}"
+        )
+    commands = exact_commands(repo, sha, layout)
+    report = {
+        "schema": EXACT_SCHEMA,
+        "decision": "D279",
+        "dry_run": True,
+        "ran_reproduction": False,
+        "ref": sha,
+        "outside": str(outside),
+        "layout": {k: str(v) for k, v in layout.items()},
+        "budget": budget,
+        "free_bytes_at_prepare": free,
+        "commands": commands,
+        "artifact_policy": {
+            "always_keep": ["preflight.json", "commands.sh", "report.json", "receipt.json"],
+            "keep_until_receipt_is_verified": [
+                "clones/",
+                "logs/",
+                "report.json.partial",
+                "refusals.jsonl",
+            ],
+            "on_failure_or_stop": "keep everything for diagnosis or resume; nothing is deleted",
+            "in_the_git_tree": "nothing; the exact report and receipt stay outside the clone",
+        },
+        "exit_handling": {
+            "1": "the clone or a check failed: keep every artifact; the receipt claims are not met",
+            "2": "preparation or usage refusal: nothing heavy was started",
+            "3": "stopped or unfinished: run commands.sh again; it adds --resume for a partial",
+            "4": "quiet refusal where --require-quiet is added: no attempt; read refusals.jsonl",
+        },
+        "refusals": problems,
+    }
+    if problems or not write:
+        return report
+    outside.mkdir(parents=True, exist_ok=True)
+    layout["clones"].mkdir()
+    layout["logs"].mkdir()
+    layout["commands"].write_text(exact_shell(repo, layout, commands))
+    layout["commands"].chmod(0o755)
+    layout["preflight"].write_text(json.dumps(report, indent=1) + "\n")
+    return report
+
+
+def prepare_lines(report: dict) -> list[str]:
+    lines = [f"exact-ready: {report['ref']} at {report['outside']}: nothing heavy ran"]
+    for why in report["refusals"]:
+        lines.append(f"exact-ready: refused: {why}")
+    if not report["refusals"]:
+        b = report["budget"]
+        lines.append(
+            f"exact-ready: reserve {b['reserve_bytes']} bytes "
+            f"({b['lanes']} lanes; free {report['free_bytes_at_prepare']})"
+        )
+        lines.append(f"exact-ready: run: sh {report['layout']['commands']}")
+    return lines
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -699,12 +965,20 @@ def main(argv: list[str] | None = None) -> int:
         help="the name of a FILE its maker says is of another machine; written as said",
     )
     ap.add_argument("--out", type=Path, metavar="RECEIPT", help="outside the clone")
+    ap.add_argument("--env-bytes", type=int, help="environment bytes per lane for --prepare")
     mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--prepare", type=Path, metavar="DIR", help="empty dir outside the clone")
     mode.add_argument("--verify", type=Path, metavar="RECEIPT")
     mode.add_argument("--doc", action="store_true", help=f"rewrite the block for {DOC_REF[:12]}")
     mode.add_argument("--check", action="store_true", help="fail if the block is not current")
     args = ap.parse_args(argv)
     try:
+        if args.prepare:
+            if args.files:
+                raise OutOfTreeError("--prepare takes no report FILE: it runs nothing")
+            r = prepare_exact(ROOT, args.ref, args.prepare, args.env_bytes)
+            print(dump(r) if args.json else "\n".join(prepare_lines(r)))
+            return 1 if r["refusals"] else 0
         if args.doc or args.check:
             if ev.resolve(ROOT, DOC_REF) is None:
                 raise OutOfTreeError(f"{DOC_REF[:12]} is not in this clone")

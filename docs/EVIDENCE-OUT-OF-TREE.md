@@ -174,23 +174,39 @@ rule. The command refuses to write a receipt inside the clone.
 A receipt is what an integration's report can carry. It shows a reader nothing without
 the files.
 
-## The exact path at a holder (D275)
+## The exact path at a holder (D275, prepared by D279)
 
-`make release-evidence-run` writes in the git directory, which this reader refuses. With
-`<H>` the holder's whole id and every output outside the clone:
+`make release-evidence-run` writes in the git directory, which this reader refuses. At
+the current final holder, prepare an empty directory outside the clone and run what it
+writes:
 
 ```
-uv run python scripts/fresh_clone_repro.py --ref <H> --lanes --with-dataset \
-  --report OUTSIDE/report.json --keep OUTSIDE/clones --logs OUTSIDE/logs
-make evidence-out-of-tree FILES=OUTSIDE/report.json OUT=OUTSIDE/receipt.json \
-  EVIDENCE_OUT_OF_TREE_ARGS="--ref <H> --require no-impossible-record,exact-out-of-tree:repro-fresh,clone-dataset-exact"
-uv run python scripts/evidence_out_of_tree.py --verify OUTSIDE/receipt.json OUTSIDE/report.json
+OUT=/scratch/lacuna-exact-$(git rev-parse HEAD)
+uv run python scripts/evidence_out_of_tree.py --prepare "$OUT"
+sh "$OUT/commands.sh"
 ```
 
-`--with-dataset` asks every step. The clone writes the forty-character id it checked out;
-the receipt carries the report's SHA-256 and the dataset artifact counts and hashes beside
-the manifest's. Any refusal above, a failed clone or dataset check, or a hash other than
-the manifest's makes the command fail. Only the clone is long; not in `make validate`.
+The preparation runs no clone, test or dataset step. It refuses a ref that is not HEAD's
+current holder, a dirty source tree, a layout inside the clone, a non-empty layout, or
+free disk under its reserve. The reserve is printed in `preflight.json`: four lane
+checkouts and their object payloads, an environment reference per lane, and twenty small
+artifacts (fifteen step logs, report, partial, receipt, refusals and preflight), each
+budgeted at the repository's file-size limit. It is an operational reserve, not a
+prediction.
+
+`commands.sh` holds the exact commands: `fresh_clone_repro.py --ref <40 characters>
+--lanes --with-dataset` with report, clones, logs and refusals under the outside
+directory; then the receipt command requiring `no-impossible-record`,
+`exact-out-of-tree:repro-fresh` and `clone-dataset-exact`; then `--verify`. It refuses
+to overwrite a report or receipt. If a partial report exists it adds `--resume`; a
+stopped run is taken up by running the same file again. Without a partial it refuses
+non-empty clones or logs. Exit 1 is a failed run or check, exit 2 a refusal before the
+heavy work, exit 3 stopped/unfinished, and exit 4 a quiet-gate refusal where the operator
+has added `--require-quiet`. Failure and stop artifacts are kept for diagnosis or
+resume. After verification keep `preflight.json`, `commands.sh`, `report.json` and
+`receipt.json`; clones and logs are resumable/diagnostic artifacts, not inputs the
+receipt needs. Nothing is written to the git tree. Only the clone is long; preparation
+is not in `make validate`.
 
 ## Where a report kept outside the tree may be committed
 
