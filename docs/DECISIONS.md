@@ -4405,3 +4405,7 @@ D120 and D121 both list under "Not checked" that the all-versions DOI was not re
 - **Not yet run here.** A final holder and its full `make validate`, hosted run, fresh clone, rig, post-holder live reads and the evidence walk remain after this correction; this entry does not claim them.
 - **Not decided.** What leaves the tree, whether evidence expires or moves outside it, whether `MAX_TREE_BYTES` moves, the one-share choice, and every other owner packet. The two carries of D277 remain owed unless the owner's tree-size path makes room.
 - **Reversal.** Reverting a merge removes that lane's changes and entry; reverting this entry removes only the integration account. The unmerged branches remain available for a later owner-directed tree-size path.
+
+**D279. Three owed hosted-run carries rehearsed in scratch; none carried (2026-12-05 UTC).** AI-written, owner-unread, post hoc; no frozen/result change.
+
+Oldest-first: 47295978453, 47307839180, 47538098724. Rehearsal passed 160/160 steps in six orders, one final tree. Exact hashes/bytes/order evidence: `.git/w16-carry-three-hosted-run-notes/carry-preparation-scratch.tar.gz` SHA-256 `3a7f6fb89bf2098c52ba6a93c99b93ca959176cc499b88cbc5efb0436aa5df74`. The rehearsal read no network; no notes were imported and no records written here. Carries await owner's tree-space path. Reversal: revert.
