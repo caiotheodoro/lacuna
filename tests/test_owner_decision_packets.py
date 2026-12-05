@@ -101,7 +101,16 @@ def test_nothing_is_adopted_and_the_script_cannot_adopt(on_file):
     source = (ROOT / "scripts" / "owner_decision_packets.py").read_text()
     assert '"adopted": None' in source and '"decided_by": None' in source
     flags = sorted(re.findall(r'add_argument\(\s*"(--[a-z-]+)"', source))
-    assert flags == ["--check", "--list", "--packet", "--status"]
+    assert flags == [
+        "--check",
+        "--list",
+        "--operator-packet",
+        "--packet",
+        "--status",
+        "--status-json",
+        "--validate-attestation",
+    ]
+    assert not {"--adopt", "--apply", "--sign"} & set(flags)
     writes = re.findall(r"\.write_(?:text|bytes)\(", source)
     assert len(writes) == 1, "one place writes, and it writes the record and the page"
 
@@ -240,6 +249,107 @@ def test_the_makefile_has_the_targets_and_validate_does_not_need_them():
     for t in ("owner-decision-packets", "owner-decision-packets-check", "owner-decision-status"):
         assert re.search(rf"(?m)^{t}: ## ", make), t
         assert re.search(rf"(?m)^\.PHONY:.*\b{t}\b", make), t
+
+
+# ----------------------------------------------------------------- governance, as data
+
+
+def test_owner_review_adoption_and_rollback_are_machine_readable(on_file):
+    gov = on_file["governance"]
+    review = gov["owner_review"]
+    assert review["status"] == "all_packet_entries_explicitly_owner_unread"
+    assert review["without_an_exact_unread_mark"] == []
+    assert gov["adoption_boundaries"]["authority"] == "the owner alone"
+    assert gov["adoption_boundaries"]["no_adoption_mechanism_exists"] is True
+    assert gov["attestation_schema"]["shape_valid_is_not_true_or_authorized"] is True
+    kinds = set()
+    for p in on_file["packets"]:
+        assert p["owner_review"]["status"] == "explicitly_owner_unread"
+        assert p["owner_review"]["mark"] in odp.OWNER_UNREAD_MARKS
+        assert set(p["authorization"]) == {"frozen_edit_owner_alone", "waits"}
+        for o in p["options"]:
+            assert o["rollback"]["kind"] in {
+                "no_change_to_roll_back",
+                "not_laid_out",
+                "git_revert_plus_named_regeneration",
+                "git_revert",
+                "recorded_text_only",
+            }
+            assert "automatic" not in o["rollback"] and "rehearsed" not in o["rollback"]
+            kinds.add(o["rollback"]["kind"])
+    assert "git_revert_plus_named_regeneration" in kinds and "git_revert" in kinds
+    first = next(p for p in on_file["packets"] if p["id"] == "D241.1")
+    assert first["options"][1]["rollback"]["kind"] == "git_revert"
+    frozen = next(p for p in on_file["packets"] if p["id"] == "D207.1")
+    assert frozen["authorization"]["frozen_edit_owner_alone"] is True
+
+
+def test_status_json_is_machine_readable_and_reports_no_script_adoption():
+    status = odp.status_record()
+    assert status["schema"] == "lacuna-owner-status/1"
+    assert status["machine_readable"] is True and status["writes_nothing"] is True
+    assert status["none_adopted"] is True
+    assert status["prose_adoption_not_machine_judged"] is True
+    assert "entries_after_the_packet_ledger_with_an_owner_line_and_no_packet" in status
+    assert all("later_entries_citing_decision" in p for p in status["packets"])
+    assert status["owner_review"]["status"] == "all_packet_entries_explicitly_owner_unread"
+    assert all(p["open"] is True for p in status["packets"])
+    assert all(
+        p["authorization"]["frozen_edit_owner_alone"] is False
+        for p in status["packets"]
+        if p["id"] != "D207.1"
+    )
+
+
+def _shape_vector() -> dict:
+    """A synthetic schema vector only: not an attestation, adoption or signature."""
+    record = (ROOT / odp.RECORD).read_bytes()
+    decision = max(odp.entries((ROOT / odp.LOG).read_text()))
+    return {
+        "schema": odp.ATTESTATION_VERSION,
+        "packet_id": "D241.1",
+        "option": "leave",
+        "owner": "synthetic owner test vector",
+        "statement": odp.ATTESTATION_STATEMENT,
+        "decision_entry": f"D{decision}",
+        "record_sha256": hashlib.sha256(record).hexdigest(),
+        "date_utc": "2026-12-05",
+        "rollback_read": True,
+        "signature": None,
+    }
+
+
+def test_attestation_shape_check_accepts_only_the_schema_and_never_adopts():
+    good = _shape_vector()
+    assert odp.validate_attestation(good) == []
+    report = odp.attestation_report(good)
+    assert report["shape_valid"] is True
+    assert report["shape_valid_means_reviewed_or_authorized"] is False
+    assert report["adopted"] is False and report["signed"] is False
+    for key, value in [
+        ("statement", "owner-approved"),
+        ("option", "not-an-option"),
+        ("packet_id", "D999.1"),
+        ("record_sha256", "0" * 64),
+        ("rollback_read", False),
+        ("signature", "signed-by-test"),
+    ]:
+        bad = good | {key: value}
+        assert odp.validate_attestation(bad), key
+        assert odp.attestation_report(bad)["adopted"] is False
+    assert odp.validate_attestation(good | {"unexpected": True})
+    assert odp.validate_attestation([]) == ["the attestation is not a JSON object"]
+
+
+def test_operator_packet_is_exact_read_only_and_carries_the_stopping_rule(on_file):
+    p = next(p for p in on_file["packets"] if p["id"] == "D241.1")
+    text = odp.operator_packet_text(p)
+    assert f"--operator-packet {p['id']}" in text
+    assert "--validate-attestation FILE" in text
+    assert "No command of this script applies an option." in text
+    assert "A shape-valid attestation alone is not authorization." in text
+    assert "owner authorization required: yes" in text
+    assert "--adopt" not in text and "--apply" not in text and "--sign" not in text
 
 
 # ----------------------------------------------------------------- the scan, on a toy
