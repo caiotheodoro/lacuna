@@ -38,7 +38,8 @@ processor. Later readings include the run's own work and are not judged. Busy st
 affect seconds and time limits, not what a passing command established.
 `--disclose TEXT` records what the starter says else was running; `--disclose-none`
 records the explicit statement that nothing else was known. Neither is evidence of
-itself. `--require-quiet` exits 4 before cloning on a non-quiet reading. `--with-dataset` asks for every step, dataset included, and is refused with `--steps`.
+itself. `--require-quiet` exits 4 before cloning on a non-quiet reading. `--with-dataset`
+asks for every step, dataset included, and is refused with `--steps`.
 
 Because a quiet start can be selected by waiting or repeated asking, the selection is
 part of the report (D267): `--wait-quiet SECONDS` polls every QUIET_POLL_S seconds and
