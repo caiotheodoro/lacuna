@@ -1,43 +1,11 @@
 #!/usr/bin/env python3
-"""Records of the workflow's runs on GitHub's machines, and the check that prose cites
-nothing of the host that no record holds (AGENTS.md rule 2; docs/DECISIONS.md D178).
-
-    GITHUB_TOKEN=... uv run python scripts/ci_runs.py --fetch 46649753505   # write a record
-    GITHUB_TOKEN=... uv run python scripts/ci_runs.py --live      # records against the host
-    uv run python scripts/ci_runs.py --report      # write docs/CI-RUNS.md from the records
-    uv run python scripts/ci_runs.py --check       # records, page and prose; reads no network
-
-A run of `.github/workflows/validate.yml` lives on GitHub: its jobs' times in the API, its
-logs for as long as GitHub keeps them, the report each share uploaded for 14 days. A
-sentence that quotes any of it quotes a place a reader of the tree cannot open. `--fetch`
-reads a run once and writes `tests/fixtures/ci/runs/<id>.json`: the run, each job with its
-steps' times and the lines of its log that say what ran (pytest's last line, the mutation
-gate's, the closing check's, the interpreter, the machine image), each share's report
-reduced to counts, times and the names of what was skipped or failed, with the SHA-256 of
-the report and GitHub's digest of the archive it came in. The token is read from the
-environment and is written nowhere.
-
-`--check` reads only the tree. A record must agree with itself: a job's seconds are its
-end less its start, the totals are the shares' sums, pytest's own last line counts what
-the share's report counts, the closing check's line counts what the reports count, and a
-run GitHub called a success has no failed job, share or test. Two sources are compared
-there, the log and the uploaded report; neither is this script's. Then the prose, in every
-document of `PROSE`:
-
-- a run cited by its number has a record, here, in the older `shares_runs.json`, or among
-  the observations made at a release holder (artifacts/release/observations/, D201:
-  scripts/post_holder_record.py writes them and holds them; the page lists none of them,
-  since the page is a file of the release and they are added after it);
-- on a line that cites runs, every figure in seconds and every quoted line of a test run
-  is a figure or a line of the records of those runs;
-- from D178 on, a line of the decision log that speaks of the host's CI and gives a
-  duration or a count of tests cites a run or a record's path.
-
-What it cannot show: that a record is what GitHub held. `--live` asks again and compares,
-for as long as the host keeps the run; after that the record stands alone, as a
-measurement card does. A time is of one run on a machine shared with nothing this
-repository controls, and is not effort.
-"""
+"""Records of the workflow's runs on GitHub's machines, and the prose-citation check
+(AGENTS.md rule 2; D178). `--fetch` writes one record under `tests/fixtures/ci/runs/`;
+`--report` writes `docs/CI-RUNS.md`; `--check` reads no network and holds records, page
+and prose together; `--live` asks the host again. A record reduces each uploaded share
+report to counts, sums and the names skipped or failed, with hashes of report and archive.
+A time is of one run on machines this repository does not control, and is not effort.
+What it cannot show is that a record is what GitHub held after the host drops it."""
 
 from __future__ import annotations
 
@@ -96,7 +64,7 @@ _GATE = re.compile(
 )
 _CLOSING = re.compile(
     r"^TEST SHARES: PASS \((\d+) passed, (\d+) skipped, all (\d+) collected, each run once, "
-    r"in (\d+) shares\)$"
+    r"in (\d+) shares(?:; skip causes: (?:none|package \d+, other \d+, unknown \d+))?\)$"
 )
 _SHARE_JOB = re.compile(r"^tests \(share (\d+)\)$")
 
@@ -689,6 +657,10 @@ def page(records: dict[int, dict]) -> str:
         "`tests/fixtures/ci/shares_runs.json` is an older file of the first two runs, made "
         "by a script that is not in the tree; `--check` holds it to these records wherever "
         "both speak.",
+        "",
+        "Passed and skipped are raw environment-dependent counts, never compared bare. "
+        "`tests/optional_feature_matrix.json` labels optional-group and other skip causes. "
+        "Older records measured no package state.",
         "",
         "| run | commit | branch | started (UTC) | conclusion | share jobs, wall s | "
         "pytest, s | tests, s (sum) | first start to last end, s | passed | skipped | "

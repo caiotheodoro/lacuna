@@ -1,19 +1,6 @@
-"""CI deals `make test` to several machines. The last job must refuse anything short of
-the whole of it, green.
-
-Each `tests` job of `.github/workflows/validate.yml` runs `make test-share SHARE=I`: every
-test of the files at positions I, I+K, ... among the files of pytest's collection of
-`tests/`, by the plugin the publisher uses (`scripts/pytest_shard.py --shard-by file`).
-The `validate` job runs `make validate-shares`, whose test step is
-`scripts/test_shares.py`: it collects again and passes only if the uploaded reports are
-every share of that collection, each test run once and none failed (D170).
-
-Held here: what the check refuses, on made-up reports and end to end on a small project
-made on the spot; that the workflow's shares are the Makefile's, all of them; that the
-last job runs whatever the shares did and cannot pass when one did not; and that nothing
-in the workflow lets a failure through. `tests/test_ci_hermetic.py` holds the commands
-the two targets expand to.
-"""
+"""CI deals `make test` to several machines; the last job must refuse anything short of
+the whole green run. Held here on made-up and real small-project shares: the split by
+file, every refusal, the workflow wiring, and that the checker starts no test (D170)."""
 
 from __future__ import annotations
 
@@ -126,6 +113,7 @@ def test_a_skipped_test_is_listed_and_is_not_a_refusal_unless_it_must_pass(tmp_p
     folder = _write(tmp_path / "r", reports)
     problems, found = shares.check(folder, 4, IDS, GATE)
     assert problems == [] and found["skipped"] == [IDS[3]] and found["passed"] == len(IDS) - 1
+    assert found["skip_causes"]["unknown"] == 1
     # The same skip on a test that runs other tests is a refusal.
     problems, _ = shares.check(folder, 4, IDS, (IDS[3],))
     assert problems == [f"{IDS[3]}: skipped, and it must pass"]
@@ -430,8 +418,11 @@ def test_main_exits_1_on_an_empty_folder_and_2_on_a_count_out_of_range(
     folder = _write(tmp_path / "g", _reports(IDS, 4))
     out = tmp_path / "summary.json"
     assert shares.main(["--check", str(folder), "--shares", "4", "--summary", str(out)]) == 0
-    assert "TEST SHARES: PASS (11 passed, 0 skipped, all 11 collected" in capsys.readouterr().out
-    assert json.loads(out.read_text())["problems"] == []
+    shown = capsys.readouterr().out
+    assert "TEST SHARES: PASS (11 passed, 0 skipped, all 11 collected" in shown
+    assert "skip causes: none" in shown
+    summary = json.loads(out.read_text())
+    assert summary["problems"] == [] and summary["skip_causes"]["word"] == "none"
     # A collection that failed is a failure whatever the reports say.
     monkeypatch.setattr(shares, "collect", lambda: ([], "collection failed (pytest exited 2): x"))
     assert shares.main(["--check", str(folder), "--shares", "4"]) == 1
