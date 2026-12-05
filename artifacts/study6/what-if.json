@@ -22,7 +22,7 @@
   "artifacts/study5/confirm.json": "5c0b19b85143a4979556d062a8219c903cd248cec2113d4498ef5b7c67a7fdb5",
   "artifacts/study6/registration-draft.json": "d56c147811b310350fc63f209a52644accf287cb4ae034caef94ec3d926579bb",
   "scripts/study5_lib.py": "d021b352cb5e8b71f97af9658f234fa81a22c259e425c04ac522802e93fa58dd",
-  "scripts/study6_decisions.py": "77a9fb812386c39d26e20c866ca427e1c4bc64cabedcc2996f2430b66340edd6",
+  "scripts/study6_decisions.py": "5c0e395357223cfb59f187788c0107e0893fa394da547ab5c3dbef96a3cc1677",
   "scripts/study6_design.py": "9dce310ac00599aa82ea8924fde2a133472e6221b9d5a3730cc6ef8f41e58d1e",
   "scripts/study6_registration.py": "ced498072e1b3d718163c36231b3a19e6e1b796b12df5efaf640da340749c151",
   "scripts/study6_runs.py": "40e8336766eb6380212062da3db1d281caf77dc2e80df47019531681ab1d9a9c",
