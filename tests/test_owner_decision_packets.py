@@ -251,11 +251,22 @@ def test_on_a_toy_the_scan_finds_the_pins_and_only_them(toy):
         "artifacts/blob.json",
         "artifacts/pin.json",
         "docs/FROZEN.md",
-    ], "by SHA-256 and by blob id; not the release manifest; not an untracked file"
+    ], "by SHA-256 and by blob id; not the release manifest; not an untracked non-record"
     assert tree.further(["scripts/a.py"]) == ["artifacts/second.json"], (
         "a holder of a holder is found, and the walk does not pass the frozen file"
     )
     assert tree.readers("scripts/a.py") == ["tests/test_a.py"]
+    rel = "tests/fixtures/repro/rig_smoke_untracked.json"
+    sha = hashlib.sha256((toy / "scripts/a.py").read_bytes()).hexdigest()
+    path = toy / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"of": sha}))
+    before = odp.Tree(toy).holders("scripts/a.py")
+    assert rel in before
+    _git(toy, "add", "--", rel)
+    assert odp.Tree(toy).holders("scripts/a.py") == before
+    path.write_text(json.dumps({"of": "0" * 64}))
+    assert rel not in odp.Tree(toy).holders("scripts/a.py")
 
 
 def test_on_a_toy_an_edit_moves_the_holders_and_the_packet_follows(toy):

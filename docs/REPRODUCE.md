@@ -1013,7 +1013,7 @@ make owner-decision-status          # is each choice still open; which later ent
 uv run python scripts/owner_decision_packets.py --packet D241.2   # one packet
 ```
 
-Reads `docs/DECISIONS.md`, the tracked files and the records that would hold an adoption.
+Reads `docs/DECISIONS.md`, the scan (tracked files plus untracked run records) and the records that would hold an adoption.
 No network, no figure computed, nothing adopted. The record names files and holds no hash,
 so it is stale only when the set of files that pin an edited file changes, or an entry's
 line for the owner does.

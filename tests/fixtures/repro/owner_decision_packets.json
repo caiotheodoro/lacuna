@@ -1,5 +1,5 @@
 {
- "about": "The choices docs/DECISIONS.md leaves to the owner, each with its options, the files an option edits, the tracked files that hold a hash of those, the commands that follow, the way back and what it means. Written by scripts/owner_decision_packets.py (D258). It adopts nothing and ranks nothing: `adopted` is null in every packet because this script has no way to write anything else.",
+ "about": "The choices docs/DECISIONS.md leaves to the owner, each with its options, the files an option edits, the scanned files that hold a hash of those, the commands that follow, the way back and what it means. Written by scripts/owner_decision_packets.py (D258). It adopts nothing and ranks nothing: `adopted` is null in every packet because this script has no way to write anything else.",
  "adopted": null,
  "decided_by": null,
  "ledger": {
@@ -3540,7 +3540,8 @@
  ],
  "scan": {
   "does_not_find": "a pin of part of a file, of several files together, or a copied figure; whether a holder is a pin a check enforces or a record of a past run",
-  "holder": "a tracked file that contains the SHA-256 or the git blob id of the edited file's bytes",
+  "files": "the tracked files plus untracked records of runs, as working-copy bytes",
+  "holder": "a scanned file that contains the SHA-256 or the git blob id of the edited file's bytes",
   "left_out": [
    "artifacts/release/*",
    "scripts/owner_decision_packets.py",
