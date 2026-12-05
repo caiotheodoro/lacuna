@@ -1003,7 +1003,7 @@ def main() -> int:
     finally:
         if not a.keep:
             shutil.rmtree(scratch, ignore_errors=True)
-    text = json.dumps(d, indent=1) + "\n"
+    text = json.dumps(d, separators=(",", ":")) + "\n"
     if a.check:
         if not OUT.is_file() or OUT.read_text() != text:
             print(f"{OUT.relative_to(ROOT)} is stale", file=sys.stderr)

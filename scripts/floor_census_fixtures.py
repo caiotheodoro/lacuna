@@ -616,7 +616,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--check", action="store_true", help="write nothing; fail if stale")
     args = ap.parse_args(argv)
     record = build()
-    js = json.dumps(record, indent=1) + "\n"
+    js = json.dumps(record, separators=(",", ":")) + "\n"
     md = markdown(record)
     if args.check:
         stale = [

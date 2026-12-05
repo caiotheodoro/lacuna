@@ -101,7 +101,7 @@ Files of the copy that differ from the tree at the end:
 | `docs/STATISTICAL-CLAIM-AUDIT.md` | 1, 1 | 12176 to 12178 | 1, 1 | 12176 to 12178 |
 | `scripts/make_card.py` | 0, 5 | 55830 to 56138 | 0, 5 | 55830 to 56138 |
 | `scripts/two_list_profile_peak_audit.py` | same | same | 1, 35 | 53139 to 54756 |
-| `tests/fixtures/repro/statistical_claim_audit.json` | 13, 13 | 26909 to 26899 | 14, 14 | 26909 to 26900 |
+| `tests/fixtures/repro/statistical_claim_audit.json` | 1, 1 | 21565 to 21555 | 1, 1 | 21565 to 21556 |
 | `tests/fixtures/repro/two_list_peak_audits_held.json` | 1, 1 | 174984 to 174984 | 1, 1 | 174984 to 174984 |
 
 `README.md` is absent from that table when the block D243 generates in it comes out as it is; it differs in the copy: no.

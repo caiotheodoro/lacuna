@@ -682,7 +682,7 @@ def main() -> None:
         else on_file and on_file["d222_printed_zero"]["measured_before_rounding"]
     )
     d = build(measured)
-    text = json.dumps(d, indent=1, ensure_ascii=False) + "\n"
+    text = json.dumps(d, separators=(",", ":"), ensure_ascii=False) + "\n"
     if a.check:
         if on_file != d:
             raise SystemExit(f"{OUT.relative_to(ROOT)} is stale")

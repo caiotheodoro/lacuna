@@ -64,7 +64,7 @@ def _edit(path: Path, change) -> None:
 
 
 def test_the_record_and_the_page_are_current(fc, record):
-    assert fc.OUT_JSON.read_text() == json.dumps(record, indent=1) + "\n"
+    assert fc.OUT_JSON.read_text() == json.dumps(record, separators=(",", ":")) + "\n"
     assert fc.OUT_MD.read_text() == fc.markdown(record)
 
 
@@ -325,7 +325,7 @@ def test_a_stale_record_fails_the_check(fc, record, tmp_path, monkeypatch, capsy
         fc.main(["--check"])
     # and the check passes on the record as built (the page's first line names the record's
     # path, so the page is made for this path first)
-    out.write_text(json.dumps(record, indent=1) + "\n")
+    out.write_text(json.dumps(record, separators=(",", ":")) + "\n")
     page = tmp_path / "page.md"
     monkeypatch.setattr(fc, "OUT_MD", page)
     page.write_text(fc.markdown(record))
