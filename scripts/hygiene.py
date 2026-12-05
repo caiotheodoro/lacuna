@@ -37,6 +37,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import evidence_growth_policy as egp  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 FROZEN_MANIFEST = ROOT / "tests" / "fixtures" / "frozen-sha256.json"
 
@@ -191,6 +194,8 @@ def artifact_findings(rel: str, data: bytes) -> list[str]:
         found.append(f"{rel}: has a carriage return (CRLF line ends differ by machine)")
     if not text.endswith("\n"):
         found.append(f"{rel}: does not end with a newline")
+    if not rel.endswith(".jsonl") and egp.COMPRESSED_SCHEMA in text:
+        found += egp.compressed_findings(text, rel)
     docs = text.splitlines() if rel.endswith(".jsonl") else [text]
     dup = nonfinite = False
     for n, doc in enumerate(docs, 1):

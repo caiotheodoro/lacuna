@@ -1,0 +1,357 @@
+"""Adversarial tests of the evidence-growth policy (D279).
+
+Compression is accepted only when it is a byte-exact, canonical, checksummed
+representation. External evidence and expiry are explicit and never silent substitutes
+for in-tree evidence. The deletion tests use toy repositories; no fixture of this
+repository is removed or rewritten.
+"""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import evidence_growth_policy as egp  # noqa: E402
+import hygiene  # noqa: E402
+
+OWNER_RECORD = "tests/fixtures/repro/owner_decision_packets.json"
+
+
+def mutate_envelope(obj: dict, **changes) -> str:
+    return egp.canonical(obj | changes)
+
+
+def valid_parts() -> tuple[dict, bytes, str]:
+    obj = {"b": [1, 2], "a": "ü"}
+    raw = egp.canonical(obj).encode()
+    text = egp.dumps_compressed(obj)
+    return obj, raw, text
+
+
+def test_the_envelope_is_lossless_canonical_and_smaller_for_the_owner_record():
+    data = (ROOT / OWNER_RECORD).read_bytes()
+    raw = egp.decode_compressed(data.decode(), OWNER_RECORD)
+    assert json.loads(raw)["packets"], "the payload is the owner-packet record"
+    assert egp.dumps_compressed(json.loads(raw)).encode() == data
+    assert len(data) < len(raw), "compression is the reason this representation exists"
+
+
+def test_a_synthetic_envelope_round_trips_exactly():
+    obj, raw, text = valid_parts()
+    assert egp.decode_compressed(text) == raw
+    assert egp.load_compressed_json(text) == obj
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"schema": "other"},
+        {"compression": "xz"},
+        {"payload_sha256": "0" * 64},
+        {"packed_sha256": "0" * 64},
+        {"payload": 3},
+    ],
+)
+def test_tampered_declarations_are_refused(change):
+    _, _, text = valid_parts()
+    obj = json.loads(text)
+    assert egp.compressed_findings(mutate_envelope(obj, **change), "x.json")
+
+
+def test_missing_extra_and_wrong_byte_count_fields_are_refused():
+    _, raw, text = valid_parts()
+    obj = json.loads(text)
+    for changed in (
+        {k: v for k, v in obj.items() if k != "payload"},
+        obj | {"extra": None},
+    ):
+        assert egp.compressed_findings(egp.canonical(changed), "x.json")
+    for count in (len(raw) - 1, len(raw) + 1, -1, 1.5, "many"):
+        assert egp.compressed_findings(mutate_envelope(obj, payload_bytes=count), "x.json"), count
+
+
+def test_noncanonical_outer_json_duplicate_keys_and_bad_base64_are_refused():
+    _, _, text = valid_parts()
+    assert egp.compressed_findings(" " + text, "x")
+    dup = text.replace(
+        '"compression":', '"schema":"' + egp.COMPRESSED_SCHEMA + '","compression":', 1
+    )
+    assert any("repeats key" in x for x in egp.compressed_findings(dup, "x"))
+    obj = json.loads(text)
+    for bad in (obj["payload"] + "*", obj["payload"] + "\n"):
+        assert egp.compressed_findings(mutate_envelope(obj, payload=bad), "x")
+
+
+def repacked(obj: dict, mutate) -> str:
+    packed = bytearray(base64.b64decode(obj["payload"]))
+    mutate(packed)
+    payload = base64.b64encode(bytes(packed)).decode()
+    return mutate_envelope(
+        obj, payload=payload, packed_sha256=hashlib.sha256(bytes(packed)).hexdigest()
+    )
+
+
+def test_corrupt_truncated_and_trailing_zlib_bytes_are_refused_even_with_updated_hashes():
+    _, _, text = valid_parts()
+    obj = json.loads(text)
+    assert egp.compressed_findings(repacked(obj, lambda p: p.__setitem__(1, p[1] ^ 1)), "x")
+    assert egp.compressed_findings(repacked(obj, lambda p: p.pop()), "x")
+    assert egp.compressed_findings(repacked(obj, lambda p: p.extend(b"tail")), "x")
+
+
+def test_payload_must_be_canonical_json_and_the_reader_ceiling_binds(monkeypatch):
+    raw = b'{ "not canonical": true }\n'
+    text = egp.canonical(egp.compressed_envelope(raw))
+    assert any("not canonical JSON" in x for x in egp.compressed_findings(text, "x"))
+    not_json = egp.canonical(egp.compressed_envelope(b"not json"))
+    assert any(
+        "UTF-8 JSON" in x or "does not parse" in x for x in egp.compressed_findings(not_json, "x")
+    )
+    _, _, valid = valid_parts()
+    monkeypatch.setattr(egp, "MAX_COMPRESSED_PAYLOAD_BYTES", 1)
+    assert any("reader ceiling" in x for x in egp.compressed_findings(valid, "x"))
+
+
+def _git(cwd: Path, *args: str) -> str:
+    r = subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+        cwd=cwd,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return r.stdout.strip()
+
+
+@pytest.fixture
+def toy(tmp_path: Path) -> Path:
+    root = tmp_path / "toy"
+    (root / "scripts").mkdir(parents=True)
+    (root / "docs").mkdir()
+    (root / "tests/fixtures").mkdir(parents=True)
+    (root / "scripts/hygiene.py").write_text("MAX_TREE_BYTES = 1_000_000\n")
+    (root / "tests/fixtures/frozen-sha256.json").write_text('{"sha256": {}}\n')
+    (root / "docs/DECISIONS.md").write_text(
+        "**D6. Wait (2026-01-01 UTC).** the owner has not read it.\n\n"
+        "**D7. Move one toy artifact (2026-01-02 UTC).** The owner decided this toy move.\n"
+    )
+    _git(root, "init", "-q")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-qm", "start")
+    return root
+
+
+def commit_file(root: Path, rel: str, text: str, message: str) -> str:
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+    _git(root, "add", "-A")
+    _git(root, "commit", "-qm", message)
+    return _git(root, "rev-parse", "HEAD")
+
+
+def valid_ref(path: str, raw: bytes) -> dict:
+    return {
+        "schema": egp.EXTERNAL_SCHEMA,
+        "path": path,
+        "kind": "toy",
+        "payload_sha256": hashlib.sha256(raw).hexdigest(),
+        "payload_bytes": len(raw),
+        "locator": "release-asset:toy/old.json",
+        "decision": 7,
+        "reason": "owner-chosen external copy",
+        "payload_in_tree": False,
+        "counts_as_in_tree_evidence": False,
+        "expiry": None,
+    }
+
+
+def deleted_toy(toy: Path) -> tuple[str, bytes, str]:
+    raw = b'{"old": true}\n'
+    commit_file(toy, "artifacts/old.json", raw.decode(), "add evidence")
+    (toy / "artifacts/old.json").unlink()
+    _git(toy, "add", "-A")
+    _git(toy, "commit", "-qm", "delete evidence")
+    return "artifacts/old.json", raw, _git(toy, "rev-parse", "HEAD")
+
+
+def test_history_deletion_is_visible_and_only_a_valid_tombstone_answers_it(toy):
+    path, raw, removed = deleted_toy(toy)
+    report = egp.audit(toy)
+    assert any(path in x and "without" in x for x in report["problems"])
+    stone = {
+        "schema": egp.TOMBSTONE_SCHEMA,
+        "path": path,
+        "payload_sha256": hashlib.sha256(raw).hexdigest(),
+        "payload_bytes": len(raw),
+        "decision": 7,
+        "reason": "owner-chosen external retention",
+        "replacement": valid_ref(path, raw),
+    }
+    name = egp.tombstone_name(path)
+    commit_file(toy, name, egp.canonical(stone), "tombstone")
+    report = egp.audit(toy)
+    assert not any(path in x and "without" in x for x in report["problems"])
+    assert report["retention_objects"] == 1
+
+
+def test_repeated_deletion_cycles_with_different_bytes_cannot_use_one_tombstone(toy):
+    commit_file(toy, "artifacts/old.json", '{"v": 1}\n', "add v1")
+    (toy / "artifacts/old.json").unlink()
+    _git(toy, "add", "-A")
+    _git(toy, "commit", "-qm", "delete v1")
+    commit_file(toy, "artifacts/old.json", '{"v": 2}\n', "add v2")
+    (toy / "artifacts/old.json").unlink()
+    _git(toy, "add", "-A")
+    _git(toy, "commit", "-qm", "delete v2")
+    raw = b'{"v": 2}\n'
+    stone = {
+        "schema": egp.TOMBSTONE_SCHEMA,
+        "path": "artifacts/old.json",
+        "payload_sha256": hashlib.sha256(raw).hexdigest(),
+        "payload_bytes": len(raw),
+        "decision": 7,
+        "reason": "owner-chosen external retention",
+        "replacement": valid_ref("artifacts/old.json", raw),
+    }
+    commit_file(toy, egp.tombstone_name("artifacts/old.json"), egp.canonical(stone), "tombstone")
+    assert any("no single parent-side payload" in x for x in egp.audit(toy)["problems"])
+
+
+def test_a_tombstone_is_held_to_name_owner_hash_commit_and_replacement(toy):
+    path, raw, removed = deleted_toy(toy)
+    stone = {
+        "schema": egp.TOMBSTONE_SCHEMA,
+        "path": path,
+        "payload_sha256": hashlib.sha256(raw).hexdigest(),
+        "payload_bytes": len(raw),
+        "decision": 7,
+        "reason": "owner-chosen external retention",
+        "replacement": valid_ref(path, raw),
+    }
+    where = egp.tombstone_name(path)
+    assert egp.tombstone_findings(stone, where, toy) == []
+    assert egp.tombstone_findings(stone, "artifacts/evidence-tombstones/wrong.json", toy)
+    for change in (
+        {"decision": 6},
+        {"decision": 8},
+        {"payload_bytes": len(raw) + 1},
+        {"replacement": valid_ref(path, raw) | {"counts_as_in_tree_evidence": True}},
+    ):
+        assert egp.tombstone_findings(stone | change, where, toy), change
+
+
+def test_external_refs_never_count_as_in_tree_and_expiry_needs_an_owner_decision(toy):
+    path, raw, _ = deleted_toy(toy)
+    ref = valid_ref(path, raw)
+    assert egp.external_ref_findings(ref, "ref.json", toy) == []
+    bad_expiry = ref | {"expiry": {"decision": 6, "when": "after the next holder"}}
+    for changed in (
+        ref | {"payload_in_tree": True},
+        ref | {"counts_as_in_tree_evidence": True},
+        ref | {"locator": "/tmp/old.json"},
+        ref | {"locator": "../old.json"},
+        bad_expiry,
+        ref | {"expiry": {"decision": 7}},
+    ):
+        assert egp.external_ref_findings(changed, "ref.json", toy)
+
+
+def test_a_merge_commit_cannot_hide_an_evidence_deletion(toy):
+    base = _git(toy, "branch", "--show-current")
+    commit_file(toy, "artifacts/old.json", '{"old": true}\n', "add evidence")
+    _git(toy, "checkout", "-qb", "side")
+    commit_file(toy, "side.txt", "side\n", "side work")
+    _git(toy, "checkout", "-q", base)
+    commit_file(toy, "main.txt", "main\n", "main work")
+    _git(toy, "checkout", "-q", "side")
+    _git(toy, "merge", "--no-commit", base)
+    (toy / "artifacts/old.json").unlink()
+    _git(toy, "add", "-A")
+    _git(toy, "commit", "-qm", "merge with deletion")
+    found = egp.audit(toy)["problems"]
+    assert any("artifacts/old.json" in x and "without" in x for x in found)
+
+
+def test_replacement_is_visible_without_being_misread_as_absent_evidence(toy):
+    commit_file(toy, "artifacts/old.json", '{"old": true}\n', "add evidence")
+    (toy / "artifacts/old.json").unlink()
+    _git(toy, "add", "-A")
+    _git(toy, "commit", "-qm", "delete evidence")
+    commit_file(toy, "artifacts/old.json", '{"new": true}\n', "replace evidence")
+    report = egp.audit(toy)
+    (row,) = report["deleted_and_later_replaced"]
+    assert row["path"] == "artifacts/old.json"
+    assert row["deleted_payload_sha256"] != row["present_payload_sha256"]
+    assert row["deleted_payload_bytes"] and row["present_payload_bytes"]
+    assert not any("artifacts/old.json" in x for x in report["problems"])
+
+
+def test_decode_cli_writes_the_exact_payload(tmp_path):
+    _, raw, text = valid_parts()
+    path = tmp_path / "x.json"
+    path.write_text(text)
+    r = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/evidence_growth_policy.py"), "--decode", str(path)],
+        check=True,
+        capture_output=True,
+    )
+    assert r.stdout == raw
+
+
+def test_hygiene_holds_a_compressed_artifact_to_the_same_negative_controls():
+    _, _, text = valid_parts()
+    assert hygiene.artifact_findings("x.json", text.encode()) == []
+    broken = json.loads(text) | {"payload_bytes": 0}
+    found = hygiene.artifact_findings("x.json", egp.canonical(broken).encode())
+    assert any("declared" in x or "overlong" in x for x in found)
+
+
+def test_a_working_copy_deletion_is_not_a_hidden_absence(toy):
+    raw = b'{"old": true}\n'
+    commit_file(toy, "artifacts/old.json", raw.decode(), "add evidence")
+    (toy / "artifacts/old.json").unlink()
+    found = egp.audit(toy)["problems"]
+    assert any("artifacts/old.json" in x and "working copy" in x for x in found)
+
+
+def test_the_tree_audit_accounts_for_every_byte_and_makes_no_choice():
+    report = egp.audit(ROOT)
+    assert report["problems"] == []
+    assert sum(x["bytes"] for x in report["byte_budgets"]) == report["tree"]["bytes"]
+    assert sum(x["files"] for x in report["byte_budgets"]) == report["tree"]["files"]
+    assert all(
+        not x["chosen"] and x["content_bytes_removed"] == 0 for x in report["cap_move_examples"]
+    )
+    compressed = {x["path"]: x for x in report["compressed_json"]}
+    assert compressed[OWNER_RECORD]["round_trip"] is True
+    assert compressed[OWNER_RECORD]["payload_bytes"] > compressed[OWNER_RECORD]["stored_bytes"]
+
+
+def test_visible_bytes_price_untracked_growth_before_it_is_staged(toy):
+    before = egp.audit(toy)["tree"]
+    (toy / "new.txt").write_text("12345")
+    after = egp.audit(toy)["tree"]
+    assert after["bytes"] == before["bytes"]
+    assert after["visible_bytes"] == before["visible_bytes"] + 5
+    assert after["visible_headroom_bytes"] == before["visible_headroom_bytes"] - 5
+
+
+def test_pending_input_is_measured_and_absence_is_not_zero(tmp_path):
+    pending = tmp_path / "pending.json"
+    pending.write_bytes(b"x" * 17)
+    report = egp.audit(ROOT, [str(pending)])
+    assert report["tree"]["pending"]["bytes"] == 17
+    assert report["tree"]["headroom_after_pending_bytes"] == report["tree"]["visible_headroom_bytes"] - 17
+    assert egp.audit(ROOT)["tree"]["pending"] is None
+    with pytest.raises(egp.PolicyError):
+        egp.audit(ROOT, [str(tmp_path / "missing")])
