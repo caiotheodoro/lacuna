@@ -1,121 +1,38 @@
 #!/usr/bin/env python3
 """Record what was observed at a release holder after it was sent, and leave it a holder.
 
-  uv run python scripts/post_holder_record.py status          # the observations in HEAD's
-                                                               # tree and what is wrong
-  uv run python scripts/post_holder_record.py check           # the same checks; exit 1 on any
-  GITHUB_TOKEN=... uv run python scripts/post_holder_record.py record 46851635938
-                                                               # at a holder: read the run,
-                                                               # write its record, commit it
-                                                               # alone
-  uv run python scripts/post_holder_record.py record 46851635938 --from FILE
-                                                               # the same from a record
-                                                               # scripts/ci_runs.py wrote
-  ... record RUN --carried                                     # a run at a holder of an
-                                                               # earlier release commit, as
-                                                               # ordinary work
-  ... record RUN --no-commit                                   # write and check, commit nothing
-  GITHUB_TOKEN=... uv run python scripts/post_holder_record.py live   # against the host now
+  uv run python scripts/post_holder_record.py status | check | live
+  GITHUB_TOKEN=... uv run python scripts/post_holder_record.py record RUN
+      [--from FILE] [--carried] [--no-commit]
 
-Uploads nothing, pushes nothing and makes no tag, and has no code that could. `record`
-reads GitHub with scripts/ci_runs.py (the token is read from the environment and written
-nowhere) and makes one local commit.
+Uploads nothing, pushes nothing, makes no tag, and has no code that could. `record` reads
+GitHub through scripts/ci_runs.py (the token stays in the environment) and makes one local
+commit. D201's rule: only files under artifacts/release/observations/<release-commit>/
+may be added on top of that release's holder; such a commit still releases the same C and
+leaves the tip a holder. From the next release on, the folder is ordinary content.
 
-What it is for (docs/DECISIONS.md D201). The hosted workflow runs at a commit after the
-commit is sent. For a release holder (D148, D174) that leaves no place for the run's
-record: the holder is the release commit C plus the two records about C and no other
-change, so the holder cannot hold it, and a commit on top that adds a file under
-tests/fixtures/ci/ changes C's content and the tip is no holder any more. Each wave's
-final run therefore went unrecorded, or was recorded a wave later by whoever remembered.
+A folder may contain only `<run id>.json` files in this script's exact bytes and schema:
+release_commit is the folder name, holder is another full commit id, observed is a
+self-consistent ci_runs record of this repository's validate workflow at that holder,
+sequence is a chain from 1, and later records name the previous run and file hash. Shapes
+and strings are bounded (D215). History must agree: C and holder are ancestors, the holder
+releases C, each file was added once after the run's commit, no commit changed or removed
+one, later records were added in order, and no git replacement or graft is present. These
+checks cover every observation folder, not only the current release's.
 
-The rule. One folder is left out of the comparison of a tip with C:
-artifacts/release/observations/<C>/, with C's full id as its name
-(release_manifest.observation_prefix). A commit on top of a holder of C that adds a file
-there and nothing else has C's content still, and the tip is a holder of C as before.
-Nothing of a manifest changes: C's own tree cannot hold a folder named for C, so every
-`content_sha256` is the hash it was. From the next release commit on, the folder is
-ordinary content: hashed by that commit's manifest and packed in its archives. So an
-observation is outside the release it observes and inside every later one.
+There is no removal path. A commit that removes or changes a record is never cured by a
+revert, replacement bytes, a new record, or a later release; use a branch without that
+commit before it is sent, or a dated decision changing the rule.
 
-What the folder may hold, and nothing else (`tree_problems`, read from the tree alone):
-- files named <run id>.json, mode 100644, each the exact bytes this script writes for
-  the record it parses to, with this schema, this script's sentence and no other key;
-- `release_commit` is the folder's name; `holder` is a full id that is not it;
-- `observed` is a record of scripts/ci_runs.py that agrees with itself (its own check),
-  of this repository's validate workflow, at the commit `holder` names;
-- the records of one folder are a chain: `sequence` 1, 2, ... each once, and each after
-  the first names the run before it and the SHA-256 of that record's file;
-- `observed` has the keys scripts/ci_runs.py --fetch writes and no other, at every
-  level, in the script's order at the top; every string is one line of printable
-  characters, MAX_STRING at most; every number is finite; the file is MAX_BYTES at most
-  (`shape_problems`, D215). ci_runs' own check holds a record to agree with itself and
-  not to its keys, so until D215 a record with one more key, of any size and content,
-  was passed, and the folder left out of the hash could carry a file of source in it.
-  The two bounds are conventions, set above the largest record committed at the time.
-release_manifest.tip_problems runs this whenever the tip holds a file of the folder left
-out. What a record can still carry that the hash would have refused is what fits in the
-strings the script does write (names of jobs, steps and tests, the lines of a log), one
-line each and bounded; whether they are the host's is `live`'s question.
-
-What the history must say (`history_problems`; a clone cut off above C is not checked,
-and `status` says so):
-- C and the holder are ancestors of the ref, and the holder releases C
-  (release_holder.release_commit) and holds a manifest that names C. A run at a commit
-  of ordinary work, at C itself, or at the holder of another release commit is refused
-  under C's folder: that is the stale holder, a green run of an old tip filed as this
-  one's;
-- the file was added once, by a commit the holder is an ancestor of: a record cannot be
-  in the commit it observes or before it;
-- no commit since has changed or removed a file of the folder. The chain says the same
-  from the tree for every record but the last; the history says it for the last, and
-  for a folder whose every file was taken out: the folders are read from the history
-  as well as from the tree, so a tree with no observation is checked too;
-- each record after the first was added by a commit after the one that added the record
-  before it (D215): two records in one commit, or the second committed ahead of the
-  first, are a chain in the tree and were never one written on top of the other;
-- the history read is the one stored (`clone_problems`, D215): a clone that holds a
-  replacement (`git replace`) or a file of grafts shows git another history, in which
-  the commit that removed a record need not appear. Such a clone is refused whole,
-  with or without an observation in its tree. A push sends neither and a clone makes
-  neither, so this is a check of the clone the command runs in and of no other.
-Since D215 a release holder is held to all of this for every folder in its tree and its
-history, not for its own alone (release_manifest.observation_history_problems): the
-folder of an earlier release commit is content of the next, and a record of it removed
-or rewritten in a commit of ordinary work moved no hash the next holder compared.
-scripts/release_holder.py's preflight says the same before anything is built.
-
-Removal (D215). There is none. A commit that removes or changes a record is refused,
-and is never made good by a later commit: not by a revert, not by the same bytes added
-again (the file is then added twice), not by a new record in its place, not by a new
-release on top. Every holder of that history fails from then on, and so does `make
-test`. The way back is a branch without the commit, which is possible until it is
-sent. A record that must go after that (a record should hold nothing private: it is
-counts, names of tests and times) needs the history rewritten, or a dated decision
-that changes this rule; the script has no switch for it.
-
-`record` refuses, before it writes: a HEAD on no branch, an operation in progress, any
-change in the working copy, a record of the run that already exists, a run that is not
-completed or whose record does not agree with itself, a run of another repository or
-workflow. Without `--carried`, HEAD must be a holder whose every check passes and the
-run's commit must be one of HEAD's commits of records for the commit HEAD releases;
-the file goes under that commit's folder. With `--carried` the run's commit must be an
-ancestor of HEAD that is a holder of an earlier release commit, the file goes under that
-commit's folder, and HEAD must not be a holder: the file is ordinary work there and
-would unmake one. After the commit the checks are run again on it, and it is taken back
-(`git reset --soft`) if HEAD no longer releases what it did or any check fails; the file
-stays on disk and is named.
-
-What it does not show. That a record is what GitHub held: `live` asks again while the
-host keeps the run (14 days for the shares' reports); a record forged whole, in the
-script's bytes and of a run that never was, passes every check that reads the clone.
-That the last record of a folder is the one first written: no later record names it,
-and a commit amended or dropped before it was sent is in no history, so a last record
-rewritten that way passes; the next record, or the next release's content hash, is what
-fixes it. That the run was green: a red run
-is recorded as it was, and `status` prints each conclusion. The run of the commit that
-holds an observation is, again, a run after it: the last link of the chain is always
-unrecorded, and `status` says which commit that is. A tree of observations says nothing
-about the release itself; the manifest and the rehearsal do.
+`record` refuses a detached or dirty tree, an operation in progress, an existing record,
+an incomplete or inconsistent run, or a run of another repository/workflow. Without
+--carried, HEAD must be a valid holder and the run must be of one of its record commits;
+with --carried, the run must be of an earlier holder in HEAD's ancestry and HEAD must not
+be a holder. After committing it reruns the checks and takes back a bad commit. A red run
+is recorded as red. `live` is the only check against what GitHub currently holds, while
+the host retains it; a forged record can pass offline checks. The newest link's own run is
+inherently unrecorded in its tree, and observations say what runs did, not what was
+released. The full rationale is D201 and D215.
 """
 
 from __future__ import annotations

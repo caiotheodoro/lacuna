@@ -1,136 +1,32 @@
 #!/usr/bin/env python3
 """Make the holder of a release commit: the two records about it, checked and committed alone.
 
-  uv run python scripts/release_holder.py status                 # what HEAD is; exit 1 unless
-                                                                 # it is a holder that checks
-  uv run python scripts/release_holder.py release-commit [REF]   # the commit REF releases:
-                                                                 # REF without its holders
-  uv run --group dataset python scripts/release_holder.py make   # the manifest, the rehearsal,
-                                                                 # the checks, one commit
-  uv run --group dataset python scripts/release_holder.py make --keep-dry-run
-                                                                 # after a run that stopped
-                                                                 # past the dry run
-  uv run --group dataset python scripts/release_holder.py make --no-commit
+  uv run python scripts/release_holder.py status | release-commit [REF] | verify
+  uv run --group dataset python scripts/release_holder.py make [--no-commit|--resume|--keep-dry-run]
   uv run --group dataset python scripts/release_holder.py preflight [--network]
-                                                                 # what would stop `make`,
-                                                                 # found before the hour
-  uv run --group dataset python scripts/release_holder.py make --resume
-                                                                 # after a run that stopped
-                                                                 # anywhere: keep what it
-                                                                 # finished
-  uv run python scripts/release_holder.py verify                 # at the holder: its checks,
-                                                                 # its tests, the steps after
 
-Uploads nothing, pushes nothing and makes no tag, and has no code that could. It runs
-scripts/release_manifest.py and scripts/release_rehearsal.py, which read public state and
-upload nothing either, and makes one local commit.
+Uploads nothing, pushes nothing, makes no tag, and has no code that could. D148's rule:
+the release commit C cannot hold its own manifest, so its holder is C plus
+artifacts/release/manifest.json and artifacts/release/rehearsal.json and no other change.
+`release_commit` walks back over such records-only commits and over observation commits
+of the same release (D201), never over a merge or other work. `release-commit REF` is the
+commit an integration merges from a branch ending in holders.
 
-The rule it works to is D148's (docs/RELEASE.md, "Which commit the manifest names"). A
-commit cannot hold its own manifest, so the records about a release commit C are added by
-the next commit, the holder, which is C plus artifacts/release/manifest.json and
-artifacts/release/rehearsal.json and no other change. `make validate` passes at a holder
-and fails at every commit of ordinary work until the records are made again. Made by hand
-that is three commands, a wait of most of an hour between two of them, and a commit that
-must stage two paths and nothing else. Each wave of this repository's work did it by
-hand, and each of these went wrong at least once: a holder made before the last change
-(c60db37, D168), records committed with another file, a branch merged with its holder so
-that two sets of records met in a conflict. This script is those steps with the checks
-between them.
+`preflight` builds and writes nothing. It names what `make` refuses before the hour: a
+detached HEAD, an operation in progress, working-copy changes outside the two records, a
+shallow clone, Hub credentials, a tag at another commit with C's content, a live lock, or
+bad observation history; with --network it also probes public inputs. Exit 0 means no
+blocker was found, not that the build will pass.
 
-Which commit is released. A commit that differs from its one parent in the two records
-alone (the same `content_sha256`) releases nothing of its own: it is a holder, or a commit
-that made the records again. `release_commit` walks back from a ref over such commits and
-stops at the first that is not one: a commit that changes another file, a merge, a root.
-So `make` at a holder names the commit the holder names and never the holder, and a
-second `make` adds a second commit of records about the same commit, which the rule allows.
-A merge is never walked over, even one whose result has its first parent's files: it has
-two histories and is a commit of its own.
-
-Observations (D201). A commit on top of a holder that adds only files under
-artifacts/release/observations/<the release commit's id>/ is walked over as a commit of
-records is: it releases nothing, the tip under it stays a holder, and `status` and
-`verify` pass there when scripts/post_holder_record.py passes its files. A commit that
-touches the folder of any other release commit is ordinary work and is not walked over.
-`make` never writes such a file; `scripts/post_holder_record.py record` does, alone.
-
-`release-commit REF` prints that commit for any ref. It is what an integration merges
-from a branch that ends in a holder: the branch without its records, so that the records
-of two branches never meet (they would conflict in every line that carries a hash, and
-neither side would be the merge's). The records of the merge are made after it.
-
-What `make` refuses before it builds anything (`preflight_problems`):
-- a HEAD that is not on a branch, since the commit would belong to none;
-- a merge, rebase, cherry-pick, revert or bisect in progress;
-- a working copy with any change or untracked file other than the two records. Ignored
-  files are let be. The records themselves may differ from HEAD's: they are what a run
-  that stopped left, and they are written again;
-- a shallow clone that does not reach the release commit: it is rebuilt from its tree;
-- a credential for the Hub in the environment. The manifest would record that one was
-  present and tests/test_release_manifest.py refuses that manifest: the records are made
-  where nothing could have been uploaded;
-- a tag of this clone at a commit that has the release commit's files and is not it;
-- another run of this script in the same clone (a lock in the git directory, which names
-  the process; a lock whose process is gone is taken over and said).
-
-What it does then, in order:
-1. writes the manifest of the release commit (two builds of the bundle and of the dataset
-   in clean worktrees of the commit, and the Hub's public listing);
-2. writes the rehearsal against that manifest (the publisher's dry run in a clean
-   worktree, the Hub's bytes, GitHub's refs and releases). `--keep-dry-run` keeps the dry
-   run of a rehearsal already on disk when that rehearsal is of the same commit, for a
-   run that stopped at a lookup; the dry run's verdict is worked out again against the
-   new manifest either way;
-3. checks what was written (`record_problems`): both name the release commit, the
-   manifest's `content_sha256` is HEAD's, the rehearsal is read against these bytes of the
-   manifest, every lookup answered, the dry run would upload, nothing says uploaded. A
-   record that fails is left on disk, not committed, and the reasons are printed;
-4. checks that HEAD, the branch and the rest of the working copy are as they were when it
-   started. A commit made meanwhile, by a person or another job, means the records are of
-   a commit that is no longer the tip: nothing is committed;
-5. commits the two paths and nothing else, by path, so a file staged meanwhile stays out;
-6. checks the commit (`holder_problems`): its parent is the HEAD it started from, it
-   changes the two records and nothing else, every check of the tip passes, the rehearsal
-   agrees with the manifest; then runs tests/test_release_manifest.py,
-   tests/test_release_rehearsal.py and tests/test_release_movement.py (D190: the tars of
-   the bundle packed again, the records held against the last holder's), the tests
-   `make validate` holds the records to. If
-   any of this fails and HEAD is still the commit it made, the commit is taken back
-   (`git reset --soft`), the records stay on disk and the branch is where it was.
-
-It does not run `make validate`, `make release-manifest-check` or anything that sends.
-Those are the next steps, and `status` prints them.
-
-Before, during and after the hour (D191). The run is most of an hour of every processor,
-and before D191 a run that was killed, or that found at its last step that it could not
-commit, left nothing but the files it happened to have written.
-
-`preflight` builds nothing and writes nothing. It asks what `make` refuses, and what
-`make` would find out only by failing: the builders' packages cannot be imported by this
-interpreter, git has no one to commit as, the disk does not hold one worktree of the
-commit, and with `--network` a public source the rehearsal reads does not answer now. It
-then says what the last run left. Exit 0 means nothing in the way was found, not that
-the hour will end in a holder: no build, test or full lookup is run by it.
-
-`make` writes a note of its progress into the git directory (`PROGRESS_NAME`, beside the
-lock; never in the working copy, never committed): the release commit, the stage that is
-running, and for each stage that ended the hash of what it wrote. From the command line
-the rehearsal is written in two halves, the dry run first with no lookup and the public
-state after it, so the dry run is on disk before the network is asked anything.
-
-`make --resume` reads that note. A stage is kept only if the note is of the same release
-commit and the file the stage wrote is on disk with the hash the note has; the manifest
-kept must pass every check a new one must, and the dry run kept must be one that would
-upload. The public state is never kept. What is kept and what is not is printed before
-anything is built. Everything after the stages is as without `--resume`: the same checks
-of the records, the same commit, the same tests, the same taking back. With no note, or
-one of another commit, `--resume` is `make`.
-
-`verify` is for the holder once it exists, from this run or another: `holder_problems`,
-a working copy that is the commit, and the two records' tests, with no build and no
-network; then the steps that follow in order with the holder's ids in them
-(`make release-holder-sweep` and `make validate` at the holder before it is sent, D246;
-send it; `make release-manifest-check`, `make release-drift`, the hosted run and its
-record). It runs none of those and has no code that could send.
+`make` writes the manifest (two clean builds compared) and rehearsal (dry run, Hub bytes,
+GitHub state), checks both records, checks HEAD and the working copy did not move, commits
+exactly the two record paths, checks the holder and runs the three record test files. On
+failure at the commit step it takes the commit back and leaves the records on disk. It
+never runs `make validate` or `make release-manifest-check` and never sends. `--resume`
+keeps only same-commit stages whose files match the progress note in the git directory;
+public state is never kept. `verify` rechecks an existing holder and prints the ordered
+next steps, including sweep and validate, without running them. The detailed rationale is
+docs/RELEASE.md and D148, D174, D191, D201 and D246.
 """
 
 from __future__ import annotations

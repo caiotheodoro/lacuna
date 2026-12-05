@@ -1,48 +1,24 @@
 #!/usr/bin/env python3
-"""What git gives for a branch over its base, as a block a report pastes and a check that
-holds a report to it. D263.
+"""What git gives for a branch over its base, as a block a report pastes, and a check
+that holds the report to git. D263; red-holder ancestry semantics are D279's.
 
   uv run python scripts/integration_counts.py --base REF [--tip REF] [--json]
   uv run python scripts/integration_counts.py --base REF [--tip REF] --check REPORT
   uv run python scripts/integration_counts.py --record FILE [--check]
 
-The report of the thirteenth wave's integration said how many commits its branch had over
-its base, and the figure was one short of what git gives for the tip it named (the
-verifier's N3). The figure was typed. It is the count git gives one commit earlier, at the
-second holder, before the record of the hosted run was put on top; a count taken before
-the last commit and never taken again is how a typed count drifts.
+The block's counts, people and attribution rows are read from git when called. `--check`
+requires exactly that block in REPORT and fails a typed count outside it in a form this
+script reads; other mentions are printed, not judged. The block also prints every typed
+red holder in the tip's ancestry: `validate_failed`, `scope=holder_only`, and whether it
+is inside `base..tip`. That outcome stays with the named holder; it is neither a verdict
+on the tip nor final-holder validity. Wording outside the block that calls the ancestry
+green, calls the first holder valid, leaves a named red holder without its outcome, or
+moves the failure to the final holder fails the report check.
 
-The first form prints a block between two marker lines: both commit ids in full, the
-commits of `base..tip` (all, those with one parent or none, merges, and those on the
-first-parent line), the files that differ between the two trees with lines added and
-removed, each author and committer with a count, and how many messages hold an
-attribution line. Every figure is read from git at the moment of the call; none is kept.
-
-The second form reads REPORT, a text file in the tree or outside it, and fails when
-  - it holds no block, or more than one;
-  - the block is not, byte for byte, what git gives now for the base and tip asked for
-    (so a block made before the last commit fails once that commit exists: the tip id
-    in it is not the tip's);
-  - a sentence outside the block types a count of commits in one of the forms read
-    (`N commits over the base`, `N commits (M non-merge`, `N commits, F files`) and a
-    figure is not git's.
-Other mentions of `N commits` outside the block are printed as not judged: the check
-cannot know what range they speak of.
-
-The third form makes, or with `--check` compares, a record of ranges named by full ids.
-A range between two commits never changes, so the record does not go stale; it is the
-only place a count is kept, and only for ranges that are past.
-
-Refused, exit 2, rather than counted wrongly: a shallow repository (the count would stop
-where the history was cut), a ref git does not know, and a base that is not an ancestor
-of the tip (the count would then be of something other than the branch over its base).
-
-What it does not show: that the tip is the tip on the host (pass `--tip origin/BRANCH`
-after a fetch to count what was fetched), that a report says anything true beyond these
-figures, or a typed count in a form other than the three read.
-
-Exit 0 when the block was printed or the report or record holds, 1 when it does not, 2
-when the count was refused. Reads git; writes nothing but the record of the third form.
+`--record` keeps counts of ranges named by full commit ids. Those fixed-range records do
+not keep the current red-holder annotation. A shallow clone, an unknown ref, or a base
+that is not behind the tip is refused with exit 2. The check says nothing about the host
+tip or about any truth beyond the forms read. Reads git; writes nothing but that record.
 """
 
 from __future__ import annotations
@@ -71,6 +47,54 @@ _TYPED = (
 _ANY = re.compile(r"(?<![\w.])(\d+) commits\b")
 _ID = re.compile(r"[0-9a-f]{40}")
 
+# A typed ledger of red holders: holders in this repository's ancestry at which
+# `make validate` is recorded as failed. `scope` is part of the fact, not a
+# courtesy phrase: the outcome is of the named holder alone and is neither a
+# verdict on the tip nor final-holder validity. D278 is the written source of
+# the one record; no test count is copied here.
+RED_HOLDER_LEDGER = {
+    "schema": "lacuna-red-holder-ancestry/1",
+    "outcome_semantics": {
+        "validate_failed": {
+            "scope": "holder_only",
+            "final_holder_validity": "unaffected_either_way",
+            "meaning": "the validate command failed at the named holder",
+        }
+    },
+    "records": [
+        {
+            "holder": "78056b19709577c06d63827abe8892819eada5da",
+            "release_commit": "da9498f581e4d257f10ba17817a0f0806f9fa8b1",
+            "outcome": "validate_failed",
+            "scope": "holder_only",
+            "surface": "local_validate",
+            "evidence": "docs/DECISIONS.md D278",
+        }
+    ],
+}
+_FIRST_HOLDER = re.compile(r"\bfirst holder\b", re.I)
+_FAILURE_WORDS = re.compile(
+    r"validate_failed|failed validate|failed validation|validation failed", re.I
+)
+_GREEN_CLAIM = re.compile(
+    r"(?<!not )\b(?:all|every) holders?\b[^\n.]{0,90}\b(?:passed validate|passed validation|"
+    r"validation passed|validate passed|valid|green)\b|"
+    r"\bholder ancestry\b[^\n.]{0,90}\b(?:green|valid|clean|passing)\b|"
+    r"\bno holder\b[^\n.]{0,90}\b(?:failed validate|failed validation|validation failed|"
+    r"validate_failed)\b",
+    re.I,
+)
+_FIRST_GREEN = re.compile(
+    r"\bfirst holder\b[^\n.]{0,90}\b(?:passed validate|passed validation|validation passed|"
+    r"validate passed|valid|green)\b",
+    re.I,
+)
+_TIP_RED_CLAIM = re.compile(
+    r"\b(?:final holder|last holder|tip)\b[^\n.]{0,90}\b"
+    r"(?:validate_failed|failed validate|failed validation|validation failed)\b",
+    re.I,
+)
+
 
 class Refused(Exception):
     """The count cannot be made truthfully in this repository."""
@@ -90,7 +114,67 @@ def _resolve(repo: Path, ref: str) -> str:
         raise Refused(f"git does not know the commit `{ref}`") from None
 
 
-def counts(repo: Path, base: str, tip: str) -> dict:
+def _is_ancestor(repo: Path, old: str, new: str) -> bool:
+    r = subprocess.run(
+        ["git", "-C", str(repo), "merge-base", "--is-ancestor", old, new],
+        capture_output=True,
+    )
+    return r.returncode == 0
+
+
+def red_holder_rows(repo: Path, tip: str, ledger: dict | None = None) -> list[dict]:
+    """The ledger's red holders that are ancestors of `tip`, checked against git.
+
+    The ledger is not trusted as prose: its records must have the schema's exact
+    outcome semantics, full commit ids, a holder whose one parent is the release
+    commit, and a manifest at the holder that names the same release commit. A
+    record outside this ancestry is absent from the answer; a malformed record, or one
+    contradicted by the ancestry it names, refuses the count.
+    """
+    ledger = RED_HOLDER_LEDGER if ledger is None else ledger
+    if ledger.get("schema") != "lacuna-red-holder-ancestry/1":
+        raise Refused(f"red-holder ledger schema is {ledger.get('schema')!r}")
+    semantics = ledger.get("outcome_semantics") or {}
+    wanted = {
+        "scope": "holder_only",
+        "final_holder_validity": "unaffected_either_way",
+    }
+    if not isinstance(semantics.get("validate_failed"), dict) or any(
+        semantics["validate_failed"].get(k) != v for k, v in wanted.items()
+    ):
+        raise Refused("the red-holder ledger does not carry holder-only outcome semantics")
+    t = _resolve(repo, tip)
+    rows = []
+    for row in ledger.get("records") or []:
+        keys = {"holder", "release_commit", "outcome", "scope", "surface", "evidence"}
+        if set(row) - keys or keys - set(row):
+            raise Refused("a red-holder record does not have exactly the ledger keys")
+        if row["outcome"] != "validate_failed" or row["scope"] != "holder_only":
+            raise Refused("a red-holder record does not use the ledger's outcome semantics")
+        if not all(_ID.fullmatch(row[k]) for k in ("holder", "release_commit")):
+            raise Refused("a red-holder record names a commit by something other than a full id")
+        if not _is_ancestor(repo, row["holder"], t):
+            continue
+        parents = _git(repo, "show", "-s", "--format=%P", row["holder"]).split()
+        if parents != [row["release_commit"]]:
+            raise Refused(f"red holder {row['holder'][:12]} is not a holder of its release commit")
+        try:
+            manifest = json.loads(
+                _git(repo, "show", f"{row['holder']}:artifacts/release/manifest.json")
+            )
+        except (Refused, ValueError) as e:
+            raise Refused(
+                f"red holder {row['holder'][:12]} has no readable release manifest"
+            ) from e
+        if manifest.get("commit") != row["release_commit"]:
+            raise Refused(
+                f"red holder {row['holder'][:12]}'s manifest names another release commit"
+            )
+        rows.append(dict(row))
+    return rows
+
+
+def counts(repo: Path, base: str, tip: str, ledger: dict | None = None) -> dict:
     """Everything the block says, read from git."""
     if _git(repo, "rev-parse", "--is-shallow-repository").strip() != "false":
         raise Refused("the repository is shallow: a count would stop where the history was cut")
@@ -136,12 +220,34 @@ def counts(repo: Path, base: str, tip: str) -> dict:
         "committers": dict(sorted(committers.items())),
         "attribution_commits": sorted(attributed),
     }
+    red = red_holder_rows(repo, t, ledger)
+    for row in red:
+        row["in_counted_range"] = not _is_ancestor(repo, row["holder"], b)
+    out["red_holder_ancestry"] = red
+    source = RED_HOLDER_LEDGER if ledger is None else ledger
+    out["red_holder_outcome_semantics"] = source["outcome_semantics"]
     assert out["commits"] == out["non_merge"] + out["merges"] == sum(authors.values())
     return out
 
 
 def _people(d: dict[str, int]) -> str:
     return "; ".join(f"`{who}` {k}" for who, k in d.items()) or "none"
+
+
+def _red_line(rows: list[dict]) -> str:
+    if not rows:
+        return "- red holder ancestry: none recorded"
+    bits = []
+    for row in rows:
+        inside = "yes" if row.get("in_counted_range") else "no"
+        bits.append(
+            f"{row['holder'][:12]} outcome={row['outcome']} scope={row['scope']} "
+            f"in-counted-range={inside}"
+        )
+    return (
+        f"- red holder ancestry: {len(rows)} recorded ({'; '.join(bits)}; red is of "
+        "the named holder alone, not final-holder validity)"
+    )
 
 
 def block(c: dict) -> str:
@@ -158,9 +264,41 @@ def block(c: dict) -> str:
         f"- committers: {_people(c['committers'])}",
         "- messages with an attribution line: "
         + (f"{len(att)} ({', '.join(a[:12] for a in att)})" if att else "none"),
+        _red_line(c.get("red_holder_ancestry") or []),
         END,
     ]
     return "\n".join(lines) + "\n"
+
+
+def red_wording_problems(text: str, c: dict) -> list[str]:
+    """Report wording that hides red ancestry or transfers its outcome to the tip."""
+    red = c.get("red_holder_ancestry") or []
+    if not red:
+        return []
+    problems = []
+    if _GREEN_CLAIM.search(text):
+        problems.append(
+            "holder wording is broader than the ledger: a red holder is in the ancestry; "
+            "name that holder's outcome instead of calling the ancestry green or valid"
+        )
+    if _FIRST_GREEN.search(text):
+        problems.append(
+            "the first holder is called green or valid although the ledger records validate_failed"
+        )
+    if _TIP_RED_CLAIM.search(text) and not any(row["holder"] == c["tip"] for row in red):
+        problems.append(
+            "the red outcome is attached to the final holder or tip; the ledger scopes it "
+            "to the named earlier holder alone"
+        )
+    for line in text.splitlines():
+        if _FIRST_HOLDER.search(line) and not _FAILURE_WORDS.search(line):
+            problems.append("the first holder is named without its validate_failed outcome")
+        for row in red:
+            if (row["holder"] in line or row["holder"][:12] in line) and not _FAILURE_WORDS.search(
+                line
+            ):
+                problems.append(f"red holder {row['holder'][:12]} is named without its outcome")
+    return list(dict.fromkeys(problems))
 
 
 def check_report(text: str, c: dict) -> tuple[list[str], list[str]]:
@@ -208,6 +346,7 @@ def check_report(text: str, c: dict) -> tuple[list[str], list[str]]:
         if m.start() not in judged:
             line = outside[outside.rfind("\n", 0, m.start()) + 1 :].split("\n", 1)[0]
             notes.append(f"not judged: `{m.group(0)}` in `{line.strip()[:90]}`")
+    problems += red_wording_problems(outside, c)
     return problems, notes
 
 
@@ -229,6 +368,11 @@ def _kept(name: str, c: dict) -> dict:
     out = {"name": name, **c}
     out["distinct_authors"] = len(out.pop("authors"))
     out["distinct_committers"] = len(out.pop("committers"))
+    # A fixed range's count cannot move, but the red-holder ledger is the current
+    # ledger's annotation of ancestry. It is therefore report data, not part of a
+    # fixed-range count record.
+    out.pop("red_holder_ancestry", None)
+    out.pop("red_holder_outcome_semantics", None)
     return out
 
 
