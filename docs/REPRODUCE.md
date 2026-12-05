@@ -65,7 +65,7 @@ against the built `dataset/` under a time limit of its own
 `make repro-fresh REPRO_FRESH_ARGS="--steps install,dataset"`. Other arguments:
 `--python 3.11`, `--ref <commit>`, `--skip <steps>`, `--keep <dir>`, `--report <file>`,
 `--lanes`, `--resume`, `--logs <dir>`, `--disclose <text>`, `--require-quiet`,
-`--wait-quiet <seconds>`, `--refusals <file>`.
+`--wait-quiet <seconds>`, `--refusals <file>`, `--disclose-none`.
 
 `--lanes` runs the same steps in up to four clones of the commit at once instead of
 one after another in one (D176). The steps that regenerate and build (`install`, `lint`,
@@ -147,7 +147,9 @@ asking until one comes:
   it says `"kept": false`, which is not "never refused". A line the script did not
   write stops the run: the file is not repaired.
 
-The report also holds `clock`, the UTC time of each start and of the end.
+The report also holds `clock`, the UTC time of each start and of the end. A disclosure
+is what the starter said, not evidence of itself; `--disclose-none` is the explicit
+statement that nothing else was known to run, where an empty list is silence.
 
 `make repro-repeat FILES="A B"` sets two or more reports of one commit beside one
 another (`scripts/repro_repeat.py`). Since D267 it reads the load out of every report
@@ -162,11 +164,12 @@ reason. What a reader wants of the load is asked for before the files are read:
 make repro-repeat FILES="A B" REPRO_REPEAT_ARGS="--quiet-attempts 1 --successive"
 ```
 
-`--quiet-attempts N`, `--successive`, `--load-told` and `--refusals-told` change no
-result and no verdict; one that is not met makes `agree` exit 3, and the last line says
-which. The tests of both (`tests/test_repro_quiet_start.py`) run toy repositories under
-a load and a clock the test supplies; no run of this repository was made for them, and
-no report on file holds a wait, a refusal or a time (each was made before D267).
+`--quiet-attempts N`, `--successive`, `--load-told`, `--refusals-told` and
+`--disclosure-told` change no result and no verdict; `--repeat-counts` asks the four
+scheduling and disclosure criteria. One not met makes `agree` exit 3, and the last line
+says which. The tests of both (`tests/test_repro_quiet_start.py`) run toy repositories
+under a load and a clock the test supplies; no run of this repository was made for
+them, and the reports on file predate any use of those flags.
 
 `repro-headline` passing is not an exact reproduction on every machine. The four
 estimators that fit a W1:W2 term at `fin_mid_rho100` are held to a declared envelope

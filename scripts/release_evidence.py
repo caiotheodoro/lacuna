@@ -1,160 +1,76 @@
 #!/usr/bin/env python3
-"""The order of the evidence and the holders at a release, and what a record is still worth.
+"""The order of release evidence and what a record is still worth.
 
   uv run python scripts/release_evidence.py status [--ref REF] [--json]
-                                             # each record of a run on file at REF: the
-                                             # commit it ran, how that commit's files differ
-                                             # from REF's, its verdict; exit 1 unless REF is
-                                             # a holder (with or without observations of
-                                             # it on top, D201) and each kind has a record
-                                             # that holds and passed
-  uv run python scripts/release_evidence.py plan      # where HEAD is in the order, and the
-                                                      # next step
+  uv run python scripts/release_evidence.py plan
   uv run python scripts/release_evidence.py run KIND [--again] [--dry-run] [--with-dataset]
-                                                     [--disclose TEXT ..] [--require-quiet]
-                                             # one run, with a note of it kept in the git
-                                             # directory; a run that stopped is taken up
+      [--disclose TEXT .. | --disclose-none] [--require-quiet] [--wait-quiet SECONDS]
+      [--refusals FILE]
   uv run python scripts/release_evidence.py collect [--require-run KIND[,KIND]]
-                                             # copy what the runs wrote into the tree; a
-                                             # kind `plan` did not ask for is named as not
-                                             # run, with the record it stands on (D229)
+      [--require-dataset-step] [--repeats]
   uv run python scripts/release_evidence.py register [--check]
-                                             # write again every generated file that
-                                             # reads a record, from the working copy
-                                             # (D261); --check writes nothing
-  uv run python scripts/release_evidence.py commit    # commit those files and nothing else
+  uv run python scripts/release_evidence.py commit
 
-Uploads nothing, pushes nothing, makes no tag. `status` and `plan` run nothing and write
-nothing. `run` starts one of three commands the repository already has and adds nothing
-to what they do. D202.
+Uploads nothing, pushes nothing, makes no tag. `status` and `plan` run nothing and
+write nothing. `run` starts one of the repository's three evidence commands
+(`repro-fresh`, `rig-smoke`, `dataset-profile`) with its output under the git
+directory. D202.
 
-The knot this unties. Three runs say that a tree works: `make repro-fresh` (a clone
-reproduces), `make rig-smoke-record` (the rig runs) and `make dataset-tests-profile` (the
-dataset tests, timed). Each writes a record that names the commit it ran. A record is a
-file, so committing it makes another commit than the one it names; and `make repro-fresh`
-runs `make validate`, which passes only at a holder (D148), so a report of a commit that
-is not a holder is `failed` on the two holder tests whatever else is true (D188), and a
-report committed after the holder leaves a tip that is not one (D200). Four waves ended
-without a report of their own tip for one of these two reasons.
+The order is C (last work), H1 (its holder), the runs at H1 with a clean working copy,
+E (one evidence commit: the records and their registration alone), H2. Commits of
+hosted-run observations (D201) may sit on top of a holder and are walked over as
+observations. The order costs two holders because a passing clone report must be of a
+holder and committing that report necessarily makes a later commit.
 
-The order (ORDER below; `plan` prints it with the ids of this clone):
+`status` reads records in the commit, not the working copy, and classifies each record's
+commit against the ref: `exact`, `same-content` (release records alone moved),
+`evidence-only` (only records, registration paths and chain observations moved),
+`inputs-equal` (nothing the kind reads moved), `stale`, or `unknown`. The first four
+hold, and only in the ref's history. `evidence-only` names the records, documents and
+code the run did not see; a test file among them matters because the run did not run
+that version of it. `status` is exit 0 only at a holder with every required kind
+holding and passed; `--require-in-order` also refuses clone/profile records that did
+not enter by the evidence order.
 
-  C    the last commit of work. Everything but records is in it.
-  H1   the holder of C: `make release-holder`. C's files and the two release records.
-  --   the runs, at H1, in a working copy that stays clean: every record is written into
-       the git directory, not the tree, so each run sees the commit and nothing else.
-  E    the evidence commit: H1 plus the records of those runs and the lines that register
-       them (EVIDENCE_PATHS), and no other change. `collect`, the registration, `commit`.
-  H2   the holder of E: `make release-holder` again. The tip.
+The ledger in the git directory is operational state, never a committed record: tree
+hash, attempts, states, commands, process ids, files and hashes. A kind that ended is
+not rerun without `--again`. A stopped attempt is taken up: the clone by its own
+`--resume`, the other kinds from their start. A live process is not duplicated. A
+note for another tree is never overwritten; `--new` moves it aside. `plan` prints the
+attempts, and `collect` names every attempt it does not copy, including stopped and
+unfinished ones.
 
-A commit of observations (D201, scripts/post_holder_record.py: the record of a hosted run
-at a holder, added on top of it under artifacts/release/observations/<the commit the
-holder releases>/) may follow H1 or H2, and the tip is a holder still. The walk here
-takes the holder's own word for it (`release_holder.release_commit`, `holders_of`): such
-a commit has the role `observation`, the folder is left out of every comparison at a ref
-that releases that commit, as the holder's content hash leaves it out, and `status` is
-ok only if scripts/post_holder_record.py passes the files. Observations of an earlier
-holder of the same chain (made after H1, before E) are in E's content: a record of H1 is
-`evidence-only` at H2 with those paths listed. Any other file of that folder is work.
-Until D214 the walk did not know these commits and called the wave-9 tip no holder.
+Load and disclosure. Every attempt notes load at each start and end. Other kinds with
+live running attempts at its start are disclosed. For repro-fresh those disclosures,
+`--disclose` text, `--wait-quiet`, `--require-quiet` and `--refusals` are handed to
+`scripts/fresh_clone_repro.py`; its own gate decides immediately before cloning, so
+its wait and refusal lines are the authoritative ones. `--disclose-none` adds the
+explicit statement that nothing else was known to run. A refusal is not an attempt:
+no evidence attempt is left in the ledger. The default refusal file is in the git
+directory; `--refusals FILE` must stay outside the working copy. For rig-smoke and
+dataset-profile, which have no such child gate, this script's preflight refusal is
+written in the same schema with their kind. Lines of other kinds are not counted as
+clone refusals.
 
-It costs the holder twice. Nothing cheaper leaves both a report that could pass and a tip
-that is a holder: the report must be of a holder, and must be in a commit after it.
+`collect` copies the last ended attempt of each kind into the tree. With `--repeats`
+it also copies earlier passing repro-fresh attempts under the `attempt<n>` names and
+prints `scripts/repro_repeat.py`'s comparison; anything copied imperfectly is a
+problem, not silent evidence. `--require-dataset-step` refuses a clone record without
+a passing dataset step; `--require-run` refuses excuses for kinds that must have run
+here. A kind not asked by `plan` may stand on an older record only where D229 permits,
+and is labelled as such.
 
-What a record is worth at a ref (`relation`). The records at H2 name H1, which is not H2
-and not the commit H2 releases. What is true of them is said in one word, read from git:
-
-  exact          the record's commit is the ref.
-  same-content   the two differ in the two release records alone (RECORD_PATHS): the ref
-                 is a holder of the record's commit, or the reverse, or both hold the same
-                 commit. A holder-only commit never changes a record's standing.
-  evidence-only  they differ, beyond that, in EVIDENCE_PATHS alone: records of runs and
-                 the files that must change to register one, and observations of a
-                 holder in the ref's own chain. The paths are listed. The run did not
-                 see those changes; that is the whole of what it did not see.
-  inputs-equal   other files moved, and none the record's kind reads: for the rig the
-                 four things its manifest hashes (RIG_PATHS), for the dataset profile the
-                 files it holds hashes of. A report of a clone has no such list: it is of
-                 the whole tree.
-  stale          a file the run read has moved. The paths are named.
-  unknown        the record's commit is not in this clone.
-
-A record `holds` in the first four, and only if its commit is in the ref's history: a
-branch that was squashed keeps the files and loses the commit (as D152 says of the
-manifest). A record that holds says what its verdict says and no more: a `failed` report
-that holds is a failed report of this tree.
-
-The note of the runs (`Ledger`) is in the git directory, never in the working copy and
-never committed: the commit, its content hash, and for each kind every attempt with its
-state, its exit status, the file it wrote and that file's hash. A kind that ended is not
-run again unless `--again` is given, and then the earlier attempt stays in the note and
-its file stays on disk: `collect` names every attempt it does not copy, so that none is
-left out without being said. A run that stopped is taken up: the clone reproduction with
-its own `--resume`, the other two from their start. A note of another tree is never
-written over: `--new` moves it aside.
-
-A call that stopped, and what is seen of it (D240). `run` is stopped in three ways. A
-Ctrl-C reaches this script and the attempt is written `stopped`. A signal that ends the
-script (a session that was closed, a kill) writes nothing: the attempt stays `running`
-in the note with the id of the process that began it, and it is known to have stopped
-by that process being gone. A run that ended with HEAD moved, or with a partial report,
-is `stopped` with the reason. In all three the attempt is taken up by the next `run`,
-which adds a time to `taken_up_utc`; an attempt whose process is alive is not taken up,
-since two runs would write the same clone. None of this was shown by anything but the
-next `run`: `plan` now prints every attempt in the note (`note_lines`, reading the file
-and writing nothing), `collect` says of a record it copies how many times its attempt
-stopped, and names an attempt that began after it and did not end. A record of a rig
-run or of the dataset profile does not say that its attempt was started more than
-once; the note is the only place that does, so it is to be said where the record is
-registered.
-
-The load, and what else ran (D253). Every attempt notes the load averages and the
-processors as it began and as it ended, and the other kinds whose attempts were being
-run by a live process when it began. For the report of a clone, which is the one record
-of the three that can carry it, each of those is handed to the clone as `--disclose`
-with any TEXT given here, so the record that is committed says it and not the note
-alone. `--require-quiet` starts nothing, and writes no attempt, unless the one-minute
-load average is at most the clone's own number for each processor
-(`scripts/fresh_clone_repro.py`, QUIET_START_LOAD_PER_CPU); exit status 4. `collect
---require-dataset-step` exits 1 unless the report it copies ran `dataset` and passed
-it. `collect --repeats` also copies every earlier attempt of repro-fresh that ended and
-passed, beside the last one, as `fresh_clone_lanes_<short>_attempt<n>.json`, and prints
-what `scripts/repro_repeat.py` says of them set beside one another; an attempt that did
-not pass is named as before and is not copied.
-
-The generated half of the registration (D261). Some files of the tree are written by
-a script from the records on file (GENERATED: the tables of docs/REPRODUCE.md, the
-pages on the rig records, D254's page on the one-share record, D258's packets and
-their page). A new record moves them, a test holds each to its script, and the thirteenth
-wave found two that a commit of records could not carry and so could place neither a
-new timing nor a repeat (D260); a rehearsal on the files that walk kept found a third.
-`register` runs every script of GENERATED in order and says which files moved;
-`register --check` and `commit` run each script's own check and refuse a working copy
-in which a record was copied and a file that reads it was not written again, and
-`commit` refuses reports of a clone that are a part of a repeat
-(`repro_repeat.tree_problems`). Every path of GENERATED is a path a commit of records
-may change, and a test holds the two lists to one another. A script of GENERATED that
-the repository does not have (a toy repository of a test) is said and is no problem.
-
-Where a record came in (`entered`, D261). `status` says of each record that counts the
-commit that last wrote its path, and whether that commit is a commit of records made on
-the files of the commit the record names (`in-order`) or anything else (`out-of-order`):
-a record of an earlier run copied into a commit of work can read `inputs-equal` and
-count, and the order was not walked for it. It changes no word and not `ok`;
-`status --require-in-order` exits 1 if a record that counts for the clone or for the
-dataset profile came in out of order. The rig's records of early waves came in before
-there was an order and are said as they are.
-
-Not done by this script: the written half of the registration of a record (the names in
-tests/test_repro_record.py and tests/test_repro_runs.py, the entry in
-docs/DECISIONS.md), which a person or an assistant writes between `collect` and `commit`;
-the holder (`scripts/release_holder.py`); a check that a record's content is true (each
-record's own tests). `status` reads the records in the commit, not in the working copy.
+`register` regenerates every file in GENERATED from the working copy; `--check` writes
+nothing and fails if copied records and generated registrations disagree. `commit`
+commits only evidence paths after the same checks and refuses partial repeats
+(`repro_repeat.tree_problems`). The manual half of registration remains manual: test
+names and the dated decision entry.
 """
 
 from __future__ import annotations
 
 import argparse
+import copy
 import functools
 import hashlib
 import json
@@ -975,6 +891,9 @@ def command(
     n: int,
     with_dataset: bool = False,
     disclosed: tuple[str, ...] = (),
+    require_quiet: bool = False,
+    wait_quiet: float | None = None,
+    refusals: Path | None = None,
 ) -> list[str]:
     """The command of one run. Every path it writes is under `scratch`, outside the tree.
 
@@ -990,6 +909,12 @@ def command(
         cmd += ["--logs", str(scratch / f"logs-{n}")]
         for text in disclosed:
             cmd += ["--disclose", text]
+        if wait_quiet is not None:
+            cmd += ["--wait-quiet", str(wait_quiet)]
+        if require_quiet:
+            cmd.append("--require-quiet")
+        if refusals is not None:
+            cmd += ["--refusals", str(refusals)]
         if out.with_name(out.name + ".partial").exists():
             cmd.append("--resume")
         return cmd
@@ -1043,22 +968,46 @@ def run(
     say: Callable[[str], None] = print,
     with_dataset: bool = False,
     disclose: tuple[str, ...] = (),
+    disclose_none: bool = False,
     require_quiet: bool = False,
+    wait_quiet: float | None = None,
+    refusals: Path | None = None,
     load: Callable[[], dict] = load_now,
 ) -> int:
     problems = run_problems(repo, kind)
     if with_dataset and kind != "repro-fresh":
         problems.append("--with-dataset is a step of the clone: it goes with repro-fresh alone")
+    if disclose_none and disclose:
+        problems.append("--disclose-none and --disclose do not go together")
+    if wait_quiet is not None and kind != "repro-fresh":
+        problems.append("--wait-quiet is a step of the clone: it goes with repro-fresh alone")
+    if wait_quiet is not None and wait_quiet < 0:
+        problems.append("--wait-quiet takes a number of seconds that is not negative")
     if problems:
         for line in problems:
             say(f"evidence: {line}")
         return 2
-    if require_quiet and not dry_run and not load()["quiet"]:
-        now = load()
+    # The clone's own quiet gate decides at its start, after its wait; a refusal it writes
+    # is not an attempt here either. The other kinds have no such gate, so their preflight
+    # refusal is written to the same file in the clone's schema.
+    refusals = refusals or git_dir(repo) / "lacuna-release-refusals.jsonl"
+    place = refusals.resolve()
+    if place.is_relative_to(repo.resolve()) and not place.is_relative_to(git_dir(repo)):
+        say(f"evidence: --refusals is inside the working copy: {refusals}")
+        return 2
+    now = load()
+    if require_quiet and kind != "repro-fresh" and not dry_run and not now["quiet"]:
+        import fresh_clone_repro as fc
+
+        head = rh.head_of(repo)
+        fc.refused_before(refusals, head)  # a malformed file stops before it is appended to
+        line = fc.refusal(head, now["loadavg"], None)
+        line["cpus"], line["kind"] = now["cpus"], kind
+        fc.note_refusal(refusals, line)
         say(
             f"evidence: {kind} is not started: the load averages are {now['loadavg']} on "
             f"{now['cpus']} processor(s), which is not quiet by the clone's rule. No "
-            "attempt is written."
+            f"attempt is written; the refusal is a line of {refusals.name}."
         )
         return 4
     existed = ledger_path(repo).exists()
@@ -1073,6 +1022,7 @@ def run(
         return 0 if last.get("passed") else 1
     if last and last["state"] != "ended":
         attempt = last
+        before_attempt = copy.deepcopy(attempt)
         pid = attempt.get("pid")
         if attempt["state"] == "running" and _alive(pid) and pid != os.getpid():
             say(
@@ -1094,6 +1044,7 @@ def run(
         if kind == "repro-fresh":
             attempt["with_dataset"] = with_dataset
         ledger.attempts(kind).append(attempt)
+        before_attempt = None
     # A run that is taken up keeps the steps it was started with: the report's own
     # --resume refuses another list, and a step is not added to a run that began without.
     asked = bool(attempt.get("with_dataset"))
@@ -1102,11 +1053,25 @@ def run(
             f"evidence: attempt {attempt['n']} was started "
             f"{'with' if asked else 'without'} the dataset step and is taken up so"
         )
+    if disclose_none:
+        import fresh_clone_repro as fc
+
+        disclose = (*disclose, fc.NOTHING_ELSE)
     # What is said of the machine at each start is kept, and handed to the clone's report.
     said = attempt.setdefault("disclosed", [])
     said += [t for t in (*disclose, *running_beside(ledger, kind)) if t not in said]
     out = ledger.scratch / f"{kind}-{attempt['n']}.json"
-    cmd = command(kind, out, ledger.scratch, attempt["n"], asked, tuple(said))
+    cmd = command(
+        kind,
+        out,
+        ledger.scratch,
+        attempt["n"],
+        asked,
+        tuple(said),
+        require_quiet=require_quiet,
+        wait_quiet=wait_quiet,
+        refusals=refusals if kind == "repro-fresh" else None,
+    )
     attempt["command"] = cmd
     say(f"evidence: {' '.join(cmd)}")
     if dry_run:
@@ -1127,6 +1092,24 @@ def run(
         ledger.save()
         say(f"evidence: {kind} stopped; `run {kind}` takes it up")
         return 3
+    partial = out.with_name(out.name + ".partial")
+    if kind == "repro-fresh" and require_quiet and code == 4 and not out.exists():
+        # fresh_clone_repro's exit 4 is its refusal before cloning: no evidence attempt.
+        mine = ledger.attempts(kind)
+        if before_attempt is None:
+            mine.pop()
+        else:
+            mine[mine.index(attempt)] = before_attempt
+        if not any((v.get("attempts") or []) for v in ledger.body["kinds"].values()):
+            ledger.body["kinds"] = {}
+        ledger.save()
+        if not existed and not ledger.body["kinds"]:
+            ledger_path(repo).unlink(missing_ok=True)
+        say(
+            f"evidence: {kind} was refused by the clone's quiet gate before anything was "
+            f"cloned. No attempt is written; the refusal is a line of {refusals.name}."
+        )
+        return 4
     attempt["returncode"] = code
     attempt["ended_utc"] = _utc()
     attempt["load_at_end"] = load()
@@ -1137,7 +1120,7 @@ def run(
         ledger.save()
         say(f"evidence: {attempt['why']}: the run is of no one commit and is not kept as ended")
         return 3
-    if out.with_name(out.name + ".partial").exists() and not out.exists():
+    if partial.exists() and not out.exists():
         attempt["state"] = "stopped"
         attempt.setdefault("stops", []).append(
             {"seen_utc": _utc(), "why": f"exit {code} with a partial report"}
@@ -1659,10 +1642,27 @@ def main(argv: list[str] | None = None) -> int:
         "kept in the note, and in the report of a clone (D253)",
     )
     r.add_argument(
+        "--disclose-none",
+        action="store_true",
+        help="say that the one who starts the run knew of nothing else running",
+    )
+    r.add_argument(
         "--require-quiet",
         action="store_true",
         help="start nothing and write no attempt unless the machine is quiet by the "
-        "clone's rule (exit 4; D253)",
+        "clone's rule (exit 4; D253). repro-fresh asks the clone's own gate, after its wait",
+    )
+    r.add_argument(
+        "--wait-quiet",
+        type=float,
+        metavar="SECONDS",
+        help="repro-fresh alone: hand the clone this wait for a quiet start (D267)",
+    )
+    r.add_argument(
+        "--refusals",
+        type=Path,
+        metavar="FILE",
+        help="keep refusals here instead of the note's default file in the git directory",
     )
     c = sub.add_parser("collect")
     c.add_argument(
@@ -1721,7 +1721,10 @@ def main(argv: list[str] | None = None) -> int:
                 args.dry_run,
                 with_dataset=args.with_dataset,
                 disclose=tuple(args.disclose),
+                disclose_none=args.disclose_none,
                 require_quiet=args.require_quiet,
+                wait_quiet=args.wait_quiet,
+                refusals=args.refusals,
             )
         if args.what == "collect":
             wanted = tuple(k for k in args.require_run.split(",") if k)

@@ -179,6 +179,17 @@ def test_a_refusal_is_kept_as_a_line_and_is_not_an_attempt(eight, tmp_path, monk
     assert fc.refused_before(kept, "d" * 40)["of_other_commits"] == 2
 
 
+def test_a_refusal_keeps_the_reading_that_refused_not_a_later_one(eight, tmp_path, monkeypatch):
+    readings = iter([BUSY, QUIET])
+    monkeypatch.setattr(fc, "load_reading", lambda: next(readings))
+    monkeypatch.setattr(fc, "git", lambda args, cwd: SHA + "\n")
+    monkeypatch.setattr(fc, "reproduce", lambda *a, **k: pytest.fail("a run was started"))
+    kept = tmp_path / "refusals.jsonl"
+    assert fc.main(["--require-quiet", "--refusals", str(kept)]) == fc.NOT_QUIET
+    (line,) = [json.loads(x) for x in kept.read_text().splitlines()]
+    assert line["load"] == BUSY and line["kind"] == "repro-fresh"
+
+
 def test_a_file_of_refusals_that_is_not_ours_stops_the_run_and_is_not_repaired(
     eight, tmp_path, monkeypatch
 ):
@@ -195,6 +206,16 @@ def test_a_file_of_refusals_that_is_not_ours_stops_the_run_and_is_not_repaired(
         assert kept.read_bytes() == before
     assert fc.refused_before(None, SHA) == {"kept": False}
     assert fc.refused_before(tmp_path / "none.jsonl", SHA)["times"] == 0
+
+
+def test_disclose_none_is_an_explicit_statement_not_an_empty_list(eight, monkeypatch):
+    seen: list = []
+    monkeypatch.setattr(fc, "load_reading", lambda: list(QUIET))
+    monkeypatch.setattr(fc, "reproduce", _stub(seen))
+    assert fc.main(["--disclose-none"]) == 0
+    assert seen[0][9] == [fc.NOTHING_ELSE]
+    with pytest.raises(SystemExit):
+        fc.main(["--disclose-none", "--disclose", "something"])
 
 
 # Toy runs: what the report keeps -----------------------------------------------------------
@@ -437,6 +458,7 @@ def test_the_command_asks_with_flags_and_nothing_compared_answers_nothing(
     assert rr.main([*files, "--quiet-attempts", "1", "--successive", "--load-told"]) == 0
     assert rr.main([*files, "--quiet-attempts", "2"]) == rr.NOT_AS_ASKED
     assert rr.main([*files, "--refusals-told"]) == rr.NOT_AS_ASKED
+    assert rr.main([*files, "--repeat-counts"]) == rr.NOT_AS_ASKED
     capsys.readouterr()
     assert rr.main([*files, "--quiet-attempts", "2", "--json"]) == rr.NOT_AS_ASKED
     body = json.loads(capsys.readouterr().out)

@@ -134,6 +134,37 @@ def test_a_condition_that_differs_is_not_a_disagreement():
     assert "condition differs (not a disagreement): quiet at the start" in "\n".join(rr.lines(r))
 
 
+def test_reports_touching_at_one_second_are_not_told_to_be_successive():
+    a, b = _report(), _report(20.0)
+    a["clock"] = {"each_start_utc": ["2000-01-01T10:00:00Z"], "ended_utc": "2000-01-01T10:10:00Z"}
+    b["clock"] = {"each_start_utc": ["2000-01-01T10:10:00Z"], "ended_utc": "2000-01-01T10:20:00Z"}
+    r = rr.compare([("a.json", a), ("b.json", b)], {"successive": True})
+    assert r["load"]["touching_at_a_second"] == [["a.json", "b.json"]]
+    assert not r["load"]["at_once"] and not r["load"]["one_after_the_other"]
+    assert r["criteria"][0]["met"] is False and rr.exit_status(r) == rr.NOT_AS_ASKED
+    assert "overlap not told" in "\n".join(rr.lines(r))
+
+
+def test_a_repeat_count_asks_for_successive_runs_and_load_disclosure():
+    a, b = _report(), _report(20.0)
+    for body, hour in ((a, 10), (b, 12)):
+        body["clock"] = {
+            "each_start_utc": [f"2000-01-01T{hour}:00:00Z"],
+            "ended_utc": f"2000-01-01T{hour}:10:00Z",
+        }
+        body["disclosed"] = ["the starter knew of nothing else running"]
+        body["load"]["refused_before"] = {"kept": True, "times": 0}
+    r = rr.compare(
+        [("a.json", a), ("b.json", b)],
+        {"successive": True, "load_told": True, "refusals_told": True, "disclosure_told": True},
+    )
+    assert [c["met"] for c in r["criteria"]] == [True, True, True, True]
+    assert rr.exit_status(r) == 0
+    b["disclosed"] = []  # silence is not a statement that nothing else ran
+    r = rr.compare([("a.json", a), ("b.json", b)], {"disclosure_told": True})
+    assert r["criteria"][0]["met"] is False and rr.exit_status(r) == rr.NOT_AS_ASKED
+
+
 def test_a_copy_is_one_attempt_whatever_its_name_or_spacing():
     one = _report()
     again = json.loads(json.dumps(one, indent=4))
