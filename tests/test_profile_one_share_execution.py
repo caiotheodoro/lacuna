@@ -90,7 +90,16 @@ def test_the_package_does_not_read_the_record_on_file(copy, body):
     assert there["choices"]["remove"]["left_naming"] is None  # no git in the copy
     for name in ex.CHOICES:
         mine, theirs = body["choices"][name], there["choices"][name]
-        for key in ("paths", "hashed_inputs_moved", "runs_owed", "freshness", "rollback"):
+        for key in (
+            "paths",
+            "hashed_inputs_moved",
+            "runs_owed",
+            "cost",
+            "evidence_effect",
+            "tree_bytes",
+            "freshness",
+            "rollback",
+        ):
             assert mine[key] == theirs[key], (name, key)
 
 
@@ -220,11 +229,12 @@ def test_a_choice_is_refused_without_an_owner_and_an_entry_that_names_it(tmp_pat
 
     assert asked("remove", chose, "the owner") == []
     assert any("--decided-by" in p for p in asked("remove", chose, None))
+    assert any("--decided-by" in p for p in asked("remove", chose, "  "))
     assert any("no entry" in p for p in asked("remove", absent, "the owner"))
     assert any("does not name" in p for p in asked("refresh", chose, "the owner"))
     assert any("does not name" in p for p in asked("remove", other, "the owner"))
     assert any("not the number" in p for p in asked("remove", "nine", "the owner"))
-    for nothing in (ex.OF, ex.DECISION):
+    for nothing in (ex.OF, ex.DECISION, ex.DEEPENED):
         assert any("decides nothing" in p for p in asked("remove", nothing, "the owner"))
 
 
@@ -244,10 +254,49 @@ def test_the_plan_of_each_choice_says_what_holds_now_and_stores_nothing():
         said = "\n".join(ex.plan_said(choice))
         assert "nothing is run or written" in said
         assert "taken back" in said
-    assert "owed: no run of the dataset tests" in "\n".join(ex.plan_said("keep-dated"))
-    assert "not a forecast" in "\n".join(ex.plan_said("refresh"))
-    assert "docs/REPRODUCE.md:" in "\n".join(ex.plan_said("remove"))
+    keep = "\n".join(ex.plan_said("keep-dated"))
+    refresh = "\n".join(ex.plan_said("refresh"))
+    remove = "\n".join(ex.plan_said("remove"))
+    assert "owed: no run of the dataset tests" in keep
+    assert "not a forecast" in refresh
+    assert "docs/REPRODUCE.md:" in remove
+    for said in (keep, refresh, remove):
+        assert "tree bytes now:" in said and "owner-attestation boundary:" in said
+        assert "exact cost shape:" in said and "evidence effect:" in said
+    assert "collected-test rows" in refresh and "plus one validation" in refresh
     assert _status() == before
+
+
+def test_exact_costs_evidence_bytes_and_boundaries(body):
+    unit = body["cost_unit"]
+    assert unit["validator_validations_of_a_clean_build"] == 1
+    assert unit["dataset_test_passes"] == 2 and unit["pass_modes"] == list(dec.KINDS)
+    keep, refresh, remove = (body["choices"][c] for c in ex.CHOICES)
+    assert keep["cost"]["at_most"] == 0
+    assert refresh["cost"]["profiler_invocations"] == {
+        "always": 1,
+        "if_the_profile_on_file_is_not_current": 1,
+        "rollback_after_a_profile_was_timed_again": 0,
+    }
+    assert remove["cost"]["at_most"] == 2
+    assert refresh["evidence_effect"]["dataset_profile_inputs_moved"] == []
+    assert remove["evidence_effect"]["dataset_profile"] == "stale until timed again"
+    assert all(
+        not c["evidence_effect"]["one_share_counts_as_release_evidence"]
+        for c in (keep, refresh, remove)
+    )
+    rb = remove["tree_bytes"]
+    assert rb["net_bytes"] == rb["bytes_after"] - rb["bytes_before"] < 0
+    assert "the decision entry" in rb["not_in_this_count"]
+    assert refresh["tree_bytes"]["record_bytes_before"] == sum(
+        (ROOT / p).stat().st_size for p in (dec.PAIRED, dec.ONE_SHARE, dec.REPEAT)
+    )
+    assert "not proof of owner assent" in body["owner_attestation"]["boundary"]
+    assert any("does not erase the choice" in x for x in body["rollback_boundaries"])
+    pressure = ex.tree_pressure()
+    if pressure is not None:
+        assert pressure["headroom"] == pressure["limit"] - pressure["tracked_bytes"]
+    assert "tracked_bytes" not in ex.text_of(body)
 
 
 def test_the_three_choices_rehearsed_in_a_clone_are_taken_back_to_the_byte(tmp_path):

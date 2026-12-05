@@ -1989,7 +1989,8 @@ def page(record: dict) -> str:
 
 
 def dump(record: dict) -> str:
-    return json.dumps(record, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
+    # Compact because the tracked tree is at its byte limit; the page is the reading.
+    return json.dumps(record, sort_keys=True, ensure_ascii=False, separators=(",", ":")) + "\n"
 
 
 def later_entries(log: dict[int, str], n: int) -> list[int]:

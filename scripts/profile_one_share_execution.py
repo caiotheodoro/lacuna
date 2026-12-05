@@ -68,10 +68,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import dataset_records_freshness as fresh  # noqa: E402
 import dataset_tests_profile as profile  # noqa: E402
+import hygiene  # noqa: E402
 import profile_one_share_decision as dec  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 DECISION = "D265"
+DEEPENED = "D274"
 OF = dec.DECISION
 RECORD = "tests/fixtures/repro/profile_one_share_execution.json"
 REHEARSAL = "tests/fixtures/repro/profile_one_share_rehearsal.json"
@@ -345,6 +347,128 @@ AFTER_ANY_COMMIT = (
     "shares. It is the same for the three choices and is not counted below."
 )
 
+# What one invocation of scripts/dataset_tests_profile.py is. These are shapes fixed by
+# the code, not measurements: the collection size is known only after pytest collects.
+COST_UNIT = {
+    "validator_validations_of_a_clean_build": 1,
+    "dataset_test_passes": 2,
+    "pass_modes": list(dec.KINDS),
+    "test_files": list(profile.publish.TESTS),
+    "pytest_processes": "one collection process, then `shares` shard processes side by side",
+    "tests_run": "every collected test exactly once in each pass",
+    "collection_size": "unknown until pytest collects; a record says what it collected",
+}
+
+ATTESTATION = {
+    "checked": [
+        "--decided-by is a non-empty string",
+        "--decision is the number of an entry of docs/DECISIONS.md",
+        "the entry names the choice and profile_one_share",
+        "neither D254, this package's entry, nor its deepening entry is taken as a choice",
+    ],
+    "not_checked": [
+        "that the named person is the owner",
+        "that the owner read the package or the current plan",
+        "who wrote or committed the entry",
+        "any signature, key, or external attestation",
+    ],
+    "boundary": "a guard against an assistant applying a choice by mistake; "
+    "not proof of owner assent",
+}
+
+ROLLBACK_BOUNDARIES = [
+    "before the commit, `git restore` returns the listed tracked bytes and discards any "
+    "other uncommitted edit to the same paths",
+    "after the commit, one `git revert` is exact only if the whole choice is one commit; "
+    "otherwise its commits are reverted in reverse order",
+    "after a new profile is placed, reverting the removal alone leaves that newer profile "
+    "in place: either the profile commit is reverted too, with whatever else it held, or "
+    "the profile is timed again",
+    "a rollback returns the tracked tree's bytes; it does not erase the choice or the "
+    "objects from history",
+]
+
+BYTES_NOT_IN_COUNT = (
+    "the decision entry",
+    "edits made by hand",
+    "generated files after those edits",
+    "records written after the choice",
+)
+
+
+def cost_shape(always: int, conditional: int = 0, rollback: int = 0) -> dict:
+    """The exact invocation count of a choice, in units of COST_UNIT."""
+    return {
+        "profiler_invocations": {
+            "always": always,
+            "if_the_profile_on_file_is_not_current": conditional,
+            "rollback_after_a_profile_was_timed_again": rollback,
+        },
+        "at_most": always + conditional + rollback,
+    }
+
+
+def evidence_effect(inputs_moved: list[str]) -> dict:
+    """What a choice does to release evidence, apart from the ordinary holder after a commit."""
+    return {
+        "dataset_profile_inputs_moved": inputs_moved,
+        "dataset_profile": "unchanged by the choice"
+        if not inputs_moved
+        else "stale until timed again",
+        "one_share_counts_as_release_evidence": False,
+        "repeated_and_repeated_agree": "unchanged: those claims count release-evidence records",
+    }
+
+
+def _file_size(root: Path, rel: str) -> int | None:
+    try:
+        return (root / rel).stat().st_size
+    except OSError:
+        return None
+
+
+def removal_bytes(plan: dict, root: Path) -> dict:
+    """The exact byte effect of the mechanical stage, and no more."""
+    before, after, known = 0, 0, True
+    for rel in plan["removed"]:
+        size = _file_size(root, rel)
+        known &= size is not None
+        before += size or 0
+    for rel, text in plan["edited"].items():
+        size = _file_size(root, rel)
+        known &= size is not None
+        before += size or 0
+        after += len(text.encode())
+    out = {
+        "exact_for": "the mechanical stage only",
+        "files_added": 0,
+        "files_removed": len(plan["removed"]),
+        "not_in_this_count": list(BYTES_NOT_IN_COUNT),
+    }
+    if known:
+        out.update(
+            bytes_before=before,
+            bytes_after=after,
+            net_bytes=after - before,
+        )
+    else:
+        out.update(bytes_before=None, bytes_after=None, net_bytes=None)
+    return out
+
+
+def refresh_bytes(root: Path) -> dict:
+    """What is exact about a refresh's byte effect before the run exists."""
+    sizes = [_file_size(root, p) for p in (dec.PAIRED, dec.ONE_SHARE, dec.REPEAT)]
+    return {
+        "exact_for": "the paths as they are before the run",
+        "files_added": 0,
+        "files_removed": 0,
+        "record_bytes_before": sum(sizes) if all(s is not None for s in sizes) else None,
+        "net_bytes": "unknown until the new record and the generated page exist",
+        "known_after": f"{dec.PAIRED} is exactly the bytes of {dec.ON_FILE} at that time",
+        "not_in_this_count": list(BYTES_NOT_IN_COUNT),
+    }
+
 
 def package(root: Path = ROOT) -> dict:
     """Everything the page says. From the code and the committed text of the tree alone:
@@ -370,6 +494,15 @@ def package(root: Path = ROOT) -> dict:
             "paths": [],
             "hashed_inputs_moved": [],
             "runs_owed": [],
+            "cost": cost_shape(0),
+            "evidence_effect": evidence_effect([]),
+            "tree_bytes": {
+                "exact_for": "the choice itself",
+                "files_added": 0,
+                "files_removed": 0,
+                "net_bytes": 0,
+                "not_in_this_count": ["the decision entry"],
+            },
             "freshness": freshness_by_rule([], [], []),
             "owed_by_hand": [
                 f"a decision entry that says the owner chose `keep-dated` ({DECISIONS})",
@@ -468,6 +601,9 @@ def package(root: Path = ROOT) -> dict:
                     "when": f"only if {dec.ON_FILE} is not current for the tree at that time",
                 },
             ],
+            "cost": cost_shape(1, conditional=1),
+            "evidence_effect": evidence_effect([]),
+            "tree_bytes": refresh_bytes(root),
             "freshness": freshness_by_rule([], [], [*refresh_paths, dec.PAGE]),
             "owed_by_hand": [
                 "commit the three files after the commit the new record names",
@@ -583,6 +719,9 @@ def package(root: Path = ROOT) -> dict:
                     else "only if it is not current for the tree at that time",
                 }
             ],
+            "cost": cost_shape(1, rollback=1),
+            "evidence_effect": evidence_effect(hashed_moved),
+            "tree_bytes": removal_bytes(plan, root),
             "freshness": freshness_by_rule(list(plan["edited"]), plan["removed"], []),
             "owed_by_hand": [
                 "the lines of the files under `left_naming` that are by hand or load the "
@@ -621,6 +760,7 @@ def package(root: Path = ROOT) -> dict:
     }
     return {
         "decision": DECISION,
+        "deepened_by": DEEPENED,
         "of": OF,
         "written_by": SELF,
         "about": "The three choices of "
@@ -635,13 +775,19 @@ def package(root: Path = ROOT) -> dict:
             "seconds: `--plan` prints what the records measured",
         ],
         "after_any_commit": AFTER_ANY_COMMIT,
+        "cost_unit": COST_UNIT,
+        "owner_attestation": ATTESTATION,
+        "rollback_boundaries": ROLLBACK_BOUNDARIES,
+        "evidence_boundary": "The one-share pair is not a kind D202 counts; effects below "
+        "are through the hashed inputs of the dataset profile, not through `repeated`",
         "kinds_of_left": KINDS_OF_LEFT,
         "choices": choices,
     }
 
 
 def text_of(body: dict) -> str:
-    return json.dumps(body, indent=1, sort_keys=True) + "\n"
+    # Compact because the tracked tree is at its byte limit; the page is the reading.
+    return json.dumps(body, sort_keys=True, separators=(",", ":")) + "\n"
 
 
 def digest(body: dict) -> str:
@@ -656,20 +802,57 @@ def _ticks(paths) -> str:
 
 
 def _freshness_lines(rows: list[dict]) -> list[str]:
-    out = [
-        "| record | file | reads a path the choice moves | the record itself |",
-        "|---|---|---|---|",
-    ]
+    out = []
     for r in rows:
+        moved = _ticks(r["reads_moved"]) if r["reads_moved"] else "no"
         if not r["decided_by_a_list_of_files"]:
-            reads = "not decided by a list of files: the rehearsal asks its rule"
-        else:
-            reads = _ticks(r["reads_moved"]) if r["reads_moved"] else "no"
+            moved = "not decided by a list of files"
         itself = (
             "removed" if r["record_removed"] else "written" if r["record_written"] else "untouched"
         )
-        out.append(f"| `{r['record']}` | {_ticks(r['paths'])} | {reads} | {itself} |")
-    return out
+        if r["reads_moved"] or r["record_removed"] or r["record_written"]:
+            out.append(f"  - `{r['record']}`: reads moved {moved}; the record is {itself}")
+    return out or ["  - every record reads no moved path and is untouched"]
+
+
+def _cost_line(c: dict) -> str:
+    n = c["cost"]["profiler_invocations"]
+    return (
+        f"profiler invocations: {n['always']} always, "
+        f"+{n['if_the_profile_on_file_is_not_current']} if the profile on file is stale, "
+        f"+{n['rollback_after_a_profile_was_timed_again']} on the costliest rollback path; "
+        f"at most {c['cost']['at_most']}"
+    )
+
+
+def _bytes_line(c: dict) -> str:
+    b = c["tree_bytes"]
+    if b.get("net_bytes") == 0 and b.get("files_added") == 0:
+        return (
+            "the choice itself adds and removes no file and no byte; "
+            "the decision entry is not counted"
+        )
+    if isinstance(b.get("net_bytes"), int):
+        return (
+            f"the affected paths total exactly {b['bytes_before']} bytes before and "
+            f"{b['bytes_after']} after the mechanical stage, net {b['net_bytes']}; "
+            + ", ".join(b["not_in_this_count"])
+            + " are not counted"
+        )
+    if "record_bytes_before" in b:
+        return (
+            f"no file is added or removed; the three records are {b['record_bytes_before']} "
+            f"bytes before, and the net is {b['net_bytes']}"
+        )
+    return "the byte effect is not exact before the choice is made"
+
+
+def _evidence_line(c: dict) -> str:
+    e = c["evidence_effect"]
+    moved = _ticks(e["dataset_profile_inputs_moved"])
+    return (
+        f"dataset-profile inputs moved: {moved}; the profile is {e['dataset_profile']}"
+    )
 
 
 def page(body: dict) -> str:
@@ -679,7 +862,8 @@ def page(body: dict) -> str:
         f"<!-- Generated by {SELF} (`make dataset-tests-one-share-execution`). "
         "Do not edit by hand. -->",
         "",
-        f"Post hoc ({body['decision']}, on {body['of']}'s choices). Written by a script an AI "
+        f"Post hoc ({body['decision']}, deepened in {body['deepened_by']}, on {body['of']}'s "
+        "choices). Written by a script an AI "
         "assistant wrote; the owner has not chosen, and nothing on this page chooses. No "
         "result, estimator, table or sentence of the paper is touched by any choice: these "
         "are records about how long the dataset's own checks take.",
@@ -706,6 +890,35 @@ def page(body: dict) -> str:
         "",
         body["after_any_commit"],
         "",
+        "## Cost unit, tree bytes, evidence and attestation",
+        "",
+        "One profiler invocation is exactly "
+        f"{COST_UNIT['validator_validations_of_a_clean_build']} validation of a clean build and "
+        f"{COST_UNIT['dataset_test_passes']} full passes of {_ticks(COST_UNIT['test_files'])} "
+        f"({', '.join(COST_UNIT['pass_modes'])}). Each pass collects once in one pytest process, "
+        "then runs every collected test exactly once in `shares` shard processes side by side; "
+        "the collection size is known only after collection. Seconds are measurements, "
+        "never forecasts.",
+        "",
+        body["evidence_boundary"]
+        + "; repeated and repeated-agree do not count it. `dry-run` and `release` have no "
+        "list of files they read and are untouched except as the ordinary holder after a "
+        "commit. Byte counts below are exact only for the stage they name; the decision entry, "
+        "edits by hand, generated files after them and records written after the choice "
+        "are not in them. "
+        "The live byte count and headroom are printed by `--plan` and are not stored here.",
+        "",
+        "Owner-attestation boundary: the script checks only that "
+        + "; ".join(ATTESTATION["checked"])
+        + ". It cannot check "
+        + "; ".join(ATTESTATION["not_checked"])
+        + ". It is "
+        + ATTESTATION["boundary"]
+        + ".",
+        "",
+        "Rollback boundaries:",
+        *[f"- {x}." for x in ROLLBACK_BOUNDARIES],
+        "",
     ]
     for name in CHOICES:
         c = body["choices"][name]
@@ -717,10 +930,7 @@ def page(body: dict) -> str:
         )
         lines.append("- Stages:")
         for n, s in enumerate(c["stages"], 1):
-            writes = (
-                "git cannot be asked in this copy" if s["writes"] is None else _ticks(s["writes"])
-            )
-            lines.append(f"  {n}. **{s['stage']}.** {s['note']}. Writes: {writes}.")
+            lines.append(f"  {n}. **{s['stage']}.** {s['note']}.")
             lines += [f"     - `{cmd}`" for cmd in s["commands"]]
         if name == "remove":
             lines.append("- Exactly what the mechanical stage moves:")
@@ -773,14 +983,18 @@ def page(body: dict) -> str:
                 lines.append(
                     f"  - {r['what']}: {r['runs']} runs ({r['of']}), in "
                     f"{r['shares'] if r['shares'] != 1 else 'one'} share"
-                    f"{'' if r['shares'] == 1 else 's'}, {r['processes']} process at a time, "
+                    f"{'' if r['shares'] == 1 else 's'}, {r['processes']} profiler "
+                    "invocation at a time, "
                     f"limit {r['limit']}; {r['when']}."
                 )
         else:
             lines.append("- Runs of the dataset tests owed: none.")
-        lines += ["- The records of the dataset, by what each reads:", ""]
+        lines.append("- Exact cost shape: " + _cost_line(c) + ".")
+        lines.append("- Tree bytes: " + _bytes_line(c) + ".")
+        lines.append("- Evidence effect: " + _evidence_line(c) + ".")
+        lines.append("- Dataset records touched (the JSON record holds the whole table):")
         lines += _freshness_lines(c["freshness"])
-        lines += ["", "- Owed by hand:"]
+        lines += ["- Owed by hand:"]
         lines += [f"  - {o}" for o in c["owed_by_hand"]]
         lines.append("- Taken back:")
         for r in c["rollback"]:
@@ -806,6 +1020,20 @@ def page(body: dict) -> str:
 # ------------------------------------------------------------------------- what holds now
 
 
+def tree_pressure(root: Path = ROOT) -> dict | None:
+    """The byte count `scripts/hygiene.py` uses, computed now and never stored."""
+    try:
+        files = hygiene.git_files(root)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    total = sum((root / rel).stat().st_size for rel in files if (root / rel).is_file())
+    return {
+        "tracked_bytes": total,
+        "limit": hygiene.MAX_TREE_BYTES,
+        "headroom": hygiene.MAX_TREE_BYTES - total,
+    }
+
+
 def _run_line(name: str, about: dict) -> list[str]:
     out = []
     for kind in dec.KINDS:
@@ -820,6 +1048,12 @@ def _run_line(name: str, about: dict) -> list[str]:
             f"inside the publisher's default limit: "
             f"{'yes' if run['finished_inside_default_timeout'] else 'no'}"
         )
+    collected = [r["collected"] for r in about["runs"].values() if r]
+    if collected:
+        out.append(
+            f"    {name}: exactly {sum(collected)} collected-test rows over "
+            f"{len(collected)} passes, plus one validation of a clean build"
+        )
     return out
 
 
@@ -828,6 +1062,24 @@ def plan_said(choice: str, root: Path = ROOT) -> list[str]:
     body = package(root)
     c = body["choices"][choice]
     out = [f"one-share: the package of `{choice}` ({DECISION}); nothing is run or written"]
+    pressure = tree_pressure(root)
+    if pressure is None:
+        out.append("  tree bytes now: git cannot be asked")
+    else:
+        out.append(
+            "  tree bytes now: "
+            f"{pressure['tracked_bytes']} tracked of {pressure['limit']}; "
+            f"headroom {pressure['headroom']} bytes (the decision entry is not in any count below)"
+        )
+    out.append("  exact cost shape: " + _cost_line(c))
+    out.append("  tree bytes: " + _bytes_line(c))
+    out.append("  evidence effect: " + _evidence_line(c))
+    out.append(
+        "  owner-attestation boundary: "
+        + ATTESTATION["boundary"]
+        + "; not checked: "
+        + "; ".join(ATTESTATION["not_checked"])
+    )
     if choice == "refresh":
         refused = dec.preflight(root)
         for line in refused:
@@ -891,11 +1143,11 @@ def decision_problems(choice: str, decision: str | None, by: str | None, root: P
     """Why a choice is not applied; empty if it may be. An entry that decides nothing
     (D254, this one) is not a choice."""
     found = []
-    if not by:
+    if not (isinstance(by, str) and by.strip()):
         found.append("--decided-by is not given: a choice is the owner's")
     if not decision or not re.fullmatch(r"D[0-9]{3,}", decision):
         return [*found, "--decision is not the number of an entry (D000)"]
-    if decision in (OF, DECISION):
+    if decision in (OF, DECISION, DEEPENED):
         return [*found, f"{decision} decides nothing: it lays the choices out"]
     text = (root / DECISIONS).read_text()
     m = re.search(rf"^\*\*{decision}\. .*$", text, flags=re.M)
