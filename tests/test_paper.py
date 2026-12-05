@@ -225,6 +225,125 @@ def _table_rows(tex: str) -> list[list[str]]:
     return [[c.strip() for c in r] for r in rows if len(r) > 1]
 
 
+def _union_floor_holds(cell: dict) -> None:
+    assert cell["union_bound"]["coverage"] == cell["union_bound"]["unbounded_rate"] == 1.0
+    assert cell["union_count"]["bias"] == cell["union_bound"]["bias"]
+
+
+def test_hidden_key_table_carries_finite_interval_sensitivity():
+    d = _art("robustness/mnar-dose.json")["hidden_key"]
+    spec = (
+        ("1/w3_blind", "blind", "1"),
+        ("1.2/w3_blind", "blind", "1.2"),
+        ("1.8/w3_blind", "blind", "1.8"),
+        ("1.2/w3_sees", "sees", "1.2"),
+        ("1.8/w3_sees", "sees", "1.8"),
+    )
+    rows = _table_rows((TABLES / "hidden_key.tex").read_text())
+    assert len(rows) == len(spec)
+    for row, (key, w3, mult) in zip(rows, spec, strict=True):
+        c, st = d[key], d[key]["strat_bic"]
+        finite = st["coverage_among_finite"]
+        assert row == [
+            w3,
+            f"{mult}$\\times$",
+            f"{c['ll_bic']['hidden']:.1f}",
+            f"{c['ll_bic']['coverage']:.3f}",
+            f"{st['coverage']:.3f}",
+            f"{st['unbounded_rate']:.2f}",
+            "--" if finite is None else f"{finite:.3f}",
+            str(st["n_finite"]),
+        ]
+    blind = [d[k]["strat_bic"] for k in ("1/w3_blind", "1.2/w3_blind", "1.8/w3_blind")]
+    sees = [d[k]["strat_bic"] for k in ("1.2/w3_sees", "1.8/w3_sees")]
+    assert blind[-1]["coverage_among_finite"] < blind[0]["coverage_among_finite"]
+    assert blind[-1]["coverage"] > blind[-1]["coverage_among_finite"]
+    assert all(x["coverage"] > y["coverage"] for x in sees for y in blind)
+    floor_rows = _art("floor/rows/mnar-dose.json")["rows"]["hidden_key"]
+    for key, _w3, _mult in spec:
+        _union_floor_holds(floor_rows[key])
+    dose = _art("robustness/mnar-dose.json")["op_keyed"]
+    card = json.loads((ROOT / "MEASUREMENT_CARD.json").read_text())["mnar_dose"]
+    for mult in ("1", "1.1", "1.2", "1.4", "1.8"):
+        st = dose[f"{mult}/signature"]["strat_bic"]
+        got = card[f"op_x{mult}"]
+        assert got["strat_bic_coverage"] == st["coverage"]
+        assert got["strat_bic_unbounded"] == st["unbounded_rate"]
+    keys = sorted(
+        (k for k in dose if k.endswith("/signature")), key=lambda k: float(k.split("/")[0])
+    )
+    sig = [dose[k]["strat_bic"] for k in keys]
+    rates = [x["unbounded_rate"] for x in sig]
+    assert rates == sorted(rates) and sig[-1]["n_finite"] == 0
+    assert sig[-1]["coverage_among_finite"] is None
+
+
+def test_bypass_counterfactual_table_card_and_leave_one_out_sensitivity():
+    cf = _art("robustness/bypass-counterfactuals.json")
+
+    def ll(world: str, run: str = "bypass-llm") -> dict:
+        return cf["runs"][run]["worlds"][world]["fin_mid"]["callid"]["estimators"]["ll_bic"]
+
+    reg, parsed, w3 = ll("as_registered"), ll("parsed_scripts"), ll("w3_full_view_on_bypassed")
+    assert parsed["coverage"] > reg["coverage"]
+    assert parsed["mean_width"] < reg["mean_width"]
+    assert abs(parsed["bias"]) < abs(reg["bias"])
+    assert w3["coverage"] < reg["coverage"] and abs(w3["bias"]) > abs(reg["bias"])
+    # No replicate pairing is stored; unpaired propagation is only a sensitivity check.
+    for a, b in ((reg, parsed), (reg, w3)):
+        se = math.sqrt(a["coverage_mcse"] ** 2 + b["coverage_mcse"] ** 2)
+        assert abs(b["coverage"] - a["coverage"]) > 2 * se
+    rows = {r[0]: r[1:] for r in _table_rows((TABLES / "bypass_counterfactuals.tex").read_text())}
+
+    def row(e: dict) -> list[str]:
+        return [
+            f"{e['coverage']:.3f}",
+            f"{e['unbounded_rate']:.3f}",
+            f"{e['mean_width']:.1f}",
+            f"{e['bias']:+.1f}",
+            f"{e['detects_gap']:.3f}",
+        ]
+
+    for label, e in (
+        ("as registered, call id", reg),
+        ("scripts parsed, call id", parsed),
+        ("env diff also sees the bypassed actions, call id", w3),
+    ):
+        assert rows[label] == row(e)
+    paired = cf["paired"]
+    diffs = {int(k): v for k, v in paired["l1_minus_neutral"].items()}
+
+    def mean_without(*out: int) -> float:
+        return statistics.mean(v for k, v in diffs.items() if k not in out)
+
+    for key, out in (
+        ("without_9503", (9503,)),
+        ("without_9509", (9509,)),
+        ("without_9503_9509", (9503, 9509)),
+    ):
+        assert paired[key]["mean_l1_minus_neutral"] == pytest.approx(mean_without(*out), abs=5e-5)
+    influential = sorted(diffs, key=lambda k: mean_without(k))[:2]
+    assert set(influential) == {9503, 9509}
+    card = json.loads((ROOT / "MEASUREMENT_CARD.json").read_text())
+    got = card["bypass"]["post_hoc_counterfactuals"]
+    for key, e in (
+        ("as_registered_fin_mid_callid_coverage", reg),
+        ("parsed_fin_mid_callid_coverage", parsed),
+        ("w3_full_view_on_bypassed_fin_mid_callid_coverage", w3),
+    ):
+        assert got[key] == round(e["coverage"], 3)
+    audit = got["paired_audit_warning"]
+    assert audit["mean_episode_diff"] == round(paired["mean_l1_minus_neutral"], 3)
+    assert audit["mean_episode_diff_without_9503_9509"] == round(
+        paired["without_9503_9509"]["mean_l1_minus_neutral"], 3
+    )
+    floor_rows = _art("floor/rows/bypass-counterfactuals.json")["rows"]["runs"]["bypass-llm"][
+        "worlds"
+    ]
+    for world in ("as_registered", "parsed_scripts", "w3_full_view_on_bypassed"):
+        _union_floor_holds(floor_rows[world]["fin_mid"]["callid"])
+
+
 # Why a run was set aside, by the words of the integrity check, in the table's column order.
 ASIDE_WORDS = (
     ("late call", "made a call"),
