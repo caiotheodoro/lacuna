@@ -183,6 +183,11 @@ HOLDER_SCAN = (
 # D261 put both among REGISTRATION already, with D254's page; the name is kept for the
 # test that places a timing (tests/test_evidence_placement.py), and nothing is listed twice.
 REGISTRATION += tuple(p for p in HOLDER_SCAN if p not in REGISTRATION)
+# Registration-shaped metadata matched by pattern rather than a single path. A repeat
+# agreement packet is never a run record: it indexes external artifacts by digest and is
+# compared with its own schema and self-hash at registration (D279). It cannot be
+# regenerated from the tree alone, so it is deliberately not in GENERATED.
+REGISTRATION_PATTERNS = ("tests/fixtures/repro/repeat_agreement_*.json",)
 # What a rig run's manifest hashes (scripts/repro_record.py, RIG_INPUTS), as paths.
 RIG_PATHS = (
     "src",
@@ -262,7 +267,12 @@ def path_class(path: str) -> str | None:
     for pattern in RECORD_PATTERNS:
         if fnmatchcase(path, pattern) and path.count("/") == pattern.count("/"):
             return "record"
-    return "registration" if path in REGISTRATION else None
+    if path in REGISTRATION:
+        return "registration"
+    for pattern in REGISTRATION_PATTERNS:
+        if fnmatchcase(path, pattern) and path.count("/") == pattern.count("/"):
+            return "registration"
+    return None
 
 
 def changed(repo: Path, a: str, b: str, *only: str, observed: str | None = None) -> list[str]:
@@ -1419,6 +1429,12 @@ def registration_problems(
     found += [
         f"the reports of a clone are a part of a repeat: {why}"
         for why in repro_repeat.tree_problems(_fresh_reports(repo))
+    ]
+    import repeat_external_artifacts as rea
+
+    found += [
+        f"a repeat agreement packet is not clean registration metadata: {why}"
+        for why in rea.worktree_packet_problems(repo)
     ]
     return found
 
