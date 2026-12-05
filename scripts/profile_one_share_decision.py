@@ -52,6 +52,7 @@ import dataset_tests_profile as profile  # noqa: E402
 import dataset_tests_profile_doc as profile_doc  # noqa: E402
 import dataset_tests_profile_repeat as repeat  # noqa: E402
 import dataset_tests_profile_staleness as staleness  # noqa: E402
+import evidence_growth_policy as egp  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 DECISION = "D254"
@@ -138,13 +139,27 @@ def _tests(body: dict) -> set[str]:
 
 def naming(root: Path = ROOT) -> list[dict] | None:
     """The files of the tree that name the record, with what each is to the profile.
-    Git answers (ignored files are not read); None where it cannot. The page is not
-    counted: it would name itself."""
+    Git answers (ignored files are not read); None where it cannot. A compressed JSON
+    envelope names it where its exact payload does. The page is not counted: it would
+    name itself."""
     found = _git("grep", "-l", "--untracked", "-I", "-F", NEEDLE, "--", ".", root=root)
     if found is None:
         return None
+    names = set(found)
+    packed = _git(
+        "grep", "-l", "--untracked", "-I", "-F", egp.COMPRESSED_SCHEMA, "--", ".", root=root
+    )
+    if packed is None:
+        return None
+    for rel in packed:
+        try:
+            payload = egp.decode_compressed((root / rel).read_text(), rel).decode()
+        except (OSError, UnicodeDecodeError, egp.PolicyError):
+            continue
+        if NEEDLE in payload:
+            names.add(rel)
     out = []
-    for rel in sorted(set(found) - {PAGE}):
+    for rel in sorted(names - {PAGE}):
         out.append({"path": rel, "hashed_by_the_profile": rel in profile.INPUTS})
     return out
 

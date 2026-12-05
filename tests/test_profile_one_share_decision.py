@@ -48,6 +48,7 @@ profile = _load("dataset_tests_profile")
 repeat = _load("dataset_tests_profile_repeat")
 fresh = _load("dataset_records_freshness")
 dec = _load("profile_one_share_decision")
+egp = _load("evidence_growth_policy")
 
 FILES = (dec.ONE_SHARE, dec.PAIRED, dec.ON_FILE, dec.REPEAT)
 
@@ -165,9 +166,13 @@ def test_the_files_that_name_the_record_are_found_and_the_page_is_not_counted(fa
     assert dec.PAGE not in names
     assert "scripts/dataset_tests_profile_repeat.py" in names
     assert "tests/test_dataset_profile_repeat.py" in names
+    assert "tests/fixtures/repro/owner_decision_packets.json" in names
     for rel, hashed in names.items():
         assert hashed == (rel in profile.INPUTS)
-        assert dec.NEEDLE in (ROOT / rel).read_text()
+        text = (ROOT / rel).read_text()
+        if egp.COMPRESSED_SCHEMA in text and rel.endswith(".json"):
+            text = egp.decode_compressed(text, rel).decode()
+        assert dec.NEEDLE in text
     assert facts["hashed_files_that_name_it"] == sorted(r for r, h in names.items() if h)
     # the cost of a removal on the page is the one these give
     text = dec.page(facts)

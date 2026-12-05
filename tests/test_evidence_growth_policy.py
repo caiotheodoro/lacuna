@@ -351,7 +351,9 @@ def test_pending_input_is_measured_and_absence_is_not_zero(tmp_path):
     pending.write_bytes(b"x" * 17)
     report = egp.audit(ROOT, [str(pending)])
     assert report["tree"]["pending"]["bytes"] == 17
-    assert report["tree"]["headroom_after_pending_bytes"] == report["tree"]["visible_headroom_bytes"] - 17
+    assert report["tree"]["headroom_after_pending_bytes"] == (
+        report["tree"]["visible_headroom_bytes"] - 17
+    )
     assert egp.audit(ROOT)["tree"]["pending"] is None
     with pytest.raises(egp.PolicyError):
         egp.audit(ROOT, [str(tmp_path / "missing")])
