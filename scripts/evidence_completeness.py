@@ -156,10 +156,12 @@ DATASET_EXACT = (
 NEXT = {
     "held": "`make release-evidence-plan` says which run is missing and where HEAD is in the order",
     "exact": "not to be had in the tree (D202). Out of the tree: at the last holder, "
-    "`uv run python scripts/fresh_clone_repro.py --lanes "
-    "--report FILE` with FILE outside the clone, and the report named, with its SHA-256, "
-    "in the integration's own report; `make evidence-out-of-tree FILES=FILE` reads it and "
-    "writes that receipt (D230)",
+    "`uv run python scripts/fresh_clone_repro.py --ref <its 40 characters> --lanes "
+    "--with-dataset --report FILE` with FILE outside the clone, and the report named, "
+    "with its SHA-256, in the integration's own report; `make evidence-out-of-tree "
+    'FILES=FILE OUT=RECEIPT EVIDENCE_OUT_OF_TREE_ARGS="--ref <the same> --require '
+    'no-impossible-record,exact-out-of-tree:repro-fresh,clone-dataset-exact"` reads '
+    "it and writes that receipt (D230, D274)",
     "clone-dataset-step": "at the first holder, `make release-evidence-run "
     "KIND=repro-fresh RELEASE_EVIDENCE_ARGS=--with-dataset` in place of the run without "
     "it (the dataset group needs the network)",

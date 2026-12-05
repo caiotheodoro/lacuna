@@ -4364,3 +4364,10 @@ D120 and D121 both list under "Not checked" that the all-versions DOI was not re
 - **A gap in `register`.** D258's scan reads tracked files; with the new records untracked, `register --check` passed while `tests/test_owner_decision_packets.py` failed. After `git add` of the records `register` wrote the packets again.
 - **Not said.** That the clone reproduces on a quiet machine; that the attempts are independent of the machine; anything of the second holder.
 - **Reversal.** Reverting this commit removes the records and their lines; the profile is again the record of `8879672`.
+
+**D274. The exact out-of-tree clone receipt path: `--with-dataset`, artifact hashes, and a rehearsal at `43c0f17`; no final run (2026-12-05 UTC).** Written by an AI assistant on `hillclimb/w15/lacuna-exact-out-of-tree-holder-receipt-path` from `3f48e77`; the owner has not read it. Post hoc. No frozen file, artifact, estimator, paper source or verdict is changed.
+
+- **What changed.** `--with-dataset` asks for every step and is refused with `--steps`. The new `clone-dataset-exact` claim is true only when a counting exact or same-content report passed every dataset check and built the manifest's files by hash without the card. The receipt carries the built and manifest artifact counts and hashes. Failure is refused or false, not repaired. `docs/EVIDENCE-OUT-OF-TREE.md` gives the commands.
+- **Rehearsed.** Toy tests cover the forty-character id, matching and mismatched artifact hashes, receipt verification, inside-the-clone refusal and its `--steps` refusal. With the report of `43c0f17001b03c76b546645aac86cf1f91f6a47a` copied outside, required claims and `--verify` passed; the same file inside `.git` was refused. It rehearses the path; it is not new evidence or a second attempt.
+- **Not run.** No fresh clone, dataset test, rig, full suite or validate; the exact run at the last holder is integration evidence. Focused tests and `ruff` passed. Two test drafts failed first: the claim-list expectation and the argparse-refusal assertion; both were corrected and the focused tests passed.
+- **Reversal.** Revert this commit.
