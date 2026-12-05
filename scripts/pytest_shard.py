@@ -1,28 +1,9 @@
-"""A pytest plugin that runs one share of a collection and writes down what it ran.
+#!/usr/bin/env python3
+"""Run one deterministic pytest share and write what ran.
 
-  python -m pytest -p pytest_shard --shard 2/8 --shard-report out.json tests/...
-
-`scripts/publish_dataset.py` starts one pytest per share, side by side, and reads the
-reports. The split is by position in pytest's own collection order: the test at position
-p belongs to share p mod K. Nothing is chosen by time or by chance, so the same tree
-splits the same way every time, and the shares of any K are disjoint and cover the
-collection.
-
-The plugin skips nothing on its own account. A test outside this share is deselected
-here and is in exactly one other share; the report lists the whole collection as this
-process saw it, so the caller can check that every share saw the same tests and that
-each test was run once. It is rewritten after every test and marked `finished` only when
-the session ends, so a share that was stopped is told from one that ran out its tests.
-A test's outcome is pytest's: `failed` if any phase failed,
-`skipped` if pytest skipped it, `passed` if its call passed.
-
-`--shard-by file` deals whole files and not single tests: the file at position f among the
-files of the collection, in the order pytest first comes to them, belongs to share
-f mod K, with every test of it. A fixture a file builds once is then built in one share
-and not in each (D170). It is what CI's `make test-share` asks for; the publisher does not
-pass it, and its split is by position as before. Either way the split is fixed by the
-collection alone.
-"""
+`--shard I/K` deals tests by collection position, `--shard-by file` whole files. The
+report lists collection, selection, outcomes and seconds, is rewritten after each test,
+and is finished only at session end."""
 
 from __future__ import annotations
 

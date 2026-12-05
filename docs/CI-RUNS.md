@@ -2,6 +2,8 @@
 
 Written by `scripts/ci_runs.py --report` from the records under `tests/fixtures/ci/runs/`, one file per run; `--check` fails if this page is not what they give. Not edited by hand. Each record was read once from GitHub's API, the jobs' logs and the reports the shares uploaded, and says when. A time is of one run on machines this repository does not control, and is not effort. `tests/fixtures/ci/shares_runs.json` is an older file of the first two runs, made by a script that is not in the tree; `--check` holds it to these records wherever both speak.
 
+Passed and skipped are raw environment-dependent counts, never compared bare. `tests/optional_feature_matrix.json` labels optional-group and other skip causes. Older records measured no package state.
+
 | run | commit | branch | started (UTC) | conclusion | share jobs, wall s | pytest, s | tests, s (sum) | first start to last end, s | passed | skipped | failed | collected |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 46630516146 | `2dfc2ca` | `hillclimb/w6/lacuna-ci-runtime-deep-optimization` | 2026-12-01T10:50:07Z | failure | 672, 1055, 358, 555 | 658.41, 1041.22, 342.05, 541.79 | 2558.7 | 1076 | 1822 | 20 | 4 | 1846 |

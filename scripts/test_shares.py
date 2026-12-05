@@ -1,24 +1,8 @@
 #!/usr/bin/env python3
-"""Check that the shares CI ran add up to one whole green run of `make test`.
+"""Check that CI's pytest shares add up to one whole green `make test`.
 
-  uv run python scripts/test_shares.py --check .test-shares --shares 4
-
-The workflow runs the folder `tests/` as K pytest processes on K machines, each started by
-`make test-share SHARE=I`: the file at position f among the files of pytest's collection
-runs in share f mod K, every test of it (`scripts/pytest_shard.py --shard-by file`, the
-plugin the publisher uses), and each share writes `share-I.json`, what it collected and
-what it ran. No share knows what the others did. This
-script is the step that does: it collects the folder again, here and now, and passes only
-if the reports are those of K shares of that collection, every test of it run once, by its
-own share, none failed, every share finished and exited 0 (`shard_problems` of
-`scripts/publish_dataset.py`, the publisher's check, given the split by file, which is
-recomputed here from the collection and not taken from a report), and the tests named in
-`MUST_PASS` passed and were not skipped.
-
-Nothing absent is read as fine. A report that is missing or unreadable, one of another K,
-a file in the folder that is no share's, a share with no exit status and a collection that
-fails are each a refusal. It starts no test: the only pytest it runs collects.
-"""
+Collection is rerun only to compare; no test is run. Missing, unreadable, narrowed,
+repeated, failed or unfinished shares are refusals, and each `MUST_PASS` test must pass."""
 
 from __future__ import annotations
 
@@ -33,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import optional_features  # noqa: E402
 from publish_dataset import SHARDS_MAX, shard_problems  # noqa: E402
 from pytest_shard import share_by_file  # noqa: E402
 
@@ -120,6 +105,22 @@ def must_pass_problems(reports: list[dict | None], must_pass: tuple[str, ...]) -
     return out
 
 
+def skip_context(skipped: list[str]) -> dict:
+    """The matrix's causes of these skips; unknown stays explicit."""
+    causes = optional_features.skip_causes(skipped)
+    package = len(causes.get("package", []))
+    unknown = len(causes.get("unknown", []))
+    other = len(skipped) - package - unknown
+    word = "none" if not skipped else f"package {package}, other {other}, unknown {unknown}"
+    return {
+        "by_test": causes,
+        "package": package,
+        "other": other,
+        "unknown": unknown,
+        "word": word,
+    }
+
+
 def check(
     folder: Path, count: int, collected: list[str], must_pass: tuple[str, ...] | None = None
 ) -> tuple[list[str], dict]:
@@ -130,12 +131,14 @@ def check(
     problems += must_pass_problems(reports, MUST_PASS if must_pass is None else must_pass)
     results = {k: v for rep in reports if rep for k, v in (rep.get("results") or {}).items()}
     outcomes = [row.get("outcome") for row in results.values()]
+    skipped = sorted(k for k, row in results.items() if row.get("outcome") == "skipped")
     found = {
         "shares": count,
         "collected": len(collected),
         "with_an_outcome": len(results),
         "passed": outcomes.count("passed"),
-        "skipped": sorted(k for k, row in results.items() if row.get("outcome") == "skipped"),
+        "skipped": skipped,
+        "skip_causes": skip_context(skipped),
         "not_passed_or_skipped": sorted(
             k for k, row in results.items() if row.get("outcome") not in ("passed", "skipped")
         ),
@@ -177,8 +180,13 @@ def main(argv: list[str] | None = None) -> int:
             f"share {row['index']}/{args.shares}: {row['tests']} tests, exit {row['exit']}, "
             f"{row['wall_s']:.0f} s in tests ({row['cpu_s']:.0f} s of processor)"
         )
+    cause_of = {
+        test_id: cause
+        for cause, test_ids in found["skip_causes"]["by_test"].items()
+        for test_id in test_ids
+    }
     for nodeid in found["skipped"]:
-        print(f"skipped: {nodeid}")
+        print(f"skipped: {nodeid} ({cause_of.get(nodeid, 'unknown')})")
     if problems:
         for line in problems:
             print(f"test-shares: {line}", file=sys.stderr)
@@ -186,7 +194,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     print(
         f"TEST SHARES: PASS ({found['passed']} passed, {len(found['skipped'])} skipped, all "
-        f"{found['collected']} collected, each run once, in {args.shares} shares)"
+        f"{found['collected']} collected, each run once, in {args.shares} shares; "
+        f"skip causes: {found['skip_causes']['word']})"
     )
     return 0
 

@@ -1,11 +1,7 @@
-"""Prose cites nothing of the host's CI that no record holds (AGENTS.md rule 2; D178).
+"""Hosted-run records, their generated page, and the prose-citation gate.
 
-D177 quoted the times of a run on GitHub's machines and named the run; the figures were in
-no file of the tree, and the run that ended green was written down nowhere. The records
-under `tests/fixtures/ci/runs/` are what `scripts/ci_runs.py --fetch` read from the host,
-once. This holds the records to themselves, the page to the records, and every document's
-sentences about a run to the records of that run. It reads no network.
-"""
+The tree check reads no network; fixtures and negative controls hold records internally
+consistent and prose to recorded runs."""
 
 from __future__ import annotations
 
@@ -232,6 +228,17 @@ def test_a_log_is_read_for_its_lines():
             "test_shares": "TEST SHARES: FAIL (2 found)",
         },
     }
+
+
+def test_the_closing_line_may_carry_skip_causes():
+    line = (
+        "TEST SHARES: PASS (10 passed, 2 skipped, all 12 collected, each run once, "
+        "in 4 shares; skip causes: package 1, other 1, unknown 0)"
+    )
+    assert cr._CLOSING.match(line).groups() == ("10", "2", "12", "4")
+    assert cr._CLOSING.match(
+        "TEST SHARES: PASS (10 passed, 2 skipped, all 12 collected, each run once, in 4 shares)"
+    )
 
 
 def test_a_report_is_reduced_to_counts_sums_and_names():
