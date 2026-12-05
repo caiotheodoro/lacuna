@@ -83,7 +83,7 @@ A packet is listed after every packet it waits for; otherwise in the order of th
 - Holds a hash of `scripts/release_evidence.py`: none.
 - Frozen files among the holders: none.
 - Further holders, if every holder is written again: none.
-- Names `scripts/release_evidence.py`: `scripts/evidence_completeness.py`, `scripts/evidence_out_of_tree.py`, `scripts/repro_repeat.py`, `scripts/rig_inputs_equal.py`, `tests/test_evidence_completeness.py`, `tests/test_release_evidence.py`, `tests/test_release_evidence_register.py`, `tests/test_repro_repeat.py`, `tests/test_rig_inputs_equal.py`.
+- Names `scripts/release_evidence.py`: `scripts/evidence_completeness.py`, `scripts/repro_repeat.py`, `scripts/rig_inputs_equal.py`, `tests/test_evidence_completeness.py`, `tests/test_release_evidence.py`, `tests/test_release_evidence_register.py`, `tests/test_repro_repeat.py`, `tests/test_rig_inputs_equal.py`.
 - The way back: `git revert` of the commit that made it. No record is made from this file's bytes by a run.
 - For the results: None for a record on file. A later run cannot be started where a copied file is missing, of another mode or absent from the commit, so the class of record D241 could only detect afterwards is refused beforehand. The gate asks docker three reading commands, so the run command then needs docker to answer before it starts anything.
 
