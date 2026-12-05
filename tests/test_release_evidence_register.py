@@ -15,6 +15,7 @@ nothing here is evidence that a run of this repository passes.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import shutil
@@ -38,19 +39,22 @@ pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="no git on t
 
 SCRIPT = "scripts/profile_one_share_decision.py"
 PAGE = "docs/PROFILE-ONE-SHARE-DECISION.md"
-# What stands in for a script of GENERATED: the page is one line read from the profile.
+# What stands in for a script of GENERATED: one line read from the profile and the scan.
 STAND_IN = """import json, sys
 from pathlib import Path
+sys.path.insert(0, @SCRIPTS@)
+import owner_decision_packets as odp
 body = json.loads(Path("artifacts/dataset_tests/profile.json").read_text())
-text = f"the profile on file is of {body.get('commit')}\\n"
+scan = ",".join(odp.Tree(Path(".")).holders("src/a.py"))
+text = f"the profile on file is of {body.get('commit')}; holders {scan}\\n"
 page = Path("docs/PROFILE-ONE-SHARE-DECISION.md")
 if "--check" in sys.argv:
     ok = page.is_file() and page.read_text() == text
     print("the page is current" if ok else "the page is not what the profile gives")
     sys.exit(0 if ok else 1)
 page.write_text(text)
-"""
-WORK = te.WORK | {SCRIPT: STAND_IN, PAGE: "the profile on file is of None\n"}
+""".replace("@SCRIPTS@", repr(str(ROOT / "scripts")))
+WORK = te.WORK | {SCRIPT: STAND_IN, PAGE: "the profile on file is of None; holders \n"}
 
 
 def _report(commit: str, seconds: float) -> str:
@@ -150,14 +154,23 @@ def test_a_record_copied_and_a_page_not_written_again_is_refused_and_then_carrie
     assert ev.commit(repo, say=refused.append) == 1
     assert _git(repo, "rev-parse", "HEAD") == before and PAGE in refused[0]
     assert ev.register(repo, say=refused.append, check=True) == 1
-    assert (repo / PAGE).read_text() == "the profile on file is of None\n"  # --check wrote nothing
+    assert (repo / PAGE).read_text() == "the profile on file is of None; holders \n"
     # The whole registration.
     wrote: list[str] = []
     assert ev.register(repo, say=wrote.append) == 0
     text = "\n".join(wrote)
     assert f"dataset-tests-one-share-decision: wrote {PAGE} again" in text
     assert "scripts/owner_decision_packets.py is not in this repository" in text
-    assert (repo / PAGE).read_text() == f"the profile on file is of {held['H1'][:7]}\n"
+    assert (repo / PAGE).read_text() == f"the profile on file is of {held['H1'][:7]}; holders \n"
+    # D273: a holder inside an evidence record is seen before the record is `git add`ed.
+    rig = te.RIG.format(held["H1"][:7])
+    body = json.loads((repo / rig).read_text())
+    body["inputs"] = {"src/a.py": hashlib.sha256((repo / "src/a.py").read_bytes()).hexdigest()}
+    (repo / rig).write_text(json.dumps(body))
+    assert ev.register(repo, say=wrote.append, check=True) == 1
+    assert ev.register(repo, say=wrote.append) == 0
+    assert (repo / PAGE).read_text().endswith(f"; holders {rig}\n")
+    assert ev.register(repo, say=wrote.append, check=True) == 0
     again: list[str] = []
     assert ev.register(repo, say=again.append) == 0
     assert again[0] == "evidence: dataset-tests-one-share-decision: nothing moved"

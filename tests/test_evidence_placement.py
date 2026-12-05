@@ -6,7 +6,7 @@ A generated file that a test holds to the tree, and that moves when a record is 
 has to be one of those paths, or the commit of records leaves a holder at which that test
 fails and the whole order is walked again. The thirteenth wave found two such files by
 walking into them (D260). These find a third without a walk: the scan for holders of
-D258 reads every tracked file for the hash of every other, and a record of a run holds
+D258 reads every scanned file for the hash of every other, and a record of a run holds
 the hashes of what the run read.
 
 Nothing here runs the dataset tests, a clone or the rig. The record placed is made up:

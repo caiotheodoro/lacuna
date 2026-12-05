@@ -255,7 +255,7 @@ GENERATED = (
 )
 REGISTER_DECISION = "D261"
 # The record and the page of scripts/owner_decision_packets.py (D258) list, for each file
-# an option edits, the tracked files that hold its hash. A record of a run holds the
+# an option edits, the scanned files that hold its hash. A record of a run holds the
 # hashes of what it read, so a record placed here is a new holder there, a test holds
 # both files to what their script writes, and a commit of records that could not carry
 # them leaves a holder at which that test fails: D241's reason, found for these two by
