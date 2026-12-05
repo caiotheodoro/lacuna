@@ -10,7 +10,7 @@
 D247 ends on a line of choices that are the owner's: three of D241, four of D243, four of
 D244, two of D245, and those of D218, D221, D222, D226, D227 and D231 to D235. Each is one
 sentence at the foot of a long entry. This script makes a packet of each: the question in
-the entry's own words, the options, the files an option would edit, the committed files
+the entry's own words, the options, the files an option would edit, the files of the working copy
 that hold a hash of those files (found by reading the tree, not typed), which of those are
 frozen, the commands that make the moved records again, the way back, what the option
 means for the results, what leaving it means, and which other choice it waits for.
@@ -28,8 +28,11 @@ What is typed here and what is read:
           hold an adoption; the options of the choices that already have a record of
           their own; and, for every file an option edits, the holders and the readers.
 
-HOLDERS. A holder of a file is a tracked file that contains the SHA-256 of the file's
-bytes or its git blob id. After an edit a holder names bytes the tree no longer has: a
+HOLDERS. A holder of a file is a file git sees in the working copy — tracked,
+or untracked and not ignored — that contains the SHA-256 of the file's bytes or its git
+blob id. Untracked files are part of the scan because `register` runs before the evidence
+commit is staged: a record copied into the working copy must move this record then, not
+only after `git add` (D274). After an edit a holder names bytes the tree no longer has: a
 pin that a check enforces then fails until the holder is made again, and a record of a
 past run then reads as a run of other inputs. The scan cannot tell which of the two a
 holder is, and it does not find a pin made another way (a hash of a part of a file, of
@@ -42,7 +45,8 @@ again. A frozen file is never written again, so the walk stops at it and names i
 
 READERS are the files of `scripts/` and `tests/` that contain the path as a string.
 
-No network. Git is asked for the list of tracked files and nothing else. D258.
+No network. Git is asked for the list of files it sees and nothing else. D258; the
+working-copy scan is D274.
 """
 
 from __future__ import annotations
@@ -1517,10 +1521,23 @@ PACKETS: list[dict] = [
 # --------------------------------------------------------------------------- reading the tree
 
 
-def tracked(root: Path) -> list[str]:
-    out = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=False)
+def visible(root: Path) -> list[str]:
+    """Tracked files and untracked files git sees (ignored ones excluded).
+
+    `git ls-files` alone is the index, not the working copy. A record copied by
+    `release_evidence collect` is untracked until `release_evidence commit` stages it;
+    scanning the index alone leaves this record unchanged through the whole registration
+    (D273's gap). `-co --exclude-standard` is the same visibility rule the privacy and
+    hygiene scans use.
+    """
+    out = subprocess.run(
+        ["git", "ls-files", "-z", "-co", "--exclude-standard"],
+        cwd=root,
+        capture_output=True,
+        check=False,
+    )
     if out.returncode != 0:
-        raise PacketError("git could not list the tracked files: " + out.stderr.decode().strip())
+        raise PacketError("git could not list the files it sees: " + out.stderr.decode().strip())
     return sorted(p for p in out.stdout.decode().split("\0") if p)
 
 
@@ -1536,13 +1553,13 @@ def frozen_paths(root: Path) -> set[str]:
 
 
 class Tree:
-    """The tracked files of a tree, who holds a hash of whom, and who names whom."""
+    """The files git sees in a tree, who holds a hash of whom, and who names whom."""
 
     def __init__(self, root: Path, files: list[str] | None = None):
         self.root = root
         self.files = [
             f
-            for f in (tracked(root) if files is None else files)
+            for f in (visible(root) if files is None else files)
             if (root / f).is_file() and f not in SELF
         ]
         self.frozen = frozen_paths(root)
@@ -1778,7 +1795,7 @@ def build(root: Path = ROOT, packets: list[dict] | None = None, tree: Tree | Non
     named = ledger_still_open(log[LEDGER]) if LEDGER in log else []
     return {
         "about": "The choices docs/DECISIONS.md leaves to the owner, each with its options, "
-        "the files an option edits, the tracked files that hold a hash of those, the "
+        "the files an option edits, the files of the working copy that hold a hash of those, the "
         "commands that follow, the way back and what it means. Written by "
         "scripts/owner_decision_packets.py (D258). It adopts nothing and ranks nothing: "
         "`adopted` is null in every packet because this script has no way to write "
@@ -1792,8 +1809,8 @@ def build(root: Path = ROOT, packets: list[dict] | None = None, tree: Tree | Non
             "holders, frozen_holders, further_holders, readers",
         },
         "scan": {
-            "holder": "a tracked file that contains the SHA-256 or the git blob id of the "
-            "edited file's bytes",
+            "holder": "a file git sees in the working copy (tracked, or untracked and not "
+            "ignored) that contains the SHA-256 or the git blob id of the edited file's bytes",
             "left_out": list(SCAN_LEFT_OUT) + list(SELF),
             "left_out_why": "artifacts/release/ is written again by every release holder "
             "and its manifest holds a hash of every released file; the other four are "
@@ -1905,13 +1922,14 @@ def page(record: dict) -> str:
         "owner has read none of them. Where an entry's author gave a reading, it is in the "
         "entry. What is read from the tree and not typed: whether a choice is open, the "
         "options of a choice that has a record of its own, and for each file an option "
-        "edits, the tracked files that hold its hash and the scripts and tests that name it.",
+        "edits, the working-copy files that hold its hash and the scripts and tests that name it.",
         "",
         "## How to read a packet",
         "",
         "- **`leave`** is first in every packet: what holds if the owner says nothing.",
         "- **Edits** are the files a person would change. **Holds a hash of** lists the "
-        "tracked files that contain the SHA-256 or the git blob id of that file as it is "
+        "files git sees in the working copy (tracked, or untracked and not ignored) "
+        "that contain the SHA-256 or the git blob id of that file as it is "
         "now. After the edit each names bytes the tree no longer has: a pin that a check "
         "enforces fails until the holder is made again, and a record of a past run reads "
         "as a run of other inputs. The scan does not tell the two apart, and does not find "
@@ -1989,7 +2007,8 @@ def page(record: dict) -> str:
 
 
 def dump(record: dict) -> str:
-    return json.dumps(record, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
+    # indent=0: the tree is at its byte limit; whitespace is not evidence (D274).
+    return json.dumps(record, indent=0, sort_keys=True, ensure_ascii=False) + "\n"
 
 
 def later_entries(log: dict[int, str], n: int) -> list[int]:

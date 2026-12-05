@@ -124,6 +124,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import hygiene  # noqa: E402
 import release_evidence as rel  # noqa: E402
 import release_holder as rh  # noqa: E402
 import release_holder_prevalidate as pv  # noqa: E402
@@ -333,6 +334,24 @@ def model_problems(root: Path = ROOT, steps: dict[str, dict] = STEPS) -> list[st
         if rel.path_class(path) != "record":
             found.append(f"`collect` places {path}, which is not a record by path_class")
     targets = dict(rows).get("R7", "")
+    # D272 was a divergence of these two tables. GENERATORS drives the prediction and
+    # release_evidence.GENERATED drives the walk; the row check below can still pass when
+    # one names a command the other does not. Compare the shared fields directly here.
+    rel_generated = {g2[1]: g2 for g2 in rel.GENERATED}
+    for script in sorted(set(GENERATORS) - set(rel_generated)):
+        found.append(f"{script} is a prediction generator and is not in release_evidence.GENERATED")
+    for script in sorted(set(rel_generated) - set(GENERATORS)):
+        found.append(f"{script} is in release_evidence.GENERATED and no prediction generator")
+    for script, g in GENERATORS.items():
+        if script in rel_generated:
+            name, _, write, _, paths = rel_generated[script]
+            same = (
+                g["target"] == name
+                and tuple(g.get("args", ())) == tuple(write)
+                and tuple(g["writes"]) == tuple(paths)
+            )
+            if not same:
+                found.append(f"{script} differs in GENERATORS and release_evidence.GENERATED")
     for script, g in GENERATORS.items():
         if not (root / script).is_file():
             found.append(f"{script} registers a record and is not in the tree")
@@ -805,6 +824,8 @@ def predict(
         out["files"], out["not_run"] = files, left
         before = run(tree, files)
         out["at_the_commit"] = pv._counts(before)
+        out["visible_tree_bytes_at_the_commit"] = hygiene.visible_tree_bytes(tree)
+        out["slim_tree_limit_bytes"] = hygiene.MAX_TREE_BYTES
         out["not_collected"] = sorted(t for t, o in before.items() if o == "error" and t in files)
         out["placements"], flipped_by = {}, {}
         for name in names:
@@ -819,6 +840,8 @@ def predict(
             mine = sorted(t for t, by in found.items() if spec["kind"] in by and t in files)
             after = run(tree, mine)
             flips = _flips(before, after)
+            visible_bytes = hygiene.visible_tree_bytes(tree)
+            above_limit = max(0, visible_bytes - hygiene.MAX_TREE_BYTES)
             for t in flips:
                 flipped_by.setdefault(t, []).append(name)
             out["placements"][name] = {
@@ -827,6 +850,8 @@ def predict(
                 "registering_commands_failed": failed,
                 "changed": moved,
                 "changed_outside_the_paths_of_evidence": outside,
+                "visible_tree_bytes": visible_bytes,
+                "tree_bytes_above_slim_limit": above_limit,
                 "files_run": len(mine),
                 "with_the_record_placed": pv._counts(after),
                 "pass_at_the_commit_and_fail_with_the_record_placed": flips,
@@ -859,12 +884,20 @@ def predict(
     out["registering_commands_failed"] = sorted(
         {p for v in out["placements"].values() for p in v["registering_commands_failed"]}
     )
+    out["placements_over_tree_limit"] = sorted(
+        name for name, p in out["placements"].items() if p.get("tree_bytes_above_slim_limit")
+    )
     out["verdict"] = verdict_of(out)
     return out
 
 
 def verdict_of(r: dict) -> str:
-    if r["new"] or r["outside"] or r["registering_commands_failed"]:
+    if (
+        r["new"]
+        or r["outside"]
+        or r["registering_commands_failed"]
+        or r.get("placements_over_tree_limit")
+    ):
         return "a record cannot be placed, and no entry says so"
     if r["flipped"]:
         return "a record cannot be placed, as an entry says"
@@ -895,6 +928,11 @@ def predict_lines(r: dict) -> list[str]:
             f"{len(p['changed'])} paths changed; {p['files_run']} files run: "
             f"{c['passed']} passed, {c['failed'] + c['error']} failed"
         )
+        if p.get("tree_bytes_above_slim_limit"):
+            out.append(
+                f"order:   VISIBLE TREE TOO LARGE WITH IT: {p['visible_tree_bytes']} bytes, "
+                f"{p['tree_bytes_above_slim_limit']} above the slim-release limit"
+            )
         out += [
             f"order:   CHANGED and not a path of evidence: {x}"
             for x in p["changed_outside_the_paths_of_evidence"]
@@ -959,6 +997,12 @@ def check(path: Path, repo: Path = ROOT) -> list[str]:
         files, left = chosen(reach(tree), body.get("depth"))
     if files != body["files"] or left != body["not_run"]:
         found.append(f"{path.name}: the files it ran are not those its commit gives")
+    if "placements_over_tree_limit" in body:
+        over = sorted(
+            name for name, p in body["placements"].items() if p.get("tree_bytes_above_slim_limit")
+        )
+        if over != body["placements_over_tree_limit"]:
+            found.append(f"{path.name}: the tree-limit placements are not what its placements give")
     return found
 
 
@@ -1006,6 +1050,14 @@ def closure_problems(
             kinds.add(kind)
     if records and LOG not in paths:
         found.append(f"{LOG} is unchanged: a record is registered with an entry")
+    if records:
+        visible_bytes = hygiene.visible_tree_bytes(repo)
+        if visible_bytes > hygiene.MAX_TREE_BYTES:
+            found.append(
+                f"the tree visible to git with these records is {visible_bytes} bytes, "
+                f"{visible_bytes - hygiene.MAX_TREE_BYTES} above the slim-release limit: "
+                "the evidence commit would fail hygiene"
+            )
     for path in records:
         if not (repo / path).exists():
             found.append(

@@ -274,6 +274,16 @@ def test_a_sidecar_forced_past_the_ignore_file_is_refused(repo):
     }
 
 
+def test_visible_tree_bytes_counts_an_untracked_file_git_sees_and_not_an_ignored_one(repo):
+    base = hygiene.visible_tree_bytes(repo)
+    (repo / "new-record.json").write_text("{}\n")
+    assert hygiene.visible_tree_bytes(repo) == base + 3
+    (repo / ".gitignore").write_text("ignored.json\n")
+    (repo / "ignored.json").write_text("{}\n")
+    # .gitignore itself is visible; the file it ignores is not.
+    assert hygiene.visible_tree_bytes(repo) == base + 3 + len("ignored.json\n")
+
+
 def test_the_ignore_files_and_the_makefile_keep_sidecars_out():
     assert hygiene.ignore_findings(ROOT) == []
     # .dockerignore re-includes src/, so the exclusion has to come after it.

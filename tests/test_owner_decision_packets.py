@@ -251,11 +251,22 @@ def test_on_a_toy_the_scan_finds_the_pins_and_only_them(toy):
         "artifacts/blob.json",
         "artifacts/pin.json",
         "docs/FROZEN.md",
-    ], "by SHA-256 and by blob id; not the release manifest; not an untracked file"
+        "untracked.json",
+    ], "by SHA-256 and by blob id; not the release manifest; an untracked file git sees"
     assert tree.further(["scripts/a.py"]) == ["artifacts/second.json"], (
         "a holder of a holder is found, and the walk does not pass the frozen file"
     )
     assert tree.readers("scripts/a.py") == ["tests/test_a.py"]
+
+
+def test_an_ignored_untracked_file_is_not_a_holder_but_a_visible_one_is(toy):
+    """D273's registration gap, in small: before `git add`, the record that pins the
+    script is in the scan; a file git does not see is not."""
+    assert "untracked.json" in odp.Tree(toy).holders("scripts/a.py")
+    (toy / ".gitignore").write_text("ignored.json\n")
+    sha = hashlib.sha256((toy / "scripts/a.py").read_bytes()).hexdigest()
+    (toy / "ignored.json").write_text(json.dumps({"pins": sha}))
+    assert "ignored.json" not in odp.Tree(toy).holders("scripts/a.py")
 
 
 def test_on_a_toy_an_edit_moves_the_holders_and_the_packet_follows(toy):
@@ -319,7 +330,7 @@ def test_a_choice_that_is_made_reads_as_not_open(toy):
 
 def test_where_git_cannot_list_the_files_nothing_is_reported(tmp_path):
     with pytest.raises(odp.PacketError, match="git could not list"):
-        odp.tracked(tmp_path)
+        odp.visible(tmp_path)
 
 
 def test_the_ledgers_line_is_read_with_its_ranges():
