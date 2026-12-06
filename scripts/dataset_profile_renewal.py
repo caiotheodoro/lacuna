@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -34,6 +35,13 @@ RECORD = "tests/fixtures/repro/dataset_profile_renewal.json"
 PAGE = "docs/DATASET-PROFILE-RENEWAL.md"
 PROFILE = "artifacts/dataset_tests/profile.json"
 WRITER = "scripts/dataset_tests_profile.py"
+BLOCKER = "tests/fixtures/repro/dataset_profile_renewal_blocker.json"
+BLOCKER_SCHEMA = "lacuna-profile-blocker/1"
+RUNBOOK = "docs/EVIDENCE-ORDER-RUNBOOK.md"
+BLOCKER_WHY = (
+    "the observed commit is C, the last commit of work, not H1; "
+    "the runbook puts dataset-profile at R4 only where HEAD is H1"
+)
 
 FORBIDDEN = (
     "dataset-profile evidence is renewed",
@@ -159,6 +167,83 @@ def build(root: Path = ROOT) -> dict:
     }
 
 
+def _git_show(root: Path, commit: str, path: str) -> str:
+    return subprocess.check_output(["git", "-C", str(root), "show", f"{commit}:{path}"], text=True)
+
+
+def blocker_assessment(root: Path = ROOT, ref: str = "HEAD") -> dict:
+    """The committed release-order blocker at `ref`; never a timing or evidence."""
+    report = rel.status(root, ref=ref)
+    commit = report["ref"]
+    if report["is_holder"]:
+        raise ValueError("a holder is not certified by this blocker writer")
+    if rel.chain(root, ref=commit)["steps"]:
+        raise ValueError("only a content commit's pre-holder blocker is written here")
+    row = next(
+        (x for x in _git_show(root, commit, RUNBOOK).splitlines() if x.startswith("| R4 |")),
+        None,
+    )
+    rec = report["kinds"]["dataset-profile"]["records"].get(PROFILE, {})
+    relation = rec.get("relation") or {}
+    return {
+        "schema": BLOCKER_SCHEMA,
+        "decision": "D318",
+        "obs": {
+            "commit": commit,
+            "stage": "content",
+            "is_holder": False,
+            "working_copy_assessed": False,
+        },
+        "order": {
+            "lawful": False,
+            "blocker": BLOCKER_WHY,
+            "missing_before_r4": ["R1", "R2", "R3"],
+            "r4_row": row,
+        },
+        "heavy": {
+            "executed": False,
+            "serial_execution_attempted": False,
+            "why_not_executed": "order.blocker",
+        },
+        "profile": {
+            "record_commit": rec.get("commit"),
+            "record_passed": rec.get("passed"),
+            "counts": rec.get("counts"),
+            "relation": relation.get("class"),
+            "inputs_moved": list(relation.get("inputs_moved") or []),
+            "missing": "dataset-profile" in report["missing"],
+        },
+        "controls": {
+            "dataset_tests_were_timed": False,
+            "record_was_collected": False,
+            "evidence_was_renewed": False,
+            "registration_was_written": False,
+            "holder_was_created": False,
+            "dry_run_counts_as_evidence": False,
+            "external_report_counts_as_in_tree_evidence": False,
+        },
+    }
+
+
+def blocker_dump(model: dict) -> str:
+    return json.dumps(model, sort_keys=True, separators=(",", ":")) + "\n"
+
+
+def write_blocker(ref: str = "HEAD") -> dict:
+    model = blocker_assessment(ROOT, ref)
+    (ROOT / BLOCKER).write_text(blocker_dump(model))
+    return model
+
+
+def check_blocker() -> list[str]:
+    try:
+        model = json.loads((ROOT / BLOCKER).read_text())
+        again = blocker_assessment(ROOT, model["obs"]["commit"])
+    except (OSError, ValueError, KeyError, json.JSONDecodeError) as e:
+        return [f"artifact does not recompute: {e}"]
+    return [] if model == again else ["historical assessment does not recompute exactly"]
+
+
 def dump(model: dict) -> str:
     return egp.dumps_compressed(model)
 
@@ -258,6 +343,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--write-blocker", action="store_true")
+    ap.add_argument("--check-blocker", action="store_true")
     args = ap.parse_args(argv)
     if args.report:
         print("\n".join(live_report()))
@@ -266,6 +353,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         print(json.dumps(model, indent=1, sort_keys=True))
         return 0
+    if args.write_blocker:
+        made = write_blocker()
+        print(f"dataset-profile-renewal: wrote {BLOCKER} for {made['obs']['commit'][:12]}")
+        return 0
+    if args.check_blocker:
+        bad = check_blocker()
+        for line in bad:
+            print(f"dataset-profile-renewal-blocker: {line}")
+        return 1 if bad else 0
     wanted = {RECORD: dump(model), PAGE: page(model)}
     if args.check:
         bad = [
