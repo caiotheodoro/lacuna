@@ -19,10 +19,10 @@ import base64
 import binascii
 import hashlib
 import json
+import lzma
 import re
 import subprocess
 import sys
-import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,7 +30,7 @@ HYGIENE = "scripts/hygiene.py"
 LOG = "docs/DECISIONS.md"
 FROZEN_RECORD = "tests/fixtures/frozen-sha256.json"
 COMPRESSED_SCHEMA = "lacuna-compressed-json/1"
-COMPRESSION = "zlib+base64"
+COMPRESSION = "lzma+base85"
 COMPRESSED_KEYS = {
     "schema",
     "compression",
@@ -99,14 +99,14 @@ def canonical(obj: object) -> str:
 
 
 def compressed_envelope(raw: bytes) -> dict:
-    packed = zlib.compress(raw, 9)
+    packed = lzma.compress(raw, preset=9 | lzma.PRESET_EXTREME)
     return {
         "schema": COMPRESSED_SCHEMA,
         "compression": COMPRESSION,
         "payload_sha256": sha256(raw),
         "payload_bytes": len(raw),
         "packed_sha256": sha256(packed),
-        "payload": base64.b64encode(packed).decode(),
+        "payload": base64.b85encode(packed).decode(),
     }
 
 
@@ -141,17 +141,17 @@ def _inflate(packed: bytes, expected: int) -> bytes:
             f"declared payload is {expected} bytes, above the reader ceiling "
             f"{MAX_COMPRESSED_PAYLOAD_BYTES}"
         )
-    inflater = zlib.decompressobj()
+    inflater = lzma.LZMADecompressor()
     try:
         out = inflater.decompress(packed, expected + 1)
-    except zlib.error as e:
-        raise PolicyError(f"payload is not the zlib stream it declares ({e})") from e
+    except lzma.LZMAError as e:
+        raise PolicyError(f"payload is not the lzma stream it declares ({e})") from e
     if len(out) > expected:
         raise PolicyError("payload expands beyond its declared byte count")
     if not inflater.eof:
-        raise PolicyError("payload is a truncated or overlong zlib stream")
+        raise PolicyError("payload is a truncated or overlong lzma stream")
     if inflater.unused_data:
-        raise PolicyError("payload has bytes after the zlib stream")
+        raise PolicyError("payload has bytes after the lzma stream")
     return out
 
 
@@ -170,11 +170,13 @@ def decode_compressed(text: str, where: str = "compressed JSON") -> bytes:
         if not isinstance(obj[key], str) or not _SHA.fullmatch(obj[key]):
             raise PolicyError(f"{where}: {key} is not a lowercase SHA-256")
     if not isinstance(obj["payload"], str):
-        raise PolicyError(f"{where}: payload is not a base64 string")
+        raise PolicyError(f"{where}: payload is not a base85 string")
     try:
-        packed = base64.b64decode(obj["payload"], validate=True)
+        packed = base64.b85decode(obj["payload"])
     except (binascii.Error, ValueError) as e:
-        raise PolicyError(f"{where}: payload is not strict base64") from e
+        raise PolicyError(f"{where}: payload is not strict base85") from e
+    if base64.b85encode(packed).decode() != obj["payload"]:
+        raise PolicyError(f"{where}: payload is not canonical base85")
     if sha256(packed) != obj["packed_sha256"]:
         raise PolicyError(f"{where}: packed bytes do not have the declared SHA-256")
     raw = _inflate(packed, obj["payload_bytes"])

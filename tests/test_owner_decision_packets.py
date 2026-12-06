@@ -105,6 +105,7 @@ def test_nothing_is_adopted_and_the_script_cannot_adopt(on_file):
         "--check",
         "--list",
         "--operator-packet",
+        "--operator-packet-json",
         "--packet",
         "--status",
         "--status-json",
@@ -266,6 +267,15 @@ def test_owner_review_adoption_and_rollback_are_machine_readable(on_file):
     assert gov["adoption_boundaries"]["authority"] == "the owner alone"
     assert gov["adoption_boundaries"]["no_adoption_mechanism_exists"] is True
     assert gov["attestation_schema"]["shape_valid_is_not_true_or_authorized"] is True
+    assert review["evidence"]["schema"] == "lacuna-owner-review-evidence/1"
+    assert review["evidence"]["positive_read_evidence"] == "none"
+    assert "the owner has not read it" in review["evidence"]["owner_unread_marks"]
+    assert review["evidence"]["absence_of_a_mark_is_unknown_not_read"] is True
+    assert gov["attestation_boundary"]["shape_validation_is_boundary_satisfaction"] is False
+    paths = gov["rollback"]["paths_by_kind"]
+    assert paths["git_revert"][:2] == ["owner_authorize", "git_revert"]
+    assert "regenerate_named_records" in paths["git_revert_plus_named_regeneration"]
+    assert gov["decision_integrations"]["schema"] == odp.INTEGRATION_SCHEMA
     kinds = set()
     for p in on_file["packets"]:
         assert p["owner_review"]["status"] == "explicitly_owner_unread"
@@ -288,6 +298,28 @@ def test_owner_review_adoption_and_rollback_are_machine_readable(on_file):
     assert frozen["authorization"]["frozen_edit_owner_alone"] is True
 
 
+def test_treecap_h1_evidence_policy_and_operator_json_are_machine_readable(on_file):
+    got = on_file["governance"]["decision_integrations"]
+    assert got["map_only_nothing_adopted_or_signed"] is True
+    assert set(got["decisions_owner_review"].values()) == {"explicitly_owner_unread"}
+    assert got["evidence_policy"]["external_counts_as_in_tree_evidence"] is False
+    assert got["evidence_policy"]["absence_requires"] == "verified_tombstone"
+    assert got["tree_cap"]["chosen"] is None
+    h1 = got["h1_post_holder_carry"]
+    assert h1["carry_done"] is False and h1["cap_blocked_means_no_carry"] is True
+    assert h1["pending_growth_runs"] and h1["static_evidence_not_a_complete_live_carry_ledger"]
+    assert "D216.1" in got["packet_links"]["evidence_at_a_holder"]
+    p = next(p for p in on_file["packets"] if p["id"] == "D241.1")
+    op = odp.operator_packet_record(p, on_file["governance"])
+    assert op["read_only"] is True and op["writes_nothing"] is True
+    assert op["adopted"] is False and op["signed"] is False
+    assert any(f"--operator-packet-json {p['id']}" in x for x in op["commands"])
+    assert op["attestation_boundary_ready"] is False
+    assert op["rollback_paths"][1]["path"][:2] == ["owner_authorize", "git_revert"]
+    assert op["decision_integrations"] == got
+    assert not any("--adopt" in x or "--apply" in x or "--sign" in x for x in op["commands"])
+
+
 def test_status_json_is_machine_readable_and_reports_no_script_adoption():
     status = odp.status_record()
     assert status["schema"] == "lacuna-owner-status/1"
@@ -297,6 +329,7 @@ def test_status_json_is_machine_readable_and_reports_no_script_adoption():
     assert "entries_after_the_packet_ledger_with_an_owner_line_and_no_packet" in status
     assert all("later_entries_citing_decision" in p for p in status["packets"])
     assert status["owner_review"]["status"] == "all_packet_entries_explicitly_owner_unread"
+    assert status["decision_integrations"]["schema"] == odp.INTEGRATION_SCHEMA
     assert all(p["open"] is True for p in status["packets"])
     assert all(
         p["authorization"]["frozen_edit_owner_alone"] is False
@@ -329,6 +362,9 @@ def test_attestation_shape_check_accepts_only_the_schema_and_never_adopts():
     report = odp.attestation_report(good)
     assert report["shape_valid"] is True
     assert report["shape_valid_means_reviewed_or_authorized"] is False
+    assert report["boundary"]["boundary_ready"] is False
+    assert report["boundary"]["decision_entry_owner_review"] == "explicitly_owner_unread"
+    assert "no adoption command" in report["boundary"]["why"]
     assert report["adopted"] is False and report["signed"] is False
     for key, value in [
         ("statement", "owner-approved"),
@@ -349,6 +385,7 @@ def test_operator_packet_is_exact_read_only_and_carries_the_stopping_rule(on_fil
     p = next(p for p in on_file["packets"] if p["id"] == "D241.1")
     text = odp.operator_packet_text(p)
     assert f"--operator-packet {p['id']}" in text
+    assert f"--operator-packet-json {p['id']}" in text
     assert "--validate-attestation FILE" in text
     assert "No command of this script applies an option." in text
     assert "A shape-valid attestation alone is not authorization." in text

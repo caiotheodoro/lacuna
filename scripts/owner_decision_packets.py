@@ -184,6 +184,7 @@ OPERATOR_PACKET_RULES = {
     "read_only_commands": [
         "uv run python scripts/owner_decision_packets.py --packet PACKET_ID",
         "uv run python scripts/owner_decision_packets.py --operator-packet PACKET_ID",
+        "uv run python scripts/owner_decision_packets.py --operator-packet-json PACKET_ID",
         "uv run python scripts/owner_decision_packets.py --status-json",
         "uv run python scripts/owner_decision_packets.py --validate-attestation FILE",
     ],
@@ -196,6 +197,40 @@ OPERATOR_PACKET_RULES = {
     "rollback_rule": "rollback is the chosen option's way_back text; it is never automatic",
     "adoption_is_not_one_of_the_commands": True,
 }
+REVIEW_EVIDENCE = {
+    "schema": "lacuna-owner-review-evidence/1",
+    "positive_read_evidence": "none",
+    "explicitly_owner_unread": "an exact owner-unread sentence substring in the entry",
+    "owner_unread_marks": list(OWNER_UNREAD_MARKS),
+    "absence_of_a_mark_is_unknown_not_read": True,
+    "not_recorded": "unknown, never evidence that the owner read it",
+}
+ROLLBACK_PATHS = {
+    "no_change_to_roll_back": [],
+    "not_laid_out": ["lay_out_edit_and_inverse_first"],
+    "git_revert_plus_named_regeneration": [
+        "owner_authorize",
+        "git_revert",
+        "regenerate_named_records",
+        "run_their_checks",
+    ],
+    "git_revert": ["owner_authorize", "git_revert", "run_focused_checks"],
+    "recorded_text_only": ["owner_authorize", "follow_recorded_text"],
+}
+INTEGRATION_SCHEMA = "lacuna-owner-decision-integration/1"
+INTEGRATION_ANCHORS = {
+    279: ("external evidence never counts as in-tree evidence",),
+    286: ("exact apply and rollback paths",),
+    289: ("nothing is removed, expired, externally substituted or applied",),
+    291: ("owner tree-cap/removal path first when cap-blocked",),
+    292: ("never original writer-byte provenance",),
+}
+INTEGRATION_FILES = {
+    "scripts/evidence_growth_policy.py": ("counts_as_in_tree_evidence",),
+    "scripts/tree_size_owner_execution.py": ("--apply-limit", "owner-decided entry"),
+    "scripts/post_holder_carry_rehearsal.py": ("cap_blocked",),
+}
+TREE_SIZE_EVIDENCE = "tests/fixtures/repro/tree_size_owner_evidence.json"
 
 
 def owner_review_of(entry: str) -> dict:
@@ -232,7 +267,64 @@ def rollback_of(option: dict) -> dict:
     return out
 
 
-def governance_for(packets: list[dict]) -> dict:
+def decision_integrations(root: Path, log: dict[int, str], tree: Tree) -> dict:
+    """A checked cross-reference of the later governance decisions; it executes nothing."""
+    for n, anchors in INTEGRATION_ANCHORS.items():
+        if any(a not in flat(log.get(n, "")) for a in anchors):
+            raise PacketError(f"D{n} no longer carries its governance anchor")
+    for rel, needles in INTEGRATION_FILES.items():
+        if not tree.exists(rel) or any(x not in (root / rel).read_text() for x in needles):
+            raise PacketError(f"{rel} no longer carries its governance implementation")
+    try:
+        ev = json.loads((root / TREE_SIZE_EVIDENCE).read_text())
+    except (OSError, ValueError) as e:
+        raise PacketError(f"{TREE_SIZE_EVIDENCE} is not readable JSON") from e
+    pending = [c for c in ev.get("carries", []) if c.get("state_when_measured") == "pending-growth"]
+    in_tree = [c for c in pending if c.get("path") and (root / c["path"]).is_file()]
+    return {
+        "schema": INTEGRATION_SCHEMA,
+        "map_only_nothing_adopted_or_signed": True,
+        "decisions_owner_review": {
+            f"D{n}": owner_review_of(log[n])["status"] for n in INTEGRATION_ANCHORS
+        },
+        "evidence_policy": {
+            "decisions": ["D279", "D292"],
+            "script": "scripts/evidence_growth_policy.py",
+            "external_counts_as_in_tree_evidence": False,
+            "absence_requires": "verified_tombstone",
+            "compaction_not_writer_bytes": True,
+        },
+        "tree_cap": {
+            "decisions": ["D286", "D289"],
+            "script": "scripts/tree_size_owner_execution.py",
+            "chosen": ev.get("chosen"),
+            "apply_requires_owner_decided_entry": True,
+            "rollback_paths": ["pre_commit_restore", "post_commit_revert"],
+        },
+        "h1_post_holder_carry": {
+            "decision": "D291",
+            "script": "scripts/post_holder_carry_rehearsal.py",
+            "cap_blocked_means_no_carry": True,
+            "carry_done": bool(pending) and len(in_tree) == len(pending),
+            "pending_growth_runs": sorted(c.get("run") for c in pending),
+            "static_evidence_not_a_complete_live_carry_ledger": True,
+        },
+        "packet_links": {
+            "evidence_at_a_holder": [
+                "D216.1",
+                "D216.2",
+                "D230.1",
+                "D230.2",
+                "D230.3",
+                "D230.4",
+                "D230.5",
+            ],
+            "post_holder_notes": ["D231.1", "D231.2", "D231.3"],
+        },
+    }
+
+
+def governance_for(packets: list[dict], integrations: dict | None = None) -> dict:
     unread, not_recorded = [], []
     for n in sorted({p["decision"] for p in packets}):
         statuses = {p["owner_review"]["status"] for p in packets if p["decision"] == n}
@@ -240,6 +332,7 @@ def governance_for(packets: list[dict]) -> dict:
     return {
         "owner_review": {
             "schema": "lacuna-owner-review-status/1",
+            "evidence": REVIEW_EVIDENCE,
             "status": "all_packet_entries_explicitly_owner_unread" if not not_recorded else "mixed",
             "explicitly_owner_unread_decisions": unread,
             "without_an_exact_unread_mark": not_recorded,
@@ -254,10 +347,17 @@ def governance_for(packets: list[dict]) -> dict:
             "optional": ATTESTATION_OPTIONAL,
             "shape_valid_is_not_true_or_authorized": True,
         },
+        "attestation_boundary": {
+            "schema": "lacuna-owner-attestation-boundary/1",
+            "shape_validation_is_boundary_satisfaction": False,
+            "no_adoption_mechanism_exists": True,
+        },
+        "decision_integrations": integrations,
         "operator_packet": OPERATOR_PACKET_RULES,
         "rollback": {
             "normalized_field": "rollback",
             "authoritative_text_field": "way_back",
+            "paths_by_kind": ROLLBACK_PATHS,
             "automatic": False,
             "owner_authorization_required": True,
             "rehearsed": False,
@@ -1887,6 +1987,7 @@ def order_of_reading(packets: list[dict]) -> list[str]:
 
 
 def build(root: Path = ROOT, packets: list[dict] | None = None, tree: Tree | None = None) -> dict:
+    default_packets = packets is None
     packets = PACKETS if packets is None else packets
     tree = Tree(root) if tree is None else tree
     log = entries((root / LOG).read_text())
@@ -1958,6 +2059,7 @@ def build(root: Path = ROOT, packets: list[dict] | None = None, tree: Tree | Non
         by_decision[p["decision"]] = by_decision.get(p["decision"], 0) + 1
     counts = ledger_counts(log[LEDGER]) if LEDGER in log else {}
     named = ledger_still_open(log[LEDGER]) if LEDGER in log else []
+    integrations = decision_integrations(root, log, tree) if default_packets else None
     return {
         "about": "The choices docs/DECISIONS.md leaves to the owner, each with its options, "
         "the files an option edits, the files of the working copy that hold a hash of those, the "
@@ -1996,7 +2098,7 @@ def build(root: Path = ROOT, packets: list[dict] | None = None, tree: Tree | Non
             ),
         },
         "order_of_reading": order_of_reading(packets),
-        "governance": governance_for(out_packets),
+        "governance": governance_for(out_packets, integrations),
         "packets": out_packets,
     }
 
@@ -2142,17 +2244,21 @@ def page(record: dict) -> str:
         + ", ".join(f"`{k}`" for k in ATTESTATION_REQUIRED)
         + "; `notes` is the only optional key. `signature` must be null because no owner "
         "key or signature exists in this repository.",
-        "- Rollback: each option's `way_back` text is authoritative; the normalized "
-        "`rollback.kind` is only an index. Rollback is never automatic and is not rehearsed.",
+        "- Rollback: each option's `way_back` text is authoritative; `rollback.kind` and "
+        "`governance.rollback.paths_by_kind` are only an index. Rollback is never automatic "
+        "and is not rehearsed.",
+        "- Decision integrations: `governance.decision_integrations` is a checked map of "
+        "the evidence policy (D279/D292), tree-cap package (D286/D289) and H1 carry path "
+        "(D291). No cap move, carry, removal, external substitution, adoption or signature.",
         "",
         "## Exact operator use",
         "",
         "For a packet `ID`, the read-only sequence is: `--packet ID` for the detailed "
-        "packet, `--operator-packet ID` for the authorization boundary, schema, rollback "
-        "and stopping rule, `--status-json` for machine-readable owner-review/adoption "
-        "status, and `--validate-attestation FILE` only to shape-check a file already "
-        "supplied. Stop before any edit unless the owner personally supplies the decision "
-        "entry and attestation the schema describes.",
+        "packet, `--operator-packet ID` or `--operator-packet-json ID` for the authorization "
+        "boundary, rollback paths and stopping rule, `--status-json` for machine-readable "
+        "owner-review/adoption status, and `--validate-attestation FILE` only to shape-check "
+        "a file already supplied. Stop before any edit unless the owner personally supplies "
+        "the decision entry and attestation the schema describes.",
         "",
         "## What the log's last list of open choices says, and what is here",
         "",
@@ -2299,11 +2405,23 @@ def validate_attestation(obj: object, root: Path = ROOT) -> list[str]:
 
 def attestation_report(obj: object, root: Path = ROOT) -> dict:
     errors = validate_attestation(obj, root)
+    review = None
+    if isinstance(obj, dict) and re.fullmatch(r"D[1-9][0-9]*", str(obj.get("decision_entry"))):
+        log = entries((root / LOG).read_text())
+        n = int(str(obj.get("decision_entry"))[1:])
+        if n in log:
+            review = owner_review_of(log[n])["status"]
     return {
         "schema": "lacuna-owner-attestation-check/1",
         "shape_valid": not errors,
         "errors": errors,
         "shape_valid_means_reviewed_or_authorized": False,
+        "boundary": {
+            "schema": "lacuna-owner-attestation-boundary/1",
+            "boundary_ready": False,
+            "decision_entry_owner_review": review,
+            "why": "no adoption command; shape is not identity, review or intent",
+        },
         "adopted": False,
         "signed": False,
     }
@@ -2338,12 +2456,45 @@ def status_record(root: Path = ROOT) -> dict:
         "prose_adoption_not_machine_judged": True,
         "adoption_boundaries": record["governance"]["adoption_boundaries"],
         "attestation_schema": record["governance"]["attestation_schema"],
+        "decision_integrations": record["governance"]["decision_integrations"],
         "entries_after_the_packet_ledger_with_an_owner_line_and_no_packet": [
             f"D{n}" for n in later_with_a_line_for_the_owner(log, record["packets"])
         ],
         "packets": packets,
         "machine_readable": True,
         "writes_nothing": True,
+    }
+
+
+def operator_packet_record(packet: dict, governance: dict) -> dict:
+    """One exact read-only operator packet as data. It authorizes and writes nothing."""
+    pid = packet["id"]
+    return {
+        "schema": OPERATOR_PACKET_RULES["schema"],
+        "packet_id": pid,
+        "read_only": True,
+        "writes_nothing": True,
+        "adopted": False,
+        "signed": False,
+        "commands": [
+            x.replace("PACKET_ID", pid) for x in OPERATOR_PACKET_RULES["read_only_commands"]
+        ],
+        "authorization_boundary": ADOPTION_BOUNDARIES,
+        "attestation_boundary_ready": False,
+        "rollback_paths": [
+            {
+                "option": o["name"],
+                "kind": o["rollback"]["kind"],
+                "path": governance["rollback"]["paths_by_kind"][o["rollback"]["kind"]],
+                "authoritative_text": o["way_back"] or o["means"],
+            }
+            for o in packet["options"]
+        ],
+        "decision_integrations": governance["decision_integrations"],
+        "stopping_rule": (
+            "stop before any edit; a shape-valid attestation alone is not authorization"
+        ),
+        "packet": packet,
     }
 
 
@@ -2359,8 +2510,9 @@ def operator_packet_text(packet: dict) -> str:
         "",
         f"1. `uv run python scripts/owner_decision_packets.py --packet {pid}`",
         f"2. `uv run python scripts/owner_decision_packets.py --operator-packet {pid}`",
-        "3. `uv run python scripts/owner_decision_packets.py --status-json`",
-        "4. `uv run python scripts/owner_decision_packets.py --validate-attestation FILE`",
+        f"3. `uv run python scripts/owner_decision_packets.py --operator-packet-json {pid}`",
+        "4. `uv run python scripts/owner_decision_packets.py --status-json`",
+        "5. `uv run python scripts/owner_decision_packets.py --validate-attestation FILE`",
         "",
         "The last command checks shape only. It writes nothing and proves neither identity "
         "nor review. No command of this script applies an option.",
@@ -2471,6 +2623,11 @@ def main(argv: list[str] | None = None) -> int:
         "--operator-packet", metavar="ID", help="print one exact read-only operator packet"
     )
     ap.add_argument(
+        "--operator-packet-json",
+        metavar="ID",
+        help="print one exact read-only operator packet as JSON",
+    )
+    ap.add_argument(
         "--validate-attestation",
         metavar="FILE",
         help="shape-check an attestation file; never adopts; write nothing",
@@ -2517,6 +2674,14 @@ def main(argv: list[str] | None = None) -> int:
             print(f"no packet {args.operator_packet}; --list prints the ids", file=sys.stderr)
             return 2
         print(operator_packet_text(found[0]))
+        return 0
+    if args.operator_packet_json:
+        found = [p for p in record["packets"] if p["id"] == args.operator_packet_json]
+        if not found:
+            print(f"no packet {args.operator_packet_json}; --list prints the ids", file=sys.stderr)
+            return 2
+        got = operator_packet_record(found[0], record["governance"])
+        print(json.dumps(got, separators=(",", ":"), sort_keys=True))
         return 0
     want = {RECORD: dump(record), PAGE: page(record)}
     if args.check:

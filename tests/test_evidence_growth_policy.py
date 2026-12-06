@@ -66,7 +66,7 @@ def test_the_dataset_profile_compaction_is_explicit_and_not_writer_bytes():
     "change",
     [
         {"schema": "other"},
-        {"compression": "xz"},
+        {"compression": "zlib+base64"},
         {"payload_sha256": "0" * 64},
         {"packed_sha256": "0" * 64},
         {"payload": 3},
@@ -90,7 +90,7 @@ def test_missing_extra_and_wrong_byte_count_fields_are_refused():
         assert egp.compressed_findings(mutate_envelope(obj, payload_bytes=count), "x.json"), count
 
 
-def test_noncanonical_outer_json_duplicate_keys_and_bad_base64_are_refused():
+def test_noncanonical_outer_json_duplicate_keys_and_bad_base85_are_refused():
     _, _, text = valid_parts()
     assert egp.compressed_findings(" " + text, "x")
     dup = text.replace(
@@ -98,20 +98,20 @@ def test_noncanonical_outer_json_duplicate_keys_and_bad_base64_are_refused():
     )
     assert any("repeats key" in x for x in egp.compressed_findings(dup, "x"))
     obj = json.loads(text)
-    for bad in (obj["payload"] + "*", obj["payload"] + "\n"):
+    for bad in (obj["payload"] + "*", obj["payload"] + "\n", obj["payload"][:-1]):
         assert egp.compressed_findings(mutate_envelope(obj, payload=bad), "x")
 
 
 def repacked(obj: dict, mutate) -> str:
-    packed = bytearray(base64.b64decode(obj["payload"]))
+    packed = bytearray(base64.b85decode(obj["payload"]))
     mutate(packed)
-    payload = base64.b64encode(bytes(packed)).decode()
+    payload = base64.b85encode(bytes(packed)).decode()
     return mutate_envelope(
         obj, payload=payload, packed_sha256=hashlib.sha256(bytes(packed)).hexdigest()
     )
 
 
-def test_corrupt_truncated_and_trailing_zlib_bytes_are_refused_even_with_updated_hashes():
+def test_corrupt_truncated_and_trailing_lzma_bytes_are_refused_even_with_updated_hashes():
     _, _, text = valid_parts()
     obj = json.loads(text)
     assert egp.compressed_findings(repacked(obj, lambda p: p.__setitem__(1, p[1] ^ 1)), "x")
