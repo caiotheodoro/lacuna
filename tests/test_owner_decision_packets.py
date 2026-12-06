@@ -222,16 +222,27 @@ def test_the_scan_agrees_with_what_two_other_records_found_by_their_own_code(on_
     assert sum("scripts/two_list_exact_coverage.py" in v for v in pinned.values()) <= len(holders)
 
 
-def test_the_page_names_every_packet_and_the_order_puts_a_packet_after_what_it_waits_for(
-    on_file,
-):
+def test_the_page_is_a_compact_ballot_naming_every_packet_in_dependency_order(on_file):
     page = (ROOT / odp.PAGE).read_text()
     order = on_file["order_of_reading"]
     assert sorted(order) == sorted(p["id"] for p in on_file["packets"])
-    for p in on_file["packets"]:
-        assert f"### {p['id']}\n" in page
+    assert len(page.encode()) <= odp.COMPACT_PAGE_BYTE_CAP
+    assert odp.ATTESTATION_VERSION in page
+    rows = [line for line in page.splitlines() if re.match(r"^[0-9]+\. D[0-9]", line)]
+    assert len(rows) == len(on_file["packets"])
+    by_id = {p["id"]: p for p in on_file["packets"]}
+    rows_by_id = {}
+    for i, (row, pid) in enumerate(zip(rows, order, strict=True), 1):
+        p = by_id[pid]
+        rows_by_id[pid] = row
+        assert row.startswith(f"{i}. {pid} {p['topic']}: {p['clause']} => ")
+        assert "/".join(o["name"] for o in p["options"]) in row
         for w in p["waits_for"]:
-            assert order.index(w) < order.index(p["id"]), (p["id"], w)
+            assert order.index(w) < order.index(pid), (pid, w)
+    assert rows_by_id["D207.1"].endswith("[F]")
+    assert "[f same=D229.1]" in rows_by_id["D241.2"]
+    assert "[X after=D218.3 same=D222.4,D233.2]" in rows_by_id["D243.2"]
+    assert "Holds a hash of" not in page and "###" not in page
 
 
 def test_the_record_copies_nothing_a_release_holder_writes(on_file):
@@ -503,4 +514,13 @@ def test_a_later_entry_with_a_line_for_the_owner_and_no_packet_is_named(on_file)
         assert re.search(rf"\bD{n}\b", said[0])
     # Naming them is not a verdict on any choice: the exit code is the packets' alone.
     assert odp.status()[0] == 0
-    assert f"Any choice an entry after D{odp.LEDGER + 1} leaves to the owner" in odp.page(on_file)
+    assert f"Entries after D{odp.LEDGER + 1} with owner lines are outside this ballot" in odp.page(
+        on_file
+    )
+
+
+def test_the_writer_refuses_a_compact_page_above_the_byte_cap(monkeypatch, on_file):
+    monkeypatch.setattr(odp, "build", lambda: on_file)
+    monkeypatch.setattr(odp, "page", lambda record: "x" * 2)
+    monkeypatch.setattr(odp, "COMPACT_PAGE_BYTE_CAP", 1)
+    assert odp.main(["--check"]) == 1
