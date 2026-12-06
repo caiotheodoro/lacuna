@@ -6,10 +6,11 @@
   uv run python scripts/evidence_growth_policy.py --pending PATH  # price growth not yet in the tree
   uv run python scripts/evidence_growth_policy.py --decode FILE   # exact payload to stdout
 
-Nothing here chooses removal, expiry, external storage or a larger cap. A compressed JSON
-envelope is a representation of the same bytes, never a summary. An external reference is
-never in-tree evidence. A tombstone is the only admissible absence of evidence that was
-once tracked. D279.
+Nothing here chooses removal, expiry, external storage, compression or a larger cap. A
+compressed JSON envelope is a representation of the same value, never a summary; the
+exact-byte JSON/JSONL envelopes of D318 preserve even formatting byte for byte. An external
+reference is never in-tree evidence. A tombstone is the only admissible absence of evidence
+that was once tracked. D279.
 """
 
 from __future__ import annotations
@@ -32,7 +33,15 @@ LOG = "docs/DECISIONS.md"
 FROZEN_RECORD = "tests/fixtures/frozen-sha256.json"
 COMPRESSED_SCHEMA = "lacuna-compressed-json/1"
 ORDERED_COMPRESSED_SCHEMA = "lacuna-ordered-compressed-json/1"
-COMPRESSED_SCHEMAS = {COMPRESSED_SCHEMA, ORDERED_COMPRESSED_SCHEMA}
+JSON_BYTES_SCHEMA = "lacuna-compressed-json-bytes/1"
+JSONL_BYTES_SCHEMA = "lacuna-compressed-jsonl-bytes/1"
+EXACT_BYTES_SCHEMAS = {JSON_BYTES_SCHEMA, JSONL_BYTES_SCHEMA}
+COMPRESSED_SCHEMAS = {
+    COMPRESSED_SCHEMA,
+    ORDERED_COMPRESSED_SCHEMA,
+    JSON_BYTES_SCHEMA,
+    JSONL_BYTES_SCHEMA,
+}
 COMPRESSION = "lzma+base85"
 LEGACY_COMPRESSION = "zlib+base64"
 COMPRESSIONS = {COMPRESSION, LEGACY_COMPRESSION}
@@ -123,6 +132,84 @@ POST_WRITE_COMPACTIONS = {
         "commit": "b2313a6afc1f55b270be5bebc52ac78a85b2f48c",
         "kind": "writer_format_migration",
     },
+    "tests/fixtures/ci/runs/46630516146.json": {
+        "writer": "scripts/ci_runs.py",
+        "compaction_decision": "D318",
+        "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
+        "kind": "compressed_envelope_migration",
+    },
+    "tests/fixtures/ci/runs/46635011823.json": {
+        "writer": "scripts/ci_runs.py",
+        "compaction_decision": "D318",
+        "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
+        "kind": "compressed_envelope_migration",
+    },
+    "tests/fixtures/ci/runs/46640853134.json": {
+        "writer": "scripts/ci_runs.py",
+        "compaction_decision": "D318",
+        "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
+        "kind": "compressed_envelope_migration",
+    },
+    "tests/fixtures/ci/runs/46647756538.json": {
+        "writer": "scripts/ci_runs.py",
+        "compaction_decision": "D318",
+        "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
+        "kind": "compressed_envelope_migration",
+    },
+    "tests/fixtures/ci/runs/46649753505.json": {
+        "writer": "scripts/ci_runs.py",
+        "compaction_decision": "D318",
+        "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
+        "kind": "compressed_envelope_migration",
+    },
+    "tests/fixtures/ci/runs/46811868271.json": {
+        "writer": "scripts/ci_runs.py",
+        "compaction_decision": "D318",
+        "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
+        "kind": "compressed_envelope_migration",
+    },
+    "tests/fixtures/ci/runs/46812348174.json": {
+        "writer": "scripts/ci_runs.py",
+        "compaction_decision": "D318",
+        "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
+        "kind": "compressed_envelope_migration",
+    },
+    "tests/fixtures/ci/runs/46813050769.json": {
+        "writer": "scripts/ci_runs.py",
+        "compaction_decision": "D318",
+        "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
+        "kind": "compressed_envelope_migration",
+    },
+    "tests/fixtures/ci/runs/46823267696.json": {
+        "writer": "scripts/ci_runs.py",
+        "compaction_decision": "D318",
+        "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
+        "kind": "compressed_envelope_migration",
+    },
+    "tests/fixtures/ci/runs/46824139436.json": {
+        "writer": "scripts/ci_runs.py",
+        "compaction_decision": "D318",
+        "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
+        "kind": "compressed_envelope_migration",
+    },
+    "tests/fixtures/ci/runs/46851635938.json": {
+        "writer": "scripts/ci_runs.py",
+        "compaction_decision": "D318",
+        "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
+        "kind": "compressed_envelope_migration",
+    },
+    "tests/fixtures/ci/runs/46920403750.json": {
+        "writer": "scripts/ci_runs.py",
+        "compaction_decision": "D318",
+        "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
+        "kind": "compressed_envelope_migration",
+    },
+    "tests/fixtures/ci/runs/46983970661.json": {
+        "writer": "scripts/ci_runs.py",
+        "compaction_decision": "D318",
+        "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
+        "kind": "compressed_envelope_migration",
+    },
 }
 EVIDENCE_PREFIXES = (
     "artifacts/",
@@ -185,7 +272,7 @@ def dump_compressed_value(obj: object, schema: str) -> str:
     )
 
 
-def _object(text: str, where: str) -> dict:
+def _json_value(text: str, where: str) -> object:
     repeated = []
 
     def pairs(items):
@@ -202,9 +289,38 @@ def _object(text: str, where: str) -> dict:
         raise PolicyError(f"{where}: does not parse as JSON ({e})") from e
     if repeated:
         raise PolicyError(f"{where}: repeats key {sorted(repeated)[0]!r}")
+    return obj
+
+
+def _object(text: str, where: str) -> dict:
+    obj = _json_value(text, where)
     if not isinstance(obj, dict):
         raise PolicyError(f"{where}: is not a JSON object")
     return obj
+
+
+def validate_exact_payload(raw: bytes, schema: str, where: str) -> None:
+    """Refuse bytes the named exact-byte evidence encoding does not admit."""
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as e:
+        raise PolicyError(f"{where}: exact-byte payload is not UTF-8") from e
+    if schema == JSON_BYTES_SCHEMA:
+        _json_value(text, where + " exact JSON payload")
+    elif schema == JSONL_BYTES_SCHEMA:
+        lines = text.splitlines()
+        if not lines or any(not line for line in lines):
+            raise PolicyError(f"{where}: exact JSONL payload is empty or has an empty line")
+        for number, line in enumerate(lines, 1):
+            _json_value(line, f"{where} exact JSONL line {number}")
+    else:
+        raise PolicyError(f"{where}: schema is not an exact-byte compression schema")
+
+
+def dumps_compressed_exact(raw: bytes, schema: str, where: str = "exact-byte compression") -> str:
+    """A lossless envelope whose payload is byte-for-byte `raw`, not canonicalized JSON."""
+    validate_exact_payload(raw, schema, where)
+    return canonical(compressed_envelope(raw, schema))
 
 
 def _inflate(packed: bytes, expected: int, compression: str) -> bytes:
@@ -280,14 +396,17 @@ def decode_compressed(text: str, where: str = "compressed JSON") -> bytes:
         payload_text = raw.decode("utf-8")
     except UnicodeDecodeError as e:
         raise PolicyError(f"{where}: uncompressed payload is not UTF-8 JSON") from e
-    payload_obj = _object(payload_text, where + " payload")
-    expected_payload = (
-        ordered_json_bytes(payload_obj)
-        if obj["schema"] == ORDERED_COMPRESSED_SCHEMA
-        else canonical(payload_obj).encode()
-    )
-    if expected_payload != raw:
-        raise PolicyError(f"{where}: uncompressed payload is not canonical JSON")
+    if obj["schema"] in EXACT_BYTES_SCHEMAS:
+        validate_exact_payload(raw, obj["schema"], where)
+    else:
+        payload_obj = _object(payload_text, where + " payload")
+        expected_payload = (
+            ordered_json_bytes(payload_obj)
+            if obj["schema"] == ORDERED_COMPRESSED_SCHEMA
+            else canonical(payload_obj).encode()
+        )
+        if expected_payload != raw:
+            raise PolicyError(f"{where}: uncompressed payload is not canonical JSON")
     if text != canonical(obj):
         raise PolicyError(f"{where}: envelope is not the canonical encoding")
     return raw
@@ -657,9 +776,39 @@ def json_surface(data: bytes, where: str) -> tuple[bytes, object, str] | None:
         return None
 
 
+def exact_bytes_surface(data: bytes, where: str) -> tuple[bytes, str] | None:
+    """The exact payload and schema of an exact-byte compressed envelope, if it is one."""
+    try:
+        text = data.decode("utf-8")
+        obj = _object(text, where)
+        if obj.get("schema") not in EXACT_BYTES_SCHEMAS:
+            return None
+        return decode_compressed(text, where), obj["schema"]
+    except (PolicyError, UnicodeDecodeError):
+        return None
+
+
 def representation_rewrite_row(
     rel: str, commit: str, before_data: bytes, after_data: bytes, registered: bool
 ) -> dict | None:
+    before_exact = exact_bytes_surface(before_data, rel + " preimage")
+    after_exact = exact_bytes_surface(after_data, rel + " rewritten image")
+    if (after_exact and after_exact[0] == before_data) or (
+        before_exact and before_exact[0] == after_data
+    ):
+        schema = (after_exact or before_exact)[1]
+        return {
+            "path": rel,
+            "commit": commit,
+            "byte_relation": "stored_envelope_bytes_changed",
+            "semantic_relation": "same_bytes_exactly",
+            "key_order_preserved": True,
+            "before_encoding": "plain-bytes" if after_exact else schema,
+            "after_encoding": schema if after_exact else "plain-bytes",
+            "before_serialization": "exact-input-bytes",
+            "after_serialization": "exact-input-bytes",
+            "registered_post_write_compaction": registered,
+        }
     before = json_surface(before_data, rel + " preimage")
     after = json_surface(after_data, rel + " rewritten image")
     if before is None or after is None:
@@ -691,7 +840,12 @@ def raw_json_modifications(raw: str) -> list[tuple[str, str, str]]:
             continue
         meta, rel = item.split("\t", 1)
         parts = meta.split()
-        if len(parts) >= 5 and parts[4] == "M" and rel.endswith(".json") and evidence_path(rel):
+        if (
+            len(parts) >= 5
+            and parts[4] == "M"
+            and rel.endswith((".json", ".jsonl"))
+            and evidence_path(rel)
+        ):
             rows.append((rel, parts[2], parts[3]))
     return rows
 
@@ -820,6 +974,47 @@ def representation_provenance(
     rows, found = [], []
     for rel, spec in sorted(specs.items()):
         where = f"{rel} representation"
+        if spec.get("kind") == "exact_byte_compression":
+            before, exact, data = b"", False, b""
+            try:
+                data = (root / rel).read_bytes()
+                surface = exact_bytes_surface(data, where)
+                if surface is None:
+                    raise PolicyError("not a valid exact-byte compressed envelope")
+                raw, schema = surface
+                writer = canonical(compressed_envelope(raw, schema)).encode()
+                commit = spec["commit"]
+                git(root, "merge-base", "--is-ancestor", commit, "HEAD")
+                before = git(root, "show", f"{commit}^:{rel}")
+                compacted = git(root, "show", f"{commit}:{rel}")
+                exact = before == raw and compacted == data
+            except (OSError, PolicyError, subprocess.CalledProcessError, UnicodeDecodeError) as e:
+                found.append(f"{where}: exact-byte compression chain cannot be read: {e}")
+                writer = b""
+                commit = spec["commit"]
+            row = {
+                "path": rel,
+                "writer": spec["writer"],
+                "writer_representation": "exact_byte_compressed_writer",
+                "compaction_decision": spec["compaction_decision"],
+                "writer_bytes": bool(writer) and data == writer,
+                "sha256": sha256(data),
+                "compaction_commit": commit,
+            }
+            if exact:
+                row |= {
+                    "byte_provenance": "exact_byte_compression_after_write_not_writer_bytes",
+                    "json_value_relation": "same_bytes_exactly",
+                    "writer_preimage_sha256": sha256(before),
+                }
+            else:
+                row |= {
+                    "byte_provenance": "unproven_not_writer_bytes",
+                    "json_value_relation": "unproven",
+                }
+                found.append(f"{where}: not the registered exact-byte compression chain")
+            rows.append(row)
+            continue
         try:
             data = (root / rel).read_bytes()
             compressed = spec.get("kind") in {
@@ -836,6 +1031,11 @@ def representation_provenance(
             continue
         if spec["writer"] == "scripts/dataset_tests_profile.py":
             writer, writer_form = dataset_profile_writer_bytes(obj, root)
+        elif spec["writer"] == "scripts/ci_runs.py":
+            writer, writer_form = (
+                dumps_compressed_ordered(obj).encode(),
+                "ordered_compressed_writer",
+            )
         elif spec["writer"] in {
             "scripts/profile_one_share_execution.py",
             "scripts/availability_owner_execution.py",
@@ -855,7 +1055,7 @@ def representation_provenance(
             "writer_bytes": data == writer,
             "sha256": sha256(data),
         }
-        if data == writer:
+        if data == writer and spec.get("kind") != "compressed_envelope_migration":
             row["byte_provenance"] = "original_writer_bytes"
             rows.append(row)
             continue
@@ -926,7 +1126,7 @@ def compressed_inventory(root: Path, rows: list[dict]) -> tuple[list[dict], list
     inventory, found = [], []
     for row in rows:
         rel = row["path"]
-        if not rel.endswith(".json"):
+        if not rel.endswith((".json", ".jsonl")):
             continue
         data = (root / rel).read_bytes()
         if not any(schema.encode() in data for schema in COMPRESSED_SCHEMAS):
@@ -937,13 +1137,16 @@ def compressed_inventory(root: Path, rows: list[dict]) -> tuple[list[dict], list
         item = {"path": rel, "stored_bytes": len(data), "valid": not errors}
         if not errors:
             raw = decode_compressed(text, rel)
+            schema = json.loads(text)["schema"]
             item |= {
                 "payload_bytes": len(raw),
                 "payload_sha256": sha256(raw),
                 "bytes_not_spent": len(raw) - len(data),
-                "round_trip": dump_compressed_value(
-                    json.loads(raw), json.loads(text)["schema"]
-                ).encode()
+                "round_trip": (
+                    dumps_compressed_exact(raw, schema, rel).encode()
+                    if schema in EXACT_BYTES_SCHEMAS
+                    else dump_compressed_value(json.loads(raw), schema).encode()
+                )
                 == data,
             }
         inventory.append(item)
@@ -1011,6 +1214,7 @@ def audit(root: Path = ROOT, pending: list[str] | None = None) -> dict:
             "a compacted record must match its registered writer-preimage/compaction chain exactly",
             "a later byte rewrite preserving the JSON value is representation, not prior "
             "writer bytes",
+            "an exact-byte compressed payload must decode to every input byte, formatting included",
         ],
         "problems": sorted(problems),
     }

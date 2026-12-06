@@ -14,8 +14,12 @@ The final owner menu (D308) prices every non-dominated candidate subset exactly 
 paths and names the smallest sufficient cap move; `--integration-check` is the machine
 gate integration runs on a candidate tree (exit 3 refuses growth that does not fit while
 the cap is unchanged), and `--audit-movement BASE` names every cap move, tombstone or
-external reference in BASE..HEAD that no owner-decided entry authorizes (exit 2). No cap
-movement, removal or external substitution is ever made or authorized here.
+external reference in BASE..HEAD that no owner-decided entry authorizes (exit 2).
+`--compression-packet` (D318) adds disjoint exact-byte JSON/JSONL compression rows beside
+the removal, external-substitution and cap accounting. Compression is representation
+only: every row must round-trip to the same input bytes, frozen/sealed Study 5 evidence is
+excluded, registration cost is explicit rather than hidden, and nothing is applied. No cap
+movement, removal, external substitution or compression is ever made or authorized here.
 """
 
 from __future__ import annotations
@@ -221,6 +225,161 @@ def metadata_plan(
         "decision_width": len(str(decision)),
         "digit_adjustment": (1 + bool(external) + bool(external and expiry_when is not None))
         * len(paths),
+    }
+
+
+COMPRESSION_SCHEMAS = {".json": egp.JSON_BYTES_SCHEMA, ".jsonl": egp.JSONL_BYTES_SCHEMA}
+COMPRESSION_NEVER = ("artifacts/study5/",)
+
+
+def compression_file_row(root: Path, rel: str) -> dict:
+    """Exact byte accounting for one plain JSON/JSONL evidence file; never writes it."""
+    schema = COMPRESSION_SCHEMAS[Path(rel).suffix]
+    data = (root / rel).read_bytes()
+    envelope = egp.dumps_compressed_exact(data, schema, rel).encode()
+    if egp.decode_compressed(envelope.decode(), rel) != data:
+        raise Refused(f"{rel}: exact-byte compression did not round-trip")
+    return {
+        "path": rel,
+        "schema": schema,
+        "plain_bytes": len(data),
+        "compressed_envelope_bytes": len(envelope),
+        "net_bytes_freed_before_registration": len(data) - len(envelope),
+        "payload_sha256": sha256(data),
+        "envelope_sha256": sha256(envelope),
+        "payload_preserved": "byte_for_byte",
+        "round_trip": True,
+    }
+
+
+def compression_scan(root: Path = ROOT) -> dict:
+    """All disjoint positive exact-byte compression opportunities in tracked evidence.
+
+    Frozen and sealed Study 5 paths are never candidates. Already compressed files are
+    counted, not compressed again. Rows are disjoint, so their byte totals add exactly;
+    nothing is written and no scientific evidence is deleted.
+    """
+    fz = frozen(root)
+    rows_out, invalid, already, excluded, not_positive = [], [], 0, 0, 0
+    considered = 0
+    for row in rows(root):
+        rel = row["path"]
+        schema = COMPRESSION_SCHEMAS.get(Path(rel).suffix)
+        if not schema or not egp.evidence_path(rel):
+            continue
+        data = (root / rel).read_bytes()
+        if any(x.encode() in data for x in egp.COMPRESSED_SCHEMAS):
+            already += 1
+            continue
+        if rel in fz or rel.startswith(COMPRESSION_NEVER):
+            excluded += 1
+            continue
+        considered += 1
+        try:
+            out = compression_file_row(root, rel)
+        except egp.PolicyError as e:
+            invalid.append({"path": rel, "reason": str(e)})
+            continue
+        if out["net_bytes_freed_before_registration"] > 0:
+            rows_out.append(out)
+        else:
+            not_positive += 1
+    stored = sum(x["plain_bytes"] for x in rows_out)
+    packed = sum(x["compressed_envelope_bytes"] for x in rows_out)
+    return {
+        "schema": "lacuna-exact-byte-compression-scan/1",
+        "files_scanned": considered,
+        "positive_files": len(rows_out),
+        "not_positive_files": not_positive,
+        "already_compressed_files": already,
+        "frozen_or_sealed_files_excluded": excluded,
+        "invalid_files": invalid,
+        "rows": rows_out,
+        "plain_bytes": stored,
+        "compressed_envelope_bytes": packed,
+        "net_bytes_freed_before_registration": stored - packed,
+        "rows_are_disjoint": True,
+        "payload_preservation": "every row round-trips to the exact input bytes",
+    }
+
+
+def compression_packet(root: Path = ROOT) -> dict:
+    """The owner's exact byte-cap compression/externalization packet. Nothing is chosen."""
+    plan = build(root)
+    scan = compression_scan(root)
+    freed = scan["net_bytes_freed_before_registration"]
+    head = plan["tree"]["headroom_bytes"]
+    growth = plan["growth"]["total_bytes"]
+    candidates = []
+    for c in plan["candidates"]:
+        candidates.append(
+            {
+                "id": c["id"],
+                "files": c["files"],
+                "payload_bytes": c["bytes"],
+                "consequence": c["consequence"],
+                "actions": c["actions"],
+            }
+        )
+    return {
+        "schema": "lacuna-bytecap-compression-owner-packet/1",
+        "decision": "D318",
+        "chosen": None,
+        "tree": plan["tree"],
+        "owed_growth": plan["growth"],
+        "exact_byte_compression": scan
+        | {
+            "metadata_bytes_added": 0,
+            "content_bytes_removed": 0,
+            "headroom_after_compression_bytes": head + freed,
+            "headroom_after_compression_and_owed_growth_bytes": head + freed - growth,
+            "registration_cost_bytes": None,
+            "registration_cost_rule": (
+                "variable decision/registration prose is outside the byte arithmetic, as it "
+                "is for the removal and cap previews; a real compression migration is green "
+                "only after its exact post-write chain is registered"
+            ),
+        },
+        "externalization_and_removal_accounting": candidates,
+        "cap_move_accounting": plan["limit_options"],
+        "owner_options": [
+            {"name": "leave", "chosen": False, "tree_bytes_changed": 0},
+            {
+                "name": "compress_all_positive_exact_byte_rows",
+                "chosen": False,
+                "tree_bytes_freed_before_registration": freed,
+                "scientific_evidence_deleted": False,
+                "external_evidence_created": False,
+            },
+            {
+                "name": "owner-directed external substitution",
+                "chosen": False,
+                "accounting": "externalization_and_removal_accounting",
+                "external_payload_counts_as_in_tree_evidence": False,
+            },
+            {
+                "name": "owner-directed removal with tombstones",
+                "chosen": False,
+                "accounting": "externalization_and_removal_accounting",
+                "scientific_evidence_may_leave_the_tree": True,
+            },
+            {
+                "name": "owner-directed cap move",
+                "chosen": False,
+                "accounting": "cap_move_accounting",
+                "content_bytes_removed": 0,
+            },
+        ],
+        "boundaries": [
+            "this packet applies nothing and adopts nothing",
+            "exact-byte compression is representation only: the payload is recoverable "
+            "byte for byte",
+            "compression is not safe to apply until readers and generated fixedpoints are audited",
+            "an external reference is an index only and never counts as in-tree evidence",
+            "frozen and sealed Study 5 evidence is excluded from compression candidates",
+            "no scientific evidence is deleted by compression; removal remains a separate "
+            "owner choice",
+        ],
     }
 
 
@@ -869,6 +1028,7 @@ def main(argv=None):
     p.add_argument("--self-test", action="store_true")
     p.add_argument("--rehearse", action="store_true")
     p.add_argument("--integration-check", action="store_true")
+    p.add_argument("--compression-packet", action="store_true")
     p.add_argument("--audit-movement", metavar="BASE")
     p.add_argument("--apply-remove")
     p.add_argument("--apply-external")
@@ -884,6 +1044,8 @@ def main(argv=None):
             report = integration_report(ROOT, a.pending, a.limit)
             print(json.dumps(report, indent=1, sort_keys=True))
             return 0 if report["verdict"] == "within_cap_after_growth" else 3
+        elif a.compression_packet:
+            print(json.dumps(compression_packet(ROOT), indent=1, sort_keys=True))
         elif a.audit_movement:
             report = audit_movement(ROOT, a.audit_movement)
             print(json.dumps(report, indent=1, sort_keys=True))

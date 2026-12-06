@@ -51,6 +51,31 @@ def test_a_synthetic_envelope_round_trips_exactly():
     assert egp.load_compressed_json(text) == obj
 
 
+def test_exact_byte_json_and_jsonl_envelopes_preserve_formatting():
+    raw = b'{"b": 1, "a": [true,  2]}\n'
+    text = egp.dumps_compressed_exact(raw, egp.JSON_BYTES_SCHEMA, "x.json")
+    assert egp.decode_compressed(text, "x.json") == raw
+    assert raw != egp.canonical(json.loads(raw)).encode()
+    lines = b'{"b": 1}\n{"a": [true,  2]}\n'
+    text = egp.dumps_compressed_exact(lines, egp.JSONL_BYTES_SCHEMA, "x.jsonl")
+    assert egp.decode_compressed(text, "x.jsonl") == lines
+    for bad in (b"", b'{"a":1}\n\n', b'{"a":1,"a":2}\n'):
+        with pytest.raises(egp.PolicyError):
+            egp.dumps_compressed_exact(bad, egp.JSONL_BYTES_SCHEMA, "bad.jsonl")
+    with pytest.raises(egp.PolicyError, match="nonstandard JSON number"):
+        egp.dumps_compressed_exact(b'{"a": NaN}\n', egp.JSON_BYTES_SCHEMA, "bad.json")
+
+
+def test_exact_byte_compression_is_a_detected_representation_rewrite():
+    before = b'{"b": 1, "a": [true,  2]}\n'
+    after = egp.dumps_compressed_exact(before, egp.JSON_BYTES_SCHEMA, "x.json").encode()
+    row = egp.representation_rewrite_row("artifacts/x.json", "c", before, after, True)
+    assert row["semantic_relation"] == "same_bytes_exactly"
+    assert row["byte_relation"] == "stored_envelope_bytes_changed"
+    assert row["after_encoding"] == egp.JSON_BYTES_SCHEMA
+    assert row["registered_post_write_compaction"] is True
+
+
 def test_the_dataset_profile_compaction_is_explicit_and_not_writer_bytes():
     rows, found = egp.representation_provenance(ROOT)
     assert found == []
@@ -77,6 +102,14 @@ def test_the_dataset_profile_compaction_is_explicit_and_not_writer_bytes():
     assert execution["byte_provenance"] == "original_writer_bytes"
     assert execution["compaction_decision"] == "D306"
     assert execution["writer_representation"] == "compressed_writer"
+    ci = [row for row in rows if row["path"].startswith("tests/fixtures/ci/runs/")]
+    assert len(ci) == 13
+    assert {row["byte_provenance"] for row in ci} == {
+        "compressed_envelope_after_write_not_writer_bytes"
+    }
+    assert {row["compaction_decision"] for row in ci} == {"D318"}
+    assert all(row["writer_bytes"] is True for row in ci)
+    assert all(row["writer_representation"] == "ordered_compressed_writer" for row in ci)
 
 
 @pytest.mark.parametrize(
@@ -283,6 +316,40 @@ def test_post_policy_scan_compares_compressed_payloads_without_rewriting_them(to
     assert row["byte_relation"] == "payload_bytes_changed"
     assert row["registered_post_write_compaction"] is False
     assert any("not a registered post-write compaction" in x for x in found)
+
+
+def test_exact_byte_compression_has_exact_provenance_and_scan_detection(toy, monkeypatch):
+    rel = "artifacts/lines.jsonl"
+    raw = b'{"b": 1}\n{"a": [true,  2]}\n'
+    first = commit_file(toy, rel, raw.decode(), "plain jsonl writer bytes")
+    packed = egp.dumps_compressed_exact(raw, egp.JSONL_BYTES_SCHEMA, rel)
+    commit = commit_file(toy, rel, packed, "exact-byte compression")
+    scan, found = egp.post_policy_rewrites(toy, first)
+    (row,) = scan["representation_only_rewrites"]
+    assert row["semantic_relation"] == "same_bytes_exactly"
+    assert row["after_encoding"] == egp.JSONL_BYTES_SCHEMA
+    assert any("not a registered post-write compaction" in x for x in found)
+    spec = {
+        rel: {
+            "writer": "toy-writer",
+            "compaction_decision": "D7",
+            "commit": commit,
+            "kind": "exact_byte_compression",
+        }
+    }
+    rows, found = egp.representation_provenance(toy, spec)
+    assert found == []
+    assert rows[0]["byte_provenance"] == "exact_byte_compression_after_write_not_writer_bytes"
+    assert rows[0]["json_value_relation"] == "same_bytes_exactly"
+    assert rows[0]["writer_preimage_sha256"] == hashlib.sha256(raw).hexdigest()
+    inventory, problems = egp.compressed_inventory(toy, [{"path": rel}])
+    assert problems == []
+    assert inventory[0]["payload_sha256"] == hashlib.sha256(raw).hexdigest()
+    assert inventory[0]["round_trip"] is True
+    monkeypatch.setattr(egp, "POST_WRITE_COMPACTIONS", spec)
+    scan, found = egp.post_policy_rewrites(toy, first)
+    assert found == []
+    assert scan["representation_only_rewrites"][0]["registered_post_write_compaction"] is True
 
 
 def test_post_policy_scan_sees_an_uncommitted_compaction_before_it_is_committed(toy):
