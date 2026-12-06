@@ -88,6 +88,14 @@ alternate stage is journaled as unavailable and repeated/second-environment evid
 not inferred. A nonzero reading is not a pass, but neither is it permission to delete
 the logs or pretend the primary attempts were not made.
 
+For the lawful scoped rehearsal on a shared machine, run the same entrypoint with
+`QSE_SCOPED=1` in its environment. That mode executes the non-heavy `position` stage,
+stops before the first stage outside the scoped list, and then runs only the exact
+package's preparation command. It never executes `$QSE_OUT/exact/commands.sh`. A
+preparation exit of 1 is journaled as a reported refusal, not as evidence; any other
+nonzero preparation exit fails the rehearsal. The scoped mode makes no repeat, quiet-start,
+second-environment, exact-out-of-tree or clone-dataset-exact claim.
+
 The runner ends before the manual registration of R7: generated files, test names,
 the decision entry, the evidence commit and the second holder still follow this
 runbook. After R10, the exact repro-fresh handoff is the existing preparation package:

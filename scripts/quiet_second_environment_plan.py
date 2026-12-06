@@ -61,6 +61,8 @@ INDEX = EXPORTS / "index.jsonl"
 LEDGER = GITDIR / "lacuna-release-evidence.progress.json"
 SCHEMA = "lacuna-heavy-evidence-runner-journal/1"
 OPTIONAL = {"$ALT_PYTHON", "$ALT_DOCKER_HOST"}
+SCOPED = os.environ.get("QSE_SCOPED") == "1"
+SCOPED_STAGES = {"position"}
 EXPORTED = set()
 
 
@@ -200,11 +202,24 @@ def run() -> int:
         "runner_started",
         stages=[s.get("id") for s in EXECUTION["stages"]],
         root=str(ROOT),
+        mode="scoped" if SCOPED else "full",
         heavy_evidence_claimed=False,
     )
     final = 0
     for number, stage in enumerate(EXECUTION["stages"], 1):
         sid = str(stage.get("id"))
+        if SCOPED and sid not in SCOPED_STAGES:
+            journal(
+                "stage_outside_scoped_execution",
+                stage=sid,
+                effect="not started; the scoped rehearsal stops before heavy evidence",
+            )
+            journal(
+                "runner_scoped_boundary",
+                after=sorted(SCOPED_STAGES),
+                heavy_evidence_started=False,
+            )
+            break
         argv, extra_env, missing, files = stage_command(stage)
         optional_missing = sorted(OPTIONAL & set(missing))
         if optional_missing:
@@ -250,7 +265,65 @@ def run() -> int:
         if rc:
             final = rc
             break
-    journal("runner_exited", exit_status=final, heavy_evidence_claimed=False)
+    if SCOPED and final == 0:
+        handoff = EXECUTION.get("exact_repro_handoff") or {}
+        argv = []
+        missing = []
+        for token in handoff.get("prepare") or []:
+            text, miss = substitute(str(token))
+            missing.extend(miss)
+            argv.append(text)
+        if missing:
+            journal("exact_prepare_unavailable", missing=sorted(set(missing)))
+        elif not argv:
+            journal("exact_prepare_unavailable", missing=["prepare command"])
+        else:
+            log = LOGS / "exact-prepare.log"
+            env = dict(os.environ)
+            env["UV_CACHE_DIR"] = str(OUT / "uv-cache")
+            env["TMPDIR"] = str(OUT / "tmp")
+            journal(
+                "exact_prepare_started",
+                command=argv,
+                log=str(log),
+                commands_sh_executed=False,
+            )
+            try:
+                with log.open("wb") as out:
+                    done = subprocess.run(
+                        argv,
+                        cwd=ROOT,
+                        env=env,
+                        stdout=out,
+                        stderr=subprocess.STDOUT,
+                        check=False,
+                    )
+                rc = done.returncode
+            except OSError as e:
+                journal("exact_prepare_failed", error=str(e), exit_status=2)
+                final = 2
+            else:
+                effect = (
+                    "prepared only; commands.sh was not executed"
+                    if rc == 0
+                    else "preparation reported a refusal; commands.sh was not executed"
+                    if rc == 1
+                    else "preparation failed; commands.sh was not executed"
+                )
+                journal(
+                    "exact_prepare_exited",
+                    exit_status=rc,
+                    effect=effect,
+                    commands_sh_executed=False,
+                )
+                if rc not in (0, 1):
+                    final = rc
+    journal(
+        "runner_exited",
+        exit_status=final,
+        mode="scoped" if SCOPED else "full",
+        heavy_evidence_claimed=False,
+    )
     return final
 
 
@@ -403,6 +476,8 @@ def emission(
         "stages": plan["stages"],
         "serialization": plan["execution"]["serialization"],
         "durable_logs": plan["execution"]["durable_logs"],
+        "exact_repro_handoff": plan["execution"]["exact_repro_handoff"],
+        "scoped_execution": plan["execution"].get("scoped"),
     }
 
 
@@ -490,6 +565,15 @@ def execution_problems(plan: dict) -> list[str]:
         checkpoint.get("continue_with")
     ):
         bad.append("the evidence-registration checkpoint is not explicit")
+    scoped = exe.get("scoped") if isinstance(exe.get("scoped"), dict) else {}
+    if scoped.get("env") != {"QSE_SCOPED": "1"} or scoped.get("stages") != ["position"]:
+        bad.append("scoped execution is not the non-heavy position stage alone")
+    if "never commands.sh" not in str(scoped.get("exact_repro_prepare")):
+        bad.append("scoped exact preparation can execute the heavy handoff")
+    if "no repeat" not in str(scoped.get("claims")) or "clone-dataset-exact" not in str(
+        scoped.get("claims")
+    ):
+        bad.append("scoped execution hides its no-evidence boundary")
     return bad
 
 
