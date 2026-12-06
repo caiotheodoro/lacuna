@@ -31,6 +31,7 @@ def test_the_phase_order_covers_repair_holders_push_observation_and_post_holder_
     ids = [p["id"] for p in ie.PHASES]
     assert ids == [
         "repair-gates",
+        "ordinary-broad-validation",
         "pre-holder-prediction",
         "holder-1",
         "validate-holder-1",
@@ -50,7 +51,13 @@ def test_the_phase_order_covers_repair_holders_push_observation_and_post_holder_
         "integration-report-check",
     ]
     at = {name: ids.index(name) for name in ids}
-    assert at["repair-gates"] < at["holder-1"] < at["validate-holder-1"]
+    assert (
+        at["repair-gates"]
+        < at["ordinary-broad-validation"]
+        < at["pre-holder-prediction"]
+        < at["holder-1"]
+        < at["validate-holder-1"]
+    )
     assert at["evidence-runs"] < at["collect"] < at["manual-register"] < at["evidence-commit"]
     assert at["holder-2"] < at["validate-holder-2"] < at["push-holder-2"]
     assert at["push-holder-2"] < at["observe-holder-2"] < at["push-observation"]
@@ -89,6 +96,27 @@ def test_repair_gates_name_every_wave18_content_fixed_point():
         "tests/test_profile_one_share_decision.py",
         "tests/test_study6_whatif.py",
     }
+    for target in (
+        "make dataset-tests-one-share-execution-check",
+        "make availability-owner-execution-check",
+        "make post-holder-notes-check",
+        "make statistical-claim-audit-check",
+        "make floor-census-fixtures-check",
+        "make tree-cap-integration-check",
+    ):
+        assert target in repair
+
+
+def test_ordinary_broad_validation_is_the_whole_suite_before_prediction():
+    by_id = {p["id"]: p for p in ie.PHASES}
+    assert by_id["ordinary-broad-validation"]["commands"] == ("uv run pytest -q",)
+    assert "uv run pytest -q" not in by_id["pre-holder-prediction"]["commands"]
+    gates = ie.package(ROOT, "0" * 40, "hillclimb/w21/test")["machine_gates"]
+    assert (
+        "uv run pytest -q exits 0 at C before prediction or holder creation"
+        in gates["ordinary_validation"]
+    )
+    assert "done marker at the same HEAD" in gates["phase_order"]
 
 
 def test_the_package_accounts_for_the_public_red_run_without_making_it_holder_evidence():
@@ -260,6 +288,14 @@ def test_commands_shell_has_exact_prediction_gates_logging_and_rollback(tmp_path
         'uv run python scripts/integration_endgame.py check-sweep "$PKG" h1',
         'uv run python scripts/integration_endgame.py check-sweep "$PKG" h2',
         "uv run python scripts/integration_endgame.py expect-stage final",
+        "need_done pre-holder-prediction",
+        "need_done validate-holder-1",
+        "need_done push-holder-2",
+        "need_done observe-holder-2",
+        "make release-holder\n  cap\n  write_state h1",
+        'make post-holder-record RUN="$RUN"\n  cap\n  write_state observation',
+        "ordinary-broad-validation) phase_ordinary_broad_validation ;;",
+        'write_done "$1"',
         "rollback-c) phase_rollback c ;;",
         "rollback-h1) phase_rollback h1 ;;",
         "rollback-evidence) phase_rollback evidence ;;",
@@ -326,6 +362,7 @@ def test_rollback_preserves_and_removes_only_local_endgame_work(tmp_path, monkey
     _git(repo, "commit", "-q", "-m", "evidence")
     evidence = _git(repo, "rev-parse", "HEAD")
     (out / "evidence").write_text(evidence + "\n")
+    (out / "done-evidence-commit").write_text(f"evidence-commit {evidence}\n")
     (repo / "docs/CI-RUNS.md").write_text("manual registration edit\n")
     record = repo / "tests/fixtures/repro/rig_smoke_toy.json"
     record.parent.mkdir(parents=True, exist_ok=True)
@@ -350,6 +387,8 @@ def test_rollback_preserves_and_removes_only_local_endgame_work(tmp_path, monkey
     assert (keep / "untracked/tests/fixtures/repro/rig_smoke_toy.json").is_file()
     assert not record.exists()
     assert not (out / "evidence").exists()
+    assert not (out / "done-evidence-commit").exists()
+    assert rollback["done_markers_removed"]["done-evidence-commit"].startswith("evidence-commit ")
 
 
 def test_rollback_targets_are_roles_not_bare_hashes(tmp_path):
