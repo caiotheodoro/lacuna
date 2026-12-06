@@ -8,6 +8,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -76,3 +78,28 @@ def test_the_live_report_prices_only_the_old_value_and_states_the_debt_as_live()
     assert "model of the old value, never the size of a future run" in text
     assert "not stored in the design record" in text
     assert "headroom " in text and "dataset-profile" in text
+
+
+def test_the_renewal_blocker_recomputes_and_preserves_the_negative_outcome():
+    model = json.loads((ROOT / renewal.BLOCKER).read_text())
+    assert renewal.check_blocker() == []
+    assert model["heavy"]["executed"] is False
+    assert model["heavy"]["serial_execution_attempted"] is False
+    assert all(x is False for x in model["controls"].values())
+    assert model["order"]["missing_before_r4"] == ["R1", "R2", "R3"]
+    profile = model["profile"]
+    assert profile["relation"] == "stale" and profile["counts"] is False
+    assert profile["inputs_moved"] == [
+        "scripts/build_dataset.py",
+        "scripts/dataset_tests_profile.py",
+        "scripts/pytest_shard.py",
+        "scripts/validate_dataset.py",
+    ]
+
+
+def test_the_blocker_writer_refuses_a_holder(monkeypatch):
+    monkeypatch.setattr(
+        renewal.rel, "status", lambda root, ref: {"ref": "0" * 40, "is_holder": True}
+    )
+    with pytest.raises(ValueError, match="not certified"):
+        renewal.blocker_assessment(ROOT, "0" * 40)
