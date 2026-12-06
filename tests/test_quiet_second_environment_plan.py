@@ -119,7 +119,10 @@ def test_emit_writes_an_executable_package_and_runs_nothing(tmp_path):
     assert body["ran_evidence"] is False and body["evidence_claimed"] is False
     assert sorted(p.name for p in out.iterdir()) == ["emitted-plan.json", "heavy_runner.py"]
     assert not (out / "journal.jsonl").exists() and not (out / "logs").exists()
-    assert json.loads((out / "emitted-plan.json").read_text())["stages"] == qsp.load()["stages"]
+    emitted = json.loads((out / "emitted-plan.json").read_text())
+    assert emitted["stages"] == qsp.load()["stages"]
+    assert emitted["exact_repro_handoff"]["prepare"][-1] == "$QSE_OUT/exact"
+    assert emitted["scoped_execution"]["stages"] == ["position"]
     assert body["variables"]["$QSE_OUT"] == str(out)
     assert body["variables"]["$GITDIR"] == str((ROOT / ".git").resolve())
     assert body["variables"]["$ALT_PYTHON"] == "3.11"
@@ -199,3 +202,43 @@ def test_the_runner_inserts_read_files_before_options_and_marks_missing_alternat
     alt = next(s for s in mod.EXECUTION["stages"] if s["id"] == "repro-alt-python")
     _argv, env, missing, _files = mod.stage_command(alt)
     assert "$ALT_PYTHON" in missing and env["UV_PYTHON"] == "$ALT_PYTHON"
+
+
+def test_scoped_runner_stops_before_heavy_stages_and_never_executes_exact_commands(
+    tmp_path, monkeypatch
+):
+    out = tmp_path / "heavy"
+    qsp.emit(out, ROOT)
+    mod = _load_runner(out / "heavy_runner.py")
+    marker = tmp_path / "position-ran"
+    forbidden = tmp_path / "heavy-ran"
+    write_marker = "import sys,pathlib;pathlib.Path(sys.argv[1]).write_text('x')"
+    stages = [
+        {
+            "id": "position",
+            "command_template": [sys.executable, "-c", write_marker, str(marker)],
+            "env": {},
+        },
+        {
+            "id": "repro-primary",
+            "command_template": [sys.executable, "-c", write_marker, str(forbidden)],
+            "env": {},
+        },
+    ]
+    execution = dict(mod.EXECUTION)
+    execution["stages"] = stages
+    execution["exact_repro_handoff"] = {"prepare": [sys.executable, "-c", "import sys;sys.exit(1)"]}
+    monkeypatch.setattr(mod, "EXECUTION", execution)
+    monkeypatch.setattr(mod, "SCOPED", True)
+    assert mod.run() == 0
+    assert marker.read_text() == "x" and not forbidden.exists()
+    journal = [json.loads(x) for x in mod.JOURNAL.read_text().splitlines()]
+    events = [x["event"] for x in journal]
+    assert "stage_outside_scoped_execution" in events
+    assert "runner_scoped_boundary" in events
+    prepare = next(x for x in journal if x["event"] == "exact_prepare_exited")
+    assert prepare["exit_status"] == 1 and prepare["commands_sh_executed"] is False
+    ended = journal[-1]
+    assert ended["event"] == "runner_exited"
+    assert ended["exit_status"] == 0 and ended["mode"] == "scoped"
+    assert ended["heavy_evidence_claimed"] is False
