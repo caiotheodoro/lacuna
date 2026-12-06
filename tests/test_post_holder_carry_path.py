@@ -39,6 +39,7 @@ toy = th.toy
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="no git on this machine")
 
 ARTIFACT = ROOT / "artifacts" / "post-holder-carry-path.json"
+W19_ARTIFACT = ROOT / "tests" / "fixtures" / "repro" / "post_holder_carry_path_d811faa.json"
 HEX = set("0123456789abcdef")
 
 
@@ -181,3 +182,32 @@ def test_the_committed_artifact_is_consistent_with_itself():
     zero_run = [o for o in out["open_links_not_covered"] if o["holder"].startswith("49154a910fd1")]
     assert zero_run and zero_run[0]["state"] == "open-carriable"
     assert "post-holder-last-link" in zero_run[0]["execution_time_step"]
+
+
+def test_the_wave19_rederived_artifact_is_preserved_and_matches_the_carries():
+    """The pre-carry wave-19 rederivation, kept in-tree after the carries it priced."""
+    raw = W19_ARTIFACT.read_text()
+    out = cp.load_artifact(raw)
+    assert raw == cp.artifact_text(out)
+    assert out["schema"] == cp.SCHEMA and out["decision"] == cp.DECISION
+    assert out["head"] == "d811faa062576977b58f7eb4aac6894a1008f248"
+    assert out["verdict"] == "within_cap"
+    assert out["rehearsal_ok"] is True and out["orders_same_tree"] is True
+    acc = out["byte_accounting"]
+    assert acc["basis"] == "head_tracked_tree_bytes"
+    assert acc["visible_minus_head_tracked_bytes"] == 0
+    assert acc["head_tracked_tree_bytes"] == cp.tracked_tree_bytes(ROOT, out["head"])
+    running = acc["head_tracked_tree_bytes"]
+    assert acc["headroom_before_bytes"] == acc["limit_bytes"] - running
+    for row in out["carries"]:
+        running += row["record"]["bytes"]
+        assert row["cumulative_tree_bytes"] == running
+        assert row["headroom_after_bytes"] == acc["limit_bytes"] - running
+        assert row["fits_cap_cumulatively"] is True
+        data = (ROOT / row["record"]["path"]).read_bytes()
+        assert len(data) == row["record"]["bytes"]
+        assert ph._sha256(data) == row["record"]["sha256"]
+    assert acc["headroom_after_all_bytes"] == acc["limit_bytes"] - running
+    assert acc["record_bytes_total"] == sum(r["record"]["bytes"] for r in out["carries"])
+    assert acc["first_carry_that_does_not_fit"] is None
+    assert [r["run"] for r in out["carries"]] == [47578773086, 47605493069]
