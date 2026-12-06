@@ -1,10 +1,7 @@
-"""A report's count of commits is what git gives for the tip it names (D263).
+"""Integration-count blocks, placement, red-holder wording and fixed-range records (D263).
 
-The report of the thirteenth wave's integration typed a count of the commits its branch
-had over its base that was one short of git's (the verifier's N3). These tests hold
-`scripts/integration_counts.py` to git on a toy repository made here, hold its check to
-failing on that kind of report, and count the two past ranges of the record again when
-this copy of the tree has their history.
+Toy-repository tests hold `scripts/integration_counts.py` to git, including the wave-13
+undercount failure shape; history-dependent tests skip where that history is absent.
 """
 
 from __future__ import annotations
@@ -260,6 +257,48 @@ def test_other_mentions_of_commits_are_printed_and_not_judged(toy, tmp_path):
     r = run("--base", base, "--check", str(report), repo=repo)
     assert r.returncode == 0
     assert "not judged: `2 commits`" in r.stdout
+
+
+def test_place_inserts_after_the_heading_and_the_file_then_holds(toy, tmp_path):
+    repo, base = toy
+    report = tmp_path / "report.md"
+    report.write_text("# report\n\nA report of the integration.\n")
+    r = run("--base", base, "--place", str(report), repo=repo)
+    assert r.returncode == 0, r.stderr
+    text = report.read_text()
+    assert text.startswith("# report\n\n" + ic.BEGIN + "\n")
+    assert "A report of the integration.\n" in text
+    assert run("--base", base, "--check", str(report), repo=repo).returncode == 0
+    before = report.read_bytes()
+    again = run("--base", base, "--place", str(report), repo=repo)
+    assert again.returncode == 0 and report.read_bytes() == before
+
+
+def test_place_replaces_a_block_made_before_the_last_commit(toy, tmp_path):
+    repo, base = toy
+    report = tmp_path / "report.md"
+    old_tip = git(repo, "rev-parse", "HEAD")
+    report.write_text("# report\n\n" + run("--base", base, repo=repo).stdout)
+    commit(repo, "record.json", "{}\n", "the record of the hosted run, on top")
+    r = run("--base", base, "--place", str(report), repo=repo)
+    assert r.returncode == 0, r.stderr
+    text = report.read_text()
+    assert old_tip not in text and git(repo, "rev-parse", "HEAD") in text
+    assert run("--base", base, "--check", str(report), repo=repo).returncode == 0
+
+
+def test_place_is_atomic_and_refuses_a_report_it_cannot_truthfully_repair(toy, tmp_path):
+    repo, base = toy
+    report = tmp_path / "report.md"
+    original = "# report\n\n6 commits over the base, all by one author.\n"
+    report.write_text(original)
+    r = run("--base", base, "--place", str(report), repo=repo)
+    assert r.returncode == 1 and "typed outside the block" in r.stderr
+    assert report.read_text() == original and ic.BEGIN not in original
+    for bad in ("no heading\n", "# report\n\n" + ic.END + "\n"):
+        report.write_text(bad)
+        r = run("--base", base, "--place", str(report), repo=repo)
+        assert r.returncode == 2 and report.read_text() == bad
 
 
 def test_an_attribution_line_and_a_second_author_are_counted(toy):

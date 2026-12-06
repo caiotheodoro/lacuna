@@ -72,11 +72,11 @@ TOPICS = tuple((k, p, ns.split(",")) for k, p, ns in SPEC)
 FROZEN_FILES = {"docs/PRE-REGISTRATION.md", "scripts/study5_lib.py", "scripts/study5_posthoc3.py"}
 FROZEN_PREFIXES = ("rig/", "artifacts/study5/", "artifacts/robustness/")
 EXCLUDED = {LOG: "immutable input", OUT: "self-report"}
-ENCODED = tuple(sorted(egp.COMPRESSED_SCHEMAS))
+ENCODED_SCHEMAS: tuple[str, ...] = tuple(sorted(egp.COMPRESSED_SCHEMAS))
 
 
-def encoded_envelope(text):
-    return text.lstrip().startswith("{") and any(x in text for x in ENCODED)
+def encoded_envelope(text: str) -> bool:
+    return text.lstrip().startswith("{") and any(x in text for x in ENCODED_SCHEMAS)
 
 
 def finals(root=ROOT):

@@ -1,30 +1,22 @@
 #!/usr/bin/env python3
-"""What git gives for a branch over its base, as a block a report pastes, and a check
-that holds the report to git. D263; red-holder ancestry semantics are D283's.
+"""Counts git gives for a branch over its base, as a generated report block.
 
   uv run python scripts/integration_counts.py --base REF [--tip REF] [--json]
   uv run python scripts/integration_counts.py --base REF [--tip REF] --check REPORT
+  uv run python scripts/integration_counts.py --base REF [--tip REF] --place REPORT
   uv run python scripts/integration_counts.py --record FILE [--check]
 
-The block's counts, people and attribution rows are read from git when called. `--check`
-requires exactly that block in REPORT and fails a typed count outside it in a form this
-script reads; other mentions are printed, not judged. The block also prints every typed
-red holder in the tip's ancestry: `validate_failed`, `scope=holder_only`, and whether it
-is inside `base..tip`. That outcome stays with the named holder; it is neither a verdict
-on the tip nor final-holder validity. Wording outside the block that calls the ancestry
-green, calls the first holder valid, leaves a named red holder without its outcome, or
-moves the failure to the final holder fails the report check.
-
-`--record` keeps counts of ranges named by full commit ids. Those fixed-range records do
-not keep the current red-holder annotation. A shallow clone, an unknown ref, or a base
-that is not behind the tip is refused with exit 2. The check says nothing about the host
-tip or about any truth beyond the forms read. Reads git; writes nothing but that record.
+`--check` holds REPORT to the current block and typed counts. `--place` inserts after the
+level-one heading or replaces one generated block, writing atomically only if the whole
+result passes, then rereads and checks it (red-holder ancestry semantics are D283's).
+`--record` keeps fixed commit ranges. Shallow or non-ancestral counts refuse with exit 2.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -270,6 +262,50 @@ def block(c: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def place_block(text: str, c: dict) -> str:
+    """REPORT with the current block inserted or the one generated block replaced."""
+    want = block(c)
+    starts = [m.start() for m in re.finditer(re.escape(BEGIN), text)]
+    if len(starts) > 1:
+        raise Refused(f"the report holds {len(starts)} generated blocks; repair it by hand")
+    if starts:
+        end = text.find(END, starts[0])
+        if end < 0:
+            raise Refused("the generated block has no end line; repair it by hand")
+        suffix = text[end + len(END) :]
+        if suffix.startswith("\n"):
+            suffix = suffix[1:]
+        return text[: starts[0]] + want + suffix
+    if END in text:
+        raise Refused("the report holds an end marker without a begin marker")
+    heading = re.search(r"(?m)^# [^\n]*(?:\n|$)", text)
+    if heading is None:
+        raise Refused("the report has no level-one heading to place the block after")
+    rest = text[heading.end() :].lstrip("\n")
+    return text[: heading.end()] + "\n" + want + "\n" + rest
+
+
+def write_report_block(path: Path, c: dict) -> tuple[bool, list[str], list[str]]:
+    """Atomically place a passing block; `(changed, problems, notes)`, else unwritten."""
+    old = path.read_text()
+    new = place_block(old, c)
+    problems, _ = check_report(new, c)
+    if problems:
+        return False, problems, []
+    changed = new != old
+    if changed:
+        tmp = path.with_name(f".{path.name}.integration-counts-{os.getpid()}")
+        try:
+            tmp.write_text(new)
+            os.replace(tmp, path)
+        except OSError as e:
+            raise Refused(f"could not write {path}: {e}") from e
+        finally:
+            tmp.unlink(missing_ok=True)
+    problems, notes = check_report(path.read_text(), c)
+    return changed, problems, notes
+
+
 def red_wording_problems(text: str, c: dict) -> list[str]:
     """Report wording that hides red ancestry or transfers its outcome to the tip."""
     red = c.get("red_holder_ancestry") or []
@@ -394,6 +430,12 @@ def main(argv: list[str] | None = None) -> int:
         metavar="REPORT",
         help="hold REPORT to git; with --record, compare the record and write nothing",
     )
+    ap.add_argument(
+        "--place",
+        type=Path,
+        metavar="REPORT",
+        help="atomically insert or replace REPORT's generated block, then check the file",
+    )
     ap.add_argument("--record", type=Path, help="a record of ranges named by full ids")
     ap.add_argument(
         "--range",
@@ -403,6 +445,8 @@ def main(argv: list[str] | None = None) -> int:
         help="with --record: a range to add; BASE and TIP are resolved to full ids",
     )
     a = ap.parse_args(argv)
+    if a.place is not None and (a.check is not None or a.json or a.record is not None):
+        ap.error("--place does not combine with --check, --json or --record")
     try:
         if a.record is not None:
             if a.check not in (None, True):
@@ -434,17 +478,22 @@ def main(argv: list[str] | None = None) -> int:
         if not a.base:
             ap.error("--base is needed")
         c = counts(a.repo, a.base, a.tip)
-        if a.check is None:
+        if a.check is None and a.place is None:
             print(json.dumps(c, indent=2, sort_keys=True) if a.json else block(c), end="")
             if a.json:
                 print()
             return 0
         if a.check is True:
             ap.error("--check REPORT is needed")
-        report = Path(a.check)
+        report = a.place if a.place is not None else Path(a.check)
         if not report.is_file():
             raise Refused(f"no file {report}")
-        problems, notes = check_report(report.read_text(), c)
+        if a.place is not None:
+            changed, problems, notes = write_report_block(report, c)
+            action = "was written and holds" if changed else "already holds"
+        else:
+            problems, notes = check_report(report.read_text(), c)
+            action = "holds"
     except Refused as e:
         print(f"integration-counts: REFUSED: {e}", file=sys.stderr)
         return 2
@@ -455,7 +504,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"integration-counts: FAIL: {line}", file=sys.stderr)
         return 1
     print(
-        f"integration-counts: {report} holds: {c['commits']} commits over the base at the tip "
+        f"integration-counts: {report} {action}: {c['commits']} commits over the base at the tip "
         f"{c['tip'][:12]}, and every count typed in a form read is git's"
     )
     return 0
