@@ -1,4 +1,4 @@
-"""Why each validation skip is skipped, held to a machine-readable matrix (D211, D279).
+"""Why each validation skip is skipped, held to a machine-readable matrix (D211, D282).
 
 `package` moves with optional dependency groups; `target`, `asset`, `built` and `record`
 do not. A raw passed count is therefore not a bare cross-clone comparison. The counterfactual
@@ -137,7 +137,7 @@ def test_the_probe_uses_find_spec_and_labels_skips_without_importing(monkeypatch
 
     monkeypatch.setattr(features.importlib.util, "find_spec", found)
     state = features.probe()
-    assert state["matrix_schema"] == features.SCHEMA and state["decision"] == "D279"
+    assert state["matrix_schema"] == features.SCHEMA and state["decision"] == "D282"
     assert calls == ["datasets", "huggingface_hub", "matplotlib"]
     assert state["features"]["dataset"] == {"installed": False, "missing": ["huggingface_hub"]}
     assert state["features"]["paper"] == {"installed": False, "missing": ["matplotlib"]}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Executable owner package for the tracked-tree byte limit (D279). Nothing is chosen.
+"""Executable owner package for the tracked-tree byte limit (D286). Nothing is chosen.
 
 Wave-15 evidence is in `tests/fixtures/repro/tree_size_owner_evidence.json`; the present
 checkout is measured at each invocation. `--pending PATH` prices growth that must fit.

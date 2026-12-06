@@ -892,7 +892,7 @@ def prepare_exact(
     commands = exact_commands(repo, sha, layout)
     report = {
         "schema": EXACT_SCHEMA,
-        "decision": "D279",
+        "decision": "D285",
         "dry_run": True,
         "ran_reproduction": False,
         "ref": sha,
