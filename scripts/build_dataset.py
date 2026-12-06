@@ -573,6 +573,11 @@ NOT_SHIPPED = {
         "the distilled rehearsal of the exact owner-compliant H1 carry path (D301), "
         "a process artifact that carries nothing and is not a result; in the code repository"
     ),
+    "post-holder-carry-path-rederived.json": (
+        "the wave-19 rederivation of that path at the pre-carry integration head, copied "
+        "byte for byte and machine-verified in-tree (D310), a process artifact that "
+        "carries nothing and is not a result; in the code repository"
+    ),
     "paper_versions.json": (
         "git blob ids of the paper's build sources at each paper tag (D134): a record about "
         "the release, not a result; in the code repository"

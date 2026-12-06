@@ -380,6 +380,8 @@ NOT_SHIPPED = {
     "robustness/two-list-exact-peak-audit.json",
     # The distilled H1 carry-path rehearsal (D301): process arithmetic, not a result.
     "post-holder-carry-path.json",
+    # Its wave-19 rederivation at the pre-carry integration head, verified in-tree (D310).
+    "post-holder-carry-path-rederived.json",
     # The rehearsal of a release beside that manifest (D149).
     "release/rehearsal.json",
     # A build of the dataset by file with the stamp held fixed, and its dry run (D236).
