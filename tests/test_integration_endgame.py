@@ -164,3 +164,220 @@ def test_manual_registration_is_the_runbooks_written_half():
     assert "docs/DECISIONS.md" in text
     assert "not copied" in text
     assert text.index("By hand") < text.index("evidence-commit")
+
+
+def _write_json(path: Path, body: dict) -> None:
+    path.write_text(json.dumps(body, indent=1) + "\n")
+
+
+def _predictions(out: Path, commit: str, **order_updates) -> None:
+    _write_json(
+        out / ie.HOLDER_PREDICTION,
+        {
+            "schema": "lacuna-release-holder-prevalidate/2",
+            "question": "predict",
+            "commit": commit,
+            "verdict": "nothing stale found",
+            "tests": {"pass_at_the_commit_and_fail_at_the_made_up_holder": []},
+        },
+    )
+    order = {
+        "schema": "lacuna-evidence-order/1",
+        "question": "predict",
+        "commit": commit,
+        "depth": None,
+        "verdict": "every made-up record can be placed",
+        "new": [],
+        "outside": [],
+        "registering_commands_failed": [],
+        "placements_over_tree_limit": [],
+        "flipped": {},
+    }
+    order.update(order_updates)
+    _write_json(out / ie.ORDER_PREDICTION, order)
+
+
+def test_exact_prediction_gate_passes_only_the_two_required_verdicts(tmp_path):
+    commit = "a" * 40
+    _predictions(tmp_path, commit)
+    summary = ie.check_prediction_files(tmp_path, commit)
+    assert summary["verdict"] == "pass"
+    checked = json.loads((tmp_path / "predictions.checked.json").read_text())
+    assert (
+        checked["files"][ie.HOLDER_PREDICTION]["bytes"]
+        == (tmp_path / ie.HOLDER_PREDICTION).stat().st_size
+    )
+
+    _predictions(tmp_path, commit, flipped={"tests/test_x.py::test_y": ["rig"]})
+    summary = ie.check_prediction_files(tmp_path, commit)
+    assert summary["verdict"] == "fail"
+    assert any("flipped is not empty" in p for p in summary["problems"])
+    _predictions(tmp_path, commit, depth=1)
+    summary = ie.check_prediction_files(tmp_path, commit)
+    assert any("depth is 1, not all" in p for p in summary["problems"])
+
+
+def test_exact_sweep_gate_requires_this_head_a_holder_and_no_stale_test(tmp_path):
+    head = "b" * 40
+    body = {
+        "schema": "lacuna-release-holder-prevalidate/2",
+        "question": "sweep",
+        "commit": head,
+        "is_a_holder": True,
+        "verdict": "nothing stale found",
+        "tests": {"failing": []},
+    }
+    _write_json(tmp_path / ie.SWEEPS["h1"], body)
+    assert ie.check_sweep_file(tmp_path, "h1", head) == []
+    body["verdict"] = "stale"
+    _write_json(tmp_path / ie.SWEEPS["h1"], body)
+    problems = ie.check_sweep_file(tmp_path, "h1", head)
+    assert any("verdict is 'stale'" in p for p in problems)
+
+
+def test_commands_shell_has_exact_prediction_gates_logging_and_rollback(tmp_path):
+    text = ie.commands_sh(fake_package())
+    script = tmp_path / "commands.sh"
+    script.write_text(text)
+    subprocess.run(["sh", "-n", str(script)], check=True)
+    for needle in (
+        'make release-holder-predict "PREVALIDATE_ARGS=--out=$PKG/pre-holder-prediction.json"',
+        "make evidence-order-predict "
+        '"EVIDENCE_ORDER_ARGS=--depth all --out=$PKG/evidence-order-prediction.json"',
+        'uv run python scripts/integration_endgame.py check-predictions "$PKG"',
+        'uv run python scripts/integration_endgame.py check-sweep "$PKG" h1',
+        'uv run python scripts/integration_endgame.py check-sweep "$PKG" h2',
+        "uv run python scripts/integration_endgame.py expect-stage final",
+        "rollback-c) phase_rollback c ;;",
+        "rollback-h1) phase_rollback h1 ;;",
+        "rollback-evidence) phase_rollback evidence ;;",
+        "rollback-h2) phase_rollback h2 ;;",
+        'log_base="$PKG/logs/$phase_name-$(date -u +%Y%m%dT%H%M%SZ)"',
+        "trap endgame_exit EXIT",
+    ):
+        assert needle in text
+    assert "git reset --hard" not in text  # rollback is implemented and checked in Python
+    assert "git push --force" not in text and "--force-with-lease" not in text
+
+
+def test_package_json_declares_the_exact_gates_and_rollback_contract():
+    pkg = ie.package(ROOT, "0" * 40, "hillclimb/w20/test")
+    assert pkg["machine_gates"]["pre_holder"][0] == "clean C on the prepared branch"
+    assert any(
+        "every made-up record can be placed" in x for x in pkg["machine_gates"]["pre_holder"]
+    )
+    assert pkg["rollback"]["commands"] == {
+        name: f"sh commands.sh rollback-{name}" for name in ie.ROLLBACK_TARGETS
+    }
+    assert "never force-pushes" in pkg["rollback"]["publication_rule"]
+    assert "commits.patch" in pkg["rollback"]["preservation_rule"]
+
+
+def _git(repo: Path, *args: str) -> str:
+    r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    return r.stdout.strip()
+
+
+def _toy_repo(tmp_path: Path) -> tuple[Path, str, str, Path]:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init", "-q", "-b", "integration/test")
+    _git(repo, "config", "user.name", "Endgame Test")
+    _git(repo, "config", "user.email", "endgame@example.invalid")
+    (repo / "docs").mkdir()
+    (repo / "docs/REPRODUCE.md").write_text("base\n")
+    (repo / "docs/CI-RUNS.md").write_text("base\n")
+    (repo / "README.md").write_text("base\n")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-q", "-m", "c")
+    c = _git(repo, "rev-parse", "HEAD")
+    out = tmp_path / "package"
+    ie.write_package(repo, out, c, "integration/test")
+    records = repo / "artifacts/release"
+    records.mkdir(parents=True)
+    (records / "manifest.json").write_text('{"toy": "manifest"}\n')
+    (records / "rehearsal.json").write_text('{"toy": "rehearsal"}\n')
+    _git(repo, "add", "artifacts/release/manifest.json", "artifacts/release/rehearsal.json")
+    _git(repo, "commit", "-q", "-m", "h1")
+    h1 = _git(repo, "rev-parse", "HEAD")
+    (out / "h1").write_text(h1 + "\n")
+    return repo, c, h1, out
+
+
+def test_rollback_preserves_and_removes_only_local_endgame_work(tmp_path, monkeypatch):
+    repo, c, h1, out = _toy_repo(tmp_path)
+    committed = repo / "tests/fixtures/repro/rig_smoke_committed.json"
+    committed.parent.mkdir(parents=True)
+    committed.write_text('{"toy": "committed"}\n')
+    _git(repo, "add", "tests/fixtures/repro/rig_smoke_committed.json")
+    _git(repo, "commit", "-q", "-m", "evidence")
+    evidence = _git(repo, "rev-parse", "HEAD")
+    (out / "evidence").write_text(evidence + "\n")
+    (repo / "docs/CI-RUNS.md").write_text("manual registration edit\n")
+    record = repo / "tests/fixtures/repro/rig_smoke_toy.json"
+    record.parent.mkdir(parents=True, exist_ok=True)
+    record.write_text('{"toy": true}\n')
+    monkeypatch.setattr(ie, "remote_branch_tip", lambda *args: None)
+    ie.verify_rollback_target(repo, out, "evidence", evidence, c)
+
+    rollback = ie.rollback_package(repo, out, "h1")
+
+    assert _git(repo, "rev-parse", "HEAD") == h1
+    assert _git(repo, "status", "--porcelain") == ""
+    assert rollback["target"] == h1 and rollback["head_before"] == evidence
+    keep = (
+        Path(rollback["rollback_dir"])
+        if "rollback_dir" in rollback
+        else next((out / "rollback").iterdir())
+    )
+    assert (keep / "commits.patch").read_bytes()
+    assert json.loads((keep / "rollback.json").read_text())["untracked"][0]["path"].endswith(
+        "rig_smoke_toy.json"
+    )
+    assert (keep / "untracked/tests/fixtures/repro/rig_smoke_toy.json").is_file()
+    assert not record.exists()
+    assert not (out / "evidence").exists()
+
+
+def test_rollback_targets_are_roles_not_bare_hashes(tmp_path):
+    repo, c, h1, out = _toy_repo(tmp_path)
+    record = repo / "tests/fixtures/repro/rig_smoke_committed.json"
+    record.parent.mkdir(parents=True)
+    record.write_text('{"toy": "committed"}\n')
+    _git(repo, "add", "tests/fixtures/repro/rig_smoke_committed.json")
+    _git(repo, "commit", "-q", "-m", "evidence")
+    evidence = _git(repo, "rev-parse", "HEAD")
+    (out / "evidence").write_text(evidence + "\n")
+    for name in ("manifest.json", "rehearsal.json"):
+        path = repo / "artifacts/release" / name
+        path.write_text(path.read_text() + "again\n")
+    _git(repo, "add", "artifacts/release/manifest.json", "artifacts/release/rehearsal.json")
+    _git(repo, "commit", "-q", "-m", "h2")
+    h2 = _git(repo, "rev-parse", "HEAD")
+
+    ie.verify_rollback_target(repo, out, "h1", h1, c)
+    ie.verify_rollback_target(repo, out, "evidence", evidence, c)
+    ie.verify_rollback_target(repo, out, "h2", h2, c)
+    with pytest.raises(SystemExit, match="not H2"):
+        ie.verify_rollback_target(repo, out, "h2", evidence, c)
+
+
+def test_rollback_refuses_unpublished_guesswork_and_unrelated_work(tmp_path, monkeypatch):
+    repo, _c, h1, out = _toy_repo(tmp_path)
+    (repo / "README.md").write_text("moved\n")
+    _git(repo, "add", "README.md")
+    _git(repo, "commit", "-q", "-m", "after h1")
+    head = _git(repo, "rev-parse", "HEAD")
+    monkeypatch.setattr(ie, "remote_branch_tip", lambda *args: head)
+    with pytest.raises(SystemExit, match="remote branch tip"):
+        ie.rollback_package(repo, out, "h1")
+    assert _git(repo, "rev-parse", "HEAD") == head
+
+    monkeypatch.setattr(ie, "remote_branch_tip", lambda *args: None)
+    (repo / "src").mkdir()
+    (repo / "src/unrelated.py").write_text("not evidence\n")
+    with pytest.raises(SystemExit, match="outside the release/evidence"):
+        ie.rollback_package(repo, out, "h1")
+    assert _git(repo, "rev-parse", "HEAD") == head
+    assert (repo / "src/unrelated.py").is_file()

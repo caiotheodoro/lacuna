@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ruff: noqa: E501
-"""Write the exact wave-19 integration endgame package outside the tracked tree.
+"""Write the exact integration endgame package outside the tracked tree.
 
   uv run python scripts/integration_endgame.py write OUT --base BASE --branch BRANCH
   uv run python scripts/integration_endgame.py check OUT
@@ -8,9 +8,12 @@
 
 The package is preparation, not evidence: it writes `package.json`, an executable
 `commands.sh`, and nothing in the working copy. The shell is phase-wise because the
-evidence order has a manual registration half. It pushes only the branch named at
-preparation, never a tag or notes ref, and has no publish, pull-request or arXiv step.
-D304.
+evidence order has a manual registration half. Its pre-holder predictions and holder
+sweeps are stored files with exact verdict gates, each phase is logged, and
+`rollback-c|h1|evidence|h2` preserves the abandoned line outside the tree before a
+local reset. Rollback refuses whenever the remote tip is not absent, the target, or
+behind it. The package pushes only the branch named at preparation, never a tag or
+notes ref, and has no publish, pull-request or arXiv step. D304 and D310.
 """
 
 from __future__ import annotations
@@ -20,9 +23,11 @@ import hashlib
 import json
 import re
 import shlex
+import shutil
 import stat
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,12 +35,18 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import hygiene  # noqa: E402
 
-SCHEMA = "lacuna-integration-endgame/1"
-DECISION = "D304"
+SCHEMA = "lacuna-integration-endgame/2"
+DECISION = "D304, D310"
 RED_RUN = "47625707075"
 RED_COMMIT = "b7008e964d5265bfee5d5ed468843b7c0ada1919"
 BRANCH_RX = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]*[A-Za-z0-9]")
 HEX40 = re.compile(r"[0-9a-f]{40}\Z")
+HOLDER_PREDICTION = "pre-holder-prediction.json"
+ORDER_PREDICTION = "evidence-order-prediction.json"
+SWEEPS = {"h1": "h1-sweep.json", "h2": "h2-sweep.json"}
+ROLLBACK_SCHEMA = "lacuna-integration-endgame-rollback/1"
+STATE_ORDER = ("h1", "evidence", "h2", "observation", "counts-block")
+ROLLBACK_TARGETS = ("c", "h1", "evidence", "h2")
 
 REPAIR_TESTS = (
     "tests/test_decisions_cited.py",
@@ -76,8 +87,9 @@ PHASES: tuple[dict, ...] = (
         "acts": "At C, predict holder/evidence placement before spending the holder hour.",
         "commands": (
             "make release-holder-preflight",
-            "make release-holder-predict",
-            "make evidence-order-predict",
+            "make release-holder-predict with an outside-tree record",
+            "make evidence-order-predict --depth all with an outside-tree record",
+            "check-predictions requires both exact pass verdicts at C",
         ),
     },
     {
@@ -91,7 +103,8 @@ PHASES: tuple[dict, ...] = (
         "acts": "Validate H1 before evidence is attributed to it.",
         "commands": (
             "make release-holder-verify",
-            "make release-holder-sweep",
+            "make release-holder-sweep with an outside-tree record",
+            "check-sweep h1 requires an exact pass at HEAD",
             "make validate",
         ),
         "needs_state": "h1",
@@ -126,6 +139,7 @@ PHASES: tuple[dict, ...] = (
             "make evidence-order-closure",
             "make release-evidence-register REGISTER_ARGS=--check",
             "make release-evidence-commit",
+            "expect-stage evidence",
         ),
         "needs_state": "h1",
         "writes_state": "evidence",
@@ -141,8 +155,10 @@ PHASES: tuple[dict, ...] = (
         "id": "validate-holder-2",
         "acts": "Validate H2 and the evidence walk before anything is pushed.",
         "commands": (
+            "expect-stage final",
             "make release-holder-verify",
-            "make release-holder-sweep",
+            "make release-holder-sweep with an outside-tree record",
+            "check-sweep h2 requires an exact pass at HEAD",
             "make validate",
             "make release-evidence-status",
             "make release-evidence-plan",
@@ -265,13 +281,349 @@ def validate_inputs(base: str, branch: str) -> None:
         raise SystemExit("integration-endgame: unsafe branch name")
 
 
+def _read_json(path: Path) -> dict:
+    try:
+        body = json.loads(path.read_text())
+    except (OSError, ValueError) as e:
+        raise SystemExit(f"integration-endgame: {path} cannot be read: {e}") from e
+    if not isinstance(body, dict):
+        raise SystemExit(f"integration-endgame: {path} is not a JSON object")
+    return body
+
+
+def _sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def check_prediction_files(out: Path, expected_commit: str) -> dict:
+    """Hold the two stored predictions to the exact gates the endgame needs."""
+    problems = []
+    holder = _read_json(out / HOLDER_PREDICTION)
+    order = _read_json(out / ORDER_PREDICTION)
+    if holder.get("schema") != "lacuna-release-holder-prevalidate/2":
+        problems.append(f"{HOLDER_PREDICTION}: not a holder prediction")
+    if holder.get("question") != "predict" or holder.get("commit") != expected_commit:
+        problems.append(f"{HOLDER_PREDICTION}: not a prediction of C")
+    if holder.get("verdict") != "nothing stale found":
+        problems.append(f"{HOLDER_PREDICTION}: verdict is {holder.get('verdict')!r}")
+    tests = holder.get("tests")
+    key = "pass_at_the_commit_and_fail_at_the_made_up_holder"
+    if not isinstance(tests, dict) or not isinstance(tests.get(key), list):
+        problems.append(f"{HOLDER_PREDICTION}: tests.{key} is missing or not a list")
+    elif tests[key]:
+        problems.append(f"{HOLDER_PREDICTION}: {len(tests[key])} test(s) flip at every holder")
+    if order.get("schema") != "lacuna-evidence-order/1":
+        problems.append(f"{ORDER_PREDICTION}: not an evidence-order prediction")
+    if order.get("question") != "predict" or order.get("commit") != expected_commit:
+        problems.append(f"{ORDER_PREDICTION}: not a prediction of C")
+    if order.get("verdict") != "every made-up record can be placed":
+        problems.append(f"{ORDER_PREDICTION}: verdict is {order.get('verdict')!r}")
+    if order.get("depth") is not None:
+        problems.append(f"{ORDER_PREDICTION}: depth is {order.get('depth')!r}, not all")
+    for key in ("new", "outside", "registering_commands_failed", "placements_over_tree_limit"):
+        if not isinstance(order.get(key), list):
+            problems.append(f"{ORDER_PREDICTION}: {key} is missing or not a list")
+        elif order[key]:
+            problems.append(f"{ORDER_PREDICTION}: {key} is not empty")
+    if not isinstance(order.get("flipped"), dict):
+        problems.append(f"{ORDER_PREDICTION}: flipped is missing or not an object")
+    elif order["flipped"]:
+        problems.append(f"{ORDER_PREDICTION}: flipped is not empty: {sorted(order['flipped'])}")
+    summary = {
+        "schema": "lacuna-integration-endgame-predictions/1",
+        "commit": expected_commit,
+        "files": {},
+        "verdict": "pass" if not problems else "fail",
+        "problems": problems,
+    }
+    for name in (HOLDER_PREDICTION, ORDER_PREDICTION):
+        data = (out / name).read_bytes()
+        summary["files"][name] = {"sha256": _sha256_bytes(data), "bytes": len(data)}
+    (out / "predictions.checked.json").write_text(json.dumps(summary, indent=1) + "\n")
+    return summary
+
+
+def check_sweep_file(out: Path, state: str, head: str) -> list[str]:
+    """Why the stored sweep of h1/h2 is not an exact pass at that holder."""
+    if state not in SWEEPS:
+        raise SystemExit("integration-endgame: sweep state must be h1 or h2")
+    path = out / SWEEPS[state]
+    body = _read_json(path)
+    problems = []
+    if body.get("schema") != "lacuna-release-holder-prevalidate/2":
+        problems.append("not a holder-prevalidate record")
+    if body.get("question") != "sweep":
+        problems.append(f"question is {body.get('question')!r}, not sweep")
+    if body.get("commit") != head:
+        problems.append(f"commit is {str(body.get('commit'))[:12]}, not HEAD {head[:12]}")
+    if body.get("is_a_holder") is not True:
+        problems.append("the swept commit is not a holder")
+    if body.get("verdict") != "nothing stale found":
+        problems.append(f"verdict is {body.get('verdict')!r}")
+    tests = body.get("tests")
+    if not isinstance(tests, dict) or not isinstance(tests.get("failing"), list):
+        problems.append("tests.failing is missing or not a list")
+    elif tests["failing"]:
+        problems.append(f"{len(tests['failing'])} test(s) fail at the holder")
+    return [f"{SWEEPS[state]}: {p}" for p in problems]
+
+
+def expect_stage(want: str, repo: Path = ROOT) -> int:
+    """Machine-check the release-evidence stage instead of trusting a printed plan."""
+    import release_evidence as rel
+
+    got = rel.stage(repo)["stage"]
+    print(f"integration-endgame: release-evidence stage is {got}; required {want}")
+    return 0 if got == want else 1
+
+
+# Rollback ------------------------------------------------------------------------------
+
+
+def porcelain(repo: Path) -> list[dict]:
+    """Changed and untracked paths, parsed from git's NUL status format."""
+    r = subprocess.run(
+        ["git", "-C", str(repo), "status", "--porcelain=v1", "-z", "--untracked-files=all"],
+        capture_output=True,
+    )
+    if r.returncode:
+        raise SystemExit(r.stderr.decode(errors="replace") or "git status failed")
+    out, fields = [], iter(r.stdout.split(b"\0"))
+    for raw in fields:
+        if not raw:
+            continue
+        text = raw.decode("utf-8", "surrogateescape")
+        code, path = text[:2], text[3:]
+        if code[0] in "RC":
+            next(fields, None)
+        out.append({"path": path, "code": code, "untracked": code == "??"})
+    return out
+
+
+def rollback_path_allowed(path: str) -> bool:
+    """True only for paths the endgame itself may have made dirty."""
+    import release_evidence as rel
+    import release_manifest as rm
+
+    return (
+        path in rm.RECORD_PATHS
+        or path.startswith(rm.OBSERVATIONS_DIR + "/")
+        or rel.path_class(path) is not None
+    )
+
+
+def remote_branch_tip(repo: Path, branch: str) -> str | None:
+    """The remote tip, failing closed when it cannot be read: rollback never guesses."""
+    r = subprocess.run(
+        ["git", "-C", str(repo), "ls-remote", "origin", f"refs/heads/{branch}"],
+        capture_output=True,
+        text=True,
+    )
+    if r.returncode:
+        raise SystemExit(
+            "integration-endgame: rollback cannot read the remote branch tip, so it does not "
+            f"guess what is published: {r.stderr.strip()}"
+        )
+    first = r.stdout.splitlines()[0].split()[0] if r.stdout.splitlines() else ""
+    return first or None
+
+
+def _ancestor(repo: Path, old: str, new: str) -> bool:
+    return (
+        subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", old, new]).returncode
+        == 0
+    )
+
+
+def _write_git_output(repo: Path, path: Path, *args: str) -> dict:
+    r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True)
+    if r.returncode:
+        raise SystemExit(r.stderr.decode(errors="replace") or f"git {' '.join(args)} failed")
+    path.write_bytes(r.stdout)
+    return {"sha256": _sha256_bytes(r.stdout), "bytes": len(r.stdout)}
+
+
+def _state_commit(out: Path, name: str) -> str:
+    try:
+        commit = (out / name).read_text().strip()
+    except OSError as e:
+        raise SystemExit(f"integration-endgame: state {name} is missing: {e}") from e
+    if not HEX40.fullmatch(commit):
+        raise SystemExit(f"integration-endgame: state {name} is not a full commit id")
+    return commit
+
+
+def verify_rollback_target(repo: Path, out: Path, name: str, target: str, c: str) -> None:
+    """Refuse to treat a bare hash in a state file as the role the endgame means."""
+    import release_evidence as rel
+    import release_holder as rh
+
+    try:
+        if name == "h1" and (target == c or rh.release_commit(repo, target) != c):
+            raise SystemExit(f"integration-endgame: {target[:12]} is not H1, a holder of C")
+        if name == "evidence":
+            h1 = _state_commit(out, "h1")
+            if not rel.evidence_only(repo, target) or rh.parents(repo, target) != [h1]:
+                raise SystemExit(
+                    f"integration-endgame: {target[:12]} is not E, records alone on H1"
+                )
+        if name == "h2":
+            evidence = _state_commit(out, "evidence")
+            if target == evidence or rh.release_commit(repo, target) != evidence:
+                raise SystemExit(f"integration-endgame: {target[:12]} is not H2, a holder of E")
+    except (rel.EvidenceError, rh.HolderError) as e:
+        raise SystemExit(f"integration-endgame: rollback target cannot be read: {e}") from e
+
+
+def rollback_package(repo: Path, out: Path, name: str) -> dict:
+    """Reset the local line to a pre-push endgame state after preserving it outside git.
+
+    The remote rule is deliberately stricter than git's: the remote tip must be absent,
+    the target, or behind the target. Anything else means the line being abandoned may
+    be public, and rollback refuses rather than rewriting or inventing a forward fix.
+    """
+    if name not in ROLLBACK_TARGETS:
+        raise SystemExit(f"integration-endgame: rollback target must be one of {ROLLBACK_TARGETS}")
+    pkg, problems = read_package(out)
+    if problems:
+        raise SystemExit("integration-endgame: package does not check: " + "; ".join(problems))
+    branch = pkg["source"]["branch"]
+    now_branch = _git(repo, "symbolic-ref", "--quiet", "--short", "HEAD")
+    if now_branch != branch:
+        raise SystemExit(f"integration-endgame: HEAD is on {now_branch}, not {branch}")
+    c = pkg["source"]["commit"]
+    target = c if name == "c" else _state_commit(out, name)
+    verify_rollback_target(repo, out, name, target, c)
+    before = _git(repo, "rev-parse", "HEAD")
+    if not _ancestor(repo, target, before):
+        raise SystemExit(
+            f"integration-endgame: rollback target {target[:12]} is not an ancestor of HEAD"
+        )
+    remote = remote_branch_tip(repo, branch)
+    if remote and remote != target and not _ancestor(repo, remote, target):
+        raise SystemExit(
+            "integration-endgame: rollback refused: the remote branch tip is neither the "
+            "target nor behind it, so abandoning local commits could rewrite published work. "
+            "No force push or remote deletion is part of this package."
+        )
+    dirty = porcelain(repo)
+    bad = [x["path"] for x in dirty if not rollback_path_allowed(x["path"])]
+    if bad:
+        raise SystemExit(
+            "integration-endgame: rollback refused: paths outside the release/evidence "
+            f"surfaces would be lost: {', '.join(sorted(bad)[:10])}"
+        )
+    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    keep = out / "rollback" / f"{stamp}-{name}"
+    n = 1
+    while keep.exists():
+        n += 1
+        keep = out / "rollback" / f"{stamp}-{name}-{n}"
+    (keep / "untracked").mkdir(parents=True)
+    record = {
+        "schema": ROLLBACK_SCHEMA,
+        "package_schema": SCHEMA,
+        "rollback_dir": str(keep),
+        "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "branch": branch,
+        "target_name": name,
+        "target": target,
+        "head_before": before,
+        "remote_tip_before": remote,
+        "dirty": dirty,
+        "preserved": {},
+        "untracked": [],
+    }
+    record["preserved"]["status.z"] = _write_git_output(
+        repo,
+        keep / "status.z",
+        "status",
+        "--porcelain=v1",
+        "-z",
+        "--untracked-files=all",
+    )
+    record["preserved"]["commits.patch"] = _write_git_output(
+        repo, keep / "commits.patch", "format-patch", "--binary", "--stdout", f"{target}..{before}"
+    )
+    record["preserved"]["staged.diff"] = _write_git_output(
+        repo, keep / "staged.diff", "diff", "--cached", "--binary"
+    )
+    record["preserved"]["worktree.diff"] = _write_git_output(
+        repo, keep / "worktree.diff", "diff", "--binary"
+    )
+    for item in dirty:
+        if not item["untracked"]:
+            continue
+        src, dst = repo / item["path"], keep / "untracked" / item["path"]
+        if src.is_file():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
+            data = src.read_bytes()
+            record["untracked"].append(
+                {"path": item["path"], "sha256": _sha256_bytes(data), "bytes": len(data)}
+            )
+    (keep / "rollback-planned.json").write_text(json.dumps(record, indent=1) + "\n")
+    for item in dirty:
+        if item["untracked"]:
+            (repo / item["path"]).unlink(missing_ok=True)
+    _git(repo, "reset", "--hard", target)
+    after_dirty = porcelain(repo)
+    if after_dirty:
+        raise SystemExit(
+            "integration-endgame: rollback reset but the copy is not clean; preserved state is "
+            f"in {keep}: {after_dirty[:5]}"
+        )
+    order = list(STATE_ORDER)
+    drop = order if name == "c" else order[order.index(name) + 1 :]
+    for state in drop:
+        (out / state).unlink(missing_ok=True)
+    record["head_after"] = _git(repo, "rev-parse", "HEAD")
+    record["states_removed"] = drop
+    record["reversal"] = (
+        "The abandoned commits remain as git objects. Before any further reset, "
+        f"`git reset --hard {before}` restores the local committed line; the two diff files "
+        "and untracked/ restore uncommitted evidence work. Never use this to rewrite a "
+        "published branch."
+    )
+    (keep / "rollback.json").write_text(json.dumps(record, indent=1) + "\n")
+    print(f"integration-endgame: rolled back {before[:12]} to {target[:12]} ({name})")
+    print(f"integration-endgame: preserved the abandoned state in {keep}")
+    return record
+
+
 def package(root: Path, base: str, branch: str) -> dict:
     validate_inputs(base, branch)
     visible, limit, headroom = check_cap(root)
     return {
         "schema": SCHEMA,
         "decision": DECISION,
-        "purpose": "Execute wave-19 integration from repaired content through H1, evidence, H2, push, hosted observation and post-holder evidence without spending a byte of the tracked tree on the package.",
+        "purpose": "Execute integration content C through H1, validation, evidence, E, H2, validation, push and hosted observation without spending a byte of the tracked tree on the package.",
+        "machine_gates": {
+            "pre_holder": (
+                "clean C on the prepared branch",
+                "tree-cap headroom nonnegative",
+                "make release-holder-preflight exits 0",
+                f"{HOLDER_PREDICTION} is of C with verdict 'nothing stale found'",
+                f"{ORDER_PREDICTION} is of C with verdict 'every made-up record can be placed'",
+            ),
+            "holders": (
+                "each sweep is written outside the tree, names HEAD, is_a_holder true and verdict 'nothing stale found'",
+                "make release-holder-verify, make validate and the evidence-order stage check pass before evidence or push",
+            ),
+        },
+        "rollback": {
+            "schema": ROLLBACK_SCHEMA,
+            "commands": {name: f"sh commands.sh rollback-{name}" for name in ROLLBACK_TARGETS},
+            "targets": {
+                "c": "before H1 validation, evidence runs or a failed H1 build",
+                "h1": "before evidence registration or after a failed evidence commit",
+                "evidence": "after a failed H2 build or validation",
+                "h2": "after a failed local observation commit",
+            },
+            "publication_rule": "rollback runs only when the remote tip is absent, the target, or behind the target; otherwise it refuses and never force-pushes",
+            "point_of_no_return": "a successful H2 push closes rollback to evidence or earlier; a successful observation push closes rollback to H2 or earlier",
+            "preservation_rule": "before reset it writes commits.patch, staged/worktree diffs, status bytes and copies of allowed untracked evidence files under rollback/",
+        },
         "source": {
             "commit": _git(root, "rev-parse", "HEAD"),
             "base": base,
@@ -352,10 +704,13 @@ cap() {{
   uv run python scripts/integration_endgame.py check-cap
 }}
 remote_tip() {{
-  git ls-remote origin "refs/heads/$BRANCH" | awk 'NR==1 {{print $1}}'
+  remote_out=$(git ls-remote origin "refs/heads/$BRANCH") || {{
+    echo "endgame: the remote tip of $BRANCH cannot be read" >&2; exit 2
+  }}
+  printf '%s\n' "$remote_out" | awk 'NR==1 {{print $1}}'
 }}
 push_tip() {{
-  before=$(remote_tip || true)
+  before=$(remote_tip)
   if [ -n "$before" ] && ! git merge-base --is-ancestor "$before" HEAD; then
     echo "endgame: remote $BRANCH is not behind HEAD; refusing a non-fast-forward" >&2; exit 2
   fi
@@ -387,9 +742,12 @@ phase_repair_gates() {{
 }}
 phase_pre_holder_prediction() {{
   need_head "$C"; need_clean; cap
+  test "$(git symbolic-ref --quiet --short HEAD)" = "$BRANCH" || {{ echo "endgame: C is not on $BRANCH" >&2; exit 2; }}
+  uv run python scripts/integration_endgame.py expect-stage content
   make release-holder-preflight
-  make release-holder-predict
-  make evidence-order-predict
+  make release-holder-predict "PREVALIDATE_ARGS=--out=$PKG/{HOLDER_PREDICTION}"
+  make evidence-order-predict "EVIDENCE_ORDER_ARGS=--depth all --out=$PKG/{ORDER_PREDICTION}"
+  uv run python scripts/integration_endgame.py check-predictions "$PKG"
 }}
 phase_holder_1() {{
   need_head "$C"; need_clean; cap
@@ -399,7 +757,8 @@ phase_holder_1() {{
 phase_validate_holder_1() {{
   state_head h1; need_clean; cap
   make release-holder-verify
-  make release-holder-sweep
+  make release-holder-sweep "PREVALIDATE_ARGS=--out=$PKG/{SWEEPS["h1"]}"
+  uv run python scripts/integration_endgame.py check-sweep "$PKG" h1
   make validate
 }}
 phase_evidence_runs() {{
@@ -422,6 +781,7 @@ phase_evidence_commit() {{
   make release-evidence-register REGISTER_ARGS=--check
   make release-evidence-commit
   write_state evidence
+  uv run python scripts/integration_endgame.py expect-stage evidence
 }}
 phase_holder_2() {{
   state_head evidence; need_clean; cap
@@ -430,8 +790,10 @@ phase_holder_2() {{
 }}
 phase_validate_holder_2() {{
   state_head h2; need_clean; cap
+  uv run python scripts/integration_endgame.py expect-stage final
   make release-holder-verify
-  make release-holder-sweep
+  make release-holder-sweep "PREVALIDATE_ARGS=--out=$PKG/{SWEEPS["h2"]}"
+  uv run python scripts/integration_endgame.py check-sweep "$PKG" h2
   make validate
   make release-evidence-status
   make release-evidence-plan
@@ -447,6 +809,7 @@ phase_observe_holder_2() {{
   test -n "${{RUN:-}}" || {{ echo "endgame: RUN=<completed hosted run id> is needed" >&2; exit 2; }}
   make post-holder-record RUN="$RUN"
   write_state observation
+  uv run python scripts/integration_endgame.py expect-stage final
   make post-holder-check
   make release-evidence-status
 }}
@@ -497,6 +860,51 @@ phase_integration_report_check() {{
   echo "endgame: report machine-count gate and red-run account tokens present ({red_account})"
 }}
 
+rollback_for() {{
+  case "$1" in
+    repair-gates|pre-holder-prediction|holder-1|validate-holder-1|evidence-runs) echo c ;;
+    collect|manual-register|evidence-commit) echo h1 ;;
+    holder-2|validate-holder-2|push-holder-2) echo evidence ;;
+    observe-holder-2|push-observation) echo h2 ;;
+    *) echo none ;;
+  esac
+}}
+endgame_exit() {{
+  rc=$?
+  if [ "$rc" -ne 0 ] && [ -n "${{ENDGAME_PHASE:-}}" ]; then
+    target=$(rollback_for "$ENDGAME_PHASE")
+    if [ "$target" != none ]; then
+      echo "endgame: phase $ENDGAME_PHASE failed with exit $rc" >&2
+      echo "endgame: exact local rollback, after inspection: sh $PKG/commands.sh rollback-$target" >&2
+      echo "endgame: rollback refuses a published tip and preserves what it abandons" >&2
+    fi
+  fi
+}}
+trap endgame_exit EXIT
+phase_rollback() {{
+  uv run python scripts/integration_endgame.py rollback "$PKG" "$1"
+}}
+
+if [ "${{ENDGAME_LOGGED:-0}}" != 1 ]; then
+  mkdir -p "$PKG/logs"
+  phase_name=$(printf '%s' "${{1:-usage}}" | tr -c 'A-Za-z0-9._-' '_')
+  log_base="$PKG/logs/$phase_name-$(date -u +%Y%m%dT%H%M%SZ)"
+  phase_log="$log_base.log"
+  log_n=1
+  while [ -e "$phase_log" ]; do
+    log_n=$((log_n + 1))
+    phase_log="$log_base-$log_n.log"
+  done
+  set +e
+  ENDGAME_LOGGED=1 sh "$PKG/commands.sh" "$@" > "$phase_log.tmp" 2>&1
+  rc=$?
+  set -e
+  cat "$phase_log.tmp"
+  mv "$phase_log.tmp" "$phase_log"
+  exit "$rc"
+fi
+ENDGAME_PHASE=${{1:-}}
+
 case "${{1:-}}" in
   repair-gates) phase_repair_gates ;;
   pre-holder-prediction) phase_pre_holder_prediction ;;
@@ -516,6 +924,10 @@ case "${{1:-}}" in
   final-evidence-audit) phase_final_evidence_audit ;;
   integration-counts-block) phase_integration_counts_block ;;
   integration-report-check) phase_integration_report_check ;;
+  rollback-c) phase_rollback c ;;
+  rollback-h1) phase_rollback h1 ;;
+  rollback-evidence) phase_rollback evidence ;;
+  rollback-h2) phase_rollback h2 ;;
   *) echo "usage: sh commands.sh <phase>; phases are in package.json" >&2; exit 2 ;;
 esac
 mark "$1"
@@ -538,6 +950,10 @@ def write_package(root: Path, out: Path, base: str, branch: str) -> dict:
         raise SystemExit(f"integration-endgame: {cap_text(root)}")
     pkg = package(root, base, branch)
     out = out.resolve()
+    if any(x.isspace() for x in str(out)):
+        raise SystemExit(
+            "integration-endgame: OUT must not contain whitespace: make-variable gates use it exactly"
+        )
     root_resolved = root.resolve()
     git_dir = root_resolved / ".git"
     if inside(out, root_resolved) and not (git_dir.is_dir() and inside(out, git_dir.resolve())):
@@ -581,6 +997,16 @@ def read_package(out: Path) -> tuple[dict, list[str]]:
     ids = [p.get("id") for p in pkg.get("phases", [])]
     if ids != [p["id"] for p in PHASES]:
         problems.append("the phase order is not the script's")
+    rollback = pkg.get("rollback") or {}
+    want_commands = {name: f"sh commands.sh rollback-{name}" for name in ROLLBACK_TARGETS}
+    if rollback.get("schema") != ROLLBACK_SCHEMA or rollback.get("commands") != want_commands:
+        problems.append("the rollback commands are not the script's exact four targets")
+    for key in ("publication_rule", "point_of_no_return", "preservation_rule"):
+        if key not in rollback:
+            problems.append(f"the rollback {key.replace('_', ' ')} is missing")
+    gates = pkg.get("machine_gates") or {}
+    if "pre_holder" not in gates or "holders" not in gates:
+        problems.append("the exact pre-holder or holder gates are missing")
     return pkg, problems
 
 
@@ -594,6 +1020,16 @@ def main(argv: list[str] | None = None) -> int:
     c = sub.add_parser("check", help="check a written package; runs nothing")
     c.add_argument("out", type=Path)
     sub.add_parser("check-cap", help="exit 1 if the visible tracked tree is over the byte cap")
+    cp = sub.add_parser("check-predictions", help="check the two stored pre-holder predictions")
+    cp.add_argument("out", type=Path)
+    cs = sub.add_parser("check-sweep", help="check a stored sweep against HEAD")
+    cs.add_argument("out", type=Path)
+    cs.add_argument("state", choices=tuple(SWEEPS))
+    es = sub.add_parser("expect-stage", help="exit 1 unless release-evidence stage is this one")
+    es.add_argument("stage", choices=("content", "runs", "collected", "evidence", "final"))
+    rb = sub.add_parser("rollback", help="preserve and reset to a pre-push endgame state")
+    rb.add_argument("out", type=Path)
+    rb.add_argument("target", choices=ROLLBACK_TARGETS)
     args = ap.parse_args(argv)
     if args.what == "check-cap":
         visible, limit, headroom = check_cap(ROOT)
@@ -605,6 +1041,28 @@ def main(argv: list[str] | None = None) -> int:
             f"wrote {args.out}: {len(pkg['phases'])} phases; "
             f"source {pkg['source']['commit'][:12]}; {cap_text(ROOT)}"
         )
+        return 0
+    if args.what == "check-predictions":
+        pkg, problems = read_package(args.out)
+        if problems:
+            for p in problems:
+                print(p)
+            return 2
+        summary = check_prediction_files(args.out, pkg["source"]["commit"])
+        for p in summary["problems"]:
+            print(p)
+        print(f"integration-endgame predictions: {summary['verdict']}")
+        return 0 if summary["verdict"] == "pass" else 1
+    if args.what == "check-sweep":
+        problems = check_sweep_file(args.out, args.state, _git(ROOT, "rev-parse", "HEAD"))
+        for p in problems:
+            print(p)
+        print("integration-endgame sweep: " + ("FAIL" if problems else "pass"))
+        return 1 if problems else 0
+    if args.what == "expect-stage":
+        return expect_stage(args.stage, ROOT)
+    if args.what == "rollback":
+        rollback_package(ROOT, args.out, args.target)
         return 0
     _, problems = read_package(args.out)
     for p in problems:
