@@ -10,7 +10,6 @@ and fails on a number the log does not hold.
 
 from __future__ import annotations
 
-import json
 import re
 import sys
 from pathlib import Path
@@ -20,6 +19,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import decision_reference_audit as dra  # noqa: E402
+import evidence_growth_policy as egp  # noqa: E402
 
 LOG = ROOT / "docs" / "DECISIONS.md"
 FOLDERS = ("docs", "scripts", "src", "tests", "paper", "rig", ".github")
@@ -66,7 +66,9 @@ def test_every_entry_of_the_log_has_its_own_number():
 
 def test_wave16_reference_audit_is_current_and_clean():
     report = dra.scan(ROOT)
-    assert report == json.loads((ROOT / dra.OUT).read_text())
+    stored = (ROOT / dra.OUT).read_text()
+    assert report == egp.load_compressed_json(stored, dra.OUT)
+    assert stored == dra.stored(report)
     assert report["bad"] == 0
     rows = {(r[0], r[2], r[3]) for r in report["reference_rows"]}
 

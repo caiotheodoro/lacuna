@@ -632,7 +632,7 @@ def made_up_profile(tree: Path, commit: str) -> dict[str, str]:
         raise OrderError(
             "the made-up timing contradicts itself, so nothing is predicted: " + "; ".join(why)
         )
-    return {PROFILE: json.dumps(body, indent=2) + "\n"}
+    return {PROFILE: profiler.record_json(body)}
 
 
 def second_attempt(body: dict) -> dict:

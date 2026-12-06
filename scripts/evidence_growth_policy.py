@@ -527,6 +527,27 @@ def compact_json_bytes(obj: object) -> bytes:
     return (json.dumps(obj, separators=(",", ":")) + "\n").encode()
 
 
+def dataset_profile_writer_bytes(obj: object, root: Path = ROOT) -> tuple[bytes, str]:
+    """The byte form the writer named by a dataset-profile record would use.
+
+    Records made before D295 were written with one-space indentation and some were
+    compacted afterwards. From D295 the writer itself emits compact JSON. A record that
+    binds the current writer's hash in `inputs` is therefore read against compact bytes;
+    any other record is read against the legacy form. This is representation provenance,
+    never a judgement of the measurement in the object.
+    """
+    legacy = writer_indent1_bytes(obj)
+    writer = "scripts/dataset_tests_profile.py"
+    inputs = obj.get("inputs") if isinstance(obj, dict) else None
+    try:
+        current = sha256((root / writer).read_bytes())
+    except OSError:
+        return legacy, "legacy_indent1_writer_unread"
+    if isinstance(inputs, dict) and inputs.get(writer) == current:
+        return compact_json_bytes(obj), "compact_writer_from_D295"
+    return legacy, "legacy_indent1_writer"
+
+
 def representation_provenance(
     root: Path = ROOT, specs: dict[str, dict] = POST_WRITE_COMPACTIONS
 ) -> tuple[list[dict], list[str]]:
@@ -540,10 +561,14 @@ def representation_provenance(
         except (OSError, PolicyError, UnicodeDecodeError) as e:
             found.append(f"{where}: cannot be read as JSON: {e}")
             continue
-        writer = writer_indent1_bytes(obj)
+        if spec["writer"] == "scripts/dataset_tests_profile.py":
+            writer, writer_form = dataset_profile_writer_bytes(obj, root)
+        else:
+            writer, writer_form = writer_indent1_bytes(obj), "indent1_writer"
         row = {
             "path": rel,
             "writer": spec["writer"],
+            "writer_representation": writer_form,
             "compaction_decision": spec["compaction_decision"],
             "writer_bytes": data == writer,
             "sha256": sha256(data),

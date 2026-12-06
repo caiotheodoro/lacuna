@@ -20,6 +20,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import evidence_growth_policy as egp  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 LOG = "docs/DECISIONS.md"
 OUT = "tests/fixtures/repro/decision_reference_audit.json"
@@ -170,6 +173,11 @@ def canonical(report):
     return json.dumps(report, sort_keys=True, separators=(",", ":")) + "\n"
 
 
+def stored(report):
+    """The audit's lossless storage representation: process metadata, not evidence."""
+    return egp.dumps_compressed(report)
+
+
 def repair_text(path, text, final):
     if immutable(path) or path in EXCLUDED or encoded_envelope(text):
         return text, 0
@@ -207,10 +215,10 @@ def main(argv=None):
     report = scan(ROOT)
     failure = report["bad"] != 0
     if args.write:
-        (ROOT / OUT).write_text(canonical(report))
+        (ROOT / OUT).write_text(stored(report))
     if args.check:
         try:
-            same = (ROOT / OUT).read_text() == canonical(report)
+            same = (ROOT / OUT).read_text() == stored(report)
         except OSError:
             same = False
         if not same:
