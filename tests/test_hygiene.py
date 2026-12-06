@@ -576,6 +576,9 @@ def test_the_tree_size_owner_package_is_neutral_and_exact(tmp_path, monkeypatch)
     syn_row["incremental_bytes"] = syn_row["bytes"]
     assert "carry run 47605493069" in ts.text(synthetic)
     assert "carry run 47605493069" not in ts.text(plan)
+    text = ts.text(plan)
+    for run, row in by_run.items():
+        assert (f"carry run {run}" in text) == bool(row["incremental_bytes"])
     for c in plan["candidates"]:
         assert not c["frozen_intersection"]
         acts = c["actions"]
