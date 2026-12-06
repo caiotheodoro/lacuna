@@ -18,6 +18,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import evidence_growth_policy as egp  # noqa: E402
 import study5_lib as lib  # noqa: E402
 import study5_runs as s5  # noqa: E402
 import study6_design as sd  # noqa: E402
@@ -430,13 +431,13 @@ def test_go_refuses_a_file_that_is_not_a_registration(tmp_path, content):
 
 def test_the_committed_draft_is_what_the_committed_inputs_give():
     doc = sr.build()
-    assert sr.OUT.read_text() == json.dumps(doc, separators=(",", ":")) + "\n"
+    assert sr.OUT.read_text() == egp.dumps_compressed(doc)
     page = sr.DOC.read_text()
     assert page == sr.with_block(page, sr.render(doc))
 
 
 def test_the_draft_decides_nothing_and_registers_nothing():
-    doc = json.loads(sr.OUT.read_text())
+    doc = sr.load_record()
     assert [d["id"] for d in doc["decisions"]] == list(s6.OWNER_DECISIONS)
     for d in doc["decisions"]:
         assert d["answer"] is None and d["decided_by"] is None, d["id"]
@@ -454,7 +455,7 @@ def test_the_draft_decides_nothing_and_registers_nothing():
 
 
 def test_the_draft_names_a_source_for_every_figure_it_takes_from_study_5():
-    doc = json.loads(sr.OUT.read_text())
+    doc = sr.load_record()
     for name, digest in doc["inputs_sha256"].items():
         assert s6.sha256_file(ROOT / name) == digest, name
     for part in ("run_size", "position"):

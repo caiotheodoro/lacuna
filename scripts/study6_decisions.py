@@ -48,6 +48,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 import statistics
 import sys
 from pathlib import Path
@@ -55,6 +56,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import evidence_growth_policy as egp  # noqa: E402
 import hygiene  # noqa: E402
 import rig_run  # noqa: E402
 import study5_lib as lib  # noqa: E402
@@ -838,9 +840,15 @@ def r2_overlap() -> dict:
     }
 
 
+def _stagger_first(label: str) -> tuple[float, ...]:
+    # A compressed draft canonicalizes object keys; presentation keeps the writer's order.
+    return tuple(-float(x) for x in re.findall(r"(\d+(?:\.\d+)?) s", label)[:2])
+
+
 def r3_aim(draft: dict) -> dict:
     out = {}
-    for label, block in draft["r3_timing"]["by_stagger"].items():
+    blocks = draft["r3_timing"]["by_stagger"].items()
+    for label, block in sorted(blocks, key=lambda item: _stagger_first(item[0])):
         rows = [r for r in block["by_start"] if r["share_from_the_first_fifth"] is not None]
         best = max(rows, key=lambda r: r["share_from_the_first_fifth"])
         out[label] = {
@@ -1282,7 +1290,7 @@ def freeze_checklist(draft: dict, checks: dict) -> dict:
     add(
         "3 text",
         "the draft packet is what the committed inputs give",
-        seen(DRAFT.read_text() == json.dumps(sr.build(), separators=(",", ":")) + "\n"),
+        seen(DRAFT.read_text() == egp.dumps_compressed(sr.build())),
         [],
         "`scripts/study6_registration.py --check`",
     )
@@ -1399,7 +1407,7 @@ INPUTS = (
 
 
 def build() -> dict:
-    draft = json.loads(DRAFT.read_text())
+    draft = sr.load_record()
     if [d["id"] for d in draft["decisions"]] != list(s6.OWNER_DECISIONS):
         raise ValueError("the draft does not list the owner decisions of scripts/study6_runs.py")
     checks = pilot_only(draft)
