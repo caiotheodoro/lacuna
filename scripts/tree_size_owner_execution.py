@@ -12,6 +12,7 @@ exact pre-commit restore command. No network.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shlex
@@ -90,6 +91,49 @@ def match(c: tuple, rel: str) -> bool:
     return rel == c[2] if not c[1] else rel.startswith(c[1]) and rel.endswith(c[2])
 
 
+def carry_accounting(root: Path, carries: list[dict], rs: list[dict]) -> dict:
+    """Price only carry records not already in the tracked tree.
+
+    A foretold carry is future growth only while its exact bytes are absent. Once the
+    record is committed, its bytes are already inside `tree.bytes`; adding its rehearsal
+    size again double-counts it (the wave-16 verifier's B1). A same-named observation
+    with other bytes is refused rather than priced as either presence or growth.
+    """
+    rows_out = []
+    for x in carries:
+        name = f"{x['run']}.json"
+        exact, wrong = [], []
+        for r in rs:
+            rel = r["path"]
+            if not rel.startswith("artifacts/release/observations/") or Path(rel).name != name:
+                continue
+            digest = hashlib.sha256((root / rel).read_bytes()).hexdigest()
+            (exact if digest == x["sha256"] else wrong).append(rel)
+        if wrong:
+            raise Refused(
+                f"tracked observation for run {x['run']} does not match the foretold carry: "
+                + ", ".join(wrong)
+            )
+        rows_out.append(
+            {
+                "run": x["run"],
+                "sha256": x["sha256"],
+                "bytes": x["bytes"],
+                "state": "present" if exact else "absent",
+                "incremental_bytes": 0 if exact else x["bytes"],
+                "paths": exact,
+            }
+        )
+    listed = sum(x["bytes"] for x in rows_out)
+    present = sum(x["bytes"] for x in rows_out if x["state"] == "present")
+    return {
+        "carries": rows_out,
+        "listed_bytes": listed,
+        "present_bytes": present,
+        "incremental_bytes": listed - present,
+    }
+
+
 def build(root: Path = ROOT, pending: list[str] = (), extra: list[int] = ()) -> dict:
     rs = rows(root)
     total = sum(r["bytes"] for r in rs)
@@ -103,7 +147,8 @@ def build(root: Path = ROOT, pending: list[str] = (), extra: list[int] = ()) -> 
         fs = sorted(x for x in p.rglob("*") if x.is_file()) if p.is_dir() else [p]
         pins.append({"input": name, "files": len(fs), "bytes": sum(x.stat().st_size for x in fs)})
         pend += pins[-1]["bytes"]
-    carry = sum(x["bytes"] for x in ev["carries"])
+    carries = carry_accounting(root, ev["carries"], rs)
+    carry = carries["incremental_bytes"]
     growth = carry + pend
     fz, parts = frozen(root), []
     for c in CANDIDATES:
@@ -171,6 +216,9 @@ def build(root: Path = ROOT, pending: list[str] = (), extra: list[int] = ()) -> 
         "rejected_lane_evidence": ev["rejected_lanes"],
         "growth": {
             "foretold_carry_bytes": carry,
+            "foretold_carry_listed_bytes": carries["listed_bytes"],
+            "foretold_carry_present_bytes": carries["present_bytes"],
+            "foretold_carries": carries["carries"],
             "pending_bytes": pend,
             "pending": pins,
             "total_bytes": growth,
@@ -189,7 +237,9 @@ def text(plan: dict) -> str:
         f"tree {t['bytes']} bytes; limit {t['limit_bytes']}; headroom {t['headroom_bytes']}",
         (
             f"growth {g['total_bytes']} bytes ({g['foretold_carry_bytes']} foretold carries, "
-            f"{g['pending_bytes']} pending); headroom after it {g['headroom_after_it_bytes']}"
+            f"{g['pending_bytes']} pending; {g['foretold_carry_present_bytes']} carry bytes "
+            f"already present at zero incremental cost); headroom after it "
+            f"{g['headroom_after_it_bytes']}"
         ),
         "candidates are alternatives; nothing is chosen:",
     ]

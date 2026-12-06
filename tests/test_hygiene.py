@@ -522,6 +522,20 @@ def test_the_tree_size_owner_package_is_neutral_and_exact():
     assert tree["headroom_bytes"] == tree["limit_bytes"] - tree["bytes"]
     assert growth["total_bytes"] == growth["foretold_carry_bytes"] + growth["pending_bytes"]
     assert growth["headroom_after_it_bytes"] == tree["headroom_bytes"] - growth["total_bytes"]
+    assert growth["foretold_carry_listed_bytes"] == sum(x["bytes"] for x in ev["carries"])
+    committed = {47295978453, 47307839180, 47538098724}
+    rows = {x["run"]: x for x in growth["foretold_carries"]}
+    assert all(
+        rows[r]["state"] == "present" and rows[r]["incremental_bytes"] == 0 for r in committed
+    )
+    owed = next(x for x in ev["carries"] if x["run"] == 47578773086)
+    assert rows[owed["run"]]["state"] == "absent"
+    assert rows[owed["run"]]["incremental_bytes"] == owed["bytes"]
+    assert growth["foretold_carry_bytes"] == owed["bytes"]
+    assert (
+        growth["foretold_carry_present_bytes"]
+        == growth["foretold_carry_listed_bytes"] - owed["bytes"]
+    )
     for c in plan["candidates"]:
         assert not c["frozen_intersection"]
         assert c["new_headroom_bytes"] == tree["limit_bytes"] - (tree["bytes"] - c["bytes"])
@@ -531,3 +545,35 @@ def test_the_tree_size_owner_package_is_neutral_and_exact():
     assert ts.rollback_command(ts.ROOT, "floor-report") == (
         "git restore --source=HEAD --staged --worktree -- artifacts/floor/report.json"
     )
+
+
+def test_tree_size_carry_accounting_counts_only_absent_records(tmp_path):
+    import tree_size_owner_execution as ts
+
+    ev = json.loads((ROOT / ts.EVIDENCE).read_text())
+    current = ts.carry_accounting(ROOT, ev["carries"], ts.rows(ROOT))
+    first = current["carries"][0]
+    rel = first["paths"][0]
+    target = tmp_path / rel
+    target.parent.mkdir(parents=True)
+    shutil.copy2(ROOT / rel, target)
+    rs = [{"path": rel, "bytes": target.stat().st_size}]
+    got = ts.carry_accounting(tmp_path, ev["carries"], rs)
+    assert got["carries"][0]["incremental_bytes"] == 0
+    assert got["incremental_bytes"] == got["listed_bytes"] - first["bytes"]
+    assert got["present_bytes"] == first["bytes"]
+
+
+def test_tree_size_carry_accounting_refuses_a_mismatched_record(tmp_path):
+    import tree_size_owner_execution as ts
+
+    ev = json.loads((ROOT / ts.EVIDENCE).read_text())
+    run = ev["carries"][0]["run"]
+    rel = f"artifacts/release/observations/x/{run}.json"
+    target = tmp_path / rel
+    target.parent.mkdir(parents=True)
+    target.write_bytes(b"not the foretold record")
+    with pytest.raises(ts.Refused, match="does not match the foretold carry"):
+        ts.carry_accounting(
+            tmp_path, ev["carries"], [{"path": rel, "bytes": target.stat().st_size}]
+        )
