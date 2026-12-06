@@ -1,43 +1,32 @@
 #!/usr/bin/env python3
-"""What has moved in public since the rehearsal of a release was read, and the runbook.
+"""What has moved in public since a release rehearsal, and the publish runbook.
 
-  uv run python scripts/release_drift.py                 # read the public state now, compare
-  uv run python scripts/release_drift.py --record FILE   # the same, and write what was read
-  uv run python scripts/release_drift.py --check FILE    # a written record, no network
-  uv run python scripts/release_drift.py --runbook --tag v9.9.9   # write the runbook
+  uv run python scripts/release_drift.py [--record FILE] [--offline]
+  uv run python scripts/release_drift.py --check FILE     # verify a record; no network
+  uv run python scripts/release_drift.py --runbook --tag v9.9.9
 
-Uploads nothing and has no code that could. It reads, with no credential for the Hub,
-what artifacts/release/rehearsal.json read when it was written (scripts/release_rehearsal.py):
-the dataset repository's head, tags, visibility and file listings, and the code
-repository's branches, tags and releases. The rehearsal says what a publish would replace
-at the time it records; this says whether that is still what is there (D180).
+This reads what `artifacts/release/rehearsal.json` read: the Hub dataset's head, tags,
+visibility and listings, and GitHub's branches, tags and releases. It downloads no file,
+uploads nothing, and has no code that could. A difference a publish depends on blocks;
+ordinary branch movement is a note. The full rule is `docs/RELEASE.md` (D180).
 
-A difference either `blocks` or is a `note`. It blocks when a command of the rehearsal
-would now act on another state than the one it was written against: the Hub's `main` has
-another commit, the published tag moved, a file to delete by hand appeared, the
-visibility changed, a tag sits on the release commit or on a commit that holds its
-records, an archive's name is already attached to a release, a tag or a release asset the
-rehearsal saw was replaced. A branch that moved and a new tag elsewhere are notes. A
-lookup that fails is neither: it is an `error`, and the exit status is 2.
+Exit 0 is `unmoved`; exit 1 is `moved` or stale records; exit 2 is `unknown` or
+`degraded`. Rate-limited JSON reads get bounded backoff. A complete live state is cached
+in git metadata. If a later lookup fails or `--offline` is chosen, the cache may be
+compared, but it is typed `cached-public-state`, its findings are typed with it, and the
+verdict is `degraded`, never `unmoved`. A cache miss or corrupt cache is unavailable
+evidence and remains `unknown`.
 
-The dataset is compared by the hashes the Hub lists, not by downloading it again: the
-rehearsal downloaded the published revision once, and this holds the listing of now to
-those bytes' hashes.
-
-Exit 0: nothing blocks. Exit 1: something blocks, or the records are not of the commit
-HEAD releases. Exit 2: a lookup did not answer.
-
-`--runbook` writes one shell script from the two records, with every hash and name in
-it, in three stages: `check` (no upload), `dataset` and `github`. The upload stages run
-only when LACUNA_PUBLISH is set to the release commit's first twelve digits, by the
-person who decided to publish; the dataset upload carries the Hub's head the rehearsal
-read (`scripts/publish_dataset.py --expect-hub-head`), so the Hub refuses it if the
-repository has moved. This script never runs the runbook.
+`--runbook` writes the rehearsal's publish commands as one guarded shell script and never
+runs it. The dataset upload carries `--expect-hub-head`; the upload stages require
+LACUNA_PUBLISH to be the release commit's first twelve digits, typed by the person who
+decided to publish.
 """
 
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import json
 import re
@@ -65,6 +54,189 @@ _HEX40 = re.compile(r"[0-9a-f]{40}")
 
 class DriftError(Exception):
     pass
+
+
+CACHE_SCHEMA = "lacuna-release-drift-cache/1"
+EVIDENCE_LIVE = "live-public-state"
+EVIDENCE_CACHED = "cached-public-state"
+EVIDENCE_UNAVAILABLE = "unavailable-public-state"
+
+
+def rate_limit_delay(error: urllib.error.HTTPError, now: float | None = None) -> float | None:
+    """The delay before a retry, or None when this HTTP error is not rate limiting."""
+    headers = error.headers or {}
+    limited = error.code == 429 or (
+        error.code == 403
+        and (headers.get("x-ratelimit-remaining") == "0" or headers.get("retry-after") is not None)
+    )
+    if not limited:
+        return None
+    try:
+        if headers.get("retry-after") is not None:
+            return max(0.0, float(headers["retry-after"]))
+        if headers.get("x-ratelimit-reset") is not None:
+            now = time.time() if now is None else now
+            return max(0.0, float(headers["x-ratelimit-reset"]) - now)
+    except (TypeError, ValueError):
+        pass
+    return 1.0
+
+
+class BackoffJSON:
+    """A JSON GET with bounded retries of rate limiting; every attempt is counted."""
+
+    def __init__(self, get_json=rr._get_json, max_sleep=2.0, attempts=3, sleeper=time.sleep):
+        self.get_json, self.max_sleep, self.attempts, self.sleeper = (
+            get_json,
+            max_sleep,
+            attempts,
+            sleeper,
+        )
+        self.http_attempts = self.rate_limit_retries = 0
+        self.slept = 0.0
+
+    def __call__(self, url: str, headers: dict[str, str] | None = None):
+        for attempt in range(self.attempts):
+            self.http_attempts += 1
+            try:
+                return self.get_json(url, headers)
+            except urllib.error.HTTPError as e:
+                delay = rate_limit_delay(e)
+                if delay is None or attempt + 1 == self.attempts:
+                    raise
+                budget = max(0.0, self.max_sleep - self.slept)
+                if budget == 0.0:
+                    raise
+                delay = min(delay, budget)
+                self.rate_limit_retries += 1
+                self.slept += delay
+                if delay:
+                    self.sleeper(delay)
+        raise AssertionError("the retry loop always returns or raises")
+
+    def report(self) -> dict:
+        return {
+            "http_attempts": self.http_attempts,
+            "rate_limit_retries": self.rate_limit_retries,
+            "slept_seconds": round(self.slept, 3),
+        }
+
+
+def cache_key(parts: dict) -> str:
+    return _sha256(json.dumps(parts, sort_keys=True, separators=(",", ":")).encode())
+
+
+def default_cache_path(repo: Path) -> Path | None:
+    """The cache is git metadata, never tracked content; no git directory means no cache."""
+    git = repo / ".git"
+    if git.is_dir():
+        return git / "lacuna-release-drift-cache.json"
+    try:
+        line = git.read_text().strip()
+    except OSError:
+        return None
+    if not line.startswith("gitdir:"):
+        return None
+    path = Path(line.removeprefix("gitdir:").strip())
+    if not path.is_absolute():
+        path = (repo / path).resolve()
+    return path / "lacuna-release-drift-cache.json"
+
+
+def read_cache(path: Path | None) -> dict:
+    if path is None:
+        return {}
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+    return data if data.get("schema") == CACHE_SCHEMA else {}
+
+
+def write_cache(path: Path, cache: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(cache, sort_keys=True, separators=(",", ":")) + "\n")
+    tmp.replace(path)
+
+
+def lookup_error(state: dict) -> str | None:
+    return state.get("error") or state.get("releases_error")
+
+
+def cache_entry(cache: dict, kind: str, key: str) -> dict | None:
+    """One well-formed cached state; a corrupt cache is absence, never evidence."""
+    states = cache.get("states")
+    if not isinstance(states, dict) or not isinstance(states.get(kind), dict):
+        return None
+    entry = states[kind].get(key)
+    if isinstance(entry, dict) and isinstance(entry.get("state"), dict):
+        return entry
+    return None
+
+
+def evidence(type_: str, current: bool, backoff: dict, **extra) -> dict:
+    return {
+        "type": type_,
+        "current": current,
+        "degraded": not current,
+        "backoff": backoff,
+        **extra,
+    }
+
+
+def state_with_cache(
+    kind: str,
+    key: str,
+    live: Callable[[], dict],
+    cache_path: Path | None,
+    offline: bool,
+    backoff: BackoffJSON,
+) -> dict:
+    """A live state, or an explicitly degraded cached/unavailable one.
+
+    The cache is an availability mechanism, never fresh evidence: a state read from it is
+    marked `current: false`, and `verdict` refuses to call such a reading unmoved.
+    """
+    cache = read_cache(cache_path)
+    entry = cache_entry(cache, kind, key)
+    if offline:
+        err = "offline: no live lookup was attempted"
+        backoff_report = backoff.report()
+    else:
+        state = live()
+        err = lookup_error(state)
+        backoff_report = backoff.report()
+        if err is None:
+            state["evidence"] = evidence(EVIDENCE_LIVE, True, backoff.report())
+            if cache_path is not None:
+                stored = copy.deepcopy(state)
+                stored.pop("evidence", None)
+                cache["schema"] = CACHE_SCHEMA
+                cache.setdefault("states", {}).setdefault(kind, {})[key] = {
+                    "cached_utc": rr._now(),
+                    "state": stored,
+                }
+                try:
+                    write_cache(cache_path, cache)
+                except OSError as e:
+                    state["evidence"]["cache_write_error"] = f"{type(e).__name__}: {e}"
+            return state
+    if entry:
+        state = copy.deepcopy(entry["state"])
+        state["evidence"] = evidence(
+            EVIDENCE_CACHED,
+            False,
+            backoff_report,
+            observed_utc=state.get("checked_utc"),
+            cache_written_utc=entry.get("cached_utc"),
+            live_error=err,
+        )
+        return state
+    if offline:
+        state = {"checked_utc": rr._now(), "error": "offline: no cached state for this context"}
+    state["evidence"] = evidence(EVIDENCE_UNAVAILABLE, False, backoff_report, live_error=err)
+    return state
 
 
 def _sha256(data: bytes) -> str:
@@ -309,10 +481,31 @@ def record_drift(manifest: dict, releases: str, holders: list[str], head: str) -
     return []
 
 
+def degraded(state: dict) -> bool:
+    evidence = state.get("evidence") or {}
+    return bool(evidence and (evidence.get("degraded") or evidence.get("current") is False))
+
+
 def verdict(findings: list[dict], states: list[dict]) -> str:
     if any("error" in s or "releases_error" in s for s in states):
         return "unknown"
+    if any(degraded(s) for s in states):
+        return "degraded"
     return "moved" if any(f["blocks"] for f in findings) else "unmoved"
+
+
+def typed(finding: dict, state: dict) -> dict:
+    """Attach the state's evidence type to a finding when it is not current evidence."""
+    evidence = state.get("evidence") or {}
+    if not degraded(state):
+        return finding
+    return {
+        **finding,
+        "evidence": {
+            "type": evidence.get("type"),
+            "current": evidence.get("current") is True,
+        },
+    }
 
 
 def compare(
@@ -325,25 +518,30 @@ def compare(
     """Every finding of the two public states against one rehearsal and its manifest."""
     out = []
     if "error" in hub:
-        out.append(_f("hub", True, f"the Hub did not answer: {hub['error']}"))
+        out.append(typed(_f("hub", True, f"the Hub did not answer: {hub['error']}"), hub))
     else:
-        out += hub_drift(rehearsal["hub"], hub, manifest["dataset"]["listing"])
+        out += [
+            typed(f, hub) for f in hub_drift(rehearsal["hub"], hub, manifest["dataset"]["listing"])
+        ]
     err = github.get("error") or github.get("releases_error")
     if err:
-        out.append(_f("github", True, f"GitHub did not answer: {err}"))
+        out.append(typed(_f("github", True, f"GitHub did not answer: {err}"), github))
     else:
         archives = {
             c["archive"]: manifest["bundle"]["files"][c["archive"]]["sha256"]
             for c in manifest["bundle"]["components"].values()
         }
-        out += github_drift(
-            rehearsal["github"],
-            github,
-            manifest["commit"],
-            archives,
-            content_of,
-            manifest["content_sha256"],
-        )
+        out += [
+            typed(f, github)
+            for f in github_drift(
+                rehearsal["github"],
+                github,
+                manifest["commit"],
+                archives,
+                content_of,
+                manifest["content_sha256"],
+            )
+        ]
     return out
 
 
@@ -367,7 +565,16 @@ def _show(repo: Path, commit: str, path: str) -> bytes:
     return rb._git(repo, "show", f"{commit}:{path}")
 
 
-def read(repo: Path = ROOT, hub=None, github=None) -> dict:
+def read(
+    repo: Path = ROOT,
+    hub=None,
+    github=None,
+    cache_path: Path | None = None,
+    offline: bool = False,
+    backoff_seconds: float = 2.0,
+    use_cache: bool = True,
+    sleeper=time.sleep,
+) -> dict:
     """Read the public state and write down what differs from the records at HEAD."""
     mpath, rpath = repo / rm.MANIFEST_PATH, repo / REHEARSAL_PATH
     manifest, rehearsal = json.loads(mpath.read_text()), json.loads(rpath.read_text())
@@ -377,8 +584,37 @@ def read(repo: Path = ROOT, hub=None, github=None) -> dict:
     head = rh.head_of(repo)
     releases, holders = rh.release_commit(repo), rh.holders_of(repo)
     archives = [c["archive"] for c in manifest["bundle"]["components"].values()]
-    hub = hub_now(rm.REPO, rm.HUB_REVISION) if hub is None else hub
-    github = rr.github_state(manifest["commit"], archives) if github is None else github
+    cache = cache_path if cache_path is not None else default_cache_path(repo)
+    if not use_cache:
+        cache = None
+    if hub is None:
+        backoff = BackoffJSON(max_sleep=backoff_seconds, sleeper=sleeper)
+        key = cache_key({"repo": rm.REPO, "revision": rm.HUB_REVISION})
+        hub = state_with_cache(
+            "hub",
+            key,
+            lambda: hub_now(rm.REPO, rm.HUB_REVISION, backoff),
+            cache,
+            offline,
+            backoff,
+        )
+    if github is None:
+        backoff = BackoffJSON(max_sleep=backoff_seconds, sleeper=sleeper)
+        key = cache_key(
+            {
+                "repo": rr.GITHUB_REPO,
+                "commit": manifest["commit"],
+                "archives": sorted(archives),
+            }
+        )
+        github = state_with_cache(
+            "github",
+            key,
+            lambda: rr.github_state(manifest["commit"], archives, get_json=backoff),
+            cache,
+            offline,
+            backoff,
+        )
     findings = record_drift(manifest, releases, holders, head)
     findings += compare(manifest, rehearsal, hub, github, _content_of(repo, manifest.get("commit")))
     return {
@@ -401,6 +637,11 @@ def read(repo: Path = ROOT, hub=None, github=None) -> dict:
             "github": rr.github_credentials_present(),
         },
         "dataset_compared_by": "the hashes the Hub lists; no file was downloaded",
+        "lookup": {
+            "offline": offline,
+            "cache": cache is not None,
+            "backoff_seconds": backoff_seconds,
+        },
         "hub": hub,
         "github": github,
         "findings": findings,
@@ -615,12 +856,27 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--record", type=Path, help="write what was read and found to this file")
     p.add_argument("--check", type=Path, metavar="FILE", help="verify a record; no network")
+    p.add_argument("--offline", action="store_true", help="read only the local cache; degraded")
+    p.add_argument(
+        "--cache", type=Path, help="the local public-state cache (default: git metadata)"
+    )
+    p.add_argument("--no-cache", action="store_true", help="neither read nor write the cache")
+    p.add_argument(
+        "--backoff-seconds",
+        type=float,
+        default=2.0,
+        help="total bounded sleep budget for rate-limit retries",
+    )
     p.add_argument("--runbook", action="store_true", help="write the runbook; no network")
     p.add_argument("--tag", help="with --runbook: the name of the release on GitHub")
     p.add_argument("--hub-tag", help="with --runbook: a tag for the Hub's state before the upload")
     p.add_argument("--holder", help="with --runbook: the commit that holds the records (HEAD)")
     p.add_argument("--out", type=Path, default=RUNBOOK, help="with --runbook: the file to write")
     a = p.parse_args(argv)
+    if a.no_cache and (a.cache or a.offline):
+        p.error("--no-cache cannot be combined with --cache or --offline")
+    if a.backoff_seconds < 0:
+        p.error("--backoff-seconds must not be negative")
     if a.check:
         why = record_problems(a.check)
         print("\n".join(why) if why else f"{a.check.name}: the findings are the record's own")
@@ -630,10 +886,23 @@ def main(argv: list[str] | None = None) -> int:
             p.error("--runbook needs --tag")
         return write_runbook(ROOT, a.out, a.tag, a.hub_tag, a.holder)
     try:
-        rec = read(ROOT)
+        rec = read(
+            ROOT,
+            cache_path=a.cache,
+            offline=a.offline,
+            backoff_seconds=a.backoff_seconds,
+            use_cache=not a.no_cache,
+        )
     except (DriftError, rh.HolderError, rb.BundleError, OSError, ValueError, KeyError) as e:
         print(f"release-drift: {type(e).__name__}: {e}", file=sys.stderr)
         return 2
+    for name in ("hub", "github"):
+        evidence = rec[name].get("evidence") or {}
+        if evidence.get("degraded"):
+            print(
+                f"evidence {name}: {evidence.get('type')}, not current "
+                f"({evidence.get('live_error')})"
+            )
     for f in rec["findings"]:
         print(f"{'BLOCKS' if f['blocks'] else 'note  '}  {f['where']}: {f['what']}")
     when = time.strftime("%FT%TZ", time.gmtime())
@@ -646,7 +915,7 @@ def main(argv: list[str] | None = None) -> int:
         a.record.parent.mkdir(parents=True, exist_ok=True)
         a.record.write_bytes(rm.manifest_bytes(rec))
         print(f"wrote {a.record}")
-    return {"unmoved": 0, "moved": 1, "unknown": 2}[rec["verdict"]]
+    return {"unmoved": 0, "moved": 1, "unknown": 2, "degraded": 2}[rec["verdict"]]
 
 
 if __name__ == "__main__":

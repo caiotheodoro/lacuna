@@ -1,13 +1,8 @@
-"""A rehearsal goes stale: what is public can move after it was read (D180).
+"""Release-drift attacks, runbook and publisher guards, resilience and records (D180).
 
-`scripts/release_drift.py` reads the public state again and holds it to the rehearsal.
-The first tests are attacks made here, with no network: each moves one thing on the Hub
-or on GitHub that a command of the rehearsal depends on, and the comparison must say it
-blocks. Then the things that are ordinary and must not block. Then the runbook, run
-against stand-in programs that record what was called: nothing that sends runs without
-the word of the person publishing, or at another commit. Then the publisher's upload,
-with a stand-in for the Hub's client: an upload is refused when the Hub is not at the
-commit the rehearsal read. The last tests hold the committed record to itself.
+No test here uses the network. Hub/GitHub attacks must block; ordinary movement must not.
+Stand-in programs and a stand-in Hub client prove the runbook and upload refusals. The
+last tests hold backoff/cache/offline typing and each committed record to itself.
 """
 
 from __future__ import annotations
@@ -21,6 +16,8 @@ import stat
 import subprocess
 import sys
 import types
+import urllib.error
+from email.message import Message
 from pathlib import Path
 
 import pytest
@@ -689,6 +686,132 @@ def test_the_publisher_sends_only_a_card_of_a_clean_head_and_passes_the_head_on(
     assert publish.main(argv) == 0
     assert [s["parent_commit"] for s in _sent(hub)] == [HEAD]
     assert "uploaded 1 files" in capsys.readouterr().out
+
+
+# Rate limits, cache and degraded evidence -----------------------------------------------
+
+
+def _http_error(code=403, retry="2", remaining="0") -> urllib.error.HTTPError:
+    headers = Message()
+    if retry is not None:
+        headers["Retry-After"] = retry
+    if remaining is not None:
+        headers["x-ratelimit-remaining"] = remaining
+    return urllib.error.HTTPError("https://api.github.test", code, "limited", headers, None)
+
+
+def test_rate_limit_backoff_retries_within_its_budget_and_counts_every_attempt():
+    calls, sleeps = [], []
+
+    def get(url, headers=None):
+        calls.append(url)
+        if len(calls) == 1:
+            raise _http_error()
+        return {"ok": True}
+
+    backoff = rd.BackoffJSON(get, max_sleep=5.0, sleeper=sleeps.append)
+    assert backoff("https://api.github.test/x") == {"ok": True}
+    assert calls == ["https://api.github.test/x"] * 2 and sleeps == [2.0]
+    assert backoff.report() == {
+        "http_attempts": 2,
+        "rate_limit_retries": 1,
+        "slept_seconds": 2.0,
+    }
+
+    plain = rd.BackoffJSON(
+        lambda url, headers=None: (_ for _ in ()).throw(_http_error(retry=None, remaining=None)),
+        sleeper=sleeps.append,
+    )
+    with pytest.raises(urllib.error.HTTPError):
+        plain("https://api.github.test/x")
+    assert plain.report()["rate_limit_retries"] == 0  # a plain 403 is not retried
+
+    sleeps.clear()
+    capped = rd.BackoffJSON(
+        lambda url, headers=None: (_ for _ in ()).throw(_http_error(retry="10")),
+        max_sleep=3.0,
+        sleeper=sleeps.append,
+    )
+    with pytest.raises(urllib.error.HTTPError):
+        capped("https://api.github.test/x")
+    assert sleeps == [3.0]  # the server's longer delay is capped, not obeyed unboundedly
+    reset = _http_error(retry=None)
+    reset.headers["x-ratelimit-reset"] = "100"
+    assert rd.rate_limit_delay(reset, now=95.0) == 5.0
+
+
+def test_a_live_answer_is_cached_and_a_cached_answer_is_only_degraded_evidence(tmp_path):
+    path, key = tmp_path / "cache.json", rd.cache_key({"context": "one"})
+    backoff = rd.BackoffJSON(lambda url, headers=None: {}, sleeper=lambda seconds: None)
+    live = {"checked_utc": "then", "public": True, "releases": []}
+    state = rd.state_with_cache("github", key, lambda: live, path, False, backoff)
+    assert state["evidence"]["type"] == rd.EVIDENCE_LIVE and path.exists()
+    assert rd.verdict([], [state]) == "unmoved"
+
+    failed = {"checked_utc": "now", "releases_error": "HTTPError: 403 rate limit"}
+    cached = rd.state_with_cache("github", key, lambda: failed, path, False, backoff)
+    assert cached["public"] is True and "releases_error" not in cached
+    evidence = cached["evidence"]
+    assert evidence["type"] == rd.EVIDENCE_CACHED and evidence["current"] is False
+    assert evidence["observed_utc"] == "then" and "403" in evidence["live_error"]
+    assert rd.verdict([], [cached]) == "degraded"  # never a pass
+
+    offline = rd.state_with_cache("github", key, lambda: failed, path, True, backoff)
+    assert offline["evidence"]["type"] == rd.EVIDENCE_CACHED
+    assert rd.verdict([], [offline]) == "degraded"
+    miss = rd.state_with_cache(
+        "github", rd.cache_key({"context": "two"}), lambda: failed, path, True, backoff
+    )
+    assert miss["evidence"]["type"] == rd.EVIDENCE_UNAVAILABLE and "error" in miss
+    assert rd.verdict([], [miss]) == "unknown"
+    path.write_text('{"schema":"lacuna-release-drift-cache/1","states":{"github":"corrupt"}}')
+    corrupt = rd.state_with_cache("github", key, lambda: failed, path, True, backoff)
+    assert corrupt["evidence"]["type"] == rd.EVIDENCE_UNAVAILABLE
+    assert rd.verdict([], [corrupt]) == "unknown"  # a corrupt cache is absence, not evidence
+
+
+def test_findings_from_degraded_evidence_are_typed_and_an_empty_comparison_is_not_unmoved():
+    github = _github()
+    github["evidence"] = {"type": rd.EVIDENCE_CACHED, "current": False}
+    assert _findings(github=github) == []
+    assert rd.verdict([], [github]) == "degraded"
+
+    moved = copy.deepcopy(github)
+    moved["public"] = False
+    found = _findings(github=moved)
+    assert found[0]["blocks"] and "visibility changed" in found[0]["what"]
+    assert found[0]["evidence"] == {"type": rd.EVIDENCE_CACHED, "current": False}
+    assert rd.verdict(found, [moved]) == "degraded"
+
+
+def test_cache_and_backoff_arguments_refuse_incoherent_use(monkeypatch):
+    with pytest.raises(SystemExit):
+        rd.main(["--offline", "--no-cache"])
+    with pytest.raises(SystemExit):
+        rd.main(["--backoff-seconds", "-1"])
+
+    seen = {}
+
+    def fake_read(repo, **kwargs):
+        seen.update(kwargs)
+        evidence = {"type": rd.EVIDENCE_UNAVAILABLE, "current": False, "degraded": True}
+        return {
+            "findings": [],
+            "blocking": 0,
+            "verdict": "degraded",
+            "commit": COMMIT,
+            "hub": {"evidence": evidence},
+            "github": {"evidence": evidence},
+        }
+
+    monkeypatch.setattr(rd, "read", fake_read)
+    assert rd.main(["--offline", "--cache", "c.json", "--backoff-seconds", "0.5"]) == 2
+    assert seen == {
+        "cache_path": Path("c.json"),
+        "offline": True,
+        "backoff_seconds": 0.5,
+        "use_cache": True,
+    }
 
 
 # The committed record ------------------------------------------------------------------

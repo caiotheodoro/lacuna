@@ -162,8 +162,8 @@ commit and none of its archives is released.
 The rehearsal is true at the times it records. `make release-drift`
 (`scripts/release_drift.py`, D180) reads the public state again and holds it to the
 rehearsal, so that a publish is not carried out against a state other than the one it
-was rehearsed against. It needs the network and no Hub key, downloads no file and
-uploads nothing.
+was rehearsed against. It needs the network unless `--offline` is explicitly chosen,
+uses no Hub key, downloads no file and uploads nothing.
 
 - **What it reads.** The dataset repository's head, tags, branches and visibility and its
   listings at the published revision and at `main`; the code repository's branches and
@@ -184,9 +184,15 @@ uploads nothing.
 - **What is a note.** A branch that moved (the branch the release commit was on goes on
   to its holder), a new branch, a new tag at a commit that is not a holder, a new
   release, a new asset that is not an archive of this commit.
-- **A lookup that fails** is neither. The verdict is `unknown` and the exit status 2.
-  Exit 0 is `unmoved`, exit 1 `moved`.
-- `RELEASE_DRIFT_ARGS="--record FILE"` writes what was read and found;
+- **A lookup that fails** is neither. With no usable cache the verdict is `unknown` and
+  the exit status 2. Rate-limited JSON reads are retried within a bounded budget. A
+  coherent successful public state is cached in local git metadata, keyed by the release
+  context; if a later lookup fails or `--offline` is chosen, that state may be compared,
+  but it is typed `cached-public-state`, not current. Its verdict is `degraded` and exit
+  2 even when the comparison is empty: cached evidence is never `unmoved`. Exit 0 is
+  `unmoved`, exit 1 `moved`.
+- `RELEASE_DRIFT_ARGS="--record FILE"` writes what was read and found; other options are
+  `--offline`, `--cache FILE`, `--no-cache` and `--backoff-seconds N`.
   `scripts/release_drift.py --check FILE` makes the findings again from the states in
   the file and the two records of the commit it was read at, with no network.
   `tests/fixtures/release/` holds the records that are committed, each named for the
@@ -968,7 +974,12 @@ reads today, which no test derives from the script.
 - `make release-drift` compares listings and refs at the time it prints. It downloads
   no file, so a file the Hub serves with other bytes than it lists is seen by the
   rehearsal and not by it. It does not read the Hub's or GitHub's history: a state that
-  moved and was moved back between two readings is not seen.
+  moved and was moved back between two readings is not seen. Rate-limited JSON reads are
+  retried only within the named backoff budget. A successful public state may be kept in
+  the local git-metadata cache and `--offline` reads only that cache; either use is typed
+  `cached-public-state` when live lookup fails, is never current evidence, and yields
+  `degraded` (exit 2), never `unmoved`. A cache miss or corrupt cache is unavailable
+  evidence and remains `unknown`.
 - The runbook was run against stand-in programs only. Its `check` stage has not been
   run in a clone, and its upload stages have not been run at all.
 - The `gh` and `hf` lines were not run, with or without a credential, and neither was
