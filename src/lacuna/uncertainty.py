@@ -11,9 +11,10 @@ model; its presence is not a claim that those analyses became cluster-correct.
 The percentile rule is fail-closed. If the observed statistic or any bootstrap draw is
 not finite, `lo` and `hi` are `None`: omitting non-finite draws and conditioning on the
 finite remainder could hide exactly the unbounded upper-tail case the diagnostic must
-not erase. `nonfinite_draws` and `nonfinite_mass` report how much resampling mass caused
-that refusal. When every statistic is finite, the endpoints are only a finite-draw
-sensitivity diagnostic, not a validated coverage interval.
+not erase. `nonfinite_draws` and `nonfinite_mass` report the empirical frequency of
+non-finite Monte Carlo draws that caused that refusal, not the exact resampling mass.
+When every statistic is finite, the endpoints are only a finite-draw sensitivity
+diagnostic, not a validated coverage interval.
 """
 
 from __future__ import annotations
@@ -82,8 +83,16 @@ def _tables(episode_tables: Sequence[Sequence[int]]) -> np.ndarray:
     if raw.shape[1] < 2 or raw.shape[1] & (raw.shape[1] - 1):
         raise ValueError("a count table's length must be a power of two")
     arr = strict_int64_array(raw)
-    # A resample sums arr.shape[0] rows with replacement. Use exact integer arithmetic on
-    # a conservative per-cell upper bound so no pooled table can overflow int64 silently.
+    # A resample sums arr.shape[0] rows with replacement. Row totals and cross-cell
+    # pooled totals are summed as Python integers, not through numpy, so validation itself
+    # cannot overflow. The observed pool is checked explicitly. For resamples, the exact
+    # worst case is every draw choosing the row with the largest total; accepting only
+    # when that total fits int64 proves that every possible pooled table fits as well.
+    row_totals = [sum(int(x) for x in row) for row in arr]
+    if sum(row_totals) > INT64_MAX:
+        raise ValueError("pooled count totals must fit in int64")
+    if arr.shape[0] * max(row_totals) > INT64_MAX:
+        raise ValueError("resampled count totals must fit in int64")
     if any(arr.shape[0] * int(arr[:, i].max()) > INT64_MAX for i in range(arr.shape[1])):
         raise ValueError("resampled count totals must fit in int64")
     if np.any(arr[:, 0] != 0):

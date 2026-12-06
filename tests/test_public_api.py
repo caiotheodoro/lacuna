@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import math
+import warnings
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -47,6 +49,15 @@ def test_count_table_rejects_int64_overflow_without_rounding_the_input():
         count_table([0, np.iinfo(np.int64).max, 1, 0])
 
 
+def test_count_table_numpy_float16_object_scalar_validation_is_warning_clean():
+    """Adversarial regression: object-array numpy scalars use exact ratios, not mixed casts."""
+    counts = np.array([0, np.float16(1), 0, 0], dtype=object)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        arr = count_table(counts)
+    assert arr.dtype == np.int64 and arr.tolist() == [0, 1, 0, 0]
+
+
 def test_cluster_bootstrap_count_validation_has_the_same_int64_boundary():
     tables = [[0, float(2**63), 0, 0], [0, 1, 0, 0]]
     with pytest.raises(ValueError, match="fit in int64"):
@@ -54,6 +65,38 @@ def test_cluster_bootstrap_count_validation_has_the_same_int64_boundary():
     overflowing_resample = [[0, np.iinfo(np.int64).max, 0, 0], [0, 0, 0, 0]]
     with pytest.raises(ValueError, match="resampled count totals"):
         cluster_bootstrap(overflowing_resample, lambda counts: 1.0, reps=20)
+
+
+def test_cluster_bootstrap_rejects_cross_cell_total_overflow_before_any_statistic():
+    """Adversarial regression: valid rows must not pool through int64 wraparound."""
+    a = 2_000_000_000_000_000_000
+    tables = [[0, a, a, a], [0, a, a, a]]
+    for row in tables:
+        count_table(row)  # each row is individually inside the public count contract
+    calls = []
+
+    def natural_total(counts):
+        calls.append(tuple(int(x) for x in counts))
+        return float(counts[1:].sum())
+
+    with pytest.raises(ValueError, match="pooled count totals must fit in int64"):
+        cluster_bootstrap(tables, natural_total, reps=20)
+    assert calls == []
+
+
+def test_cluster_bootstrap_accepts_the_exact_worst_case_at_the_int64_boundary():
+    """The exact total proof is not a hidden small-count restriction."""
+    q = np.iinfo(np.int64).max // 2
+    tables = [[0, q, 0, 0], [0, q, 0, 0]]
+
+    def natural_total(counts):
+        return float(counts[1:].sum())
+
+    out = cluster_bootstrap(tables, natural_total, reps=20, seed=0)
+    assert out.point is not None and out.point > 0
+    assert out.lo is not None and out.lo > 0
+    assert out.hi is not None and out.hi > 0
+    assert out.interval_status == "finite-draw-sensitivity"
 
 
 def test_default_estimate_uses_the_boundary_aware_path():
@@ -139,6 +182,82 @@ def test_extension_pseudo_numeric_strings_and_float_objects_are_rejected():
 
     with pytest.raises(ValueError, match="non-numeric"):
         estimate_table(BOUNDARY, pseudo)
+
+
+def test_extension_integer_floor_is_exact_before_float64_normalization():
+    """Adversarial regression: an exact count above 2**53 is not falsely below the floor."""
+    n = 2**53 + 1
+
+    def exact_union(counts):
+        return Estimate("exact_union", n, n, n, n)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        est = estimate_table([0, n, 0, 0], exact_union)
+    assert est.n_observed == n
+    # The output type contract is float64. Validation uses the exact input; normalization
+    # is then the documented nearest float64 approximation, which can be smaller than n.
+    assert est.point == est.lo == est.hi == float(n)
+    assert est.point < n
+
+
+def test_named_estimators_keep_the_exact_observed_floor_past_the_float53_boundary():
+    """Adversarial regression: frozen float(n) encodings must not reject valid tables."""
+    n = 2**53 + 1
+    est = estimate_table([0, n, 0, 0])
+    assert est.name == "ll_bic_extended"
+    assert est.n_observed == n
+    assert math.isinf(est.point) and math.isinf(est.hi)
+    assert est.lo == float(n)
+    legacy = estimate_table([0, n, 0, 0], "ll_bic")
+    assert legacy.n_observed == n and legacy.lo == float(n)
+
+
+def test_extension_rejects_finite_values_that_overflow_float64_normalization():
+    """Infinity is deliberate unboundedness, never an accidental conversion overflow."""
+
+    def huge_int(counts):
+        n = int(counts[1:].sum())
+        return Estimate("huge_int", n, 10**400, 10**400, 10**400)
+
+    with pytest.raises(ValueError, match="outside float64"):
+        estimate_table(BOUNDARY, huge_int)
+
+    with np.errstate(over="ignore"):
+        huge_extended = np.longdouble(2) ** 1024
+    if not np.isfinite(huge_extended):
+        pytest.skip("this platform's longdouble has no range beyond float64")
+
+    def huge_longdouble(counts):
+        n = int(counts[1:].sum())
+        return Estimate("huge_longdouble", n, huge_extended, huge_extended, huge_extended)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        with pytest.raises(ValueError, match="outside float64"):
+            estimate_table(BOUNDARY, huge_longdouble)
+
+    def deliberately_unbounded(counts):
+        n = int(counts[1:].sum())
+        return Estimate("deliberately_unbounded", n, math.inf, float(n), math.inf)
+
+    est = estimate_table(BOUNDARY, deliberately_unbounded)
+    assert math.isinf(est.point) and math.isinf(est.hi) and not est.bounded
+
+
+def test_extension_interval_order_is_exact_before_float64_normalization():
+    """Rounded float64 equality must not hide an inverted exact rational interval."""
+    base = 2**53
+    lo = base + Fraction(3, 5)
+    hi = base + Fraction(2, 5)
+    assert float(lo) == float(hi)
+
+    def inverted_after_rounding(counts):
+        n = int(counts[1:].sum())
+        return Estimate("inverted_after_rounding", n, lo, lo, hi)
+
+    with pytest.raises(ValueError, match="low above high"):
+        estimate_table(BOUNDARY, inverted_after_rounding)
 
 
 def test_extension_numpy_scalars_are_normalised_so_result_arithmetic_works():
@@ -283,14 +402,18 @@ def test_estimate_is_a_stable_top_level_extension_type_and_the_recipe_uses_it():
 def test_public_names_are_exported_at_the_top_level():
     assert lacuna.API_VERSION == 1
     assert lacuna.estimate_table is estimate_table
+    assert lacuna.ClusterBootstrap is type(lacuna.cluster_bootstrap_point(CLUSTERS, reps=20))
+    assert callable(lacuna.stable_point)
     report = lacuna.numerical_report()
     assert report["ok"] is True and "toolchain" in report
     report["ok"] = False
     assert lacuna.numerical_report()["ok"] is True  # a copy, not the cached mutable report
     assert {
         "API_VERSION",
+        "ClusterBootstrap",
         "estimate_table",
         "cluster_bootstrap_point",
         "load_fixture",
         "numerical_report",
+        "stable_point",
     } <= set(lacuna.__all__)

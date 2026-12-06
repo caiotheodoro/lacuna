@@ -12,8 +12,14 @@ this module. This API is for downstream use. Its stable contract is:
   `ll_bic` is available only when named explicitly because its boundary fits are known
   to depend on floating-point convergence. A callable may be supplied as an extension:
   it receives the validated table and must return `Estimate`. Numeric fields are real
-  numbers normalised to floats; strings and objects merely implementing `__float__` are
-  rejected.
+  numbers whose floor and interval ordering are checked exactly before they are normalised
+  to float64; finite values outside float64's finite range and objects merely implementing
+  `__float__` are rejected. Infinity is explicit unboundedness, not conversion overflow.
+  The registration-hashed named estimators encode an exact observed-count floor as
+  `float(n)`; that encoding is translated back to exact `n` at this boundary before
+  validation, without changing their frozen output or its float64 normalization. Float64
+  normalization is the nearest representable approximation, so a returned float can be
+  below the exact observed count even when the exact input passed the floor check.
 - the behavioural numerical gate runs before the fit. If it fails, the result is
   unbounded with `detail["numeric_gate"]["ok"] == False` rather than a plausible number.
   `numerical_report` exposes a copy of the same report.
@@ -26,6 +32,7 @@ from __future__ import annotations
 import json
 import math
 import numbers
+import sys
 from collections.abc import Callable, Sequence
 from copy import deepcopy
 from importlib import resources
@@ -33,7 +40,7 @@ from typing import Any
 
 import numpy as np
 
-from lacuna._count_validation import INT64_MAX, strict_int64_array
+from lacuna._count_validation import INT64_MAX, exact_real_ratio, strict_int64_array
 from lacuna.estimators import Estimate, existence, loglinear
 from lacuna.histories import observed_total
 from lacuna.numerics import validate_numerics
@@ -52,6 +59,99 @@ NUMERIC_SCOPE = (
     "boundary structure is exact; floating endpoints are not bitwise-portable across "
     "Python, numpy, BLAS or CPU"
 )
+
+_FLOAT64_MAX_NUMERATOR, _FLOAT64_MAX_DENOMINATOR = sys.float_info.max.as_integer_ratio()
+
+
+def _fits_float64(numerator: int, denominator: int) -> bool:
+    """Whether an exact finite ratio is inside float64's finite range."""
+    return abs(numerator) * _FLOAT64_MAX_DENOMINATOR <= _FLOAT64_MAX_NUMERATOR * denominator
+
+
+def _exact_less_equal(left: object, right: object) -> bool:
+    """Exact `left <= right` for values already accepted by `_extension_real`."""
+    left_ratio = exact_real_ratio(left)
+    right_ratio = exact_real_ratio(right)
+    if left_ratio is None:
+        left_sign = -1 if float(left) < 0 else 1
+        if right_ratio is None:
+            right_sign = -1 if float(right) < 0 else 1
+            return left_sign <= right_sign
+        return left_sign < 0
+    if right_ratio is None:
+        right_sign = -1 if float(right) < 0 else 1
+        return right_sign > 0
+    left_numerator, left_denominator = left_ratio
+    right_numerator, right_denominator = right_ratio
+    return left_numerator * right_denominator <= right_numerator * left_denominator
+
+
+def _extension_real(value: object, observed: int) -> tuple[float, bool]:
+    """Normalize an extension field and exact-check it against the observed floor.
+
+    The floor comparison uses the value's exact integer ratio before normalization, so
+    int64 and extended-precision inputs are not first rounded through float64. Finite
+    inputs outside float64's finite range are rejected: in this API infinity means an
+    intentionally unbounded quantity, never an accidental conversion overflow. The
+    returned boolean is true when the original exact value is below `observed`.
+    """
+    if isinstance(value, (bool, np.bool_)) or not isinstance(value, numbers.Real):
+        raise ValueError("an estimator extension returned a non-numeric value")
+    if isinstance(value, (float, np.floating)) and np.isnan(value):
+        raise ValueError("an estimator extension returned NaN")
+    try:
+        ratio = exact_real_ratio(value)
+    except ValueError as e:
+        raise ValueError("an estimator extension returned a non-numeric value") from e
+    if ratio is None:
+        normalised = float(value)
+        return normalised, bool(normalised < 0)
+    numerator, denominator = ratio
+    below_floor = numerator < observed * denominator
+    if not _fits_float64(numerator, denominator):
+        raise ValueError(
+            "an estimator extension returned a finite value outside float64's finite range"
+        )
+    try:
+        normalised = float(value)
+    except (TypeError, ValueError, OverflowError) as e:
+        raise ValueError("an estimator extension returned a non-numeric value") from e
+    if not math.isfinite(normalised):
+        raise ValueError(
+            "an estimator extension returned a finite value outside float64's finite range"
+        )
+    return normalised, below_floor
+
+
+def _restore_named_estimator_floor(est: Estimate, observed: int) -> Estimate:
+    """Restore the exact observed-count floor in a frozen named estimator's output.
+
+    The frozen estimator modules are hashed by the study registrations and represent that
+    exact floor as `float(n)`. Above 2**53 this representation is not the integer they
+    constructed. At the public boundary a finite float exactly equal to `float(n)` in one
+    of their numeric fields is therefore interpreted as the exact observed count before
+    validation. Normalization then returns the same float64 approximation, so this does
+    not rewrite the frozen estimate; it only keeps its encoding from being misread as a
+    floor violation. Callable extensions do not need this translation because they can
+    return exact integers themselves.
+    """
+    encoded = float(observed)
+
+    def translate(value: object) -> object:
+        if isinstance(value, (float, np.floating)):
+            as_float = float(value)
+            if math.isfinite(as_float) and as_float == encoded:
+                return observed
+        return value
+
+    return Estimate(
+        est.name,
+        est.n_observed,
+        translate(est.point),
+        translate(est.lo),
+        translate(est.hi),
+        est.detail,
+    )
 
 
 def count_table(counts: Sequence[int] | np.ndarray) -> np.ndarray:
@@ -127,6 +227,8 @@ def estimate_table(
     else:
         raise ValueError("estimator must be a named public estimator or a callable")
     est = fn(table)
+    if isinstance(estimator, str) and isinstance(est, Estimate):
+        est = _restore_named_estimator_floor(est, n)
     if not isinstance(est, Estimate):
         raise ValueError("an estimator extension must return the stable lacuna.Estimate type")
     if not isinstance(est.name, str):
@@ -138,21 +240,14 @@ def estimate_table(
     if int(est.n_observed) != n:
         raise ValueError("an estimator extension reported the wrong observed count")
 
-    def real(value: object) -> float:
-        if isinstance(value, (bool, np.bool_)) or not isinstance(value, numbers.Real):
-            raise ValueError("an estimator extension returned a non-numeric value")
-        try:
-            return float(value)
-        except (TypeError, ValueError, OverflowError) as e:
-            raise ValueError("an estimator extension returned a non-numeric value") from e
-
-    numeric = [real(v) for v in (est.point, est.lo, est.hi)]
+    checked = [_extension_real(v, n) for v in (est.point, est.lo, est.hi)]
+    numeric = [value for value, _ in checked]
     if any(math.isnan(v) for v in numeric):
         raise ValueError("an estimator extension returned NaN")
     point, lo, hi = numeric
-    if point < n or lo < n:
+    if checked[0][1] or checked[1][1]:
         raise ValueError("an estimator extension reported fewer actions than were observed")
-    if not lo <= hi:
+    if not _exact_less_equal(est.lo, est.hi):
         raise ValueError("an estimator extension returned an interval with low above high")
     normalised = Estimate(est.name, n, point, lo, hi, deepcopy(est.detail))
     return _with_api_detail(normalised, estimator, gate)

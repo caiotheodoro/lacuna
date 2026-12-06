@@ -18,11 +18,13 @@ API version 1 exports these names at the top level:
 |---|---|
 | `API_VERSION` | integer; a breaking change to this surface raises it |
 | `Estimate` | the frozen dataclass type an estimator extension returns: `name`, `n_observed`, `point`, `lo`, `hi` and metadata `detail`; `covers` and `width` are part of the type contract |
+| `ClusterBootstrap` | the frozen dataclass returned by `cluster_bootstrap_point`, including the finite/non-finite draw counts and interval status |
 | `count_table(counts)` | validates a capture-history count table and returns an independent `numpy.int64` copy |
 | `estimate_table(counts, estimator="ll_bic_extended")` | validates the table, runs the numerical-behaviour gate, and returns an `Estimate` |
 | `load_fixture()` | loads the versioned synthetic fixture packaged in the wheel |
 | `numerical_report()` | a copy of the behavioural numerical gate and toolchain report |
 | `cluster_bootstrap_point(episode_tables, statistic, reps=1000, seed=0)` | whole-cluster percentile bootstrap of a point statistic, with its scope in the result |
+| `stable_point(counts)` | the default public estimator's point after the same validation and numerical gate; useful as the bootstrap statistic |
 
 The fixture schema is `lacuna.public-fixture/v1`. It is synthetic and contains no customer,
 tenant or transcript data. Cell order is binary history index: bit 0 is the first witness,
@@ -73,13 +75,27 @@ estimate = lacuna.estimate_table(counts, union_only)
 
 The API refuses an extension that does not return `Estimate`, reports the wrong observed
 count, returns NaN, puts the point or interval below the observed count, or returns an
-interval whose lower end is above its upper end. `point`, `lo` and `hi` must be real
-numbers in the returned object, not strings or objects that merely implement `__float__`;
-accepted numpy/Python real values are normalised to floats so the returned `Estimate`'s own
-arithmetic methods work. This is a calling convention, not proof
-that the extension is statistically valid. A new estimator used in a
-scientific claim still needs its own protocol, measurement and floor comparison; adding it
-to this recipe is not registration.
+interval whose lower end is above its upper end. The observed-count floor and interval
+ordering are checked in exact numerator/denominator arithmetic before normalization, so an
+exact integer above 2**53 is not rejected merely because its nearest float64 is smaller,
+and an inverted rational interval cannot be hidden by float rounding. `point`, `lo` and
+`hi` must be real numbers in the returned object, not strings or objects that merely
+implement `__float__`; accepted numpy/Python integer, rational and floating values are
+normalised to float64 so the returned `Estimate`'s own arithmetic methods work. That
+normalization is an approximation when the exact input is not representable in float64;
+in particular, the nearest float64 to an exact value above 2**53 can be below the observed
+count even though the exact input passed the floor check. The floor and ordering proofs
+are about the exact input, not the rounded representation. A finite input outside
+float64's finite range is rejected: positive infinity is reserved for a deliberately
+unbounded estimate and must never arise accidentally from conversion.
+The two frozen named estimator modules are registration-hashed and encode an exact
+observed-count floor as `float(n)`; at the public boundary a finite numeric field exactly
+equal to that encoding is therefore interpreted as exact `n` before validation. This does
+not change their float64 output. Callable extensions receive no such translation because
+they can return exact integers themselves. This is a calling convention, not proof that
+the extension is statistically valid. A new estimator used in a scientific claim still
+needs its own protocol, measurement and floor comparison; adding it to this recipe is not
+registration.
 
 ## Cluster uncertainty recipe
 
@@ -107,24 +123,29 @@ measure a meaningful tail.
 The non-finite rule is fail-closed. If the observed statistic or any bootstrap draw is
 non-finite, `lo` and `hi` are `None` and `interval_status` is
 `refused-nonfinite-statistic`. The result still reports `nonfinite_draws` and
-`nonfinite_mass`. Endpoints are never computed by silently conditioning on the finite
-remainder, because in this project a non-finite statistic can be exactly the important
-unbounded upper-tail case. When all statistics are finite, `interval_status` is
-`finite-draw-sensitivity`; that label is literal. The endpoints quantify sensitivity of
-the point statistic under whole-row resampling and are not a validated coverage interval.
+`nonfinite_mass`; despite the field's historical name, the latter is the empirical
+frequency among the Monte Carlo draws, not the exact resampling mass. Endpoints are never
+computed by silently conditioning on the finite remainder, because in this project a
+non-finite statistic can be exactly the important unbounded upper-tail case. When all
+statistics are finite, `interval_status` is `finite-draw-sensitivity`; that label is
+literal. The endpoints quantify sensitivity of the point statistic under whole-row
+resampling and are not a validated coverage interval.
 
 `cluster_bootstrap_point` accepts a generic power-of-two table width of at least two cells
 because the statistic is user-supplied. That is deliberately wider than `count_table`'s
 public capture-history contract, which requires at least four cells and at most five
-witnesses. Cell 0 must be zero in both. The bootstrap also refuses inputs whose exact
-conservative resampled cell-total bound can exceed int64 rather than allowing a pooled
-count to overflow silently.
+witnesses. Cell 0 must be zero in both. The bootstrap validates exact row totals and the
+observed cross-cell pooled total before accumulation, then refuses an input when the exact
+worst possible resampled total — every draw choosing the largest-total row — or any
+resampled cell-total bound can exceed int64. That proof happens before any statistic sees a
+pooled table, so count addition cannot overflow silently into a negative finite interval.
 
 ## Not in the stable surface
 
 The CLI remains the audited way to read logs through a map file. The environment classes,
 witness normalisers, study scripts and internal estimator modules are not a plugin
 interface. Importing them is possible, but their names and call signatures may change with
-the research code. The `Estimate` class is the one exception: it is part of API version 1
-through the stable top-level export `lacuna.Estimate`. The version promise otherwise covers
-only the names in the table.
+the research code. The version promise covers only the names in the table, all of which are
+exported at the package top level; internal estimator and uncertainty modules are not part
+of that promise even though the stable `Estimate` and `ClusterBootstrap` dataclasses are
+implemented there.

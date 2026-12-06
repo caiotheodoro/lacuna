@@ -102,8 +102,11 @@ not fit (D142), `ll_bic_extended` (D145), the floor module, the fit check and `-
 gate, and the bounded whole-cluster bootstrap helper (D154).
 
 `lacuna --version` on this tree prints the number and a sentence that says it is not the
-PyPI wheel. That sentence is the only thing that tells the two apart from inside Python:
-`lacuna.__version__` is `1.0.0` for both.
+PyPI wheel. The two distributions both carry metadata version 1.0.0, but they do not
+expose the same module attributes inside Python: the live old wheel's `lacuna` module has
+no `__version__`, no `NOT_THE_PYPI_WHEEL` and no public API, while this tree has all three.
+The version number alone therefore does not tell them apart; those attributes and the
+public API do. No new release is claimed by this correction.
 
 The number was not raised on this branch, for a reason that is a constraint and not a
 preference: `uv.lock` holds the package's version, study 6S's registration hashes `uv.lock`

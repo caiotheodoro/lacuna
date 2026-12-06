@@ -57,9 +57,9 @@ Clone the repository and run the commands from its root.
 
 For use as a library, the stable surface and extension recipe are `docs/EXTENSIONS.md`. In a
 wheel built from this tree the same recipe is implemented by the top-level names `Estimate`,
-`estimate_table`, `count_table`, `load_fixture`, `numerical_report` and
-`cluster_bootstrap_point`; a small versioned synthetic fixture is included in that wheel. The
-older same-numbered PyPI wheel does not contain this API or fixture.
+`ClusterBootstrap`, `estimate_table`, `count_table`, `load_fixture`, `numerical_report`,
+`cluster_bootstrap_point` and `stable_point`; a small versioned synthetic fixture is included
+in that wheel. The older same-numbered PyPI wheel does not contain this API or fixture.
 
 ## The three commands
 
