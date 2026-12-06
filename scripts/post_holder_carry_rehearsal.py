@@ -42,9 +42,12 @@ before that commit exists, the questions the carry will be held to:
   closed; the record's `observed` is the note's; a second carry is refused;
 - this clone is, after all that, what it was: HEAD, the status and every ref.
 
-It prints the path the record will have and the SHA-256 of its bytes. Those are a
+It prints the path the record will have, the SHA-256 and byte cost of its bytes, the
+ordering, and whether they fit `MAX_TREE_BYTES` in this checkout. The first two are a
 function of the note and of the folder in HEAD's tree, so the real carry can be held to
-them. The id of the real commit is not foretold: it depends on its parent and its time.
+them; the cap verdict is of this checkout and is rerun at integration HEAD. The id of the
+real commit is not foretold: it depends on its parent and its time. Exit 3 is the cap
+refusal: rehearsed or not, integration does not carry while the record does not fit.
 
 What it does not show. That the note is what the host held: a note forged whole in the
 script's bytes passes every check here (D201, D217); `make post-holder-live` after the
@@ -70,6 +73,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import ci_runs as ci  # noqa: E402
+import hygiene  # noqa: E402
 import post_holder_chain as pc  # noqa: E402
 import post_holder_notes as pn  # noqa: E402
 import post_holder_record as ph  # noqa: E402
@@ -81,6 +85,13 @@ DECISION = "D249"
 SCHEMA = "lacuna-post-holder-carry-rehearsal/1"
 BRANCH = "rehearsal-of-a-carry"
 WORK_FILE = "REHEARSAL-ONLY-NOT-A-COMMIT-OF-THE-PROJECT.txt"
+ORDER = [
+    "owner tree-cap/removal path first when cap_blocked",
+    "ordinary work after the holder",
+    "import the export; never commit it",
+    "carry once: one commit adds exactly the record path",
+    "post-holder checks; older open links stay owed",
+]
 WHAT = (
     "A rehearsal of `make post-holder-carry` for one noted run, made by "
     "scripts/post_holder_carry_rehearsal.py (docs/DECISIONS.md D249) in a clone of `head` "
@@ -88,8 +99,9 @@ WHAT = (
     "`record` is the path the carried record will have and the SHA-256 of its bytes, which "
     "the note and the folder in the tree of `head` fix; `work_commit` says whether the "
     "commit of work under the carry was `head` itself or one made in the clone because "
-    "`head` is a holder. Written to standard output only. It says the carry can be made "
-    "and what it will write; it does not say the note is what the host held."
+    "`head` is a holder. `ordering` is the carry order and `tree_cap` the byte price in "
+    "this checkout. Written to standard output only. It says the carry can be made and "
+    "what it will write; it does not say the note is what the host held."
 )
 
 
@@ -131,6 +143,19 @@ def _clone(repo: Path, head: str, into: Path) -> None:
         rh._git(into, "config", key, rh._try_git(repo, "config", key) or default)
 
 
+def tree_cap(repo: Path, cost: int) -> dict:
+    """The tree byte price of one foretold record in this checkout."""
+    visible = hygiene.visible_tree_bytes(repo)
+    after = hygiene.MAX_TREE_BYTES - visible - cost
+    return {
+        "visible_bytes": visible,
+        "limit_bytes": hygiene.MAX_TREE_BYTES,
+        "record_bytes": cost,
+        "headroom_after_record_bytes": after,
+        "verdict": "carry_fits_cap_after_work" if after >= 0 else "cap_blocked",
+    }
+
+
 def rehearse(
     repo: Path,
     run_id: int,
@@ -162,6 +187,8 @@ def rehearse(
         "work_commit": None,
         "record": None,
         "message": None,
+        "tree_cap": None,
+        "ordering": ORDER,
         "still_owed": [],
         "steps": steps,
         "ok": False,
@@ -177,6 +204,9 @@ def rehearse(
         return out
 
     # The file ------------------------------------------------------------------------------
+    if pn._inside(repo, source):
+        step("the exported file is outside the working copy", False, str(source))
+        return done()
     try:
         data = source.read_bytes()
     except OSError as e:
@@ -366,6 +396,7 @@ def rehearse(
             " ".join(said),
         )
         out["record"] = {"path": path, "sha256": ph._sha256(written), "bytes": len(written)}
+        out["tree_cap"] = tree_cap(repo, len(written))
         out["message"] = rh._git(clone, "log", "-1", "--format=%s", made)
     except (
         RehearsalError,
@@ -409,6 +440,12 @@ def say_report(report: dict, say: Callable[[str], None] = print) -> None:
         r = report["record"]
         say(f"the carry will write {r['path']}, {r['bytes']} bytes, SHA-256 {r['sha256']}")
         say(f"in a commit with the subject: {report['message']}")
+    if report["tree_cap"]:
+        c = report["tree_cap"]
+        say(
+            f"tree cap: {c['verdict']}; headroom after the record "
+            f"{c['headroom_after_record_bytes']} bytes"
+        )
     for o in report["still_owed"]:
         say(
             f"owed after the carry all the same: the run at {o['holder'][:12]}, the last holder "
@@ -454,7 +491,9 @@ def main(argv: list[str] | None = None) -> int:
         print(ci.dump(report), end="")
     else:
         say_report(report)
-    return 0 if report["ok"] else 1
+    if not report["ok"]:
+        return 1
+    return 3 if (report.get("tree_cap") or {}).get("verdict") == "cap_blocked" else 0
 
 
 if __name__ == "__main__":

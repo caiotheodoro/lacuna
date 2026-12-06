@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""Executable owner package for the tracked-tree byte limit (D279). Nothing is chosen.
+"""Executable owner package for the tracked-tree byte limit (D286). Nothing is chosen.
+This sharpens the tree-size owner execution rehearsal without moving the cap.
 
-Wave-15 evidence is in `tests/fixtures/repro/tree_size_owner_evidence.json`; the present
-checkout is measured at each invocation. `--pending PATH` prices growth that must fit.
-Apply needs a clean tree, `--decision N --owner NAME --yes`, and an owner-decided entry
-naming the choice, this script and the owner. `--rehearse` exercises apply, pre-commit
-restore and post-commit revert in a removed clone. `--rollback-command ID` prints the
-exact pre-commit restore command. No network.
+Committed carry evidence is detected by exact path, bytes and SHA-256 and is not priced
+again. Removal and external substitution write the tombstones D279 requires, so metadata
+cost is priced with payload bytes. Apply needs a clean tree, `--decision N --owner NAME
+--yes`, and an owner-decided entry naming the exact choice, script, owner and external
+terms. `--rehearse` exercises removal, external substitution with expiry and a cap edit
+through apply, pre-commit restore, post-commit revert and byte comparison in a removed
+clone. No network.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shlex
@@ -21,6 +24,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import evidence_growth_policy as egp  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 SELF = "scripts/tree_size_owner_execution.py"
 LOG = "docs/DECISIONS.md"
@@ -28,33 +34,27 @@ HYGIENE = "scripts/hygiene.py"
 EVIDENCE = "tests/fixtures/repro/tree_size_owner_evidence.json"
 LINE = re.compile(r"(?m)^MAX_TREE_BYTES = ([0-9_]+)$")
 CANDIDATES = [
-    (
-        "episodes-jsonl",
-        "artifacts/episodes/",
-        ".jsonl",
-        "episode payloads; run outputs leave the slim tree",
-    ),
+    ("episodes-jsonl", "artifacts/episodes/", ".jsonl", "episode payloads leave the slim tree"),
     ("episodes-all", "artifacts/episodes/", "", "all episode evidence; overlaps episodes-jsonl"),
-    (
-        "floor-report",
-        "",
-        "artifacts/floor/report.json",
-        "generated floor report; floor outputs must be rebuilt or external",
-    ),
+    ("floor-report", "", "artifacts/floor/report.json", "the floor report is rebuilt or external"),
     (
         "robustness-json",
         "artifacts/robustness/",
         ".json",
-        "generated robustness records; post hoc inputs must be rebuilt or external",
+        "robustness records are rebuilt or external",
     ),
     (
         "repro-fixtures-json",
         "tests/fixtures/repro/",
         ".json",
-        "reproduction fixtures; checks needing them must be rebuilt, changed or external",
+        "fixture checks are rebuilt, changed or external",
     ),
 ]
 LIMITS = (64_000_000, 65_000_000, 68_000_000, 72_000_000, 80_000_000)
+PREVIEW_DECISION = 999  # three digits, like every owner decision this package can now meet
+PREVIEW_EXPIRY = "when the owner-written expiry decision says"
+DEFAULT_LOCATOR = "urn:unowned-preview:{sha256}"
+REASON = "owner-directed byte-cap removal or external substitution"
 
 
 class Refused(Exception):
@@ -75,6 +75,10 @@ def rows(root: Path) -> list[dict]:
     return out
 
 
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
 def limit(root: Path) -> int:
     hit = LINE.findall((root / HYGIENE).read_text())
     if len(hit) != 1:
@@ -90,7 +94,135 @@ def match(c: tuple, rel: str) -> bool:
     return rel == c[2] if not c[1] else rel.startswith(c[1]) and rel.endswith(c[2])
 
 
-def build(root: Path = ROOT, pending: list[str] = (), extra: list[int] = ()) -> dict:
+def carry_states(root: Path, ev: dict) -> list[dict]:
+    """Static carry evidence classified against this checkout; committed bytes cost zero."""
+    out = []
+    for c in ev["carries"]:
+        hits = sorted((root / "artifacts/release/observations").glob(f"*/{c['run']}.json"))
+        path = str(hits[0].relative_to(root)) if len(hits) == 1 else None
+        if path is None and c.get("release_commit"):
+            path = f"artifacts/release/observations/{c['release_commit']}/{c['run']}.json"
+        row = dict(c) | {"path": path, "incremental_bytes": c["bytes"]}
+        if path and (root / path).is_file():
+            data = (root / path).read_bytes()
+            row |= {"present_bytes": len(data), "present_sha256": sha256(data)}
+            same = len(data) == c["bytes"] and sha256(data) == c["sha256"]
+            row["status"] = "already_in_tree" if same else "path_present_with_other_bytes"
+            if same:
+                row["incremental_bytes"] = 0
+        else:
+            row["status"] = "not_in_tree" if path else "path_unknown"
+        out.append(row)
+    return out
+
+
+def observation_rows(rs: list[dict]) -> list[dict]:
+    pat = r"artifacts/release/observations/[0-9a-f]{40}/[1-9][0-9]*\.json"
+    return [r for r in rs if re.fullmatch(pat, r["path"])]
+
+
+def external_obj(path, payload, locator, decision, expiry_when):
+    return {
+        "schema": egp.EXTERNAL_SCHEMA,
+        "path": path,
+        "kind": "tree-byte-cap external substitution",
+        "payload_sha256": sha256(payload),
+        "payload_bytes": len(payload),
+        "locator": locator,
+        "decision": decision,
+        "reason": REASON,
+        "payload_in_tree": False,
+        "counts_as_in_tree_evidence": False,
+        "expiry": None if expiry_when is None else {"decision": decision, "when": expiry_when},
+    }
+
+
+def tombstone_obj(path, payload, decision, replacement):
+    return {
+        "schema": egp.TOMBSTONE_SCHEMA,
+        "path": path,
+        "payload_sha256": sha256(payload),
+        "payload_bytes": len(payload),
+        "decision": decision,
+        "reason": REASON,
+        "replacement": replacement,
+    }
+
+
+def render_locator(template, path, payload):
+    try:
+        out = template.format(path=path, sha256=sha256(payload))
+    except (KeyError, IndexError, ValueError) as e:
+        raise Refused(f"locator template does not render: {e}") from e
+    if not out or out.startswith(("/", "../")) or "/../" in out:
+        raise Refused("locator template renders an empty or local path")
+    return out
+
+
+def one_metadata(root, rel, decision, locator_template, expiry_when, external):
+    payload = (root / rel).read_bytes()
+    replacement = None
+    if external:
+        locator = render_locator(locator_template, rel, payload)
+        replacement = external_obj(rel, payload, locator, decision, expiry_when)
+    obj = tombstone_obj(rel, payload, decision, replacement)
+    return obj, egp.canonical(obj).encode(), len(payload), sha256(payload)
+
+
+def metadata_plan(
+    root,
+    paths,
+    decision=PREVIEW_DECISION,
+    locator_template=DEFAULT_LOCATOR,
+    expiry_when=None,
+    external=False,
+):
+    files = []
+    for rel in paths:
+        obj, data, payload_bytes, payload_sha = one_metadata(
+            root, rel, decision, locator_template, expiry_when, external
+        )
+        files.append(
+            {
+                "path": rel,
+                "payload_bytes": payload_bytes,
+                "payload_sha256": payload_sha,
+                "tombstone": egp.tombstone_name(rel),
+                "tombstone_bytes": len(data),
+            }
+        )
+    return {
+        "files": files,
+        "metadata_bytes": sum(x["tombstone_bytes"] for x in files),
+        "decision_width": len(str(decision)),
+        "digit_adjustment": (1 + bool(external) + bool(external and expiry_when is not None))
+        * len(paths),
+    }
+
+
+def action_summary(meta, payload, lim, total, growth, cid, action):
+    written = meta["metadata_bytes"]
+    head = lim - (total - payload + written)
+    cmd = f"python {SELF} --apply-{action} {cid} --decision N --owner NAME --yes"
+    if action == "external":
+        cmd += " --locator-template LOCATOR [--expiry-when WHEN]"
+    return {
+        "payload_bytes_removed": payload,
+        "metadata_bytes_added": written,
+        "net_bytes_freed": payload - written,
+        "headroom_after_apply_bytes": head,
+        "headroom_after_growth_bytes": head - growth,
+        "decision_width_in_preview": meta["decision_width"],
+        "byte_adjustment_per_extra_decision_digit": meta["digit_adjustment"],
+        "apply": cmd,
+        "rollback_before_commit": f"python {SELF} --rollback-command {cid} prints exact commands",
+        "rollback_after_commit": "git revert --no-edit the apply commit; remake generated records",
+    }
+
+
+def build(
+    root=ROOT, pending=(), extra=(), locator_template=DEFAULT_LOCATOR, expiry_when=PREVIEW_EXPIRY
+):
     rs = rows(root)
     total = sum(r["bytes"] for r in rs)
     lim = limit(root)
@@ -103,14 +235,27 @@ def build(root: Path = ROOT, pending: list[str] = (), extra: list[int] = ()) -> 
         fs = sorted(x for x in p.rglob("*") if x.is_file()) if p.is_dir() else [p]
         pins.append({"input": name, "files": len(fs), "bytes": sum(x.stat().st_size for x in fs)})
         pend += pins[-1]["bytes"]
-    carry = sum(x["bytes"] for x in ev["carries"])
+    carries = carry_states(root, ev)
+    carry = sum(x["incremental_bytes"] for x in carries)
+    carry_total = sum(x["bytes"] for x in carries)
     growth = carry + pend
+    observations = observation_rows(rs)
+    smallest = min((x["bytes"] for x in observations), default=None)
     fz, parts = frozen(root), []
     for c in CANDIDATES:
         got = [r for r in rs if match(c, r["path"])]
         paths = [r["path"] for r in got]
         size = sum(r["bytes"] for r in got)
-        new = lim - (total - size)
+        actions = {}
+        for name, external, expiry in (
+            ("remove_with_tombstones", False, None),
+            ("external_substitution", True, None),
+            ("external_substitution_with_expiry", True, expiry_when),
+        ):
+            meta = metadata_plan(root, paths, PREVIEW_DECISION, locator_template, expiry, external)
+            actions[name] = action_summary(
+                meta, size, lim, total, growth, c[0], "external" if external else "remove"
+            )
         parts.append(
             {
                 "id": c[0],
@@ -119,15 +264,10 @@ def build(root: Path = ROOT, pending: list[str] = (), extra: list[int] = ()) -> 
                 "bytes": size,
                 "paths": paths,
                 "frozen_intersection": sorted(set(paths) & fz),
-                "new_headroom_bytes": new,
-                "headroom_after_growth_bytes": new - growth,
-                "apply": f"python {SELF} --apply-remove {c[0]} --decision N --owner NAME --yes",
-                "rollback_before_commit": (
-                    f"python {SELF} --rollback-command {c[0]} prints the exact git restore command"
-                ),
-                "rollback_after_commit": (
-                    "git revert --no-edit the commit that applied it; "
-                    "generated records are then remade by their own commands"
+                "actions": actions,
+                "external_substitution_meaning": (
+                    "payload bytes leave; tombstones carry hash, bytes, locator and expiry; "
+                    "the external payload never counts as in-tree evidence"
                 ),
             }
         )
@@ -151,12 +291,7 @@ def build(root: Path = ROOT, pending: list[str] = (), extra: list[int] = ()) -> 
             both = sorted(set(a["paths"]) & set(b["paths"]))
             if both:
                 overlaps.append(
-                    {
-                        "a": a["id"],
-                        "b": b["id"],
-                        "files": len(both),
-                        "rule": "alternatives; overlap is never summed",
-                    }
+                    {"a": a["id"], "b": b["id"], "files": len(both), "rule": "alternatives"}
                 )
     return {
         "package": "tree-size-owner-execution",
@@ -166,11 +301,18 @@ def build(root: Path = ROOT, pending: list[str] = (), extra: list[int] = ()) -> 
             "bytes": total,
             "limit_bytes": lim,
             "headroom_bytes": lim - total,
+            "smallest_observation_record_bytes": smallest,
+            "smallest_observation_record_fits": None
+            if smallest is None
+            else smallest <= lim - total,
         },
         "wave15_final_evidence": ev["wave15_final"],
         "rejected_lane_evidence": ev["rejected_lanes"],
         "growth": {
-            "foretold_carry_bytes": carry,
+            "carry_evidence_bytes": carry_total,
+            "carry_bytes_already_in_tree": carry_total - carry,
+            "carry_incremental_bytes": carry,
+            "carries": carries,
             "pending_bytes": pend,
             "pending": pins,
             "total_bytes": growth,
@@ -179,45 +321,50 @@ def build(root: Path = ROOT, pending: list[str] = (), extra: list[int] = ()) -> 
         "candidates": parts,
         "candidate_overlaps": overlaps,
         "limit_options": limits,
+        "preview_assumptions": {
+            "decision_width": len(str(PREVIEW_DECISION)),
+            "locator_template": locator_template,
+            "expiry_when": expiry_when,
+            "exact_for_these_values": True,
+        },
         "rehearsal": f"python {SELF} --rehearse",
     }
 
 
-def text(plan: dict) -> str:
+def text(plan):
     t, g = plan["tree"], plan["growth"]
     out = [
         f"tree {t['bytes']} bytes; limit {t['limit_bytes']}; headroom {t['headroom_bytes']}",
-        (
-            f"growth {g['total_bytes']} bytes ({g['foretold_carry_bytes']} foretold carries, "
-            f"{g['pending_bytes']} pending); headroom after it {g['headroom_after_it_bytes']}"
-        ),
+        f"smallest observation record {t['smallest_observation_record_bytes']} bytes; fits: "
+        f"{t['smallest_observation_record_fits']}",
+        f"growth {g['total_bytes']} bytes ({g['carry_incremental_bytes']} carries not in tree, "
+        f"{g['pending_bytes']} pending; {g['carry_bytes_already_in_tree']} already in tree); "
+        f"headroom after it {g['headroom_after_it_bytes']}",
         "candidates are alternatives; nothing is chosen:",
     ]
-    out += [
-        (
-            f"  {c['id']}: {c['bytes']} bytes, {c['files']} files; "
-            f"headroom {c['new_headroom_bytes']}; after growth {c['headroom_after_growth_bytes']}"
+    for c in plan["candidates"]:
+        a = c["actions"]
+        out.append(
+            f"  {c['id']}: payload {c['bytes']} in {c['files']} files; net freed remove "
+            f"{a['remove_with_tombstones']['net_bytes_freed']}, external "
+            f"{a['external_substitution']['net_bytes_freed']}, external+expiry "
+            f"{a['external_substitution_with_expiry']['net_bytes_freed']}"
         )
-        for c in plan["candidates"]
-    ]
     out += [
-        (
-            f"limit {x['bytes']}: no content removed; "
-            f"headroom after growth {x['headroom_after_growth_bytes']}"
-        )
+        f"limit {x['bytes']}: no content removed; after growth {x['headroom_after_growth_bytes']}"
         for x in plan["limit_options"]
     ]
     return "\n".join(out)
 
 
-def entry(root: Path, n: int) -> str:
+def entry(root, n):
     hit = re.search(rf"(?ms)^\*\*D{n}\. .*?(?=^\*\*D[1-9][0-9]*\. |\Z)", (root / LOG).read_text())
     if not hit:
         raise Refused(f"{LOG} has no entry D{n}")
     return hit.group(0)
 
 
-def authorize(root: Path, decision: int | None, owner: str | None, choice: str, yes: bool) -> None:
+def authorize(root, decision, owner, choice, yes, terms=()):
     if decision is None or not owner or not yes:
         raise Refused("apply needs --decision N, --owner NAME and --yes")
     body = entry(root, decision)
@@ -225,11 +372,11 @@ def authorize(root: Path, decision: int | None, owner: str | None, choice: str, 
         raise Refused("the entry says the owner has not read it")
     if "owner decided" not in body.lower() and "owner decides" not in body.lower():
         raise Refused("the entry does not say the owner decided")
-    if choice not in body or SELF not in body or owner not in body:
-        raise Refused("the entry does not name the choice, this script and the owner")
+    if any(x not in body for x in [choice, SELF, owner, *terms]):
+        raise Refused("the entry does not name the choice, script, owner and exact terms")
 
 
-def candidate(root: Path, cid: str) -> dict:
+def candidate(root, cid):
     found = [c for c in build(root)["candidates"] if c["id"] == cid]
     if not found:
         raise Refused(f"unknown removal candidate {cid}")
@@ -238,30 +385,59 @@ def candidate(root: Path, cid: str) -> dict:
     return found[0]
 
 
-def clean(root: Path) -> None:
+def clean(root):
     if git(root, "status", "--porcelain").strip():
         raise Refused("apply requires a clean work tree")
 
 
-def apply_remove(
-    root: Path, cid: str, decision: int | None, owner: str | None, yes: bool
-) -> list[str]:
+def apply_payload_action(root, cid, decision, owner, yes, external, locator_template, expiry_when):
     clean(root)
     c = candidate(root, cid)
-    authorize(root, decision, owner, cid, yes)
-    for rel in c["paths"]:
-        (root / rel).unlink(missing_ok=True)
-    return c["paths"]
+    action = "external" if external else "remove"
+    terms = [locator_template] if external else []
+    if expiry_when is not None:
+        terms.append(expiry_when)
+    authorize(root, decision, owner, f"{action}:{cid}", yes, terms)
+    written = []
+    try:
+        for rel in c["paths"]:
+            obj, data, _, _ = one_metadata(
+                root, rel, decision, locator_template, expiry_when, external
+            )
+            target = root / egp.tombstone_name(rel)
+            if target.exists():
+                raise Refused(f"tombstone target exists: {target.relative_to(root)}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+            written.append(target)
+        for rel in c["paths"]:
+            (root / rel).unlink()
+    except Exception:
+        for target in written:
+            target.unlink(missing_ok=True)
+        git(root, "restore", "--source=HEAD", "--staged", "--worktree", "--", *c["paths"])
+        raise
+    return {"files": c["paths"], "tombstones": [str(x.relative_to(root)) for x in written]}
 
 
-def limit_edit(text: str, new: int) -> str:
+def apply_remove(root, cid, decision, owner, yes):
+    return apply_payload_action(root, cid, decision, owner, yes, False, DEFAULT_LOCATOR, None)
+
+
+def apply_external(root, cid, decision, owner, yes, locator_template, expiry_when):
+    return apply_payload_action(
+        root, cid, decision, owner, yes, True, locator_template, expiry_when
+    )
+
+
+def limit_edit(text, new):
     hit = LINE.findall(text)
     if len(hit) != 1:
         raise Refused("the limit line is not present exactly once")
     return text.replace(f"MAX_TREE_BYTES = {hit[0]}", f"MAX_TREE_BYTES = {new:_}", 1)
 
 
-def apply_limit(root: Path, new: int, decision: int | None, owner: str | None, yes: bool) -> int:
+def apply_limit(root, new, decision, owner, yes):
     clean(root)
     authorize(root, decision, owner, str(new), yes)
     old = limit(root)
@@ -271,15 +447,33 @@ def apply_limit(root: Path, new: int, decision: int | None, owner: str | None, y
     return old
 
 
-def rollback_command(root: Path, cid: str) -> str:
-    return "git restore --source=HEAD --staged --worktree -- " + shlex.join(
-        candidate(root, cid)["paths"]
+def rollback_parts(root, cid):
+    cdefs = [c for c in CANDIDATES if c[0] == cid]
+    if not cdefs:
+        raise Refused(f"unknown removal candidate {cid}")
+    tracked = sorted(x for x in git(root, "ls-files", "-z").split(b"\0") if x)
+    paths = [x.decode() for x in tracked if match(cdefs[0], x.decode())]
+    return paths, [egp.tombstone_name(x) for x in paths]
+
+
+def rollback_command(root, cid):
+    paths, stones = rollback_parts(root, cid)
+    return (
+        "git restore --source=HEAD --staged --worktree -- "
+        + shlex.join(paths)
+        + " && rm -- "
+        + shlex.join(stones)
     )
 
 
-def rehearse(root: Path = ROOT) -> dict:
-    """Representative executable rehearsal: one removal candidate and one limit edit, each
-    applied, restored before commit, applied again, committed and reverted in a clone."""
+def rollback_pre(root, cid):
+    paths, stones = rollback_parts(root, cid)
+    git(root, "restore", "--source=HEAD", "--staged", "--worktree", "--", *paths)
+    for x in stones:
+        (root / x).unlink(missing_ok=True)
+
+
+def rehearse(root=ROOT):
     tmp = Path(tempfile.mkdtemp(prefix="tree-size-rehearsal-", dir=root / ".git"))
     try:
         c = tmp / "c"
@@ -287,60 +481,75 @@ def rehearse(root: Path = ROOT) -> dict:
         for rel in (SELF, EVIDENCE):
             (c / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(root / rel, c / rel)
+        locator = "urn:rehearsal:{sha256}"
+        expiry = "the rehearsal expiry decision says"
         with (c / LOG).open("a") as f:
             f.write(
-                "\n**D999. Rehearsal only.** The owner decided floor-report and 65000000 "
-                f"through {SELF}; owner rehearsal.\n"
+                "\n**D999. Rehearsal only.** The owner decided remove:floor-report, "
+                f"external:floor-report and 65000000 through {SELF}; owner rehearsal; "
+                f"{locator}; {expiry}.\n"
             )
 
         def run(*args):
             subprocess.run(list(args), cwd=c, check=True, stdout=subprocess.DEVNULL)
 
+        def commit(msg):
+            run(
+                "git",
+                "-c",
+                "user.name=r",
+                "-c",
+                "user.email=r@x.invalid",
+                "commit",
+                "-q",
+                "-m",
+                msg,
+            )
+
         run("git", "add", SELF, EVIDENCE, LOG)
-        run(
-            "git",
-            "-c",
-            "user.name=r",
-            "-c",
-            "user.email=r@x.invalid",
-            "commit",
-            "-q",
-            "-m",
-            "rehearsal authorization",
-        )
+        commit("rehearsal authorization")
         steps = []
-        for kind, rel in (("remove", "artifacts/floor/report.json"), ("limit", HYGIENE)):
-            before = (c / rel).read_bytes()
+        payload = "artifacts/floor/report.json"
+        for kind in ("remove", "external"):
+            before = (c / payload).read_bytes()
             for post in (False, True):
                 if kind == "remove":
                     apply_remove(c, "floor-report", 999, "rehearsal", True)
-                    assert not (c / rel).exists()
                 else:
-                    apply_limit(c, 65_000_000, 999, "rehearsal", True)
-                    assert (c / rel).read_bytes() != before
+                    apply_external(c, "floor-report", 999, "rehearsal", True, locator, expiry)
+                stone = c / egp.tombstone_name(payload)
+                assert not (c / payload).exists() and stone.exists()
+                stone_rel = str(stone.relative_to(c))
+                stone_obj = json.loads(stone.read_text())
+                assert not egp.tombstone_findings(stone_obj, stone_rel, c)
                 if post:
                     run("git", "add", "-A")
-                    run(
-                        "git",
-                        "-c",
-                        "user.name=r",
-                        "-c",
-                        "user.email=r@x.invalid",
-                        "commit",
-                        "-q",
-                        "-m",
-                        "rehearse " + kind,
-                    )
+                    commit("rehearse " + kind)
+                    objects, problems = egp.metadata_objects(c)
+                    problems += egp.deletion_findings(c, objects)[0]
+                    assert not problems, problems
                     run("git", "revert", "--no-edit", "HEAD")
                 else:
-                    run("git", "restore", "--source=HEAD", "--staged", "--worktree", "--", rel)
-                assert (c / rel).read_bytes() == before
+                    rollback_pre(c, "floor-report")
+                assert (c / payload).read_bytes() == before and not stone.exists()
                 steps.append(
-                    f"{kind} {'after-commit revert' if post else 'pre-commit restore'} held"
+                    f"{kind} {'post-commit revert' if post else 'pre-commit restore'} held"
                 )
+        before = (c / HYGIENE).read_bytes()
+        for post in (False, True):
+            apply_limit(c, 65_000_000, 999, "rehearsal", True)
+            assert (c / HYGIENE).read_bytes() != before
+            if post:
+                run("git", "add", HYGIENE)
+                commit("rehearse limit")
+                run("git", "revert", "--no-edit", "HEAD")
+            else:
+                run("git", "restore", "--source=HEAD", "--staged", "--worktree", "--", HYGIENE)
+            assert (c / HYGIENE).read_bytes() == before
+            steps.append(f"limit {'post-commit revert' if post else 'pre-commit restore'} held")
         return {
             "ok": True,
-            "representative": ["floor-report", "65000000"],
+            "representative": ["remove:floor-report", "external+expiry:floor-report", "65000000"],
             "steps": steps,
             "clone": "removed",
         }
@@ -348,10 +557,9 @@ def rehearse(root: Path = ROOT) -> dict:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def self_test() -> list[str]:
-    assert (
-        limit_edit("x\nMAX_TREE_BYTES = 64_000_000\ny\n", 65_000_000)
-        == "x\nMAX_TREE_BYTES = 65_000_000\ny\n"
+def self_test():
+    assert limit_edit("x\nMAX_TREE_BYTES = 64_000_000\ny\n", 65_000_000) == (
+        "x\nMAX_TREE_BYTES = 65_000_000\ny\n"
     )
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
@@ -360,20 +568,36 @@ def self_test() -> list[str]:
         try:
             authorize(root, 1, "owner", "x", True)
         except Refused:
-            return ["limit edit is exact", "an owner-unread entry is refused"]
-        raise AssertionError("an owner-unread entry authorized apply")
+            pass
+        else:
+            raise AssertionError("an owner-unread entry authorized apply")
+    payload = b"x"
+    noexp = external_obj("a", payload, "urn:x", 999, None)
+    exp = external_obj("a", payload, "urn:x", 999, "later")
+    sizes = [
+        len(egp.canonical(tombstone_obj("a", payload, 999, x)).encode()) for x in (None, noexp, exp)
+    ]
+    assert sizes[0] < sizes[1] < sizes[2]
+    return [
+        "limit edit is exact",
+        "an owner-unread entry is refused",
+        "expiry and external metadata costs are positive and ordered",
+    ]
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--json", action="store_true")
     p.add_argument("--candidate")
     p.add_argument("--pending", action="append", default=[])
     p.add_argument("--limit", type=int, action="append", default=[])
+    p.add_argument("--locator-template", default=DEFAULT_LOCATOR)
+    p.add_argument("--expiry-when")
     p.add_argument("--rollback-command")
     p.add_argument("--self-test", action="store_true")
     p.add_argument("--rehearse", action="store_true")
     p.add_argument("--apply-remove")
+    p.add_argument("--apply-external")
     p.add_argument("--apply-limit", type=int)
     p.add_argument("--decision", type=int)
     p.add_argument("--owner")
@@ -387,13 +611,26 @@ def main(argv: list[str] | None = None) -> int:
         elif a.rollback_command:
             print(rollback_command(ROOT, a.rollback_command))
         elif a.apply_remove:
-            gone = apply_remove(ROOT, a.apply_remove, a.decision, a.owner, a.yes)
-            print(f"removed {len(gone)} files; inspect, test and commit")
+            plan = apply_remove(ROOT, a.apply_remove, a.decision, a.owner, a.yes)
+            print(f"removed {len(plan['files'])} files with tombstones; inspect, test and commit")
+        elif a.apply_external:
+            plan = apply_external(
+                ROOT,
+                a.apply_external,
+                a.decision,
+                a.owner,
+                a.yes,
+                a.locator_template,
+                a.expiry_when,
+            )
+            print(f"substituted {len(plan['files'])} files externally; inspect, test and commit")
         elif a.apply_limit is not None:
             old = apply_limit(ROOT, a.apply_limit, a.decision, a.owner, a.yes)
             print(f"MAX_TREE_BYTES {old} -> {a.apply_limit}; inspect, test and commit")
         else:
-            plan = build(ROOT, a.pending, a.limit)
+            plan = build(
+                ROOT, a.pending, a.limit, a.locator_template, a.expiry_when or PREVIEW_EXPIRY
+            )
             if a.candidate:
                 found = [c for c in plan["candidates"] if c["id"] == a.candidate]
                 if not found:
@@ -404,7 +641,7 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 print(text(plan))
         return 0
-    except (Refused, subprocess.CalledProcessError, OSError) as e:
+    except (Refused, subprocess.CalledProcessError, OSError, ValueError) as e:
         print(f"tree-size-owner-execution: {e}", file=sys.stderr)
         return 1
 

@@ -416,6 +416,16 @@ def test_a_dry_run_prints_the_steps_and_leaves_no_note(at_holder):
     assert not ev.ledger_path(repo).exists()
 
 
+def test_a_relative_refusals_path_is_the_callers_before_the_clone_is_started(
+    at_holder, tmp_path, monkeypatch
+):
+    repo, said = at_holder["repo"], []
+    monkeypatch.chdir(tmp_path)
+    args = dict(dry_run=True, refusals=Path("refusals.jsonl"), say=said.append)
+    assert ev.run(repo, "repro-fresh", **args) == 0
+    assert str(tmp_path / "refusals.jsonl") in said[-1]
+
+
 # This repository -------------------------------------------------------------------------
 
 

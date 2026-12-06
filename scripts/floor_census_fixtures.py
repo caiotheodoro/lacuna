@@ -49,6 +49,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import evidence_growth_policy as egp  # noqa: E402
 import floor_report as report  # noqa: E402
 
 from lacuna import floor  # noqa: E402
@@ -616,7 +617,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--check", action="store_true", help="write nothing; fail if stale")
     args = ap.parse_args(argv)
     record = build()
-    js = json.dumps(record, separators=(",", ":")) + "\n"
+    js = egp.dumps_compressed(record)
     md = markdown(record)
     if args.check:
         stale = [

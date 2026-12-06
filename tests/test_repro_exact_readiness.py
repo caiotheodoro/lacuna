@@ -1,4 +1,4 @@
-"""The scratch preparation of the exact out-of-tree repro-fresh run (D279)."""
+"""The scratch preparation of the exact out-of-tree repro-fresh run (D285)."""
 
 # ruff: noqa: F811
 from __future__ import annotations
@@ -23,6 +23,9 @@ def test_prepare_writes_exact_commands_layout_budget_and_no_heavy_artifact(order
     outside = tmp_path / "exact"
     r = oot.prepare_exact(order["repo"], order["H2"], outside, env_bytes=0)
     assert r["refusals"] == [] and r["dry_run"] and not r["ran_reproduction"]
+    assert r["decision"] == oot.EXACT_DECISION == "D285"
+    written0 = json.loads((outside / "preflight.json").read_text())
+    assert written0["decision"] == "D285"
     assert r["ref"] == order["H2"]
     run = r["commands"]["run"]
     assert order["H2"] in run and "--with-dataset" in run and "--lanes" in run
@@ -72,3 +75,23 @@ def test_prepare_refuses_a_nonempty_layout_and_deletes_nothing(order, tmp_path):
 def test_prepare_requires_the_current_final_holder(order):
     r = oot.prepare_exact(order["repo"], order["H1"], order["repo"].parent / "older", env_bytes=0)
     assert any("not the current final holder" in why for why in r["refusals"])
+
+
+def test_the_decision_the_report_carries_is_the_final_entry_of_the_preparation():
+    text = (ROOT / "docs" / "DECISIONS.md").read_text()
+    assert "\n**D285. " in text
+    start = text.index("\n**D285. ") + 1
+    end = text.find("\n**D", start + 5)
+    entry = text[start : end if end != -1 else len(text)]
+    assert "exact repro-fresh path is prepared" in entry
+    # The preparation provenance must not drift back to the lane's pre-integration
+    # number, which is the evidence-growth policy entry, not this preparation.
+    stale = "D" + "279"
+    assert oot.EXACT_DECISION != stale
+
+
+def test_the_user_facing_doc_names_the_final_preparation_entry():
+    doc = (ROOT / "docs" / "EVIDENCE-OUT-OF-TREE.md").read_text()
+    assert "prepared by D285" in doc
+    stale = "prepared by " + "D" + "279"
+    assert stale not in doc

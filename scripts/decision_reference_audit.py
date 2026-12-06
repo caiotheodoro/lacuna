@@ -1,0 +1,225 @@
+#!/usr/bin/env python3
+"""Audit references to the wave-16 renumbered decisions (D290).
+
+Final numbers are read from the integration account in `docs/DECISIONS.md`. Every tracked
+UTF-8 file is scanned except that immutable input, this audit's own report, and compressed
+JSON envelopes (whose payload is encoded, not a citation surface). `--apply`
+repairs stale mutable references only, never the decision log, a pre-registration, `rig/`,
+a frozen study-5 script, or a sealed study-5/robustness artifact.
+
+  uv run python scripts/decision_reference_audit.py --check
+  uv run python scripts/decision_reference_audit.py --apply --write
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LOG = "docs/DECISIONS.md"
+OUT = "tests/fixtures/repro/decision_reference_audit.json"
+FIRST, LAST = 279, 287
+CITED = re.compile(
+    r"(?<![A-Za-z0-9_])D(" + "|".join(str(n) for n in range(FIRST, LAST + 1)) + r")(?![A-Za-z0-9_])"
+)
+ENTRY = re.compile(r"^\*\*D(\d+)\. ", re.M)
+SPEC = (
+    (
+        "growth",
+        "evidence-growth policy",
+        "evidence-growth policy,evidence-growth,envelope,byte limit,tombstone,tombstones",
+    ),
+    ("mnar", "MNAR/union-floor scientific depth", "mnar,compaction_decision,compaction decision"),
+    ("packets", "owner-packet governance hardening", "owner-packet governance,attestation-shape"),
+    (
+        "passcount",
+        "optional pass-count clarification",
+        "optional-feature-matrix,matrix_schema,validation skip,"
+        "optional_pass_count,optional-pass-count",
+    ),
+    ("redholder", "typed first-holder red ancestry", "red-holder,validate_failed,holder_only"),
+    ("hostile", "hostile wave-15 evidence audit", "hostile wave-15,evidence-order-walk"),
+    (
+        "exact",
+        "exact repro-fresh preparation",
+        "exact out-of-tree,repro-exact-readiness,exact_schema,exact path,"
+        "exact_decision,exact repro-fresh,prepare_exact",
+    ),
+    (
+        "treesize",
+        "tree-size owner execution rehearsal",
+        "tree-size owner execution rehearsal,byte limit (d",
+    ),
+    (
+        "carries",
+        "three hosted-run carry rehearsal account",
+        "hosted-run carry rehearsal,carry rehearsal",
+    ),
+)
+TOPICS = tuple((k, p, ns.split(",")) for k, p, ns in SPEC)
+FROZEN_FILES = {"docs/PRE-REGISTRATION.md", "scripts/study5_lib.py", "scripts/study5_posthoc3.py"}
+FROZEN_PREFIXES = ("rig/", "artifacts/study5/", "artifacts/robustness/")
+EXCLUDED = {LOG: "immutable input", OUT: "self-report"}
+ENCODED = "lacuna-compressed-json/1"
+
+
+def encoded_envelope(text):
+    return text.lstrip().startswith("{") and ENCODED in text
+
+
+def finals(root=ROOT):
+    text = (root / LOG).read_text()
+    entries = set(ENTRY.findall(text))
+    out = {}
+    for key, phrase, _ in TOPICS:
+        m = re.search(re.escape(phrase) + r" as (D\d+)", text)
+        if not m or m.group(1)[1:] not in entries:
+            raise SystemExit(f"the integration account does not anchor {key}")
+        out[key] = m.group(1)
+    return out
+
+
+def tracked(root=ROOT):
+    raw = subprocess.check_output(["git", "ls-files", "-z"], cwd=root)
+    return sorted(p.decode() for p in raw.split(b"\0") if p)
+
+
+def immutable(path):
+    return (
+        path in FROZEN_FILES
+        or path.startswith(FROZEN_PREFIXES)
+        or (path.startswith("docs/PREREG-") and path.endswith(".md"))
+    )
+
+
+def topic_for(text, start, end):
+    """Classify by the nearest subject needle; a more specific needle wins a tie."""
+    lo = max(0, start - 240)
+    context = text[lo : end + 240].lower()
+    center = start - lo + (end - start) // 2
+    best = []
+    for key, _, needles in TOPICS:
+        hits = []
+        for needle in needles:
+            at = context.find(needle)
+            while at != -1:
+                hits.append((abs(at - center), -len(needle), needle))
+                at = context.find(needle, at + 1)
+        if hits:
+            best.append((min(hits), key))
+    if not best:
+        return None, "unclassified"
+    best.sort()
+    if len(best) > 1 and best[0][0] == best[1][0]:
+        return None, "ambiguous:" + "+".join(sorted(k for _, k in best[:2]))
+    return best[0][1], "classified"
+
+
+def scan_text(path, text, final):
+    rows = []
+    for m in CITED.finditer(text):
+        key, why = topic_for(text, m.start(), m.end())
+        if key is None:
+            state = why
+        elif m.group(0) == final[key]:
+            state = "ok"
+        else:
+            state = "frozen-stale" if immutable(path) else "stale"
+        rows.append([path, text.count("\n", 0, m.start()) + 1, m.group(0), key or "-", state])
+    return rows
+
+
+def scan(root=ROOT):
+    final, rows, files, encoded = finals(root), [], 0, 0
+    for rel in tracked(root):
+        if rel in EXCLUDED:
+            continue
+        try:
+            text = (root / rel).read_text()
+        except (OSError, UnicodeDecodeError):
+            continue
+        if encoded_envelope(text):
+            encoded += 1
+            continue
+        files += 1
+        rows += scan_text(rel, text, final)
+    findings = [r for r in rows if r[-1] != "ok"]
+    return {
+        "schema": "lacuna-decision-reference-audit/1",
+        "decision": "D290",
+        "source": "D288",
+        "window": [FIRST, LAST],
+        "scanned_files": files,
+        "encoded_files": encoded,
+        "references": len(rows),
+        "by_topic": {k: sum(r[3] == k for r in rows) for k, _, _ in TOPICS},
+        "finals": final,
+        "bad": len(findings),
+        "reference_fields": ["file", "line", "cited", "topic", "status"],
+        "reference_rows": rows,
+        "findings": findings,
+    }
+
+
+def canonical(report):
+    return json.dumps(report, sort_keys=True, separators=(",", ":")) + "\n"
+
+
+def repair_text(path, text, final):
+    if immutable(path) or path in EXCLUDED or encoded_envelope(text):
+        return text, 0
+    pieces, moved, last = [], 0, 0
+    for m in CITED.finditer(text):
+        key, _ = topic_for(text, m.start(), m.end())
+        if key is None or m.group(0) == final[key]:
+            continue
+        pieces += [text[last : m.start()], final[key]]
+        last, moved = m.end(), moved + 1
+    return ("".join(pieces) + text[last:], moved) if moved else (text, 0)
+
+
+def apply(root=ROOT):
+    final, changed = finals(root), []
+    for rel in tracked(root):
+        try:
+            text = (root / rel).read_text()
+        except (OSError, UnicodeDecodeError):
+            continue
+        new, moved = repair_text(rel, text, final)
+        if moved:
+            (root / rel).write_text(new)
+            changed.append(rel)
+    return changed
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    for flag in ("apply", "write", "check"):
+        ap.add_argument("--" + flag, action="store_true")
+    args = ap.parse_args(argv)
+    if args.apply:
+        print("repaired: " + (", ".join(apply(ROOT)) or "nothing"))
+    report = scan(ROOT)
+    failure = report["bad"] != 0
+    if args.write:
+        (ROOT / OUT).write_text(canonical(report))
+    if args.check:
+        try:
+            same = (ROOT / OUT).read_text() == canonical(report)
+        except OSError:
+            same = False
+        if not same:
+            print(f"{OUT}: not what the scan writes", file=sys.stderr)
+            failure = True
+    if not failure:
+        print(f"decision-references: clean ({report['references']} references)")
+    return 1 if failure else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

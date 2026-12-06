@@ -430,7 +430,7 @@ def test_go_refuses_a_file_that_is_not_a_registration(tmp_path, content):
 
 def test_the_committed_draft_is_what_the_committed_inputs_give():
     doc = sr.build()
-    assert sr.OUT.read_text() == json.dumps(doc, indent=1) + "\n"
+    assert sr.OUT.read_text() == json.dumps(doc, separators=(",", ":")) + "\n"
     page = sr.DOC.read_text()
     assert page == sr.with_block(page, sr.render(doc))
 

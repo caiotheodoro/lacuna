@@ -36,7 +36,7 @@ def doc() -> dict:
 
 
 def test_the_committed_matrix_is_what_the_committed_inputs_give(built):
-    assert dm.OUT.read_text() == json.dumps(built, indent=1) + "\n"
+    assert dm.OUT.read_text() == json.dumps(built, separators=(",", ":")) + "\n"
     assert dm.DOC.read_text() == dm.render(built)
     for name, digest in built["inputs_sha256"].items():
         assert s6.sha256_file(ROOT / name) == digest, name

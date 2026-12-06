@@ -895,7 +895,7 @@ def main() -> None:
             print(b)
         sys.exit(1 if found else 0)
     doc = build()
-    text = json.dumps(doc, indent=1) + "\n"
+    text = json.dumps(doc, separators=(",", ":")) + "\n"
     page = with_block(DOC.read_text(), render(doc))
     if a.check:
         stale = [str(f.relative_to(ROOT)) for f, want in ((OUT, text), (DOC, page))

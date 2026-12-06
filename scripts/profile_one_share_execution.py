@@ -641,7 +641,7 @@ def package(root: Path = ROOT) -> dict:
 
 
 def text_of(body: dict) -> str:
-    return json.dumps(body, indent=1, sort_keys=True) + "\n"
+    return json.dumps(body, separators=(",", ":"), sort_keys=True) + "\n"
 
 
 def digest(body: dict) -> str:
@@ -1397,7 +1397,7 @@ def main(argv: list[str] | None = None) -> int:
                 )
             )
         else:
-            (ROOT / REHEARSAL).write_text(text_of(body))
+            (ROOT / REHEARSAL).write_text(json.dumps(body, indent=1) + "\n")
             print(f"one-share: wrote {REHEARSAL}; commit it after the commit it names")
         return 0 if body["every_check_held"] else 1
     body = package()

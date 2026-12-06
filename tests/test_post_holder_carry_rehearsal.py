@@ -254,3 +254,21 @@ def test_the_rehearsal_is_in_the_makefile_and_the_documents():
         assert "make post-holder-carry-rehearsal" in text and cr.DECISION in text, page
     log = (ROOT / "docs" / "DECISIONS.md").read_text()
     assert f"**{cr.DECISION}. " in log
+
+
+def test_tree_cap_pricing_and_the_cap_refusal_exit(monkeypatch, capsys):
+    monkeypatch.setattr(cr.hygiene, "MAX_TREE_BYTES", 100)
+    for visible, verdict, after in ((95, "cap_blocked", -5), (90, "carry_fits_cap_after_work", 0)):
+        monkeypatch.setattr(cr.hygiene, "visible_tree_bytes", lambda repo, v=visible: v)
+        cap = cr.tree_cap(ROOT, 10)
+        assert cap["verdict"] == verdict and cap["headroom_after_record_bytes"] == after
+    report = {"ok": True, "steps": [], "tree_cap": {"verdict": "cap_blocked"}}
+    monkeypatch.setattr(cr, "rehearse", lambda *a, **k: report)
+    assert cr.main(["1", "--file", "x", "--json"]) == 3
+    capsys.readouterr()
+
+
+def test_an_export_inside_the_working_copy_is_refused_before_it_is_read():
+    report = cr.rehearse(ROOT, 1, ROOT / "note-export.json")
+    assert report["ok"] is False
+    assert _failed(report) == ["the exported file is outside the working copy"]

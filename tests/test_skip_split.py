@@ -1,4 +1,4 @@
-"""Why each validation skip is skipped, held to a machine-readable matrix (D211, D279).
+"""Why each validation skip is skipped, held to a machine-readable matrix (D211, D282).
 
 `package` moves with optional dependency groups; `target`, `asset`, `built` and `record`
 do not. A raw passed count is therefore not a bare cross-clone comparison. The counterfactual
@@ -8,8 +8,10 @@ split checked here is only matrix consistency, never a corrected count or proof 
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -65,6 +67,18 @@ def split(record: dict, installed_groups: set[str]) -> dict[str, int]:
         "skipped": len(skipped) - len(unblocked),
         "unblocked_unknown_outcome": len(unblocked),
     }
+
+
+def test_the_matrix_decision_is_the_final_optional_pass_count_entry():
+    log = (ROOT / "docs" / "DECISIONS.md").read_text()
+    entries = [
+        line
+        for line in log.splitlines()
+        if line.startswith("**D") and "optional-pass-count" in line.lower()
+    ]
+    assert len(entries) == 1
+    assert entries[0].startswith("**D282. ")
+    assert MATRIX["decision"] == "D282"
 
 
 def test_the_matrix_is_machine_readable_and_internally_consistent():
@@ -137,7 +151,8 @@ def test_the_probe_uses_find_spec_and_labels_skips_without_importing(monkeypatch
 
     monkeypatch.setattr(features.importlib.util, "find_spec", found)
     state = features.probe()
-    assert state["matrix_schema"] == features.SCHEMA and state["decision"] == "D279"
+    assert state["matrix_schema"] == features.SCHEMA
+    assert state["decision"] == MATRIX["decision"] == "D282"
     assert calls == ["datasets", "huggingface_hub", "matplotlib"]
     assert state["features"]["dataset"] == {"installed": False, "missing": ["huggingface_hub"]}
     assert state["features"]["paper"] == {"installed": False, "missing": ["matplotlib"]}
@@ -145,3 +160,17 @@ def test_the_probe_uses_find_spec_and_labels_skips_without_importing(monkeypatch
     causes = features.skip_causes([known + "[x]", "tests/x.py::test_y"])
     assert causes[CAUSES[known][0]] == [known + "[x]"]
     assert causes["unknown"] == ["tests/x.py::test_y"]
+
+
+def test_the_probe_command_prints_the_live_matrix_decision_and_hash():
+    done = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "optional_features.py"), "--probe"],
+        capture_output=True,
+        text=True,
+    )
+    assert done.returncode == 0, done.stderr
+    state = json.loads(done.stdout)
+    assert state["matrix_schema"] == features.SCHEMA
+    assert state["decision"] == MATRIX["decision"] == "D282"
+    raw = (ROOT / "tests" / "optional_feature_matrix.json").read_bytes()
+    assert state["matrix_sha256"] == hashlib.sha256(raw).hexdigest()

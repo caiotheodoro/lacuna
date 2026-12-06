@@ -174,7 +174,7 @@ rule. The command refuses to write a receipt inside the clone.
 A receipt is what an integration's report can carry. It shows a reader nothing without
 the files.
 
-## The exact path at a holder (D275, prepared by D279)
+## The exact path at a holder (D275, prepared by D285)
 
 `make release-evidence-run` writes in the git directory, which this reader refuses. At
 the current final holder, prepare an empty directory outside the clone and run what it

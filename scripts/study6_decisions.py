@@ -1282,7 +1282,7 @@ def freeze_checklist(draft: dict, checks: dict) -> dict:
     add(
         "3 text",
         "the draft packet is what the committed inputs give",
-        seen(DRAFT.read_text() == json.dumps(sr.build(), indent=1) + "\n"),
+        seen(DRAFT.read_text() == json.dumps(sr.build(), separators=(",", ":")) + "\n"),
         [],
         "`scripts/study6_registration.py --check`",
     )
@@ -1930,7 +1930,7 @@ def main() -> None:
             print(i, "; ".join(" + ".join(n) for n in layer))
         return
     doc = build()
-    text = json.dumps(doc, indent=1) + "\n"
+    text = json.dumps(doc, separators=(",", ":")) + "\n"
     page = render(doc)
     if a.check:
         stale = [

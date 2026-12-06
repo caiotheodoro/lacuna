@@ -10,12 +10,17 @@ and fails on a number the log does not hold.
 
 from __future__ import annotations
 
+import json
 import re
+import sys
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import decision_reference_audit as dra  # noqa: E402
+
 LOG = ROOT / "docs" / "DECISIONS.md"
 FOLDERS = ("docs", "scripts", "src", "tests", "paper", "rig", ".github")
 SUFFIXES = {".md", ".py", ".tex", ".toml", ".yml", ".yaml", ".txt", ".cff", ".sh"}
@@ -59,6 +64,53 @@ def test_every_entry_of_the_log_has_its_own_number():
     assert set(have) == set(range(1, max(have) + 1)), "a number of the log is skipped"
 
 
+def test_wave16_reference_audit_is_current_and_clean():
+    report = dra.scan(ROOT)
+    assert report == json.loads((ROOT / dra.OUT).read_text())
+    assert report["bad"] == 0
+    rows = {(r[0], r[2], r[3]) for r in report["reference_rows"]}
+
+    def d(n):
+        return "D" + n
+
+    assert {
+        ("tests/optional_feature_matrix.json", d("282"), "passcount"),
+        ("tests/test_skip_split.py", d("282"), "passcount"),
+        ("scripts/integration_counts.py", d("283"), "redholder"),
+        ("scripts/evidence_out_of_tree.py", d("285"), "exact"),
+        ("docs/EVIDENCE-OUT-OF-TREE.md", d("285"), "exact"),
+    } <= rows
+
+
+def test_reference_audit_detects_stale_repairs_and_preserves_the_tail():
+    old, new = "D" + "279", "D" + "283"
+    final = {"redholder": new}
+    text = "before red-holder " + old + " after\nkept\n"
+    rows = dra.scan_text("x.md", text, final)
+    assert rows[0][2:] == [old, "redholder", "stale"]
+    fixed, moved = dra.repair_text("x.md", text, final)
+    assert (fixed, moved) == ("before red-holder " + new + " after\nkept\n", 1)
+    plain = dra.scan_text("x.md", "plain " + old, final)
+    assert plain[0][-1] == "unclassified"
+
+
+def test_reference_repair_never_writes_immutable_paths():
+    old, final = "D" + "279", {"redholder": "D" + "283"}
+    text = "red-holder " + old + "\n"
+    for path in (
+        "docs/PRE-REGISTRATION.md",
+        "docs/PREREG-STUDY5.md",
+        "rig/x",
+        "scripts/study5_lib.py",
+        "scripts/study5_posthoc3.py",
+        "artifacts/study5/x",
+        "artifacts/robustness/x",
+    ):
+        assert dra.repair_text(path, text, final) == (text, 0)
+    encoded = '{"schema":"' + dra.ENCODED + '"} red-holder ' + old
+    assert dra.repair_text("x.json", encoded, final) == (encoded, 0)
+
+
 def test_no_file_cites_a_decision_the_log_does_not_hold():
     if not LOG.is_file():
         pytest.skip("this copy of the tree has no decision log")
@@ -72,3 +124,75 @@ def test_no_file_cites_a_decision_the_log_does_not_hold():
         for n in sorted(cited(text) - have):
             missing.setdefault(f"D{n}", []).append(path.relative_to(ROOT).as_posix())
     assert not missing, f"cited and not written in docs/DECISIONS.md: {missing}"
+
+
+# Authority citations, not self-provenance: the entry is the policy a row or constant
+# cites, and it is not required to name the file. Anything else a provenance position
+# cites must name what cites it.
+AUTHORITY = {
+    ("study5_lock_envelope", 163): "D163 authorizes the pyyaml group addition the row cites",
+    (
+        "two_list_profile_peak_full_check",
+        247,
+    ): "D247 records why the partial run could not be recorded",
+}
+
+# Prose and help-text provenance: (file, pattern with one group for the number, a word
+# the entry must carry). These are the sites a renumbering must move with the entries.
+PROSE = [
+    ("Makefile", r"inside the counted range \(D(\d+)\)", "integration_counts"),
+    ("Makefile", r"outcome to the final holder \(D(\d+)\)", "integration_counts"),
+    ("docs/EVIDENCE-OUT-OF-TREE.md", r"prepared by D(\d+)", "prepare"),
+    ("scripts/integration_counts.py", r"ancestry semantics are D(\d+)'s", "integration_counts"),
+    ("scripts/tree_size_owner_execution.py", r"byte limit \(D(\d+)\)", "tree_size_owner_execution"),
+    ("tests/test_skip_split.py", r"matrix \(D211, D(\d+)\)", "optional_feature_matrix"),
+    ("tests/test_repro_exact_readiness.py", r"repro-fresh run \(D(\d+)\)", "prepare"),
+]
+
+_GROUP = re.compile(r'(?m)^[A-Z_]*DECISION[A-Z_]* = "((?:D\d+, )*D\d+)"')
+_FIELD = re.compile(r'"decision": "D(\d+)"')
+
+
+def _bodies(text: str) -> dict[int, str]:
+    marks = list(_ENTRY.finditer(text))
+    return {
+        int(m.group(1)): text[m.end() : marks[i + 1].start() if i + 1 < len(marks) else len(text)]
+        for i, m in enumerate(marks)
+    }
+
+
+def test_a_provenance_decision_names_what_cites_it():
+    if not LOG.is_file():
+        pytest.skip("this copy of the tree has no decision log")
+    bodies = _bodies(LOG.read_text())
+    fails = []
+    for path in sorted((ROOT / "scripts").glob("*.py")):
+        text = path.read_text()
+        groups = [
+            [int(n) for n in re.findall(r"D(\d+)", m.group(1))] for m in _GROUP.finditer(text)
+        ] + [[int(n)] for n in _FIELD.findall(text)]
+        for group in groups:
+            if any(path.stem in bodies.get(n, "") for n in group):
+                continue
+            if any((path.stem, n) in AUTHORITY for n in group):
+                continue
+            fails.append(f"scripts/{path.name}: D{group[0]} never names {path.stem}")
+    for path in sorted((ROOT / "tests").rglob("*.json")) + sorted(ROOT.glob("*.json")):
+        first = _FIELD.search(path.read_text())
+        if first is None:
+            continue
+        n = int(first.group(1))
+        if path.stem not in bodies.get(n, "") and (path.stem, n) not in AUTHORITY:
+            fails.append(f"{path.relative_to(ROOT)}: D{n} never names {path.stem}")
+    for name, pattern, word in PROSE:
+        text = (ROOT / name).read_text()
+        m = re.search(pattern, text)
+        if m is None:
+            fails.append(f"{name}: the provenance site {pattern!r} is gone; move this pin with it")
+            continue
+        n = int(m.group(1))
+        if word not in bodies.get(n, ""):
+            fails.append(f"{name}: D{n} never carries {word!r}")
+    assert not fails, "provenance cites an entry that does not name what cites it:\n" + "\n".join(
+        fails
+    )

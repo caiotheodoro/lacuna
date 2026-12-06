@@ -384,3 +384,9 @@ def test_the_record_holds_no_count_of_a_moving_ref():
     commits by their full ids only."""
     for x in json.loads(RECORD.read_text())["ranges"]:
         assert ic._ID.fullmatch(x["base"]) and ic._ID.fullmatch(x["tip"])
+
+
+def test_red_holder_provenance_uses_the_renumbered_decision():
+    text = (ROOT / "Makefile").read_text()
+    assert "red-holder ancestry semantics are D283's" in SCRIPT.read_text()
+    assert "counted range (D283)" in text and "final holder (D283)" in text
