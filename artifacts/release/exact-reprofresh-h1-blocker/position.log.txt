@@ -1,0 +1,6 @@
+evidence: the order (D202); HEAD 37f6f48373a8
+evidence: -> C, the last commit of work: `make release-holder-preflight`, `make release-holder`
+evidence:    H1, a holder with no record of every run: `run KIND` for each, then `collect`
+evidence:    the records are in the working copy: `register`, the names and the entry by hand, `register` again, then `commit`
+evidence:    E, the commit of the records alone: `make release-holder` again
+evidence:    H2, a holder whose records hold and passed, with or without observations of it on top: `make release-holder-verify`

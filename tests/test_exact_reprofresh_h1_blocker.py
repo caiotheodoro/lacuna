@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -47,6 +48,7 @@ def test_the_record_cannot_be_read_as_a_reproduction_or_exact_evidence():
         "reproduction_run_started": False,
         "exact_out_of_tree": False,
         "clone_dataset_exact": False,
+        "heavy_runner_completed": False,
     }
     assert body["interpretation"] == (
         "a measured precondition refusal, not repro-fresh evidence and not a failed "
@@ -60,11 +62,52 @@ def test_the_record_cannot_be_read_as_a_reproduction_or_exact_evidence():
     )
 
 
+def test_the_serialized_runner_reached_repro_primary_and_refused_before_a_clone():
+    body = blocker()
+    runner = body["heavy_runner"]
+    assert runner["package_schema"] == "lacuna-heavy-evidence-execution/1"
+    assert runner["emitted"] is True
+    assert runner["emit_exit_code"] == 0
+    assert runner["runner_exit_code"] == 2
+    assert HEX40.fullmatch(runner["measured_commit"])
+    assert runner["measured_commit"].startswith(runner["position_head"])
+    assert runner["started_stages"] == ["position", "repro-primary"]
+    assert runner["stage_exit_status"] == {"position": 0, "repro-primary": 2}
+    assert runner["stopped_after_stage"] == "repro-primary"
+    assert runner["heavy_reproduction_started"] is False
+    assert runner["journal_disclaims_evidence"] is True
+    assert runner["runner_stdout_bytes"] == 0
+    assert runner["runner_stderr_bytes"] == 0
+    refusal = "\n".join(runner["repro_primary_refusal_lines"])
+    assert "HEAD is not a holder" in refusal
+    assert "working copy has" not in refusal
+
+    for meta in runner["preserved_files"].values():
+        data = (ROOT / meta["path"]).read_bytes()
+        assert hashlib.sha256(data).hexdigest() == meta["sha256"]
+    rows = [
+        json.loads(line)
+        for line in (ROOT / runner["preserved_files"]["runner-journal.jsonl"]["path"])
+        .read_text()
+        .splitlines()
+        if line.strip()
+    ]
+    assert rows[-1]["event"] == "runner_exited"
+    assert rows[-1]["exit_status"] == 2
+    assert rows[-1]["heavy_evidence_claimed"] is False
+    journal_meta = runner["preserved_files"]["runner-journal.jsonl"]
+    assert journal_meta["redaction"] == "home-and-lane-paths-replaced"
+    assert journal_meta["sha256"] != journal_meta["raw_sha256"]
+    assert "/home/" not in (ROOT / journal_meta["path"]).read_text()
+    assert runner["journal_redaction"]["repository_placeholder"] == "<repo>"
+    assert runner["journal_redaction"]["scratch_placeholder"] == "<scratch>"
+
+
 def test_the_decision_entry_discloses_no_heavy_run():
     text = (ROOT / "docs" / "DECISIONS.md").read_text()
     start = text.index("**D310.")
     end = text.find("\n**D", start + 1)
     entry = text[start:] if end == -1 else text[start:end]
     assert "not the current final holder" in entry
-    assert "No exact repro-fresh heavy execution was started" in entry
+    assert "No exact repro-fresh clone execution was started" in entry
     assert "not evidence" in entry

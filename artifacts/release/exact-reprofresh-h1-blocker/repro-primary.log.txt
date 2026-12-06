@@ -1,0 +1,1 @@
+evidence: HEAD is not a holder: `make validate` fails here on the two holder tests, so the report would be `failed` whatever else is true (D188). `make release-holder` first

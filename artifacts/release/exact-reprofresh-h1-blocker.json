@@ -10,12 +10,66 @@
  "evidence_claims": {
   "clone_dataset_exact": false,
   "exact_out_of_tree": false,
+  "heavy_runner_completed": false,
   "reproduction_run_started": false
  },
  "exact_blocker": {
   "consequence": "the preparation wrote no commands.sh and the exact fresh-clone reproduction runner was not started",
   "detail": "1e7a99d32949 is not the current final holder at HEAD",
   "kind": "current_final_holder_absent"
+ },
+ "heavy_runner": {
+  "emit_exit_code": 0,
+  "emit_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "emit_stdout_sha256": "227bf61dab80d6937a4ae1a17cbe69ff0c6f2e50f37c113465b6b97a8b603fda",
+  "emitted": true,
+  "heavy_reproduction_started": false,
+  "journal_disclaims_evidence": true,
+  "journal_redaction": {
+   "policy": "machine-local repository and scratch path prefixes are replaced in the committed copy; raw bytes stay only in scratch and worker-local durable logs",
+   "repository_placeholder": "<repo>",
+   "scratch_placeholder": "<scratch>"
+  },
+  "measured_commit": "37f6f48373a8a280706659aba91acf32b5b6690c",
+  "package_schema": "lacuna-heavy-evidence-execution/1",
+  "position_head": "37f6f48373a8",
+  "preserved_files": {
+   "position.log": {
+    "path": "artifacts/release/exact-reprofresh-h1-blocker/position.log.txt",
+    "raw_sha256": "fc36ea71de890720ff610f896b1b2459137d450999d41165186f0d936dc21b62",
+    "redaction": "none",
+    "sha256": "fc36ea71de890720ff610f896b1b2459137d450999d41165186f0d936dc21b62"
+   },
+   "repro-primary.log": {
+    "path": "artifacts/release/exact-reprofresh-h1-blocker/repro-primary.log.txt",
+    "raw_sha256": "92d52203ba6e3ef280a70721c4b044ecf92fb5885d8783676d6f2c82e00215a7",
+    "redaction": "none",
+    "sha256": "92d52203ba6e3ef280a70721c4b044ecf92fb5885d8783676d6f2c82e00215a7"
+   },
+   "runner-journal.jsonl": {
+    "path": "artifacts/release/exact-reprofresh-h1-blocker/runner-journal.jsonl",
+    "raw_sha256": "eda720582eeb3f33e5795d6f311507a5d9ebbe8c6ae0db965912272a244ceb70",
+    "redaction": "home-and-lane-paths-replaced",
+    "sha256": "dcac4f82482176d22c78fa00d7370e8721c4112dbbf17574f65649fa6d191b8d"
+   }
+  },
+  "repro_primary_refusal_lines": [
+   "evidence: HEAD is not a holder: `make validate` fails here on the two holder tests, so the report would be `failed` whatever else is true (D188). `make release-holder` first"
+  ],
+  "runner_exit_code": 2,
+  "runner_stderr_bytes": 0,
+  "runner_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runner_stdout_bytes": 0,
+  "runner_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stage_exit_status": {
+   "position": 0,
+   "repro-primary": 2
+  },
+  "started_stages": [
+   "position",
+   "repro-primary"
+  ],
+  "stopped_after_stage": "repro-primary"
  },
  "interpretation": "a measured precondition refusal, not repro-fresh evidence and not a failed reproduction run",
  "lane": "exact-reprofresh-h1-execution",
