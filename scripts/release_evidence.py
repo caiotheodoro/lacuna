@@ -1088,8 +1088,8 @@ def run_problems(repo: Path, kind: str) -> list[str]:
         )
     if KINDS[kind]["at_holder"] and not rh.holders_of(repo):
         found.append(
-            "HEAD is not a holder: `make validate` fails here on the two holder tests, so the "
-            "report would be `failed` whatever else is true (D188). `make release-holder` first"
+            "HEAD is not a holder: the release evidence order runs this kind at H1 so "
+            "the records can be committed and carried into H2 (D202). `make release-holder` first"
         )
     return found
 

@@ -60,6 +60,16 @@ def test_the_phase_order_covers_repair_holders_push_observation_and_post_holder_
     assert ids.index("manual-register") < ids.index("evidence-commit")
 
 
+def test_holder_phases_gate_the_exact_reconciliation_state_before_and_after():
+    by_id = {p["id"]: p for p in ie.PHASES}
+    assert by_id["pre-holder-prediction"]["commands"][0] == ie.REQUIRE_MISSING_HOLDER
+    assert by_id["holder-1"]["commands"] == (ie.REQUIRE_MISSING_HOLDER, "make release-holder")
+    assert by_id["validate-holder-1"]["commands"][0] == ie.REQUIRE_HOLDER_CURRENT
+    assert by_id["holder-2"]["commands"] == (ie.REQUIRE_MISSING_HOLDER, "make release-holder")
+    assert by_id["validate-holder-2"]["commands"][0] == ie.REQUIRE_HOLDER_CURRENT
+    assert ie.REQUIRE_HOLDER_CURRENT in by_id["observe-holder-2"]["commands"]
+
+
 def test_repair_gates_name_every_wave18_content_fixed_point():
     repair = ie.PHASES[0]["commands"]
     for target in (
@@ -107,6 +117,8 @@ def test_commands_shell_parses_and_has_no_force_tag_release_or_notes_send(tmp_pa
     assert "refs/notes/lacuna-post-holder" not in text
     assert "arxiv" not in text.lower()
     for needle in (
+        ie.REQUIRE_MISSING_HOLDER,
+        ie.REQUIRE_HOLDER_CURRENT,
         "make validate",
         "make release-manifest-check",
         'make post-holder-record RUN="$RUN"',

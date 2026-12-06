@@ -121,7 +121,7 @@ def test_the_whole_order_is_walked_in_the_order_of_the_page_with_three_calls_sto
     c = _commit(toy, WORK, "work")
     step("R0")
     assert _stage(toy) == "content" and "-> C, the last commit of work" in _plan(toy)
-    # No run of the clone before the holder: the report would be `failed` (D188).
+    # No run of the clone before the holder: the evidence order starts it at H1 (D202).
     code, said = _run(toy, "repro-fresh", te._runner(toy, []))
     assert code == 2 and "HEAD is not a holder" in said and not ev.ledger_path(toy).exists()
 

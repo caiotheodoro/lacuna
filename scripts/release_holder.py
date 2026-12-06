@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Make the holder of a release commit: the two records about it, checked and committed alone.
 
-  uv run python scripts/release_holder.py status | release-commit [REF] | verify
+  uv run python scripts/release_holder.py status
+  uv run python scripts/release_holder.py reconcile [--require STATE]
+  uv run python scripts/release_holder.py release-commit [REF]
+  uv run python scripts/release_holder.py verify
   uv run --group dataset python scripts/release_holder.py make [--no-commit|--resume|--keep-dry-run]
   uv run --group dataset python scripts/release_holder.py preflight [--network]
 
@@ -179,6 +182,175 @@ def holders_of(repo: Path, ref: str = "HEAD") -> list[str]:
         out.append(commit)
         commit = parents(repo, commit)[0]
     return out
+
+
+# The holder/manifest reconciliation state ----------------------------------------------
+
+
+RECONCILIATION_SCHEMA = "lacuna-release-holder-reconciliation/1"
+# The three shapes the rule can have. A missing holder is a normal state of work, not a
+# release clearance; an invalid holder is the only holder-shaped state.
+RECONCILIATION_STATES = (
+    "holder-current",
+    "release-commit-missing-holder",
+    "holder-invalid",
+)
+_FULL_HEX = re.compile(r"[0-9a-f]{40}\Z")
+
+
+def _manifest_facts(repo: Path) -> dict:
+    """What the manifest on disk is, without treating its staleness as an error."""
+    path = repo / MANIFEST_PATH
+    out = {"path": MANIFEST_PATH, "present": path.is_file(), "valid": False}
+    if not path.is_file():
+        out["error"] = "absent"
+        return out
+    try:
+        record = json.loads(path.read_text())
+    except (OSError, ValueError) as e:
+        out["error"] = f"{type(e).__name__}: {e}"
+        return out
+    commit = record.get("commit") if isinstance(record, dict) else None
+    out["commit"] = commit if isinstance(commit, str) else None
+    out["valid"] = (
+        isinstance(record, dict)
+        and record.get("schema") == rm.SCHEMA
+        and isinstance(commit, str)
+        and bool(_FULL_HEX.fullmatch(commit))
+    )
+    if out["valid"]:
+        out["history_state"] = rm.history_state(path, repo)
+        out["tip_problems"] = rm.tip_problems(path, repo)
+    elif isinstance(record, dict) and record.get("schema") != rm.SCHEMA:
+        out["error"] = f"schema is {record.get('schema')!r}, not {rm.SCHEMA!r}"
+    else:
+        out["error"] = "no full commit id"
+    return out
+
+
+def inherited_manifest_problems(repo: Path) -> list[str]:
+    """Why the inherited manifest is not sound provenance while HEAD awaits a holder.
+
+    A manifest of an earlier release is expected at a commit of work. Its being stale is
+    not a defect here; its being malformed, uncommitted, of a commit outside this history,
+    or accompanied by a tag at a holder is. The strict content mismatch remains in the
+    reconciliation facts and still blocks release through `release-commit-missing-holder`.
+    """
+    path = repo / MANIFEST_PATH
+    if not path.is_file():
+        return []  # before the first release there is no inherited manifest to audit
+    facts = _manifest_facts(repo)
+    if not facts["valid"]:
+        return [f"{MANIFEST_PATH}: {facts['error']}"]
+    why = []
+    for problems in (rm.history_problems, rm.worktree_problems, rm.tag_problems):
+        try:
+            why += problems(path, repo)
+        except (OSError, ValueError, rb.BundleError) as e:
+            why.append(f"{MANIFEST_PATH}: {e}")
+    return list(dict.fromkeys(why))
+
+
+def reconciliation(repo: Path = ROOT) -> dict:
+    """The holder/manifest state of HEAD, with the next truthful path and no side effects.
+
+    `release-commit-missing-holder` means that HEAD is ordinary releasable work and the
+    manifest in its tree is inherited from an earlier release. That state is sound only
+    when the inherited record is well-formed and anchored; it is nevertheless not a
+    release clearance. `holder-current` means the commits of records above the release
+    commit pass the repository's own holder checks. Every report says whether this
+    diagnostic itself wrote, held or evidenced anything: it never does.
+    """
+    head, release = head_of(repo), release_commit(repo)
+    holders = holders_of(repo)
+    facts = _manifest_facts(repo)
+    if holders:
+        problems = holder_problems(repo, release)
+        state = "holder-invalid" if problems else "holder-current"
+    else:
+        state = "release-commit-missing-holder"
+        problems = inherited_manifest_problems(repo)
+        if facts.get("valid") and not facts.get("tip_problems"):
+            problems = [
+                *problems,
+                "HEAD is no holder by git shape, yet its content is the manifest's: "
+                "the holder walk and the content hash disagree, so the state is not "
+                "reconciled",
+            ]
+    if state == "release-commit-missing-holder":
+        action = {
+            "kind": "make-holder-after-work-is-valid",
+            "commands": [
+                "make validate",
+                "make release-holder-predict",
+                "make release-holder-preflight",
+                "make release-holder",
+            ],
+        }
+    elif state == "holder-current":
+        action = {
+            "kind": "validate-holder-before-send",
+            "commands": [
+                "make release-holder-verify",
+                "make release-holder-sweep",
+                "make validate",
+            ],
+        }
+    else:
+        action = {
+            "kind": "do-not-send-repair-as-work",
+            "commands": ["make release-holder-status"],
+        }
+    return {
+        "schema": RECONCILIATION_SCHEMA,
+        "state": state,
+        "head": head,
+        "branch": branch_of(repo),
+        "release_commit": release,
+        "holders": holders,
+        "manifest": facts,
+        "holder_manifest_reconciled": state == "holder-current",
+        "holder_manifest_blocked": state != "holder-current",
+        "publish_readiness": "not assessed by this diagnostic",
+        "integrity_problems": problems,
+        "action": action,
+        "diagnostic": {"writes": False, "creates_holder": False, "creates_evidence": False},
+    }
+
+
+def reconcile(
+    repo: Path = ROOT,
+    *,
+    require: str | None = None,
+    as_json: bool = False,
+    say: Callable[[str], None] = print,
+) -> int:
+    """Print the reconciliation state; with `--require`, gate an expected phase of it."""
+    rec = reconciliation(repo)
+    if as_json:
+        say(json.dumps(rec, indent=1, sort_keys=True) + "\n")
+    else:
+        say(f"reconciliation: {rec['state']}")
+        say(f"HEAD: {rec['head']}" + (f" on {rec['branch']}" if rec["branch"] else " (detached)"))
+        say(f"release commit: {rec['release_commit']}")
+        named = rec["manifest"].get("commit")
+        say(f"manifest names: {named or rec['manifest'].get('error', 'no commit')}")
+        if rec["state"] == "release-commit-missing-holder":
+            say(
+                "the inherited manifest is not HEAD's: a holder is required before "
+                "it can be current"
+            )
+        elif rec["state"] == "holder-current":
+            say("HEAD is a holder whose manifest and records check")
+        else:
+            say("HEAD is holder-shaped but its records do not check: do not send it")
+        say("next: " + "; ".join(rec["action"]["commands"]))
+        for problem in rec["integrity_problems"]:
+            say(f"  - {problem}")
+    wrong = require is not None and rec["state"] != require
+    if wrong:
+        say(f"reconcile: required state is {require}, not {rec['state']}")
+    return 1 if wrong or rec["integrity_problems"] else 0
 
 
 # What is on disk and at HEAD -----------------------------------------------------------
@@ -1125,6 +1297,14 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("status", help="what HEAD is under the rule; exit 1 unless a holder that checks")
+    rec = sub.add_parser(
+        "reconcile",
+        help="the holder/manifest state and the next path; writes and creates nothing",
+    )
+    rec.add_argument("--json", action="store_true", help="print the machine-readable report")
+    rec.add_argument(
+        "--require", choices=RECONCILIATION_STATES, help="exit 1 unless HEAD is in this state"
+    )
     rc = sub.add_parser("release-commit", help="print the commit a ref releases")
     rc.add_argument("ref", nargs="?", default="HEAD")
     mk = sub.add_parser("make", help="write the records, check them, commit them alone")
@@ -1149,6 +1329,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if a.command == "status":
             return status()
+        if a.command == "reconcile":
+            return reconcile(require=a.require, as_json=a.json)
         if a.command == "preflight":
             return preflight(network=a.network)
         if a.command == "verify":

@@ -34,6 +34,10 @@ SCHEMA = "lacuna-integration-endgame/1"
 DECISION = "D304"
 RED_RUN = "47625707075"
 RED_COMMIT = "b7008e964d5265bfee5d5ed468843b7c0ada1919"
+REQUIRE_MISSING_HOLDER = (
+    'make release-reconcile RECONCILE_ARGS="--require release-commit-missing-holder"'
+)
+REQUIRE_HOLDER_CURRENT = 'make release-reconcile RECONCILE_ARGS="--require holder-current"'
 BRANCH_RX = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]*[A-Za-z0-9]")
 HEX40 = re.compile(r"[0-9a-f]{40}\Z")
 
@@ -75,6 +79,7 @@ PHASES: tuple[dict, ...] = (
         "id": "pre-holder-prediction",
         "acts": "At C, predict holder/evidence placement before spending the holder hour.",
         "commands": (
+            REQUIRE_MISSING_HOLDER,
             "make release-holder-preflight",
             "make release-holder-predict",
             "make evidence-order-predict",
@@ -83,13 +88,14 @@ PHASES: tuple[dict, ...] = (
     {
         "id": "holder-1",
         "acts": "Make H1 from C; the commit is taken back by the repository's own holder script if bad.",
-        "commands": ("make release-holder",),
+        "commands": (REQUIRE_MISSING_HOLDER, "make release-holder"),
         "writes_state": "h1",
     },
     {
         "id": "validate-holder-1",
         "acts": "Validate H1 before evidence is attributed to it.",
         "commands": (
+            REQUIRE_HOLDER_CURRENT,
             "make release-holder-verify",
             "make release-holder-sweep",
             "make validate",
@@ -133,7 +139,7 @@ PHASES: tuple[dict, ...] = (
     {
         "id": "holder-2",
         "acts": "Make H2 from E.",
-        "commands": ("make release-holder",),
+        "commands": (REQUIRE_MISSING_HOLDER, "make release-holder"),
         "needs_state": "evidence",
         "writes_state": "h2",
     },
@@ -141,6 +147,7 @@ PHASES: tuple[dict, ...] = (
         "id": "validate-holder-2",
         "acts": "Validate H2 and the evidence walk before anything is pushed.",
         "commands": (
+            REQUIRE_HOLDER_CURRENT,
             "make release-holder-verify",
             "make release-holder-sweep",
             "make validate",
@@ -165,6 +172,7 @@ PHASES: tuple[dict, ...] = (
             "make post-holder-last-link   # identify the completed run first",
             "RUN=<id> sh commands.sh observe-holder-2",
             "make post-holder-check",
+            REQUIRE_HOLDER_CURRENT,
             "make release-evidence-status",
         ),
         "needs_state": "h2",
@@ -387,17 +395,20 @@ phase_repair_gates() {{
 }}
 phase_pre_holder_prediction() {{
   need_head "$C"; need_clean; cap
+  {REQUIRE_MISSING_HOLDER}
   make release-holder-preflight
   make release-holder-predict
   make evidence-order-predict
 }}
 phase_holder_1() {{
   need_head "$C"; need_clean; cap
+  {REQUIRE_MISSING_HOLDER}
   make release-holder
   write_state h1
 }}
 phase_validate_holder_1() {{
   state_head h1; need_clean; cap
+  {REQUIRE_HOLDER_CURRENT}
   make release-holder-verify
   make release-holder-sweep
   make validate
@@ -425,11 +436,13 @@ phase_evidence_commit() {{
 }}
 phase_holder_2() {{
   state_head evidence; need_clean; cap
+  {REQUIRE_MISSING_HOLDER}
   make release-holder
   write_state h2
 }}
 phase_validate_holder_2() {{
   state_head h2; need_clean; cap
+  {REQUIRE_HOLDER_CURRENT}
   make release-holder-verify
   make release-holder-sweep
   make validate
@@ -448,6 +461,7 @@ phase_observe_holder_2() {{
   make post-holder-record RUN="$RUN"
   write_state observation
   make post-holder-check
+  {REQUIRE_HOLDER_CURRENT}
   make release-evidence-status
 }}
 phase_push_observation() {{
