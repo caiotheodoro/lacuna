@@ -109,6 +109,7 @@ def test_compressed_payload_references_are_scanned_and_never_auto_repaired():
     assert errors == [] and rows[0][-1] == "ok"
     broken = dra.egp.canonical(json.loads(encoded) | {"payload_sha256": "0" * 64})
     assert dra.scan_encoded_text("x.json", broken, final)[1]
+    assert dra.ENCODED_SCHEMAS == tuple(sorted(egp.COMPRESSED_SCHEMAS))
 
 
 def test_reference_repair_never_writes_immutable_paths():
@@ -124,8 +125,10 @@ def test_reference_repair_never_writes_immutable_paths():
         "artifacts/robustness/x",
     ):
         assert dra.repair_text(path, text, final) == (text, 0)
-    encoded = '{"schema":"' + dra.ENCODED + '"} red-holder ' + old
-    assert dra.repair_text("x.json", encoded, final) == (encoded, 0)
+    for schema in dra.ENCODED_SCHEMAS:
+        encoded = '{"schema":"' + schema + '"} red-holder ' + old
+        assert dra.repair_text("x.json", encoded, final) == (encoded, 0)
+    assert not dra.encoded_envelope('{"schema":"lacuna-compressed-json/2"}')
 
 
 def test_no_file_cites_a_decision_the_log_does_not_hold():
