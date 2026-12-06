@@ -320,6 +320,74 @@ def test_make_commits_the_two_records_of_head_alone_and_the_commit_passes(toy: P
     assert rh.status(toy, out.append) == 0 and "is a holder of it" in "\n".join(out)
 
 
+def test_reconciliation_names_a_sound_missing_holder_without_making_one(toy: Path):
+    first = _git(toy, "rev-parse", "HEAD")
+    rec = rh.reconciliation(toy)
+    assert rec["schema"] == rh.RECONCILIATION_SCHEMA
+    assert rec["state"] == "release-commit-missing-holder"
+    assert rec["release_commit"] == first and rec["holders"] == []
+    assert rec["manifest"]["present"] is False and rec["integrity_problems"] == []
+    assert rec["holder_manifest_blocked"] is True and rec["holder_manifest_reconciled"] is False
+    assert rec["diagnostic"] == {
+        "writes": False,
+        "creates_holder": False,
+        "creates_evidence": False,
+    }
+    assert "make release-holder" in rec["action"]["commands"]
+    assert rh.reconcile(toy, require="release-commit-missing-holder", say=lambda line: None) == 0
+    assert rh.reconcile(toy, require="holder-current", say=lambda line: None) == 1
+    printed: list[str] = []
+    assert rh.reconcile(toy, as_json=True, say=printed.append) == 0
+    assert json.loads(printed[0])["state"] == "release-commit-missing-holder"
+
+    # The wave-17 shape: a sound inherited manifest, ordinary work after its holder, and
+    # still no new holder or evidence. The strict tip mismatch is kept as a fact.
+    released = _commit(toy, {"a.txt": "A\n"})
+    _hold(toy)
+    work = _commit(toy, {"src/b.py": "b = 2\n"})
+    rec = rh.reconciliation(toy)
+    assert rec["state"] == "release-commit-missing-holder" and rec["integrity_problems"] == []
+    assert rec["release_commit"] == work and rec["manifest"]["commit"] == released
+    assert rec["manifest"]["tip_problems"], "the stale manifest must remain visible"
+    assert rec["holder_manifest_blocked"] is True
+    assert rec["diagnostic"]["creates_holder"] is False
+
+
+def test_reconciliation_names_a_current_holder_and_an_invalid_one(toy: Path):
+    work = _commit(toy, {"a.txt": "A\n"})
+    assert _make(toy)[0] == 0
+    rec = rh.reconciliation(toy)
+    assert rec["state"] == "holder-current" and rec["integrity_problems"] == []
+    assert rec["release_commit"] == work and len(rec["holders"]) == 1
+    assert rec["holder_manifest_blocked"] is False and rec["holder_manifest_reconciled"] is True
+    assert rec["action"]["commands"][:2] == [
+        "make release-holder-verify",
+        "make release-holder-sweep",
+    ]
+    assert rh.reconcile(toy, require="holder-current", say=lambda line: None) == 0
+
+    (toy / rh.REHEARSAL_PATH).write_text("not json\n")
+    _commit(toy, {}, "broken records alone")
+    rec = rh.reconciliation(toy)
+    assert rec["state"] == "holder-invalid" and rec["integrity_problems"]
+    assert (
+        rec["holder_manifest_blocked"] is True
+        and rec["action"]["kind"] == "do-not-send-repair-as-work"
+    )
+
+
+def test_reconciliation_refuses_unsound_inherited_manifest_provenance(toy: Path):
+    _commit(toy, {"a.txt": "A\n"})
+    _hold(toy)
+    _commit(toy, {"src/b.py": "b = 2\n"})
+    path = toy / rh.MANIFEST_PATH
+    path.write_bytes(path.read_bytes() + b" ")
+    rec = rh.reconciliation(toy)
+    assert rec["state"] == "release-commit-missing-holder"
+    assert any("not the file HEAD holds" in w for w in rec["integrity_problems"])
+    assert rh.reconcile(toy, require="release-commit-missing-holder", say=lambda line: None) == 1
+
+
 def test_at_a_holder_nothing_is_built_and_again_names_the_same_commit_never_the_holder(toy: Path):
     work = _commit(toy, {"a.txt": "A\n"})
     assert _make(toy)[0] == 0

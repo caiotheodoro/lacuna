@@ -3,12 +3,14 @@
 `scripts/release_manifest.py` builds the release bundle and the dataset of one commit twice
 each and writes their hashes, with a comparison against the dataset's published revision.
 The first tests hold its parts to small inputs made here and run in `make validate`. So do
-the ones that hold the committed manifest to the tip: HEAD must be the commit the manifest
-names plus the manifest and no other change, or the manifest is of a commit that is not the
-one checked out and the suite fails until it is regenerated. The
-last rebuilds the commit the committed manifest names (about two minutes, and it needs that
-commit in the clone's history), so it runs only under `make release-manifest-check`, which
-sets `LACUNA_RELEASE_CHECK=1`.
+the holder/manifest reconciliation tests. At a holder they keep the strict rule that HEAD
+is the commit the manifest names plus its records and no other change. At ordinary work
+they instead require the machine-readable reconciliation state to name the inherited
+manifest soundly, to keep the strict mismatch visible, and to block release until a
+holder is made; a malformed or unanchored inherited manifest still fails. The last
+rebuilds the commit the committed manifest names (about two minutes, and it needs that
+commit in the clone's history), so it runs only under `make release-manifest-check`,
+which sets `LACUNA_RELEASE_CHECK=1`.
 """
 
 from __future__ import annotations
@@ -27,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REHEARSAL_PATH = "artifacts/release/rehearsal.json"
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import release_holder as rh  # noqa: E402
 import release_manifest as rm  # noqa: E402
 
 rebuilding = pytest.mark.skipif(
@@ -568,6 +571,17 @@ def _committed() -> dict:
     return json.loads(MANIFEST.read_text())
 
 
+def _head_or_skip() -> str:
+    r = subprocess.run(
+        ["git", "-C", str(ROOT), "rev-parse", "--verify", "HEAD^{commit}"],
+        capture_output=True,
+        text=True,
+    )
+    if shutil.which("git") is None or r.returncode != 0:
+        pytest.skip("this copy is not a git checkout")
+    return r.stdout.strip()
+
+
 def test_the_committed_manifest_says_nothing_was_uploaded_and_no_credential_was_present():
     m = _committed()
     assert m["schema"] == rm.SCHEMA
@@ -615,50 +629,69 @@ def test_what_docs_release_md_says_of_the_comparison_is_what_the_manifest_holds(
     assert len(h["identical"]) + 2 == _committed()["dataset"]["files"]
 
 
-def test_the_committed_manifest_is_the_tips():
-    """HEAD is the commit the manifest names plus the manifest, and nothing else.
+def test_the_committed_manifest_is_reconciled_with_the_tip():
+    """At a holder, HEAD is the named commit plus records; at work, the gap is explicit.
 
-    A commit made since the manifest was written, or a manifest written for an earlier
-    commit, fails here: the remedy is `make release-manifest` at the tip, committed alone.
-    Skipped only where there is no HEAD to compare with (an unpacked archive).
+    The strict content test is unchanged at a holder. At a commit of ordinary work the
+    inherited manifest is expected to fail it, so validation instead requires the
+    reconciliation report to be sound, to keep that failure visible, and to say release
+    is blocked until `make release-holder`. Anything outside those two truthful states
+    fails here. Skipped only where there is no HEAD to compare with (an unpacked archive).
     """
-    r = subprocess.run(
-        ["git", "-C", str(ROOT), "rev-parse", "--verify", "HEAD^{commit}"],
-        capture_output=True,
-        text=True,
-    )
-    if shutil.which("git") is None or r.returncode != 0:
-        pytest.skip("this copy is not a git checkout")
-    assert rm.tip_problems(MANIFEST) == []
+    head = _head_or_skip()
+    rec = rh.reconciliation(ROOT)
     m = _committed()
-    assert m["commit"] != r.stdout.strip(), "a commit cannot hold its own manifest"
-    # HEAD's content but for the observations of that commit's holders (D201), which
-    # `tip_problems` above has held to be records and nothing else. No folder of the
-    # named commit can be in the commit itself, so the hash is that commit's as it stands.
-    assert m["content_sha256"] == rm.content_digest(ROOT, "HEAD", observed=m["commit"])
-    if rm._has_commit(ROOT, m["commit"]):
-        assert m["content_sha256"] == rm.content_digest(ROOT, m["commit"])
+    assert m["commit"] != head, "a commit cannot hold its own manifest"
+    if rec["state"] == "holder-current":
+        assert rec["integrity_problems"] == []
+        assert rm.tip_problems(MANIFEST) == []
+        # HEAD's content but for the observations of that commit's holders (D201), which
+        # `tip_problems` above has held to be records and nothing else. No folder of the
+        # named commit can be in the commit itself, so the hash is that commit's as it stands.
+        assert m["content_sha256"] == rm.content_digest(ROOT, "HEAD", observed=m["commit"])
+        if rm._has_commit(ROOT, m["commit"]):
+            assert m["content_sha256"] == rm.content_digest(ROOT, m["commit"])
+    elif rec["state"] == "release-commit-missing-holder":
+        assert rec["integrity_problems"] == []
+        assert rec["release_commit"] == head and rec["holders"] == []
+        assert rec["manifest"]["commit"] == m["commit"]
+        assert rec["manifest"]["tip_problems"] == rm.tip_problems(MANIFEST)
+        assert rec["manifest"]["tip_problems"], "the inherited manifest is not HEAD's"
+        assert rec["holder_manifest_blocked"] is True
+        assert rec["diagnostic"] == {
+            "writes": False,
+            "creates_holder": False,
+            "creates_evidence": False,
+        }
+        assert "make release-holder" in rec["action"]["commands"]
+    else:
+        pytest.fail(
+            f"unreconciled holder/manifest state: {rec['state']}: {rec['integrity_problems']}"
+        )
 
 
 def test_the_committed_manifest_names_a_commit_of_this_history_and_is_the_file_head_holds():
-    """The three things the content hash does not say (D152).
+    """The provenance invariants hold in both phases; the tip rule remains explicit.
 
     The named commit is an ancestor of HEAD wherever the clone reaches it (a shallow clone
     that does not is passed, and `--tip` says it was not checked), the manifest on disk is
-    the one HEAD holds, and no tag of this clone is at a holder.
+    the one HEAD holds, and no tag of this clone is at a holder. At a holder the whole tip
+    check passes. At ordinary work it must not pass: its failure is the visible release
+    blocker that the reconciliation report carries, not a hidden or repaired mismatch.
     """
-    r = subprocess.run(
-        ["git", "-C", str(ROOT), "rev-parse", "--verify", "HEAD^{commit}"],
-        capture_output=True,
-        text=True,
-    )
-    if shutil.which("git") is None or r.returncode != 0:
-        pytest.skip("this copy is not a git checkout")
+    _head_or_skip()
     assert rm.history_problems(MANIFEST) == []
     assert rm.history_state(MANIFEST) in ("ancestor", "shallow")
     assert rm.worktree_problems(MANIFEST) == []
     assert rm.tag_problems(MANIFEST) == []
-    assert rm.all_tip_problems(MANIFEST) == []
+    rec = rh.reconciliation(ROOT)
+    if rec["state"] == "holder-current":
+        assert rm.all_tip_problems(MANIFEST) == []
+    elif rec["state"] == "release-commit-missing-holder":
+        assert rm.tip_problems(MANIFEST) != []
+        assert rm.all_tip_problems(MANIFEST) == rm.tip_problems(MANIFEST)
+    else:
+        pytest.fail(f"unreconciled holder/manifest state: {rec['state']}")
 
 
 def test_no_archive_of_the_named_commit_carries_a_manifest():

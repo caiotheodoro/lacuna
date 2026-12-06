@@ -388,8 +388,9 @@ def commands(manifest: dict, hub: dict | None, manifest_sha256: str) -> dict:
         "is the commit that holds this file, which the file cannot name; every other word "
         "is the release commit's. The records are checked at the holder; the build, the "
         "dataset and the upload are the release commit's, from a clean checkout of it.",
-        # `make validate` passes at the holder and not at the release commit, whose tree
-        # holds the manifest of an earlier commit (the tip test, D148).
+        # `make validate` is the holder's release gate: the release commit's own tree
+        # holds the manifest of an earlier commit, so the build checks below do not treat
+        # those inherited records as its own (D148, D310).
         "check_at_the_holder": [
             "git checkout --detach <holder>",
             "make validate",

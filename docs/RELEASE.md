@@ -56,24 +56,35 @@ contains the file. So there are two commits, and the rule between them is checke
 path of every file, as `git ls-tree -r` gives them) without the manifest's own path and
 the path of the rehearsal read against it (`RECORD_PATHS`; D150): both are records about
 the release commit, so the holder may add either and nothing else.
-`tests/test_release_manifest.py` computes the same hash of HEAD and fails if the two
-differ, so it runs in `make validate` and reads nothing older than HEAD: a shallow clone
-checks it. It fails when
+`tests/test_release_manifest.py` computes the same hash of HEAD. At a holder it keeps
+the strict rule and fails if the two differ. The failures remain the ones a reader must
+not miss:
 
-- a commit made after the holder changes any other file, which is every commit of
-  ordinary work: the manifest then names a commit that is not the one checked out;
 - the manifest was committed together with another change;
 - the manifest was written for an earlier commit than the tip's parent, or its
-  `content_sha256` is not its commit's.
+  `content_sha256` is not its commit's;
+- a commit holder-shaped by git does not pass the records' own checks.
 
-So `make validate` passes at a holder and at a commit that changes only the manifest
-or the rehearsal again, and fails everywhere else until `make release-manifest` is run at
-the tip and its output committed alone, or with the rehearsal made after it. That is the cost of the rule and it is meant: a manifest that
-names another commit is a failure a reader sees, and not a file that looks current. A
-pull request whose base has moved fails for the same reason, since the commit CI checks
-out is the merge. `scripts/release_manifest.py --tip` is the same check by hand, and the
-script refuses to write the manifest of a commit that is not HEAD's content to the
-committed path (`--out` elsewhere takes it).
+A commit of ordinary work after a holder is different: the manifest in its tree is
+expected to be the earlier release's, so the strict mismatch is not itself a validation
+failure there. Since D310 the test requires the machine-readable reconciliation state of
+`scripts/release_holder.py reconcile` instead. In the state
+`release-commit-missing-holder` the inherited manifest must still be well-formed, be the
+bytes HEAD holds, name a commit of this history, have no tag at a holder, and carry the
+strict `tip_problems` mismatch in the report. The report's `holder_manifest_blocked` is true and
+its path is `make validate`, `make release-holder-predict`, `make
+release-holder-preflight`, then `make release-holder`. A malformed, uncommitted or
+unanchored inherited manifest fails validation. So does a holder-shaped tip whose
+records do not check.
+
+This is not release clearance for ordinary work and it does not weaken the holder rule:
+`make release-reconcile RECONCILE_ARGS="--require holder-current"` is the exact phase
+gate, `make release-holder-status` still exits 1 before the holder, and
+`scripts/release_manifest.py --tip` remains the strict content check by hand, so it
+exits 1 at ordinary work. The change lets `make validate` mean the worktree's own tests
+at the last commit of work; the release is still blocked until the holder is actually
+made. The manifest script refuses to write the manifest of a commit that is not HEAD's
+content to the committed path (`--out` elsewhere takes it).
 
 ### What the content hash does not say
 
@@ -445,12 +456,15 @@ and the failing test is printed with the carriers its file reads.
 
 The order for an integration, start to end:
 
-1. At the last commit of work: `make validate`, then `make release-holder-predict`. If
-   it exits 1, the file it names must stop copying what every holder rewrites; that is
-   a commit of work with a decision entry, and this step is run again.
+1. At the last commit of work: `make release-reconcile
+   RECONCILE_ARGS="--require release-commit-missing-holder"`, `make validate`, then
+   `make release-holder-predict`. If the prediction exits 1, the file it names must stop
+   copying what every holder rewrites; that is a commit of work with a decision entry,
+   and this step is run again.
 2. `make release-holder-preflight`, `make release-holder`.
-3. At the holder: `make release-holder-verify`, `make release-holder-sweep`, `make
-   validate`. All three exit 0, or the holder is not sent.
+3. At the holder: `make release-reconcile RECONCILE_ARGS="--require holder-current"`,
+   `make release-holder-verify`, `make release-holder-sweep`, `make validate`. All exit
+   0, or the holder is not sent.
 4. If one fails: nothing was sent, so the branch on the remote is where it was. Leave
    the holder where it is until the cause is read (`git show --stat HEAD` is the two
    records), then put the branch back on the release commit `make
@@ -692,9 +706,11 @@ commit it ran. Two rules above tie a knot around them:
 - a record is a file, so the commit that holds it is not the commit it names, and a
   commit after the holder leaves a tip that is not one (D200 left `make repro-fresh`
   unrun for this reason);
-- `make repro-fresh` runs `make validate`, which passes only at a holder, so a report of
-  a commit that is not a holder is `failed` on the two holder tests whatever else is
-  true (D188's report of `f00de30` is that).
+- the evidence is to be evidence of the commit whose content is released. Since D310
+  `make validate` can pass at ordinary work, so validation no longer forces this order;
+  the order does. A run is therefore made at H1, and its record is carried into the tree
+  only by E and H2. D188's report of `f00de30` remains the historical record of the old
+  rule, when a report before the holder was `failed` on the two holder tests.
 
 `scripts/release_evidence.py` is the order that unties it, with the checks between its
 steps. It adds no run of its own and uploads, pushes and tags nothing.
