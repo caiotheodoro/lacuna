@@ -221,7 +221,7 @@ def main(argv: list[str] | None = None) -> int:
         "left_the_clone": left,
         "not_run": list(NOT_RUN),
     }
-    (ROOT / aoe.REHEARSAL).write_text(aoe.dump(record))
+    (ROOT / aoe.REHEARSAL).write_text(aoe.egp.dumps_compressed(record))
     aoe.write(ROOT)
     print(f"wrote {aoe.REHEARSAL} and {aoe.PAGE}")
     return 0
