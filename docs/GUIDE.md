@@ -45,8 +45,8 @@ capture-recapture.
 ```bash
 # The published package, currently older than this repository under the same version number:
 pip install lacuna-mse
-# This repository's current code:
-pip install git+https://github.com/caiotheodoro/lacuna
+# This repository's current code, from a clone of it:
+pip install .
 ```
 
 It needs Python 3.11 or later and installs one dependency, numpy. The PyPI project named `lacuna` is

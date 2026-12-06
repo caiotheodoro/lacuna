@@ -178,8 +178,8 @@ Terms:
 ```bash
 # The published wheel is older than this tree under the same version number.
 pip install lacuna-mse    # the command and the import package are both `lacuna`
-# For this tree's code instead:
-pip install git+https://github.com/caiotheodoro/lacuna
+# For this tree's code instead, from a clone of it:
+pip install .
 # The map and the three logs below are files of this repository, not of the wheel:
 # run the rest from a clone.
 W=tests/fixtures/rig/run/witnesses
