@@ -8,7 +8,9 @@
 This writes and checks a historical observation. It times no dataset test, collects no
 record and never treats a dry run or an outside-tree report as release evidence. The
 heavy command remains `make release-evidence-run KIND=dataset-profile`; this script's
-purpose is to say exactly why that command was or was not lawful at the observed commit.
+purpose is to say exactly why that command was not lawful at an observed pre-holder
+commit. It refuses to certify a holder: R2/R3 completion is operational evidence outside
+this small blocker record.
 """
 
 from __future__ import annotations
@@ -80,23 +82,22 @@ def assess(repo: Path = ROOT, ref: str = "HEAD") -> dict:
     rows = _runbook_rows(repo, commit)
     stage = _committed_stage(chain, report)
     holders = rh.holders_of(repo, commit)
+    if report["is_holder"]:
+        raise ValueError(
+            "the observed commit is a holder; this blocker record does not certify "
+            "R2/R3 completion or R4 lawfulness there"
+        )
     k = report["kinds"]["dataset-profile"]
     record = k["records"].get(PROFILE, {})
     relation = record.get("relation") or {}
     missing = "dataset-profile" in report["missing"]
     inputs_moved = list(relation.get("inputs_moved") or [])
 
-    if not report["is_holder"]:
-        why = (
-            "the observed commit is C, the last commit of work, not H1; "
-            "the runbook puts dataset-profile at R4 only where HEAD is H1"
-        )
-        missing_steps = ["R1", "R2", "R3"]
-    else:
-        # This lane never certifies later steps: holder validation and earlier evidence
-        # attempts are operational facts outside this small blocker record.
-        why = "the observed commit is a holder; this record does not certify R2/R3 completion"
-        missing_steps = []
+    why = (
+        "the observed commit is C, the last commit of work, not H1; "
+        "the runbook puts dataset-profile at R4 only where HEAD is H1"
+    )
+    missing_steps = ["R1", "R2", "R3"]
 
     return {
         "schema": SCHEMA,

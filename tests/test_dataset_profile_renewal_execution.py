@@ -6,6 +6,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
@@ -37,6 +39,30 @@ def test_the_historical_blocker_recomputes_exactly_at_the_commit_it_names():
     model = _artifact()
     again = execution.assess(ROOT, model["observation"]["commit"])
     assert again == model
+
+
+def test_a_holder_is_never_certified_by_the_blocker_writer(monkeypatch):
+    zero = "0" * 40
+    monkeypatch.setattr(execution.rh, "head_of", lambda repo, ref: zero)
+    monkeypatch.setattr(execution.rh, "holders_of", lambda repo, ref: [zero])
+    monkeypatch.setattr(
+        execution.rel,
+        "status",
+        lambda repo, ref: {
+            "is_holder": True,
+            "ok": True,
+            "missing": [],
+            "kinds": {"dataset-profile": {"records": {}}},
+        },
+    )
+    monkeypatch.setattr(
+        execution.rel,
+        "chain",
+        lambda repo, ref: {"steps": [], "content_commit": zero},
+    )
+    monkeypatch.setattr(execution, "_runbook_rows", lambda repo, ref: {})
+    with pytest.raises(ValueError, match="does not certify R2/R3"):
+        execution.assess(ROOT, zero)
 
 
 def test_the_blocker_is_the_release_order_not_a_profiler_result():
