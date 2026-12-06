@@ -2,10 +2,11 @@
 """Audit references to the wave-16 renumbered decisions (D290).
 
 Final numbers are read from the integration account in `docs/DECISIONS.md`. Every tracked
-UTF-8 file is scanned except that immutable input, this audit's own report, and compressed
-JSON envelopes (whose payload is encoded, not a citation surface). `--apply`
-repairs stale mutable references only, never the decision log, a pre-registration, `rig/`,
-a frozen study-5 script, or a sealed study-5/robustness artifact.
+UTF-8 file is scanned except that immutable input and this audit's own report. Compressed
+JSON envelopes are decoded in memory and their exact payloads scanned; they are never
+rewritten. `--apply` repairs stale mutable plain-text references only, never the decision
+log, a pre-registration, `rig/`, a frozen study-5 script, a compressed payload, or a
+sealed study-5/robustness artifact.
 
   uv run python scripts/decision_reference_audit.py --check
   uv run python scripts/decision_reference_audit.py --apply --write
@@ -19,6 +20,8 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+import evidence_growth_policy as egp
 
 ROOT = Path(__file__).resolve().parents[1]
 LOG = "docs/DECISIONS.md"
@@ -134,8 +137,22 @@ def scan_text(path, text, final):
     return rows
 
 
+def scan_encoded_text(path, text, final):
+    """Citation rows in an exact compressed payload; the envelope itself is not rewritten."""
+    try:
+        payload = egp.decode_compressed(text, path).decode("utf-8")
+    except (egp.PolicyError, UnicodeDecodeError) as e:
+        return [], [f"{path}: compressed payload cannot be scanned: {e}"]
+    rows = scan_text(path, payload, final)
+    for row in rows:
+        if row[-1] == "stale":
+            row[-1] = "encoded-stale"
+    return rows, []
+
+
 def scan(root=ROOT):
     final, rows, files, encoded = finals(root), [], 0, 0
+    encoded_errors, encoded_references = [], 0
     for rel in tracked(root):
         if rel in EXCLUDED:
             continue
@@ -145,21 +162,28 @@ def scan(root=ROOT):
             continue
         if encoded_envelope(text):
             encoded += 1
+            payload_rows, encoded_errors_found = scan_encoded_text(rel, text, final)
+            rows += payload_rows
+            encoded_errors += encoded_errors_found
+            encoded_references += len(payload_rows)
             continue
         files += 1
         rows += scan_text(rel, text, final)
     findings = [r for r in rows if r[-1] != "ok"]
     return {
-        "schema": "lacuna-decision-reference-audit/1",
+        "schema": "lacuna-decision-reference-audit/2",
         "decision": "D290",
+        "extension": "D295",
         "source": "D288",
         "window": [FIRST, LAST],
         "scanned_files": files,
         "encoded_files": encoded,
+        "encoded_payload_references": encoded_references,
+        "encoded_errors": encoded_errors,
         "references": len(rows),
         "by_topic": {k: sum(r[3] == k for r in rows) for k, _, _ in TOPICS},
         "finals": final,
-        "bad": len(findings),
+        "bad": len(findings) + len(encoded_errors),
         "reference_fields": ["file", "line", "cited", "topic", "status"],
         "reference_rows": rows,
         "findings": findings,

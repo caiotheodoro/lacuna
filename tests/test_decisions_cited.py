@@ -94,6 +94,20 @@ def test_reference_audit_detects_stale_repairs_and_preserves_the_tail():
     assert plain[0][-1] == "unclassified"
 
 
+def test_compressed_payload_references_are_scanned_and_never_auto_repaired():
+    final = {"redholder": "D" + "283"}
+    encoded = dra.egp.dumps_compressed({"note": "red-holder " + "D" + "279"})
+    rows, errors = dra.scan_encoded_text("x.json", encoded, final)
+    assert errors == []
+    assert rows[0][2:] == ["D" + "279", "redholder", "encoded-stale"]
+    assert dra.repair_text("x.json", encoded, final) == (encoded, 0)
+    good = dra.egp.dumps_compressed({"note": "red-holder " + "D283"})
+    rows, errors = dra.scan_encoded_text("x.json", good, final)
+    assert errors == [] and rows[0][-1] == "ok"
+    broken = dra.egp.canonical(json.loads(encoded) | {"payload_sha256": "0" * 64})
+    assert dra.scan_encoded_text("x.json", broken, final)[1]
+
+
 def test_reference_repair_never_writes_immutable_paths():
     old, final = "D" + "279", {"redholder": "D" + "283"}
     text = "red-holder " + old + "\n"
