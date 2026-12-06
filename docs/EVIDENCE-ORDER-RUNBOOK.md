@@ -64,6 +64,44 @@ Only R6 places one, from the note of the runs; a file under that name without th
 report it came before, a copy, or one that differs is refused at R7 and R8 and fails
 `tests/test_repro_repeat.py`.
 
+## The serialized heavy-evidence runner (D303)
+
+At H1 after R2, the heavy evidence stages of R3-R6 can be emitted as one serialized
+package. Choose an empty directory outside the working copy and git directory, then:
+
+```
+QSE_OUT=/scratch/lacuna-heavy-evidence
+uv run python scripts/quiet_second_environment_plan.py --emit "$QSE_OUT"
+python3 "$QSE_OUT/heavy_runner.py"
+```
+
+Emission writes `emitted-plan.json` and `heavy_runner.py` and runs nothing. The runner
+executes the curated stages in artifact order, one at a time: position, primary
+repro-fresh with the dataset step, rig, dataset profile, the alternate-Python and
+alternate-Docker repetitions, collection with repeats, and the out-of-tree reading.
+It stops after the first nonzero exit, refusal, export failure or signal. Stage output
+is under `$QSE_OUT/logs/`; orchestration events are append-only JSON lines in
+`$QSE_OUT/journal.jsonl`; ended attempt records, failed attempts included, are copied
+with hash checks under `$QSE_OUT/exports/`. Give `--alt-python` or
+`--alt-docker-host` at emission when concrete alternates exist. Without one, that
+alternate stage is journaled as unavailable and repeated/second-environment evidence is
+not inferred. A nonzero reading is not a pass, but neither is it permission to delete
+the logs or pretend the primary attempts were not made.
+
+The runner ends before the manual registration of R7: generated files, test names,
+the decision entry, the evidence commit and the second holder still follow this
+runbook. After R10, the exact repro-fresh handoff is the existing preparation package:
+
+```
+uv run python scripts/evidence_out_of_tree.py --prepare "$QSE_OUT/exact"
+sh "$QSE_OUT/exact/commands.sh"
+```
+
+That preparation or its shell refuses if HEAD is not the current final holder, the
+tree is dirty, or the exact layout is not fresh. Its journal, report and receipt stay
+outside the tree. None of these commands is run by emission, and none is evidence until
+its own record exists and is read by the existing rules.
+
 ## What each word at the end means
 
 - **Second holder (R9, R10).** H2 releases E, not H1 and not itself. The records in it

@@ -1837,6 +1837,15 @@ def read_state(root: Path, spec: dict | None) -> dict:
     }
 
 
+def load_record_json(path: Path) -> dict:
+    """A plain JSON record or a lossless compressed-envelope record."""
+    text = path.read_text()
+    try:
+        return egp.load_compressed_json(text, str(path))
+    except egp.PolicyError:
+        return json.loads(text)
+
+
 def read_package(root: Path, spec: dict | None) -> dict | None:
     """What a record that already lays the choice out says its options are."""
     if spec is None:
@@ -1846,7 +1855,7 @@ def read_package(root: Path, spec: dict | None) -> dict | None:
     if not path.is_file() or not (root / spec["page"]).is_file():
         raise PacketError(f"the package {spec['record']} or its page is not in the tree")
     if "plan" in spec:
-        plan = json.loads(path.read_text())["plans"][spec["plan"]]
+        plan = load_record_json(path)["plans"][spec["plan"]]
         cons = plan["consequences"]
         out["read_from_the_record"] = {
             "plan": spec["plan"],
@@ -1860,7 +1869,7 @@ def read_package(root: Path, spec: dict | None) -> dict | None:
             ],
         }
     elif "options_at" in spec:
-        options = json.loads(path.read_text())[spec["options_at"]]
+        options = load_record_json(path)[spec["options_at"]]
         if "option_key" in spec:
             out["read_from_the_record"] = [
                 {spec["option_key"]: o[spec["option_key"]]}

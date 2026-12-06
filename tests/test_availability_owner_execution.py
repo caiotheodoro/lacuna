@@ -41,7 +41,7 @@ COPIED = (
 
 
 def _record() -> dict:
-    return json.loads((ROOT / aoe.RECORD).read_text())
+    return aoe.record_json(ROOT)
 
 
 def _sha(path: Path) -> str:
@@ -201,7 +201,7 @@ def test_the_holder_s_records_are_read_in_one_place_and_two_facts_are_taken():
 def test_no_time_of_the_holder_s_records_is_in_the_record_or_the_page():
     times = {t for text in _holder_texts().values() for t in A_TIME.findall(text)}
     assert times, "the holder's records carry times; if they stopped, this test holds nothing"
-    record, page = (ROOT / aoe.RECORD).read_text(), (ROOT / aoe.PAGE).read_text()
+    record, page = json.dumps(_record()), (ROOT / aoe.PAGE).read_text()
     for t in sorted(times):
         assert t not in record and t not in page, t
 

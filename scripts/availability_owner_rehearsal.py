@@ -113,7 +113,7 @@ def finding(clone: Path, name: str) -> bool:
 def rehearse(clone: Path, start: str, name: str, plan: str, day: str | None) -> dict:
     git(clone, "reset", "--hard", start)
     git(clone, "clean", "-fdx")
-    recorded = json.loads((clone / aoe.RECORD).read_text())["plans"][plan]
+    recorded = aoe.record_json(clone)["plans"][plan]
     paper = aoe.TEX in recorded["files"]
     stages, held = [], {}
 

@@ -122,6 +122,10 @@ def adoption(root: Path = ROOT) -> dict:
     return json.loads((root / ADOPTION).read_text())
 
 
+def record_json(root: Path = ROOT) -> dict:
+    return egp.load_compressed_json((root / RECORD).read_text(), str(RECORD))
+
+
 # --- a plan: its edits, its hashes, its patch --------------------------------------
 
 
@@ -1021,7 +1025,7 @@ def _rehearsal_lines(seen: dict | None, state: str) -> list[str]:
 
 def check(root: Path = ROOT) -> list[str]:
     problems = []
-    recorded = json.loads((root / RECORD).read_text())
+    recorded = record_json(root)
     now = collect(root)
     if recorded != now:
         keys = sorted(k for k in now.keys() | recorded.keys() if now.get(k) != recorded.get(k))
@@ -1038,7 +1042,7 @@ def check(root: Path = ROOT) -> list[str]:
 
 def write(root: Path = ROOT) -> None:
     rec = collect(root)
-    (root / RECORD).write_text(json.dumps(rec, sort_keys=True, separators=(",", ":")) + "\n")
+    (root / RECORD).write_text(egp.dumps_compressed(rec))
     (root / PATCHES).mkdir(exist_ok=True)
     want = patches(root)
     for old in (root / PATCHES).glob("*"):
@@ -1066,7 +1070,7 @@ def status(root: Path = ROOT) -> tuple[int, str]:
         return 3, said + "".join(f"\n  {p}" for p in problems)
     if problems:
         return 1, "\n".join(problems)
-    recorded = json.loads((root / RECORD).read_text())
+    recorded = record_json(root)
     off = [n for n, h in recorded["inputs"].items() if sha256(texts[n]) != h]
     if off:
         return 1, f"nothing is adopted; the record is of other bytes of {', '.join(off)}"
@@ -1078,7 +1082,7 @@ def do_apply(args: argparse.Namespace, root: Path = ROOT) -> int:
     taken = adoption(root)
     if taken["adopted"] or taken["files"]:
         raise SystemExit(f"{taken['plan']} is applied: --revert first")
-    recorded = json.loads((root / RECORD).read_text())
+    recorded = record_json(root)
     off = [n for n, h in recorded["inputs"].items() if sha256(texts[n]) != h]
     if off:
         raise SystemExit(
