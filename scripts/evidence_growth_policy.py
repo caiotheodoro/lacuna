@@ -103,6 +103,20 @@ POST_WRITE_COMPACTIONS = {
         "commit": "403914e943a557fe4da62a7ddc1b650ec5483ec6",
         "kind": "compressed_envelope_reencoding",
     },
+    "tests/fixtures/repro/sim_gate_owner_attack.json": {
+        "writer": "scripts/sim_gate_owner_attack.py",
+        "compaction_decision": "D303",
+        "commit": "a2f44e4799aac4baafe3cba71f1ef09cefdfc5ff",
+        "kind": "writer_format_migration",
+        "writer_format": "compact_json",
+    },
+    "tests/fixtures/repro/sim_gate_owner_consequences.json": {
+        "writer": "scripts/sim_gate_owner_consequences.py",
+        "compaction_decision": "D303",
+        "commit": "a2f44e4799aac4baafe3cba71f1ef09cefdfc5ff",
+        "kind": "writer_format_migration",
+        "writer_format": "compact_json",
+    },
 }
 EVIDENCE_PREFIXES = (
     "artifacts/",
@@ -819,6 +833,8 @@ def representation_provenance(
             "scripts/floor_census_fixtures.py",
         }:
             writer, writer_form = dumps_compressed(obj).encode(), "compressed_writer"
+        elif spec.get("writer_format") == "compact_json":
+            writer, writer_form = compact_json_bytes(obj), "compact_writer"
         else:
             writer, writer_form = writer_indent1_bytes(obj), "indent1_writer"
         row = {
