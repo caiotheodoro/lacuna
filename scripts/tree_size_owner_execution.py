@@ -236,6 +236,13 @@ def build(
         pins.append({"input": name, "files": len(fs), "bytes": sum(x.stat().st_size for x in fs)})
         pend += pins[-1]["bytes"]
     carries = carry_states(root, ev)
+    bad = [x for x in carries if x["status"] == "path_present_with_other_bytes"]
+    if bad:
+        raise Refused("a carry path holds other bytes: " + ", ".join(str(x["run"]) for x in bad))
+    head = lim - total
+    for x in carries:
+        x["fits_alone"] = x["incremental_bytes"] <= head
+        x["headroom_if_carried_alone_bytes"] = head - x["incremental_bytes"]
     carry = sum(x["incremental_bytes"] for x in carries)
     carry_total = sum(x["bytes"] for x in carries)
     growth = carry + pend
@@ -307,11 +314,14 @@ def build(
             else smallest <= lim - total,
         },
         "wave15_final_evidence": ev["wave15_final"],
+        "wave17_final_evidence": ev.get("wave17_final"),
         "rejected_lane_evidence": ev["rejected_lanes"],
         "growth": {
             "carry_evidence_bytes": carry_total,
             "carry_bytes_already_in_tree": carry_total - carry,
             "carry_incremental_bytes": carry,
+            "carry_records_already_in_tree": sum(x["status"] == "already_in_tree" for x in carries),
+            "carry_records_not_in_tree": sum(x["status"] == "not_in_tree" for x in carries),
             "carries": carries,
             "pending_bytes": pend,
             "pending": pins,
@@ -340,20 +350,41 @@ def text(plan):
         f"growth {g['total_bytes']} bytes ({g['carry_incremental_bytes']} carries not in tree, "
         f"{g['pending_bytes']} pending; {g['carry_bytes_already_in_tree']} already in tree); "
         f"headroom after it {g['headroom_after_it_bytes']}",
-        "candidates are alternatives; nothing is chosen:",
     ]
+    w17 = plan.get("wave17_final_evidence")
+    if w17:
+        out.append(
+            f"wave-17 final {w17['commit'][:12]}: tree {w17['tree_bytes']}; "
+            f"headroom {w17['headroom_bytes']}"
+        )
+    for x in g["carries"]:
+        if x["incremental_bytes"]:
+            out.append(
+                f"  carry run {x['run']}: {x['incremental_bytes']} bytes; alone headroom "
+                f"{x['headroom_if_carried_alone_bytes']}; fits alone: {x['fits_alone']}"
+            )
+    out.append("candidates are alternatives; nothing is chosen (chosen null):")
     for c in plan["candidates"]:
         a = c["actions"]
         out.append(
             f"  {c['id']}: payload {c['bytes']} in {c['files']} files; net freed remove "
             f"{a['remove_with_tombstones']['net_bytes_freed']}, external "
             f"{a['external_substitution']['net_bytes_freed']}, external+expiry "
-            f"{a['external_substitution_with_expiry']['net_bytes_freed']}"
+            f"{a['external_substitution_with_expiry']['net_bytes_freed']}; headroom after "
+            f"all growth remove {a['remove_with_tombstones']['headroom_after_growth_bytes']}, "
+            f"external {a['external_substitution']['headroom_after_growth_bytes']}, "
+            "external+expiry "
+            f"{a['external_substitution_with_expiry']['headroom_after_growth_bytes']}"
         )
     out += [
-        f"limit {x['bytes']}: no content removed; after growth {x['headroom_after_growth_bytes']}"
+        f"limit {x['bytes']}: no content removed; headroom after move "
+        f"{x['headroom_after_move_bytes']}; after growth {x['headroom_after_growth_bytes']}"
         for x in plan["limit_options"]
     ]
+    out.append(
+        "rollback/rehearsal: --rollback-command ID prints the pre-commit restore; "
+        "--rehearse exercises apply, restore, commit and revert; no owner choice is made"
+    )
     return "\n".join(out)
 
 

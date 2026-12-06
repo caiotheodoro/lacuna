@@ -506,14 +506,16 @@ def test_the_tree_check_scans_what_it_says_it_scans():
     assert hygiene.main([]) == 0
 
 
-def test_the_tree_size_owner_package_is_neutral_and_exact(tmp_path):
+def test_the_tree_size_owner_package_is_neutral_and_exact(tmp_path, monkeypatch):
     import evidence_growth_policy as egp
     import tree_size_owner_execution as ts
 
     ev = json.loads((ROOT / ts.EVIDENCE).read_text())
     w = ev["wave15_final"]
-    assert ev["chosen"] is None and ev["schema"] == "lacuna-tree-size-owner-evidence/2"
+    assert ev["chosen"] is None and ev["schema"] == "lacuna-tree-size-owner-evidence/3"
     assert w["headroom_bytes"] == w["limit_bytes"] - w["tree_bytes"]
+    w17 = ev["wave17_final"]
+    assert w17["headroom_bytes"] == w17["limit_bytes"] - w17["tree_bytes"]
     assert len(ev["rejected_lanes"]) == 5
     assert all(x["positive_bytes"] >= x["net_bytes"] for x in ev["rejected_lanes"])
     assert sum(x["bytes"] for x in ev["carries"]) > w["headroom_bytes"]
@@ -527,6 +529,14 @@ def test_the_tree_size_owner_package_is_neutral_and_exact(tmp_path):
     by_run = {x["run"]: x for x in growth["carries"]}
     assert {x["status"] for x in by_run.values()} <= {"already_in_tree", "not_in_tree"}
     assert sum(x["incremental_bytes"] for x in by_run.values()) == growth["carry_incremental_bytes"]
+    for row in by_run.values():
+        assert row["headroom_if_carried_alone_bytes"] == (
+            tree["headroom_bytes"] - row["incremental_bytes"]
+        )
+        assert row["fits_alone"] == (row["incremental_bytes"] <= tree["headroom_bytes"])
+    assert growth["carry_records_not_in_tree"] == sum(
+        x["status"] == "not_in_tree" for x in by_run.values()
+    )
     assert growth["carry_evidence_bytes"] == (
         growth["carry_bytes_already_in_tree"] + growth["carry_incremental_bytes"]
     )
@@ -540,6 +550,9 @@ def test_the_tree_size_owner_package_is_neutral_and_exact(tmp_path):
         assert row["incremental_bytes"] == 0
     assert by_run[47578773086]["status"] == "not_in_tree"
     assert by_run[47578773086]["incremental_bytes"] == by_run[47578773086]["bytes"]
+    assert by_run[47605493069]["status"] == "not_in_tree"
+    assert by_run[47605493069]["incremental_bytes"] == by_run[47605493069]["bytes"]
+    assert "carry run 47605493069" in ts.text(plan)
     for c in plan["candidates"]:
         assert not c["frozen_intersection"]
         acts = c["actions"]
@@ -579,3 +592,10 @@ def test_the_tree_size_owner_package_is_neutral_and_exact(tmp_path):
         where = egp.tombstone_name("artifacts/floor/report.json")
         assert data == egp.canonical(obj).encode()
         assert not egp.tombstone_findings(json.loads(data), where, tmp_path)
+    monkeypatch.setattr(
+        ts,
+        "carry_states",
+        lambda root, ev: [{"run": 1, "status": "path_present_with_other_bytes"}],
+    )
+    with pytest.raises(ts.Refused, match="other bytes"):
+        ts.build()
