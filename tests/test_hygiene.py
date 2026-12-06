@@ -467,7 +467,11 @@ def test_the_sdist_and_the_wheel_are_configured_to_hold_only_the_package():
         "targets"
     ]
     assert targets["wheel"]["packages"] == ["src/lacuna"]
-    assert targets["sdist"]["only-include"] == ["src/lacuna", "docs/GUIDE.md"]
+    assert targets["sdist"]["only-include"] == [
+        "src/lacuna",
+        "docs/GUIDE.md",
+        "docs/EXTENSIONS.md",
+    ]
 
 
 # ---------------------------------------------------------------------------

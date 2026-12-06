@@ -8,7 +8,11 @@
  "only_in_tree": [
   "lacuna/estimators/existence.py",
   "lacuna/estimators/fit_check.py",
-  "lacuna/floor.py"
+  "lacuna/fixtures/v1/three-witness-tables.json",
+  "lacuna/floor.py",
+  "lacuna/numerics.py",
+  "lacuna/public.py",
+  "lacuna/uncertainty.py"
  ],
  "only_in_wheel": [],
  "project": "lacuna-mse",

@@ -91,14 +91,15 @@ downloads the wheel; `make pypi-diff-check` and `tests/test_pypi_diff.py` hold t
 the tree without the network):
 
 - the wheel: `lacuna_mse-1.0.0-py3-none-any.whl`, SHA-256 `11ed13b3659046db12f3e425fded99b14a1a23cf7327dc2a4bfd39b87bf5f4c1`, not yanked when read;
-- modules that differ: `lacuna/__init__.py`, `lacuna/cli.py`, `lacuna/estimators/loglinear.py`;
-- modules only in this tree: `lacuna/estimators/existence.py`, `lacuna/estimators/fit_check.py`, `lacuna/floor.py`;
-- modules only in the wheel: none.
+- package files that differ: `lacuna/__init__.py`, `lacuna/cli.py`, `lacuna/estimators/loglinear.py`;
+- package files only in this tree: `lacuna/estimators/existence.py`, `lacuna/estimators/fit_check.py`, `lacuna/fixtures/v1/three-witness-tables.json`, `lacuna/floor.py`, `lacuna/numerics.py`, `lacuna/public.py`, `lacuna/uncertainty.py`;
+- package files only in the wheel: none.
 
 What a user of the wheel does not have: `lacuna estimate` refusing a witness that read
 nothing and the exit status that goes with it (D142), `ll_bic` naming the models it could
 not fit (D142), `ll_bic_extended` (D145), the floor module, the fit check and `--version`
-(D150, D151).
+(D150, D151), the small public API and versioned wheel fixture, the numerical-behaviour
+gate, and the bounded whole-cluster bootstrap helper (D154).
 
 `lacuna --version` on this tree prints the number and a sentence that says it is not the
 PyPI wheel. That sentence is the only thing that tells the two apart from inside Python:
@@ -116,7 +117,7 @@ What the owner would do, in order (D103's reversal clause: "A fault is fixed in 
 1. Set `version = "1.0.1"` in `pyproject.toml`, `uv lock`, and record in a decision entry
    that `uv.lock` differs from study 6S's and study 7S's registered one in that line only.
 2. `make dist-check`, tag, `uv publish` as in Commands below.
-3. `make pypi-diff`; the file should then list no differing module for the new version
+3. `make pypi-diff`; the file should then list no differing package file for the new version
    (`scripts/pypi_diff.py` names the version it compares).
 4. Yank 1.0.0 on PyPI with the reason "superseded by 1.0.1; behaviour differs
    (docs/RELEASE.md)". A yank keeps pinned installs working and stops new resolutions.

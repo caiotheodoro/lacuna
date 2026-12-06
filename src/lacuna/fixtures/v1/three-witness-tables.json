@@ -1,0 +1,30 @@
+{
+ "schema": "lacuna.public-fixture/v1",
+ "fixture_version": 1,
+ "synthetic": true,
+ "description": "Small synthetic three-witness count tables for downstream smoke tests and examples. Cell order is binary history index: bit 0 is the first witness, bit 1 the second, bit 2 the third. Cell 0 is the never-observed cell and is zero.",
+ "tables": {
+  "interior": {
+   "witnesses": 3,
+   "counts": [0, 40, 35, 60, 50, 22, 31, 90],
+   "meaning": "no observed cell is empty; the extended and legacy BIC paths should agree closely"
+  },
+  "boundary": {
+   "witnesses": 3,
+   "counts": [0, 0, 0, 130, 279, 0, 0, 289],
+   "meaning": "the D121/D145 boundary pattern; exercises exact boundary handling"
+  }
+ },
+ "clusters": {
+  "three_sessions": {
+   "witnesses": 3,
+   "independence_warning": "synthetic illustration only; real sessions or machines are valid clusters only when independent",
+   "tables": [
+    [0, 15, 12, 20, 18, 8, 10, 30],
+    [0, 13, 11, 20, 16, 7, 11, 30],
+    [0, 12, 12, 20, 16, 7, 10, 30]
+   ],
+   "sums_to": "interior"
+  }
+ }
+}

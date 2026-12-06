@@ -47,4 +47,6 @@ def test_the_version_is_the_installed_one_and_is_exported():
     from importlib.metadata import version
 
     assert lacuna.__version__ == version("lacuna-mse")
-    assert set(lacuna.__all__) == {"NOT_THE_PYPI_WHEEL", "__version__"}
+    assert {"NOT_THE_PYPI_WHEEL", "__version__", "estimate_table", "load_fixture"} <= set(
+        lacuna.__all__
+    )
