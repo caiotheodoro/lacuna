@@ -56,6 +56,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import evidence_growth_policy as egp  # noqa: E402
 import study5_lib as lib  # noqa: E402
 import study6_decisions as dm  # noqa: E402
 import study6_design as sd  # noqa: E402
@@ -777,7 +778,7 @@ def main() -> None:
         print(json.dumps(w, indent=1) if a.json else "\n".join(render_what_if(w)).rstrip("\n"))
         return
     doc = build()
-    text = json.dumps(doc, separators=(",", ":")) + "\n"
+    text = egp.dumps_compressed_ordered(doc)
     page = render(doc)
     if a.check:
         stale = [

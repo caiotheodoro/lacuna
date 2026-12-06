@@ -37,7 +37,7 @@ def built() -> dict:
 
 @pytest.fixture(scope="module")
 def doc() -> dict:
-    return json.loads(wi.OUT.read_text())
+    return wi.egp.load_compressed_json(wi.OUT.read_text(), str(wi.OUT))
 
 
 def _keys(node) -> set[str]:
@@ -49,7 +49,7 @@ def _keys(node) -> set[str]:
 
 
 def test_the_committed_file_is_what_the_committed_inputs_give(built):
-    assert wi.OUT.read_text() == json.dumps(built, separators=(",", ":")) + "\n"
+    assert wi.OUT.read_text() == wi.egp.dumps_compressed_ordered(built)
     assert wi.DOC.read_text() == wi.render(built)
     for name, digest in built["inputs_sha256"].items():
         assert s6.sha256_file(ROOT / name) == digest, name

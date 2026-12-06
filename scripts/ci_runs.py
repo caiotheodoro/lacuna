@@ -23,6 +23,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import evidence_growth_policy as egp  # noqa: E402
+
 FOLDER = ROOT / "tests" / "fixtures" / "ci"
 RECORDS = FOLDER / "runs"
 LEGACY = FOLDER / "shares_runs.json"
@@ -304,7 +307,20 @@ def fetch(
 
 
 def dump(record: dict) -> str:
+    """The plain representation post-holder evidence already pins."""
     return json.dumps(record, indent=1, ensure_ascii=False) + "\n"
+
+
+def dump_compressed(record: dict) -> str:
+    """The CI-run writer's lossless ordered compressed representation."""
+    return egp.dumps_compressed_ordered(record)
+
+
+def load_record_text(text: str, where: str) -> dict:
+    """A record in the current compressed form or an older plain-JSON form."""
+    if any(x in text for x in egp.COMPRESSED_SCHEMAS):
+        return egp.load_compressed_json(text, where)
+    return json.loads(text)
 
 
 # ---------------------------------------------------------------- the records
@@ -313,7 +329,9 @@ def dump(record: dict) -> str:
 def load_records(folder: Path = RECORDS) -> dict[int, dict]:
     out = {}
     for path in sorted(folder.glob("*.json")) if folder.is_dir() else []:
-        out[int(path.stem) if path.stem.isdigit() else -1] = json.loads(path.read_text())
+        out[int(path.stem) if path.stem.isdigit() else -1] = load_record_text(
+            path.read_text(), str(path)
+        )
     return out
 
 
@@ -756,7 +774,7 @@ def main(argv: list[str] | None = None) -> int:
         RECORDS.mkdir(parents=True, exist_ok=True)
         for run_id in args.fetch:
             record = fetch(run_id, token)
-            (RECORDS / f"{run_id}.json").write_text(dump(record))
+            (RECORDS / f"{run_id}.json").write_text(dump_compressed(record))
             print(
                 f"ci-runs: wrote tests/fixtures/ci/runs/{run_id}.json "
                 f"({record['run']['conclusion']}, {len(record['shares'])} shares)"

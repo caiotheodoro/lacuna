@@ -54,8 +54,11 @@ def test_on_toys_the_accounting_is_exact_and_the_clone_is_untouched(toy: Path):
     acc = path["byte_accounting"]
     assert acc["limit_bytes"] == hygiene.MAX_TREE_BYTES
     assert acc["record_bytes_total"] == sum(r["record"]["bytes"] for r in path["carries"])
-    # The cumulative price is the visible tree plus every record before it, in order.
-    running = acc["visible_tree_bytes"]
+    # The cumulative price is HEAD's tracked tree plus every record before it, in order.
+    assert acc["basis"] == "head_tracked_tree_bytes"
+    assert acc["head_tracked_tree_bytes"] == cp.tracked_tree_bytes(clone, path["head"])
+    assert acc["visible_tree_bytes_at_build"] == hygiene.visible_tree_bytes(clone)
+    running = acc["head_tracked_tree_bytes"]
     for r in path["carries"]:
         running += r["record"]["bytes"]
         assert r["cumulative_tree_bytes"] == running
@@ -82,7 +85,8 @@ def test_on_toys_the_accounting_is_exact_and_the_clone_is_untouched(toy: Path):
     # The distilled artifact is the path without the rehearsal's steps.
     out = cp.distill(path)
     assert "sequence" not in out and "steps" not in out
-    assert json.loads(ph.dump(out)) == out  # one JSON object, as --out writes it
+    assert json.loads(ph.dump(out)) == out  # one JSON object beneath the compressed envelope
+    assert cp.load_artifact(cp.artifact_text(out)) == out
 
 
 def test_a_carry_without_both_hashes_is_refused(toy: Path, tmp_path: Path):
@@ -121,10 +125,17 @@ def test_the_committed_artifact_is_consistent_with_itself():
     """The artifact of the real path at the wave-17 holder: arithmetic, verdict, pins."""
     if not ARTIFACT.is_file():
         pytest.skip("the artifact is not committed in this checkout")
-    out = json.loads(ARTIFACT.read_text())
+    assert ARTIFACT.read_text() == cp.artifact_text(cp.load_artifact(ARTIFACT.read_text()))
+    out = cp.load_artifact(ARTIFACT.read_text())
     assert out["schema"] == cp.SCHEMA and out["decision"] == cp.DECISION
+    assert out["corrected_by_decision"] == "D303"
     acc = out["byte_accounting"]
-    running = acc["visible_tree_bytes"]
+    assert acc["basis"] == "head_tracked_tree_bytes"
+    assert acc["head_tracked_tree_bytes"] == cp.tracked_tree_bytes(ROOT, out["head"])
+    assert acc["visible_minus_head_tracked_bytes"] == (
+        acc["visible_tree_bytes_at_build"] - acc["head_tracked_tree_bytes"]
+    )
+    running = acc["head_tracked_tree_bytes"]
     assert acc["headroom_before_bytes"] == acc["limit_bytes"] - running
     for r in out["carries"]:
         running += r["record"]["bytes"]

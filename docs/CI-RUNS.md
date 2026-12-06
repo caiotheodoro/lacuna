@@ -19,6 +19,7 @@ Passed and skipped are raw environment-dependent counts, never compared bare. `t
 | 46851635938 | `2e8523e` | `hillclimb/w8-integrated-lacuna` | 2026-12-02T09:30:14Z | success | 253, 509, 133, 437 | 241.07, 495.43, 122.2, 422.93 | 1255.0 | 530 | 2334 | 20 | 0 | 2354 |
 | 46920403750 | `a729ad9` | `hillclimb/w9-integrated-lacuna` | 2026-12-02T15:54:54Z | success | 177, 592, 392, 536 | 163.42, 576.36, 376.53, 522.59 | 1608.5 | 614 | 2503 | 20 | 0 | 2523 |
 | 46983970661 | `7675755` | `hillclimb/w10-integrated-lacuna` | 2026-12-02T22:20:33Z | success | 407, 197, 841, 204 | 394.52, 184.31, 828.84, 188.83 | 1570.5 | 862 | 2689 | 20 | 0 | 2709 |
+| 47625707075 | `b7008e9` | `hillclimb/w18-integrated-lacuna` | 2026-12-06T08:01:20Z | failure | 593, 636, 225, 420 | 576.66, 624.39, 215.36, 406.51 | 1777.9 | 667 | 3572 | 20 | 7 | 3599 |
 
 ## Run 46630516146
 
@@ -235,3 +236,25 @@ Commit `76757550548535b5548c8979eaf46f40a13b1307`, `push` to `hillclimb/w10-inte
 | tests (share 2) | success | 841 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `508 passed, 9 skipped, 2192 deselected, 4 warnings in 828.84s (0:13:48)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 296 s` |
 | tests (share 3) | success | 204 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `839 passed, 1 skipped, 1869 deselected, 1 warning in 188.83s (0:03:08)` |
 | validate | success | 18 | ubuntu-26.04 20261122.9.1 | 3.11.18 | `TEST SHARES: PASS (2689 passed, 20 skipped, all 2709 collected, each run once, in 4 shares)` |
+
+## Run 47625707075
+
+Commit `b7008e964d5265bfee5d5ed468843b7c0ada1919`, `push` to `hillclimb/w18-integrated-lacuna`, attempt 1, conclusion failure; read 2026-12-06T12:45:43Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | failure | 593 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1 failed, 948 passed, 7 skipped, 2643 deselected in 576.66s (0:09:36)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 230 s` |
+| tests (share 1) | failure | 636 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1 failed, 973 passed, 7 skipped, 2618 deselected, 5 warnings in 624.39s (0:10:24)` |
+| tests (share 2) | success | 225 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `880 passed, 4 skipped, 2715 deselected, 4 warnings in 215.36s (0:03:35)` |
+| tests (share 3) | failure | 420 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `5 failed, 771 passed, 2 skipped, 2821 deselected, 1 warning in 406.51s (0:06:46)` |
+| validate | failure | 28 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `TEST SHARES: FAIL (10 found)` |
+
+Failed:
+
+- `tests/test_evidence_placement.py::test_the_overlay_reads_this_tree_when_nothing_is_placed`
+- `tests/test_study6_whatif.py::test_the_committed_file_is_what_the_committed_inputs_give`
+- `tests/test_decisions_cited.py::test_reference_repair_never_writes_immutable_paths`
+- `tests/test_owner_decision_packets.py::test_the_record_and_the_page_are_what_this_tree_gives`
+- `tests/test_profile_one_share_decision.py::test_the_committed_page_is_what_the_records_and_the_tree_give`
+- `tests/test_release_manifest.py::test_the_committed_manifest_is_the_tips`
+- `tests/test_release_manifest.py::test_the_committed_manifest_names_a_commit_of_this_history_and_is_the_file_head_holds`

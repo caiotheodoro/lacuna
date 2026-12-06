@@ -330,6 +330,20 @@ def test_the_record_in_the_tree_is_what_git_gives():
     assert RECORD.read_text() == ic.dump(ic.make_record(ROOT, asked))
 
 
+def test_the_wave_eighteen_range_is_on_record_with_the_verifiers_counts():
+    by_name = {x["name"]: x for x in _history_of_the_record()}
+    row = by_name["w18-integrated"]
+    assert row["base"] == "16700cc6db6419db35d25eb4bd89b4a85f353882"
+    assert row["tip"] == "b7008e964d5265bfee5d5ed468843b7c0ada1919"
+    assert (row["commits"], row["non_merge"], row["merges"], row["first_parent"]) == (
+        13,
+        12,
+        1,
+        2,
+    )
+    assert (row["files"], row["lines_added"], row["lines_removed"]) == (52, 2619, 1797)
+
+
 def test_the_thirteenth_waves_typed_count_is_the_second_holders_and_fails_at_the_tip():
     """The figure the report typed is one less than the tip's count. Git gives that
     figure one commit earlier on the first-parent line, at the second holder; a block of

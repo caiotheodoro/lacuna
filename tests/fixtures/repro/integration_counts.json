@@ -31,6 +31,22 @@
       "name": "w13-tip",
       "non_merge": 36,
       "tip": "854f2f6e65dc167fe9bbdd0bf36d08cb8a8e982e"
+    },
+    {
+      "attribution_commits": [],
+      "base": "16700cc6db6419db35d25eb4bd89b4a85f353882",
+      "binary_files": 0,
+      "commits": 13,
+      "distinct_authors": 1,
+      "distinct_committers": 1,
+      "files": 52,
+      "first_parent": 2,
+      "lines_added": 2619,
+      "lines_removed": 1797,
+      "merges": 1,
+      "name": "w18-integrated",
+      "non_merge": 12,
+      "tip": "b7008e964d5265bfee5d5ed468843b7c0ada1919"
     }
   ],
   "what": "Counts git gives for ranges between two commits named by their full ids, made by scripts/integration_counts.py --record. A range between two commits does not change. `ranges` are asked for by `name`, `base` and `tip`; every other key is read from git. People are kept as a number, not by name."
