@@ -8,7 +8,7 @@
 
 Nothing here chooses removal, expiry, external storage, compression or a larger cap. A
 compressed JSON envelope is a representation of the same value, never a summary; the
-exact-byte JSON/JSONL envelopes of D318 preserve even formatting byte for byte. An external
+exact-byte JSON/JSONL envelopes of D319 preserve even formatting byte for byte. An external
 reference is never in-tree evidence. A tombstone is the only admissible absence of evidence
 that was once tracked. D279.
 """
@@ -134,79 +134,79 @@ POST_WRITE_COMPACTIONS = {
     },
     "tests/fixtures/ci/runs/46630516146.json": {
         "writer": "scripts/ci_runs.py",
-        "compaction_decision": "D318",
+        "compaction_decision": "D319",
         "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
         "kind": "compressed_envelope_migration",
     },
     "tests/fixtures/ci/runs/46635011823.json": {
         "writer": "scripts/ci_runs.py",
-        "compaction_decision": "D318",
+        "compaction_decision": "D319",
         "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
         "kind": "compressed_envelope_migration",
     },
     "tests/fixtures/ci/runs/46640853134.json": {
         "writer": "scripts/ci_runs.py",
-        "compaction_decision": "D318",
+        "compaction_decision": "D319",
         "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
         "kind": "compressed_envelope_migration",
     },
     "tests/fixtures/ci/runs/46647756538.json": {
         "writer": "scripts/ci_runs.py",
-        "compaction_decision": "D318",
+        "compaction_decision": "D319",
         "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
         "kind": "compressed_envelope_migration",
     },
     "tests/fixtures/ci/runs/46649753505.json": {
         "writer": "scripts/ci_runs.py",
-        "compaction_decision": "D318",
+        "compaction_decision": "D319",
         "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
         "kind": "compressed_envelope_migration",
     },
     "tests/fixtures/ci/runs/46811868271.json": {
         "writer": "scripts/ci_runs.py",
-        "compaction_decision": "D318",
+        "compaction_decision": "D319",
         "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
         "kind": "compressed_envelope_migration",
     },
     "tests/fixtures/ci/runs/46812348174.json": {
         "writer": "scripts/ci_runs.py",
-        "compaction_decision": "D318",
+        "compaction_decision": "D319",
         "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
         "kind": "compressed_envelope_migration",
     },
     "tests/fixtures/ci/runs/46813050769.json": {
         "writer": "scripts/ci_runs.py",
-        "compaction_decision": "D318",
+        "compaction_decision": "D319",
         "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
         "kind": "compressed_envelope_migration",
     },
     "tests/fixtures/ci/runs/46823267696.json": {
         "writer": "scripts/ci_runs.py",
-        "compaction_decision": "D318",
+        "compaction_decision": "D319",
         "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
         "kind": "compressed_envelope_migration",
     },
     "tests/fixtures/ci/runs/46824139436.json": {
         "writer": "scripts/ci_runs.py",
-        "compaction_decision": "D318",
+        "compaction_decision": "D319",
         "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
         "kind": "compressed_envelope_migration",
     },
     "tests/fixtures/ci/runs/46851635938.json": {
         "writer": "scripts/ci_runs.py",
-        "compaction_decision": "D318",
+        "compaction_decision": "D319",
         "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
         "kind": "compressed_envelope_migration",
     },
     "tests/fixtures/ci/runs/46920403750.json": {
         "writer": "scripts/ci_runs.py",
-        "compaction_decision": "D318",
+        "compaction_decision": "D319",
         "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
         "kind": "compressed_envelope_migration",
     },
     "tests/fixtures/ci/runs/46983970661.json": {
         "writer": "scripts/ci_runs.py",
-        "compaction_decision": "D318",
+        "compaction_decision": "D319",
         "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
         "kind": "compressed_envelope_migration",
     },

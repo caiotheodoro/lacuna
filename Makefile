@@ -509,7 +509,7 @@ tree-cap-integration-check: ## The machine gate integration runs on a candidate 
 tree-cap-movement-audit: ## Every cap move, tombstone or external reference in BASE..HEAD, each owner-authorized by a decision entry or not (D308); exit 2 names unauthorized movement. Nothing is authorized, moved, removed or substituted here. Reads git; no network. Not part of validate.
 	uv run python scripts/tree_size_owner_execution.py --audit-movement $(BASE)
 
-bytecap-compression-packet: ## The owner's byte-cap compression/externalization packet (D318): disjoint exact-byte JSON/JSONL compression rows, removal/external substitution and cap accounting, nothing applied or chosen. The scan compresses candidate bytes in memory and can take minutes on the full tree; reads git, no network, writes nothing. Not part of validate.
+bytecap-compression-packet: ## The owner's byte-cap compression/externalization packet (D319): disjoint exact-byte JSON/JSONL compression rows, removal/external substitution and cap accounting, nothing applied or chosen. The scan compresses candidate bytes in memory and can take minutes on the full tree; reads git, no network, writes nothing. Not part of validate.
 	uv run python scripts/tree_size_owner_execution.py --compression-packet
 
 evidence-growth-policy: ## Byte budgets and the retention rules of D279: lossless compressed JSON, external references that never count as in-tree evidence, owner-decided tombstones and expiry, cap-move arithmetic with nothing applied. PENDING=<file-or-directory> prices growth not yet in the tree. Reads git; runs nothing and uses no network. Not part of validate beyond its tests.

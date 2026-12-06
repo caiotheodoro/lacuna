@@ -107,7 +107,7 @@ def test_the_dataset_profile_compaction_is_explicit_and_not_writer_bytes():
     assert {row["byte_provenance"] for row in ci} == {
         "compressed_envelope_after_write_not_writer_bytes"
     }
-    assert {row["compaction_decision"] for row in ci} == {"D318"}
+    assert {row["compaction_decision"] for row in ci} == {"D319"}
     assert all(row["writer_bytes"] is True for row in ci)
     assert all(row["writer_representation"] == "ordered_compressed_writer" for row in ci)
 

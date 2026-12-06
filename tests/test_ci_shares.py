@@ -254,7 +254,7 @@ def test_shares_that_are_not_the_whole_run_green_are_refused(tmp_path, spoil):
     assert problems and found["problems"] == problems
 
 
-# --- the commit binding (D318) ---------------------------------------------------
+# --- the commit binding (D322) ---------------------------------------------------
 
 OTHER = "0" * 40
 

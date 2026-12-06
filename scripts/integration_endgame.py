@@ -36,7 +36,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import hygiene  # noqa: E402
 
 SCHEMA = "lacuna-integration-endgame/3"
-DECISION = "D304, D314, D315, D318"
+DECISION = "D304, D314, D315, D323"
 RED_RUN = "47625707075"
 RED_COMMIT = "b7008e964d5265bfee5d5ed468843b7c0ada1919"
 REQUIRE_MISSING_HOLDER = (

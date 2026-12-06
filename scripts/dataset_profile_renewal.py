@@ -187,7 +187,7 @@ def blocker_assessment(root: Path = ROOT, ref: str = "HEAD") -> dict:
     relation = rec.get("relation") or {}
     return {
         "schema": BLOCKER_SCHEMA,
-        "decision": "D318",
+        "decision": "D325",
         "obs": {
             "commit": commit,
             "stage": "content",

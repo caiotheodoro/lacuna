@@ -159,7 +159,7 @@ def _w21_blocker() -> dict:
 def test_the_w21_blocker_is_the_holder_precondition_refusal_and_never_evidence():
     body = _w21_blocker()
     assert body["schema"] == "lacuna-exact-reprofresh-blocker/1"
-    assert body["decision"] == "D318"
+    assert body["decision"] == "D324"
     assert body["measured_commit"] == "b56ba1dc36a76bb648afb9e2d5acbeb39bbb2e55"
     detail = "b56ba1dc36a7 is not the current final holder at HEAD"
     prep, run = body["preparation"], body["scoped_repro_run"]
@@ -178,7 +178,7 @@ def test_the_w21_blocker_is_the_holder_precondition_refusal_and_never_evidence()
 
 def test_the_w21_blocker_decision_discloses_no_heavy_run():
     text = (ROOT / "docs" / "DECISIONS.md").read_text()
-    start = text.index("**D318.")
+    start = text.index("**D324.")
     end = text.find("\n**D", start + 1)
     entry = text[start:] if end == -1 else text[start:end]
     assert "not the current final holder" in entry

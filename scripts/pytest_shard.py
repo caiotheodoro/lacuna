@@ -23,7 +23,7 @@ _SHA = re.compile(r"[0-9a-f]{40}")
 
 def commit_binding(root: Path) -> dict:
     """HEAD of the git tree at `root` and whether it is dirty, read once at session start,
-    so that a report says which commit it is evidence of (D318). Outside a git tree both
+    so that a report says which commit it is evidence of (D322). Outside a git tree both
     are None, which the checker reads as unbound, never as another commit."""
 
     def git(*args: str) -> str | None:

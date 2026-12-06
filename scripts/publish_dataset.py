@@ -148,7 +148,7 @@ def shard_problems(
     (scripts/test_shares.py passes the split by file CI uses, D170). The publisher gives
     none and its rule is the one above.
 
-    Bound reports (`commit.head`, D318) must carry one whole commit hash each and agree
+    Bound reports (`commit.head`, D322) must carry one whole commit hash each and agree
     on it. A report without the field is unbound: the older schema, never a refusal here.
     """
     count = len(reports)

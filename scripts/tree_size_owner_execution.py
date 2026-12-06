@@ -15,7 +15,7 @@ paths and names the smallest sufficient cap move; `--integration-check` is the m
 gate integration runs on a candidate tree (exit 3 refuses growth that does not fit while
 the cap is unchanged), and `--audit-movement BASE` names every cap move, tombstone or
 external reference in BASE..HEAD that no owner-decided entry authorizes (exit 2).
-`--compression-packet` (D318) adds disjoint exact-byte JSON/JSONL compression rows beside
+`--compression-packet` (D319) adds disjoint exact-byte JSON/JSONL compression rows beside
 the removal, external-substitution and cap accounting. Compression is representation
 only: every row must round-trip to the same input bytes, frozen/sealed Study 5 evidence is
 excluded, registration cost is explicit rather than hidden, and nothing is applied. No cap
@@ -323,7 +323,7 @@ def compression_packet(root: Path = ROOT) -> dict:
         )
     return {
         "schema": "lacuna-bytecap-compression-owner-packet/1",
-        "decision": "D318",
+        "decision": "D319",
         "chosen": None,
         "tree": plan["tree"],
         "owed_growth": plan["growth"],

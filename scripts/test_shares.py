@@ -101,7 +101,7 @@ def repo_head(root: Path) -> str | None:
 
 
 def commit_binding_problems(reports: list[dict | None], root: Path) -> tuple[list[str], dict]:
-    """Why the reports' commit bindings (D318) are not of the tree at `root`, and what they
+    """Why the reports' commit bindings (D322) are not of the tree at `root`, and what they
     say. Unbound is the older schema, never a refusal; bound to one other commit is a
     refusal, because equal test names can hide differing test bodies across commits."""
     bound = sorted(
