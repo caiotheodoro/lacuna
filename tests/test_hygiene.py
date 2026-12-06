@@ -516,8 +516,13 @@ def test_the_tree_size_owner_package_is_neutral_and_exact():
     assert len(ev["rejected_lanes"]) == 5
     assert all(x["positive_bytes"] >= x["net_bytes"] for x in ev["rejected_lanes"])
     assert sum(x["bytes"] for x in ev["carries"]) > w["headroom_bytes"]
+    pending, present = ts.carry_state(ts.ROOT, ts.rows(ts.ROOT))
+    carried = {x["run"] for x in present}
+    assert {x["run"] for x in ev["carries"]} <= carried
+    want = ev["h1_carry"]["bytes"] * (ev["h1_carry"]["run"] not in carried)
     plan = ts.build()
     tree, growth = plan["tree"], plan["growth"]
+    assert growth["foretold_carry_bytes"] == want
     assert plan["chosen"] is None
     assert tree["headroom_bytes"] == tree["limit_bytes"] - tree["bytes"]
     assert growth["total_bytes"] == growth["foretold_carry_bytes"] + growth["pending_bytes"]

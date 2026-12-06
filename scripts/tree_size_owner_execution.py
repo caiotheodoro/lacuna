@@ -12,6 +12,7 @@ exact pre-commit restore command. No network.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shlex
@@ -90,11 +91,36 @@ def match(c: tuple, rel: str) -> bool:
     return rel == c[2] if not c[1] else rel.startswith(c[1]) and rel.endswith(c[2])
 
 
+def carry_state(root: Path, rs: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Foretold carries as (pending, already in this tree); history is not growth twice."""
+    ev = json.loads((root / EVIDENCE).read_text())
+    cs = list(ev["carries"])
+    if "h1_carry" in ev:
+        cs.append(ev["h1_carry"])
+    obs = [
+        r
+        for r in rs
+        if r["path"].startswith("artifacts/release/observations/") and r["path"].endswith(".json")
+    ]
+    present, pending = [], []
+    for c in cs:
+        suffix = "/" + str(c["run"]) + ".json"
+        found = any(
+            r["path"].endswith(suffix)
+            and r["bytes"] == c["bytes"]
+            and hashlib.sha256((root / r["path"]).read_bytes()).hexdigest() == c["sha256"]
+            for r in obs
+        )
+        (present if found else pending).append(c)
+    return pending, present
+
+
 def build(root: Path = ROOT, pending: list[str] = (), extra: list[int] = ()) -> dict:
     rs = rows(root)
     total = sum(r["bytes"] for r in rs)
     lim = limit(root)
     ev = json.loads((root / EVIDENCE).read_text())
+    carries_pending, carries_present = carry_state(root, rs)
     pins, pend = [], 0
     for name in pending:
         p = Path(name)
@@ -103,7 +129,7 @@ def build(root: Path = ROOT, pending: list[str] = (), extra: list[int] = ()) -> 
         fs = sorted(x for x in p.rglob("*") if x.is_file()) if p.is_dir() else [p]
         pins.append({"input": name, "files": len(fs), "bytes": sum(x.stat().st_size for x in fs)})
         pend += pins[-1]["bytes"]
-    carry = sum(x["bytes"] for x in ev["carries"])
+    carry = sum(x["bytes"] for x in carries_pending)
     growth = carry + pend
     fz, parts = frozen(root), []
     for c in CANDIDATES:
@@ -171,6 +197,9 @@ def build(root: Path = ROOT, pending: list[str] = (), extra: list[int] = ()) -> 
         "rejected_lane_evidence": ev["rejected_lanes"],
         "growth": {
             "foretold_carry_bytes": carry,
+            "foretold_carries_pending": carries_pending,
+            "foretold_carries_already_in_tree": carries_present,
+            "carried_in_tree_bytes": sum(x["bytes"] for x in carries_present),
             "pending_bytes": pend,
             "pending": pins,
             "total_bytes": growth,
