@@ -130,8 +130,8 @@ def test_the_three_files_the_thirteenth_wave_could_not_carry_are_carried_and_no_
         "scripts/release_evidence.py",
     ):
         assert ev.path_class(path) is None, path
-    # The packets come last: they read what every other generated file holds.
-    assert ev.GENERATED[-1][0] == "owner-decision-packets"
+    names = [r[0] for r in ev.GENERATED]
+    assert names[-2:] == ["owner-decision-packets", "dataset-tests-one-share-decision"]
 
 
 # A record copied without the file that reads it --------------------------------------------
