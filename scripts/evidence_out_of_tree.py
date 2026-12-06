@@ -687,6 +687,10 @@ def doc_block(text: str) -> str | None:
 
 EXACT_SCHEMA = "lacuna-repro-exact-readiness/1"
 EXACT_CLAIMS = "no-impossible-record,exact-out-of-tree:repro-fresh,clone-dataset-exact"
+# The final decision entry of the exact repro-fresh preparation. The lane wrote it
+# under its pre-integration number D279; the wave-16 integration renumbered the entry
+# to D285, and the preparation report must carry the final number, not the lane's.
+EXACT_DECISION = "D285"
 
 
 def committed_tree_bytes(repo: Path, ref: str) -> int:
@@ -892,7 +896,7 @@ def prepare_exact(
     commands = exact_commands(repo, sha, layout)
     report = {
         "schema": EXACT_SCHEMA,
-        "decision": "D279",
+        "decision": EXACT_DECISION,
         "dry_run": True,
         "ran_reproduction": False,
         "ref": sha,
