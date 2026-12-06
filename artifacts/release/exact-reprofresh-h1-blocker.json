@@ -1,0 +1,49 @@
+{
+ "decision": "D310",
+ "durable_worker_logs": [
+  ".git/w20-exact-reprofresh/command.txt",
+  ".git/w20-exact-reprofresh/prepare.stdout.json",
+  ".git/w20-exact-reprofresh/prepare.stderr.txt",
+  ".git/w20-exact-reprofresh/prepare.exitcode",
+  ".git/w20-exact-reprofresh/journal.txt"
+ ],
+ "evidence_claims": {
+  "clone_dataset_exact": false,
+  "exact_out_of_tree": false,
+  "reproduction_run_started": false
+ },
+ "exact_blocker": {
+  "consequence": "the preparation wrote no commands.sh and the exact fresh-clone reproduction runner was not started",
+  "detail": "1e7a99d32949 is not the current final holder at HEAD",
+  "kind": "current_final_holder_absent"
+ },
+ "interpretation": "a measured precondition refusal, not repro-fresh evidence and not a failed reproduction run",
+ "lane": "exact-reprofresh-h1-execution",
+ "measured_at_utc": "2026-12-06T17:06:19Z",
+ "measured_commit": "1e7a99d32949f1eaf991708460530205dae20fd2",
+ "preparation": {
+  "command": [
+   "uv",
+   "run",
+   "python",
+   "scripts/evidence_out_of_tree.py",
+   "--prepare",
+   "<empty-outside-dir>",
+   "--json"
+  ],
+  "dry_run": true,
+  "exit_code": 1,
+  "outside_layout_existed_afterward": false,
+  "ran_reproduction": false,
+  "refusals": [
+   "1e7a99d32949 is not the current final holder at HEAD"
+  ],
+  "report_decision": "D285",
+  "report_ref": "1e7a99d32949f1eaf991708460530205dae20fd2",
+  "report_schema": "lacuna-repro-exact-readiness/1",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout_sha256": "bb2612c5a5005de76ce08f2e8833f7042d8f2a12d3c74a7a309893be2f4e8273"
+ },
+ "schema": "lacuna-exact-reprofresh-h1-blocker/1"
+}
