@@ -995,6 +995,7 @@ def run(
     if place.is_relative_to(repo.resolve()) and not place.is_relative_to(git_dir(repo)):
         say(f"evidence: --refusals is inside the working copy: {refusals}")
         return 2
+    refusals = place
     now = load()
     if require_quiet and kind != "repro-fresh" and not dry_run and not now["quiet"]:
         import fresh_clone_repro as fc
