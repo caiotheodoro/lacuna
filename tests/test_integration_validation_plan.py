@@ -56,13 +56,34 @@ def test_the_full_unmodified_validate_is_reserved_to_holder_validation():
     assert "docs/EVIDENCE-ORDER-RUNBOOK.md" in after
 
 
+def test_the_plan_distinguishes_integration_publication_from_release_publication():
+    page = text()
+    words = " ".join(page.split())
+    boundary = page.index("## Publication boundary")
+    acceptance = page.index("## Acceptance wording")
+    assert boundary < acceptance
+    assert "Integration publication" in words
+    assert "pushing an ordinary-work commit to a worker or integration branch" in words
+    assert "review or hosted validation can read that exact commit" in words
+    assert "advances no release stage" in words
+    assert "Release publication" in words
+    assert "pushing a holder or evidence commit as part of that order" in words
+    assert "pushing a tag or notes ref" in words
+
+
 def test_the_plan_does_not_turn_ordinary_head_validation_into_release_clearance():
     words = " ".join(text().split())
-    assert "never push an ordinary-work commit merely because stage II passed" in words
-    assert "authorizes no push, tag, release upload, owner decision, public claim" in words
+    assert "Stage II green never authorizes release publication" in words
+    assert "integration publication never upgrades ordinary-head validation" in words
+    assert "into holder validation or release readiness" in words
+    assert (
+        "authorizes no release publication, tag, release upload, owner decision, "
+        "public claim" in words
+    )
     assert "arXiv action" in words
     assert "ordinary-head broad validation is green" in words
     assert "holder validation is green" in words
+    assert "never push an ordinary-work commit merely because stage II passed" not in words
 
 
 def test_every_command_the_plan_names_exists():

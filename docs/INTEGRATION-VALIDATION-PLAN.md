@@ -100,13 +100,26 @@ make validate
 No deselection is allowed at a holder. The release-manifest tests that were controlled at the
 ordinary-work commit must pass as part of holder validation. Evidence execution,
 registration, evidence commit, second holder, push, hosted observation and post-holder notes
-then remain in the order and ownership rules of the release runbook. This page authorizes no
-push, tag, release upload, owner decision, public claim, or arXiv action.
+then remain in the order and ownership rules of the release runbook. Ordinary
+integration-branch publication is outside that order; this page authorizes no release
+publication, tag, release upload, owner decision, public claim, or arXiv action.
+
+## Publication boundary
+
+**Integration publication** is pushing an ordinary-work commit to a worker or integration
+branch so review or hosted validation can read that exact commit. The push itself is not
+evidence, is not a holder or evidence push, and advances no release stage.
+
+**Release publication** is a release-order or release-surface act: pushing a holder or
+evidence commit as part of that order, pushing a tag or notes ref, uploading a dataset or
+GitHub release, making a public release claim, or an arXiv action. Only the release runbook
+and its owner/evidence order govern that boundary.
 
 ## Acceptance wording
 
 Integration may say “ordinary-head broad validation is green” only when stage II exited zero
 at the final ordinary-work commit with the full ordinary-head command above. It may say
 “holder validation is green” only after the complete `make validate` exits zero at the holder
-being described. Never use the first wording for the second state, and never push an
-ordinary-work commit merely because stage II passed.
+being described. Never use the first wording for the second state. Stage II green never
+authorizes release publication; integration publication never upgrades ordinary-head
+validation into holder validation or release readiness.
