@@ -72,7 +72,12 @@ def test_the_dataset_profile_compaction_is_explicit_and_not_writer_bytes():
     ):
         assert bypath[rel]["byte_provenance"] == "original_writer_bytes"
         assert bypath[rel]["writer_representation"] == "compact_writer"
-        assert bypath[rel]["compaction_decision"] == "D303"
+        assert bypath[rel]["compaction_decision"] == "D304"
+    execution = bypath["tests/fixtures/repro/availability_owner_execution.json"]
+    assert execution["byte_provenance"] == "original_writer_bytes"
+    assert execution["compaction_decision"] == "D306"
+    assert execution["writer_representation"] == "compressed_writer"
+
 
 
 @pytest.mark.parametrize(

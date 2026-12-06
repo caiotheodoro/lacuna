@@ -373,6 +373,15 @@ def test_on_a_toy_the_scan_finds_the_pins_and_only_them(toy):
     assert tree.readers("scripts/a.py") == ["tests/test_a.py"]
 
 
+def test_a_compressed_envelope_is_a_holder_by_its_exact_payload(toy):
+    sha = hashlib.sha256((toy / "scripts/a.py").read_bytes()).hexdigest()
+    rel = "artifacts/packed.json"
+    (toy / rel).write_text(odp.egp.dumps_compressed({"pins": {"scripts/a.py": sha}}))
+    assert rel in odp.Tree(toy).holders("scripts/a.py")
+    packed = odp.egp.load_compressed_json((toy / rel).read_text(), rel)
+    assert packed["pins"]["scripts/a.py"] == sha
+
+
 def test_an_ignored_untracked_file_is_not_a_holder_but_a_visible_one_is(toy):
     """D273's registration gap, in small: before `git add`, the record that pins the
     script is in the scan; a file git does not see is not."""

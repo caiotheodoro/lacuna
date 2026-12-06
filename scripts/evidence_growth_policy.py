@@ -105,18 +105,25 @@ POST_WRITE_COMPACTIONS = {
     },
     "tests/fixtures/repro/sim_gate_owner_attack.json": {
         "writer": "scripts/sim_gate_owner_attack.py",
-        "compaction_decision": "D303",
+        "compaction_decision": "D304",
         "commit": "a2f44e4799aac4baafe3cba71f1ef09cefdfc5ff",
         "kind": "writer_format_migration",
         "writer_format": "compact_json",
     },
     "tests/fixtures/repro/sim_gate_owner_consequences.json": {
         "writer": "scripts/sim_gate_owner_consequences.py",
-        "compaction_decision": "D303",
+        "compaction_decision": "D304",
         "commit": "a2f44e4799aac4baafe3cba71f1ef09cefdfc5ff",
         "kind": "writer_format_migration",
         "writer_format": "compact_json",
     },
+    "tests/fixtures/repro/availability_owner_execution.json": {
+        "writer": "scripts/availability_owner_execution.py",
+        "compaction_decision": "D306",
+        "commit": "b2313a6afc1f55b270be5bebc52ac78a85b2f48c",
+        "kind": "writer_format_migration",
+    },
+
 }
 EVIDENCE_PREFIXES = (
     "artifacts/",
@@ -829,6 +836,7 @@ def representation_provenance(
             writer, writer_form = dataset_profile_writer_bytes(obj, root)
         elif spec["writer"] in {
             "scripts/profile_one_share_execution.py",
+            "scripts/availability_owner_execution.py",
             "scripts/availability_owner_rehearsal.py",
             "scripts/floor_census_fixtures.py",
         }:

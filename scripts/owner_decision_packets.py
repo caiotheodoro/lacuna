@@ -1733,10 +1733,17 @@ class Tree:
         for f, data in self._bytes.items():
             if any(fnmatch(f, pat) for pat in SCAN_LEFT_OUT):
                 continue
-            for token in set(_HEX.findall(data)):
-                for held in of.get(token.decode(), ()):
-                    if held != f:
-                        self._holders.setdefault(held, set()).add(f)
+            parts = [data]
+            if any(schema.encode() in data for schema in egp.COMPRESSED_SCHEMAS):
+                try:
+                    parts.append(egp.decode_compressed(data.decode("utf-8"), f))
+                except (UnicodeDecodeError, egp.PolicyError):
+                    pass
+            for part in parts:
+                for token in set(_HEX.findall(part)):
+                    for held in of.get(token.decode(), ()):
+                        if held != f:
+                            self._holders.setdefault(held, set()).add(f)
 
     def exists(self, rel: str) -> bool:
         return rel in self._bytes or (self.root / rel).is_file()
@@ -1807,6 +1814,15 @@ def ledger_still_open(entry: str) -> list[int]:
     return sorted(out)
 
 
+def read_json(path: Path) -> object:
+    """JSON at `path`, exact payload first when it is a compressed envelope."""
+    text = path.read_text()
+    value = json.loads(text)
+    if isinstance(value, dict) and value.get("schema") in egp.COMPRESSED_SCHEMAS:
+        return egp.load_compressed_json(text, str(path))
+    return value
+
+
 def read_state(root: Path, spec: dict | None) -> dict:
     """Whether the place an adoption would be written holds one."""
     if spec is None:
@@ -1826,7 +1842,7 @@ def read_state(root: Path, spec: dict | None) -> dict:
             "open": value == spec["open_when"],
             "says": f"{spec['name']} = {value}",
         }
-    data = json.loads((root / spec["file"]).read_text())
+    data = read_json(root / spec["file"])
     if spec["key"] not in data:
         raise PacketError(f"{spec['file']} has no key {spec['key']}")
     value = data[spec["key"]]
@@ -1846,7 +1862,7 @@ def read_package(root: Path, spec: dict | None) -> dict | None:
     if not path.is_file() or not (root / spec["page"]).is_file():
         raise PacketError(f"the package {spec['record']} or its page is not in the tree")
     if "plan" in spec:
-        plan = json.loads(path.read_text())["plans"][spec["plan"]]
+        plan = read_json(path)["plans"][spec["plan"]]
         cons = plan["consequences"]
         out["read_from_the_record"] = {
             "plan": spec["plan"],
@@ -1860,7 +1876,7 @@ def read_package(root: Path, spec: dict | None) -> dict | None:
             ],
         }
     elif "options_at" in spec:
-        options = json.loads(path.read_text())[spec["options_at"]]
+        options = read_json(path)[spec["options_at"]]
         if "option_key" in spec:
             out["read_from_the_record"] = [
                 {spec["option_key"]: o[spec["option_key"]]}
@@ -1975,7 +1991,8 @@ def build(root: Path = ROOT, packets: list[dict] | None = None, tree: Tree | Non
         },
         "scan": {
             "holder": "a file git sees in the working copy (tracked, or untracked and not "
-            "ignored) that contains the SHA-256 or the git blob id of the edited file's bytes",
+            "ignored) that contains the SHA-256 or the git blob id of the edited file's bytes; "
+            "for a compressed JSON envelope, contains means its exact uncompressed payload",
             "left_out": list(SCAN_LEFT_OUT) + list(SELF),
             "left_out_why": "artifacts/release/ is written again by every release holder "
             "and its manifest holds a hash of every released file; the other four are "

@@ -41,7 +41,7 @@ COPIED = (
 
 
 def _record() -> dict:
-    return json.loads((ROOT / aoe.RECORD).read_text())
+    return aoe.load_record(ROOT / aoe.RECORD)
 
 
 def _sha(path: Path) -> str:
@@ -117,6 +117,13 @@ def test_the_record_the_page_and_the_patches_are_what_the_committed_files_give()
     for name, digest in rec["inputs"].items():
         assert _sha(ROOT / name) == digest, name
     assert sorted(rec["inputs"]) == sorted(aod.FILES)
+
+
+def test_the_record_is_a_lossless_compressed_envelope_and_not_an_adoption():
+    text = (ROOT / aoe.RECORD).read_text()
+    assert aoe.egp.load_compressed_json(text, str(aoe.RECORD)) == _record()
+    assert len(text) < len(aoe.egp.decode_compressed(text, str(aoe.RECORD)))
+    assert _record()["adopted"] == [] and _record()["decided_by"] is None
 
 
 def test_no_plan_is_applied_in_the_tree():
@@ -201,7 +208,8 @@ def test_the_holder_s_records_are_read_in_one_place_and_two_facts_are_taken():
 def test_no_time_of_the_holder_s_records_is_in_the_record_or_the_page():
     times = {t for text in _holder_texts().values() for t in A_TIME.findall(text)}
     assert times, "the holder's records carry times; if they stopped, this test holds nothing"
-    record, page = (ROOT / aoe.RECORD).read_text(), (ROOT / aoe.PAGE).read_text()
+    record = aoe.egp.decode_compressed((ROOT / aoe.RECORD).read_text(), str(aoe.RECORD)).decode()
+    page = (ROOT / aoe.PAGE).read_text()
     for t in sorted(times):
         assert t not in record and t not in page, t
 

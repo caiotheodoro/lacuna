@@ -10,7 +10,7 @@ The package is preparation, not evidence: it writes `package.json`, an executabl
 `commands.sh`, and nothing in the working copy. The shell is phase-wise because the
 evidence order has a manual registration half. It pushes only the branch named at
 preparation, never a tag or notes ref, and has no publish, pull-request or arXiv step.
-D303.
+D304.
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import hygiene  # noqa: E402
 
 SCHEMA = "lacuna-integration-endgame/1"
-DECISION = "D303"
+DECISION = "D304"
 RED_RUN = "47625707075"
 RED_COMMIT = "b7008e964d5265bfee5d5ed468843b7c0ada1919"
 BRANCH_RX = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]*[A-Za-z0-9]")

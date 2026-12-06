@@ -28,6 +28,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
 
+import evidence_growth_policy as egp  # noqa: E402
+import owner_decision_packets as odp  # noqa: E402
 import release_evidence as ev  # noqa: E402
 import test_release_evidence as te  # noqa: E402
 import test_repro_repeat as tr  # noqa: E402
@@ -130,8 +132,58 @@ def test_the_three_files_the_thirteenth_wave_could_not_carry_are_carried_and_no_
         "scripts/release_evidence.py",
     ):
         assert ev.path_class(path) is None, path
-    # The packets come last: they read what every other generated file holds.
+    # The packets come last in the declared table: they read what every other generated
+    # file holds. Execution is dependency-aware because the one-share page reads the
+    # compressed owner packet, a cycle no one-pass ordering can promise.
     assert ev.GENERATED[-1][0] == "owner-decision-packets"
+    components = ev.generated_components()
+    cyclic = [c for c, ring in components if ring]
+    assert len(cyclic) == 1
+    assert set(cyclic[0]) == {
+        "scripts/profile_one_share_decision.py",
+        "scripts/owner_decision_packets.py",
+    }
+    assert components[-1][0] == cyclic[0]
+
+
+def test_registration_iterates_a_compressed_cross_output_cycle_to_a_fixedpoint(tmp_path):
+    owner = "tests/fixtures/repro/owner_decision_packets.json"
+    page = "docs/PROFILE-ONE-SHARE-DECISION.md"
+    generated = (
+        ("one", "scripts/profile_one_share_decision.py", (), ("--check",), (page,)),
+        ("owner", "scripts/owner_decision_packets.py", (), ("--check",), (owner,)),
+    )
+
+    def runner(repo: Path, script: str, args: tuple[str, ...]) -> tuple[int, str]:
+        if script.endswith("owner_decision_packets.py"):
+            seen = (repo / page).read_text() if (repo / page).is_file() else ""
+            text = egp.dumps_compressed({"needle": "profile_one_share", "page": seen})
+            (repo / owner).parent.mkdir(parents=True, exist_ok=True)
+            (repo / owner).write_text(text)
+        else:
+            needle = False
+            if (repo / owner).is_file():
+                raw = egp.decode_compressed((repo / owner).read_text(), owner).decode()
+                needle = "profile_one_share" in raw
+            (repo / page).parent.mkdir(parents=True, exist_ok=True)
+            (repo / page).write_text("needle yes\n" if needle else "needle no\n")
+        return 0, ""
+
+    (tmp_path / owner).parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / page).parent.mkdir(parents=True, exist_ok=True)
+    said: list[str] = []
+    assert ev.regenerate_fixedpoint(tmp_path, said.append, runner, generated) == 0
+    assert (tmp_path / page).read_text() == "needle yes\n"
+    payload = egp.load_compressed_json((tmp_path / owner).read_text(), owner)
+    assert payload["page"] == "needle yes\n"
+    assert "generated fixedpoint reached after 3 pass(es)" in said[-1]
+
+
+def test_plain_json_naming_a_compressed_schema_is_not_decoded_as_an_envelope(tmp_path):
+    path = tmp_path / "plain.json"
+    value = {"mentions": egp.COMPRESSED_SCHEMA, "adopted": []}
+    path.write_text(json.dumps(value))
+    assert odp.read_json(path) == value
 
 
 # A record copied without the file that reads it --------------------------------------------
