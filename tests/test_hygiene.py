@@ -553,19 +553,16 @@ def test_the_tree_size_owner_package_is_neutral_and_exact(tmp_path, monkeypatch)
     )
     assert growth["total_bytes"] == growth["carry_incremental_bytes"] + growth["pending_bytes"]
     assert growth["headroom_after_it_bytes"] == tree["headroom_bytes"] - growth["total_bytes"]
-    for run in (47295978453, 47307839180, 47538098724):
+    for run in (47295978453, 47307839180, 47538098724, 47578773086, 47605493069):
         row = by_run[run]
         data = (ROOT / row["path"]).read_bytes()
         assert row["status"] == "already_in_tree"
         assert len(data) == row["bytes"] and ts.sha256(data) == row["sha256"]
         assert row["incremental_bytes"] == 0
-    for run in (47578773086, 47605493069):
-        assert by_run[run]["status"] == "not_in_tree"
-        assert by_run[run]["incremental_bytes"] == by_run[run]["bytes"]
     assert by_run[47605493069]["path"].endswith(
         "53d9d1272003cf27fdcf4bf386584e0c03cab799/47605493069.json"
     )
-    assert "carry run 47605493069" in ts.text(plan)
+    assert "growth 0 bytes (0 carries not in tree" in ts.text(plan)
     for c in plan["candidates"]:
         assert not c["frozen_intersection"]
         acts = c["actions"]
