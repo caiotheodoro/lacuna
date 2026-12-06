@@ -1817,9 +1817,10 @@ def ledger_still_open(entry: str) -> list[int]:
 def read_json(path: Path) -> object:
     """JSON at `path`, exact payload first when it is a compressed envelope."""
     text = path.read_text()
-    if any(schema in text for schema in egp.COMPRESSED_SCHEMAS):
+    value = json.loads(text)
+    if isinstance(value, dict) and value.get("schema") in egp.COMPRESSED_SCHEMAS:
         return egp.load_compressed_json(text, str(path))
-    return json.loads(text)
+    return value
 
 
 def read_state(root: Path, spec: dict | None) -> dict:

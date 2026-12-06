@@ -29,6 +29,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
 
 import evidence_growth_policy as egp  # noqa: E402
+import owner_decision_packets as odp  # noqa: E402
 import release_evidence as ev  # noqa: E402
 import test_release_evidence as te  # noqa: E402
 import test_repro_repeat as tr  # noqa: E402
@@ -176,6 +177,13 @@ def test_registration_iterates_a_compressed_cross_output_cycle_to_a_fixedpoint(t
     payload = egp.load_compressed_json((tmp_path / owner).read_text(), owner)
     assert payload["page"] == "needle yes\n"
     assert "generated fixedpoint reached after 3 pass(es)" in said[-1]
+
+
+def test_plain_json_naming_a_compressed_schema_is_not_decoded_as_an_envelope(tmp_path):
+    path = tmp_path / "plain.json"
+    value = {"mentions": egp.COMPRESSED_SCHEMA, "adopted": []}
+    path.write_text(json.dumps(value))
+    assert odp.read_json(path) == value
 
 
 # A record copied without the file that reads it --------------------------------------------

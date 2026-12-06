@@ -173,17 +173,17 @@ GENERATED = (
 REGISTER_DECISION = "D261"
 
 
-# Cross-output dependencies inside GENERATED. The owner-packet scan reads the working copy,
-# so every other generated file can move it; the one-share page reads compressed JSON
-# payloads when it looks for files naming `profile_one_share`, and the owner packet is one.
-# That makes the last two a cycle in the worst case, not an order a hand-written row can
-# promise. Registration therefore walks dependency components to a byte fixedpoint instead
-# of trusting one pass.
+# Cross-output dependencies inside GENERATED. The owner-packet scan and the one-share
+# page's scan for files naming `profile_one_share` both read the working copy, compressed
+# payloads included, so every other generated file can move either of them. That makes
+# the last two a cycle in the worst case, not an order a hand-written row can promise.
+# Registration therefore walks dependency components to a byte fixedpoint instead of
+# trusting one pass.
 def _generated_dependencies(generated=GENERATED) -> dict[str, set[str]]:
     scripts = [g[1] for g in generated]
     owner = "scripts/owner_decision_packets.py"
-    deps = {owner: set(scripts) - {owner}}
-    deps.setdefault("scripts/profile_one_share_decision.py", set()).add(owner)
+    one_share = "scripts/profile_one_share_decision.py"
+    deps = {scan: set(scripts) - {scan} for scan in (owner, one_share) if scan in scripts}
     producer = {}
     for script in scripts:
         for path in next(g[4] for g in generated if g[1] == script):

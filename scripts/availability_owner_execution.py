@@ -125,9 +125,10 @@ def record_text(value: object) -> str:
 
 def load_record(path: Path) -> dict:
     text = path.read_text()
-    if any(schema in text for schema in egp.COMPRESSED_SCHEMAS):
+    value = json.loads(text)
+    if isinstance(value, dict) and value.get("schema") in egp.COMPRESSED_SCHEMAS:
         return egp.load_compressed_json(text, str(path))
-    return json.loads(text)
+    return value
 
 
 def adoption(root: Path = ROOT) -> dict:
