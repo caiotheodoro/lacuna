@@ -292,6 +292,8 @@ def test_commands_shell_has_exact_prediction_gates_logging_and_rollback(tmp_path
         "need_done validate-holder-1",
         "need_done push-holder-2",
         "need_done observe-holder-2",
+        "make release-holder\n  cap\n  write_state h1",
+        'make post-holder-record RUN="$RUN"\n  cap\n  write_state observation',
         "ordinary-broad-validation) phase_ordinary_broad_validation ;;",
         'write_done "$1"',
         "rollback-c) phase_rollback c ;;",

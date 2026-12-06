@@ -670,7 +670,7 @@ def package(root: Path, base: str, branch: str) -> dict:
         },
         "repair_surfaces": list(REPAIR_SURFACES),
         "byte_cap": {
-            "rule": "check-cap runs before every commit phase; evidence-order prediction prices made-up evidence placement before the first holder; the package itself is outside the tracked tree",
+            "rule": "check-cap runs before every commit phase and immediately after a holder or observation commit before that state is accepted; evidence-order prediction prices made-up evidence placement before the first holder; the package itself is outside the tracked tree",
             "carry_policy": "No post-holder carry is executed here. A carry requires rederivation with make post-holder-carry-path at the integration HEAD and a compliant owner/cap path; a cap refusal is not bypassed.",
         },
         "non_goals": (
@@ -803,6 +803,7 @@ phase_holder_1() {{
   need_head "$C"; need_clean; cap; need_done pre-holder-prediction
   {REQUIRE_MISSING_HOLDER}
   make release-holder
+  cap
   write_state h1
 }}
 phase_validate_holder_1() {{
@@ -840,6 +841,7 @@ phase_holder_2() {{
   state_head evidence; need_clean; cap; need_done evidence-commit
   {REQUIRE_MISSING_HOLDER}
   make release-holder
+  cap
   write_state h2
 }}
 phase_validate_holder_2() {{
@@ -863,6 +865,7 @@ phase_observe_holder_2() {{
   state_head h2; need_clean; need_done push-holder-2
   test -n "${{RUN:-}}" || {{ echo "endgame: RUN=<completed hosted run id> is needed" >&2; exit 2; }}
   make post-holder-record RUN="$RUN"
+  cap
   write_state observation
   uv run python scripts/integration_endgame.py expect-stage final
   make post-holder-check
