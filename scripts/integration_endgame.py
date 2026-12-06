@@ -35,8 +35,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import hygiene  # noqa: E402
 
-SCHEMA = "lacuna-integration-endgame/2"
-DECISION = "D304, D314, D315"
+SCHEMA = "lacuna-integration-endgame/3"
+DECISION = "D304, D314, D315, D318"
 RED_RUN = "47625707075"
 RED_COMMIT = "b7008e964d5265bfee5d5ed468843b7c0ada1919"
 REQUIRE_MISSING_HOLDER = (
@@ -69,22 +69,33 @@ REPAIR_SURFACES = (
 PHASES: tuple[dict, ...] = (
     {
         "id": "repair-gates",
-        "acts": "At C, prove the wave-18 content repairs and the cap before any holder work.",
+        "acts": "At C, prove the static/generated gates, the wave-18 repairs and the cap before broad validation.",
         "commands": (
             "make lint",
-            "make hygiene",
             "make privacy-gate",
+            "make hygiene",
             "make decision-reference-audit",
             "make owner-decision-packets-check",
             "make dataset-tests-one-share-decision-check",
+            "make dataset-tests-one-share-execution-check",
+            "make availability-owner-execution-check",
             "uv run python scripts/study6_whatif.py --check",
-            "uv run pytest " + " ".join(REPAIR_TESTS),
             "make integration-counts-record-check",
             "make ci-runs-check",
             "make post-holder-check",
+            "make post-holder-notes-check",
             "make release-evidence-register REGISTER_ARGS=--check",
             "make evidence-growth-policy",
+            "make statistical-claim-audit-check",
+            "make floor-census-fixtures-check",
+            "make tree-cap-integration-check",
+            "uv run pytest " + " ".join(REPAIR_TESTS),
         ),
+    },
+    {
+        "id": "ordinary-broad-validation",
+        "acts": "At C, run the whole ordinary-head pytest suite before any holder work.",
+        "commands": ("uv run pytest -q",),
     },
     {
         "id": "pre-holder-prediction",
@@ -585,8 +596,13 @@ def rollback_package(repo: Path, out: Path, name: str) -> dict:
     drop = order if name == "c" else order[order.index(name) + 1 :]
     for state in drop:
         (out / state).unlink(missing_ok=True)
+    done = {p.name: p.read_text() for p in sorted(out.glob("done-*")) if p.is_file()}
+    for marker in out.glob("done-*"):
+        if marker.is_file():
+            marker.unlink()
     record["head_after"] = _git(repo, "rev-parse", "HEAD")
     record["states_removed"] = drop
+    record["done_markers_removed"] = done
     record["reversal"] = (
         "The abandoned commits remain as git objects. Before any further reset, "
         f"`git reset --hard {before}` restores the local committed line; the two diff files "
@@ -607,6 +623,11 @@ def package(root: Path, base: str, branch: str) -> dict:
         "decision": DECISION,
         "purpose": "Execute integration content C through H1, validation, evidence, E, H2, validation, push and hosted observation without spending a byte of the tracked tree on the package.",
         "machine_gates": {
+            "ordinary_validation": (
+                "the integration plan's static/generated gates pass at C",
+                "uv run pytest -q exits 0 at C before prediction or holder creation",
+            ),
+            "phase_order": "after repair-gates, each phase requires the prior phase's done marker at the same HEAD; rollback conservatively removes every done marker",
             "pre_holder": (
                 "clean C on the prepared branch",
                 "tree-cap headroom nonnegative",
@@ -708,6 +729,16 @@ state_head() {{
 write_state() {{
   printf '%s\\n' "$(git rev-parse HEAD)" > "$PKG/$1"
 }}
+write_done() {{
+  printf '%s %s\\n' "$1" "$(git rev-parse HEAD)" > "$PKG/done-$1"
+}}
+need_done() {{
+  test -f "$PKG/done-$1" || {{ echo "endgame: phase $1 has not completed at this HEAD" >&2; exit 2; }}
+  done_phase=; done_head=
+  read done_phase done_head < "$PKG/done-$1" || {{ echo "endgame: done-$1 is unreadable" >&2; exit 2; }}
+  test "$done_phase" = "$1" || {{ echo "endgame: done-$1 names $done_phase" >&2; exit 2; }}
+  test "$done_head" = "$(git rev-parse HEAD)" || {{ echo "endgame: done-$1 is for $done_head, not HEAD" >&2; exit 2; }}
+}}
 cap() {{
   uv run python scripts/integration_endgame.py check-cap
 }}
@@ -735,21 +766,31 @@ EOF
 phase_repair_gates() {{
   need_head "$C"; need_clean; cap
   make lint
-  make hygiene
   make privacy-gate
+  make hygiene
   make decision-reference-audit
   make owner-decision-packets-check
   make dataset-tests-one-share-decision-check
+  make dataset-tests-one-share-execution-check
+  make availability-owner-execution-check
   uv run python scripts/study6_whatif.py --check
-  uv run pytest {repair_pytest}
   make integration-counts-record-check
   make ci-runs-check
   make post-holder-check
+  make post-holder-notes-check
   make release-evidence-register REGISTER_ARGS=--check
   make evidence-growth-policy
+  make statistical-claim-audit-check
+  make floor-census-fixtures-check
+  make tree-cap-integration-check
+  uv run pytest {repair_pytest}
+}}
+phase_ordinary_broad_validation() {{
+  need_head "$C"; need_clean; cap; need_done repair-gates
+  uv run pytest -q
 }}
 phase_pre_holder_prediction() {{
-  need_head "$C"; need_clean; cap
+  need_head "$C"; need_clean; cap; need_done ordinary-broad-validation
   {REQUIRE_MISSING_HOLDER}
   test "$(git symbolic-ref --quiet --short HEAD)" = "$BRANCH" || {{ echo "endgame: C is not on $BRANCH" >&2; exit 2; }}
   uv run python scripts/integration_endgame.py expect-stage content
@@ -759,13 +800,13 @@ phase_pre_holder_prediction() {{
   uv run python scripts/integration_endgame.py check-predictions "$PKG"
 }}
 phase_holder_1() {{
-  need_head "$C"; need_clean; cap
+  need_head "$C"; need_clean; cap; need_done pre-holder-prediction
   {REQUIRE_MISSING_HOLDER}
   make release-holder
   write_state h1
 }}
 phase_validate_holder_1() {{
-  state_head h1; need_clean; cap
+  state_head h1; need_clean; cap; need_done holder-1
   {REQUIRE_HOLDER_CURRENT}
   make release-holder-verify
   make release-holder-sweep "PREVALIDATE_ARGS=--out=$PKG/{SWEEPS["h1"]}"
@@ -773,21 +814,22 @@ phase_validate_holder_1() {{
   make validate
 }}
 phase_evidence_runs() {{
-  state_head h1; need_clean; cap
+  state_head h1; need_clean; cap; need_done validate-holder-1
   make release-evidence-plan
   make release-evidence-run KIND=repro-fresh
   make release-evidence-run KIND=dataset-profile
   make release-evidence-run KIND=rig-smoke
 }}
 phase_collect() {{
-  state_head h1; need_clean; cap
+  state_head h1; need_clean; cap; need_done evidence-runs
   make release-evidence-collect
 }}
 phase_manual_register() {{
+  state_head h1; need_done collect
   manual_register
 }}
 phase_evidence_commit() {{
-  state_head h1; cap
+  state_head h1; cap; need_done manual-register
   make evidence-order-closure
   make release-evidence-register REGISTER_ARGS=--check
   make release-evidence-commit
@@ -795,13 +837,13 @@ phase_evidence_commit() {{
   uv run python scripts/integration_endgame.py expect-stage evidence
 }}
 phase_holder_2() {{
-  state_head evidence; need_clean; cap
+  state_head evidence; need_clean; cap; need_done evidence-commit
   {REQUIRE_MISSING_HOLDER}
   make release-holder
   write_state h2
 }}
 phase_validate_holder_2() {{
-  state_head h2; need_clean; cap
+  state_head h2; need_clean; cap; need_done holder-2
   {REQUIRE_HOLDER_CURRENT}
   uv run python scripts/integration_endgame.py expect-stage final
   make release-holder-verify
@@ -814,11 +856,11 @@ phase_validate_holder_2() {{
   make release-manifest-check
 }}
 phase_push_holder_2() {{
-  state_head h2; need_clean
+  state_head h2; need_clean; need_done validate-holder-2
   push_tip
 }}
 phase_observe_holder_2() {{
-  state_head h2; need_clean
+  state_head h2; need_clean; need_done push-holder-2
   test -n "${{RUN:-}}" || {{ echo "endgame: RUN=<completed hosted run id> is needed" >&2; exit 2; }}
   make post-holder-record RUN="$RUN"
   write_state observation
@@ -828,15 +870,15 @@ phase_observe_holder_2() {{
   make release-evidence-status
 }}
 phase_push_observation() {{
-  state_head observation; need_clean
+  state_head observation; need_clean; need_done observe-holder-2
   push_tip
 }}
 phase_hosted_last_link() {{
-  state_head observation; need_clean
+  state_head observation; need_clean; need_done push-observation
   make post-holder-last-link
 }}
 phase_note_last_link() {{
-  state_head observation; need_clean
+  state_head observation; need_clean; need_done hosted-last-link
   test -n "${{RUN:-}}" || {{ echo "endgame: RUN=<completed hosted run id at the observation commit> is needed" >&2; exit 2; }}
   make post-holder-note RUN="$RUN"
   make post-holder-notes-check
@@ -846,7 +888,7 @@ phase_note_last_link() {{
   sha256sum "$out"
 }}
 phase_final_evidence_audit() {{
-  state_head observation; need_clean; cap
+  state_head observation; need_clean; cap; need_done note-last-link
   make evidence-order-walk
   make evidence-growth-policy
   make hygiene
@@ -854,13 +896,13 @@ phase_final_evidence_audit() {{
   make post-holder-notes-check
 }}
 phase_integration_counts_block() {{
-  state_head observation; need_clean
+  state_head observation; need_clean; need_done final-evidence-audit
   make integration-counts BASE="$BASE" > "$PKG/integration-counts.block"
   cat "$PKG/integration-counts.block"
   write_state counts-block
 }}
 phase_integration_report_check() {{
-  state_head observation; need_clean
+  state_head observation; need_clean; need_done integration-counts-block
   need_state counts-block
   test -n "${{REPORT:-}}" || {{ echo "endgame: REPORT=<integration report path> is needed" >&2; exit 2; }}
   test -f "$REPORT" || {{ echo "endgame: no such report: $REPORT" >&2; exit 2; }}
@@ -876,7 +918,7 @@ phase_integration_report_check() {{
 
 rollback_for() {{
   case "$1" in
-    repair-gates|pre-holder-prediction|holder-1|validate-holder-1|evidence-runs) echo c ;;
+    repair-gates|ordinary-broad-validation|pre-holder-prediction|holder-1|validate-holder-1|evidence-runs) echo c ;;
     collect|manual-register|evidence-commit) echo h1 ;;
     holder-2|validate-holder-2|push-holder-2) echo evidence ;;
     observe-holder-2|push-observation) echo h2 ;;
@@ -921,6 +963,7 @@ ENDGAME_PHASE=${{1:-}}
 
 case "${{1:-}}" in
   repair-gates) phase_repair_gates ;;
+  ordinary-broad-validation) phase_ordinary_broad_validation ;;
   pre-holder-prediction) phase_pre_holder_prediction ;;
   holder-1) phase_holder_1 ;;
   validate-holder-1) phase_validate_holder_1 ;;
@@ -943,6 +986,10 @@ case "${{1:-}}" in
   rollback-evidence) phase_rollback evidence ;;
   rollback-h2) phase_rollback h2 ;;
   *) echo "usage: sh commands.sh <phase>; phases are in package.json" >&2; exit 2 ;;
+esac
+case "$1" in
+  rollback-*) ;;
+  *) write_done "$1" ;;
 esac
 mark "$1"
 """
