@@ -612,7 +612,7 @@ ci-runs-live: ## Read every recorded run from GitHub again (GITHUB_TOKEN) and fa
 decision-reference-audit: ## Compare the committed repo-wide audit of wave-16 renumbered-decision references (D290). Regenerate with `uv run python scripts/decision_reference_audit.py --write`; `--apply` repairs stale mutable references. Reads git; no network.
 	uv run python scripts/decision_reference_audit.py --check
 
-integration-counts: ## Print git's generated integration-count block for TIP (default HEAD) over BASE=<ref>, including typed red-holder ancestry (D263, D283). It marks the counted range (D283) and final holder (D283). Run after the last commit. Exit 2 for a shallow or non-ancestral count.
+integration-counts: ## Print git's generated integration-count block for TIP (default HEAD) over BASE=<ref>, including typed red-holder ancestry (D263) and whether one is inside the counted range (D283). Run after the last commit. Exit 2 for a shallow or non-ancestral count.
 	@test -n "$(BASE)" || { echo "integration-counts: BASE=<ref> is needed" >&2; exit 2; }
 	@uv run python scripts/integration_counts.py --base $(BASE) --tip $(or $(TIP),HEAD) $(INTEGRATION_COUNTS_ARGS)
 

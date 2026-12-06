@@ -8,8 +8,8 @@
 
 `--check` holds REPORT to the current block and typed counts. `--place` inserts after the
 level-one heading or replaces one generated block, writing atomically only if the whole
-result passes, then rereads and checks it. Red-holder semantics are D283's. `--record`
-keeps fixed commit ranges. Shallow or non-ancestral counts refuse with exit 2.
+result passes, then rereads and checks it (red-holder ancestry semantics are D283's).
+`--record` keeps fixed commit ranges. Shallow or non-ancestral counts refuse with exit 2.
 """
 
 from __future__ import annotations
@@ -39,7 +39,6 @@ _TYPED = (
 _ANY = re.compile(r"(?<![\w.])(\d+) commits\b")
 _ID = re.compile(r"[0-9a-f]{40}")
 
-# red-holder ancestry semantics are D283's.
 # A typed ledger of red holders: holders in this repository's ancestry at which
 # `make validate` is recorded as failed. `scope` is part of the fact, not a
 # courtesy phrase: the outcome is of the named holder alone and is neither a
