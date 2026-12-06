@@ -85,9 +85,10 @@ report it came before, a copy, or one that differs is refused at R7 and R8 and f
   the run at O is held by a note and by the file exported beside the report, not by the
   tree.
   How many commits the branch has over its base is not typed: after O exists,
-  `make integration-counts BASE=<the base>` prints a block that is pasted whole, and
-  `make integration-counts-check BASE=<the base> REPORT=<the report>` is run on the
-  report before it is handed over (D263). A count made before O is one short at O.
+  `make integration-counts-place BASE=<the base> REPORT=<the report>` writes the
+  generated block into the report atomically and checks the file, then
+  `make integration-counts-check BASE=<the base> REPORT=<the report>` is run before
+  handoff (D263, D303). A count made before O is one short at O.
 
 ## A call that stopped
 

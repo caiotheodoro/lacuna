@@ -1,102 +1,23 @@
 #!/usr/bin/env python3
-"""Two or more reports of a clone of one commit, set beside one another: what a second
-run established again, what it did not, and what differed between the machines.
+"""Compare two or more fresh-clone reports of one commit (D253).
 
   uv run python scripts/repro_repeat.py FILE FILE [FILE ..] [--json]
 
-Reads the files named and nothing else: no git, no clone, no test, no network; writes
-nothing. FILE is a report `scripts/fresh_clone_repro.py --report` wrote, in the tree or
-outside it. D253.
+Reads only the reports named. RESULTS, CONDITIONS and SECONDS are different kinds of fact:
+results decide agreement, conditions are only shown as same/different, and seconds are never
+judged. Verdicts are `agree`, `differ`, `one-attempt` (same step seconds: a copy, not a
+second run) and `not-comparable`; absent steps or readings are named, neither agreement nor
+disagreement. Load facts (D267) are always printed and never excuse a difference. Overlap
+means attempts ran at once; missing times/refusals are `not told`/`not kept`. The flags
+`--quiet-attempts N`, `--successive`, `--load-told`, `--refusals-told`, `--disclosure-told`
+and bundle `--repeat-counts` are predeclared criteria; quietness remains separate. Exits:
+0 agree, 1 differ, 2 one-attempt/not-comparable, 3 agree with a criterion unmet. Agreement
+on one machine is not two-machine evidence.
 
-`scripts/evidence_completeness.py` (D216) and `scripts/evidence_out_of_tree.py` (D230)
-count attempts: `repeated` is true when a kind has two records in its strongest class.
-A count does not say that the two say the same thing. This script reads what each
-report holds in three parts, and they are not the same kind of fact:
-
-  RESULTS      what the commit did in the clone: the verdict, and for each step its
-               status, exit status, command and the files it left changed; the counts
-               pytest printed in `test` and the count of the dataset mutation tests
-               inside it, without their seconds; the word `repro-headline` ended on,
-               the cells it lists inside the envelope and its failures; and, for a
-               report that holds it, the whole reading of the `dataset` step (what the
-               publisher's dry run printed, the files built and their hashes). Two runs
-               of one commit AGREE when every one of these is the same in both.
-  CONDITIONS   where and how each ran: one clone or lanes, the interpreter asked for
-               and got, numpy, the tools, the declared variables, the system and
-               architecture, how many times the run was taken up, the load at the
-               start by the report's own rule, and what was said of the machine.
-               Listed as the same or as differing. A difference here is not a
-               disagreement: two runs under different conditions that agree show more
-               than two under the same.
-  SECONDS      each step's wall-clock seconds, as a ratio of the second report's to the
-               first's. Never judged: seconds are of a machine and what else ran on it.
-
-The verdict is one of
-  agree           every result is the same in every report
-  differ          a result differs; each difference is printed with both values
-  one-attempt     two of the files hold the same seconds for every step: a copy, or a
-                  run that measured nothing. A copy is not a second run, and nothing
-                  is compared
-  not-comparable  the reports are of different commits, were asked for different
-                  steps, are fewer than two, or one is not a report of a clone
-A step that neither report was asked for is said (`not asked for in any`): two reports
-without the `dataset` step agree on nothing about it. A result that only some reports
-hold (a report made before D253 has no reading of the dataset step or of the load) is
-said to be absent there, and is not a difference and not an agreement.
-
-  LOAD         (D267) what each report says of the machine as it began: whether it was
-               quiet at the start by its own rule, the reading and the processors, the
-               greatest reading at a step, what was waited for a quiet start and how
-               often one was refused first, and the times it began and ended. Read out
-               for every report in every comparison, whatever the verdict, and never
-               left out of the last line: `agree` under load reads as agreeing under
-               load. The load is not a reason: a result that differs differs, and no
-               difference is put down to a busy machine here. Two things follow that
-               the count of results does not show:
-                 at once      two reports whose times overlap ran together: each was
-                              part of the other's load, and they are two attempts of
-                              one stretch of the machine, not one after the other. A
-                              report that holds no times is `not told`, never taken as
-                              having run apart.
-                 chosen       a quiet start that came after a wait or after refusals
-                              is the quiet of a moment that was waited for; a report
-                              that kept no file of refusals is `not kept`, never taken
-                              as having been started at the first asking.
-               A quiet start says nothing of the run after it: the readings at the
-               steps hold the run's own work, and are shown and not judged.
-
-Criteria. What a reader wants of the load is asked for before the files are read, with
-a flag, and is never read off afterwards:
-  --quiet-attempts N   at least N of the reports were quiet at the start by their rule
-  --successive         every pair of reports holds times and no two overlap
-  --load-told          every report holds a reading of the load the rule can be asked of
-  --refusals-told      every report kept a file of refusals (whatever it held)
-  --disclosure-told    every report says what else ran, or explicitly that none was known
-  --repeat-counts      the last three plus --successive: the scheduling/disclosure
-                       criteria for counting reports as independent attempts. Quietness
-                       is not in it: --quiet-attempts prices that separately.
-Times are seconds: a pair that meets at one second is not told to be successive. A
-criterion that is not met does not change the verdict or a result. It changes the exit
-status of `agree` alone, to 3, and the last line says which was not met. With no flag
-nothing is asked and `agree` exits 0 as before, with the load in its last line.
-
-What it does not show: that the reports are of two machines (none holds a name of
-one), that either is true (a report is not signed), or anything of a step that was
-not run. Two runs that agree on one shared machine show that the result came out
-twice there.
-
-Exit 0 on `agree`, 1 on `differ`, 2 on `one-attempt` and `not-comparable`, and 3 on
-`agree` where a criterion that was asked for is not met.
-
-What a tree may hold of one commit (`tree_problems`, D261). `collect --repeats`
-(scripts/release_evidence.py) puts an earlier attempt that passed beside the last one
-as `fresh_clone_lanes_<short>_attempt<n>.json`. A file under that name is held to
-being what the name says: the report it came before is beside it, both name one commit
-and the name's, it passed, and set beside the others of its commit the verdict is
-`agree`. A copy under that name, an attempt without its last report, one of another
-commit, one that did not pass and one that differs are each a problem: a part of a
-repeat is not a repeat. Reports of one commit under any other name are, as before
-D261, copies or not comparable; a second run does not enter under another name.
+`tree_problems` (D261) holds a `fresh_clone_lanes_<short>_attempt<n>.json` file to being
+part of a passing agreeing repeat of the commit in its name, beside the report it came
+before. Copies, lone/differing/failed attempts, wrong commits and wrongly named reports
+are problems; a second run does not enter under another name.
 """
 
 from __future__ import annotations
