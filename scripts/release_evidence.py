@@ -60,8 +60,9 @@ a passing dataset step; `--require-run` refuses excuses for kinds that must have
 here. A kind not asked by `plan` may stand on an older record only where D229 permits,
 and is labelled as such.
 
-`register` regenerates every file in GENERATED from the working copy; `--check` writes
-nothing and fails if copied records and generated registrations disagree. `commit`
+`register` regenerates every file in GENERATED from the working copy, in dependency
+components iterated to a byte fixedpoint (compressed envelopes included); `--check`
+writes nothing and fails if copied records and generated registrations disagree. `commit`
 commits only evidence paths after the same checks and refuses partial repeats
 (`repro_repeat.tree_problems`). The manual half of registration remains manual: test
 names and the dated decision entry.
@@ -170,6 +171,141 @@ GENERATED = (
     ),
 )
 REGISTER_DECISION = "D261"
+
+
+# Cross-output dependencies inside GENERATED. The owner-packet scan reads the working copy,
+# so every other generated file can move it; the one-share page reads compressed JSON
+# payloads when it looks for files naming `profile_one_share`, and the owner packet is one.
+# That makes the last two a cycle in the worst case, not an order a hand-written row can
+# promise. Registration therefore walks dependency components to a byte fixedpoint instead
+# of trusting one pass.
+def _generated_dependencies(generated=GENERATED) -> dict[str, set[str]]:
+    scripts = [g[1] for g in generated]
+    owner = "scripts/owner_decision_packets.py"
+    deps = {owner: set(scripts) - {owner}}
+    deps.setdefault("scripts/profile_one_share_decision.py", set()).add(owner)
+    producer = {}
+    for script in scripts:
+        for path in next(g[4] for g in generated if g[1] == script):
+            if path in producer and producer[path] != script:
+                deps.setdefault(script, set()).add(producer[path])
+            producer.setdefault(path, script)
+    return {s: d & set(scripts) for s, d in deps.items() if d & set(scripts)}
+
+
+def generated_components(generated=GENERATED) -> list[tuple[list[str], bool]]:
+    """Dependency components of GENERATED, upstream first; each cyclic one is marked."""
+    scripts = [g[1] for g in generated]
+    deps = {s: _generated_dependencies(generated).get(s, set()) for s in scripts}
+    index, low, at, stack, on, out = {}, {}, [0], [], set(), []
+
+    def visit(n: str) -> None:
+        index[n] = low[n] = at[0]
+        at[0] += 1
+        stack.append(n)
+        on.add(n)
+        for d in deps[n]:
+            if d not in index:
+                visit(d)
+                low[n] = min(low[n], low[d])
+            elif d in on:
+                low[n] = min(low[n], index[d])
+        if low[n] == index[n]:
+            comp = []
+            while stack and (x := stack.pop()) != n:
+                comp.append(x)
+                on.remove(x)
+            if stack or x == n:
+                comp.append(n)
+                on.discard(n)
+            out.append(comp)
+
+    for s in scripts:
+        if s not in index:
+            visit(s)
+    where = {s: i for i, comp in enumerate(out) for s in comp}
+    comp_deps = {
+        i: {where[d] for s in comp for d in deps[s] if where[d] != i} for i, comp in enumerate(out)
+    }
+    done, ordered = set(), []
+    while len(ordered) < len(out):
+        ready = [i for i in comp_deps if i not in done and comp_deps[i] <= done]
+        if not ready:  # a cycle the Tarjan pass did not nest; keep the declared order
+            ready = [i for i in comp_deps if i not in done]
+        i = min(ready, key=lambda x: min(scripts.index(s) for s in out[x]))
+        ordered.append(out[i])
+        done.add(i)
+    return [
+        ([s for s in scripts if s in comp], len(comp) > 1 or comp[0] in deps[comp[0]])
+        for comp in ordered
+    ]
+
+
+def _generated_state(repo: Path, generated=GENERATED) -> dict[str, str | None]:
+    return {
+        path: _sha256(repo / path) if (repo / path).is_file() else None
+        for *_, paths in generated
+        for path in paths
+    }
+
+
+def regenerate_fixedpoint(
+    repo: Path,
+    say: Callable[[str], None],
+    runner: Callable[[Path, str, tuple[str, ...]], tuple[int, str]],
+    generated=GENERATED,
+    max_passes: int = 5,
+) -> int:
+    """Write GENERATED in dependency order until a whole pass moves no output byte."""
+    dependencies = _generated_dependencies(generated)
+    rows = {g[1]: g for g in generated}
+    stale = set(rows)
+    for pass_n in range(1, max_passes + 1):
+        before = _generated_state(repo, generated)
+        moved_scripts = set()
+        for component, cyclic in generated_components(generated):
+            for script in component:
+                if script not in stale:
+                    continue
+                name, _, write, _, paths = rows[script]
+                have = {p: _sha256(repo / p) if (repo / p).is_file() else None for p in paths}
+                code, text = runner(repo, script, write)
+                if code != 0:
+                    last = text.splitlines()[-1] if text else "no output"
+                    say(
+                        f"evidence: {script} did not write {', '.join(paths)} (exit {code}): {last}"
+                    )
+                    return 1
+                moved = [
+                    p
+                    for p in paths
+                    if (_sha256(repo / p) if (repo / p).is_file() else None) != have[p]
+                ]
+                if moved:
+                    moved_scripts.add(script)
+                    say(
+                        f"evidence: {name}: wrote {', '.join(moved)} again"
+                        + (f" (pass {pass_n}, cyclic component)" if cyclic else f" (pass {pass_n})")
+                    )
+                elif pass_n == 1:
+                    say(f"evidence: {name}: nothing moved")
+        if not moved_scripts or _generated_state(repo, generated) == before:
+            say(f"evidence: generated fixedpoint reached after {pass_n} pass(es)")
+            return 0
+        stale = set()
+        for component, cyclic in generated_components(generated):
+            inside = set(component)
+            if cyclic and inside & moved_scripts:
+                stale.update(inside)
+            else:
+                stale.update(s for s in inside if dependencies.get(s, set()) & moved_scripts)
+        if not stale:
+            say(f"evidence: generated fixedpoint reached after {pass_n} pass(es)")
+            return 0
+    say(f"evidence: generated files still move after {max_passes} passes: no fixedpoint")
+    return 1
+
+
 # The record and the page of scripts/owner_decision_packets.py (D258) list, for each file
 # an option edits, the working-copy files git sees that hold its hash. A record of a run holds the
 # hashes of what it read, so a record placed here is a new holder there, a test holds
@@ -1434,24 +1570,9 @@ def register(
     which moved; then check all of them. With `check`, write nothing."""
     absent: list[str] = []
     if not check:
-        for name, script, write, _, paths in GENERATED:
-            if not (repo / script).is_file():
-                continue
-            before = {p: _sha256(repo / p) if (repo / p).is_file() else None for p in paths}
-            code, text = runner(repo, script, write)
-            if code != 0:
-                last = text.splitlines()[-1] if text else "no output"
-                say(f"evidence: {script} did not write {', '.join(paths)} (exit {code}): {last}")
-                return 1
-            moved = [
-                p
-                for p in paths
-                if (_sha256(repo / p) if (repo / p).is_file() else None) != before[p]
-            ]
-            say(
-                f"evidence: {name}: "
-                + (f"wrote {', '.join(moved)} again" if moved else "nothing moved")
-            )
+        present = tuple(g for g in GENERATED if (repo / g[1]).is_file())
+        if regenerate_fixedpoint(repo, say, runner, present):
+            return 1
     problems = registration_problems(repo, runner, absent)
     for script in absent:
         say(f"evidence: {script} is not in this repository: nothing of it is written or checked")

@@ -103,6 +103,12 @@ POST_WRITE_COMPACTIONS = {
         "commit": "403914e943a557fe4da62a7ddc1b650ec5483ec6",
         "kind": "compressed_envelope_reencoding",
     },
+    "tests/fixtures/repro/availability_owner_execution.json": {
+        "writer": "scripts/availability_owner_execution.py",
+        "compaction_decision": "D303",
+        "commit": "0" * 40,
+        "kind": "compressed_envelope_migration",
+    },
 }
 EVIDENCE_PREFIXES = (
     "artifacts/",
@@ -815,6 +821,7 @@ def representation_provenance(
             writer, writer_form = dataset_profile_writer_bytes(obj, root)
         elif spec["writer"] in {
             "scripts/profile_one_share_execution.py",
+            "scripts/availability_owner_execution.py",
             "scripts/availability_owner_rehearsal.py",
             "scripts/floor_census_fixtures.py",
         }:

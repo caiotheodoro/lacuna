@@ -737,18 +737,19 @@ def run_tests(tree: Path, tests: list[str], python: str = sys.executable) -> dic
 
 
 def register(tree: Path, kinds: set[str], python: str = sys.executable) -> list[str]:
-    """Run each registering command of the kinds in the tree; what failed."""
-    failed = []
-    for script, g in GENERATORS.items():
-        if not kinds.intersection(g["kinds"]):
-            continue
-        r = subprocess.run(
-            [python, script, *g.get("args", ())], cwd=tree, capture_output=True, text=True
-        )
-        if r.returncode != 0:
-            tail = (r.stdout + r.stderr).strip().splitlines()[-1:]
-            failed.append(f"{script} exited {r.returncode}: {' '.join(tail)}")
-    return failed
+    """Run the registering commands of the kinds to the same fixedpoint as the walk."""
+    generated = tuple(
+        row for row in rel.GENERATED if kinds.intersection(GENERATORS[row[1]]["kinds"])
+    )
+
+    def runner(repo: Path, script: str, args: tuple[str, ...]) -> tuple[int, str]:
+        r = subprocess.run([python, script, *args], cwd=tree, capture_output=True, text=True)
+        return r.returncode, r.stdout + r.stderr
+
+    said = []
+    if rel.regenerate_fixedpoint(tree, said.append, runner, generated) == 0:
+        return []
+    return [line.removeprefix("evidence: ") for line in said if "did not write" in line] or said
 
 
 def _restore(tree: Path) -> None:

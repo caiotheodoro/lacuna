@@ -118,6 +118,18 @@ def dump(value: object) -> str:
     return json.dumps(value, separators=(",", ":")) + "\n"
 
 
+def record_text(value: object) -> str:
+    """The record's lossless compressed representation (D303)."""
+    return egp.dumps_compressed(value)
+
+
+def load_record(path: Path) -> dict:
+    text = path.read_text()
+    if any(schema in text for schema in egp.COMPRESSED_SCHEMAS):
+        return egp.load_compressed_json(text, str(path))
+    return json.loads(text)
+
+
 def adoption(root: Path = ROOT) -> dict:
     return json.loads((root / ADOPTION).read_text())
 
@@ -1021,7 +1033,7 @@ def _rehearsal_lines(seen: dict | None, state: str) -> list[str]:
 
 def check(root: Path = ROOT) -> list[str]:
     problems = []
-    recorded = json.loads((root / RECORD).read_text())
+    recorded = load_record(root / RECORD)
     now = collect(root)
     if recorded != now:
         keys = sorted(k for k in now.keys() | recorded.keys() if now.get(k) != recorded.get(k))
@@ -1038,7 +1050,7 @@ def check(root: Path = ROOT) -> list[str]:
 
 def write(root: Path = ROOT) -> None:
     rec = collect(root)
-    (root / RECORD).write_text(json.dumps(rec, sort_keys=True, separators=(",", ":")) + "\n")
+    (root / RECORD).write_text(record_text(rec))
     (root / PATCHES).mkdir(exist_ok=True)
     want = patches(root)
     for old in (root / PATCHES).glob("*"):
@@ -1066,7 +1078,7 @@ def status(root: Path = ROOT) -> tuple[int, str]:
         return 3, said + "".join(f"\n  {p}" for p in problems)
     if problems:
         return 1, "\n".join(problems)
-    recorded = json.loads((root / RECORD).read_text())
+    recorded = load_record(root / RECORD)
     off = [n for n, h in recorded["inputs"].items() if sha256(texts[n]) != h]
     if off:
         return 1, f"nothing is adopted; the record is of other bytes of {', '.join(off)}"
@@ -1078,7 +1090,7 @@ def do_apply(args: argparse.Namespace, root: Path = ROOT) -> int:
     taken = adoption(root)
     if taken["adopted"] or taken["files"]:
         raise SystemExit(f"{taken['plan']} is applied: --revert first")
-    recorded = json.loads((root / RECORD).read_text())
+    recorded = load_record(root / RECORD)
     off = [n for n, h in recorded["inputs"].items() if sha256(texts[n]) != h]
     if off:
         raise SystemExit(
