@@ -71,7 +71,7 @@ REFERENCE_DIRS = ("artifacts/evidence-refs", "artifacts/evidence-tombstones")
 POST_WRITE_COMPACTIONS = {
     "artifacts/dataset_tests/profile.json": {
         "writer": "scripts/dataset_tests_profile.py",
-        "decision": "D280",
+        "compaction_decision": "D280",
         "commit": "cdaf2cde1acb2fc45018daf2aac02833040b4ab3",
     }
 }
@@ -544,7 +544,7 @@ def representation_provenance(
         row = {
             "path": rel,
             "writer": spec["writer"],
-            "decision": spec["decision"],
+            "compaction_decision": spec["compaction_decision"],
             "writer_bytes": data == writer,
             "sha256": sha256(data),
         }
@@ -641,6 +641,7 @@ def audit(root: Path = ROOT, pending: list[str] | None = None) -> dict:
         },
         "byte_budgets": byte_budgets(rows, frozen, limit),
         "compressed_json": inventory,
+        "representation_policy_decision": "D289",
         "representation_provenance": representations,
         "retention_objects": len(objects),
         "deleted_and_later_replaced": replaced,
@@ -696,7 +697,7 @@ def text(report: dict) -> str:
     if report["representation_provenance"]:
         lines.append("representation provenance:")
         for x in report["representation_provenance"]:
-            lines.append(f"  {x['path']}: {x['byte_provenance']} ({x['decision']})")
+            lines.append(f"  {x['path']}: {x['byte_provenance']} ({x['compaction_decision']})")
     if report["deleted_and_later_replaced"]:
         lines.append(
             "deleted and later replaced, visible rather than tombstoned: "

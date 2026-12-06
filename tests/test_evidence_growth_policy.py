@@ -190,7 +190,8 @@ def compacted_toy(toy: Path) -> tuple[str, dict, dict[str, dict]]:
     rel, obj = "artifacts/run.json", {"b": [1, 2], "a": "x"}
     commit_file(toy, rel, egp.writer_indent1_bytes(obj).decode(), "writer bytes")
     commit = commit_file(toy, rel, egp.compact_json_bytes(obj).decode(), "compact")
-    return rel, obj, {rel: {"writer": "toy-writer", "decision": "D7", "commit": commit}}
+    spec = {"writer": "toy-writer", "compaction_decision": "D7", "commit": commit}
+    return rel, obj, {rel: spec}
 
 
 def test_compaction_is_representation_and_changed_or_spaced_bytes_are_not_writer_bytes(toy):
@@ -369,6 +370,7 @@ def test_the_tree_audit_accounts_for_every_byte_and_makes_no_choice():
     assert all(
         not x["chosen"] and x["content_bytes_removed"] == 0 for x in report["cap_move_examples"]
     )
+    assert report["representation_policy_decision"] == "D289"
     compressed = {x["path"]: x for x in report["compressed_json"]}
     assert compressed[OWNER_RECORD]["round_trip"] is True
     assert compressed[OWNER_RECORD]["payload_bytes"] > compressed[OWNER_RECORD]["stored_bytes"]
