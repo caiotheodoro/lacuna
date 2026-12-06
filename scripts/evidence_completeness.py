@@ -102,6 +102,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import post_holder_record as ph  # noqa: E402
 import release_evidence as ev  # noqa: E402
 import release_holder as rh  # noqa: E402
+import repeat_external_artifacts as rea  # noqa: E402
 import repro_repeat as rr  # noqa: E402
 
 SCHEMA = "lacuna-evidence-completeness/1"
@@ -508,6 +509,7 @@ def report(repo: Path = ROOT, ref: str = "HEAD") -> dict:
         p for p in strongest if scopes[p]["load"] and scopes[p]["load"]["quiet_at_start"] is None
     )
     repeat = rr.compare([(p, fresh_bodies[p]) for p in strongest]) if len(strongest) > 1 else None
+    repeat_packets = rea.packets_at(repo, at)
     whole_hosted = [
         h for h in hosted if h["holds"] and h["class"] in WHOLE and h["conclusion"] == "success"
     ]
@@ -616,6 +618,9 @@ def report(repo: Path = ROOT, ref: str = "HEAD") -> dict:
         "rehearsal_dry_run": dry,
         "dataset_step": dataset,
         "repeat": repeat,
+        # Process metadata only (D295): an external reference in a packet is not an
+        # attempt, is not scanned as a run record, and changes no claim above.
+        "repeat_agreement_packets": repeat_packets,
         "machines": "not told by the records: none holds a host name. `environments` is "
         "what each holds. A hosted run is of GitHub's machines.",
         "claims": {name: {"true": bool(t), "why": why} for name, (t, why) in claims.items()},
@@ -717,6 +722,17 @@ def lines(r: dict) -> list[str]:
     )
     if r.get("repeat"):
         out += [f"completeness: {line}" for line in rr.lines(r["repeat"])]
+    for p in r.get("repeat_agreement_packets") or []:
+        out.append(
+            f"completeness: repeat agreement packet {p['path']}: {p['verdict']} of "
+            f"{p['artifacts']} external artifact reference(s), chain {str(p['chain_id'])[:12]}; "
+            "process metadata only, never an attempt, and counted for no claim"
+            + (
+                ""
+                if p["schema_ok"] and p.get("shape_ok", True) and p["self_hash_ok"]
+                else "; PACKET DOES NOT READ CLEANLY"
+            )
+        )
     out.append(f"completeness: machines: {r['machines']}")
     for name, c in r["claims"].items():
         out.append(f"completeness: {'yes' if c['true'] else 'no ':<3} {name}: {c['why']}")
