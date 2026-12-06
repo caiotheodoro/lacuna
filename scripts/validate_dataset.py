@@ -378,6 +378,8 @@ NOT_SHIPPED = {
     "robustness/study5-dispersion-law.json",
     # D183's listing held to the library's own top of the profile (D233): post hoc.
     "robustness/two-list-exact-peak-audit.json",
+    # The distilled H1 carry-path rehearsal (D301): process arithmetic, not a result.
+    "post-holder-carry-path.json",
     # The rehearsal of a release beside that manifest (D149).
     "release/rehearsal.json",
     # A build of the dataset by file with the stamp held fixed, and its dry run (D236).

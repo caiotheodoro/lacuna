@@ -19,6 +19,7 @@ import base64
 import binascii
 import hashlib
 import json
+import lzma
 import re
 import subprocess
 import sys
@@ -30,7 +31,11 @@ HYGIENE = "scripts/hygiene.py"
 LOG = "docs/DECISIONS.md"
 FROZEN_RECORD = "tests/fixtures/frozen-sha256.json"
 COMPRESSED_SCHEMA = "lacuna-compressed-json/1"
-COMPRESSION = "zlib+base64"
+ORDERED_COMPRESSED_SCHEMA = "lacuna-ordered-compressed-json/1"
+COMPRESSED_SCHEMAS = {COMPRESSED_SCHEMA, ORDERED_COMPRESSED_SCHEMA}
+COMPRESSION = "lzma+base85"
+LEGACY_COMPRESSION = "zlib+base64"
+COMPRESSIONS = {COMPRESSION, LEGACY_COMPRESSION}
 COMPRESSED_KEYS = {
     "schema",
     "compression",
@@ -67,13 +72,37 @@ TOMBSTONE_KEYS = {
     "replacement",
 }
 REFERENCE_DIRS = ("artifacts/evidence-refs", "artifacts/evidence-tombstones")
-# Post-write whitespace compaction is representation, never writer-byte provenance.
+# Registered post-write representation changes are never prior writer-byte provenance.
 POST_WRITE_COMPACTIONS = {
     "artifacts/dataset_tests/profile.json": {
         "writer": "scripts/dataset_tests_profile.py",
         "compaction_decision": "D280",
         "commit": "cdaf2cde1acb2fc45018daf2aac02833040b4ab3",
-    }
+    },
+    "tests/fixtures/repro/profile_one_share_execution.json": {
+        "writer": "scripts/profile_one_share_execution.py",
+        "compaction_decision": "D290",
+        "commit": "694d4670a1247d1c2b53b7ecd8a30761746f406a",
+        "kind": "writer_format_migration",
+    },
+    "tests/fixtures/repro/availability_owner_rehearsal.json": {
+        "writer": "scripts/availability_owner_rehearsal.py",
+        "compaction_decision": "D299",
+        "commit": "e963f0d4e581be557164cd331c042698cf909da3",
+        "kind": "compressed_envelope_migration",
+    },
+    "tests/fixtures/repro/profile_one_share_rehearsal.json": {
+        "writer": "scripts/profile_one_share_execution.py",
+        "compaction_decision": "D298",
+        "commit": "8ab5a72edf8052071bf4c05c03135420b15a7fe2",
+        "kind": "compressed_envelope_migration",
+    },
+    "tests/fixtures/repro/floor_census_fixtures.json": {
+        "writer": "scripts/floor_census_fixtures.py",
+        "compaction_decision": "D302",
+        "commit": "403914e943a557fe4da62a7ddc1b650ec5483ec6",
+        "kind": "compressed_envelope_reencoding",
+    },
 }
 EVIDENCE_PREFIXES = (
     "artifacts/",
@@ -98,22 +127,42 @@ def canonical(obj: object) -> str:
     return json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":")) + "\n"
 
 
-def compressed_envelope(raw: bytes) -> dict:
-    packed = zlib.compress(raw, 9)
+def compressed_envelope(raw: bytes, schema: str = COMPRESSED_SCHEMA) -> dict:
+    if schema not in COMPRESSED_SCHEMAS:
+        raise PolicyError(f"unknown compressed JSON schema {schema}")
+    packed = lzma.compress(raw, preset=9 | lzma.PRESET_EXTREME)
     return {
-        "schema": COMPRESSED_SCHEMA,
+        "schema": schema,
         "compression": COMPRESSION,
         "payload_sha256": sha256(raw),
         "payload_bytes": len(raw),
         "packed_sha256": sha256(packed),
-        "payload": base64.b64encode(packed).decode(),
+        "payload": base64.b85encode(packed).decode(),
     }
+
+
+def ordered_json_bytes(obj: object) -> bytes:
+    """Compact JSON in the object's own insertion order."""
+    return (json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
 
 
 def dumps_compressed(obj: object) -> str:
     """Canonical compressed JSON for `obj`; the payload is canonical uncompressed JSON."""
     raw = canonical(obj).encode()
     return canonical(compressed_envelope(raw))
+
+
+def dumps_compressed_ordered(obj: object) -> str:
+    """Lossless compressed JSON whose payload preserves insertion order."""
+    return canonical(compressed_envelope(ordered_json_bytes(obj), ORDERED_COMPRESSED_SCHEMA))
+
+
+def dump_compressed_value(obj: object, schema: str) -> str:
+    return (
+        dumps_compressed_ordered(obj)
+        if schema == ORDERED_COMPRESSED_SCHEMA
+        else dumps_compressed(obj)
+    )
 
 
 def _object(text: str, where: str) -> dict:
@@ -135,49 +184,69 @@ def _object(text: str, where: str) -> dict:
     return obj
 
 
-def _inflate(packed: bytes, expected: int) -> bytes:
+def _inflate(packed: bytes, expected: int, compression: str) -> bytes:
     if expected > MAX_COMPRESSED_PAYLOAD_BYTES:
         raise PolicyError(
             f"declared payload is {expected} bytes, above the reader ceiling "
             f"{MAX_COMPRESSED_PAYLOAD_BYTES}"
         )
-    inflater = zlib.decompressobj()
-    try:
-        out = inflater.decompress(packed, expected + 1)
-    except zlib.error as e:
-        raise PolicyError(f"payload is not the zlib stream it declares ({e})") from e
+    if compression == LEGACY_COMPRESSION:
+        inflater = zlib.decompressobj()
+        try:
+            out = inflater.decompress(packed, expected + 1)
+        except zlib.error as e:
+            raise PolicyError(f"payload is not the zlib stream it declares ({e})") from e
+    elif compression == COMPRESSION:
+        inflater = lzma.LZMADecompressor()
+        try:
+            out = inflater.decompress(packed, expected + 1)
+        except lzma.LZMAError as e:
+            raise PolicyError(f"payload is not the lzma stream it declares ({e})") from e
+    else:
+        raise PolicyError(f"compression is not one of {sorted(COMPRESSIONS)}")
     if len(out) > expected:
         raise PolicyError("payload expands beyond its declared byte count")
     if not inflater.eof:
-        raise PolicyError("payload is a truncated or overlong zlib stream")
+        raise PolicyError(f"payload is a truncated or overlong {compression.split('+')[0]} stream")
     if inflater.unused_data:
-        raise PolicyError("payload has bytes after the zlib stream")
+        raise PolicyError(f"payload has bytes after the {compression.split('+')[0]} stream")
     return out
 
 
 def decode_compressed(text: str, where: str = "compressed JSON") -> bytes:
     """The exact uncompressed payload bytes, or PolicyError. No partial result is returned."""
     obj = _object(text, where)
-    if obj.get("schema") != COMPRESSED_SCHEMA:
-        raise PolicyError(f"{where}: schema is not {COMPRESSED_SCHEMA}")
+    if obj.get("schema") not in COMPRESSED_SCHEMAS:
+        raise PolicyError(f"{where}: schema is not one of {sorted(COMPRESSED_SCHEMAS)}")
     if set(obj) != COMPRESSED_KEYS:
         raise PolicyError(f"{where}: keys are not exactly {sorted(COMPRESSED_KEYS)}")
-    if obj["compression"] != COMPRESSION:
-        raise PolicyError(f"{where}: compression is not {COMPRESSION}")
+    if obj["compression"] not in COMPRESSIONS:
+        raise PolicyError(f"{where}: compression is not one of {sorted(COMPRESSIONS)}")
     if not isinstance(obj["payload_bytes"], int) or obj["payload_bytes"] < 0:
         raise PolicyError(f"{where}: payload_bytes is not a nonnegative integer")
     for key in ("payload_sha256", "packed_sha256"):
         if not isinstance(obj[key], str) or not _SHA.fullmatch(obj[key]):
             raise PolicyError(f"{where}: {key} is not a lowercase SHA-256")
+    legacy = obj["compression"] == LEGACY_COMPRESSION
+    encoding = "base64" if legacy else "base85"
     if not isinstance(obj["payload"], str):
-        raise PolicyError(f"{where}: payload is not a base64 string")
+        raise PolicyError(f"{where}: payload is not a {encoding} string")
     try:
-        packed = base64.b64decode(obj["payload"], validate=True)
+        packed = (
+            base64.b64decode(obj["payload"], validate=True)
+            if legacy
+            else base64.b85decode(obj["payload"])
+        )
     except (binascii.Error, ValueError) as e:
-        raise PolicyError(f"{where}: payload is not strict base64") from e
+        raise PolicyError(f"{where}: payload is not strict {encoding}") from e
+    canonical_packed = (
+        base64.b64encode(packed).decode() if legacy else base64.b85encode(packed).decode()
+    )
+    if canonical_packed != obj["payload"]:
+        raise PolicyError(f"{where}: payload is not canonical {encoding}")
     if sha256(packed) != obj["packed_sha256"]:
         raise PolicyError(f"{where}: packed bytes do not have the declared SHA-256")
-    raw = _inflate(packed, obj["payload_bytes"])
+    raw = _inflate(packed, obj["payload_bytes"], obj["compression"])
     if len(raw) != obj["payload_bytes"]:
         raise PolicyError(
             f"{where}: payload is {len(raw)} bytes, not the declared {obj['payload_bytes']}"
@@ -189,7 +258,12 @@ def decode_compressed(text: str, where: str = "compressed JSON") -> bytes:
     except UnicodeDecodeError as e:
         raise PolicyError(f"{where}: uncompressed payload is not UTF-8 JSON") from e
     payload_obj = _object(payload_text, where + " payload")
-    if canonical(payload_obj).encode() != raw:
+    expected_payload = (
+        ordered_json_bytes(payload_obj)
+        if obj["schema"] == ORDERED_COMPRESSED_SCHEMA
+        else canonical(payload_obj).encode()
+    )
+    if expected_payload != raw:
         raise PolicyError(f"{where}: uncompressed payload is not canonical JSON")
     if text != canonical(obj):
         raise PolicyError(f"{where}: envelope is not the canonical encoding")
@@ -527,6 +601,195 @@ def compact_json_bytes(obj: object) -> bytes:
     return (json.dumps(obj, separators=(",", ":")) + "\n").encode()
 
 
+POLICY_COMMIT = "16700cc6db6419db35d25eb4bd89b4a85f353882"
+
+
+def ordered_key(obj: object) -> object:
+    if isinstance(obj, dict):
+        return ("object", tuple((k, ordered_key(v)) for k, v in obj.items()))
+    if isinstance(obj, list):
+        return ("array", tuple(ordered_key(v) for v in obj))
+    return (type(obj).__name__, obj)
+
+
+def serialization_name(obj: object, data: bytes) -> str:
+    forms = (
+        ("indent1", writer_indent1_bytes),
+        ("compact", compact_json_bytes),
+        ("canonical-sorted", lambda x: canonical(x).encode()),
+    )
+    names = [name for name, form in forms if data == form(obj)]
+    return "|".join(names) if names else "other-whitespace"
+
+
+def json_surface(data: bytes, where: str) -> tuple[bytes, object, str] | None:
+    """Payload bytes, value and encoding of a plain or compressed JSON record."""
+    try:
+        text = data.decode("utf-8")
+        if any(schema in text for schema in COMPRESSED_SCHEMAS):
+            raw = decode_compressed(text, where)
+            return raw, _object(raw.decode("utf-8"), where + " payload"), "compressed-envelope"
+        return data, _object(text, where), "plain-json"
+    except (PolicyError, UnicodeDecodeError):
+        return None
+
+
+def representation_rewrite_row(
+    rel: str, commit: str, before_data: bytes, after_data: bytes, registered: bool
+) -> dict | None:
+    before = json_surface(before_data, rel + " preimage")
+    after = json_surface(after_data, rel + " rewritten image")
+    if before is None or after is None:
+        return None
+    before_payload, before_obj, before_encoding = before
+    after_payload, after_obj, after_encoding = after
+    if before_data == after_data or canonical(before_obj) != canonical(after_obj):
+        return None
+    return {
+        "path": rel,
+        "commit": commit,
+        "byte_relation": "payload_bytes_changed"
+        if before_payload != after_payload
+        else "stored_envelope_bytes_changed",
+        "semantic_relation": "same_json_value",
+        "key_order_preserved": ordered_key(before_obj) == ordered_key(after_obj),
+        "before_encoding": before_encoding,
+        "after_encoding": after_encoding,
+        "before_serialization": serialization_name(before_obj, before_payload),
+        "after_serialization": serialization_name(after_obj, after_payload),
+        "registered_post_write_compaction": registered,
+    }
+
+
+def raw_json_modifications(raw: str) -> list[tuple[str, str, str]]:
+    rows = []
+    for item in raw.splitlines():
+        if not item.startswith(":") or "\t" not in item:
+            continue
+        meta, rel = item.split("\t", 1)
+        parts = meta.split()
+        if len(parts) >= 5 and parts[4] == "M" and rel.endswith(".json") and evidence_path(rel):
+            rows.append((rel, parts[2], parts[3]))
+    return rows
+
+
+def registered_rewrite_pair(root: Path, rel: str, spec: dict, before: bytes, after: bytes) -> bool:
+    """True when before/after are exactly the rewrite pair a registered commit holds.
+
+    Integration applies a registered lane rewrite again in a consolidated commit. That
+    application is not a new unregistered compaction when both sides are byte-identical
+    to the registered pair already in ancestry.
+    """
+    commit = spec.get("commit")
+    if not commit:
+        return False
+    try:
+        return (
+            git(root, "show", f"{commit}^:{rel}") == before
+            and git(root, "show", f"{commit}:{rel}") == after
+        )
+    except subprocess.CalledProcessError:
+        return False
+
+
+def post_policy_rewrites(root: Path = ROOT, since: str = POLICY_COMMIT) -> tuple[dict, list[str]]:
+    """Representation-only JSON rewrites in generated/evidence records after D292.
+
+    A byte rewrite that preserves the parsed JSON value is not writer-byte provenance for
+    the earlier record, whether or not it was an intentional compaction. The scan reads
+    commits after the provenance policy and the working tree against HEAD; D292's
+    registered historical compaction is verified separately by `representation_provenance`.
+    """
+    try:
+        git(root, "merge-base", "--is-ancestor", since, "HEAD")
+    except subprocess.CalledProcessError:
+        return {"since_commit": since, "status": "policy-commit-not-in-history"}, []
+    commits = git(root, "rev-list", "--reverse", f"{since}..HEAD").decode().split()
+    rows, problems, modified = [], [], 0
+    for commit in commits:
+        line = git(root, "rev-list", "--parents", "-n", "1", commit).decode().split()
+        if len(line) < 2:
+            continue
+        diff = git(root, "diff-tree", "-r", "--raw", "--no-renames", line[1], commit).decode(
+            errors="replace"
+        )
+        for rel, before_id, after_id in raw_json_modifications(diff):
+            modified += 1
+            try:
+                before = git(root, "cat-file", "blob", before_id)
+                after = git(root, "cat-file", "blob", after_id)
+            except subprocess.CalledProcessError:
+                continue
+            spec = POST_WRITE_COMPACTIONS.get(rel, {})
+            row = representation_rewrite_row(
+                rel, commit, before, after, registered_rewrite_pair(root, rel, spec, before, after)
+            )
+            if row is None:
+                continue
+            rows.append(row)
+            if not row["registered_post_write_compaction"]:
+                problems.append(
+                    f"{rel}: representation-only JSON rewrite at {commit} is not a "
+                    "registered post-write compaction"
+                )
+    worktree_rows = []
+    diff = git(root, "diff", "HEAD", "--raw", "--no-renames").decode(errors="replace")
+    for rel, before_id, _ in raw_json_modifications(diff):
+        try:
+            before = git(root, "cat-file", "blob", before_id)
+            after = (root / rel).read_bytes()
+        except (OSError, subprocess.CalledProcessError):
+            continue
+        spec = POST_WRITE_COMPACTIONS.get(rel, {})
+        row = representation_rewrite_row(
+            rel,
+            "working-tree",
+            before,
+            after,
+            registered_rewrite_pair(root, rel, spec, before, after),
+        )
+        if row is None:
+            continue
+        worktree_rows.append(row)
+        if not row["registered_post_write_compaction"]:
+            problems.append(
+                f"{rel}: representation-only JSON rewrite in the working tree is not a "
+                "registered post-write compaction"
+            )
+    return (
+        {
+            "since_commit": since,
+            "status": "scanned",
+            "commits_scanned": len(commits),
+            "json_modifications_scanned": modified,
+            "representation_only_rewrites": rows,
+            "worktree_representation_only_rewrites": worktree_rows,
+        },
+        problems,
+    )
+
+
+def dataset_profile_writer_bytes(obj: object, root: Path = ROOT) -> tuple[bytes, str]:
+    """The byte form the writer named by a dataset-profile record would use.
+
+    Records made before D298 were written with one-space indentation and some were
+    compacted afterwards. From D298 the writer itself emits compact JSON. A record that
+    binds the current writer's hash in `inputs` is therefore read against compact bytes;
+    any other record is read against the legacy form. This is representation provenance,
+    never a judgement of the measurement in the object.
+    """
+    legacy = writer_indent1_bytes(obj)
+    writer = "scripts/dataset_tests_profile.py"
+    inputs = obj.get("inputs") if isinstance(obj, dict) else None
+    try:
+        current = sha256((root / writer).read_bytes())
+    except OSError:
+        return legacy, "legacy_indent1_writer_unread"
+    if isinstance(inputs, dict) and inputs.get(writer) == current:
+        return compact_json_bytes(obj), "compact_writer_from_D298"
+    return legacy, "legacy_indent1_writer"
+
+
 def representation_provenance(
     root: Path = ROOT, specs: dict[str, dict] = POST_WRITE_COMPACTIONS
 ) -> tuple[list[dict], list[str]]:
@@ -536,14 +799,32 @@ def representation_provenance(
         where = f"{rel} representation"
         try:
             data = (root / rel).read_bytes()
-            obj = _object(data.decode("utf-8"), where)
+            compressed = spec.get("kind") in {
+                "compressed_envelope_migration",
+                "compressed_envelope_reencoding",
+            } or any(schema.encode() in data for schema in COMPRESSED_SCHEMAS)
+            if compressed:
+                raw = decode_compressed(data.decode("utf-8"), where)
+                obj = _object(raw.decode("utf-8"), where + " payload")
+            else:
+                obj = _object(data.decode("utf-8"), where)
         except (OSError, PolicyError, UnicodeDecodeError) as e:
             found.append(f"{where}: cannot be read as JSON: {e}")
             continue
-        writer = writer_indent1_bytes(obj)
+        if spec["writer"] == "scripts/dataset_tests_profile.py":
+            writer, writer_form = dataset_profile_writer_bytes(obj, root)
+        elif spec["writer"] in {
+            "scripts/profile_one_share_execution.py",
+            "scripts/availability_owner_rehearsal.py",
+            "scripts/floor_census_fixtures.py",
+        }:
+            writer, writer_form = dumps_compressed(obj).encode(), "compressed_writer"
+        else:
+            writer, writer_form = writer_indent1_bytes(obj), "indent1_writer"
         row = {
             "path": rel,
             "writer": spec["writer"],
+            "writer_representation": writer_form,
             "compaction_decision": spec["compaction_decision"],
             "writer_bytes": data == writer,
             "sha256": sha256(data),
@@ -553,7 +834,25 @@ def representation_provenance(
             rows.append(row)
             continue
         before, exact, commit = b"", False, spec["commit"]
-        if data == compact_json_bytes(obj):
+        if compressed:
+            try:
+                git(root, "merge-base", "--is-ancestor", commit, "HEAD")
+                before = git(root, "show", f"{commit}^:{rel}")
+                compacted = git(root, "show", f"{commit}:{rel}")
+                surface = json_surface(before, where + " preimage")
+                if surface is None:
+                    raise PolicyError("preimage is not plain or compressed JSON")
+                before_payload, before_obj, _before_encoding = surface
+                plain_chain = before == writer_indent1_bytes(before_obj)
+                compressed_chain = before_payload == canonical(before_obj).encode()
+                exact = (
+                    (plain_chain or compressed_chain)
+                    and compacted == data
+                    and canonical(before_obj) == canonical(obj)
+                )
+            except (PolicyError, subprocess.CalledProcessError, UnicodeDecodeError) as e:
+                found.append(f"{where}: compression chain cannot be read: {e}")
+        elif data == compact_json_bytes(obj):
             try:
                 git(root, "merge-base", "--is-ancestor", commit, "HEAD")
                 before = git(root, "show", f"{commit}^:{rel}")
@@ -569,9 +868,22 @@ def representation_provenance(
                 found.append(f"{where}: compaction chain cannot be read: {e}")
         row["compaction_commit"] = commit
         if exact:
+            if compressed:
+                provenance = (
+                    "compressed_envelope_reencoding_not_writer_bytes"
+                    if spec.get("kind") == "compressed_envelope_reencoding"
+                    else "compressed_envelope_after_write_not_writer_bytes"
+                )
+            elif spec.get("kind") == "writer_format_migration":
+                provenance = "writer_format_migration_not_prior_writer_bytes"
+            else:
+                provenance = "compacted_after_write_not_writer_bytes"
+            order = ordered_key(before_obj) == ordered_key(obj) if before else False
             row |= {
-                "byte_provenance": "compacted_after_write_not_writer_bytes",
-                "json_value_relation": "same_value_and_key_order_as_writer_preimage",
+                "byte_provenance": provenance,
+                "json_value_relation": "same_value_and_key_order_as_writer_preimage"
+                if order
+                else "same_value_as_writer_preimage_key_order_canonicalized",
                 "writer_preimage_sha256": sha256(before),
             }
         else:
@@ -591,7 +903,7 @@ def compressed_inventory(root: Path, rows: list[dict]) -> tuple[list[dict], list
         if not rel.endswith(".json"):
             continue
         data = (root / rel).read_bytes()
-        if COMPRESSED_SCHEMA.encode() not in data:
+        if not any(schema.encode() in data for schema in COMPRESSED_SCHEMAS):
             continue
         text = data.decode("utf-8", errors="replace")
         errors = compressed_findings(text, rel)
@@ -603,7 +915,10 @@ def compressed_inventory(root: Path, rows: list[dict]) -> tuple[list[dict], list
                 "payload_bytes": len(raw),
                 "payload_sha256": sha256(raw),
                 "bytes_not_spent": len(raw) - len(data),
-                "round_trip": dumps_compressed(json.loads(raw)).encode() == data,
+                "round_trip": dump_compressed_value(
+                    json.loads(raw), json.loads(text)["schema"]
+                ).encode()
+                == data,
             }
         inventory.append(item)
     return inventory, found
@@ -619,8 +934,9 @@ def audit(root: Path = ROOT, pending: list[str] | None = None) -> dict:
     objects, problems = metadata_objects(root)
     inventory, compressed_problems = compressed_inventory(root, visible)
     representations, representation_problems = representation_provenance(root)
+    rewrite_scan, rewrite_problems = post_policy_rewrites(root)
     deletion_problems, replaced = deletion_findings(root, objects)
-    problems += compressed_problems + representation_problems + deletion_problems
+    problems += compressed_problems + representation_problems + rewrite_problems + deletion_problems
     pend = pending_bytes(pending)
     return {
         "schema": "lacuna-evidence-growth-policy/1",
@@ -642,7 +958,9 @@ def audit(root: Path = ROOT, pending: list[str] | None = None) -> dict:
         "byte_budgets": byte_budgets(rows, frozen, limit),
         "compressed_json": inventory,
         "representation_policy_decision": "D292",
+        "representation_scan_decision": "D299",
         "representation_provenance": representations,
+        "post_policy_rewrites": rewrite_scan,
         "retention_objects": len(objects),
         "deleted_and_later_replaced": replaced,
         "cap_move_examples": [
@@ -665,6 +983,8 @@ def audit(root: Path = ROOT, pending: list[str] | None = None) -> dict:
             "a cap move removes nothing and is reported, never applied, by this script",
             "whitespace compaction after a run is representation, never original writer bytes",
             "a compacted record must match its registered writer-preimage/compaction chain exactly",
+            "a later byte rewrite preserving the JSON value is representation, not prior "
+            "writer bytes",
         ],
         "problems": sorted(problems),
     }
@@ -698,6 +1018,12 @@ def text(report: dict) -> str:
         lines.append("representation provenance:")
         for x in report["representation_provenance"]:
             lines.append(f"  {x['path']}: {x['byte_provenance']} ({x['compaction_decision']})")
+    scan = report["post_policy_rewrites"]
+    lines.append(
+        "post-policy representation rewrites: "
+        f"{len(scan.get('representation_only_rewrites', []))} in "
+        f"{scan.get('commits_scanned', 0)} commits"
+    )
     if report["deleted_and_later_replaced"]:
         lines.append(
             "deleted and later replaced, visible rather than tombstoned: "

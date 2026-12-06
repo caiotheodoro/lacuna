@@ -94,8 +94,17 @@ def test_the_package_does_not_read_the_record_on_file(copy, body):
             assert mine[key] == theirs[key], (name, key)
 
 
+def test_the_process_records_are_compressed_lossless_and_still_scanned(body):
+    stored = ex.text_of(body)
+    assert ex.load_text(stored) == body
+    assert len(stored) < len(ex.canonical_text(body))
+    scanned = ex._text_for_scan(ex.RECORD, ROOT)
+    assert "profile_one_share_execution.json" in scanned
+    assert ex.load_text((ROOT / ex.REHEARSAL).read_text(), ex.REHEARSAL)["choices"]
+
+
 def test_no_verdict_seconds_or_commit_of_the_profile_is_stored(body):
-    text = ex.text_of(body) + ex.page(body)
+    text = ex.canonical_text(body) + ex.page(body)
     on_file = json.loads((ROOT / dec.ON_FILE).read_text())
     assert str(on_file["commit"]) not in text
     for run in on_file["runs"].values():
@@ -283,7 +292,7 @@ def test_the_rehearsal_on_file_does_not_contradict_itself():
     path = ROOT / ex.REHEARSAL
     if not path.is_file():
         pytest.skip("no rehearsal is on file")
-    body = json.loads(path.read_text())
+    body = ex.load_text(path.read_text(), ex.REHEARSAL)
     assert ex.rehearsal_problems(body) == []
     assert body["measured"] and body["tests_run"]
     # negative results stay: the record is kept whether or not every check held
@@ -293,5 +302,5 @@ def test_the_rehearsal_on_file_does_not_contradict_itself():
     assert ex.rehearsal_problems(dict(body, commit="854f2f6"))
     assert ex.rehearsal_problems(dict(body, working_copy_differed_from_the_commit=True))
     # no figure of a timing is in it: the stand-ins are not measurements
-    text = path.read_text()
+    text = ex.canonical_text(body)
     assert "wall_s" not in text and "cpu_s" not in text

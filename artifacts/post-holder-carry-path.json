@@ -1,0 +1,99 @@
+{
+ "schema": "lacuna-post-holder-carry-path/1",
+ "decision": "D301",
+ "what": "The exact carry path of the noted runs owed at `head`, by scripts/post_holder_carry_path.py (docs/DECISIONS.md D301): the sequence rehearsal of D264 with both export hashes pinned, every open link of `post-holder-notes-status` covered by a carry or named outside the path, and the byte price of the records cumulative in the order given against the unchanged tree cap. `verdict` is `refused_cap_unchanged` while the cumulative cost does not fit: the carries are not made, and integration may execute them only after a compliant owner/cap path. It does not say a note is what the host held, and nothing was carried or sent.",
+ "head": "16700cc6db6419db35d25eb4bd89b4a85f353882",
+ "head_is_a_holder": true,
+ "rehearsal_ok": true,
+ "rehearsal_steps": 49,
+ "rehearsal_steps_failed": [],
+ "orders_walked": 2,
+ "orders_same_tree": true,
+ "carries": [
+  {
+   "run": 47578773086,
+   "note_commit": "7d72290a238b564e1912b1728df1d549c078b64a",
+   "release_commit": "a6e15d5cbc67a9acaa6aef4099887a35bcaf742b",
+   "file_sha256": "6a8bea8ac53e4a737f2c7356de910a487620711baeb938884185e0608bc9e93f",
+   "note_sha256": "b85f3156305e143a2d948c44476bf3bc8a85d86bf8f97032e18c2056e31788e8",
+   "hashes_given": {
+    "file": true,
+    "note": true
+   },
+   "alone_ok": true,
+   "record": {
+    "path": "artifacts/release/observations/a6e15d5cbc67a9acaa6aef4099887a35bcaf742b/47578773086.json",
+    "sha256": "b5aa5b02d78be2ee1ca75aab4b6f7151522165417dbb740a60e2bcd8971ca95b",
+    "bytes": 14700
+   },
+   "message": "release: the hosted run 47578773086 at 7d72290a238b, a holder of a6e15d5cbc67, recorded carried from an earlier holder, alone (D201)",
+   "cumulative_tree_bytes": 64034987,
+   "headroom_after_bytes": -34987,
+   "fits_cap_cumulatively": false
+  },
+  {
+   "run": 47605493069,
+   "note_commit": "16700cc6db6419db35d25eb4bd89b4a85f353882",
+   "release_commit": "53d9d1272003cf27fdcf4bf386584e0c03cab799",
+   "file_sha256": "47e299aa4cc256548c3ecd198d11e22a677ba6bdd93759468d6f562343fab61d",
+   "note_sha256": "620229fb20fa1c47cae2b130460a53cc53023fb7d828950a0b5fe9e0add5a90d",
+   "hashes_given": {
+    "file": true,
+    "note": true
+   },
+   "alone_ok": true,
+   "record": {
+    "path": "artifacts/release/observations/53d9d1272003cf27fdcf4bf386584e0c03cab799/47605493069.json",
+    "sha256": "dffce1fb96b58ea7492f0b8d42971e5061c215b2d195ae1439f1ff96a213367f",
+    "bytes": 14703
+   },
+   "message": "release: the hosted run 47605493069 at 16700cc6db64, a holder of 53d9d1272003, recorded carried from an earlier holder, alone (D201)",
+   "cumulative_tree_bytes": 64049690,
+   "headroom_after_bytes": -49690,
+   "fits_cap_cumulatively": false
+  }
+ ],
+ "byte_accounting": {
+  "visible_tree_bytes": 64020287,
+  "limit_bytes": 64000000,
+  "record_bytes_total": 29403,
+  "headroom_before_bytes": -20287,
+  "headroom_after_all_bytes": -49690,
+  "first_carry_that_does_not_fit": 47578773086
+ },
+ "open_links": [
+  {
+   "release_commit": "0ad8941e99b033e48c5bf5f1ab53b1b33e69457a",
+   "holder": "49154a910fd1d2f90df2525afd29495a06ed1295",
+   "state": "open-carriable",
+   "noted_run": null,
+   "due": true,
+   "how": "`post_holder_notes.py import FILE` then `post_holder_chain.py carry RUN` if the note was exported; else `post_holder_record.py record RUN --carried` while the host serves the run; if the host ran nothing at it (`post_holder_chain.py last-link` says), there is nothing to carry and it stays owed in every tree (D257)",
+   "covered_by_this_path": false,
+   "execution_time_step": "run `make post-holder-last-link` before executing: if the host ran anything at this link, this path is void and must be re-derived with that run among the carries; if it ran nothing, there is nothing to carry and the link stays owed in every tree (D257)"
+  },
+  {
+   "release_commit": "53d9d1272003cf27fdcf4bf386584e0c03cab799",
+   "holder": "16700cc6db6419db35d25eb4bd89b4a85f353882",
+   "state": "open-inherent",
+   "noted_run": null,
+   "due": false,
+   "how": "not yet: HEAD is on this chain. Read the run from the host (`last-link`) and keep it (`note RUN`)",
+   "covered_by_this_path": true
+  }
+ ],
+ "open_links_not_covered": [
+  {
+   "release_commit": "0ad8941e99b033e48c5bf5f1ab53b1b33e69457a",
+   "holder": "49154a910fd1d2f90df2525afd29495a06ed1295",
+   "state": "open-carriable",
+   "noted_run": null,
+   "due": true,
+   "how": "`post_holder_notes.py import FILE` then `post_holder_chain.py carry RUN` if the note was exported; else `post_holder_record.py record RUN --carried` while the host serves the run; if the host ran nothing at it (`post_holder_chain.py last-link` says), there is nothing to carry and it stays owed in every tree (D257)",
+   "covered_by_this_path": false,
+   "execution_time_step": "run `make post-holder-last-link` before executing: if the host ran anything at this link, this path is void and must be re-derived with that run among the carries; if it ran nothing, there is nothing to carry and the link stays owed in every tree (D257)"
+  }
+ ],
+ "verdict": "refused_cap_unchanged",
+ "owner_gate": "integration may execute these carries only after a compliant owner tree-cap/removal/expiry/external-substitution path through the tree-size owner execution rehearsal of D286 (scripts/tree_size_owner_execution.py) makes the bytes fit, and this path must then be re-derived at the integration HEAD"
+}

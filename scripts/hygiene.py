@@ -194,7 +194,7 @@ def artifact_findings(rel: str, data: bytes) -> list[str]:
         found.append(f"{rel}: has a carriage return (CRLF line ends differ by machine)")
     if not text.endswith("\n"):
         found.append(f"{rel}: does not end with a newline")
-    if not rel.endswith(".jsonl") and egp.COMPRESSED_SCHEMA in text:
+    if not rel.endswith(".jsonl") and any(x in text for x in egp.COMPRESSED_SCHEMAS):
         found += egp.compressed_findings(text, rel)
     docs = text.splitlines() if rel.endswith(".jsonl") else [text]
     dup = nonfinite = False

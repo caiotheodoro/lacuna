@@ -49,7 +49,7 @@ def _keys(node) -> set[str]:
 
 
 def test_the_committed_file_is_what_the_committed_inputs_give(built):
-    assert wi.OUT.read_text() == json.dumps(built, indent=1) + "\n"
+    assert wi.OUT.read_text() == json.dumps(built, separators=(",", ":")) + "\n"
     assert wi.DOC.read_text() == wi.render(built)
     for name, digest in built["inputs_sha256"].items():
         assert s6.sha256_file(ROOT / name) == digest, name
@@ -73,7 +73,7 @@ def test_it_answers_nothing_ranks_nothing_and_holds_no_set(doc):
     assert shown["cannot_stand_together"]
     assert list(shown["set"].values()) == ["a"] * len(s6.OWNER_DECISIONS)
     # The draft's own answers are untouched and the packet is still refused by the gate.
-    draft = json.loads(sr.OUT.read_text())
+    draft = sr.load_record()
     assert all(d["answer"] is None and d["decided_by"] is None for d in draft["decisions"])
     assert not s6.PREREG.exists() and not s6.REGISTERED.exists()
     assert not wi.DOC.name.startswith("PREREG-")

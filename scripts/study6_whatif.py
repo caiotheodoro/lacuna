@@ -126,7 +126,7 @@ def _layers() -> list:
 def _items() -> list[dict]:
     """The freeze checklist's items. Only what each waits for is read, so the checks of
     `pilot_only` are not run again for it."""
-    draft = json.loads(dm.DRAFT.read_text())
+    draft = sr.load_record()
     return dm.freeze_checklist(draft, {"run_here": []})["items"]
 
 
@@ -463,7 +463,7 @@ INPUTS = (
 
 
 def build() -> dict:
-    draft = json.loads(dm.DRAFT.read_text())
+    draft = sr.load_record()
     first = {od: sorted(dm.CONSEQUENCES[od])[0] for od in sorted(dm.OD, key=_num)}
     return {
         "note": NOTE,
@@ -777,7 +777,7 @@ def main() -> None:
         print(json.dumps(w, indent=1) if a.json else "\n".join(render_what_if(w)).rstrip("\n"))
         return
     doc = build()
-    text = json.dumps(doc, indent=1) + "\n"
+    text = json.dumps(doc, separators=(",", ":")) + "\n"
     page = render(doc)
     if a.check:
         stale = [

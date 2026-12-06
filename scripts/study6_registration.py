@@ -40,6 +40,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import evidence_growth_policy as egp  # noqa: E402
 import study5_lib as lib  # noqa: E402
 import study5_runs as s5  # noqa: E402
 import study6_design as sd  # noqa: E402
@@ -678,6 +679,10 @@ INPUTS = (
 )  # fmt: skip
 
 
+def load_record() -> dict:
+    return json.loads(egp.decode_compressed(OUT.read_text(), str(OUT)))
+
+
 def build() -> dict:
     assert tuple(d["id"] for d in DECISIONS) == s6.OWNER_DECISIONS
     return {
@@ -895,7 +900,7 @@ def main() -> None:
             print(b)
         sys.exit(1 if found else 0)
     doc = build()
-    text = json.dumps(doc, separators=(",", ":")) + "\n"
+    text = egp.dumps_compressed(doc)
     page = with_block(DOC.read_text(), render(doc))
     if a.check:
         stale = [str(f.relative_to(ROOT)) for f, want in ((OUT, text), (DOC, page))

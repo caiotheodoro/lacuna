@@ -569,6 +569,10 @@ NOT_SHIPPED = {
         )
         for name in FLOOR_CANARY
     },
+    "post-holder-carry-path.json": (
+        "the distilled rehearsal of the exact owner-compliant H1 carry path (D301), "
+        "a process artifact that carries nothing and is not a result; in the code repository"
+    ),
     "paper_versions.json": (
         "git blob ids of the paper's build sources at each paper tag (D134): a record about "
         "the release, not a result; in the code repository"

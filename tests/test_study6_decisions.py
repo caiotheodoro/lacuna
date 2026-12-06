@@ -32,11 +32,11 @@ def built() -> dict:
 
 @pytest.fixture(scope="module")
 def doc() -> dict:
-    return json.loads(dm.OUT.read_text())
+    return dm.egp.load_compressed_json(dm.OUT.read_text(), str(dm.OUT.relative_to(dm.ROOT)))
 
 
 def test_the_committed_matrix_is_what_the_committed_inputs_give(built):
-    assert dm.OUT.read_text() == json.dumps(built, separators=(",", ":")) + "\n"
+    assert dm.OUT.read_text() == dm.egp.dumps_compressed_ordered(built)
     assert dm.DOC.read_text() == dm.render(built)
     for name, digest in built["inputs_sha256"].items():
         assert s6.sha256_file(ROOT / name) == digest, name
@@ -71,7 +71,7 @@ def test_it_answers_nothing_and_recommends_nothing(doc):
 
 
 def test_every_option_of_the_draft_has_its_consequences_and_no_other(doc):
-    draft = json.loads(sr.OUT.read_text())
+    draft = sr.load_record()
     for d, mine in zip(draft["decisions"], doc["consequences"], strict=True):
         assert set(mine["options"]) == set(d["options"]), d["id"]
         for k, o in mine["options"].items():
@@ -150,7 +150,7 @@ def test_scenarios_are_the_plans_own_sessions_and_the_pools_own_price(doc):
     assert len(s["rows"]) == len(dm.OD3_PLANS) * len(dm.OD1_SIZES)
     drafted = {
         (tuple(sorted(r["runs_by_condition"].items())), r["sessions_a_run"]): r
-        for r in json.loads(sr.OUT.read_text())["plans"]["rows"]
+        for r in sr.load_record()["plans"]["rows"]
     }
     for r in s["rows"]:
         assert r["sessions"] == r["runs"] * r["sessions_a_run"]
@@ -210,7 +210,7 @@ def test_the_unbounded_clause_and_the_failure_readings_are_study5s_rule(doc):
         assert most / n < lib.UNBOUNDED_MAX <= (most + 1) / n
     seen = doc["tradeoffs"]["unbounded"]["study5_seen"]["s1"]
     assert seen["runs"] == len(sr.analysed("s1"))
-    drafted = {r["runs"]: r for r in json.loads(sr.OUT.read_text())["readings"]["by_runs"]}
+    drafted = {r["runs"]: r for r in sr.load_record()["readings"]["by_runs"]}
     for r in doc["tradeoffs"]["failure"]["rows"]:
         n = r["runs"]
         assert lib.wilson(r["missed_at_or_below"], n)[1] < lib.COVERAGE_FLOOR
@@ -232,7 +232,7 @@ def test_r2_overlap_reads_the_schedules_under_r2s_seeds(doc):
             now = (r["no_overlap"], r["overlap_under_s1s_shortest_outage"])
             assert now[0] >= last[0] and now[1] >= last[1]  # the seeds are nested
             last = now
-    draft = json.loads(sr.OUT.read_text())
+    draft = sr.load_record()
     od4 = next(d for d in draft["decisions"] if d["id"].startswith("OD4-"))
     assert "`relays` schedule" in od4["options"]["a"]
     assert r2["by_option_of_OD4"]["a"]["schedule_read"] == "relays"
@@ -260,7 +260,7 @@ def test_the_checklist_reads_the_tree_and_does_not_open(doc):
 
 
 def test_a_filled_answer_moves_its_item_and_nothing_else(doc):
-    draft = json.loads(sr.OUT.read_text())
+    draft = sr.load_record()
     draft["decisions"][1] |= {"answer": "x", "decided_by": "owner", "decision_entry": "D999"}
     fc = dm.freeze_checklist(draft, doc["pilot_only"])
     moved = [

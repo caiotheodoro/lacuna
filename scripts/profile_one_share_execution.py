@@ -68,6 +68,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import dataset_records_freshness as fresh  # noqa: E402
 import dataset_tests_profile as profile  # noqa: E402
+import evidence_growth_policy as egp  # noqa: E402
 import profile_one_share_decision as dec  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -268,6 +269,20 @@ def _kind_of_left(rel: str) -> str:
     return "by-hand"
 
 
+def _text_for_scan(rel: str, root: Path) -> str | None:
+    """A file's searchable text; the exact payload of a compressed JSON envelope."""
+    try:
+        text = (root / rel).read_text()
+    except (UnicodeDecodeError, OSError):
+        return None
+    if egp.COMPRESSED_SCHEMA not in text:
+        return text
+    try:
+        return egp.decode_compressed(text, rel).decode()
+    except (egp.PolicyError, UnicodeDecodeError):
+        return text
+
+
 def left_naming(root: Path = ROOT, plan: dict | None = None, lines: bool = False):
     """Every file that names something the removal took out, after its mechanical stage,
     with what each is. With `lines`, the lines too (for `--plan`; never stored: a line
@@ -284,9 +299,8 @@ def left_naming(root: Path = ROOT, plan: dict | None = None, lines: bool = False
         if rel in plan["edited"]:
             text = plan["edited"][rel]
         else:
-            try:
-                text = (root / rel).read_text()
-            except (UnicodeDecodeError, OSError):
+            text = _text_for_scan(rel, root)
+            if text is None:
                 continue
         hits = [
             (n, line.strip())
@@ -640,12 +654,23 @@ def package(root: Path = ROOT) -> dict:
     }
 
 
+def canonical_text(body: dict) -> str:
+    """The package or rehearsal payload independent of its storage representation."""
+    return egp.canonical(body)
+
+
 def text_of(body: dict) -> str:
-    return json.dumps(body, separators=(",", ":"), sort_keys=True) + "\n"
+    # Generated process metadata, not a run record: keep the exact canonical payload in
+    # the self-describing lossless envelope rather than spending whitespace bytes.
+    return egp.dumps_compressed(body)
+
+
+def load_text(text: str, where: str = RECORD) -> dict:
+    return egp.load_compressed_json(text, where)
 
 
 def digest(body: dict) -> str:
-    return hashlib.sha256(text_of(body).encode()).hexdigest()
+    return hashlib.sha256(canonical_text(body).encode()).hexdigest()
 
 
 # --------------------------------------------------------------------------------- the page
@@ -1330,7 +1355,7 @@ def rehearsal_status(root: Path = ROOT) -> tuple[int, list[str]]:
     path = root / REHEARSAL
     if not path.is_file():
         return 1, [f"one-share: no rehearsal is on file ({REHEARSAL})"]
-    body = json.loads(path.read_text())
+    body = load_text(path.read_text(), REHEARSAL)
     problems = rehearsal_problems(body)
     if problems:
         return 1, [f"one-share: the rehearsal on file contradicts itself: {p}" for p in problems]
@@ -1397,7 +1422,7 @@ def main(argv: list[str] | None = None) -> int:
                 )
             )
         else:
-            (ROOT / REHEARSAL).write_text(json.dumps(body, indent=1) + "\n")
+            (ROOT / REHEARSAL).write_text(text_of(body))
             print(f"one-share: wrote {REHEARSAL}; commit it after the commit it names")
         return 0 if body["every_check_held"] else 1
     body = package()

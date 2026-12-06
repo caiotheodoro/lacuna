@@ -212,6 +212,15 @@ def input_hashes() -> dict[str, str]:
     return {rel: hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() for rel in INPUTS}
 
 
+def record_json(body: dict) -> str:
+    """The record's byte representation: the same JSON value, without decorative blanks.
+
+    The measurement is the object, never its whitespace. Compact writer bytes are what
+    the tree-size renewal path prices; a post-write compaction is no longer needed.
+    """
+    return json.dumps(body, separators=(",", ":")) + "\n"
+
+
 def moved_inputs(body: dict) -> list[str]:
     """The inputs whose bytes are not the ones the record was made with."""
     now, then = input_hashes(), body.get("inputs") or {}
@@ -624,7 +633,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 1
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(body, indent=1) + "\n")
+    args.out.write_text(record_json(body))
     print(f"wrote {args.out}")
     if args.memo_only:
         return 0 if memo["ok"] else 1

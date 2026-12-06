@@ -1,10 +1,11 @@
-"""The scratch preparation of the exact out-of-tree repro-fresh run (D285)."""
+"""Scratch preparation of the exact out-of-tree repro-fresh run (D285); continued in D295."""
 
 # ruff: noqa: F811
 from __future__ import annotations
 
 import json
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -17,6 +18,14 @@ import evidence_out_of_tree as oot  # noqa: E402
 from test_evidence_completeness import order, repo  # noqa: E402, F401
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="no git on this machine")
+
+
+def _run_shell(outside: Path) -> subprocess.CompletedProcess:
+    return subprocess.run(["sh", str(outside / "commands.sh")], capture_output=True, text=True)
+
+
+def _journal(outside: Path) -> list[dict]:
+    return [json.loads(x) for x in (outside / "journal.jsonl").read_text().splitlines()]
 
 
 def test_prepare_writes_exact_commands_layout_budget_and_no_heavy_artifact(order, tmp_path):
@@ -38,9 +47,21 @@ def test_prepare_writes_exact_commands_layout_budget_and_no_heavy_artifact(order
     assert sorted(p.name for p in (outside / "logs").iterdir()) == []
     written = json.loads((outside / "preflight.json").read_text())
     assert written["commands"] == r["commands"] and written["budget"] == r["budget"]
+    assert r["commands"]["execute"] == ["sh", str(outside / "commands.sh")]
+    assert r["layout"]["journal"] == str(outside / "journal.jsonl")
+    pkg = r["integration_package"]
+    assert pkg["entrypoint"] == str(outside / "commands.sh")
+    assert pkg["journal"]["schema"] == oot.EXACT_JOURNAL_SCHEMA
+    assert "non-empty clones or logs without a partial report" in pkg["refusal_conditions"]
+    assert "journal.jsonl" in r["artifact_policy"]["always_keep"]
     shell = (outside / "commands.sh").read_text()
+    subprocess.run(["sh", "-n", str(outside / "commands.sh")], check=True)
     assert "resume=--resume" in shell and "git status --porcelain" in shell
     assert "receipt.json exists before the run" in shell
+    assert oot.EXACT_JOURNAL_SCHEMA in shell and 'jline "$name.exited"' in shell
+    assert "phase repro " in shell and "phase receipt " in shell and "phase verify " in shell
+    assert "trap 'jline shell.interrupted 130; exit 130' INT" in shell
+    assert "jline refusal.report-exists 2" in shell and "jline package.verified null" in shell
     b = r["budget"]
     assert b["lanes"] == 4
     assert (
@@ -49,9 +70,38 @@ def test_prepare_writes_exact_commands_layout_budget_and_no_heavy_artifact(order
         * (b["committed_tree_bytes_per_clone"] + b["git_object_payload_reserve_bytes_per_clone"])
         + b["small_artifact_reserve_bytes"]
     )
-    assert b["small_artifact_files_budgeted"] == 20
+    assert b["small_artifact_files_budgeted"] == 22
     assert r["artifact_policy"]["in_the_git_tree"].startswith("nothing")
     assert "--resume" in r["exit_handling"]["3"]
+
+
+def test_shell_refusal_is_journaled_before_heavy_work(order, tmp_path):
+    outside = tmp_path / "exact"
+    r = oot.prepare_exact(order["repo"], order["H2"], outside, env_bytes=0)
+    assert r["refusals"] == []
+    (outside / "report.json").write_text("{}\n")
+    done = _run_shell(outside)
+    assert done.returncode == 2 and "report.json exists" in done.stderr
+    rows = _journal(outside)
+    assert [x["event"] for x in rows] == ["shell.started", "refusal.report-exists"]
+    assert [x["exit"] for x in rows] == [None, 2]
+    assert {x["schema"] for x in rows} == {oot.EXACT_JOURNAL_SCHEMA}
+    assert {x["commit"] for x in rows} == {order["H2"]}
+    assert not (outside / "receipt.json").exists()
+    assert sorted(p.name for p in (outside / "clones").iterdir()) == []
+
+
+def test_shell_refuses_after_the_prepared_holder_is_no_longer_head(order, tmp_path):
+    outside = tmp_path / "exact"
+    assert oot.prepare_exact(order["repo"], order["H2"], outside, env_bytes=0)["refusals"] == []
+    (order["repo"] / "moved").write_text("x\n")
+    subprocess.run(["git", "-C", str(order["repo"]), "add", "moved"], check=True)
+    subprocess.run(["git", "-C", str(order["repo"]), "commit", "-q", "-m", "moved"], check=True)
+    done = _run_shell(outside)
+    assert done.returncode == 2 and "HEAD moved" in done.stderr
+    rows = _journal(outside)
+    assert [x["event"] for x in rows] == ["shell.started", "refusal.not-current-holder"]
+    assert sorted(p.name for p in (outside / "clones").iterdir()) == []
 
 
 def test_prepare_refuses_a_layout_inside_the_clone(order):

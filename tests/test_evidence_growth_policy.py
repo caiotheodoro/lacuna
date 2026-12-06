@@ -54,12 +54,18 @@ def test_a_synthetic_envelope_round_trips_exactly():
 def test_the_dataset_profile_compaction_is_explicit_and_not_writer_bytes():
     rows, found = egp.representation_provenance(ROOT)
     assert found == []
-    (row,) = rows
-    assert row["path"] == "artifacts/dataset_tests/profile.json"
+    bypath = {row["path"]: row for row in rows}
+    row = bypath["artifacts/dataset_tests/profile.json"]
     assert row["writer_bytes"] is False
     assert row["byte_provenance"] == "compacted_after_write_not_writer_bytes"
     assert row["json_value_relation"] == "same_value_and_key_order_as_writer_preimage"
     assert row["writer_preimage_sha256"] != row["sha256"]
+    moved = bypath["tests/fixtures/repro/profile_one_share_execution.json"]
+    assert moved["byte_provenance"] == "original_writer_bytes"
+    assert moved["compaction_decision"] == "D290"
+    packed = bypath["tests/fixtures/repro/availability_owner_rehearsal.json"]
+    assert packed["byte_provenance"] == "compressed_envelope_after_write_not_writer_bytes"
+    assert packed["json_value_relation"] == "same_value_and_key_order_as_writer_preimage"
 
 
 @pytest.mark.parametrize(
@@ -103,15 +109,15 @@ def test_noncanonical_outer_json_duplicate_keys_and_bad_base64_are_refused():
 
 
 def repacked(obj: dict, mutate) -> str:
-    packed = bytearray(base64.b64decode(obj["payload"]))
+    packed = bytearray(base64.b85decode(obj["payload"]))
     mutate(packed)
-    payload = base64.b64encode(bytes(packed)).decode()
+    payload = base64.b85encode(bytes(packed)).decode()
     return mutate_envelope(
         obj, payload=payload, packed_sha256=hashlib.sha256(bytes(packed)).hexdigest()
     )
 
 
-def test_corrupt_truncated_and_trailing_zlib_bytes_are_refused_even_with_updated_hashes():
+def test_corrupt_truncated_and_trailing_lzma_bytes_are_refused_even_with_updated_hashes():
     _, _, text = valid_parts()
     obj = json.loads(text)
     assert egp.compressed_findings(repacked(obj, lambda p: p.__setitem__(1, p[1] ^ 1)), "x")
@@ -211,6 +217,61 @@ def test_compaction_is_representation_and_changed_or_spaced_bytes_are_not_writer
     commit_file(toy, rel, egp.writer_indent1_bytes(obj).decode(), "writer bytes again")
     rows, found = egp.representation_provenance(toy, specs)
     assert found == [] and rows[0]["byte_provenance"] == "original_writer_bytes"
+
+
+def test_post_policy_scan_separates_bytes_from_semantics_and_flags_new_compaction(toy, monkeypatch):
+    rel, obj, specs = compacted_toy(toy)
+    since = _git(toy, "rev-parse", specs[rel]["commit"] + "^")
+    scan, found = egp.post_policy_rewrites(toy, since)
+    assert len(scan["representation_only_rewrites"]) == 1
+    row = scan["representation_only_rewrites"][0]
+    assert row["path"] == rel
+    assert row["semantic_relation"] == "same_json_value"
+    assert row["byte_relation"] == "payload_bytes_changed"
+    assert row["key_order_preserved"] is True
+    assert (row["before_serialization"], row["after_serialization"]) == ("indent1", "compact")
+    assert row["registered_post_write_compaction"] is False
+    assert any("not a registered post-write compaction" in x for x in found)
+    monkeypatch.setattr(egp, "POST_WRITE_COMPACTIONS", specs)
+    scan, found = egp.post_policy_rewrites(toy, since)
+    assert found == []
+    assert scan["representation_only_rewrites"][0]["registered_post_write_compaction"] is True
+    changed = egp.compact_json_bytes(obj | {"c": 3}).decode()
+    commit_file(toy, rel, changed, "a real value change")
+    scan, found = egp.post_policy_rewrites(toy, since)
+    assert len(scan["representation_only_rewrites"]) == 1
+
+
+def test_post_policy_scan_compares_compressed_payloads_without_rewriting_them(toy):
+    rel, obj = "artifacts/run.json", {"b": [1, 2], "a": "x"}
+    first = commit_file(toy, rel, egp.writer_indent1_bytes(obj).decode(), "writer bytes")
+    commit = commit_file(toy, rel, egp.dumps_compressed(obj), "compress the record")
+    stored = (toy / rel).read_bytes()
+    scan, found = egp.post_policy_rewrites(toy, first)
+    assert (toy / rel).read_bytes() == stored
+    (row,) = scan["representation_only_rewrites"]
+    assert row["commit"] == commit
+    assert (row["before_encoding"], row["after_encoding"]) == (
+        "plain-json",
+        "compressed-envelope",
+    )
+    assert row["semantic_relation"] == "same_json_value"
+    assert row["byte_relation"] == "payload_bytes_changed"
+    assert row["registered_post_write_compaction"] is False
+    assert any("not a registered post-write compaction" in x for x in found)
+
+
+def test_post_policy_scan_sees_an_uncommitted_compaction_before_it_is_committed(toy):
+    rel, obj = "artifacts/run.json", {"b": [1, 2], "a": "x"}
+    first = commit_file(toy, rel, egp.writer_indent1_bytes(obj).decode(), "writer bytes")
+    (toy / rel).write_text(egp.compact_json_bytes(obj).decode())
+    scan, found = egp.post_policy_rewrites(toy, first)
+    assert scan["representation_only_rewrites"] == []
+    (row,) = scan["worktree_representation_only_rewrites"]
+    assert row["commit"] == "working-tree"
+    assert row["semantic_relation"] == "same_json_value"
+    assert row["byte_relation"] == "payload_bytes_changed"
+    assert any("working tree" in x for x in found)
 
 
 def deleted_toy(toy: Path) -> tuple[str, bytes, str]:
@@ -374,6 +435,9 @@ def test_the_tree_audit_accounts_for_every_byte_and_makes_no_choice():
     compressed = {x["path"]: x for x in report["compressed_json"]}
     assert compressed[OWNER_RECORD]["round_trip"] is True
     assert compressed[OWNER_RECORD]["payload_bytes"] > compressed[OWNER_RECORD]["stored_bytes"]
+    scan = report["post_policy_rewrites"]
+    assert scan["status"] == "scanned"
+    assert all(x["registered_post_write_compaction"] for x in scan["representation_only_rewrites"])
 
 
 def test_visible_bytes_price_untracked_growth_before_it_is_staged(toy):

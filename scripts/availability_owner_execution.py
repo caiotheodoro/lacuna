@@ -57,6 +57,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import availability_owner_decision as aod  # noqa: E402
+import evidence_growth_policy as egp  # noqa: E402
 import paper_versions  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -728,7 +729,7 @@ def rehearsal_state(rec: dict, root: Path = ROOT) -> tuple[dict | None, str]:
     path = root / REHEARSAL
     if not path.exists():
         return None, "none"
-    seen = json.loads(path.read_text())
+    seen = egp.load_compressed_json(path.read_text(), str(path))
     same = all(
         seen["plans"].get(name, {}).get("patch_sha256") == p["patch_sha256"]
         for name, p in rec["plans"].items()
