@@ -391,6 +391,15 @@ def scan_keys_and_sidecars(root: Path, files: list[str]) -> list[str]:
         data = path.read_bytes()
         found += sidecar_findings(rel, data[:4])
         found += key_findings(data.decode("utf-8", errors="replace"), rel)
+        if any(x.encode() in data for x in egp.COMPRESSED_SCHEMAS):
+            try:
+                payload = egp.decode_compressed(data.decode("utf-8", errors="replace"), rel)
+            except (egp.PolicyError, UnicodeDecodeError):
+                pass  # artifact form reports the bad envelope; no partial payload is trusted
+            else:
+                found += key_findings(
+                    payload.decode("utf-8", errors="replace"), rel + " compressed payload"
+                )
     return found
 
 

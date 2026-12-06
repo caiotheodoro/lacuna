@@ -27,8 +27,9 @@ those says (docs/DECISIONS.md D301):
 - **byte accounting is cumulative.** The rehearsal of one carry prices its record
   against the checkout as it is; two carries owed at once cost the sum of both records,
   and the second does not fit because the first fits. Here each record in the order
-  given is priced against the tree with the records before it already in it: visible
-  bytes, the cap, the headroom after each carry, and the first carry that does not fit.
+  given is priced against the exact tracked tree of HEAD with the records before it
+  already in it: the cap, the headroom after each carry, and the first carry that does
+  not fit. Visible working-copy bytes are diagnostic and never the clean-commit base.
 - **the verdict is a refusal while the cap is unchanged.** If the cumulative cost does
   not fit, the verdict is `refused_cap_unchanged`: integration may execute the carries
   only after a compliant owner tree-cap/removal/expiry/external-substitution path
@@ -46,6 +47,9 @@ derived, not decided.
 from __future__ import annotations
 
 import argparse
+import copy
+import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -53,13 +57,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import ci_runs as ci  # noqa: E402
+import evidence_growth_policy as egp  # noqa: E402
 import hygiene  # noqa: E402
 import post_holder_carry_sequence as cs  # noqa: E402
 import post_holder_notes as pn  # noqa: E402
 import release_holder as rh  # noqa: E402
 
 DECISION = "D301"
-SCHEMA = "lacuna-post-holder-carry-path/1"
+SCHEMA = "lacuna-post-holder-carry-path/2"
 OWNER_GATE = (
     "integration may execute these carries only after a compliant owner "
     "tree-cap/removal/expiry/external-substitution path through the "
@@ -72,7 +77,9 @@ WHAT = (
     "scripts/post_holder_carry_path.py (docs/DECISIONS.md D301): the sequence rehearsal "
     "of D264 with both export hashes pinned, every open link of `post-holder-notes-status` "
     "covered by a carry or named outside the path, and the byte price of the records "
-    "cumulative in the order given against the unchanged tree cap. `verdict` is "
+    "cumulative in the order given from the exact tracked bytes of `head` against the "
+    "unchanged tree cap; visible working-copy bytes are reported only as a diagnostic. "
+    "`verdict` is "
     "`refused_cap_unchanged` while the cumulative cost does not fit: the carries are not "
     "made, and integration may execute them only after a compliant owner/cap path. It "
     "does not say a note is what the host held, and nothing was carried or sent."
@@ -83,12 +90,75 @@ class PathError(Exception):
     pass
 
 
+def tracked_tree_bytes(repo: Path, ref: str) -> int:
+    """Bytes of blobs tracked at `ref`, read from git rather than the working copy."""
+    out = subprocess.check_output(
+        ["git", "ls-tree", "-r", "--long", ref], cwd=repo, text=True, stderr=subprocess.DEVNULL
+    )
+    total = 0
+    for line in out.splitlines():
+        meta = line.split("\t", 1)[0].split()
+        if len(meta) >= 4 and meta[3].isdigit():
+            total += int(meta[3])
+    return total
+
+
+def reprice(path: dict, base: int, visible: int) -> dict:
+    """The same carry rows priced from exact tracked bytes, with visible bytes diagnostic."""
+    out = copy.deepcopy(path)
+    limit = hygiene.MAX_TREE_BYTES
+    running, first_blocked = base, None
+    for row in out["carries"]:
+        running += row["record"]["bytes"]
+        fits = running <= limit
+        if not fits and first_blocked is None:
+            first_blocked = row["run"]
+        row["cumulative_tree_bytes"] = running
+        row["headroom_after_bytes"] = limit - running
+        row["fits_cap_cumulatively"] = fits
+    total = sum(r["record"]["bytes"] for r in out["carries"])
+    out["schema"] = SCHEMA
+    out["corrected_by_decision"] = "D303"
+    out["what"] = WHAT
+    out["byte_accounting"] = {
+        "basis": "head_tracked_tree_bytes",
+        "head_tracked_tree_bytes": base,
+        "visible_tree_bytes_at_build": visible,
+        "visible_minus_head_tracked_bytes": visible - base,
+        "limit_bytes": limit,
+        "record_bytes_total": total,
+        "headroom_before_bytes": limit - base,
+        "headroom_after_all_bytes": limit - running,
+        "first_carry_that_does_not_fit": first_blocked,
+    }
+    if not out["rehearsal_ok"]:
+        out["verdict"] = "rehearsal_failed"
+    elif not out["carries"] or not all(r["fits_cap_cumulatively"] for r in out["carries"]):
+        out["verdict"] = "refused_cap_unchanged"
+    else:
+        out["verdict"] = "within_cap"
+    return out
+
+
+def load_artifact(text: str) -> dict:
+    """A path artifact, whether a compressed envelope or the older plain JSON form."""
+    if any(x in text for x in egp.COMPRESSED_SCHEMAS):
+        return egp.load_compressed_json(text, "post-holder carry path")
+    return json.loads(text)
+
+
+def artifact_text(path: dict) -> str:
+    """The writer's lossless ordered compressed representation of a distilled path."""
+    return egp.dumps_compressed_ordered(path)
+
+
 def build(repo: Path, asked: list[dict]) -> dict:
     """The rehearsal, the open links and the cumulative byte price, in one object."""
     report = cs.rehearse(repo, asked)
+    base = tracked_tree_bytes(repo, report["head"])
     visible = hygiene.visible_tree_bytes(repo)
     limit = hygiene.MAX_TREE_BYTES
-    rows, running, first_blocked = [], visible, None
+    rows, running, first_blocked = [], base, None
     for c in report["carries"]:
         rec = c["record"] or {"bytes": 0, "path": None, "sha256": None}
         running += rec["bytes"]
@@ -139,6 +209,7 @@ def build(repo: Path, asked: list[dict]) -> dict:
     return {
         "schema": SCHEMA,
         "decision": DECISION,
+        "corrected_by_decision": "D303",
         "what": WHAT,
         "head": report["head"],
         "head_is_a_holder": report["head_is_a_holder"],
@@ -149,10 +220,13 @@ def build(repo: Path, asked: list[dict]) -> dict:
         "orders_same_tree": len({o["tree"] for o in report["orders"]}) <= 1,
         "carries": rows,
         "byte_accounting": {
-            "visible_tree_bytes": visible,
+            "basis": "head_tracked_tree_bytes",
+            "head_tracked_tree_bytes": base,
+            "visible_tree_bytes_at_build": visible,
+            "visible_minus_head_tracked_bytes": visible - base,
             "limit_bytes": limit,
             "record_bytes_total": sum(r["record"]["bytes"] for r in rows),
-            "headroom_before_bytes": limit - visible,
+            "headroom_before_bytes": limit - base,
             "headroom_after_all_bytes": limit - running,
             "first_carry_that_does_not_fit": first_blocked,
         },
@@ -203,7 +277,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     out = distill(path)
     if a.out is not None:
-        a.out.write_text(ci.dump(out))
+        a.out.write_text(artifact_text(out))
     if a.json:
         print(ci.dump(out), end="")
     else:
@@ -211,7 +285,7 @@ def main(argv: list[str] | None = None) -> int:
         print(
             f"carry path at HEAD {out['head'][:12]}: {len(out['carries'])} carries, "
             f"rehearsal {'ok' if out['rehearsal_ok'] else 'FAILED'}; "
-            f"tree {acc['visible_tree_bytes']} + {acc['record_bytes_total']} of records "
+            f"tree {acc['head_tracked_tree_bytes']} + {acc['record_bytes_total']} of records "
             f"against cap {acc['limit_bytes']}: headroom after all "
             f"{acc['headroom_after_all_bytes']}"
         )

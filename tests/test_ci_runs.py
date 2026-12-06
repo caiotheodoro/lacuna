@@ -99,7 +99,8 @@ def test_the_older_file_agrees_with_the_records_of_its_runs(records):
 
 def test_no_record_holds_a_key_or_a_machine_name(records):
     for path in sorted(cr.RECORDS.glob("*.json")):
-        text = path.read_text()
+        raw = path.read_text()
+        text = json.dumps(cr.load_record_text(raw, str(path)), sort_keys=True)
         for word in ("Bearer", "ghp_", "github_pat_", "runner_name", "/home/"):
             assert word not in text, (path.name, word)
 

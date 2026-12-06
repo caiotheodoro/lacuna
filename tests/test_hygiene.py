@@ -26,6 +26,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import evidence_growth_policy as egp  # noqa: E402
 import hygiene  # noqa: E402
 
 needs_git_and_make = pytest.mark.skipif(
@@ -211,6 +212,16 @@ def test_a_home_path_is_a_finding_except_the_known_count_in_the_sealed_file():
     assert hygiene.key_findings(f"{path}\n" * known, sealed) == []
     assert hygiene.key_findings(f"{path}\n" * (known + 1), sealed)
     assert hygiene.key_findings("", sealed), "a stale allowance is a finding too"
+
+
+def test_a_compressed_payload_cannot_hide_a_key_from_the_hygiene_scan(repo):
+    packed = egp.dumps_compressed({"note": PLANTED["GitHub token"]})
+    (repo / "packed.json").write_text(packed)
+    found = hygiene.scan_keys_and_sidecars(
+        repo, hygiene.git_files(repo, "-co", "--exclude-standard")
+    )
+    assert any("packed.json compressed payload" in x and "GitHub token" in x for x in found)
+    assert PLANTED["GitHub token"] not in "\n".join(found)
 
 
 def test_the_command_scans_a_folder_that_is_not_a_checkout(tmp_path, capsys):

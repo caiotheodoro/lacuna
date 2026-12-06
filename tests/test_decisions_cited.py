@@ -124,7 +124,7 @@ def test_reference_repair_never_writes_immutable_paths():
         "artifacts/robustness/x",
     ):
         assert dra.repair_text(path, text, final) == (text, 0)
-    encoded = '{"schema":"' + dra.ENCODED + '"} red-holder ' + old
+    encoded = '{"schema":"' + dra.ENCODED[0] + '"} red-holder ' + old
     assert dra.repair_text("x.json", encoded, final) == (encoded, 0)
 
 

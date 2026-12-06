@@ -193,8 +193,11 @@ def _object(text: str, where: str) -> dict:
         repeated.extend(k for k in set(keys) if keys.count(k) > 1)
         return dict(items)
 
+    def constant(value):
+        raise ValueError(f"nonstandard JSON number {value}")
+
     try:
-        obj = json.loads(text, object_pairs_hook=pairs)
+        obj = json.loads(text, object_pairs_hook=pairs, parse_constant=constant)
     except ValueError as e:
         raise PolicyError(f"{where}: does not parse as JSON ({e})") from e
     if repeated:

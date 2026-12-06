@@ -145,9 +145,22 @@ def test_payload_must_be_canonical_json_and_the_reader_ceiling_binds(monkeypatch
     assert any(
         "UTF-8 JSON" in x or "does not parse" in x for x in egp.compressed_findings(not_json, "x")
     )
+    for bad in (b'{"x": NaN}\n', b'{"x": Infinity}\n'):
+        packed = egp.canonical(egp.compressed_envelope(bad))
+        assert any("nonstandard JSON" in x for x in egp.compressed_findings(packed, "x"))
     _, _, valid = valid_parts()
     monkeypatch.setattr(egp, "MAX_COMPRESSED_PAYLOAD_BYTES", 1)
     assert any("reader ceiling" in x for x in egp.compressed_findings(valid, "x"))
+
+
+def test_ordered_and_canonical_envelopes_speak_of_key_order_exactly():
+    obj = {"b": 1, "a": {"d": 2, "c": 3}}
+    ordered = egp.dumps_compressed_ordered(obj)
+    assert egp.decode_compressed(ordered) == egp.ordered_json_bytes(obj)
+    assert json.loads(egp.decode_compressed(ordered)) == obj
+    plain = egp.dumps_compressed(obj)
+    assert egp.decode_compressed(plain) == egp.canonical(obj).encode()
+    assert egp.decode_compressed(plain) != egp.ordered_json_bytes(obj)
 
 
 def _git(cwd: Path, *args: str) -> str:
