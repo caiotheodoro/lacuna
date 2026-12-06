@@ -506,12 +506,13 @@ def test_the_tree_check_scans_what_it_says_it_scans():
     assert hygiene.main([]) == 0
 
 
-def test_the_tree_size_owner_package_is_neutral_and_exact():
+def test_the_tree_size_owner_package_is_neutral_and_exact(tmp_path):
+    import evidence_growth_policy as egp
     import tree_size_owner_execution as ts
 
     ev = json.loads((ROOT / ts.EVIDENCE).read_text())
     w = ev["wave15_final"]
-    assert ev["chosen"] is None
+    assert ev["chosen"] is None and ev["schema"] == "lacuna-tree-size-owner-evidence/2"
     assert w["headroom_bytes"] == w["limit_bytes"] - w["tree_bytes"]
     assert len(ev["rejected_lanes"]) == 5
     assert all(x["positive_bytes"] >= x["net_bytes"] for x in ev["rejected_lanes"])
@@ -520,14 +521,61 @@ def test_the_tree_size_owner_package_is_neutral_and_exact():
     tree, growth = plan["tree"], plan["growth"]
     assert plan["chosen"] is None
     assert tree["headroom_bytes"] == tree["limit_bytes"] - tree["bytes"]
-    assert growth["total_bytes"] == growth["foretold_carry_bytes"] + growth["pending_bytes"]
+    assert tree["smallest_observation_record_bytes"] == min(
+        x["bytes"] for x in ts.observation_rows(ts.rows(ROOT))
+    )
+    by_run = {x["run"]: x for x in growth["carries"]}
+    assert {x["status"] for x in by_run.values()} <= {"already_in_tree", "not_in_tree"}
+    assert sum(x["incremental_bytes"] for x in by_run.values()) == growth["carry_incremental_bytes"]
+    assert growth["carry_evidence_bytes"] == (
+        growth["carry_bytes_already_in_tree"] + growth["carry_incremental_bytes"]
+    )
+    assert growth["total_bytes"] == growth["carry_incremental_bytes"] + growth["pending_bytes"]
     assert growth["headroom_after_it_bytes"] == tree["headroom_bytes"] - growth["total_bytes"]
+    for run in (47295978453, 47307839180, 47538098724):
+        row = by_run[run]
+        data = (ROOT / row["path"]).read_bytes()
+        assert row["status"] == "already_in_tree"
+        assert len(data) == row["bytes"] and ts.sha256(data) == row["sha256"]
+        assert row["incremental_bytes"] == 0
+    assert by_run[47578773086]["status"] == "not_in_tree"
+    assert by_run[47578773086]["incremental_bytes"] == by_run[47578773086]["bytes"]
     for c in plan["candidates"]:
         assert not c["frozen_intersection"]
-        assert c["new_headroom_bytes"] == tree["limit_bytes"] - (tree["bytes"] - c["bytes"])
-        assert c["headroom_after_growth_bytes"] == c["new_headroom_bytes"] - growth["total_bytes"]
+        acts = c["actions"]
+        assert set(acts) == {
+            "remove_with_tombstones",
+            "external_substitution",
+            "external_substitution_with_expiry",
+        }
+        costs = [a["metadata_bytes_added"] for a in acts.values()]
+        assert costs[0] < costs[1] < costs[2]
+        for a in acts.values():
+            assert a["net_bytes_freed"] == a["payload_bytes_removed"] - a["metadata_bytes_added"]
+            assert a["headroom_after_apply_bytes"] == tree["headroom_bytes"] + a["net_bytes_freed"]
+            assert a["headroom_after_growth_bytes"] == (
+                a["headroom_after_apply_bytes"] - growth["total_bytes"]
+            )
     assert all(x["files_removed"] == x["content_bytes_removed"] == 0 for x in plan["limit_options"])
-    assert ts.self_test() == ["limit edit is exact", "an owner-unread entry is refused"]
-    assert ts.rollback_command(ts.ROOT, "floor-report") == (
-        "git restore --source=HEAD --staged --worktree -- artifacts/floor/report.json"
+    assert ts.self_test() == [
+        "limit edit is exact",
+        "an owner-unread entry is refused",
+        "expiry and external metadata costs are positive and ordered",
+    ]
+    rollback = ts.rollback_command(ts.ROOT, "floor-report")
+    assert rollback.startswith(
+        "git restore --source=HEAD --staged --worktree -- artifacts/floor/report.json && rm -- "
     )
+    assert "artifacts/evidence-tombstones/" in rollback
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs/DECISIONS.md").write_text(
+        "**D999. x.** The owner decided external:floor-report through "
+        "scripts/tree_size_owner_execution.py; owner rehearsal; urn:x:{sha256}; later.\n"
+    )
+    for external, expiry in ((False, None), (True, None), (True, "later")):
+        obj, data, _, _ = ts.one_metadata(
+            ROOT, "artifacts/floor/report.json", 999, "urn:x:{sha256}", expiry, external
+        )
+        where = egp.tombstone_name("artifacts/floor/report.json")
+        assert data == egp.canonical(obj).encode()
+        assert not egp.tombstone_findings(json.loads(data), where, tmp_path)
