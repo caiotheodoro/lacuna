@@ -67,7 +67,7 @@ not miss:
 
 A commit of ordinary work after a holder is different: the manifest in its tree is
 expected to be the earlier release's, so the strict mismatch is not itself a validation
-failure there. Since D310 the test requires the machine-readable reconciliation state of
+failure there. Since D314 the test requires the machine-readable reconciliation state of
 `scripts/release_holder.py reconcile` instead. In the state
 `release-commit-missing-holder` the inherited manifest must still be well-formed, be the
 bytes HEAD holds, name a commit of this history, have no tag at a holder, and carry the
@@ -706,7 +706,7 @@ commit it ran. Two rules above tie a knot around them:
 - a record is a file, so the commit that holds it is not the commit it names, and a
   commit after the holder leaves a tip that is not one (D200 left `make repro-fresh`
   unrun for this reason);
-- the evidence is to be evidence of the commit whose content is released. Since D310
+- the evidence is to be evidence of the commit whose content is released. Since D314
   `make validate` can pass at ordinary work, so validation no longer forces this order;
   the order does. A run is therefore made at H1, and its record is carried into the tree
   only by E and H2. D188's report of `f00de30` remains the historical record of the old

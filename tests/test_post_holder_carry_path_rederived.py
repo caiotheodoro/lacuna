@@ -1,4 +1,4 @@
-"""The wave-19 carry-path rederivation committed in-tree, and its machine boundary (D310).
+"""The wave-19 carry-path rederivation committed in-tree, and its machine boundary (D313).
 
 The wave-19 integration rederived `scripts/post_holder_carry_path.py` at the pre-carry
 integration head `d811faa` in the integration clone; the exact artifact lived outside the

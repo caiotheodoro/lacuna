@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The wave-19 carry-path rederivation, in-tree: every machine-checkable leaf of the
 committed copy verified against git objects and the tracked records, and the rest named
-as reported provenance rather than silently carried (D310).
+as reported provenance rather than silently carried (D313).
 
   uv run python scripts/post_holder_carry_path_rederived.py         # text report
   uv run python scripts/post_holder_carry_path_rederived.py --json  # the same as JSON

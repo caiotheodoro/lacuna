@@ -303,7 +303,7 @@ def test_the_commands_put_each_check_where_the_rule_of_the_two_commits_lets_it_p
     holder, release = c["check_at_the_holder"], c["check_at_the_release_commit"]
     # The release's own validation is asked for at the holder, where the two records are
     # the tip's; the release commit still holds an earlier release's records, so its
-    # command list carries neither validate nor the checks of those records (D148, D310).
+    # command list carries neither validate nor the checks of those records (D148, D314).
     assert holder[0] == "git checkout --detach <holder>"
     assert holder[1:] == [
         "make validate",

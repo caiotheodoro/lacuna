@@ -59,22 +59,19 @@ assumed from any worker lane.
 
 ## Integration stage II: broad ordinary-head pytest
 
-At an ordinary-work commit the release manifest belongs to the prior release. The two
-release-manifest tip/history tests are therefore expected to fail there by design. They are
-controlled for this stage only, not waived: no other deselection is allowed, and the full
-unmodified `make validate` is mandatory at each holder.
+At an ordinary-work commit the release manifest belongs to the prior release, but D314
+makes the manifest tests lifecycle-aware: they must keep the inherited-manifest mismatch
+visible without failing a sound pre-holder tree. This stage therefore runs the whole pytest
+suite with no deselection:
 
 ```sh
-uv run pytest -q \
-  --deselect tests/test_release_manifest.py::test_the_committed_manifest_is_the_tips \
-  --deselect tests/test_release_manifest.py::test_the_committed_manifest_names_a_commit_of_this_history_and_is_the_file_head_holds
+uv run pytest -q
 ```
 
-The command must exit zero. Any failure is integration red. Do not broaden the deselection
-list, use a skip, edit a test to make the candidate pass, or treat a partial/interrupted run
-as evidence. If the manifest tests themselves are the subject of a repair, run that file
-separately and record the expected ordinary-head manifest failure honestly rather than hiding
-it.
+The command must exit zero. Any failure is integration red. Do not add a deselection, use a
+skip, edit a test to make the candidate pass, or treat a partial/interrupted run as evidence.
+If the manifest tests themselves are the subject of a repair, run that file separately and
+record the reconciliation state honestly rather than hiding it.
 
 ## Integration stage III: pre-holder prediction
 
@@ -109,7 +106,7 @@ push, tag, release upload, owner decision, public claim, or arXiv action.
 ## Acceptance wording
 
 Integration may say “ordinary-head broad validation is green” only when stage II exited zero
-at the final ordinary-work commit with exactly the scoped deselections above. It may say
+at the final ordinary-work commit with the full ordinary-head command above. It may say
 “holder validation is green” only after the complete `make validate` exits zero at the holder
 being described. Never use the first wording for the second state, and never push an
 ordinary-work commit merely because stage II passed.

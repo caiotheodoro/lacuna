@@ -13,7 +13,7 @@ sweeps are stored files with exact verdict gates, each phase is logged, and
 `rollback-c|h1|evidence|h2` preserves the abandoned line outside the tree before a
 local reset. Rollback refuses whenever the remote tip is not absent, the target, or
 behind it. The package pushes only the branch named at preparation, never a tag or
-notes ref, and has no publish, pull-request or arXiv step. D304 and D310.
+notes ref, and has no publish, pull-request or arXiv step. D304, D314 and D315.
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import hygiene  # noqa: E402
 
 SCHEMA = "lacuna-integration-endgame/2"
-DECISION = "D304, D310"
+DECISION = "D304, D314, D315"
 RED_RUN = "47625707075"
 RED_COMMIT = "b7008e964d5265bfee5d5ed468843b7c0ada1919"
 REQUIRE_MISSING_HOLDER = (

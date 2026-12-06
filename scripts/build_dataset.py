@@ -575,7 +575,7 @@ NOT_SHIPPED = {
     ),
     "post-holder-carry-path-rederived.json": (
         "the wave-19 rederivation of that path at the pre-carry integration head, copied "
-        "byte for byte and machine-verified in-tree (D310), a process artifact that "
+        "byte for byte and machine-verified in-tree (D313), a process artifact that "
         "carries nothing and is not a result; in the code repository"
     ),
     "paper_versions.json": (

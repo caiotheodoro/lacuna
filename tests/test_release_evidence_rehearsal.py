@@ -229,7 +229,8 @@ def test_the_whole_order_is_walked_in_the_order_of_the_page_with_three_calls_sto
     step("R7")
     reg: list[str] = []
     assert ev.register(toy, say=reg.append) == 0
-    assert all("is not in this repository" in ln for ln in reg[:-1]) and len(reg) > 1
+    assert reg[0] == "evidence: generated fixedpoint reached after 1 pass(es)"
+    assert all("is not in this repository" in ln for ln in reg[1:-1]) and len(reg) > 2
     (toy / "docs/REPRODUCE.md").write_text(f"runs\nof {short}\n")
     (toy / "docs/DECISIONS.md").write_text("log\nthe walk, and each call that stopped\n")
     assert ev.register(toy, say=reg.append, check=True) == 0

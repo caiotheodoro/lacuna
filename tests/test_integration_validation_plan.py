@@ -7,11 +7,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = ROOT / "docs" / "INTEGRATION-VALIDATION-PLAN.md"
-TIP_TESTS = (
-    "tests/test_release_manifest.py::test_the_committed_manifest_is_the_tips",
-    "tests/test_release_manifest.py::"
-    "test_the_committed_manifest_names_a_commit_of_this_history_and_is_the_file_head_holds",
-)
 
 
 def text() -> str:
@@ -34,19 +29,16 @@ def test_the_plan_separates_worker_focused_closure_from_integration_broad_valida
     assert "These focused checks are not a substitute" in page
 
 
-def test_the_ordinary_head_broad_command_controls_only_the_manifest_tip_tests():
+def test_the_ordinary_head_broad_command_is_the_whole_suite_without_deselection():
     page = text()
-    lines = [line.strip() for line in page.splitlines() if line.strip().startswith("--deselect")]
-    assert [line.split()[1] for line in lines] == list(TIP_TESTS)
-    source = (ROOT / "tests" / "test_release_manifest.py").read_text()
-    for node in TIP_TESTS:
-        name = node.rsplit("::", 1)[1]
-        assert f"def {name}(" in source
-    words = " ".join(page.split())
-    assert "controlled for this stage only, not waived" in words
-    assert "no other deselection is allowed" in words
+    broad = page[page.index("## Integration stage II") : page.index("## Integration stage III")]
+    assert "--deselect" not in broad
+    assert "uv run pytest -q" in broad
+    assert "D314" in broad and "lifecycle-aware" in broad
+    words = " ".join(broad.split())
+    assert "no deselection" in words
     assert "The command must exit zero" in words
-    assert "Do not broaden the deselection list" in words
+    assert "Do not add a deselection" in words
     assert "partial/interrupted run" in words
 
 

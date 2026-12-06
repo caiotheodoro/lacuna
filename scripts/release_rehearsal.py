@@ -390,7 +390,7 @@ def commands(manifest: dict, hub: dict | None, manifest_sha256: str) -> dict:
         "dataset and the upload are the release commit's, from a clean checkout of it.",
         # `make validate` is the holder's release gate: the release commit's own tree
         # holds the manifest of an earlier commit, so the build checks below do not treat
-        # those inherited records as its own (D148, D310).
+        # those inherited records as its own (D148, D314).
         "check_at_the_holder": [
             "git checkout --detach <holder>",
             "make validate",
