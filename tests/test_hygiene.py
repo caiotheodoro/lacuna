@@ -720,6 +720,50 @@ def test_tree_cap_subset_menu_exactness_and_dominance():
     assert "smallest sufficient cap move" in text and "nothing is chosen" in text
 
 
+def test_bytecap_compression_packet_is_neutral_and_exact(tmp_path, monkeypatch):
+    import tree_size_owner_execution as ts
+
+    target = tmp_path / "artifacts/x.json"
+    target.parent.mkdir()
+    raw = (json.dumps({"a": "x" * 2000}, indent=1) + "\n").encode()
+    target.write_bytes(raw)
+    row = ts.compression_file_row(tmp_path, "artifacts/x.json")
+    assert row["payload_preserved"] == "byte_for_byte"
+    assert row["plain_bytes"] == len(raw)
+    assert row["compressed_envelope_bytes"] < len(raw)
+    assert row["net_bytes_freed_before_registration"] == (
+        row["plain_bytes"] - row["compressed_envelope_bytes"]
+    )
+    scan = {
+        "schema": "lacuna-exact-byte-compression-scan/1",
+        "rows_are_disjoint": True,
+        "rows": [row],
+        "net_bytes_freed_before_registration": row["net_bytes_freed_before_registration"],
+        "payload_preservation": "every row round-trips to the exact input bytes",
+    }
+    monkeypatch.setattr(ts, "compression_scan", lambda root=ts.ROOT: scan)
+    packet = ts.compression_packet()
+    assert packet["schema"] == "lacuna-bytecap-compression-owner-packet/1"
+    assert packet["chosen"] is None
+    assert all(option["chosen"] is False for option in packet["owner_options"])
+    compression = packet["exact_byte_compression"]
+    freed = scan["net_bytes_freed_before_registration"]
+    assert compression["metadata_bytes_added"] == compression["content_bytes_removed"] == 0
+    assert compression["headroom_after_compression_bytes"] == (
+        packet["tree"]["headroom_bytes"] + freed
+    )
+    assert compression["headroom_after_compression_and_owed_growth_bytes"] == (
+        packet["tree"]["headroom_bytes"] + freed - packet["owed_growth"]["total_bytes"]
+    )
+    assert compression["registration_cost_bytes"] is None
+    assert "never counts as in-tree evidence" in " ".join(packet["boundaries"])
+    compression_option = next(
+        x for x in packet["owner_options"] if x["name"] == "compress_all_positive_exact_byte_rows"
+    )
+    assert compression_option["scientific_evidence_deleted"] is False
+    assert compression_option["external_evidence_created"] is False
+
+
 def test_owner_authorization_reads_only_owner_decided_entries(tmp_path):
     import tree_size_owner_execution as ts
 

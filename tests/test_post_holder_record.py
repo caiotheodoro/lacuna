@@ -44,7 +44,7 @@ RED_RUN = ROOT / "tests" / "fixtures" / "ci" / "runs" / "46824139436.json"
 
 def _seen(commit: str, run: int = 50000000001, source: Path = GREEN_RUN) -> dict:
     """A record of a run as scripts/ci_runs.py writes it, of a commit of a toy."""
-    rec = copy.deepcopy(json.loads(source.read_text()))
+    rec = copy.deepcopy(ci.load_record_text(source.read_text(), str(source)))
     rec["run"]["id"], rec["run"]["commit"] = run, commit
     assert ci.record_problems(run, rec) == []
     return rec
