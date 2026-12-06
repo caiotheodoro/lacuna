@@ -20,11 +20,11 @@
  },
  "inputs_sha256": {
   "artifacts/study5/confirm.json": "5c0b19b85143a4979556d062a8219c903cd248cec2113d4498ef5b7c67a7fdb5",
-  "artifacts/study6/registration-draft.json": "d56c147811b310350fc63f209a52644accf287cb4ae034caef94ec3d926579bb",
+  "artifacts/study6/registration-draft.json": "cbac4bb00cdb82849094fcc505a38521e27e157e70c3cc9c237989693e13dac5",
   "scripts/study5_lib.py": "d021b352cb5e8b71f97af9658f234fa81a22c259e425c04ac522802e93fa58dd",
-  "scripts/study6_decisions.py": "5c0e395357223cfb59f187788c0107e0893fa394da547ab5c3dbef96a3cc1677",
+  "scripts/study6_decisions.py": "e7430bc1a31658ffe8471f4e68fe7caec58b5706c5ba51801a6c2597af95c2f3",
   "scripts/study6_design.py": "9dce310ac00599aa82ea8924fde2a133472e6221b9d5a3730cc6ef8f41e58d1e",
-  "scripts/study6_registration.py": "ced498072e1b3d718163c36231b3a19e6e1b796b12df5efaf640da340749c151",
+  "scripts/study6_registration.py": "1f6286a0e310f88c23769e7ab84e385b97afc28d5c2d30dfac92ad6581b12490",
   "scripts/study6_runs.py": "40e8336766eb6380212062da3db1d281caf77dc2e80df47019531681ab1d9a9c",
   "scripts/study6_whatif.py": "66b26c42cfd8c68802c9c24e61c96e9f23f452d377d85fc0a0909bb379596e9d"
  },
