@@ -142,33 +142,31 @@ def test_the_committed_artifact_is_consistent_with_itself():
         assert out["verdict"] == "within_cap"
     # Both pinned runs of the wave-16 and wave-17 holders are the carries, oldest first.
     runs = [r["run"] for r in out["carries"]]
-    if runs == [47578773086, 47605493069]:
-        holders = [r["note_commit"] for r in out["carries"]]
-        assert holders[0] != holders[1]
-        assert acc["visible_tree_bytes"] == 63991687
-        assert acc["visible_tree_bytes"] == cp.committed_tree_bytes(ROOT, out["head"])
-        assert acc["headroom_before_bytes"] == 8313
-        assert [r["cumulative_tree_bytes"] for r in out["carries"]] == [
-            64006387,
-            64021090,
-        ]
-        assert [r["headroom_after_bytes"] for r in out["carries"]] == [-6387, -21090]
-        assert acc["headroom_after_all_bytes"] == -21090
-        assert [(r["run"], r["file_sha256"], r["note_sha256"]) for r in out["carries"]] == [
-            (
-                47578773086,
-                "6a8bea8ac53e4a737f2c7356de910a487620711baeb938884185e0608bc9e93f",
-                "b85f3156305e143a2d948c44476bf3bc8a85d86bf8f97032e18c2056e31788e8",
-            ),
-            (
-                47605493069,
-                "47e299aa4cc256548c3ecd198d11e22a677ba6bdd93759468d6f562343fab61d",
-                "620229fb20fa1c47cae2b130460a53cc53023fb7d828950a0b5fe9e0add5a90d",
-            ),
-        ]
-        # The older zero-run holder link is named outside the path, with its branch.
-        zero_run = [
-            o for o in out["open_links_not_covered"] if o["holder"].startswith("49154a910fd1")
-        ]
-        assert zero_run and zero_run[0]["state"] == "open-carriable"
-        assert "post-holder-last-link" in zero_run[0]["execution_time_step"]
+    assert runs == [47578773086, 47605493069]
+    holders = [r["note_commit"] for r in out["carries"]]
+    assert holders[0] != holders[1]
+    assert acc["visible_tree_bytes"] == 63991687
+    assert acc["visible_tree_bytes"] == cp.committed_tree_bytes(ROOT, out["head"])
+    assert acc["headroom_before_bytes"] == 8313
+    assert [r["cumulative_tree_bytes"] for r in out["carries"]] == [
+        64006387,
+        64021090,
+    ]
+    assert [r["headroom_after_bytes"] for r in out["carries"]] == [-6387, -21090]
+    assert acc["headroom_after_all_bytes"] == -21090
+    assert [(r["run"], r["file_sha256"], r["note_sha256"]) for r in out["carries"]] == [
+        (
+            47578773086,
+            "6a8bea8ac53e4a737f2c7356de910a487620711baeb938884185e0608bc9e93f",
+            "b85f3156305e143a2d948c44476bf3bc8a85d86bf8f97032e18c2056e31788e8",
+        ),
+        (
+            47605493069,
+            "47e299aa4cc256548c3ecd198d11e22a677ba6bdd93759468d6f562343fab61d",
+            "620229fb20fa1c47cae2b130460a53cc53023fb7d828950a0b5fe9e0add5a90d",
+        ),
+    ]
+    # The older zero-run holder link is named outside the path, with its branch.
+    zero_run = [o for o in out["open_links_not_covered"] if o["holder"].startswith("49154a910fd1")]
+    assert zero_run and zero_run[0]["state"] == "open-carriable"
+    assert "post-holder-last-link" in zero_run[0]["execution_time_step"]
