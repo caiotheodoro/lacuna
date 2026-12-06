@@ -606,11 +606,11 @@ post-holder-notes-trigger-check: ## After the notes ref was sent: ask GitHub (GI
 ci-runs-live: ## Read every recorded run from GitHub again (GITHUB_TOKEN) and fail if a record is not what the host gives now. Only while GitHub keeps the run's logs and the shares' reports (14 days for the reports). Not part of validate.
 	uv run python scripts/ci_runs.py --live
 
-integration-counts: ## What git gives for TIP (default HEAD) over BASE=<ref>, as the block a report of an integration pastes (D263): ids, commits, files and people, plus each typed red holder in TIP's ancestry with outcome=validate_failed, scope=holder_only and whether it is inside the counted range (D279). Run it after the last commit is made, not before. Reads git; writes nothing. Exit 2 if the repository is shallow or BASE is not behind TIP.
+integration-counts: ## What git gives for TIP (default HEAD) over BASE=<ref>, as the block a report of an integration pastes (D263): ids, commits, files and people, plus each typed red holder in TIP's ancestry with outcome=validate_failed, scope=holder_only and whether it is inside the counted range (D283). Run it after the last commit is made, not before. Reads git; writes nothing. Exit 2 if the repository is shallow or BASE is not behind TIP.
 	@test -n "$(BASE)" || { echo "integration-counts: BASE=<ref> is needed" >&2; exit 2; }
 	@uv run python scripts/integration_counts.py --base $(BASE) --tip $(or $(TIP),HEAD) $(INTEGRATION_COUNTS_ARGS)
 
-integration-counts-check: ## Hold REPORT=<file>, in the tree or out, to git for BASE and TIP: exit 1 if it has no block, if its block is not byte for byte what git gives now (a block made before the last commit names another tip), if a count typed outside the block in a form read is not git's, or if holder wording hides red ancestry or moves its validate_failed outcome to the final holder (D279). Other mentions of commits are printed and not judged.
+integration-counts-check: ## Hold REPORT=<file>, in the tree or out, to git for BASE and TIP: exit 1 if it has no block, if its block is not byte for byte what git gives now (a block made before the last commit names another tip), if a count typed outside the block in a form read is not git's, or if holder wording hides red ancestry or moves its validate_failed outcome to the final holder (D283). Other mentions of commits are printed and not judged.
 	@test -n "$(BASE)" || { echo "integration-counts-check: BASE=<ref> is needed" >&2; exit 2; }
 	@test -n "$(REPORT)" || { echo "integration-counts-check: REPORT=<file> is needed" >&2; exit 2; }
 	@uv run python scripts/integration_counts.py --base $(BASE) --tip $(or $(TIP),HEAD) --check "$(REPORT)"

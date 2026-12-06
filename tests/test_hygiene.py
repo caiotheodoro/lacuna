@@ -520,6 +520,15 @@ def test_the_tree_size_owner_package_is_neutral_and_exact():
     tree, growth = plan["tree"], plan["growth"]
     assert plan["chosen"] is None
     assert tree["headroom_bytes"] == tree["limit_bytes"] - tree["bytes"]
+    committed = {47295978453, 47307839180, 47538098724}
+    states = {x["run"]: x["state"] for x in growth["carries"]}
+    assert [states[run] for run in committed] == ["in_tree"] * 3
+    assert states[47578773086] == "foretold_not_in_tree"
+    assert growth["foretold_carry_in_tree_bytes"] == sum(
+        x["bytes"] for x in ev["carries"] if x["run"] in committed
+    )
+    assert growth["foretold_carry_bytes"] == ev["carries"][3]["bytes"]
+    assert ev["carries"][3]["rehearsed"] is False
     assert growth["total_bytes"] == growth["foretold_carry_bytes"] + growth["pending_bytes"]
     assert growth["headroom_after_it_bytes"] == tree["headroom_bytes"] - growth["total_bytes"]
     for c in plan["candidates"]:

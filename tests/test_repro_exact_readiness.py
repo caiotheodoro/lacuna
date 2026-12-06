@@ -1,4 +1,4 @@
-"""The scratch preparation of the exact out-of-tree repro-fresh run (D279)."""
+"""The scratch preparation of the exact out-of-tree repro-fresh run (D285)."""
 
 # ruff: noqa: F811
 from __future__ import annotations
@@ -23,7 +23,7 @@ def test_prepare_writes_exact_commands_layout_budget_and_no_heavy_artifact(order
     outside = tmp_path / "exact"
     r = oot.prepare_exact(order["repo"], order["H2"], outside, env_bytes=0)
     assert r["refusals"] == [] and r["dry_run"] and not r["ran_reproduction"]
-    assert r["ref"] == order["H2"]
+    assert r["decision"] == "D285" and r["ref"] == order["H2"]
     run = r["commands"]["run"]
     assert order["H2"] in run and "--with-dataset" in run and "--lanes" in run
     assert str(outside / "report.json") in run and str(outside / "clones") in run

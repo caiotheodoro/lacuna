@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable owner package for the tracked-tree byte limit (D279). Nothing is chosen.
+"""Executable owner package for the tracked-tree byte limit (D286). Nothing is chosen.
 
-Wave-15 evidence is in `tests/fixtures/repro/tree_size_owner_evidence.json`; the present
-checkout is measured at each invocation. `--pending PATH` prices growth that must fit.
+Carry and lane evidence is in `tests/fixtures/repro/tree_size_owner_evidence.json`; the
+present checkout is measured at each invocation. `--pending PATH` prices other growth.
 Apply needs a clean tree, `--decision N --owner NAME --yes`, and an owner-decided entry
 naming the choice, this script and the owner. `--rehearse` exercises apply, pre-commit
 restore and post-commit revert in a removed clone. `--rollback-command ID` prints the
@@ -12,6 +12,7 @@ exact pre-commit restore command. No network.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shlex
@@ -26,6 +27,7 @@ SELF = "scripts/tree_size_owner_execution.py"
 LOG = "docs/DECISIONS.md"
 HYGIENE = "scripts/hygiene.py"
 EVIDENCE = "tests/fixtures/repro/tree_size_owner_evidence.json"
+OBSERVATION = re.compile(r"^artifacts/release/observations/[0-9a-f]{40}/([0-9]+)\.json$")
 LINE = re.compile(r"(?m)^MAX_TREE_BYTES = ([0-9_]+)$")
 CANDIDATES = [
     (
@@ -90,6 +92,37 @@ def match(c: tuple, rel: str) -> bool:
     return rel == c[2] if not c[1] else rel.startswith(c[1]) and rel.endswith(c[2])
 
 
+def priced_carries(root: Path, rs: list[dict], ev: dict) -> tuple[list[dict], int, int]:
+    """Foretold carry records, priced as growth only when their bytes are not already tracked.
+
+    `rs` is the same tracked-file list whose byte sum is the tree measurement. An untracked
+    copy therefore does not make a carry free; it still must enter that measured list.
+    """
+    by_run: dict[int, list[dict]] = {}
+    for r in rs:
+        if m := OBSERVATION.fullmatch(r["path"]):
+            by_run.setdefault(int(m.group(1)), []).append(r)
+    out, growth, in_tree = [], 0, 0
+    for x in ev["carries"]:
+        run = int(x["run"])
+        got = by_run.get(run, [])
+        if len(got) > 1:
+            raise Refused(f"run {run} has {len(got)} tracked observation paths")
+        row = dict(x)
+        if got:
+            data = (root / got[0]["path"]).read_bytes()
+            digest = hashlib.sha256(data).hexdigest()
+            if len(data) != x["bytes"] or got[0]["bytes"] != x["bytes"] or digest != x["sha256"]:
+                raise Refused(f"run {run} is tracked at {got[0]['path']} but not as foretold")
+            row.update(state="in_tree", path=got[0]["path"], growth_bytes=0)
+            in_tree += x["bytes"]
+        else:
+            row.update(state="foretold_not_in_tree", path=None, growth_bytes=x["bytes"])
+            growth += x["bytes"]
+        out.append(row)
+    return out, growth, in_tree
+
+
 def build(root: Path = ROOT, pending: list[str] = (), extra: list[int] = ()) -> dict:
     rs = rows(root)
     total = sum(r["bytes"] for r in rs)
@@ -103,7 +136,8 @@ def build(root: Path = ROOT, pending: list[str] = (), extra: list[int] = ()) -> 
         fs = sorted(x for x in p.rglob("*") if x.is_file()) if p.is_dir() else [p]
         pins.append({"input": name, "files": len(fs), "bytes": sum(x.stat().st_size for x in fs)})
         pend += pins[-1]["bytes"]
-    carry = sum(x["bytes"] for x in ev["carries"])
+    carry_rows, carry, carry_in_tree = priced_carries(root, rs, ev)
+    carry_total = sum(x["bytes"] for x in ev["carries"])
     growth = carry + pend
     fz, parts = frozen(root), []
     for c in CANDIDATES:
@@ -170,7 +204,14 @@ def build(root: Path = ROOT, pending: list[str] = (), extra: list[int] = ()) -> 
         "wave15_final_evidence": ev["wave15_final"],
         "rejected_lane_evidence": ev["rejected_lanes"],
         "growth": {
+            "carry_pricing": (
+                "foretold_carry_bytes is incremental growth: a carry already tracked "
+                "byte for byte is part of the measured tree and is not counted again"
+            ),
+            "carries": carry_rows,
             "foretold_carry_bytes": carry,
+            "foretold_carry_in_tree_bytes": carry_in_tree,
+            "foretold_carry_total_bytes": carry_total,
             "pending_bytes": pend,
             "pending": pins,
             "total_bytes": growth,
@@ -188,8 +229,10 @@ def text(plan: dict) -> str:
     out = [
         f"tree {t['bytes']} bytes; limit {t['limit_bytes']}; headroom {t['headroom_bytes']}",
         (
-            f"growth {g['total_bytes']} bytes ({g['foretold_carry_bytes']} foretold carries, "
-            f"{g['pending_bytes']} pending); headroom after it {g['headroom_after_it_bytes']}"
+            f"growth {g['total_bytes']} bytes ({g['foretold_carry_bytes']} foretold carries "
+            f"not yet in tree, {g['pending_bytes']} pending; "
+            f"{g['foretold_carry_in_tree_bytes']} already in tree); "
+            f"headroom after it {g['headroom_after_it_bytes']}"
         ),
         "candidates are alternatives; nothing is chosen:",
     ]
