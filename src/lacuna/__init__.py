@@ -6,6 +6,7 @@ from importlib.metadata import PackageNotFoundError, version
 # are re-exported so the recipe is `import lacuna` rather than a search through internals.
 from lacuna.public import (
     API_VERSION,
+    Estimate,
     cluster_bootstrap_point,
     count_table,
     estimate_table,
@@ -28,6 +29,7 @@ NOT_THE_PYPI_WHEEL = (
 
 __all__ = [
     "API_VERSION",
+    "Estimate",
     "NOT_THE_PYPI_WHEEL",
     "__version__",
     "cluster_bootstrap_point",

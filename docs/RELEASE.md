@@ -92,7 +92,7 @@ the tree without the network):
 
 - the wheel: `lacuna_mse-1.0.0-py3-none-any.whl`, SHA-256 `11ed13b3659046db12f3e425fded99b14a1a23cf7327dc2a4bfd39b87bf5f4c1`, not yanked when read;
 - package files that differ: `lacuna/__init__.py`, `lacuna/cli.py`, `lacuna/estimators/loglinear.py`;
-- package files only in this tree: `lacuna/estimators/existence.py`, `lacuna/estimators/fit_check.py`, `lacuna/fixtures/v1/three-witness-tables.json`, `lacuna/floor.py`, `lacuna/numerics.py`, `lacuna/public.py`, `lacuna/uncertainty.py`;
+- package files only in this tree: `lacuna/_count_validation.py`, `lacuna/estimators/existence.py`, `lacuna/estimators/fit_check.py`, `lacuna/fixtures/v1/three-witness-tables.json`, `lacuna/floor.py`, `lacuna/numerics.py`, `lacuna/public.py`, `lacuna/uncertainty.py`;
 - package files only in the wheel: none.
 
 What a user of the wheel does not have: `lacuna estimate` refusing a witness that read

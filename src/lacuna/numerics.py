@@ -18,6 +18,7 @@ from __future__ import annotations
 import math
 import os
 import platform
+from copy import deepcopy
 from functools import lru_cache
 from typing import Any
 
@@ -78,8 +79,8 @@ def toolchain_report() -> dict[str, Any]:
 
 
 @lru_cache(maxsize=1)
-def validate_numerics() -> dict[str, Any]:
-    """Run the behavioural gate and return a JSON-safe report.
+def _validate_numerics_cached() -> dict[str, Any]:
+    """Run the behavioural gate once and cache the canonical report.
 
     Every check is boolean and independently named. `ok` is their conjunction. A failure
     means this installation fails even the small stable core of the numerical path; the
@@ -129,3 +130,12 @@ def validate_numerics() -> dict[str, Any]:
         },
         "toolchain": toolchain_report(),
     }
+
+
+def validate_numerics() -> dict[str, Any]:
+    """A deep copy of the cached behavioural-gate report.
+
+    The expensive checks run once, but no caller receives the canonical mutable
+    dictionary. This keeps one result from rewriting later public results or reports.
+    """
+    return deepcopy(_validate_numerics_cached())

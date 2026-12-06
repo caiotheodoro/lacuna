@@ -5,12 +5,15 @@ this module. This API is for downstream use. Its stable contract is:
 
 - `API_VERSION` is an integer. A breaking change to these functions raises it.
 - `count_table` validation is strict: cells are whole non-negative counts, the table
-  length is a power of two, at most five witnesses, and cell 0 (the action no witness
-  saw) must be zero because no caller can observe it.
+  length is a power of two, at most five witnesses, the total must fit in int64, and
+  cell 0 (the action no witness saw) must be zero because no caller can observe it.
+- `Estimate` is exported at the package top level as the stable extension return type.
 - `estimate_table` defaults to `ll_bic_extended`, the boundary-aware numerical path.
   `ll_bic` is available only when named explicitly because its boundary fits are known
   to depend on floating-point convergence. A callable may be supplied as an extension:
-  it receives the validated table and must return `Estimate`.
+  it receives the validated table and must return `Estimate`. Numeric fields are real
+  numbers normalised to floats; strings and objects merely implementing `__float__` are
+  rejected.
 - the behavioural numerical gate runs before the fit. If it fails, the result is
   unbounded with `detail["numeric_gate"]["ok"] == False` rather than a plausible number.
   `numerical_report` exposes a copy of the same report.
@@ -22,6 +25,7 @@ from __future__ import annotations
 
 import json
 import math
+import numbers
 from collections.abc import Callable, Sequence
 from copy import deepcopy
 from importlib import resources
@@ -29,6 +33,7 @@ from typing import Any
 
 import numpy as np
 
+from lacuna._count_validation import INT64_MAX, strict_int64_array
 from lacuna.estimators import Estimate, existence, loglinear
 from lacuna.histories import observed_total
 from lacuna.numerics import validate_numerics
@@ -51,35 +56,30 @@ NUMERIC_SCOPE = (
 
 def count_table(counts: Sequence[int] | np.ndarray) -> np.ndarray:
     """Validate and copy a capture-history count table for the public API."""
-    arr = np.asarray(counts)
-    if arr.ndim != 1:
+    raw = np.asarray(counts, dtype=object)
+    if raw.ndim != 1:
         raise ValueError("a count table is one-dimensional")
-    if len(arr) < 4 or len(arr) & (len(arr) - 1):
+    if len(raw) < 4 or len(raw) & (len(raw) - 1):
         raise ValueError("a count table's length must be a power of two, at least 4")
-    k = int(math.log2(len(arr)))
+    k = int(math.log2(len(raw)))
     if k > MAX_WITNESSES:
         raise ValueError(f"more than {MAX_WITNESSES} witnesses is outside the public API")
-    if not np.issubdtype(arr.dtype, np.number) or np.issubdtype(arr.dtype, np.complexfloating):
-        raise ValueError("counts must be real numbers")
-    if not np.all(np.isfinite(arr)) or np.any(arr < 0):
-        raise ValueError("counts must be finite and non-negative")
-    if not np.all(arr == np.floor(arr)):
-        raise ValueError("counts must be whole numbers")
-    if np.any(arr > np.iinfo(np.int64).max):
-        raise ValueError("counts must fit in int64")
+    arr = strict_int64_array(raw)
+    if sum(int(x) for x in arr) > INT64_MAX:
+        raise ValueError("count totals must fit in int64")
     if arr[0] != 0:
         raise ValueError("cell 0 is the never-observed cell and must be zero")
-    return arr.astype(np.int64, copy=True)
+    return arr.copy()
 
 
 def _with_api_detail(est: Estimate, estimator: object, gate: dict[str, Any]) -> Estimate:
-    detail = dict(est.detail)
+    detail = deepcopy(est.detail)
     detail["public_api"] = {
         "version": API_VERSION,
         "estimator": estimator if isinstance(estimator, str) else "callable",
         "post_hoc_to_registrations": True,
     }
-    detail["numeric_gate"] = {"ok": gate["ok"], "checks": gate["checks"]}
+    detail["numeric_gate"] = {"ok": bool(gate["ok"]), "checks": deepcopy(gate["checks"])}
     detail["numerics_scope"] = NUMERIC_SCOPE
     if estimator == "ll_bic":
         detail["numerical_warning"] = (
@@ -114,7 +114,7 @@ def estimate_table(
             {
                 "unbounded": True,
                 "public_api": {"version": API_VERSION, "post_hoc_to_registrations": True},
-                "numeric_gate": {"ok": False, "checks": gate["checks"]},
+                "numeric_gate": {"ok": False, "checks": deepcopy(gate["checks"])},
                 "reason": "the numerical behaviour gate failed; no plausible estimate is printed",
             },
         )
@@ -128,13 +128,25 @@ def estimate_table(
         raise ValueError("estimator must be a named public estimator or a callable")
     est = fn(table)
     if not isinstance(est, Estimate):
-        raise ValueError("an estimator extension must return lacuna.estimators.Estimate")
-    if est.n_observed != n:
+        raise ValueError("an estimator extension must return the stable lacuna.Estimate type")
+    if not isinstance(est.name, str):
+        raise ValueError("an estimator extension returned a non-string name")
+    if isinstance(est.n_observed, (bool, np.bool_)) or not isinstance(
+        est.n_observed, numbers.Integral
+    ):
+        raise ValueError("an estimator extension returned a non-integral observed count")
+    if int(est.n_observed) != n:
         raise ValueError("an estimator extension reported the wrong observed count")
-    try:
-        numeric = [float(v) for v in (est.point, est.lo, est.hi)]
-    except (TypeError, ValueError) as e:
-        raise ValueError("an estimator extension returned a non-numeric value") from e
+
+    def real(value: object) -> float:
+        if isinstance(value, (bool, np.bool_)) or not isinstance(value, numbers.Real):
+            raise ValueError("an estimator extension returned a non-numeric value")
+        try:
+            return float(value)
+        except (TypeError, ValueError, OverflowError) as e:
+            raise ValueError("an estimator extension returned a non-numeric value") from e
+
+    numeric = [real(v) for v in (est.point, est.lo, est.hi)]
     if any(math.isnan(v) for v in numeric):
         raise ValueError("an estimator extension returned NaN")
     point, lo, hi = numeric
@@ -142,7 +154,8 @@ def estimate_table(
         raise ValueError("an estimator extension reported fewer actions than were observed")
     if not lo <= hi:
         raise ValueError("an estimator extension returned an interval with low above high")
-    return _with_api_detail(est, estimator, gate)
+    normalised = Estimate(est.name, n, point, lo, hi, deepcopy(est.detail))
+    return _with_api_detail(normalised, estimator, gate)
 
 
 def load_fixture(name: str = "three-witness-tables") -> dict[str, Any]:
@@ -156,12 +169,24 @@ def load_fixture(name: str = "three-witness-tables") -> dict[str, Any]:
         raise ValueError("the packaged fixture is missing") from e
     if doc.get("schema") != FIXTURE_SCHEMA or doc.get("fixture_version") != 1:
         raise ValueError("the packaged fixture is not lacuna.public-fixture/v1")
-    for label, item in doc.get("tables", {}).items():
-        count_table(item["counts"])
-        if item.get("witnesses") != 3:
+    tables = doc.get("tables", {})
+    for label, item in tables.items():
+        counts = count_table(item["counts"])
+        if item.get("witnesses") != 3 or len(counts) != 8:
             raise ValueError(f"fixture table {label} is not a three-witness table")
-    for row in doc.get("clusters", {}).get("three_sessions", {}).get("tables", []):
-        count_table(row)
+    cluster = doc.get("clusters", {}).get("three_sessions", {})
+    rows = [count_table(row) for row in cluster.get("tables", [])]
+    if cluster.get("witnesses") != 3 or any(len(row) != 8 for row in rows):
+        raise ValueError("fixture cluster three_sessions is not a three-witness cluster")
+    sums_to = cluster.get("sums_to")
+    if sums_to is not None:
+        try:
+            target = count_table(tables[sums_to]["counts"])
+        except (KeyError, TypeError) as e:
+            raise ValueError(f"fixture cluster three_sessions names missing table {sums_to}") from e
+        summed = [sum(int(row[i]) for row in rows) for i in range(8)]
+        if not rows or summed != [int(x) for x in target]:
+            raise ValueError(f"fixture cluster three_sessions does not sum to {sums_to}")
     return doc
 
 
@@ -190,6 +215,7 @@ def cluster_bootstrap_point(
 __all__ = [
     "API_VERSION",
     "ClusterBootstrap",
+    "Estimate",
     "count_table",
     "estimate_table",
     "load_fixture",

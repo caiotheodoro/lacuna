@@ -55,10 +55,11 @@ rerunning the studies. The command needs neither. The examples below use a map a
 from the repository (`rig/map.toml`, `tests/fixtures/rig`). They are not in the installed package.
 Clone the repository and run the commands from its root.
 
-For use as a library, the stable surface and extension recipe are `docs/EXTENSIONS.md`. In the
-installed package the same recipe is implemented by the top-level names `estimate_table`,
-`count_table`, `load_fixture`, `numerical_report` and `cluster_bootstrap_point`; a small versioned
-synthetic fixture is included in the wheel.
+For use as a library, the stable surface and extension recipe are `docs/EXTENSIONS.md`. In a
+wheel built from this tree the same recipe is implemented by the top-level names `Estimate`,
+`estimate_table`, `count_table`, `load_fixture`, `numerical_report` and
+`cluster_bootstrap_point`; a small versioned synthetic fixture is included in that wheel. The
+older same-numbered PyPI wheel does not contain this API or fixture.
 
 ## The three commands
 
@@ -328,7 +329,9 @@ Before fitting, `estimate` runs the small numerical-behaviour gate described in
 `docs/EXTENSIONS.md`. If that gate fails, the command exits 2 and prints no estimate, because a
 plausible-looking number from a stack that fails even the pinned boundary check would be worse than
 no number. `table` is not gated: counting records needs no numerical fit. A passed gate is not a
-claim that interval endpoints are bitwise-portable across Python, numpy, BLAS or CPU.
+claim that interval endpoints are bitwise-portable across Python, numpy, BLAS or CPU, and it is
+not input-specific validation of the fit on the user's own table; it is only the pinned
+toolchain smoke gate described above.
 
 ## What the estimate assumes, and how each assumption fails
 

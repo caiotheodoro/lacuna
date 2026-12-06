@@ -8,20 +8,25 @@ does not repair dependence between clusters, and is not a registered estimator. 
 studies 5, 6S and 7S share machines or generated sessions in ways this function cannot
 model; its presence is not a claim that those analyses became cluster-correct.
 
-The percentile rule is the plain empirical one over finite bootstrap statistics. A
-draw whose statistic is not finite is not silently zero-filled: it is counted in
-`nonfinite_draws` and omitted from the percentile calculation.
+The percentile rule is fail-closed. If the observed statistic or any bootstrap draw is
+not finite, `lo` and `hi` are `None`: omitting non-finite draws and conditioning on the
+finite remainder could hide exactly the unbounded upper-tail case the diagnostic must
+not erase. `nonfinite_draws` and `nonfinite_mass` report how much resampling mass caused
+that refusal. When every statistic is finite, the endpoints are only a finite-draw
+sensitivity diagnostic, not a validated coverage interval.
 """
 
 from __future__ import annotations
 
 import math
+import numbers
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
 
+from lacuna._count_validation import INT64_MAX, strict_int64_array
 from lacuna.estimators import Estimate
 
 
@@ -36,6 +41,8 @@ class ClusterBootstrap:
     hi: float | None
     finite_draws: int
     nonfinite_draws: int
+    nonfinite_mass: float
+    interval_status: str
     degenerate: bool
     scope: str
 
@@ -50,6 +57,8 @@ class ClusterBootstrap:
             "hi": self.hi,
             "finite_draws": self.finite_draws,
             "nonfinite_draws": self.nonfinite_draws,
+            "nonfinite_mass": self.nonfinite_mass,
+            "interval_status": self.interval_status,
             "degenerate": self.degenerate,
             "scope": self.scope,
         }
@@ -57,39 +66,39 @@ class ClusterBootstrap:
 
 SCOPE = (
     "whole-cluster percentile bootstrap of the point statistic only; clusters must be "
-    "independent; estimator/profile uncertainty is not included, and few clusters make "
-    "this a sensitivity diagnostic rather than validated uncertainty"
+    "independent; estimator/profile uncertainty is not included; few clusters make "
+    "this a sensitivity diagnostic rather than validated uncertainty; any non-finite "
+    "observed statistic or draw closes the interval rather than conditioning on the "
+    "finite remainder"
 )
 
 
 def _tables(episode_tables: Sequence[Sequence[int]]) -> np.ndarray:
-    arr = np.asarray(episode_tables)
-    if arr.ndim != 2:
+    raw = np.asarray(episode_tables, dtype=object)
+    if raw.ndim != 2:
         raise ValueError("episode_tables must be a sequence of one-dimensional count tables")
-    if arr.shape[0] < 2:
+    if raw.shape[0] < 2:
         raise ValueError("a cluster bootstrap needs at least two independent clusters")
-    if arr.shape[1] < 2 or arr.shape[1] & (arr.shape[1] - 1):
+    if raw.shape[1] < 2 or raw.shape[1] & (raw.shape[1] - 1):
         raise ValueError("a count table's length must be a power of two")
-    if not np.issubdtype(arr.dtype, np.number) or np.issubdtype(arr.dtype, np.complexfloating):
-        raise ValueError("counts must be real numbers")
-    if not np.all(np.isfinite(arr)) or np.any(arr < 0):
-        raise ValueError("counts must be finite and non-negative")
-    if not np.all(arr == np.floor(arr)):
-        raise ValueError("counts must be whole numbers")
-    if np.any(arr > np.iinfo(np.int64).max):
-        raise ValueError("counts must fit in int64")
+    arr = strict_int64_array(raw)
+    # A resample sums arr.shape[0] rows with replacement. Use exact integer arithmetic on
+    # a conservative per-cell upper bound so no pooled table can overflow int64 silently.
+    if any(arr.shape[0] * int(arr[:, i].max()) > INT64_MAX for i in range(arr.shape[1])):
+        raise ValueError("resampled count totals must fit in int64")
     if np.any(arr[:, 0] != 0):
         raise ValueError("cell 0 is the never-observed cell and must be zero in every table")
-    return arr.astype(np.int64)
+    return arr
 
 
 def _value(x: object) -> float:
-    if isinstance(x, Estimate):
-        return float(x.point)
+    value = x.point if isinstance(x, Estimate) else x
+    if isinstance(value, (bool, np.bool_)) or not isinstance(value, numbers.Real):
+        raise ValueError("a bootstrap statistic must return a real number or an Estimate")
     try:
-        return float(x)  # type: ignore[arg-type]
-    except (TypeError, ValueError) as e:
-        raise ValueError("a bootstrap statistic must return a number or an Estimate") from e
+        return float(value)
+    except (TypeError, ValueError, OverflowError) as e:
+        raise ValueError("a bootstrap statistic must return a real number or an Estimate") from e
 
 
 def cluster_bootstrap(
@@ -105,7 +114,9 @@ def cluster_bootstrap(
     `statistic` is called with the summed table of one resampled set of clusters. It may
     return a number or an `Estimate`, whose point is used. The observed point is the
     statistic on the sum of all clusters. The percentile endpoints are `numpy.quantile`
-    with linear interpolation over the finite draws.
+    with linear interpolation when the observed statistic and every draw are finite. If
+    any of them is non-finite, the interval is closed (`lo` and `hi` are `None`) and
+    `interval_status` is `refused-nonfinite-statistic`.
     """
     arr = _tables(episode_tables)
     if not callable(statistic):
@@ -121,14 +132,17 @@ def cluster_bootstrap(
         chosen = rng.integers(0, arr.shape[0], arr.shape[0])
         draws.append(_value(statistic(arr[chosen].sum(axis=0))))
     finite = np.array([x for x in draws if math.isfinite(x)], dtype=float)
+    nonfinite_draws = reps - int(len(finite))
     alpha = (1.0 - level) / 2.0
-    if len(finite):
+    if nonfinite_draws == 0 and math.isfinite(observed):
         lo, hi = np.quantile(finite, [alpha, 1.0 - alpha])
         out_lo, out_hi = float(lo), float(hi)
         degenerate = bool(np.all(finite == finite[0]))
+        interval_status = "finite-draw-sensitivity"
     else:
         out_lo = out_hi = None
         degenerate = False
+        interval_status = "refused-nonfinite-statistic"
     return ClusterBootstrap(
         statistic_name=getattr(statistic, "__name__", type(statistic).__name__),
         level=level,
@@ -138,7 +152,9 @@ def cluster_bootstrap(
         lo=out_lo,
         hi=out_hi,
         finite_draws=int(len(finite)),
-        nonfinite_draws=reps - int(len(finite)),
+        nonfinite_draws=nonfinite_draws,
+        nonfinite_mass=nonfinite_draws / reps,
+        interval_status=interval_status,
         degenerate=degenerate,
         scope=SCOPE,
     )
