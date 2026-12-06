@@ -649,3 +649,104 @@ def test_carry_byte_pricing_refuses_ambiguity_and_untracked_namesakes(tmp_path):
     bad = dict(row, path=rel.replace("a" * 40, "b" * 40))
     with pytest.raises(ts.Refused, match="release commit disagree"):
         ts.carry_states(tmp_path, {"carries": [bad]}, set())
+
+
+def test_tree_cap_integration_gate_is_exact_and_refuses_here():
+    import tree_size_owner_execution as ts
+
+    report = ts.integration_report()
+    assert report["schema"] == "lacuna-tree-cap-integration-check/1"
+    assert report["chosen"] is None
+    assert report["verdict"] == "refused_cap_unchanged"
+    assert report["owed_growth_bytes"] > report["headroom_bytes"]
+    assert report["overflow_bytes"] == (report["owed_growth_bytes"] - report["headroom_bytes"])
+    assert report["headroom_after_growth_bytes"] == -report["overflow_bytes"]
+    assert "never" in report["owner_gate"] and "owner" in report["owner_gate"]
+    move = report["smallest_sufficient_cap_move_bytes"]
+    assert move is not None and move >= (report["tree_bytes"] + report["owed_growth_bytes"])
+    first = report["sufficient_without_cap_move"][0]
+    assert first["remove_with_tombstones"]["suffices"] is True
+    for row in report["sufficient_without_cap_move"]:
+        for key in ("remove_with_tombstones", "external_substitution_with_expiry"):
+            assert row[key]["headroom_after_growth_bytes"] == (
+                report["headroom_bytes"] + row[key]["net_bytes_freed"] - report["owed_growth_bytes"]
+            )
+    assert ts.main(["--integration-check"]) == 3
+
+
+def test_tree_cap_subset_menu_exactness_and_dominance():
+    import tree_size_owner_execution as ts
+
+    plan = ts.build()
+    menu = ts.subset_menu(ts.ROOT, plan)
+    by_id = {c["id"]: set(c["paths"]) for c in plan["candidates"]}
+    assert by_id["episodes-jsonl"] < by_id["episodes-all"]
+    for row in menu["sufficient_without_cap_move"]:
+        ids = row["candidates"]
+        assert not ("episodes-jsonl" in ids and "episodes-all" in ids)
+        union = sorted(set().union(*(by_id[x] for x in ids)))
+        assert row["files"] == len(union)
+        assert row["payload_bytes"] == sum(
+            r["bytes"] for r in ts.rows(ts.ROOT) if r["path"] in set(union)
+        )
+        for key in row:
+            if key.endswith("tombstones") or key.endswith("expiry"):
+                assert row[key]["net_bytes_freed"] < row["payload_bytes"]
+    losses = [x["payload_bytes"] for x in menu["sufficient_without_cap_move"]]
+    assert losses == sorted(losses)
+    assert menu["overflow_bytes"] == max(0, menu["growth_bytes"] - menu["headroom_bytes"])
+    singles = [x for x in menu["sufficient_without_cap_move"] if len(x["candidates"]) == 1]
+    assert singles, "no single candidate suffices: the menu would be incomplete"
+    text = ts.text(dict(plan, owner_menu=menu))
+    assert "smallest sufficient cap move" in text and "nothing is chosen" in text
+
+
+def test_owner_authorization_reads_only_owner_decided_entries(tmp_path):
+    import tree_size_owner_execution as ts
+
+    log = tmp_path / "docs/DECISIONS.md"
+    log.parent.mkdir()
+    log.write_text(
+        "**D5. x.** The owner decided 65000000 through "
+        "scripts/tree_size_owner_execution.py; the owner has not read it.\n\n"
+        "**D7. y.** The owner decided 65000000.\n\n"
+        "**D9. z.** The owner decided 65000000 through "
+        "scripts/tree_size_owner_execution.py.\n"
+    )
+    assert ts.owner_authorization(tmp_path, "65000000") == 9
+    assert ts.owner_authorization(tmp_path, "68000000") is None
+    log.write_text("**D5. x.** the owner has not read it; 65000000.\n")
+    assert ts.owner_authorization(tmp_path, "65000000") is None
+
+
+def test_cap_movement_audit_detects_ownerless_and_authorized_moves(tmp_path):
+    import tree_size_owner_execution as ts
+
+    def run(*args):
+        subprocess.run(list(args), cwd=tmp_path, check=True, stdout=subprocess.DEVNULL)
+
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "docs").mkdir()
+    hy = tmp_path / "scripts/hygiene.py"
+    hy.write_text("MAX_TREE_BYTES = 64_000_000\n")
+    (tmp_path / "docs/DECISIONS.md").write_text("")
+    run("git", "add", "-A")
+    run("git", "-c", "user.name=r", "-c", "user.email=r@x.invalid", "commit", "-qm", "base")
+    base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=tmp_path).decode().strip()
+    clean = ts.audit_movement(tmp_path, base)
+    assert clean["verdict"] == "clean" and clean["movements"] == []
+    hy.write_text("MAX_TREE_BYTES = 65_000_000\n")
+    run("git", "add", "-A")
+    run("git", "-c", "user.name=r", "-c", "user.email=r@x.invalid", "commit", "-qm", "move")
+    found = ts.audit_movement(tmp_path, base)
+    assert found["verdict"] == "unauthorized_movement"
+    (move,) = found["unauthorized"]
+    assert move["kind"] == "cap_move"
+    assert (move["from_bytes"], move["to_bytes"]) == (64_000_000, 65_000_000)
+    (tmp_path / "docs/DECISIONS.md").write_text(
+        "**D9. x.** The owner decided 65000000 through scripts/tree_size_owner_execution.py.\n"
+    )
+    authorized = ts.audit_movement(tmp_path, base)
+    assert authorized["verdict"] == "owner_authorized"
+    assert authorized["movements"][0]["authorizing_decision"] == 9

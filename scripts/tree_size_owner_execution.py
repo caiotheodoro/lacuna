@@ -9,12 +9,20 @@ cost is priced with payload bytes. Apply needs a clean tree, `--decision N --own
 terms. `--rehearse` exercises removal, external substitution with expiry and a cap edit
 through apply, pre-commit restore, post-commit revert and byte comparison in a removed
 clone. No network.
+
+The final owner menu (D308) prices every non-dominated candidate subset exactly on union
+paths and names the smallest sufficient cap move; `--integration-check` is the machine
+gate integration runs on a candidate tree (exit 3 refuses growth that does not fit while
+the cap is unchanged), and `--audit-movement BASE` names every cap move, tombstone or
+external reference in BASE..HEAD that no owner-decided entry authorizes (exit 2). No cap
+movement, removal or external substitution is ever made or authorized here.
 """
 
 from __future__ import annotations
 
 import argparse
 import hashlib
+import itertools
 import json
 import re
 import shlex
@@ -174,8 +182,9 @@ def render_locator(template, path, payload):
     return out
 
 
-def one_metadata(root, rel, decision, locator_template, expiry_when, external):
-    payload = (root / rel).read_bytes()
+def one_metadata(root, rel, decision, locator_template, expiry_when, external, payload=None):
+    if payload is None:
+        payload = (root / rel).read_bytes()
     replacement = None
     if external:
         locator = render_locator(locator_template, rel, payload)
@@ -396,11 +405,228 @@ def text(plan):
         f"{x['headroom_after_move_bytes']}; after growth {x['headroom_after_growth_bytes']}"
         for x in plan["limit_options"]
     ]
+    menu = plan.get("owner_menu")
+    if menu:
+        out.append(
+            f"owner menu: {menu['sufficient_subset_count']} removal/substitution subsets "
+            f"of {menu['subsets_priced']} priced make the owed growth fit under the "
+            "unchanged cap; smallest payload losses first:"
+        )
+        for x in menu["sufficient_without_cap_move"]:
+            out.append(
+                f"  {'+'.join(x['candidates'])}: payload {x['payload_bytes']} in "
+                f"{x['files']} files; headroom after growth remove "
+                f"{x['remove_with_tombstones']['headroom_after_growth_bytes']}, "
+                "external+expiry "
+                f"{x['external_substitution_with_expiry']['headroom_after_growth_bytes']}"
+            )
+        out.append(
+            "smallest sufficient cap move: "
+            f"{menu['smallest_sufficient_cap_move_bytes']}; nothing is chosen"
+        )
     out.append(
         "rollback/rehearsal: --rollback-command ID prints the pre-commit restore; "
         "--rehearse exercises apply, restore, commit and revert; no owner choice is made"
     )
     return "\n".join(out)
+
+
+def subset_menu(root, plan):
+    """Every owner action that makes the owed growth fit, priced exactly on union paths.
+
+    Candidates are alternatives where they overlap; a subset containing a candidate whose
+    paths are wholly inside another member's is dominated and dropped. Byte arithmetic is
+    exact for the preview assumptions (decision width, locator template, expiry text).
+    Nothing is chosen: the menu is the owner's, `chosen` stays null.
+    """
+    rs = rows(root)
+    size = {r["path"]: r["bytes"] for r in rs}
+    cands = {c["id"]: set(c["paths"]) for c in plan["candidates"]}
+    growth = plan["growth"]["total_bytes"]
+    head = plan["tree"]["headroom_bytes"]
+    out = []
+    cache: dict[str, bytes] = {}
+
+    def meta_bytes(paths, external, expiry):
+        total = 0
+        for rel in paths:
+            if rel not in cache:
+                cache[rel] = (root / rel).read_bytes()
+            _, data, _, _ = one_metadata(
+                root, rel, PREVIEW_DECISION, DEFAULT_LOCATOR, expiry, external, cache[rel]
+            )
+            total += len(data)
+        return total
+
+    for r in range(1, len(cands) + 1):
+        for subset in itertools.combinations(sorted(cands), r):
+            union = sorted(set().union(*(cands[x] for x in subset)))
+            dominated = any(cands[x] < cands[y] for x in subset for y in subset if x != y) or any(
+                cands[x] <= set().union(*(cands[y] for y in subset if y != x)) for x in subset
+            )
+            if dominated:
+                continue
+            payload = sum(size[p] for p in union)
+            row = {"candidates": list(subset), "files": len(union), "payload_bytes": payload}
+            for key, external, expiry in (
+                ("remove_with_tombstones", False, None),
+                ("external_substitution_with_expiry", True, PREVIEW_EXPIRY),
+            ):
+                written = meta_bytes(union, external, expiry)
+                freed = payload - written
+                row[key] = {
+                    "net_bytes_freed": freed,
+                    "headroom_after_growth_bytes": head + freed - growth,
+                    "suffices": head + freed - growth >= 0,
+                }
+            out.append(row)
+    sufficient = [x for x in out if x["remove_with_tombstones"]["suffices"]]
+    sufficient.sort(key=lambda x: (x["payload_bytes"], len(x["candidates"])))
+    moves = [
+        x["bytes"]
+        for x in plan["limit_options"]
+        if not x["refused_if_below_tree"] and x["headroom_after_growth_bytes"] >= 0
+    ]
+    return {
+        "subsets_priced": len(out),
+        "sufficient_without_cap_move": sufficient[:5],
+        "sufficient_subset_count": len(sufficient),
+        "smallest_sufficient_cap_move_bytes": min(moves) if moves else None,
+        "growth_bytes": growth,
+        "headroom_bytes": head,
+        "overflow_bytes": max(0, growth - head),
+    }
+
+
+OWNER_GATE = (
+    "integration may execute growth that does not fit only after a compliant owner "
+    "tree-cap/removal/expiry/external-substitution path through "
+    "scripts/tree_size_owner_execution.py makes the bytes fit; the cap is never moved, "
+    "removed or externally substituted without an owner-decided entry"
+)
+
+
+def integration_report(root=ROOT, pending=(), extra=()):
+    """The machine gate integration runs on a candidate tree before accepting growth."""
+    plan = build(root, pending, extra)
+    menu = subset_menu(root, plan)
+    head_after = plan["growth"]["headroom_after_it_bytes"]
+    verdict = "within_cap_after_growth" if head_after >= 0 else "refused_cap_unchanged"
+    return {
+        "schema": "lacuna-tree-cap-integration-check/1",
+        "chosen": None,
+        "verdict": verdict,
+        "tree_bytes": plan["tree"]["bytes"],
+        "limit_bytes": plan["tree"]["limit_bytes"],
+        "headroom_bytes": plan["tree"]["headroom_bytes"],
+        "owed_growth_bytes": plan["growth"]["total_bytes"],
+        "headroom_after_growth_bytes": head_after,
+        "overflow_bytes": max(0, -head_after),
+        "sufficient_without_cap_move": menu["sufficient_without_cap_move"],
+        "sufficient_subset_count": menu["sufficient_subset_count"],
+        "smallest_sufficient_cap_move_bytes": menu["smallest_sufficient_cap_move_bytes"],
+        "owner_gate": OWNER_GATE,
+        "machine_rule": (
+            "exit 0 accepts growth; exit 3 refuses it while the cap is unchanged and no "
+            "owner-decided path is applied; integration never applies one itself"
+        ),
+    }
+
+
+def owner_authorization(root, choice, terms=()):
+    """The decision number of an owner-decided entry naming the exact choice, or None."""
+    for hit in re.finditer(
+        r"(?ms)^\*\*D([1-9][0-9]*)\. .*?(?=^\*\*D[1-9][0-9]*\. |\Z)", (root / LOG).read_text()
+    ):
+        body = hit.group(0)
+        if "owner has not read it" in body:
+            continue
+        low = body.lower()
+        if "owner decided" not in low and "owner decides" not in low:
+            continue
+        if all(x in body for x in [choice, SELF, *terms]):
+            return int(hit.group(1))
+    return None
+
+
+def audit_movement(root, base):
+    """Every cap movement in base..HEAD, each owner-authorized or not. Never authorizes."""
+    movements = []
+
+    def blob_text(ref, path):
+        try:
+            return git(root, "show", f"{ref}:{path}").decode()
+        except subprocess.CalledProcessError:
+            return None
+
+    old_text = blob_text(base, HYGIENE)
+    if old_text is not None:
+        hit = LINE.findall(old_text)
+        old = int(hit[0].replace("_", "")) if len(hit) == 1 else None
+        new = limit(root)
+        if old != new:
+            movements.append(
+                {
+                    "kind": "cap_move",
+                    "from_bytes": old,
+                    "to_bytes": new,
+                    "authorizing_decision": owner_authorization(root, str(new)),
+                }
+            )
+    added = git(
+        root,
+        "diff",
+        "--diff-filter=A",
+        "--name-only",
+        "-z",
+        base,
+        "HEAD",
+        "--",
+        "artifacts/evidence-tombstones",
+        "artifacts/evidence-refs",
+    )
+    for raw in sorted(x for x in added.split(b"\0") if x):
+        rel = raw.decode()
+        p = root / rel
+        if not p.is_file():
+            continue
+        try:
+            obj = json.loads(p.read_text())
+        except (ValueError, UnicodeDecodeError):
+            obj = {}
+        dec = obj.get("decision")
+        auth = None
+        if isinstance(dec, int):
+            try:
+                body = entry(root, dec)
+                if (
+                    "owner has not read it" not in body
+                    and ("owner decided" in body.lower() or "owner decides" in body.lower())
+                    and obj.get("path", "") in body
+                    and SELF in body
+                ):
+                    auth = dec
+            except Refused:
+                auth = None
+        movements.append(
+            {
+                "kind": "tombstone_or_external_ref",
+                "path": rel,
+                "payload_path": obj.get("path"),
+                "decision_named": dec,
+                "authorizing_decision": auth,
+            }
+        )
+    unauthorized = [m for m in movements if not m.get("authorizing_decision")]
+    return {
+        "schema": "lacuna-tree-cap-movement-audit/1",
+        "base": base,
+        "movements": movements,
+        "unauthorized": unauthorized,
+        "verdict": "clean"
+        if not movements
+        else ("owner_authorized" if not unauthorized else "unauthorized_movement"),
+    }
 
 
 def entry(root, n):
@@ -642,6 +868,8 @@ def main(argv=None):
     p.add_argument("--rollback-command")
     p.add_argument("--self-test", action="store_true")
     p.add_argument("--rehearse", action="store_true")
+    p.add_argument("--integration-check", action="store_true")
+    p.add_argument("--audit-movement", metavar="BASE")
     p.add_argument("--apply-remove")
     p.add_argument("--apply-external")
     p.add_argument("--apply-limit", type=int)
@@ -652,6 +880,14 @@ def main(argv=None):
     try:
         if a.self_test:
             print("\n".join("control held: " + x for x in self_test()))
+        elif a.integration_check:
+            report = integration_report(ROOT, a.pending, a.limit)
+            print(json.dumps(report, indent=1, sort_keys=True))
+            return 0 if report["verdict"] == "within_cap_after_growth" else 3
+        elif a.audit_movement:
+            report = audit_movement(ROOT, a.audit_movement)
+            print(json.dumps(report, indent=1, sort_keys=True))
+            return 2 if report["unauthorized"] else 0
         elif a.rehearse:
             print(json.dumps(rehearse(ROOT), indent=1, sort_keys=True))
         elif a.rollback_command:
@@ -677,6 +913,8 @@ def main(argv=None):
             plan = build(
                 ROOT, a.pending, a.limit, a.locator_template, a.expiry_when or PREVIEW_EXPIRY
             )
+            if not a.candidate:
+                plan["owner_menu"] = subset_menu(ROOT, plan)
             if a.candidate:
                 found = [c for c in plan["candidates"] if c["id"] == a.candidate]
                 if not found:
