@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
+import time
 from pathlib import Path
 
 import evidence_growth_policy as egp
@@ -21,6 +23,246 @@ SCHEMA = "lacuna-quiet-second-environment-plan/1"
 DECISION = "D296"
 KINDS = ("repro-fresh", "rig-smoke", "dataset-profile")
 ENV_KEYS = ("machine", "environment", "python", "python_requested", "tools", "docker_server")
+EXECUTION_SCHEMA = "lacuna-heavy-evidence-execution/1"
+RUNNER_JOURNAL_SCHEMA = "lacuna-heavy-evidence-runner-journal/1"
+OPTIONAL_VARS = ("$ALT_PYTHON", "$ALT_DOCKER_HOST")
+RUNNER = r'''#!/usr/bin/env python3
+"""Serialized heavy-evidence runner emitted by quiet_second_environment_plan.py.
+
+It runs the stages of the plan one at a time, writes every byte of stage output under
+logs/, appends durable JSON lines to journal.jsonl, and exports ended attempt records
+from the release-evidence ledger before the reading stage. It makes no evidence claim:
+the reading command's exit status decides what the exported files support.
+"""
+
+from __future__ import annotations
+
+import glob
+import hashlib
+import json
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parent
+EMITTED = json.loads((BASE / "emitted-plan.json").read_text())
+EXECUTION = EMITTED
+ROOT = Path(EXECUTION["paths"]["root"])
+OUT = Path(EXECUTION["paths"]["qse_out"])
+GITDIR = Path(EXECUTION["paths"]["gitdir"])
+JOURNAL = BASE / "journal.jsonl"
+LOGS = BASE / "logs"
+EXPORTS = OUT / "exports"
+INDEX = EXPORTS / "index.jsonl"
+LEDGER = GITDIR / "lacuna-release-evidence.progress.json"
+SCHEMA = "lacuna-heavy-evidence-runner-journal/1"
+OPTIONAL = {"$ALT_PYTHON", "$ALT_DOCKER_HOST"}
+EXPORTED = set()
+
+
+def utc() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def journal(event: str, **fields) -> None:
+    JOURNAL.parent.mkdir(parents=True, exist_ok=True)
+    row = {"schema": SCHEMA, "utc": utc(), "event": event} | fields
+    with JOURNAL.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def substitute(text: str) -> tuple[str, list[str]]:
+    missing = []
+    for key, value in EXECUTION["variables"].items():
+        if key not in text:
+            continue
+        if value:
+            text = text.replace(key, str(value))
+        else:
+            missing.append(key)
+    return text, missing
+
+
+def stage_command(stage: dict) -> tuple[list[str], dict[str, str], list[str], list[str]]:
+    missing: list[str] = []
+    argv = []
+    for token in stage.get("command_template") or []:
+        text, miss = substitute(str(token))
+        missing.extend(miss)
+        argv.append(text)
+    env = {}
+    for key, value in (stage.get("env") or {}).items():
+        text, miss = substitute(str(value))
+        missing.extend(miss)
+        env[key] = text
+    files: list[str] = []
+    spec = stage.get("file_arguments") or {}
+    if spec.get("required"):
+        pattern, miss = substitute(str(spec.get("glob") or ""))
+        missing.extend(miss)
+        files = sorted(glob.glob(pattern))
+        if not files:
+            missing.append("exported-report-files")
+        if spec.get("position") == "before all options":
+            at = next((i for i, x in enumerate(argv) if x.startswith("--")), len(argv))
+            argv[at:at] = files
+        else:
+            missing.append("file-argument-position")
+    return argv, env, sorted(set(missing)), files
+
+
+def copy_export(src: Path, dest: Path) -> None:
+    if dest.exists():
+        if sha256(dest) != sha256(src):
+            raise RuntimeError(f"{dest} exists with other bytes")
+        return
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, dest)
+
+
+def export_records() -> list[dict]:
+    """Copy every ended attempt record named by the ledger, failed ones included."""
+    if not LEDGER.exists():
+        return []
+    raw = LEDGER.read_bytes()
+    ledger_hash = hashlib.sha256(raw).hexdigest()
+    try:
+        ledger = json.loads(raw)
+    except json.JSONDecodeError as e:
+        raise RuntimeError(f"the release-evidence ledger is not JSON: {e}") from e
+    rows = []
+    kinds = ledger.get("kinds") or {}
+    for kind, part in sorted(kinds.items()):
+        for attempt in part.get("attempts") or []:
+            if attempt.get("state") != "ended" or not attempt.get("file"):
+                continue
+            src = Path(attempt["file"])
+            key = (kind, attempt.get("n"), attempt.get("sha256"), ledger_hash)
+            if key in EXPORTED:
+                continue
+            EXPORTED.add(key)
+            if not src.is_file() or sha256(src) != attempt.get("sha256"):
+                journal(
+                    "export_refused",
+                    kind=kind,
+                    attempt=attempt.get("n"),
+                    file=str(src),
+                    reason="file missing or not the bytes the ledger names",
+                )
+                continue
+            name = f"{kind}-{ledger_hash[:12]}-attempt{attempt.get('n')}.json"
+            dest = EXPORTS / name
+            copy_export(src, dest)
+            row = {
+                "kind": kind,
+                "attempt": attempt.get("n"),
+                "passed": bool(attempt.get("passed")),
+                "source": str(src),
+                "export": str(dest),
+                "sha256": sha256(dest),
+                "ledger_sha256": ledger_hash,
+            }
+            INDEX.parent.mkdir(parents=True, exist_ok=True)
+            with INDEX.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n")
+                f.flush()
+                os.fsync(f.fileno())
+            journal(
+                "export_copied",
+                kind=kind,
+                attempt=attempt.get("n"),
+                export=str(dest),
+                passed=row["passed"],
+            )
+            rows.append(row)
+    return rows
+
+
+def interrupted(signum, _frame) -> None:
+    journal("runner_interrupted", signal=signum, exit_status=128 + signum)
+    raise SystemExit(128 + signum)
+
+
+def run() -> int:
+    for path in (OUT / "tmp", OUT / "uv-cache", LOGS, EXPORTS):
+        path.mkdir(parents=True, exist_ok=True)
+    journal(
+        "runner_started",
+        stages=[s.get("id") for s in EXECUTION["stages"]],
+        root=str(ROOT),
+        heavy_evidence_claimed=False,
+    )
+    final = 0
+    for number, stage in enumerate(EXECUTION["stages"], 1):
+        sid = str(stage.get("id"))
+        argv, extra_env, missing, files = stage_command(stage)
+        optional_missing = sorted(OPTIONAL & set(missing))
+        if optional_missing:
+            journal(
+                "stage_unavailable",
+                stage=sid,
+                missing=optional_missing,
+                effect="stage skipped; repeated or second-environment evidence is not inferred",
+            )
+            continue
+        if missing:
+            journal("stage_refused", stage=sid, missing=missing, exit_status=2)
+            final = 2
+            break
+        log = LOGS / f"{number:02d}-{sid}.log"
+        env = dict(os.environ)
+        env["UV_CACHE_DIR"] = str(OUT / "uv-cache")
+        env["TMPDIR"] = str(OUT / "tmp")
+        env.update(extra_env)
+        journal("stage_started", stage=sid, command=argv, log=str(log), export_files=files)
+        try:
+            with log.open("wb") as out:
+                done = subprocess.run(
+                    argv,
+                    cwd=ROOT,
+                    env=env,
+                    stdout=out,
+                    stderr=subprocess.STDOUT,
+                    check=False,
+                )
+            rc = done.returncode
+        except KeyboardInterrupt:
+            journal("stage_interrupted", stage=sid, signal=2, exit_status=130)
+            final = 130
+            break
+        journal("stage_exited", stage=sid, exit_status=rc)
+        try:
+            export_records()
+        except (OSError, RuntimeError, json.JSONDecodeError) as e:
+            journal("export_failed", stage=sid, error=str(e), exit_status=2)
+            final = 2
+            break
+        if rc:
+            final = rc
+            break
+    journal("runner_exited", exit_status=final, heavy_evidence_claimed=False)
+    return final
+
+
+def main() -> int:
+    for sig in (signal.SIGHUP, signal.SIGTERM):
+        signal.signal(sig, interrupted)
+    return run()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+'''
 
 
 def load() -> dict:
@@ -105,6 +347,152 @@ def interpret(rows: dict[str, list[dict]]) -> dict:
     }
 
 
+def _within(path: Path, parent: Path) -> bool:
+    try:
+        path.relative_to(parent)
+        return True
+    except ValueError:
+        return False
+
+
+def git_dir(root: Path) -> Path:
+    r = subprocess.run(
+        ["git", "rev-parse", "--git-common-dir"],
+        cwd=root,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    path = Path(r.stdout.strip())
+    return (path if path.is_absolute() else root / path).resolve()
+
+
+def emission(
+    plan: dict,
+    out: Path,
+    root: Path = ROOT,
+    alt_python: str | None = None,
+    alt_docker_host: str | None = None,
+) -> dict:
+    """The out-of-tree emitted execution package. It is written, never run."""
+    out = out.expanduser().resolve()
+    gitdir = git_dir(root)
+    variables = {
+        "$QSE_OUT": str(out),
+        "$GITDIR": str(gitdir),
+        "$ALT_PYTHON": alt_python or "",
+        "$ALT_DOCKER_HOST": alt_docker_host or "",
+    }
+    return {
+        "schema": EXECUTION_SCHEMA,
+        "decision": plan.get("decision"),
+        "plan_schema": plan.get("schema"),
+        "plan_sha256": egp.sha256(egp.canonical(plan).encode()),
+        "emitted_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "ran_evidence": False,
+        "evidence_claimed": False,
+        "paths": {
+            "root": str(root.resolve()),
+            "qse_out": str(out),
+            "gitdir": str(gitdir),
+            "runner": str(out / "heavy_runner.py"),
+            "journal": str(out / "journal.jsonl"),
+        },
+        "variables": variables,
+        "unresolved_optional": sorted(k for k in OPTIONAL_VARS if not variables[k]),
+        "stages": plan["stages"],
+        "serialization": plan["execution"]["serialization"],
+        "durable_logs": plan["execution"]["durable_logs"],
+    }
+
+
+def emit(
+    out: Path,
+    root: Path = ROOT,
+    alt_python: str | None = None,
+    alt_docker_host: str | None = None,
+) -> dict:
+    """Write the executable package under an empty outside directory; run nothing."""
+    out = out.expanduser().resolve()
+    root = root.resolve()
+    gitdir = git_dir(root)
+    if _within(out, root) or _within(out, gitdir):
+        raise ValueError(
+            "the emission directory must be outside the working copy and git directory"
+        )
+    if out.exists() and any(out.iterdir()):
+        raise ValueError("the emission directory is not empty; nothing is overwritten")
+    plan = load()
+    bad = problems(plan)
+    if bad:
+        raise ValueError("the curated plan is not valid: " + "; ".join(bad))
+    out.mkdir(parents=True, exist_ok=True)
+    body = emission(plan, out, root, alt_python, alt_docker_host)
+    (out / "emitted-plan.json").write_text(egp.canonical(body))
+    runner = out / "heavy_runner.py"
+    runner.write_text(RUNNER)
+    runner.chmod(0o755)
+    return body | {
+        "files": [str(out / "emitted-plan.json"), str(runner)],
+        "entrypoint": str(runner),
+    }
+
+
+def execution_problems(plan: dict) -> list[str]:
+    """Why the execution serialization block is not the one the emitter honors."""
+    exe = plan.get("execution") if isinstance(plan.get("execution"), dict) else {}
+    bad = []
+    if exe.get("schema") != EXECUTION_SCHEMA:
+        bad.append("execution schema missing or wrong")
+    if exe.get("state") != "emittable-only; emitting writes a runner and runs nothing":
+        bad.append("execution state hides the no-run boundary")
+    if exe.get("entrypoint") != "$QSE_OUT/heavy_runner.py":
+        bad.append("execution entrypoint moved")
+    serial = exe.get("serialization") if isinstance(exe.get("serialization"), dict) else {}
+    if serial.get("order") != "stages in the order of stages[]; exactly one at a time":
+        bad.append("serialization is not one stage at a time in artifact order")
+    if "no later heavy stage starts" not in str(serial.get("stop")):
+        bad.append("serialization does not stop after failure or refusal")
+    if "not inferred" not in str(serial.get("missing_alternate")):
+        bad.append("a missing alternate environment is silently evidence")
+    logs = exe.get("durable_logs") if isinstance(exe.get("durable_logs"), dict) else {}
+    want_logs = {
+        "journal": "$QSE_OUT/journal.jsonl",
+        "journal_schema": RUNNER_JOURNAL_SCHEMA,
+        "stage_logs": "$QSE_OUT/logs/NN-stage.log",
+        "export_index": "$QSE_OUT/exports/index.jsonl",
+        "emitted_plan": "$QSE_OUT/emitted-plan.json",
+    }
+    if logs != want_logs:
+        bad.append("durable log layout moved")
+    exports = exe.get("exports") if isinstance(exe.get("exports"), dict) else {}
+    if "failed attempts" not in str(exports.get("source")):
+        bad.append("exports omit failed strongest-class attempts")
+    if "SHA-256" not in str(exports.get("verification")):
+        bad.append("exports are not hash-verified")
+    handoff = (
+        exe.get("exact_repro_handoff") if isinstance(exe.get("exact_repro_handoff"), dict) else {}
+    )
+    prepare = handoff.get("prepare") or []
+    if (
+        prepare[:4] != ["uv", "run", "python", "scripts/evidence_out_of_tree.py"]
+        or "--prepare" not in prepare
+    ):
+        bad.append("exact repro-fresh handoff is not the existing preparation command")
+    if handoff.get("execute") != ["sh", "$QSE_OUT/exact/commands.sh"]:
+        bad.append("exact repro-fresh handoff is not executable")
+    if "H2 does not exist" not in str(handoff.get("not_in_runner")):
+        bad.append("the manual release-order checkpoint is hidden")
+    checkpoint = (
+        exe.get("manual_checkpoint") if isinstance(exe.get("manual_checkpoint"), dict) else {}
+    )
+    if "decision entry" not in str(checkpoint.get("reason")) or "R7-R10" not in str(
+        checkpoint.get("continue_with")
+    ):
+        bad.append("the evidence-registration checkpoint is not explicit")
+    return bad
+
+
 def problems(plan: dict) -> list[str]:
     """Why the curated artifact is not the plan this script understands."""
     bad = []
@@ -171,6 +559,7 @@ def problems(plan: dict) -> list[str]:
                 bad.append(f"{case.get('name')}: kind reading differs")
         if "kind_code" in case and got["kinds"]["repro-fresh"]["code"] != case["kind_code"]:
             bad.append(f"{case.get('name')}: kind code differs")
+    bad += execution_problems(plan)
     return bad
 
 
@@ -178,9 +567,20 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--interpret", type=Path, metavar="ROWS.json")
+    ap.add_argument("--emit", type=Path, metavar="DIR", help="empty dir outside the clone")
+    ap.add_argument("--alt-python", help="concrete alternate Python for the emitted runner")
+    ap.add_argument("--alt-docker-host", help="concrete alternate Docker endpoint for the runner")
     args = ap.parse_args(argv)
     if args.interpret:
         print(canon(interpret(json.loads(args.interpret.read_text()))), end="")
+        return 0
+    if args.emit:
+        try:
+            written = emit(args.emit, ROOT, args.alt_python, args.alt_docker_host)
+        except (OSError, ValueError, subprocess.CalledProcessError) as e:
+            print(f"quiet-second-environment-plan: not emitted: {e}", file=sys.stderr)
+            return 2
+        print(canon(written), end="")
         return 0
     try:
         plan = load()

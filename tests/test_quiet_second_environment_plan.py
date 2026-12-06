@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+import hashlib
+import importlib.util
 import json
+import py_compile
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -24,6 +29,11 @@ def test_the_curated_plan_checks_and_makes_no_evidence_claim():
         "TMPDIR": "$QSE_OUT/tmp",
     }
     assert plan["resource_isolation"]["parallelism"]["evidence_kinds_at_once"] == 1
+    execution = plan["execution"]
+    assert execution["schema"] == qsp.EXECUTION_SCHEMA
+    assert execution["state"] == "emittable-only; emitting writes a runner and runs nothing"
+    assert execution["durable_logs"]["journal_schema"] == qsp.RUNNER_JOURNAL_SCHEMA
+    assert execution["exact_repro_handoff"]["execute"] == ["sh", "$QSE_OUT/exact/commands.sh"]
 
 
 def test_every_evidence_run_is_quiet_gated_and_none_claims_exclusivity():
@@ -93,3 +103,99 @@ def test_the_cli_check_and_interpreter_are_machine_readable(tmp_path):
     assert run.returncode == 0 and got["schema"] == "lacuna-quiet-second-environment-reading/1"
     assert got["kinds"]["repro-fresh"]["second_environment"] is True
     assert got["second_environment"] is False  # the other two kinds have no attempts
+
+
+def _load_runner(path: Path):
+    spec = importlib.util.spec_from_file_location("heavy_runner", path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["heavy_runner"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_emit_writes_an_executable_package_and_runs_nothing(tmp_path):
+    out = tmp_path / "heavy"
+    body = qsp.emit(out, ROOT, alt_python="3.11")
+    assert body["ran_evidence"] is False and body["evidence_claimed"] is False
+    assert sorted(p.name for p in out.iterdir()) == ["emitted-plan.json", "heavy_runner.py"]
+    assert not (out / "journal.jsonl").exists() and not (out / "logs").exists()
+    assert json.loads((out / "emitted-plan.json").read_text())["stages"] == qsp.load()["stages"]
+    assert body["variables"]["$QSE_OUT"] == str(out)
+    assert body["variables"]["$GITDIR"] == str((ROOT / ".git").resolve())
+    assert body["variables"]["$ALT_PYTHON"] == "3.11"
+    assert body["unresolved_optional"] == ["$ALT_DOCKER_HOST"]
+    py_compile.compile(str(out / "heavy_runner.py"), doraise=True)
+    text = (out / "heavy_runner.py").read_text()
+    assert qsp.RUNNER_JOURNAL_SCHEMA in text and "export_records()" in text
+    assert "heavy_evidence_claimed=False" in text
+
+
+def test_emit_refuses_inside_or_nonempty_layouts(tmp_path):
+    with pytest.raises(ValueError, match="outside"):
+        qsp.emit(ROOT / "emitted-inside", ROOT)
+    occupied = tmp_path / "occupied"
+    occupied.mkdir()
+    (occupied / "mine").write_text("keep\n")
+    with pytest.raises(ValueError, match="not empty"):
+        qsp.emit(occupied, ROOT)
+    assert (occupied / "mine").read_text() == "keep\n"
+    assert not (occupied / "heavy_runner.py").exists()
+
+
+def test_the_emitted_runner_exports_ended_attempts_with_ledger_hashes(tmp_path, monkeypatch):
+    out = tmp_path / "heavy"
+    qsp.emit(out, ROOT)
+    mod = _load_runner(out / "heavy_runner.py")
+    scratch = tmp_path / "scratch"
+    scratch.mkdir()
+    records = []
+    attempts = []
+    for n, passed in ((1, True), (2, False)):
+        src = scratch / f"record{n}.json"
+        src.write_text(json.dumps({"n": n, "passed": passed}))
+        attempts.append(
+            {
+                "state": "ended",
+                "n": n,
+                "file": str(src),
+                "sha256": hashlib.sha256(src.read_bytes()).hexdigest(),
+                "passed": passed,
+            }
+        )
+        records.append(src)
+    attempts.append({"state": "running", "n": 3, "file": str(records[0])})
+    ledger = tmp_path / "lacuna-release-evidence.progress.json"
+    ledger.write_text(json.dumps({"kinds": {"repro-fresh": {"attempts": attempts}}}))
+    monkeypatch.setattr(mod, "LEDGER", ledger)
+    monkeypatch.setattr(mod, "EXPORTS", tmp_path / "exports")
+    monkeypatch.setattr(mod, "INDEX", tmp_path / "exports" / "index.jsonl")
+    monkeypatch.setattr(mod, "JOURNAL", tmp_path / "journal.jsonl")
+    rows = mod.export_records()
+    ledger_hash = hashlib.sha256(ledger.read_bytes()).hexdigest()
+    assert len(rows) == 2 and [r["passed"] for r in rows] == [True, False]
+    assert rows[0]["export"].endswith(f"repro-fresh-{ledger_hash[:12]}-attempt1.json")
+    assert Path(rows[0]["export"]).read_bytes() == records[0].read_bytes()
+    index = [json.loads(x) for x in mod.INDEX.read_text().splitlines()]
+    journal = [json.loads(x) for x in mod.JOURNAL.read_text().splitlines()]
+    assert [x["schema"] for x in journal] == [qsp.RUNNER_JOURNAL_SCHEMA] * 2
+    assert {x["event"] for x in journal} == {"export_copied"}
+    assert [x["attempt"] for x in index] == [1, 2]
+
+
+def test_the_runner_inserts_read_files_before_options_and_marks_missing_alternates(
+    tmp_path, monkeypatch
+):
+    out = tmp_path / "heavy"
+    qsp.emit(out, ROOT)
+    mod = _load_runner(out / "heavy_runner.py")
+    exports = out / "exports"
+    exports.mkdir()
+    report = exports / "report.json"
+    report.write_text("{}\n")
+    read = next(s for s in mod.EXECUTION["stages"] if s["id"] == "read")
+    argv, env, missing, files = mod.stage_command(read)
+    assert missing == [] and files == [str(report)]
+    assert argv.index(str(report)) < argv.index("--require")
+    alt = next(s for s in mod.EXECUTION["stages"] if s["id"] == "repro-alt-python")
+    _argv, env, missing, _files = mod.stage_command(alt)
+    assert "$ALT_PYTHON" in missing and env["UV_PYTHON"] == "$ALT_PYTHON"

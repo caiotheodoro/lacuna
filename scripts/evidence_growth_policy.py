@@ -123,7 +123,6 @@ POST_WRITE_COMPACTIONS = {
         "commit": "b2313a6afc1f55b270be5bebc52ac78a85b2f48c",
         "kind": "writer_format_migration",
     },
-
 }
 EVIDENCE_PREFIXES = (
     "artifacts/",
