@@ -199,6 +199,28 @@ def test_an_empty_or_repeated_collection_is_never_a_pass():
     assert publish.shard_problems(twice, _reports(twice, 2), [0, 0])
 
 
+def test_the_commit_binding_of_the_shares_is_one_hash_or_a_refusal():
+    one, other = "a" * 40, "b" * 40
+
+    def bound(head, shape=None):
+        reps = _reports(IDS, 3)
+        for rep in reps:
+            rep["commit"] = shape if shape is not None else {"head": head, "dirty": False}
+        return reps
+
+    def problems(reps):
+        return publish.shard_problems(IDS, reps, [0, 0, 0])
+
+    # Unbound reports are the older schema; agreeing and head-less bindings pass.
+    assert problems(_reports(IDS, 3)) == problems(bound(one)) == problems(bound(None)) == []
+    reps = bound(one)
+    reps[1]["commit"] = {"head": other, "dirty": False}
+    assert any("not of one commit" in p for p in problems(reps))
+    for bad in ("123", one.upper(), one + "0", 42):
+        assert any("is not a commit hash" in p for p in problems(bound(bad))), bad
+    assert any("not one object" in p for p in problems(bound(None, "x")))
+
+
 def test_the_number_of_shares_is_a_whole_number_in_range_or_a_refusal(monkeypatch):
     monkeypatch.delenv("LACUNA_DATASET_TESTS_SHARDS", raising=False)
     assert 1 <= publish.tests_shards() <= publish.SHARDS_DEFAULT_MAX == 8

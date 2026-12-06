@@ -254,6 +254,83 @@ def test_shares_that_are_not_the_whole_run_green_are_refused(tmp_path, spoil):
     assert problems and found["problems"] == problems
 
 
+# --- the commit binding (D318) ---------------------------------------------------
+
+OTHER = "0" * 40
+
+
+def _bind(reports, head, dirty=False):
+    for rep in reports:
+        rep["commit"] = {"head": head, "dirty": dirty}
+
+
+def test_unbound_reports_are_the_old_schema_and_bound_ones_are_named(tmp_path):
+    folder = _write(tmp_path / "r", _reports(IDS, 4))
+    problems, found = shares.check(folder, 4, IDS, GATE)
+    assert problems == [] and found["commit"]["bound"] == []
+    assert isinstance(found["commit"]["tree"], str)  # this repository is a git tree
+    reports = _reports(IDS, 4)
+    _bind(reports, shares.repo_head(ROOT), dirty=True)
+    problems, found = shares.check(_write(tmp_path / "b", reports), 4, IDS, GATE)
+    assert problems == [] and found["commit"]["bound"] == [shares.repo_head(ROOT)]
+
+
+def test_wrong_or_malformed_commit_bindings_are_refused(tmp_path):
+    here = shares.repo_head(ROOT)
+
+    def problems_of(reports):
+        return shares.check(_write(tmp_path / "r", reports), 4, IDS, GATE)[0]
+
+    reports = _reports(IDS, 4)  # all of one other commit
+    _bind(reports, OTHER)
+    assert any("the shares are of commit" in p for p in problems_of(reports))
+    reports = _reports(IDS, 4)  # disagreeing
+    _bind(reports, here)
+    reports[2]["commit"] = {"head": OTHER, "dirty": False}
+    assert any("not of one commit" in p for p in problems_of(reports))
+    reports = _reports(IDS, 4)  # not a hash, and not one object
+    _bind(reports, "123" + "0" * 40)
+    reports[1]["commit"] = "not a dict"
+    problems = problems_of(reports)
+    assert any("is not a commit hash" in p for p in problems)
+    assert any("the commit binding is not one object" in p for p in problems)
+    # git cannot say outside a git tree.
+    assert shares.repo_head(tmp_path) is None and isinstance(here, str)
+
+
+def test_the_plugin_binds_a_git_tree_and_leaves_a_plain_folder_unbound(project, tmp_path):
+    folder = project(SEVEN, 2)
+    report = json.loads((folder / "share-0.json").read_text())
+    # The small project is no git tree: the binding is present and unbound.
+    assert report["commit"] == {"head": None, "dirty": None}
+    assert report["version"] == shard.REPORT_VERSION == 2
+
+    def git(*args):
+        return subprocess.run(
+            ["git", "-C", str(project.root), *args], capture_output=True, text=True
+        ).returncode
+
+    assert git("init", "-q") == 0
+    assert git("add", ".") == 0
+    assert git("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "one") == 0
+    head = subprocess.run(
+        ["git", "-C", str(project.root), "rev-parse", "HEAD"], capture_output=True, text=True
+    ).stdout.strip()
+    # A change the commit does not hold, there before the session starts, is the dirty flag.
+    (project.root / "dirty.txt").write_text("x")
+    folder = project(SEVEN, 2)
+    report = json.loads((folder / "share-0.json").read_text())
+    assert report["commit"] == {"head": head, "dirty": True}
+    collected, why = shares.collect(project.root)
+    assert why == ""
+    assert shares.check(folder, 2, collected, (), root=project.root)[0] == []
+    # Bound to another commit than the tree checked against, the same reports are refused.
+    one = json.loads((folder / "share-0.json").read_text())
+    one["commit"] = {"head": OTHER, "dirty": True}
+    (folder / "share-0.json").write_text(json.dumps(one))
+    assert shares.check(folder, 2, collected, (), root=project.root)[0]
+
+
 def test_what_is_in_the_folder_must_be_the_shares_and_nothing_else(tmp_path):
     folder = _write(tmp_path / "r", _reports(IDS, 4))
     assert shares.check(folder, 4, IDS, GATE)[0] == []
@@ -454,8 +531,9 @@ def test_the_check_is_the_publishers_and_starts_no_test():
         in (SCRIPTS / "test_shares.py").read_text()
     )
     text = (SCRIPTS / "test_shares.py").read_text()
-    # One pytest is started, and it collects.
-    assert text.count('"pytest"') == 1 and text.count("subprocess.run(") == 1
+    # One pytest is started, and it collects; the other subprocess is git reading HEAD.
+    assert text.count('"pytest"') == 1 and text.count("subprocess.run(") == 2
+    assert '"git", "-C", str(root), "rev-parse", "HEAD"' in text
     assert '"--collect-only", "--shard", "0/1", "--shard-by", "file"' in text
     for word in ("-k", "--deselect", "-m ", "--ignore", 'PYTEST_ADDOPTS"]'):
         assert word not in text.replace('-m", "pytest', ""), word

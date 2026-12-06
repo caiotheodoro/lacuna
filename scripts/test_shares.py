@@ -85,6 +85,42 @@ def read_reports(folder: Path, count: int) -> tuple[list[dict | None], list[str]
     return reports, problems
 
 
+def repo_head(root: Path) -> str | None:
+    """HEAD of the git tree at `root` as one commit hash; None when git cannot say."""
+    try:
+        done = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    head = done.stdout.strip()
+    return head if done.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", head) else None
+
+
+def commit_binding_problems(reports: list[dict | None], root: Path) -> tuple[list[str], dict]:
+    """Why the reports' commit bindings (D318) are not of the tree at `root`, and what they
+    say. Unbound is the older schema, never a refusal; bound to one other commit is a
+    refusal, because equal test names can hide differing test bodies across commits."""
+    bound = sorted(
+        {
+            rep["commit"]["head"]
+            for rep in reports
+            if isinstance(rep, dict)
+            and isinstance(rep.get("commit"), dict)
+            and isinstance(rep["commit"].get("head"), str)
+            and re.fullmatch(r"[0-9a-f]{40}", rep["commit"]["head"])
+        }
+    )
+    here = repo_head(root)
+    problems = []
+    if here is not None and len(bound) == 1 and bound[0] != here:
+        problems.append(f"the shares are of commit {bound[0][:12]}, this tree is at {here[:12]}")
+    return problems, {"bound": bound, "tree": here}
+
+
 def exit_codes(reports: list[dict | None]) -> list[int]:
     """Each share's pytest exit status as its report has it; anything but a whole number
     there (a share stopped before its session ended has none) counts as a failure."""
@@ -122,19 +158,26 @@ def skip_context(skipped: list[str]) -> dict:
 
 
 def check(
-    folder: Path, count: int, collected: list[str], must_pass: tuple[str, ...] | None = None
+    folder: Path,
+    count: int,
+    collected: list[str],
+    must_pass: tuple[str, ...] | None = None,
+    root: Path | None = None,
 ) -> tuple[list[str], dict]:
     """Why the reports in `folder` are not `collected` run whole and green in `count`
     shares (empty if they are), and what they say, for the last line and --summary."""
     reports, problems = read_reports(folder, count)
     problems += shard_problems(collected, reports, exit_codes(reports), split=share_by_file)
     problems += must_pass_problems(reports, MUST_PASS if must_pass is None else must_pass)
+    binding_problems, binding = commit_binding_problems(reports, ROOT if root is None else root)
+    problems += binding_problems
     results = {k: v for rep in reports if rep for k, v in (rep.get("results") or {}).items()}
     outcomes = [row.get("outcome") for row in results.values()]
     skipped = sorted(k for k, row in results.items() if row.get("outcome") == "skipped")
     found = {
         "shares": count,
         "collected": len(collected),
+        "commit": binding,
         "with_an_outcome": len(results),
         "passed": outcomes.count("passed"),
         "skipped": skipped,
@@ -192,10 +235,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"test-shares: {line}", file=sys.stderr)
         print(f"TEST SHARES: FAIL ({len(problems)} found)", file=sys.stderr)
         return 1
+    bound = found["commit"]["bound"]
+    commit = f"commit {bound[0][:12]}" if len(bound) == 1 else "commit unbound"
     print(
         f"TEST SHARES: PASS ({found['passed']} passed, {len(found['skipped'])} skipped, all "
         f"{found['collected']} collected, each run once, in {args.shares} shares; "
-        f"skip causes: {found['skip_causes']['word']})"
+        f"{commit}; skip causes: {found['skip_causes']['word']})"
     )
     return 0
 
