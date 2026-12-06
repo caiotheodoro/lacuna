@@ -45,6 +45,7 @@ HEX = set("0123456789abcdef")
 def test_on_toys_the_accounting_is_exact_and_the_clone_is_untouched(toy: Path):
     asked, tip1, tip2 = ts._two(toy)
     clone = tn._clone(toy, "next-wave")
+    (clone / "UNTRACKED-PROSPECTIVE-WORK.json").write_text('{"not_head": true}\n')
     before = cr._state(clone)
     path = cp.build(clone, asked)
     assert cr._state(clone) == before and pc._note_blobs(clone) == {}
@@ -156,12 +157,27 @@ def test_the_committed_artifact_is_consistent_with_itself():
         assert out["verdict"] == "within_cap"
     # Both pinned runs of the wave-16 and wave-17 holders are the carries, oldest first.
     runs = [r["run"] for r in out["carries"]]
-    if runs == [47578773086, 47605493069]:
-        holders = [r["note_commit"] for r in out["carries"]]
-        assert holders[0] != holders[1]
-        # The older zero-run holder link is named outside the path, with its branch.
-        zero_run = [
-            o for o in out["open_links_not_covered"] if o["holder"].startswith("49154a910fd1")
-        ]
-        assert zero_run and zero_run[0]["state"] == "open-carriable"
-        assert "post-holder-last-link" in zero_run[0]["execution_time_step"]
+    assert runs == [47578773086, 47605493069]
+    holders = [r["note_commit"] for r in out["carries"]]
+    assert holders[0] != holders[1]
+    assert acc["head_tracked_tree_bytes"] == 63991687
+    assert acc["headroom_before_bytes"] == 8313
+    assert [r["cumulative_tree_bytes"] for r in out["carries"]] == [64006387, 64021090]
+    assert [r["headroom_after_bytes"] for r in out["carries"]] == [-6387, -21090]
+    assert acc["headroom_after_all_bytes"] == -21090
+    assert [(r["run"], r["file_sha256"], r["note_sha256"]) for r in out["carries"]] == [
+        (
+            47578773086,
+            "6a8bea8ac53e4a737f2c7356de910a487620711baeb938884185e0608bc9e93f",
+            "b85f3156305e143a2d948c44476bf3bc8a85d86bf8f97032e18c2056e31788e8",
+        ),
+        (
+            47605493069,
+            "47e299aa4cc256548c3ecd198d11e22a677ba6bdd93759468d6f562343fab61d",
+            "620229fb20fa1c47cae2b130460a53cc53023fb7d828950a0b5fe9e0add5a90d",
+        ),
+    ]
+    # The older zero-run holder link is named outside the path, with its branch.
+    zero_run = [o for o in out["open_links_not_covered"] if o["holder"].startswith("49154a910fd1")]
+    assert zero_run and zero_run[0]["state"] == "open-carriable"
+    assert "post-holder-last-link" in zero_run[0]["execution_time_step"]

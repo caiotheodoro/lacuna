@@ -98,8 +98,9 @@ def tracked_tree_bytes(repo: Path, ref: str) -> int:
     total = 0
     for line in out.splitlines():
         meta = line.split("\t", 1)[0].split()
-        if len(meta) >= 4 and meta[3].isdigit():
-            total += int(meta[3])
+        if len(meta) != 4 or not meta[3].isdigit():
+            raise PathError(f"git ls-tree row has no blob byte size: {line[:80]}")
+        total += int(meta[3])
     return total
 
 
