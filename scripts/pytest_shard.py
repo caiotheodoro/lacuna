@@ -9,12 +9,37 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import subprocess
 import time
 from pathlib import Path
 
 import pytest
 
-REPORT_VERSION = 1
+REPORT_VERSION = 2
+
+_SHA = re.compile(r"[0-9a-f]{40}")
+
+
+def commit_binding(root: Path) -> dict:
+    """HEAD of the git tree at `root` and whether it is dirty, read once at session start,
+    so that a report says which commit it is evidence of (D318). Outside a git tree both
+    are None, which the checker reads as unbound, never as another commit."""
+
+    def git(*args: str) -> str | None:
+        try:
+            done = subprocess.run(
+                ["git", "-C", str(root), *args], capture_output=True, text=True, timeout=30
+            )
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return done.stdout.strip() if done.returncode == 0 else None
+
+    head = git("rev-parse", "HEAD")
+    if head is None or not _SHA.fullmatch(head):
+        return {"head": None, "dirty": None}
+    status = git("status", "--porcelain")
+    return {"head": head, "dirty": None if status is None else bool(status)}
 
 
 def parse_shard(text: str) -> tuple[int, int]:
@@ -55,12 +80,20 @@ def _cpu() -> float:
 
 
 class ShardPlugin:
-    def __init__(self, index: int, count: int, report: Path | None, by: str = "position") -> None:
+    def __init__(
+        self,
+        index: int,
+        count: int,
+        report: Path | None,
+        by: str = "position",
+        root: Path | None = None,
+    ) -> None:
         self.index, self.count, self.report, self.by = index, count, report, by
         self.collected: list[str] = []
         self.selected: list[str] = []
         self.results: dict[str, dict] = {}
         self.collect_only = False
+        self.commit = commit_binding(root) if report is not None and root is not None else None
 
     @pytest.hookimpl(trylast=True)
     def pytest_collection_modifyitems(self, config, items) -> None:
@@ -106,6 +139,7 @@ class ShardPlugin:
         body = {
             "version": REPORT_VERSION,
             "shard": {"index": self.index, "count": self.count},
+            "commit": self.commit,
             "by": self.by,
             "finished": finished,
             "exitstatus": exitstatus,
@@ -141,6 +175,12 @@ def pytest_configure(config) -> None:
         raise pytest.UsageError(str(exc)) from None
     report = config.getoption("--shard-report")
     config.pluginmanager.register(
-        ShardPlugin(index, count, Path(report) if report else None, config.getoption("--shard-by")),
+        ShardPlugin(
+            index,
+            count,
+            Path(report) if report else None,
+            config.getoption("--shard-by"),
+            Path(str(config.rootdir)),
+        ),
         "lacuna-shard",
     )

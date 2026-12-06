@@ -147,9 +147,29 @@ def shard_problems(
     `split(collected, i, count)`, if given, is another rule for the tests due to share i
     (scripts/test_shares.py passes the split by file CI uses, D170). The publisher gives
     none and its rule is the one above.
+
+    Bound reports (`commit.head`, D318) must carry one whole commit hash each and agree
+    on it. A report without the field is unbound: the older schema, never a refusal here.
     """
     count = len(reports)
     problems = []
+    heads = set()
+    for i, rep in enumerate(reports):
+        if not isinstance(rep, dict) or "commit" not in rep:
+            continue
+        commit = rep.get("commit")
+        if not isinstance(commit, dict):
+            problems.append(f"share {i}/{count}: the commit binding is not one object")
+            continue
+        head = commit.get("head")
+        if head is None:
+            continue
+        if not isinstance(head, str) or not re.fullmatch(r"[0-9a-f]{40}", head):
+            problems.append(f"share {i}/{count}: commit head {head!r} is not a commit hash")
+        else:
+            heads.add(head)
+    if len(heads) > 1:
+        problems.append("the shares are not of one commit")
     if not collected:
         problems.append("no test was collected, which is never a pass")
     if len(set(collected)) != len(collected):
