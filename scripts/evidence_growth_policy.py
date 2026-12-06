@@ -106,7 +106,7 @@ POST_WRITE_COMPACTIONS = {
     "tests/fixtures/repro/availability_owner_execution.json": {
         "writer": "scripts/availability_owner_execution.py",
         "compaction_decision": "D303",
-        "commit": "0" * 40,
+        "commit": "b89d9a7bb2a3af2ca91cf101e2ac00278203b1a8",
         "kind": "compressed_envelope_migration",
     },
 }
