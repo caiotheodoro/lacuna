@@ -1,7 +1,7 @@
 {
- "schema": "lacuna-post-holder-carry-path/1",
+ "schema": "lacuna-post-holder-carry-path/2",
  "decision": "D301",
- "what": "The exact carry path of the noted runs owed at `head`, by scripts/post_holder_carry_path.py (docs/DECISIONS.md D301): the sequence rehearsal of D264 with both export hashes pinned, every open link of `post-holder-notes-status` covered by a carry or named outside the path, and the byte price of the records cumulative in the order given against the unchanged tree cap. `verdict` is `refused_cap_unchanged` while the cumulative cost does not fit: the carries are not made, and integration may execute them only after a compliant owner/cap path. It does not say a note is what the host held, and nothing was carried or sent.",
+ "what": "D301 carry path at `head`: D264 sequence rehearsal, both export hashes pinned, open links covered or named. Records are priced cumulatively from exact committed git-tree bytes of `head` (D303), never working-copy bytes. If they do not fit the unchanged cap the verdict is `refused_cap_unchanged`; nothing is carried, and execution requires a compliant owner/cap path and rederivation at integration HEAD. Notes are not host-verified.",
  "head": "16700cc6db6419db35d25eb4bd89b4a85f353882",
  "head_is_a_holder": true,
  "rehearsal_ok": true,
@@ -27,8 +27,8 @@
     "bytes": 14700
    },
    "message": "release: the hosted run 47578773086 at 7d72290a238b, a holder of a6e15d5cbc67, recorded carried from an earlier holder, alone (D201)",
-   "cumulative_tree_bytes": 64034987,
-   "headroom_after_bytes": -34987,
+   "cumulative_tree_bytes": 64006387,
+   "headroom_after_bytes": -6387,
    "fits_cap_cumulatively": false
   },
   {
@@ -48,17 +48,17 @@
     "bytes": 14703
    },
    "message": "release: the hosted run 47605493069 at 16700cc6db64, a holder of 53d9d1272003, recorded carried from an earlier holder, alone (D201)",
-   "cumulative_tree_bytes": 64049690,
-   "headroom_after_bytes": -49690,
+   "cumulative_tree_bytes": 64021090,
+   "headroom_after_bytes": -21090,
    "fits_cap_cumulatively": false
   }
  ],
  "byte_accounting": {
-  "visible_tree_bytes": 64020287,
+  "visible_tree_bytes": 63991687,
   "limit_bytes": 64000000,
   "record_bytes_total": 29403,
-  "headroom_before_bytes": -20287,
-  "headroom_after_all_bytes": -49690,
+  "headroom_before_bytes": 8313,
+  "headroom_after_all_bytes": -21090,
   "first_carry_that_does_not_fit": 47578773086
  },
  "open_links": [

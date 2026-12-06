@@ -1,46 +1,28 @@
 #!/usr/bin/env python3
-"""The exact carry path of every noted run owed at HEAD, rehearsed as one sequence, priced
-in bytes against the tree cap cumulatively, and refused while the cap is unchanged.
+"""The exact carry path of the noted runs owed at HEAD, rehearsed as one sequence and
+priced cumulatively against the unchanged tree cap.
 
-  uv run python scripts/post_holder_carry_path.py \\
-      --carry RUN:FILE:FILE_SHA256:NOTE_SHA256 \\
-      --carry RUN:FILE:FILE_SHA256:NOTE_SHA256 ...   # oldest holder first, both hashes
-                                                     # pinned as the report of the release
-                                                     # names them
-  ... --json                                         # one JSON object on standard output
-  ... --out FILE                                     # write the distilled path artifact
+  uv run python scripts/post_holder_carry_path.py \
+      --carry RUN:FILE:FILE_SHA256:NOTE_SHA256 [--carry ...] --json --out FILE
 
-Reads no network, sends nothing, and writes nothing in this clone except the file `--out`
-names. The rehearsal itself is `scripts/post_holder_carry_sequence.py` (D264), which is
-`scripts/post_holder_carry_rehearsal.py` (D249) once per run and then the carries made one
-after another in clones of HEAD that are thrown away. This script adds what neither of
-those says (docs/DECISIONS.md D301):
+Reads no network, sends nothing, and writes nothing in this clone except `--out`. It
+calls the sequence rehearsal of D264 (scripts/post_holder_carry_sequence.py), requires
+both export hashes for every carry, and covers every open link or names it outside the
+path. The older zero-run holder link keeps its execution-time last-link branch (D257).
 
-- **every open link is in the path or named outside it.** `post-holder-notes-status`
-  lists every last link the tree does not record. A link whose run is one of the carries
-  is covered. A link in state `open-carriable` with no note -- the older zero-run holder
-  link, 49154a910fd1 at wave 17 -- has nothing to carry while the host ran nothing
-  there, and stays owed in every tree (D257); the path is void if a live
-  `make post-holder-last-link` at execution time finds a run at one, because then the
-  sequence owed is a different one and this rehearsal is of the wrong carries. A link in
-  state `open-inherent` is the chain HEAD is on: nothing can be carried for it yet.
-- **byte accounting is cumulative.** The rehearsal of one carry prices its record
-  against the checkout as it is; two carries owed at once cost the sum of both records,
-  and the second does not fit because the first fits. Here each record in the order
-  given is priced against the tree with the records before it already in it: visible
-  bytes, the cap, the headroom after each carry, and the first carry that does not fit.
-- **the verdict is a refusal while the cap is unchanged.** If the cumulative cost does
-  not fit, the verdict is `refused_cap_unchanged`: integration may execute the carries
-  only after a compliant owner tree-cap/removal/expiry/external-substitution path
-  (the tree-size owner execution rehearsal of D286,
-  scripts/tree_size_owner_execution.py) makes the bytes fit, and this path must
-  then be re-derived at the integration HEAD, because a rehearsal is of the HEAD it
-  names. Nothing here moves the cap, and nothing is carried.
+Byte accounting is the D303 repair of D301: the baseline is the exact sum of blob sizes
+in the git tree of the rehearsal HEAD (`git ls-tree -r --long`), not the working copy,
+so untracked or modified files cannot move the baseline. Each foretold record is added
+in the order given; the first cumulative row over `MAX_TREE_BYTES` is the first carry
+that does not fit. If the cumulative cost does not fit, the verdict is
+`refused_cap_unchanged`: integration may execute only after a compliant owner
+tree-cap/removal/expiry/external-substitution path makes the bytes fit, and must
+rederive this path at the integration HEAD. Nothing here moves the cap, carries a record,
+or decides that the owner will choose a cap path.
 
-What it does not show. Everything the rehearsal it calls does not show: that a note is
-what the host held, what `make validate` says of the tree with the records in it, the
-ids of the real commits. That the owner will ever choose a cap path: the verdict is
-derived, not decided.
+What it does not show is everything the rehearsal does not show: that a note is what the
+host held, what validation says of the tree with the records in it, or the ids of real
+commits.
 """
 
 from __future__ import annotations
@@ -59,7 +41,7 @@ import post_holder_notes as pn  # noqa: E402
 import release_holder as rh  # noqa: E402
 
 DECISION = "D301"
-SCHEMA = "lacuna-post-holder-carry-path/1"
+SCHEMA = "lacuna-post-holder-carry-path/2"
 OWNER_GATE = (
     "integration may execute these carries only after a compliant owner "
     "tree-cap/removal/expiry/external-substitution path through the "
@@ -68,14 +50,11 @@ OWNER_GATE = (
     "must then be re-derived at the integration HEAD"
 )
 WHAT = (
-    "The exact carry path of the noted runs owed at `head`, by "
-    "scripts/post_holder_carry_path.py (docs/DECISIONS.md D301): the sequence rehearsal "
-    "of D264 with both export hashes pinned, every open link of `post-holder-notes-status` "
-    "covered by a carry or named outside the path, and the byte price of the records "
-    "cumulative in the order given against the unchanged tree cap. `verdict` is "
-    "`refused_cap_unchanged` while the cumulative cost does not fit: the carries are not "
-    "made, and integration may execute them only after a compliant owner/cap path. It "
-    "does not say a note is what the host held, and nothing was carried or sent."
+    "D301 carry path at `head`: D264 sequence rehearsal, both export hashes pinned, open "
+    "links covered or named. Records are priced cumulatively from exact committed git-tree "
+    "bytes of `head` (D303), never working-copy bytes. If they do not fit the unchanged cap "
+    "the verdict is `refused_cap_unchanged`; nothing is carried, and execution requires a "
+    "compliant owner/cap path and rederivation at integration HEAD. Notes are not host-verified."
 )
 
 
@@ -83,12 +62,23 @@ class PathError(Exception):
     pass
 
 
+def committed_tree_bytes(repo: Path, commit: str) -> int:
+    """Bytes of blobs in the git tree of `commit`; the working copy is not read."""
+    total = 0
+    for row in rh._git(repo, "ls-tree", "-r", "--long", commit).splitlines():
+        meta = row.split("\t", 1)[0].split()
+        if len(meta) != 4 or not meta[3].isdigit():
+            raise PathError(f"git ls-tree row has no blob byte size: {row[:80]}")
+        total += int(meta[3])
+    return total
+
+
 def build(repo: Path, asked: list[dict]) -> dict:
     """The rehearsal, the open links and the cumulative byte price, in one object."""
     report = cs.rehearse(repo, asked)
-    visible = hygiene.visible_tree_bytes(repo)
+    committed = committed_tree_bytes(repo, report["head"])
     limit = hygiene.MAX_TREE_BYTES
-    rows, running, first_blocked = [], visible, None
+    rows, running, first_blocked = [], committed, None
     for c in report["carries"]:
         rec = c["record"] or {"bytes": 0, "path": None, "sha256": None}
         running += rec["bytes"]
@@ -149,10 +139,10 @@ def build(repo: Path, asked: list[dict]) -> dict:
         "orders_same_tree": len({o["tree"] for o in report["orders"]}) <= 1,
         "carries": rows,
         "byte_accounting": {
-            "visible_tree_bytes": visible,
+            "visible_tree_bytes": committed,
             "limit_bytes": limit,
             "record_bytes_total": sum(r["record"]["bytes"] for r in rows),
-            "headroom_before_bytes": limit - visible,
+            "headroom_before_bytes": limit - committed,
             "headroom_after_all_bytes": limit - running,
             "first_carry_that_does_not_fit": first_blocked,
         },
@@ -211,8 +201,8 @@ def main(argv: list[str] | None = None) -> int:
         print(
             f"carry path at HEAD {out['head'][:12]}: {len(out['carries'])} carries, "
             f"rehearsal {'ok' if out['rehearsal_ok'] else 'FAILED'}; "
-            f"tree {acc['visible_tree_bytes']} + {acc['record_bytes_total']} of records "
-            f"against cap {acc['limit_bytes']}: headroom after all "
+            f"committed tree {acc['visible_tree_bytes']} + {acc['record_bytes_total']} "
+            f"of records against cap {acc['limit_bytes']}: headroom after all "
             f"{acc['headroom_after_all_bytes']}"
         )
         for r in out["carries"]:
