@@ -12,6 +12,7 @@ Every planted key is built from fragments, so this file does not trip the gate i
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -520,7 +521,26 @@ def test_the_tree_size_owner_package_is_neutral_and_exact():
     tree, growth = plan["tree"], plan["growth"]
     assert plan["chosen"] is None
     assert tree["headroom_bytes"] == tree["limit_bytes"] - tree["bytes"]
-    assert growth["total_bytes"] == growth["foretold_carry_bytes"] + growth["pending_bytes"]
+    rows = growth["carry_records"]
+    assert [x["run"] for x in rows] == [x["run"] for x in ev["carries"]]
+    h1 = next(x for x in ev["carries"] if x["run"] == 47578773086)
+    assert h1["state_when_measured"] == "pending-growth"
+    tracked = set(hygiene.git_files(ROOT))
+    for x in rows:
+        p = ROOT / x["path"]
+        if x["path"] in tracked and p.is_file() and not p.is_symlink():
+            data = p.read_bytes()
+            digest = hashlib.sha256(data).hexdigest()
+            assert x["state"] == "committed-in-tree"
+            assert len(data) == x["bytes"] == x["tree_bytes"]
+            assert digest == x["sha256"] == x["tree_sha256"]
+        else:
+            assert x["state"] == "pending-growth"
+    committed = sum(x["bytes"] for x in rows if x["state"] == "committed-in-tree")
+    uncommitted = sum(x["bytes"] for x in rows if x["state"] == "pending-growth")
+    assert growth["committed_carry_bytes"] == committed
+    assert growth["uncommitted_carry_bytes"] == uncommitted
+    assert growth["total_bytes"] == uncommitted + growth["input_bytes"]
     assert growth["headroom_after_it_bytes"] == tree["headroom_bytes"] - growth["total_bytes"]
     for c in plan["candidates"]:
         assert not c["frozen_intersection"]

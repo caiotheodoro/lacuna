@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Executable owner package for the tracked-tree byte limit (D279). Nothing is chosen.
+"""Executable owner package for the tracked-tree byte limit (D286, refreshed D289).
+Nothing is chosen.
 
-Wave-15 evidence is in `tests/fixtures/repro/tree_size_owner_evidence.json`; the present
-checkout is measured at each invocation. `--pending PATH` prices growth that must fit.
+Carry evidence is in `tests/fixtures/repro/tree_size_owner_evidence.json`; the present
+checkout is measured at each invocation, so a committed carry costs zero and only an
+absent one is growth. `--pending PATH` prices other growth that must fit.
 Apply needs a clean tree, `--decision N --owner NAME --yes`, and an owner-decided entry
 naming the choice, this script and the owner. `--rehearse` exercises apply, pre-commit
 restore and post-commit revert in a removed clone. `--rollback-command ID` prints the
@@ -12,6 +14,7 @@ exact pre-commit restore command. No network.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shlex
@@ -90,6 +93,33 @@ def match(c: tuple, rel: str) -> bool:
     return rel == c[2] if not c[1] else rel.startswith(c[1]) and rel.endswith(c[2])
 
 
+def carry_records(root: Path, ev: dict, rs: list[dict]) -> list[dict]:
+    """The carry records of the evidence, priced by whether this checkout already holds them."""
+    paths = {r["path"] for r in rs}
+    out, wrong = [], []
+    for x in ev["carries"]:
+        row = dict(x)
+        run, rel, path = row.get("run"), row.get("release_commit"), row.get("path")
+        if not isinstance(run, int) or not isinstance(rel, str) or not isinstance(path, str):
+            raise Refused("a carry record lacks its run, release commit or path")
+        want = f"artifacts/release/observations/{rel}/{run}.json"
+        if path != want:
+            raise Refused(f"carry run {run} names {path}, not {want}")
+        if path in paths:
+            data = (root / path).read_bytes()
+            digest = hashlib.sha256(data).hexdigest()
+            row |= {"state": "committed-in-tree", "tree_bytes": len(data), "tree_sha256": digest}
+            if len(data) != row["bytes"] or digest != row["sha256"]:
+                row["state"] = "committed-mismatch"
+                wrong.append(f"{path}: tree has {len(data)} bytes/{digest}")
+        else:
+            row["state"] = "pending-growth"
+        out.append(row)
+    if wrong:
+        raise Refused("carry evidence does not match the tree: " + "; ".join(wrong))
+    return out
+
+
 def build(root: Path = ROOT, pending: list[str] = (), extra: list[int] = ()) -> dict:
     rs = rows(root)
     total = sum(r["bytes"] for r in rs)
@@ -103,8 +133,10 @@ def build(root: Path = ROOT, pending: list[str] = (), extra: list[int] = ()) -> 
         fs = sorted(x for x in p.rglob("*") if x.is_file()) if p.is_dir() else [p]
         pins.append({"input": name, "files": len(fs), "bytes": sum(x.stat().st_size for x in fs)})
         pend += pins[-1]["bytes"]
-    carry = sum(x["bytes"] for x in ev["carries"])
-    growth = carry + pend
+    carries = carry_records(root, ev, rs)
+    carry_committed = sum(x["bytes"] for x in carries if x["state"] == "committed-in-tree")
+    carry_pending = sum(x["bytes"] for x in carries if x["state"] == "pending-growth")
+    growth = carry_pending + pend
     fz, parts = frozen(root), []
     for c in CANDIDATES:
         got = [r for r in rs if match(c, r["path"])]
@@ -170,9 +202,11 @@ def build(root: Path = ROOT, pending: list[str] = (), extra: list[int] = ()) -> 
         "wave15_final_evidence": ev["wave15_final"],
         "rejected_lane_evidence": ev["rejected_lanes"],
         "growth": {
-            "foretold_carry_bytes": carry,
-            "pending_bytes": pend,
-            "pending": pins,
+            "carry_records": carries,
+            "committed_carry_bytes": carry_committed,
+            "uncommitted_carry_bytes": carry_pending,
+            "input_bytes": pend,
+            "inputs": pins,
             "total_bytes": growth,
             "headroom_after_it_bytes": lim - total - growth,
         },
@@ -188,8 +222,10 @@ def text(plan: dict) -> str:
     out = [
         f"tree {t['bytes']} bytes; limit {t['limit_bytes']}; headroom {t['headroom_bytes']}",
         (
-            f"growth {g['total_bytes']} bytes ({g['foretold_carry_bytes']} foretold carries, "
-            f"{g['pending_bytes']} pending); headroom after it {g['headroom_after_it_bytes']}"
+            f"growth {g['total_bytes']} bytes ({g['uncommitted_carry_bytes']} uncommitted "
+            f"foretold carries, {g['input_bytes']} pending inputs; "
+            f"{g['committed_carry_bytes']} committed carries already in the tree, not growth); "
+            f"headroom after it {g['headroom_after_it_bytes']}"
         ),
         "candidates are alternatives; nothing is chosen:",
     ]
