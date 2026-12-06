@@ -686,6 +686,7 @@ def doc_block(text: str) -> str | None:
 # Prepare the exact run at the current holder --------------------------------------------
 
 EXACT_SCHEMA = "lacuna-repro-exact-readiness/1"
+EXACT_JOURNAL_SCHEMA = "lacuna-repro-exact-journal/1"
 EXACT_CLAIMS = "no-impossible-record,exact-out-of-tree:repro-fresh,clone-dataset-exact"
 # The final decision entry of the exact repro-fresh preparation. The lane wrote it
 # under its pre-integration number; the wave-16 integration renumbered the entry,
@@ -737,6 +738,7 @@ def exact_layout(outside: Path) -> dict[str, Path]:
         "clones": outside / "clones",
         "logs": outside / "logs",
         "refusals": outside / "refusals.jsonl",
+        "journal": outside / "journal.jsonl",
         "commands": outside / "commands.sh",
         "preflight": outside / "preflight.json",
     }
@@ -784,7 +786,13 @@ def exact_commands(repo: Path, sha: str, layout: dict[str, Path]) -> dict[str, l
         str(layout["receipt"]),
         str(layout["report"]),
     ]
-    return {"run": run, "receipt": receipt, "verify": verify, "cd": ["cd", str(repo)]}
+    return {
+        "run": run,
+        "receipt": receipt,
+        "verify": verify,
+        "execute": ["sh", str(layout["commands"])],
+        "cd": ["cd", str(repo)],
+    }
 
 
 def exact_budget(repo: Path, ref: str, env_bytes: int | None) -> dict:
@@ -795,7 +803,7 @@ def exact_budget(repo: Path, ref: str, env_bytes: int | None) -> dict:
     objects = object_payload_bytes(repo)
     lanes = len(fc.LANES)
     logs = sum(len(steps) + ("install" not in steps) for _, steps in fc.LANES)
-    small_files = logs + 5  # report, partial, receipt, refusals and preflight
+    small_files = logs + 7  # report, partial, receipt, refusals, journal, commands, preflight
     small_reserve = small_files * hygiene.MAX_FILE_BYTES
     prior = []
     for path in (repo / "tests" / "fixtures" / "repro").glob("fresh_clone_lanes_*.json"):
@@ -823,33 +831,66 @@ def exact_budget(repo: Path, ref: str, env_bytes: int | None) -> dict:
     }
 
 
-def exact_shell(repo: Path, layout: dict[str, Path], commands: dict[str, list[str]]) -> str:
+def exact_shell(
+    repo: Path, sha: str, layout: dict[str, Path], commands: dict[str, list[str]]
+) -> str:
     q = shlex.join
     run, receipt, verify = (q(commands[k]) for k in ("run", "receipt", "verify"))
     return f"""#!/bin/sh
 set -eu
+jline() {{
+  printf '{{"schema":"%s","utc":"%s","commit":"%s","event":"%s","exit":%s}}\\n' \\
+    "{EXACT_JOURNAL_SCHEMA}" "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "{sha}" "$1" "$2" \\
+    >> {q([str(layout["journal"])])}
+}}
+trap 'jline shell.interrupted 129; exit 129' HUP
+trap 'jline shell.interrupted 130; exit 130' INT
+trap 'jline shell.interrupted 143; exit 143' TERM
 cd {q([str(repo)])}
+jline shell.started null
 if [ -n "$(git status --porcelain)" ]; then
+  jline refusal.dirty-source 2
   echo 'exact: the source working copy is not clean; nothing is started' >&2; exit 2
 fi
+if [ "$(git rev-parse HEAD)" != "{sha}" ]; then
+  jline refusal.not-current-holder 2
+  echo 'exact: HEAD moved after preparation; this package is of another holder' >&2; exit 2
+fi
 if [ -e {q([str(layout["report"])])} ]; then
+  jline refusal.report-exists 2
   echo 'exact: report.json exists: the run is ended or the layout is not fresh' >&2; exit 2
 fi
 if [ -e {q([str(layout["receipt"])])} ]; then
+  jline refusal.receipt-exists 2
   echo 'exact: receipt.json exists before the run; refusing to overwrite it' >&2; exit 2
 fi
 resume=
 if [ -e {q([str(layout["partial"])])} ]; then resume=--resume; fi
 if [ -z "$resume" ] && [ -n "$(ls -A {q([str(layout["clones"])])} 2>/dev/null)" ]; then
+  jline refusal.clones-not-empty 2
   echo 'exact: clones/ is not empty and no partial report names a run to resume' >&2; exit 2
 fi
 if [ -z "$resume" ] && [ -n "$(ls -A {q([str(layout["logs"])])} 2>/dev/null)" ]; then
+  jline refusal.logs-not-empty 2
   echo 'exact: logs/ is not empty and no partial report names a run to resume' >&2; exit 2
 fi
-{run} $resume
-{receipt}
-{verify}
-echo 'exact: report and receipt verified; keep both. clones/logs are for resume or audit.'
+phase() {{
+  name=$1
+  jline "$name.started" null
+  shift
+  set +e
+  "$@"
+  rc=$?
+  set -e
+  jline "$name.exited" "$rc"
+  if [ "$rc" -ne 0 ]; then exit "$rc"; fi
+}}
+phase repro {run} $resume
+phase receipt {receipt}
+phase verify {verify}
+jline package.verified null
+echo 'exact: report and receipt verified; keep both and journal.jsonl.'
+echo 'exact: clones/logs are for resume or audit.'
 """
 
 
@@ -905,8 +946,35 @@ def prepare_exact(
         "budget": budget,
         "free_bytes_at_prepare": free,
         "commands": commands,
+        "integration_package": {
+            "purpose": "exact fresh-clone reproduction evidence at the final holder",
+            "entrypoint": str(layout["commands"]),
+            "worker_phase": "prepared only; the broad rehearsal is deliberately not run",
+            "journal": {
+                "path": str(layout["journal"]),
+                "schema": EXACT_JOURNAL_SCHEMA,
+                "durable": "append-only JSON Lines outside the git tree; every orchestration "
+                "start, exit, interruption trap and shell refusal is written before the next step",
+            },
+            "refusal_conditions": [
+                "not the current final holder at HEAD",
+                "dirty source working copy",
+                "HEAD moved after preparation",
+                "layout inside the clone",
+                "non-empty layout at preparation",
+                "existing report or receipt at execution",
+                "non-empty clones or logs without a partial report",
+                "free disk below the printed reserve",
+            ],
+        },
         "artifact_policy": {
-            "always_keep": ["preflight.json", "commands.sh", "report.json", "receipt.json"],
+            "always_keep": [
+                "preflight.json",
+                "commands.sh",
+                "journal.jsonl",
+                "report.json",
+                "receipt.json",
+            ],
             "keep_until_receipt_is_verified": [
                 "clones/",
                 "logs/",
@@ -929,7 +997,7 @@ def prepare_exact(
     outside.mkdir(parents=True, exist_ok=True)
     layout["clones"].mkdir()
     layout["logs"].mkdir()
-    layout["commands"].write_text(exact_shell(repo, layout, commands))
+    layout["commands"].write_text(exact_shell(repo, sha, layout, commands))
     layout["commands"].chmod(0o755)
     layout["preflight"].write_text(json.dumps(report, indent=1) + "\n")
     return report

@@ -174,7 +174,7 @@ rule. The command refuses to write a receipt inside the clone.
 A receipt is what an integration's report can carry. It shows a reader nothing without
 the files.
 
-## The exact path at a holder (D275, prepared by D285)
+## The exact path at a holder (D275, prepared by D285, execution package D295)
 
 `make release-evidence-run` writes in the git directory, which this reader refuses. At
 the current final holder, prepare an empty directory outside the clone and run what it
@@ -189,24 +189,28 @@ sh "$OUT/commands.sh"
 The preparation runs no clone, test or dataset step. It refuses a ref that is not HEAD's
 current holder, a dirty source tree, a layout inside the clone, a non-empty layout, or
 free disk under its reserve. The reserve is printed in `preflight.json`: four lane
-checkouts and their object payloads, an environment reference per lane, and twenty small
-artifacts (fifteen step logs, report, partial, receipt, refusals and preflight), each
-budgeted at the repository's file-size limit. It is an operational reserve, not a
-prediction.
+checkouts and their object payloads, an environment reference per lane, and twenty-two
+small artifacts (fifteen step logs, report, partial, receipt, refusals, journal,
+commands and preflight), each budgeted at the repository's file-size limit. It is an
+operational reserve, not a prediction.
 
-`commands.sh` holds the exact commands: `fresh_clone_repro.py --ref <40 characters>
---lanes --with-dataset` with report, clones, logs and refusals under the outside
-directory; then the receipt command requiring `no-impossible-record`,
-`exact-out-of-tree:repro-fresh` and `clone-dataset-exact`; then `--verify`. It refuses
-to overwrite a report or receipt. If a partial report exists it adds `--resume`; a
-stopped run is taken up by running the same file again. Without a partial it refuses
-non-empty clones or logs. Exit 1 is a failed run or check, exit 2 a refusal before the
-heavy work, exit 3 stopped/unfinished, and exit 4 a quiet-gate refusal where the operator
-has added `--require-quiet`. Failure and stop artifacts are kept for diagnosis or
-resume. After verification keep `preflight.json`, `commands.sh`, `report.json` and
-`receipt.json`; clones and logs are resumable/diagnostic artifacts, not inputs the
-receipt needs. Nothing is written to the git tree. Only the clone is long; preparation
-is not in `make validate`.
+`preflight.json` is the executable integration package: final holder, outside-tree
+layout, exact argv commands, byte reserve, refusal conditions, retention policy and the
+`commands.sh` entrypoint. The shell runs `fresh_clone_repro.py --ref <40 characters>
+--lanes --with-dataset`, then the receipt command requiring `no-impossible-record`,
+`exact-out-of-tree:repro-fresh` and `clone-dataset-exact`, then `--verify`. It appends
+`journal.jsonl` outside the git tree for shell start, command starts/exits, refusals,
+HUP/INT/TERM traps and verification: durable orchestration evidence beside the clone's
+partial report and step logs.
+
+The shell refuses a moved HEAD, a dirty source tree, an existing report or receipt, and
+non-empty clones or logs without a partial. A partial adds `--resume`; running the file
+again takes the stopped run up. Exit 1 is a failed run/check, 2 a refusal before heavy
+work, 3 stopped/unfinished, 4 a quiet-gate refusal where `--require-quiet` is added.
+Keep failure/stop artifacts. After verification keep `preflight.json`, `commands.sh`,
+`journal.jsonl`, `report.json` and `receipt.json`; clones and logs are diagnostic or
+resumable artifacts. Nothing is written to the git tree. Only the clone is long;
+preparation is not in `make validate`.
 
 ## Where a report kept outside the tree may be committed
 
