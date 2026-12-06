@@ -67,6 +67,14 @@ TOMBSTONE_KEYS = {
     "replacement",
 }
 REFERENCE_DIRS = ("artifacts/evidence-refs", "artifacts/evidence-tombstones")
+# Post-write whitespace compaction is representation, never writer-byte provenance.
+POST_WRITE_COMPACTIONS = {
+    "artifacts/dataset_tests/profile.json": {
+        "writer": "scripts/dataset_tests_profile.py",
+        "decision": "D280",
+        "commit": "cdaf2cde1acb2fc45018daf2aac02833040b4ab3",
+    }
+}
 EVIDENCE_PREFIXES = (
     "artifacts/",
     "tests/fixtures/repro/",
@@ -511,6 +519,71 @@ def pending_bytes(paths: list[str] | None) -> dict | None:
     return {"inputs": rows, "bytes": sum(x["bytes"] for x in rows)}
 
 
+def writer_indent1_bytes(obj: object) -> bytes:
+    return (json.dumps(obj, indent=1) + "\n").encode()
+
+
+def compact_json_bytes(obj: object) -> bytes:
+    return (json.dumps(obj, separators=(",", ":")) + "\n").encode()
+
+
+def representation_provenance(
+    root: Path = ROOT, specs: dict[str, dict] = POST_WRITE_COMPACTIONS
+) -> tuple[list[dict], list[str]]:
+    """Exact byte provenance of records compacted after their writer ran."""
+    rows, found = [], []
+    for rel, spec in sorted(specs.items()):
+        where = f"{rel} representation"
+        try:
+            data = (root / rel).read_bytes()
+            obj = _object(data.decode("utf-8"), where)
+        except (OSError, PolicyError, UnicodeDecodeError) as e:
+            found.append(f"{where}: cannot be read as JSON: {e}")
+            continue
+        writer = writer_indent1_bytes(obj)
+        row = {
+            "path": rel,
+            "writer": spec["writer"],
+            "decision": spec["decision"],
+            "writer_bytes": data == writer,
+            "sha256": sha256(data),
+        }
+        if data == writer:
+            row["byte_provenance"] = "original_writer_bytes"
+            rows.append(row)
+            continue
+        before, exact, commit = b"", False, spec["commit"]
+        if data == compact_json_bytes(obj):
+            try:
+                git(root, "merge-base", "--is-ancestor", commit, "HEAD")
+                before = git(root, "show", f"{commit}^:{rel}")
+                compacted = git(root, "show", f"{commit}:{rel}")
+                before_obj = _object(before.decode("utf-8"), where + " preimage")
+                exact = (
+                    before == writer_indent1_bytes(before_obj)
+                    and compacted == compact_json_bytes(before_obj)
+                    and data == compacted
+                    and data != writer_indent1_bytes(before_obj)
+                )
+            except (PolicyError, subprocess.CalledProcessError, UnicodeDecodeError) as e:
+                found.append(f"{where}: compaction chain cannot be read: {e}")
+        row["compaction_commit"] = commit
+        if exact:
+            row |= {
+                "byte_provenance": "compacted_after_write_not_writer_bytes",
+                "json_value_relation": "same_value_and_key_order_as_writer_preimage",
+                "writer_preimage_sha256": sha256(before),
+            }
+        else:
+            row |= {
+                "byte_provenance": "unproven_not_writer_bytes",
+                "json_value_relation": "unproven",
+            }
+            found.append(f"{where}: not writer bytes or the registered exact compaction")
+        rows.append(row)
+    return rows, found
+
+
 def compressed_inventory(root: Path, rows: list[dict]) -> tuple[list[dict], list[str]]:
     inventory, found = [], []
     for row in rows:
@@ -545,8 +618,9 @@ def audit(root: Path = ROOT, pending: list[str] | None = None) -> dict:
     limit = read_limit(root)
     objects, problems = metadata_objects(root)
     inventory, compressed_problems = compressed_inventory(root, visible)
+    representations, representation_problems = representation_provenance(root)
     deletion_problems, replaced = deletion_findings(root, objects)
-    problems += compressed_problems + deletion_problems
+    problems += compressed_problems + representation_problems + deletion_problems
     pend = pending_bytes(pending)
     return {
         "schema": "lacuna-evidence-growth-policy/1",
@@ -567,6 +641,7 @@ def audit(root: Path = ROOT, pending: list[str] | None = None) -> dict:
         },
         "byte_budgets": byte_budgets(rows, frozen, limit),
         "compressed_json": inventory,
+        "representation_provenance": representations,
         "retention_objects": len(objects),
         "deleted_and_later_replaced": replaced,
         "cap_move_examples": [
@@ -587,6 +662,8 @@ def audit(root: Path = ROOT, pending: list[str] | None = None) -> dict:
             "tracked bytes",
             "repeated deletion cycles with different bytes are refused, not collapsed",
             "a cap move removes nothing and is reported, never applied, by this script",
+            "whitespace compaction after a run is representation, never original writer bytes",
+            "a compacted record must match its registered writer-preimage/compaction chain exactly",
         ],
         "problems": sorted(problems),
     }
@@ -616,6 +693,10 @@ def text(report: dict) -> str:
             )
     else:
         lines.append("  none")
+    if report["representation_provenance"]:
+        lines.append("representation provenance:")
+        for x in report["representation_provenance"]:
+            lines.append(f"  {x['path']}: {x['byte_provenance']} ({x['decision']})")
     if report["deleted_and_later_replaced"]:
         lines.append(
             "deleted and later replaced, visible rather than tombstoned: "

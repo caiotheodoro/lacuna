@@ -51,6 +51,17 @@ def test_a_synthetic_envelope_round_trips_exactly():
     assert egp.load_compressed_json(text) == obj
 
 
+def test_the_dataset_profile_compaction_is_explicit_and_not_writer_bytes():
+    rows, found = egp.representation_provenance(ROOT)
+    assert found == []
+    (row,) = rows
+    assert row["path"] == "artifacts/dataset_tests/profile.json"
+    assert row["writer_bytes"] is False
+    assert row["byte_provenance"] == "compacted_after_write_not_writer_bytes"
+    assert row["json_value_relation"] == "same_value_and_key_order_as_writer_preimage"
+    assert row["writer_preimage_sha256"] != row["sha256"]
+
+
 @pytest.mark.parametrize(
     "change",
     [
@@ -173,6 +184,32 @@ def valid_ref(path: str, raw: bytes) -> dict:
         "counts_as_in_tree_evidence": False,
         "expiry": None,
     }
+
+
+def compacted_toy(toy: Path) -> tuple[str, dict, dict[str, dict]]:
+    rel, obj = "artifacts/run.json", {"b": [1, 2], "a": "x"}
+    commit_file(toy, rel, egp.writer_indent1_bytes(obj).decode(), "writer bytes")
+    commit = commit_file(toy, rel, egp.compact_json_bytes(obj).decode(), "compact")
+    return rel, obj, {rel: {"writer": "toy-writer", "decision": "D7", "commit": commit}}
+
+
+def test_compaction_is_representation_and_changed_or_spaced_bytes_are_not_writer_bytes(toy):
+    rel, obj, specs = compacted_toy(toy)
+    rows, found = egp.representation_provenance(toy, specs)
+    assert found == []
+    assert rows[0]["writer_bytes"] is False
+    assert rows[0]["byte_provenance"] == "compacted_after_write_not_writer_bytes"
+    changed = egp.compact_json_bytes(obj | {"c": 3}).decode()
+    commit_file(toy, rel, changed, "another compact value")
+    _, found = egp.representation_provenance(toy, specs)
+    assert any("not writer bytes or the registered exact compaction" in x for x in found)
+    (toy / rel).write_text(json.dumps(obj) + "\n")
+    rows, found = egp.representation_provenance(toy, specs)
+    assert rows[0]["byte_provenance"] == "unproven_not_writer_bytes"
+    assert any("not writer bytes or the registered exact compaction" in x for x in found)
+    commit_file(toy, rel, egp.writer_indent1_bytes(obj).decode(), "writer bytes again")
+    rows, found = egp.representation_provenance(toy, specs)
+    assert found == [] and rows[0]["byte_provenance"] == "original_writer_bytes"
 
 
 def deleted_toy(toy: Path) -> tuple[str, bytes, str]:
