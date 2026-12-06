@@ -106,7 +106,7 @@ GREEN_RUN = ROOT / "tests" / "fixtures" / "ci" / "runs" / "46649753505.json"
 def _observation(repo: Path, of: str, holder: str, run: int = 50000000001, **more: str) -> str:
     """A commit that adds the record of a hosted run at `holder` under the folder of the
     release commit `of`, as scripts/post_holder_record.py writes it, and `more` files."""
-    seen = copy.deepcopy(json.loads(GREEN_RUN.read_text()))
+    seen = copy.deepcopy(ci.load_record_text(GREEN_RUN.read_text(), str(GREEN_RUN)))
     seen["run"]["id"], seen["run"]["commit"] = run, holder
     assert ci.record_problems(run, seen) == []
     path, rec = ph.new_record(repo, seen, of)
