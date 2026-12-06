@@ -79,7 +79,6 @@ def test_the_dataset_profile_compaction_is_explicit_and_not_writer_bytes():
     assert execution["writer_representation"] == "compressed_writer"
 
 
-
 @pytest.mark.parametrize(
     "change",
     [

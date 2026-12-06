@@ -187,7 +187,6 @@ def test_plain_json_naming_a_compressed_schema_is_not_decoded_as_an_envelope(tmp
     assert odp.read_json(path) == value
 
 
-
 # A record copied without the file that reads it --------------------------------------------
 
 

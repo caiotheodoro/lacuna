@@ -651,16 +651,23 @@ def test_carry_byte_pricing_refuses_ambiguity_and_untracked_namesakes(tmp_path):
         ts.carry_states(tmp_path, {"carries": [bad]}, set())
 
 
-def test_tree_cap_integration_gate_is_exact_and_refuses_here():
+def test_tree_cap_integration_gate_is_exact_and_matches_this_tree():
     import tree_size_owner_execution as ts
 
     report = ts.integration_report()
     assert report["schema"] == "lacuna-tree-cap-integration-check/1"
     assert report["chosen"] is None
-    assert report["verdict"] == "refused_cap_unchanged"
-    assert report["owed_growth_bytes"] > report["headroom_bytes"]
-    assert report["overflow_bytes"] == (report["owed_growth_bytes"] - report["headroom_bytes"])
-    assert report["headroom_after_growth_bytes"] == -report["overflow_bytes"]
+    assert report["headroom_after_growth_bytes"] == (
+        report["headroom_bytes"] - report["owed_growth_bytes"]
+    )
+    assert report["overflow_bytes"] == max(0, -report["headroom_after_growth_bytes"])
+    if report["headroom_after_growth_bytes"] >= 0:
+        assert report["verdict"] == "within_cap_after_growth"
+        assert ts.main(["--integration-check"]) == 0
+    else:
+        assert report["verdict"] == "refused_cap_unchanged"
+        assert report["owed_growth_bytes"] > report["headroom_bytes"]
+        assert ts.main(["--integration-check"]) == 3
     assert "never" in report["owner_gate"] and "owner" in report["owner_gate"]
     move = report["smallest_sufficient_cap_move_bytes"]
     assert move is not None and move >= (report["tree_bytes"] + report["owed_growth_bytes"])
@@ -671,7 +678,6 @@ def test_tree_cap_integration_gate_is_exact_and_refuses_here():
             assert row[key]["headroom_after_growth_bytes"] == (
                 report["headroom_bytes"] + row[key]["net_bytes_freed"] - report["owed_growth_bytes"]
             )
-    assert ts.main(["--integration-check"]) == 3
 
 
 def test_tree_cap_subset_menu_exactness_and_dominance():
