@@ -80,7 +80,8 @@ def test_every_record_this_repository_holds_is_of_the_shape(toy: Path):
     seen = sorted((ROOT / rm.OBSERVATIONS_DIR).glob("*/*.json"))
     assert runs and seen
     for path in runs:
-        assert ph.shape_problems(json.loads(path.read_text())) == [], path.name
+        rec = ci.load_record_text(path.read_text(), str(path))
+        assert ph.shape_problems(rec) == [], path.name
     for path in seen:
         data = path.read_bytes()
         rec = json.loads(data)

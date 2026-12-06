@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import ci_runs as ci  # noqa: E402
 import optional_features as features  # noqa: E402
 
 RUNS = ROOT / "tests" / "fixtures" / "ci" / "runs"
@@ -28,7 +29,7 @@ BEHIND = MATRIX["markers"]
 
 
 def _records() -> list[dict]:
-    return [json.loads(p.read_text()) for p in sorted(RUNS.glob("*.json"))]
+    return [ci.load_record_text(p.read_text(), str(p)) for p in sorted(RUNS.glob("*.json"))]
 
 
 def _newest_green() -> dict:
