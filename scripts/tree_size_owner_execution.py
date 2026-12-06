@@ -94,22 +94,37 @@ def match(c: tuple, rel: str) -> bool:
     return rel == c[2] if not c[1] else rel.startswith(c[1]) and rel.endswith(c[2])
 
 
-def carry_states(root: Path, ev: dict) -> list[dict]:
-    """Static carry evidence classified against this checkout; committed bytes cost zero."""
+def carry_states(root: Path, ev: dict, tracked: set[str] | None = None) -> list[dict]:
+    """Classify static carry evidence; only exact tracked bytes cost zero. Ambiguity refuses."""
+    if tracked is None:
+        tracked = {r["path"] for r in rows(root)}
     out = []
     for c in ev["carries"]:
+        expected = c.get("path")
+        derived = None
+        if c.get("release_commit"):
+            derived = f"artifacts/release/observations/{c['release_commit']}/{c['run']}.json"
+        if expected and not expected.endswith(f"/{c['run']}.json"):
+            raise Refused(f"carry {c['run']}: evidence path does not name its run")
+        if expected and derived and expected != derived:
+            raise Refused(f"carry {c['run']}: evidence path and release commit disagree")
         hits = sorted((root / "artifacts/release/observations").glob(f"*/{c['run']}.json"))
-        path = str(hits[0].relative_to(root)) if len(hits) == 1 else None
-        if path is None and c.get("release_commit"):
-            path = f"artifacts/release/observations/{c['release_commit']}/{c['run']}.json"
+        hits = [str(p.relative_to(root)) for p in hits if str(p.relative_to(root)) in tracked]
+        if len(hits) > 1:
+            raise Refused(f"carry {c['run']}: {len(hits)} tracked observation paths name the run")
+        hit = hits[0] if hits else None
+        path = expected or derived or hit
+        if hit and path and hit != path:
+            raise Refused(f"carry {c['run']}: present at {hit}, not the foretold {path}")
         row = dict(c) | {"path": path, "incremental_bytes": c["bytes"]}
-        if path and (root / path).is_file():
+        if path and path in tracked and (root / path).is_file():
             data = (root / path).read_bytes()
             row |= {"present_bytes": len(data), "present_sha256": sha256(data)}
             same = len(data) == c["bytes"] and sha256(data) == c["sha256"]
-            row["status"] = "already_in_tree" if same else "path_present_with_other_bytes"
-            if same:
-                row["incremental_bytes"] = 0
+            if not same:
+                raise Refused(f"carry {c['run']}: {path} is tracked with other bytes")
+            row["status"] = "already_in_tree"
+            row["incremental_bytes"] = 0
         else:
             row["status"] = "not_in_tree" if path else "path_unknown"
         out.append(row)
@@ -235,7 +250,7 @@ def build(
         fs = sorted(x for x in p.rglob("*") if x.is_file()) if p.is_dir() else [p]
         pins.append({"input": name, "files": len(fs), "bytes": sum(x.stat().st_size for x in fs)})
         pend += pins[-1]["bytes"]
-    carries = carry_states(root, ev)
+    carries = carry_states(root, ev, {r["path"] for r in rs})
     carry = sum(x["incremental_bytes"] for x in carries)
     carry_total = sum(x["bytes"] for x in carries)
     growth = carry + pend

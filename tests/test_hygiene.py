@@ -538,8 +538,12 @@ def test_the_tree_size_owner_package_is_neutral_and_exact(tmp_path):
         assert row["status"] == "already_in_tree"
         assert len(data) == row["bytes"] and ts.sha256(data) == row["sha256"]
         assert row["incremental_bytes"] == 0
-    assert by_run[47578773086]["status"] == "not_in_tree"
-    assert by_run[47578773086]["incremental_bytes"] == by_run[47578773086]["bytes"]
+    for run in (47578773086, 47605493069):
+        assert by_run[run]["status"] == "not_in_tree"
+        assert by_run[run]["incremental_bytes"] == by_run[run]["bytes"]
+    assert by_run[47605493069]["path"].endswith(
+        "53d9d1272003cf27fdcf4bf386584e0c03cab799/47605493069.json"
+    )
     for c in plan["candidates"]:
         assert not c["frozen_intersection"]
         acts = c["actions"]
@@ -579,3 +583,40 @@ def test_the_tree_size_owner_package_is_neutral_and_exact(tmp_path):
         where = egp.tombstone_name("artifacts/floor/report.json")
         assert data == egp.canonical(obj).encode()
         assert not egp.tombstone_findings(json.loads(data), where, tmp_path)
+
+
+def test_carry_byte_pricing_refuses_ambiguity_and_untracked_namesakes(tmp_path):
+    import tree_size_owner_execution as ts
+
+    rel = f"artifacts/release/observations/{'a' * 40}/12345678901.json"
+    payload = b'{"observed":1}\n'
+    row = {
+        "bytes": len(payload), "path": rel, "release_commit": "a" * 40,
+        "run": 12345678901, "sha256": ts.sha256(payload),
+    }  # fmt: skip
+    target = tmp_path / rel
+    target.parent.mkdir(parents=True)
+    target.write_bytes(payload)
+    ev = {"carries": [row]}
+    (state,) = ts.carry_states(tmp_path, ev, {rel})
+    assert (state["status"], state["incremental_bytes"]) == ("already_in_tree", 0)
+    (state,) = ts.carry_states(tmp_path, ev, set())
+    assert (state["status"], state["incremental_bytes"]) == ("not_in_tree", len(payload))
+    target.write_bytes(b"other\n")
+    with pytest.raises(ts.Refused, match="tracked with other bytes"):
+        ts.carry_states(tmp_path, ev, {rel})
+    target.write_bytes(payload)
+    other = tmp_path / f"artifacts/release/observations/{'b' * 40}/12345678901.json"
+    other.parent.mkdir(parents=True)
+    other.write_bytes(payload)
+    with pytest.raises(ts.Refused, match="2 tracked observation paths"):
+        ts.carry_states(tmp_path, ev, {rel, str(other.relative_to(tmp_path))})
+    other.unlink()
+    target.unlink()
+    other.write_bytes(payload)
+    with pytest.raises(ts.Refused, match="not the foretold"):
+        ts.carry_states(tmp_path, ev, {str(other.relative_to(tmp_path))})
+    other.unlink()
+    bad = dict(row, path=rel.replace("a" * 40, "b" * 40))
+    with pytest.raises(ts.Refused, match="release commit disagree"):
+        ts.carry_states(tmp_path, {"carries": [bad]}, set())

@@ -45,7 +45,8 @@ before that commit exists, the questions the carry will be held to:
 It prints the path the record will have, the SHA-256 and byte cost of its bytes, the
 ordering, and whether they fit `MAX_TREE_BYTES` in this checkout. The first two are a
 function of the note and of the folder in HEAD's tree, so the real carry can be held to
-them; the cap verdict is of this checkout and is rerun at integration HEAD. The id of the
+them; the cap verdict is arithmetic at the rehearsal HEAD, prices no future work bytes,
+and is rerun after that work and at integration HEAD. The id of the
 real commit is not foretold: it depends on its parent and its time. Exit 3 is the cap
 refusal: rehearsed or not, integration does not carry while the record does not fit.
 
@@ -87,7 +88,7 @@ BRANCH = "rehearsal-of-a-carry"
 WORK_FILE = "REHEARSAL-ONLY-NOT-A-COMMIT-OF-THE-PROJECT.txt"
 ORDER = [
     "owner tree-cap/removal path first when cap_blocked",
-    "ordinary work after the holder",
+    "ordinary work after the holder; reprice the record in that tree before carrying",
     "import the export; never commit it",
     "carry once: one commit adds exactly the record path",
     "post-holder checks; older open links stay owed",
@@ -99,8 +100,9 @@ WHAT = (
     "`record` is the path the carried record will have and the SHA-256 of its bytes, which "
     "the note and the folder in the tree of `head` fix; `work_commit` says whether the "
     "commit of work under the carry was `head` itself or one made in the clone because "
-    "`head` is a holder. `ordering` is the carry order and `tree_cap` the byte price in "
-    "this checkout. Written to standard output only. It says the carry can be made and "
+    "`head` is a holder. `ordering` is the carry order and `tree_cap` the byte price at "
+    "the rehearsal HEAD, with future work bytes explicitly unpriced. Written to standard "
+    "output only. It says the carry can be made and "
     "what it will write; it does not say the note is what the host held."
 )
 
@@ -152,7 +154,12 @@ def tree_cap(repo: Path, cost: int) -> dict:
         "limit_bytes": hygiene.MAX_TREE_BYTES,
         "record_bytes": cost,
         "headroom_after_record_bytes": after,
-        "verdict": "carry_fits_cap_after_work" if after >= 0 else "cap_blocked",
+        "verdict": "fits_at_rehearsal_head" if after >= 0 else "cap_blocked",
+        "future_work_bytes_priced": False,
+        "meaning": (
+            "arithmetic at the rehearsal HEAD only; a nonnegative result is not a "
+            "verdict after the ordinary work that a holder still requires"
+        ),
     }
 
 

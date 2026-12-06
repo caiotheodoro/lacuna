@@ -258,10 +258,13 @@ def test_the_rehearsal_is_in_the_makefile_and_the_documents():
 
 def test_tree_cap_pricing_and_the_cap_refusal_exit(monkeypatch, capsys):
     monkeypatch.setattr(cr.hygiene, "MAX_TREE_BYTES", 100)
-    for visible, verdict, after in ((95, "cap_blocked", -5), (90, "carry_fits_cap_after_work", 0)):
+    for visible, verdict, after in ((95, "cap_blocked", -5), (90, "fits_at_rehearsal_head", 0)):
         monkeypatch.setattr(cr.hygiene, "visible_tree_bytes", lambda repo, v=visible: v)
         cap = cr.tree_cap(ROOT, 10)
         assert cap["verdict"] == verdict and cap["headroom_after_record_bytes"] == after
+        assert cap["future_work_bytes_priced"] is False
+        assert "not a verdict after the ordinary work" in cap["meaning"]
+    assert any("reprice the record in that tree" in step for step in cr.ORDER)
     report = {"ok": True, "steps": [], "tree_cap": {"verdict": "cap_blocked"}}
     monkeypatch.setattr(cr, "rehearse", lambda *a, **k: report)
     assert cr.main(["1", "--file", "x", "--json"]) == 3
