@@ -105,6 +105,21 @@ def test_no_record_holds_a_key_or_a_machine_name(records):
             assert word not in text, (path.name, word)
 
 
+def test_record_routing_is_structural_not_substring():
+    # A plain record whose log text incidentally names a compressed schema string
+    # is plain JSON; only a top-level compressed `schema` routes to decompression.
+    plain = json.dumps(
+        {"schema": "lacuna-ci-run/1", "note": "log mentions lacuna-compressed-json/1"}
+    )
+    assert cr.load_record_text(plain, "probe")["schema"] == "lacuna-ci-run/1"
+    plain_ordered = json.dumps(
+        {"schema": "lacuna-ci-run/1", "note": "mentions lacuna-ordered-compressed-json/1"}
+    )
+    assert cr.load_record_text(plain_ordered, "probe")["schema"] == "lacuna-ci-run/1"
+    compressed = cr.dump_compressed({"schema": "lacuna-ci-run/1", "jobs": []})
+    assert cr.load_record_text(compressed, "probe")["schema"] == "lacuna-ci-run/1"
+
+
 # ---------------------------------------------------------------- a record that is wrong
 
 

@@ -317,8 +317,17 @@ def dump_compressed(record: dict) -> str:
 
 
 def load_record_text(text: str, where: str) -> dict:
-    """A record in the current compressed form or an older plain-JSON form."""
-    if any(x in text for x in egp.COMPRESSED_SCHEMAS):
+    """A record in the current compressed form or an older plain-JSON form.
+
+    The routing is structural, not by substring: a plain record whose log lines
+    happen to name a compressed schema string is still plain JSON, and only an
+    object whose own top-level `schema` is a compressed schema is decompressed.
+    """
+    try:
+        head = json.loads(text)
+    except ValueError:
+        head = None
+    if isinstance(head, dict) and head.get("schema") in egp.COMPRESSED_SCHEMAS:
         return egp.load_compressed_json(text, where)
     return json.loads(text)
 
