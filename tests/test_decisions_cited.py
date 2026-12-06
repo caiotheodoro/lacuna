@@ -10,12 +10,17 @@ and fails on a number the log does not hold.
 
 from __future__ import annotations
 
+import json
 import re
+import sys
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import decision_reference_audit as dra  # noqa: E402
+
 LOG = ROOT / "docs" / "DECISIONS.md"
 FOLDERS = ("docs", "scripts", "src", "tests", "paper", "rig", ".github")
 SUFFIXES = {".md", ".py", ".tex", ".toml", ".yml", ".yaml", ".txt", ".cff", ".sh"}
@@ -57,6 +62,53 @@ def test_every_entry_of_the_log_has_its_own_number():
     have = entries(LOG.read_text())
     assert len(have) == len(set(have)), sorted(n for n in set(have) if have.count(n) > 1)
     assert set(have) == set(range(1, max(have) + 1)), "a number of the log is skipped"
+
+
+def test_wave16_reference_audit_is_current_and_clean():
+    report = dra.scan(ROOT)
+    assert report == json.loads((ROOT / dra.OUT).read_text())
+    assert report["bad"] == 0
+    rows = {(r[0], r[2], r[3]) for r in report["reference_rows"]}
+
+    def d(n):
+        return "D" + n
+
+    assert {
+        ("tests/optional_feature_matrix.json", d("282"), "passcount"),
+        ("tests/test_skip_split.py", d("282"), "passcount"),
+        ("scripts/integration_counts.py", d("283"), "redholder"),
+        ("scripts/evidence_out_of_tree.py", d("285"), "exact"),
+        ("docs/EVIDENCE-OUT-OF-TREE.md", d("285"), "exact"),
+    } <= rows
+
+
+def test_reference_audit_detects_stale_repairs_and_preserves_the_tail():
+    old, new = "D" + "279", "D" + "283"
+    final = {"redholder": new}
+    text = "before red-holder " + old + " after\nkept\n"
+    rows = dra.scan_text("x.md", text, final)
+    assert rows[0][2:] == [old, "redholder", "stale"]
+    fixed, moved = dra.repair_text("x.md", text, final)
+    assert (fixed, moved) == ("before red-holder " + new + " after\nkept\n", 1)
+    plain = dra.scan_text("x.md", "plain " + old, final)
+    assert plain[0][-1] == "unclassified"
+
+
+def test_reference_repair_never_writes_immutable_paths():
+    old, final = "D" + "279", {"redholder": "D" + "283"}
+    text = "red-holder " + old + "\n"
+    for path in (
+        "docs/PRE-REGISTRATION.md",
+        "docs/PREREG-STUDY5.md",
+        "rig/x",
+        "scripts/study5_lib.py",
+        "scripts/study5_posthoc3.py",
+        "artifacts/study5/x",
+        "artifacts/robustness/x",
+    ):
+        assert dra.repair_text(path, text, final) == (text, 0)
+    encoded = '{"schema":"' + dra.ENCODED + '"} red-holder ' + old
+    assert dra.repair_text("x.json", encoded, final) == (encoded, 0)
 
 
 def test_no_file_cites_a_decision_the_log_does_not_hold():
