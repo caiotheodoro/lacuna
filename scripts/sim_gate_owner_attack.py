@@ -586,21 +586,8 @@ def _clean(v):
 
 
 def dump(v: dict) -> str:
-    """One line for a list of plain values, so that a table of the record is a line."""
-
-    def enc(x, depth: int) -> str:
-        pad = " " * depth
-        if isinstance(x, dict):
-            if not x:
-                return "{}"
-            body = ",\n".join(f"{pad} {json.dumps(k)}: {enc(y, depth + 1)}" for k, y in x.items())
-            return "{\n" + body + "\n" + pad + "}"
-        if isinstance(x, list) and any(isinstance(y, (dict, list)) for y in x):
-            body = ",\n".join(f"{pad} {enc(y, depth + 1)}" for y in x)
-            return "[\n" + body + "\n" + pad + "]"
-        return json.dumps(x, allow_nan=False)
-
-    return enc(_clean(v), 0) + "\n"
+    """Compact JSON in insertion order; the parsed record is unchanged by the spacing."""
+    return json.dumps(_clean(v), allow_nan=False, separators=(",", ":")) + "\n"
 
 
 def criteria(seeded: dict, exact: dict) -> dict:
