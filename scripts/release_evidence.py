@@ -122,16 +122,16 @@ REGISTRATION = (
     "tests/test_repro_runs.py",
     "docs/RIG-INPUTS-EQUAL.md",
     "docs/RIG-RUN-ENVELOPE.md",
-    # D261: D254's page prints figures of the dataset profile on file, and D258's record
-    # and page list which records hold the present hash of a file, the profile among
-    # them. Each is written by a script and held to it by a test and by `commit`.
+    # D261: D258's record and page list which records hold the present hash of a file,
+    # the profile among them; D254's page scans that record and prints figures of the
+    # profile. Each is written by a script and held to it by a test and by `commit`.
     "docs/PROFILE-ONE-SHARE-DECISION.md",
     "tests/fixtures/repro/owner_decision_packets.json",
     "docs/OWNER-DECISION-PACKETS.md",
 )
 # The files a script writes from the records on file, in the order in which each comes
 # after what it reads: (name, script, arguments to write, arguments to check, paths).
-# The packets are last: they read the log and the hashes every other file here holds.
+# The packets precede D254's page: that page scans the packet record's exact payload.
 GENERATED = (
     ("repro-runs", "scripts/repro_runs.py", (), ("--check",), ("docs/REPRODUCE.md",)),
     (
@@ -156,18 +156,18 @@ GENERATED = (
         ("docs/RIG-RUN-ENVELOPE.md",),
     ),
     (
-        "dataset-tests-one-share-decision",
-        "scripts/profile_one_share_decision.py",
-        (),
-        ("--check",),
-        ("docs/PROFILE-ONE-SHARE-DECISION.md",),
-    ),
-    (
         "owner-decision-packets",
         "scripts/owner_decision_packets.py",
         (),
         ("--check",),
         ("tests/fixtures/repro/owner_decision_packets.json", "docs/OWNER-DECISION-PACKETS.md"),
+    ),
+    (
+        "dataset-tests-one-share-decision",
+        "scripts/profile_one_share_decision.py",
+        (),
+        ("--check",),
+        ("docs/PROFILE-ONE-SHARE-DECISION.md",),
     ),
 )
 REGISTER_DECISION = "D261"

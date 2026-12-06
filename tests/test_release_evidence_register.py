@@ -132,10 +132,11 @@ def test_the_three_files_the_thirteenth_wave_could_not_carry_are_carried_and_no_
         "scripts/release_evidence.py",
     ):
         assert ev.path_class(path) is None, path
-    # The packets come last in the declared table: they read what every other generated
-    # file holds. Execution is dependency-aware because the one-share page reads the
-    # compressed owner packet, a cycle no one-pass ordering can promise.
-    assert ev.GENERATED[-1][0] == "owner-decision-packets"
+    # The declared order writes the packets before the one-share page that scans their
+    # compressed payload. Execution is still dependency-aware because the packet scan can
+    # in turn read generated files, a cycle no one-pass ordering can promise.
+    names = [r[0] for r in ev.GENERATED]
+    assert names[-2:] == ["owner-decision-packets", "dataset-tests-one-share-decision"]
     components = ev.generated_components()
     cyclic = [c for c, ring in components if ring]
     assert len(cyclic) == 1
@@ -184,6 +185,7 @@ def test_plain_json_naming_a_compressed_schema_is_not_decoded_as_an_envelope(tmp
     value = {"mentions": egp.COMPRESSED_SCHEMA, "adopted": []}
     path.write_text(json.dumps(value))
     assert odp.read_json(path) == value
+
 
 
 # A record copied without the file that reads it --------------------------------------------

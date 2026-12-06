@@ -732,9 +732,9 @@ def test_the_stale_lines_are_asked_of_the_command_of_each_kind_and_of_no_other(t
     assert eo.stale_generated(ROOT, {"dataset-profile"}, python=str(fails)) == [
         "docs/REPRODUCE.md does not carry the lines of the records on file: "
         "`make dataset-tests-profile-doc`",
+        packets,
         "docs/PROFILE-ONE-SHARE-DECISION.md does not carry the lines of the records on file: "
         "`make dataset-tests-one-share-decision`",
-        packets,
     ]
     rig = eo.stale_generated(ROOT, {"rig-smoke"}, python=str(fails))
     assert len(rig) == 3 and rig[-1] == packets
