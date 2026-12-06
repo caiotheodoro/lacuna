@@ -145,3 +145,43 @@ def test_the_user_facing_doc_names_the_final_preparation_entry():
     assert "prepared by D285" in doc
     stale = "prepared by " + "D" + "279"
     assert stale not in doc
+
+
+def _w21_blocker() -> dict:
+    import evidence_growth_policy as egp
+
+    path = ROOT / "tests" / "fixtures" / "release" / "exact_reprofresh_blocker.json"
+    text = path.read_text()
+    assert not egp.compressed_findings(text, str(path))
+    return json.loads(egp.decode_compressed(text, str(path)))
+
+
+def test_the_w21_blocker_is_the_holder_precondition_refusal_and_never_evidence():
+    body = _w21_blocker()
+    assert body["schema"] == "lacuna-exact-reprofresh-blocker/1"
+    assert body["decision"] == "D318"
+    assert body["measured_commit"] == "b56ba1dc36a76bb648afb9e2d5acbeb39bbb2e55"
+    detail = "b56ba1dc36a7 is not the current final holder at HEAD"
+    prep, run = body["preparation"], body["scoped_repro_run"]
+    assert body["exact_blocker"]["kind"] == "current_final_holder_absent"
+    assert body["exact_blocker"]["detail"] == detail and prep["refusals"] == [detail]
+    assert prep["exit_code"] == 1 and prep["dry_run"] and not prep["ran_reproduction"]
+    assert prep["outside_layout_entries_afterward"] == 0 and not prep["commands_sh_written"]
+    assert run["exit_code"] == 2 and "HEAD is not a holder" in run["stdout"]
+    assert run["ledger_absent_before_and_after"] and not run["refusals_file_created"]
+    assert not any(body["evidence_claims"].values())
+    assert body["interpretation"].startswith("a measured precondition refusal, not repro-fresh")
+    rows = body["durable_worker_logs"]
+    assert rows and all(x["path"].startswith(".git/w21-exact-reprofresh/") for x in rows)
+    assert all(len(x["sha256"]) == 64 and x["sha256"].islower() for x in rows)
+
+
+def test_the_w21_blocker_decision_discloses_no_heavy_run():
+    text = (ROOT / "docs" / "DECISIONS.md").read_text()
+    start = text.index("**D318.")
+    end = text.find("\n**D", start + 1)
+    entry = text[start:] if end == -1 else text[start:end]
+    assert "not the current final holder" in entry
+    assert "No exact repro-fresh clone execution was started" in entry
+    assert "not evidence" in entry
+    assert "tests/fixtures/release/exact_reprofresh_blocker.json" in entry
