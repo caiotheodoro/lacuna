@@ -85,6 +85,12 @@ POST_WRITE_COMPACTIONS = {
         "commit": "694d4670a1247d1c2b53b7ecd8a30761746f406a",
         "kind": "writer_format_migration",
     },
+    "tests/fixtures/repro/availability_owner_execution.json": {
+        "writer": "scripts/availability_owner_execution.py",
+        "compaction_decision": "D303",
+        "commit": "b2313a6afc1f55b270be5bebc52ac78a85b2f48c",
+        "kind": "writer_format_migration",
+    },
     "tests/fixtures/repro/availability_owner_rehearsal.json": {
         "writer": "scripts/availability_owner_rehearsal.py",
         "compaction_decision": "D299",
@@ -815,6 +821,7 @@ def representation_provenance(
             writer, writer_form = dataset_profile_writer_bytes(obj, root)
         elif spec["writer"] in {
             "scripts/profile_one_share_execution.py",
+            "scripts/availability_owner_execution.py",
             "scripts/availability_owner_rehearsal.py",
             "scripts/floor_census_fixtures.py",
         }:
