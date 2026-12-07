@@ -67,7 +67,8 @@ _GATE = re.compile(
 )
 _CLOSING = re.compile(
     r"^TEST SHARES: PASS \((\d+) passed, (\d+) skipped, all (\d+) collected, each run once, "
-    r"in (\d+) shares(?:; commit (?:[0-9a-f]{12}|unbound)(?: (?:strict-clean|legacy))?)?"
+    r"in (\d+) shares(?:; commit (?:[0-9a-f]{12}|unbound)"
+    r"(?: (?:strict-endpoint-clean|strict-clean|legacy))?)?"
     r"(?:; skip causes: (?:none|package \d+, other \d+, unknown \d+))?\)$"
 )
 _SHARE_JOB = re.compile(r"^tests \(share (\d+)\)$")

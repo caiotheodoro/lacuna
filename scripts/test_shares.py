@@ -162,7 +162,13 @@ def commit_binding_problems(
         problems.append("strict commit evidence cannot be checked against a dirty or unknown tree")
     if here is not None and len(bound) == 1 and bound[0] != here:
         problems.append(f"the shares are of commit {bound[0][:12]}, this tree is at {here[:12]}")
-    return problems, {"bound": bound, "tree": here, "tree_dirty": dirty, "strict": strict}
+    return problems, {
+        "bound": bound,
+        "tree": here,
+        "tree_dirty": dirty,
+        "strict": strict,
+        "transient_edit_revert": "not excluded",
+    }
 
 
 def exit_codes(reports: list[dict | None]) -> list[int]:
@@ -297,7 +303,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     bound = found["commit"]["bound"]
     commit = f"commit {bound[0][:12]}" if len(bound) == 1 else "commit unbound"
-    commit += " strict-clean" if found["commit"]["strict"] else " legacy"
+    commit += " strict-endpoint-clean" if found["commit"]["strict"] else " legacy"
     print(
         f"TEST SHARES: PASS ({found['passed']} passed, {len(found['skipped'])} skipped, all "
         f"{found['collected']} collected, each run once, in {args.shares} shares; "

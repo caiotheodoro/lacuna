@@ -263,6 +263,10 @@ def test_the_closing_line_may_carry_skip_causes():
         "TEST SHARES: PASS (10 passed, 2 skipped, all 12 collected, each run once, "
         "in 4 shares; commit unbound legacy)"
     )
+    assert cr._CLOSING.match(
+        "TEST SHARES: PASS (10 passed, 2 skipped, all 12 collected, each run once, "
+        "in 4 shares; commit 278115895304 strict-endpoint-clean)"
+    )
 
 
 def test_a_report_is_reduced_to_counts_sums_and_names():

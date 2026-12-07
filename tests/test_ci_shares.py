@@ -319,6 +319,7 @@ def test_version_three_strict_reports_pass_only_clean_at_the_same_head(tmp_path,
     folder = _write(tmp_path / "strict", reports)
     problems, found = shares.check(folder, 4, IDS, GATE)
     assert problems == [] and found["commit"]["strict"] is True
+    assert found["commit"]["transient_edit_revert"] == "not excluded"
 
     def problems_of(mutate) -> list[str]:
         reps = _reports(IDS, 4)
