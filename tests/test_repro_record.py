@@ -100,6 +100,7 @@ def test_the_rig_records_on_file_are_the_ones_the_documents_name():
     # docs/REPRODUCE.md names each by its file; a record added or removed is named there.
     assert RIG_RECORDS == [
         "rig_smoke.json",
+        "rig_smoke_2781158.json",
         "rig_smoke_43c0f17.json",
         "rig_smoke_61f205b.json",
         "rig_smoke_7e63ea4.json",

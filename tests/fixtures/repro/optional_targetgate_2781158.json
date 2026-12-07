@@ -1,0 +1,296 @@
+{
+ "about": "Wave-22 optional target-gated execution evidence at the lane base commit. Historical process evidence, not a prediction that the surfaces run now, not holder evidence, not release evidence, and not a scientific result.",
+ "base_commit": "2781158953045ae7b1bcdc19a73d009042a75c64",
+ "boundary": {
+  "arxiv_action": false,
+  "evidence_commit_created": false,
+  "holder_created": false,
+  "live_network_lookup": false,
+  "ordinary_rig_smoke_is_release_evidence": false,
+  "pull_request_opened": false,
+  "release_upload": false,
+  "tag_created": false
+ },
+ "decision": "D329",
+ "execution_environment": {
+  "path_normalization": "machine-local paths are placeholders in embedded logs",
+  "python_environment": "existing shared venv reused read-only; no torch/nvidia environment installed"
+ },
+ "lane": "hillclimb/w22/lacuna-optional-targetgate-dist-paper-docker-evidence",
+ "not_attempted": [
+  {
+   "attempted": false,
+   "exact_reason": "not attempted: it reads the Hub's public listing and builds holder evidence; this lane excludes network and holder-evidence creation",
+   "surface": "make release-manifest"
+  },
+  {
+   "attempted": false,
+   "exact_reason": "not attempted: it needs the network and holder-sequence time; the static `--check` surface was run instead",
+   "surface": "make release-rehearsal"
+  },
+  {
+   "attempted": false,
+   "exact_reason": "not attempted: the lawful holder/evidence sequence is outside this lane and no holder is created",
+   "surface": "make release-holder / make release-evidence-run / collect / register / commit"
+  },
+  {
+   "attempted": false,
+   "exact_reason": "not attempted: it is the release-evidence rig-run path; only the gate, controls and an ordinary non-holder smoke run were exercised",
+   "surface": "make rig-current-evidence-run"
+  },
+  {
+   "attempted": false,
+   "exact_reason": "not attempted: live-network lookup surfaces are outside the lane boundary",
+   "surface": "make availability / make availability-drift / make bibliography-record / make ci-runs / make release-drift online / live dataset or post-holder network surfaces"
+  },
+  {
+   "attempted": false,
+   "exact_reason": "not attempted: it rehearses owner availability plans and is not needed for this non-owner optional-surface evidence",
+   "surface": "make availability-owner-rehearsal"
+  },
+  {
+   "attempted": false,
+   "exact_reason": "not attempted: broad or heavyweight validation is reserved to integration under the wave-worker rule",
+   "surface": "make repro-fresh / make dataset / dataset-profile renewal / broad validation"
+  },
+  {
+   "attempted": false,
+   "exact_reason": "not attempted here: the wave-21 independent verifier reran this check green at the same base commit, and this lane prioritized surfaces that remained unrun",
+   "surface": "make release-manifest-check"
+  },
+  {
+   "attempted": false,
+   "exact_reason": "not attempted: prohibited by the lane; nothing was uploaded, tagged, submitted or opened",
+   "surface": "release upload / tag / pull request / arXiv action"
+  }
+ ],
+ "schema": "lacuna-optional-targetgate-evidence/1",
+ "summary": {
+  "docker_smoke_integrity_ok": true,
+  "executed_surface_logs": 7,
+  "not_attempted_entries": 9,
+  "paper_pdf_sha256": "1fcd0a21a40cacaff4fb9f53a4e519522ec2acf61dccc62df3fe1778594fe085",
+  "surface_logs_with_any_zero_exit": 7
+ },
+ "surfaces": [
+  {
+   "attempted": true,
+   "commands_exact_after_path_normalization": [
+    "LACUNA_DIST_CHECK=1 PYTHONPATH=src <shared-venv-python> -m pytest -q tests/test_dist.py tests/test_hygiene.py"
+   ],
+   "kind": "target execution",
+   "log": {
+    "exit_codes_in_order": [
+     0
+    ],
+    "normalization": "included lines are exact except machine-local paths replaced by <repo>, <shared-venv-python>, <shared-venv> and <home>",
+    "raw_bytes": 283,
+    "raw_sha256": "0a6359971fdf4696926c588294cdd1ec70bc95c2a3d5672b8c4cf3941c2d29b3",
+    "text": "--- primary log dist-check.log ---\n=== dist-check ===\ncommand: LACUNA_DIST_CHECK=1 PYTHONPATH=src <shared-venv-python> -m pytest -q tests/test_dist.py tests/test_hygiene.py\n...................................................................      [100%]\n67 passed in 60.96s (0:01:00)\nexit=0\n",
+    "text_scope": "full normalized log"
+   },
+   "pytest_passed_count_printed": 67,
+   "sequence": 1,
+   "surface": "dist-check",
+   "what": "Build and install the distribution in a temporary venv; upload nothing."
+  },
+  {
+   "attempted": true,
+   "commands_exact_after_path_normalization": [
+    "PYTHONPATH=src <shared-venv-python> scripts/paper_tables.py",
+    "PYTHONPATH=src <shared-venv-python> scripts/paper_figures.py",
+    "cd paper && SOURCE_DATE_EPOCH=1796221838 tectonic -X compile --keep-logs lacuna-v1.tex",
+    "PYTHONPATH=src <shared-venv-python> paper/build_manifest.py",
+    "cd paper && SOURCE_DATE_EPOCH=1796221838 <shared-venv-python> build_manifest.py"
+   ],
+   "kind": "tectonic execution",
+   "log": {
+    "exit_codes_in_order": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "normalization": "included lines are exact except machine-local paths replaced by <repo>, <shared-venv-python>, <shared-venv> and <home>",
+    "raw_bytes": 2146,
+    "raw_sha256": "90738bb981f0e83900cb1523f927e0b3d61041fccce3d19413a15eb3f367e38f",
+    "text": "--- primary log paper-build.log ---\n=== paper-tables ===\ncommand: PYTHONPATH=src shared-venv-python scripts/paper_tables.py\nwrote 51 tables; missing: none\nexit=0\n=== paper-figures ===\ncommand: PYTHONPATH=src shared-venv-python scripts/paper_figures.py\nwrote 5 figures to <repo>/paper/figures\nexit=0\n=== tectonic-compile ===\ncommand: cd paper && SOURCE_DATE_EPOCH=1796221838 tectonic -X compile --keep-logs lacuna-v1.tex\nnote: \"version 2\" Tectonic command-line interface activated\nnote: Running TeX ...\nnote: Running BibTeX on lacuna-v1.aux ...\nnote: Rerunning TeX because bibtex was run ...\nwarning: internal consistency problem when checking if lacuna-v1.bbl changed\nnote: Rerunning TeX because \"lacuna-v1.bbl\" changed ...\nwarning: internal consistency problem when checking if lacuna-v1.bbl changed\nnote: Rerunning TeX because \"lacuna-v1.bbl\" changed ...\nwarning: internal consistency problem when checking if lacuna-v1.bbl changed\nnote: Rerunning TeX because \"lacuna-v1.bbl\" changed ...\nwarning: internal consistency problem when checking if lacuna-v1.bbl changed\nnote: Rerunning TeX because \"lacuna-v1.bbl\" changed ...\nwarning: internal consistency problem when checking if lacuna-v1.bbl changed\nnote: Rerunning TeX because \"lacuna-v1.bbl\" changed ...\nwarning: internal consistency problem when checking if lacuna-v1.bbl changed\nwarning: TeX rerun seems needed, but stopping at 6 passes\nnote: Running xdvipdfmx ...\nnote: Writing `lacuna-v1.blg` (193 B)\nnote: Writing `lacuna-v1.pdf` (203.81 KiB)\nnote: Writing `lacuna-v1.log` (24.30 KiB)\nnote: Skipped writing 3 intermediate files (use --keep-intermediates to keep them)\nexit=0\n=== paper-manifest ===\ncommand: PYTHONPATH=src shared-venv-python paper/build_manifest.py\nwrote <repo>/paper/lacuna-v1.build.json\nexit=0\n=== paper-manifest-corrected ===\ncommand: cd paper && SOURCE_DATE_EPOCH=1796221838 shared-venv-python build_manifest.py\nwrote <repo>/paper/lacuna-v1.build.json\nexit=0\n",
+    "text_scope": "full normalized log"
+   },
+   "observed_build_manifest_pdf": {
+    "bytes": 208699,
+    "file": "lacuna-v1.pdf",
+    "sha256": "1fcd0a21a40cacaff4fb9f53a4e519522ec2acf61dccc62df3fe1778594fe085"
+   },
+   "operator_correction": "the first post-compile manifest rewrite lacked the exported epoch and was corrected by rerunning the same manifest writer with SOURCE_DATE_EPOCH set; both invocations remain in the normalized log",
+   "sequence": 2,
+   "surface": "paper-build",
+   "what": "Regenerate paper tables/figures, compile the PDF, and rewrite its build manifest."
+  },
+  {
+   "attempted": true,
+   "commands_exact_after_path_normalization": [
+    "PAPER_FINAL=1 PYTHONPATH=src <shared-venv-python> -m pytest -q tests/test_paper.py tests/test_paper_number_ledger.py tests/test_zenodo_and_bib.py"
+   ],
+   "kind": "target execution",
+   "log": {
+    "exit_codes_in_order": [
+     0
+    ],
+    "normalization": "included lines are exact except machine-local paths replaced by <repo>, <shared-venv-python>, <shared-venv> and <home>",
+    "raw_bytes": 481,
+    "raw_sha256": "566d0999bdb2b20b839df19e305107bc34241ff421c224b44d48df5df094e159",
+    "text": "--- primary log paper-check.log ---\n=== paper-check ===\ncommand: PAPER_FINAL=1 PYTHONPATH=src <shared-venv-python> -m pytest -q tests/test_paper.py tests/test_paper_number_ledger.py tests/test_zenodo_and_bib.py\n........................................................................ [ 46%]\n........................................................................ [ 92%]\n...........                                                              [100%]\n155 passed in 66.49s (0:01:06)\nexit=0\n",
+    "text_scope": "full normalized log"
+   },
+   "pytest_passed_count_printed": 155,
+   "sequence": 3,
+   "surface": "paper-check",
+   "what": "Run the final paper checks against the built PDF, log, sources and pdftotext."
+  },
+  {
+   "attempted": true,
+   "commands_exact_after_path_normalization": [
+    "PYTHONPATH=src <shared-venv-python> scripts/paper_versions.py",
+    "PYTHONPATH=src <shared-venv-python> scripts/paper_versions.py --check"
+   ],
+   "kind": "static paper surface",
+   "log": {
+    "exit_codes_in_order": [
+     0,
+     0
+    ],
+    "normalization": "included lines are exact except machine-local paths replaced by <repo>, <shared-venv-python>, <shared-venv> and <home>",
+    "raw_bytes": 231,
+    "raw_sha256": "65d68934da1e2903bcd9a2b38202f6284f15ecb8e298e501680d589fdbb984d8",
+    "text": "--- primary log paper-versions.log ---\ncommand: PYTHONPATH=src shared-venv-python scripts/paper_versions.py && --check\nwrote <repo>/artifacts/paper_versions.json\nwrite_exit=0\ncheck_exit=0\n",
+    "text_scope": "full normalized log"
+   },
+   "sequence": 4,
+   "surface": "paper-versions",
+   "what": "Rewrite and check the paper-version record from git tags; move no tag."
+  },
+  {
+   "attempted": true,
+   "commands_exact_after_path_normalization": [
+    "PYTHONPATH=src <shared-venv-python> scripts/rig_inputs_equal.py status",
+    "PYTHONPATH=src <shared-venv-python> scripts/rig_inputs_equal.py preflight",
+    "PYTHONPATH=src <shared-venv-python> scripts/rig_run_envelope.py status",
+    "PYTHONPATH=src <shared-venv-python> scripts/rig_run_envelope.py gate",
+    "PYTHONPATH=src <shared-venv-python> scripts/rig_run_envelope.py steps",
+    "PYTHONPATH=src <shared-venv-python> scripts/rig_current_evidence.py age",
+    "PYTHONPATH=src <shared-venv-python> scripts/rig_current_evidence.py plan",
+    "PYTHONPATH=src <shared-venv-python> scripts/rig_current_evidence.py controls"
+   ],
+   "kind": "docker/tectonic static surface",
+   "log": {
+    "exit_codes_in_order": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "normalization": "included lines are exact except machine-local paths replaced by <repo>, <shared-venv-python>, <shared-venv> and <home>",
+    "raw_bytes": 14694,
+    "raw_sha256": "95141e84a8024faa30343f252c293258658164b046d3258fe290f3cc492d608d",
+    "text": "--- primary log rig-status.log ---\n=== rig-status ===\nrig: record-holds: yes\nrig: run-at-this-holder: no\nrig: not said: that the rig runs at the ref, on this machine or another: no container was started\nrig: not said: that a run now would pass: the records on file are passes and give no rate\nrig: not said: anything of study 5, whose runs are stressed, sealed and not compared with a smoke run\nrig: not said: that a record of this release exists: `inputs-equal` is the word for one that does not\nexit=0\n--- primary log rig-preflight.log ---\n=== rig-preflight ===\nrig: record-holds: yes\nrig: run-at-this-holder: no\nrig: not said: that the rig runs at the ref, on this machine or another: no container was started\nrig: not said: that a run now would pass: the records on file are passes and give no rate\nrig: not said: anything of study 5, whose runs are stressed, sealed and not compared with a smoke run\nrig: not said: that a record of this release exists: `inputs-equal` is the word for one that does not\nrig: preflight: no container started, no image built, nothing pulled\nrig: preflight: docker server 29.9.2 (the record's)\nrig: preflight: 2 of 2 pinned images are on this machine\nrig: preflight: lacuna-rig:dev here is bc890ed3fc39, the image the record ran\nrig: preflight: the base image of rig/Dockerfile is not on this machine by its digest: the build takes it from its cache if the layers are there, and pulls it if not\nrig: preflight: 0 containers of the rig are up\nrig: preflight: ready to run: yes. docker answers, the pinned images are on the machine so no pull is needed for them, and no container of the compose project is up. It does not mean the run would pass, and the image tagged here is built again by a run.\nrig: preflight: the run: make release-evidence-run KIND=rig-smoke, at a commit with no change in the working copy; then make release-evidence-collect\nexit=0\n--- primary log rig-run-envelope.log ---\n=== rig-run-envelope ===\nenvelope: run-at-this-holder: no\nenvelope: not said: that the rig runs at the ref, or would pass: nothing was started\nenvelope: not said: that the image a build makes from equal inputs is the same image: the record keeps the id of the one it ran, and docs/RIG-INPUTS-EQUAL.md compares those on file\nenvelope: not said: that the working copy was clean when a record was made, beyond the files its manifest hashes: .dockerignore, the Makefile and pyproject.toml of the working copy are in no record on file\nenvelope: not said: anything of study 5, whose runs are sealed and are not smoke runs\nexit=0\n--- primary log rig-run-gate.log ---\n=== rig-run-gate ===\ngate: at 278115895304, fingerprint 12cc3523c13a; nothing built, pulled or started\ngate: note: HEAD is not a holder: a record made here is of this release only if the holder made next differs from HEAD by records alone (`evidence-only`)\ngate: go: nothing listed stops a run. It does not mean the run would pass.\nexit=0\n--- primary log rig-run-steps.log ---\n=== rig-run-steps ===\nexit=0\n--- primary log rig-current-evidence.log ---\n=== rig-current-evidence ===\ncurrent: record-holds: yes\ncurrent: run-at-this-holder: no\ncurrent: read-is-accepted: no\ncurrent: not said: that the rig runs, or would pass: `age`, `plan`, `accept`, `controls` and `doc` start nothing, and `run` says only what its one run gave\ncurrent: not said: that a file `accept` takes was written by a run: it reads a file. What ties a record to a run is the note of the runs in the git directory, which holds the hash of the file each attempt wrote; `run` asks that, and a file handed to `accept` by name is not asked it\ncurrent: not said: that the stand-in of `controls` is a record: it is made from the commit and from nothing a run left, and is never written to disk\ncurrent: not said: which age is too old: no limit is in this script, and none is applied unless given\ncurrent: not said: anything of study 5, whose runs are stressed, sealed and not compared with a smoke run\nexit=0\n--- primary log rig-current-evidence-plan.log ---\n=== rig-current-evidence-plan ===\nexit=0\n--- primary log rig-current-evidence-controls.log ---\n=== rig-current-evidence-controls ===\nexit=0\n",
+    "text_scope": "selected exact lines; repetitive status context is omitted and not claimed"
+   },
+   "sequence": 5,
+   "surface": "docker-static-read-only",
+   "what": "Read-only rig status, preflight, envelope, gate, steps, age, plan and controls."
+  },
+  {
+   "attempted": true,
+   "commands_exact_after_path_normalization": [
+    "/usr/bin/time -v env PYTHONPATH=src <shared-venv-python> scripts/rig_run.py --run smoke --sessions 4 --pace 0.5 --stagger 1"
+   ],
+   "committed_record": {
+    "commit": "2781158953045ae7b1bcdc19a73d009042a75c64",
+    "headline": {
+     "actions_in_ledger": 52,
+     "plane_a": {
+      "access_missed": 0.0,
+      "actions": 27,
+      "env_missed": 0.0,
+      "link_agreement": 1.0,
+      "link_coverage": 1.0,
+      "spans_missed": 0.0
+     },
+     "plane_b": {
+      "access_missed": 0.0,
+      "actions": 25,
+      "env_missed": 0.04,
+      "link_agreement": 1.0,
+      "link_coverage": 1.0,
+      "spans_missed": 0.0
+     },
+     "union_count": 52,
+     "union_missed_share": 0.0
+    },
+    "integrity": {
+     "ok": true,
+     "problems": []
+    },
+    "path": "tests/fixtures/repro/rig_smoke_2781158.json",
+    "sha256": "cb043745ee72935471c72c4fdf75f10de47c1a583dbdffca6643e069319e4f43",
+    "timing": {
+     "command": "make rig-smoke",
+     "exit_status": 0,
+     "gnu_time": {
+      "elapsed_wall_clock": "1:06.23",
+      "percent_of_cpu": 8.0,
+      "system_seconds": 2.2,
+      "user_seconds": 3.59
+     }
+    }
+   },
+   "kind": "docker execution",
+   "log": {
+    "exit_codes_in_order": [
+     0
+    ],
+    "normalization": "included lines are exact except machine-local paths replaced by <repo>, <shared-venv-python>, <shared-venv> and <home>",
+    "raw_bytes": 1434,
+    "raw_sha256": "f8823a19e43b311080356c636078a13b1631da4ae26f1db93043161e7a66ddf5",
+    "text": "--- primary log rig-smoke-run.log ---\n=== rig-smoke-run ===\ncommand: PYTHONPATH=src <shared-venv-python> scripts/rig_run.py --run smoke --sessions 4 --pace 0.5 --stagger 1\n{\n \"actions_in_ledger\": 52,\n \"union_count\": 52,\n \"union_missed_share\": 0.0,\n \"plane_a\": {\n  \"actions\": 27,\n  \"spans_missed\": 0.0,\n  \"access_missed\": 0.0,\n  \"env_missed\": 0.0,\n  \"link_agreement\": 1.0,\n  \"link_coverage\": 1.0\n },\n \"plane_b\": {\n  \"actions\": 25,\n  \"spans_missed\": 0.0,\n  \"access_missed\": 0.0,\n  \"env_missed\": 0.04,\n  \"link_agreement\": 1.0,\n  \"link_coverage\": 1.0\n },\n \"integrity\": \"ok\"\n}\n\tCommand being timed: \"env PYTHONPATH=src <shared-venv-python> scripts/rig_run.py --run smoke --sessions 4 --pace 0.5 --stagger 1\"\n\tUser time (seconds): 3.59\n\tSystem time (seconds): 2.20\n\tPercent of CPU this job got: 8%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 1:06.23\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 57984\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 107\n\tMinor (reclaiming a frame) page faults: 250404\n\tVoluntary context switches: 28441\n\tInvoluntary context switches: 6619\n\tSwaps: 0\n\tFile system inputs: 17056\n\tFile system outputs: 872\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\nexit=0\n",
+    "text_scope": "full normalized log"
+   },
+   "sequence": 6,
+   "surface": "rig-smoke",
+   "what": "One ordinary unstressed rig smoke run; not a holder run and not release evidence."
+  },
+  {
+   "attempted": true,
+   "commands_exact_after_path_normalization": [
+    "PYTHONPATH=src <shared-venv-python> -m pytest -q tests/test_release_evidence_rehearsal.py",
+    "PYTHONPATH=src <shared-venv-python> scripts/release_rehearsal.py --check",
+    "PYTHONPATH=src <shared-venv-python> scripts/release_holder.py status",
+    "PYTHONPATH=src <shared-venv-python> scripts/release_evidence.py status"
+   ],
+   "kind": "static release surface",
+   "log": {
+    "exit_codes_in_order": [
+     0,
+     0,
+     1,
+     1
+    ],
+    "normalization": "included lines are exact except machine-local paths replaced by <repo>, <shared-venv-python>, <shared-venv> and <home>",
+    "raw_bytes": 5684,
+    "raw_sha256": "47178a59a1cb6e1768e67986add24085952165dc4ae902ac743dd25c639a6fcd",
+    "text": "--- primary log static-release-surfaces.log ---\n=== release-evidence-rehearsal ===\ncommand: PYTHONPATH=src shared-venv-python -m pytest -q tests/test_release_evidence_rehearsal.py\n8 passed in 29.28s\nexit=0\n=== release-rehearsal-check ===\ncommand: PYTHONPATH=src shared-venv-python scripts/release_rehearsal.py --check\nrehearsal.json agrees with the manifest\nexit=0\n=== release-holder-status ===\ncommand: PYTHONPATH=src shared-venv-python scripts/release_holder.py status\nHEAD: 2781158953045ae7b1bcdc19a73d009042a75c64 on hillclimb/w22/lacuna-optional-targetgate-dist-paper-docker-evidence\nrelease commit: 2781158953045ae7b1bcdc19a73d009042a75c64\nHEAD is a release commit with no holder: its tree holds an earlier commit's records\n  - would be refused: the working copy has 1 change(s) or untracked file(s) besides the records: tests/fixtures/repro/rig_smoke_2781158.json. The records are made for a commit; commit or remove these first.\nexit=1\n=== release-evidence-status ===\ncommand: PYTHONPATH=src shared-venv-python scripts/release_evidence.py status\nevidence: 278115895304 is not a holder\nevidence: no record of repro-fresh that holds at this commit and passed\nevidence: no record of dataset-profile that holds at this commit and passed\nexit=1\n",
+    "text_scope": "selected exact lines; repetitive status context is omitted and not claimed"
+   },
+   "pytest_passed_count_printed": 8,
+   "sequence": 7,
+   "surface": "release-static-read-only",
+   "what": "Release-evidence rehearsal and read-only status/check surfaces; no holder is made."
+  }
+ ]
+}
