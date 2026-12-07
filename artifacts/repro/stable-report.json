@@ -79,7 +79,7 @@
       "ok": true
     }
   },
-  "elapsed_machine_seconds": 0.22626080201007426,
+  "elapsed_machine_seconds": 0.14978419803082943,
   "legacy_scope": "repro-headline remains the legacy informational reproduction of frozen registered analyses; this artifact says nothing about bitwise portability",
   "numeric_gate": {
     "checks": {

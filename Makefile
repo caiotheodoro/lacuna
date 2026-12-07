@@ -161,14 +161,14 @@ validate: ## Exit condition.
 	$(MAKE) test
 	$(MAKE) privacy-gate
 
-archive-verify-study5: ## BLOCKED unless artifacts/archives/study5-clean.tar.gz is supplied; verifies structure only.
+archive-verify-study5: ## BLOCKED unless artifacts/archives/study5-clean.tar.gz is supplied; verifies structure and any raw witness layout present.
 	@test -f artifacts/archives/study5-clean.tar.gz || { echo "archive-verify-study5: BLOCKED: cleaned archive not present"; exit 2; }
 	uv run python scripts/raw_archive_verify.py artifacts/archives/study5-clean.tar.gz --report artifacts/archives/study5-verify-report.json
 
-archive-verify-study6s: ## BLOCKED unless artifacts/archives/study6s-clean.tar.gz is supplied; verifies structure only.
+archive-verify-study6s: ## BLOCKED unless artifacts/archives/study6s-clean.tar.gz is supplied; verifies structure and exact reconstructed counts/tables.
 	@test -f artifacts/archives/study6s-clean.tar.gz || { echo "archive-verify-study6s: BLOCKED: cleaned archive not present"; exit 2; }
-	uv run python scripts/raw_archive_verify.py artifacts/archives/study6s-clean.tar.gz --report artifacts/archives/study6s-verify-report.json
+	uv run python scripts/raw_archive_verify.py artifacts/archives/study6s-clean.tar.gz --records artifacts/study6s/records.json --report artifacts/archives/study6s-verify-report.json
 
-archive-verify-study7s: ## BLOCKED unless artifacts/archives/study7s-clean.tar.gz is supplied; verifies structure only.
+archive-verify-study7s: ## BLOCKED unless artifacts/archives/study7s-clean.tar.gz is supplied; verifies structure and exact reconstructed counts/tables.
 	@test -f artifacts/archives/study7s-clean.tar.gz || { echo "archive-verify-study7s: BLOCKED: cleaned archive not present"; exit 2; }
-	uv run python scripts/raw_archive_verify.py artifacts/archives/study7s-clean.tar.gz --report artifacts/archives/study7s-verify-report.json
+	uv run python scripts/raw_archive_verify.py artifacts/archives/study7s-clean.tar.gz --records artifacts/study7s/records.json --report artifacts/archives/study7s-verify-report.json

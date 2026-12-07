@@ -79,8 +79,13 @@ and must be attested in that decision.
 `scripts/raw_archive_verify.py` implements the first structural layer without importing
 lacuna analysis modules: schema shape, unsafe paths, duplicate/non-regular members,
 hash membership, transformation counts, provenance classes, unresolved transcript presence,
-privacy report status, JSONL parse counts and key-shaped bytes. It is intentionally not a
-complete semantic reanalysis.
+privacy report status, JSONL parse counts and key-shaped bytes. When raw witness layouts
+are present, it also reconstructs capture-history tables and action/union counts through a
+small stdlib reimplementation of the witness reader/table builder and, when a committed
+`records.json` is supplied, compares `tables`, `actions`, `actions_by_plane` and
+`union_count` by exact integer equality. That is still first-machine deterministic
+verification, not independent scientific replication: independent human review and
+second-host execution remain mandatory.
 
 ## 5. Independent verification
 

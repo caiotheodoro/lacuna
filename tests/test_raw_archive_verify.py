@@ -140,3 +140,127 @@ def test_structural_verifier_denies_unreviewed_binary_payload(tmp_path):
     got = run_verify(archive)
     assert got.returncode == 1
     assert "binary payload lacks an explicit review decision" in got.stdout
+
+
+def _rewrite_archive(source: Path, dest: Path, rows: dict[str, bytes]) -> None:
+    rows["SHA256SUMS"] = "".join(
+        f"{_sha(data)}  {name}\n" for name, data in sorted(rows.items()) if name != "SHA256SUMS"
+    ).encode()
+    with tarfile.open(dest, "w:gz") as tf:
+        for name, data in sorted(rows.items()):
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            tf.addfile(info, io.BytesIO(data))
+
+
+def test_verifier_reconstructs_and_compares_exact_witness_counts_and_tables(tmp_path):
+    source = tmp_path / "base.tar.gz"
+    archive = tmp_path / "run.tar.gz"
+    make_archive(source)
+    rows = {}
+    with tarfile.open(source, "r:gz") as tf:
+        for member in tf.getmembers():
+            if member.isfile():
+                rows[member.name] = tf.extractfile(member).read()
+
+    digest = hashlib.sha256(json.dumps(("abc",), sort_keys=True).encode()).hexdigest()[:12]
+    access = {
+        "scope": "request",
+        "mcp.method.name": "tools/call",
+        "gen_ai.tool.name": "write_file",
+        "tool_args": {"path": "/x", "content": "abc"},
+        "http.status": 200,
+        "tool_is_error": False,
+        "session": "s1",
+        "trace.id": "t1",
+        "rpc_id": 1,
+        "time": "2026-01-01T00:00:00Z",
+    }
+    body = json.dumps(access, separators=(",", ":"))
+    otlp_log = {
+        "resourceLogs": [
+            {
+                "resource": {},
+                "scopeLogs": [
+                    {
+                        "scope": {},
+                        "logRecords": [
+                            {
+                                "observedTimeUnixNano": "1",
+                                "body": {"stringValue": body},
+                                "attributes": [
+                                    {
+                                        "key": "log.file.name",
+                                        "value": {"stringValue": "gateway.jsonl"},
+                                    }
+                                ],
+                            }
+                        ],
+                    }
+                ],
+            }
+        ]
+    }
+    env = {
+        "session": "s1",
+        "op": "write_file",
+        "resource": "/x",
+        "value": digest,
+        "principal": "plane-a",
+    }
+    ledger = dict(env, id=0, step=1)
+    prefix = "runs/r1/"
+    added = {
+        prefix + "witnesses/spans.jsonl": b"",
+        prefix + "witnesses/logs.jsonl": (json.dumps(otlp_log) + "\n").encode(),
+        prefix + "witnesses/env.jsonl": (json.dumps(env) + "\n").encode(),
+        prefix + "truth/ledger.jsonl": (json.dumps(ledger) + "\n").encode(),
+    }
+    rows.update(added)
+    provenance = json.loads(rows["PROVENANCE.json"])
+    for name in added:
+        provenance["files"][name] = {
+            "class": "telemetry" if "truth/" not in name else "kernel-ledger",
+            "redistribution_status": "not-present",
+            "content_class": "text/jsonl",
+        }
+    rows["PROVENANCE.json"] = json.dumps(provenance).encode()
+    _rewrite_archive(source, archive, rows)
+
+    expected_table = [0, 0, 0, 0, 0, 0, 1, 0]
+    records = tmp_path / "records.json"
+    records.write_text(
+        json.dumps(
+            [
+                {
+                    "run": "r1",
+                    "tables": {"a": expected_table, "b": [0] * 8},
+                    "actions": 1,
+                    "actions_by_plane": {"a": 1, "b": 0},
+                    "union_count": 1,
+                }
+            ]
+        )
+    )
+    got = subprocess.run(
+        [sys.executable, str(SCRIPT), str(archive), "--records", str(records)],
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+    )
+    assert got.returncode == 0, got.stdout + got.stderr
+    report = json.loads(got.stdout)
+    rec = report["independent_reconstruction"]
+    assert rec["runs_reconstructed"] == 1 and rec["records_compared"] == 1
+    assert rec["runs"]["r1"]["tables"]["a"] == expected_table
+    assert rec["runs"]["r1"]["union_count"] == 1
+
+    records.write_text(json.dumps([json.loads(records.read_text())[0] | {"actions": 2}]))
+    bad = subprocess.run(
+        [sys.executable, str(SCRIPT), str(archive), "--records", str(records)],
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+    )
+    assert bad.returncode == 1
+    assert "independently reconstructed actions differs" in bad.stdout
