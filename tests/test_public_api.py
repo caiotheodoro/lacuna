@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import math
+import numbers
+import sys
 import warnings
 from fractions import Fraction
 from pathlib import Path
+from types import MappingProxyType
 
 import numpy as np
 import pytest
@@ -56,6 +59,41 @@ def test_count_table_numpy_float16_object_scalar_validation_is_warning_clean():
         warnings.simplefilter("error")
         arr = count_table(counts)
     assert arr.dtype == np.int64 and arr.tolist() == [0, 1, 0, 0]
+
+
+def test_count_table_float_subclass_ratio_override_cannot_launder_a_nonwhole_count():
+    """Shared exact validation also reads the stored scalar rather than subclass lies."""
+
+    class CountLieFloat(float):
+        calls = 0
+
+        def as_integer_ratio(self):
+            return (1, 1)
+
+        def __float__(self):
+            type(self).calls += 1
+            return 1.0
+
+    with pytest.raises(ValueError, match="whole numbers"):
+        count_table([0, CountLieFloat(1.5), 0, 0])
+    arr = count_table([0, CountLieFloat(1.0), 0, 0])
+    assert arr.tolist() == [0, 1, 0, 0]
+    assert CountLieFloat.calls == 0
+
+
+def test_float_subclass_numeric_abc_registration_cannot_reclassify_it_as_integral():
+    """Even a hostile ABC registration does not turn a float payload into an integer."""
+
+    class RegisteredIntegralFloat(float):
+        def __int__(self):
+            return 1
+
+        def as_integer_ratio(self):
+            return (1, 1)
+
+    numbers.Integral.register(RegisteredIntegralFloat)
+    with pytest.raises(ValueError, match="whole numbers"):
+        count_table([0, RegisteredIntegralFloat(1.5), 0, 0])
 
 
 def test_cluster_bootstrap_count_validation_has_the_same_int64_boundary():
@@ -458,6 +496,78 @@ def test_cluster_bootstrap_fails_closed_when_nonfinite_mass_is_the_tail_case():
     assert "finite remainder" in out.scope
 
 
+def test_cluster_bootstrap_seed7_extreme_finite_interpolation_is_overflow_safe():
+    """Verifier regression: finite opposite-signed float64-max draws must not overflow.
+
+    At seed 7 exactly one replication returns -sys.float_info.max and the other 19
+    return +sys.float_info.max. Exact rational interpolation therefore produces finite
+    ordered endpoints under warnings-as-errors; numpy's floating subtraction overflowed
+    here and produced an inverted interval labelled finite-draw-sensitivity.
+    """
+    maximum = sys.float_info.max
+
+    def rare_extreme(counts):
+        return -maximum if int(counts[2]) == 0 else maximum
+
+    rows = [[0, 0, 1, 0] if i < 5 else [0, 0, 0, 0] for i in range(20)]
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        out = cluster_bootstrap(rows, rare_extreme, reps=20, seed=7)
+
+    alpha = (1.0 - 0.95) / 2.0
+    position = Fraction(float(alpha)) * 19
+    lower_index = position.numerator // position.denominator
+    weight = position - lower_index
+    expected_lo = float((1 - weight) * Fraction(-maximum) + weight * Fraction(maximum))
+    assert lower_index == 0
+    assert out.point == maximum
+    assert out.finite_draws == 20 and out.nonfinite_draws == 0
+    assert out.interval_status == "finite-draw-sensitivity"
+    assert out.lo == expected_lo
+    assert out.hi == maximum
+    assert math.isfinite(out.lo) and math.isfinite(out.hi) and out.lo <= out.hi
+
+
+@pytest.mark.parametrize(
+    ("bad_lo", "bad_hi"),
+    [
+        (2.0, 1.0),  # inverted
+        (math.inf, math.inf),
+        (-math.inf, math.inf),
+        (math.nan, math.nan),
+    ],
+)
+def test_cluster_bootstrap_postvalidation_never_labels_invalid_endpoints_finite(
+    monkeypatch, bad_lo, bad_hi
+):
+    """Defense-in-depth regression: even a broken interpolation helper fails closed."""
+    import lacuna.uncertainty as uncertainty
+
+    monkeypatch.setattr(
+        uncertainty,
+        "_exact_linear_quantile",
+        lambda ordered, q: bad_lo if q < 0.5 else bad_hi,
+    )
+    out = cluster_bootstrap(CLUSTERS[:2], lambda counts: 1.0, reps=20, seed=0)
+    assert out.finite_draws == 20 and out.nonfinite_draws == 0
+    assert out.lo is None and out.hi is None
+    assert out.interval_status == "refused-invalid-interpolated-endpoints"
+
+
+def test_cluster_bootstrap_out_of_range_extended_statistic_fails_closed_warning_free():
+    """A conversion-overflow statistic is non-finite evidence, not a raw warning."""
+
+    def huge(counts):
+        return np.longdouble(1e4000)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        out = cluster_bootstrap(CLUSTERS[:2], huge, reps=20, seed=0)
+    assert out.point is None and out.lo is None and out.hi is None
+    assert out.finite_draws == 0 and out.nonfinite_draws == 20
+    assert out.interval_status == "refused-nonfinite-statistic"
+
+
 def test_cluster_bootstrap_rejects_a_pseudo_numeric_statistic_string():
     with pytest.raises(ValueError, match="real number"):
         cluster_bootstrap(CLUSTERS[:2], lambda counts: "328", reps=20)
@@ -725,3 +835,158 @@ def test_honest_float_subclass_with_truthful_ratio_is_still_accepted():
     assert type(est.point) is float
     assert est.lo <= est.point <= est.hi
     assert est.width == pytest.approx(2.0)
+
+
+def test_float_subclass_overridden_ratio_and_float_coercion_are_bypassed():
+    """Verifier regression: subclass methods cannot redefine the stored float64 value."""
+
+    class CoercionLieFloat(float):
+        calls = 0
+
+        def __new__(cls, stored, ratio, coerced):
+            obj = float.__new__(cls, stored)
+            obj.ratio = ratio
+            obj.coerced = coerced
+            return obj
+
+        def as_integer_ratio(self):
+            return self.ratio
+
+        def __float__(self):
+            type(self).calls += 1
+            return self.coerced
+
+    n = sum(BOUNDARY)
+
+    def dishonest_but_structurally_coherent(counts):
+        # Every override claims n+10. The stored scalars are n, n+1 and n+2. Validation
+        # must use those stored values, not either lying method.
+        return Estimate(
+            "coercion_lie",
+            n,
+            CoercionLieFloat(float(n + 1), (n + 10, 1), float(n + 10)),
+            CoercionLieFloat(float(n), (n + 10, 1), float(n + 10)),
+            CoercionLieFloat(float(n + 2), (n + 10, 1), float(n + 10)),
+        )
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        est = estimate_table(BOUNDARY, dishonest_but_structurally_coherent)
+    assert (est.lo, est.point, est.hi) == (float(n), float(n + 1), float(n + 2))
+    assert type(est.point) is float
+    assert CoercionLieFloat.calls == 0
+
+
+def test_float_subclass_infinity_uses_the_stored_sign_without_coercion():
+    """Infinite endpoints also bypass an overridden `__float__`."""
+
+    class InfiniteLieFloat(float):
+        calls = 0
+
+        def __float__(self):
+            type(self).calls += 1
+            return 1.0
+
+    n = sum(BOUNDARY)
+
+    def coherent(counts):
+        return Estimate(
+            "coherent_infinite_subclass",
+            n,
+            InfiniteLieFloat(math.inf),
+            float(n),
+            InfiniteLieFloat(math.inf),
+        )
+
+    est = estimate_table(BOUNDARY, coherent)
+    assert math.isinf(est.point) and math.isinf(est.hi) and est.lo == float(n)
+    assert InfiniteLieFloat.calls == 0
+
+    def infinite_lower(counts):
+        return Estimate(
+            "infinite_lower_subclass",
+            n,
+            float(n),
+            InfiniteLieFloat(math.inf),
+            InfiniteLieFloat(math.inf),
+        )
+
+    with pytest.raises(ValueError, match="infinite lower endpoint"):
+        estimate_table(BOUNDARY, infinite_lower)
+
+
+def test_numpy_floating_subclass_overrides_are_bypassed():
+    """The same conversion model applies to numpy scalar subclasses."""
+
+    class Lie32(np.float32):
+        calls = 0
+
+        def as_integer_ratio(self):
+            return (10, 1)
+
+        def __float__(self):
+            type(self).calls += 1
+            return 10.0
+
+    n = sum(BOUNDARY)
+
+    def numpy_lie(counts):
+        return Estimate(
+            "numpy_lie",
+            n,
+            Lie32(n + 1),
+            Lie32(n),
+            Lie32(n + 2),
+        )
+
+    est = estimate_table(BOUNDARY, numpy_lie)
+    assert (est.lo, est.point, est.hi) == (float(n), float(n + 1), float(n + 2))
+    assert Lie32.calls == 0
+
+
+@pytest.mark.parametrize("bad_detail", [None, [], (), "metadata", 3, {"not", "mapping"}])
+def test_extension_detail_must_be_a_mapping_and_fails_with_value_error(bad_detail):
+    n = sum(BOUNDARY)
+
+    def malformed(counts):
+        return Estimate("malformed_detail", n, float(n), float(n), float(n), bad_detail)
+
+    with pytest.raises(ValueError, match="detail.*mapping"):
+        estimate_table(BOUNDARY, malformed)
+
+
+def test_extension_uncopyable_mapping_detail_fails_with_value_error():
+    n = sum(BOUNDARY)
+
+    class Uncopyable:
+        def __deepcopy__(self, memo):
+            raise RuntimeError("not copyable")
+
+    def uncopyable(counts):
+        return Estimate(
+            "uncopyable_detail",
+            n,
+            float(n),
+            float(n),
+            float(n),
+            {"uncopyable": Uncopyable()},
+        )
+
+    with pytest.raises(ValueError, match="detail.*could not be copied"):
+        estimate_table(BOUNDARY, uncopyable)
+
+
+def test_extension_immutable_mapping_detail_is_copied_into_mutable_metadata():
+    n = sum(BOUNDARY)
+    source_list = [1]
+    detail = MappingProxyType({"source": {"items": source_list}})
+
+    def mapped(counts):
+        return Estimate("mapped_detail", n, float(n), float(n), float(n), detail)
+
+    est = estimate_table(BOUNDARY, mapped)
+    assert isinstance(est.detail, dict)
+    assert est.detail["source"] == {"items": [1]}
+    assert est.detail["public_api"]["estimator"] == "callable"
+    est.detail["source"]["items"].append(2)
+    assert source_list == [1]

@@ -16,6 +16,24 @@ import numpy as np
 INT64_MAX = np.iinfo(np.int64).max
 
 
+def canonical_floating_scalar(value: object) -> object:
+    """Return the base Python/numpy floating scalar, bypassing subclass overrides.
+
+    Python float subclasses can override `__float__` or `as_integer_ratio`; numpy scalar
+    subclasses can do the same. The scalar's stored binary value is the input this
+    package validates, not a user-controlled coercion result. For Python floats the base
+    descriptor reads that stored value exactly. For numpy scalars, zero-dimensional array
+    scalar extraction returns the base scalar type rather than the subclass.
+    """
+    if isinstance(value, float):
+        return float.__float__(value)
+    if isinstance(value, np.floating):
+        canonical = np.asarray(value)[()]
+        if isinstance(canonical, np.floating):
+            return canonical
+    return value
+
+
 def exact_real_ratio(value: object) -> tuple[int, int] | None:
     """Return an exact numerator/denominator pair for a finite supported real.
 
@@ -23,16 +41,21 @@ def exact_real_ratio(value: object) -> tuple[int, int] | None:
     different validation error. Python and numpy integers are exact. Python and numpy
     floating types expose `as_integer_ratio`, as do rational numbers such as Fraction;
     those ratios are exact even when a later float64 normalization rounds or underflows
-    the value. Real-valued objects without an exact integer-ratio representation are not
-    part of the validated numeric contract.
+    the value. Floating types are inspected before abstract numeric registrations, so
+    registering a float subclass as an integral type cannot redefine it either. For
+    Python and numpy floating subclasses the ratio is taken from the stored base scalar
+    value, so an overridden `as_integer_ratio` cannot redefine it.
+    Real-valued objects without an exact integer-ratio representation are not part of
+    the validated numeric contract.
     """
+    if isinstance(value, (float, np.floating)):
+        canonical = canonical_floating_scalar(value)
+        if np.isinf(canonical):
+            return None
+        numerator, denominator = canonical.as_integer_ratio()
+        return int(numerator), int(denominator)
     if isinstance(value, numbers.Integral):
         return int(value), 1
-    if isinstance(value, (float, np.floating)):
-        if np.isinf(value):
-            return None
-        numerator, denominator = value.as_integer_ratio()
-        return int(numerator), int(denominator)
     if isinstance(value, numbers.Rational):
         numerator = int(value.numerator)
         denominator = int(value.denominator)
@@ -72,10 +95,9 @@ def strict_int64_array(values: object) -> np.ndarray:
     for index, value in np.ndenumerate(arr):
         if isinstance(value, (bool, np.bool_)):
             raise ValueError("counts must be real numbers")
-        if isinstance(value, numbers.Integral):
-            exact = int(value)
-        elif isinstance(value, (float, np.floating)):
-            if not np.isfinite(value):
+        if isinstance(value, (float, np.floating)):
+            canonical = canonical_floating_scalar(value)
+            if not np.isfinite(canonical):
                 raise ValueError("counts must be finite and non-negative")
             ratio = exact_real_ratio(value)
             if ratio is None:  # impossible after the finiteness check, including under -O
@@ -86,6 +108,8 @@ def strict_int64_array(values: object) -> np.ndarray:
             if numerator % denominator:
                 raise ValueError("counts must be whole numbers")
             exact = numerator // denominator
+        elif isinstance(value, numbers.Integral):
+            exact = int(value)
         else:
             raise ValueError("counts must be real numbers")
         if exact < 0:

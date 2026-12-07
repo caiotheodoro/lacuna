@@ -76,7 +76,12 @@ estimate = lacuna.estimate_table(counts, union_only)
 The API refuses an extension that does not return `Estimate`, reports the wrong observed
 count, returns NaN, puts the point or interval below the observed count, returns an
 interval whose lower end is above its upper end, returns an infinite lower endpoint, or
-returns a point outside its own interval. The observed-count floor, interval ordering and
+returns a point outside its own interval. `detail` must be a mapping; `None`, a list or
+another non-mapping is malformed and raises the documented `ValueError` rather than a raw
+`TypeError`. Mapping metadata must also be deep-copyable, because the API does not share
+mutable extension state; copy failure is a documented `ValueError` too. Valid metadata is
+deep-copied into a mutable plain dict before the API adds its own keys. The observed-count
+floor, interval ordering and
 point containment are checked in exact numerator/denominator arithmetic before
 normalization, so an exact integer above 2**53 is not rejected merely because its nearest
 float64 is smaller, and an inverted rational interval cannot be hidden by float rounding.
@@ -111,14 +116,18 @@ validated like any other return. A finite input outside
 float64's finite range is rejected: positive infinity is reserved for a deliberately
 unbounded estimate and must never arise accidentally from conversion.
 
-**Final-object revalidation.** Exact pre-normalization validation inspects each value's
-exact numerator/denominator ratio, while normalization reads the underlying float64 —
-two facts a float subclass with a dishonest overridden `as_integer_ratio` can separate.
-Ordering, point containment, NaN and lower-endpoint finiteness are therefore re-validated
-as final postconditions on the normalized plain floats actually returned, after all
-coercion. Plain float comparisons are exact IEEE comparisons, so the emitted object
-itself — not merely the pre-normalization input — cannot be inverted, cannot have its
-point outside its interval, and cannot have an infinite lower endpoint.
+**Scalar conversion and final-object revalidation.** For a Python or numpy floating
+subclass, the numeric input is the scalar's stored base representation, not whatever an
+overridden `as_integer_ratio` or `__float__` chooses to report. Exact ratios are read
+through the base scalar representation, finite normalization is computed directly from
+the exact numerator/denominator ratio rather than through overridden scalar coercion,
+and infinite endpoints are read through the canonical base scalar. Those overrides are
+therefore bypassed and are not invoked by validation. Ordering, point containment, NaN
+and lower-endpoint finiteness are nevertheless re-validated as final postconditions on
+the normalized plain floats actually returned, as defense in depth. Plain float
+comparisons are exact IEEE comparisons, so the emitted object itself — not merely the
+pre-normalization input — cannot be inverted, cannot have its point outside its interval,
+and cannot have an infinite lower endpoint.
 The two frozen named estimator modules are registration-hashed and encode an exact
 observed-count floor as `float(n)`; at the public boundary a finite numeric field exactly
 equal to that encoding is therefore interpreted as exact `n` before validation. This does
@@ -165,10 +174,17 @@ non-finite, `lo` and `hi` are `None` and `interval_status` is
 `nonfinite_mass`; despite the field's historical name, the latter is the empirical
 frequency among the Monte Carlo draws, not the exact resampling mass. Endpoints are never
 computed by silently conditioning on the finite remainder, because in this project a
-non-finite statistic can be exactly the important unbounded upper-tail case. When all
-statistics are finite, `interval_status` is `finite-draw-sensitivity`; that label is
-literal. The endpoints quantify sensitivity of the point statistic under whole-row
-resampling and are not a validated coverage interval.
+non-finite statistic can be exactly the important unbounded upper-tail case. Percentile
+interpolation over finite draws uses exact rational arithmetic for the virtual index,
+weight and endpoint combination rather than floating-point subtraction, so finite
+opposite-signed draws near `sys.float_info.max` cannot overflow the interpolation or emit
+a numpy `RuntimeWarning`. The computed endpoints are postvalidated for finiteness and
+ordering before use. If that defensive postvalidation ever fails, the interval is closed
+and `interval_status` is `refused-invalid-interpolated-endpoints`; it is never labelled
+`finite-draw-sensitivity`. When all statistics are finite and the endpoints pass that
+postvalidation, `interval_status` is `finite-draw-sensitivity`; that label is literal.
+The endpoints quantify sensitivity of the point statistic under whole-row resampling and
+are not a validated coverage interval.
 
 `cluster_bootstrap_point` accepts a generic power-of-two table width of at least two cells
 because the statistic is user-supplied. That is deliberately wider than `count_table`'s

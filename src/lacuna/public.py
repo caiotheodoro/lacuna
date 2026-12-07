@@ -11,7 +11,9 @@ this module. This API is for downstream use. Its stable contract is:
 - `estimate_table` defaults to `ll_bic_extended`, the boundary-aware numerical path.
   `ll_bic` is available only when named explicitly because its boundary fits are known
   to depend on floating-point convergence. A callable may be supplied as an extension:
-  it receives the validated table and must return `Estimate`. Numeric fields are real
+  it receives the validated table and must return `Estimate`; `detail` must be a
+  mapping, and malformed or uncopyable metadata is refused with `ValueError`. Numeric
+  fields are real
   numbers whose floor and interval ordering are checked exactly before they are normalised
   to float64; finite values outside float64's finite range and objects merely implementing
   `__float__` are rejected. Infinity is explicit unboundedness, not conversion overflow.
@@ -32,12 +34,12 @@ this module. This API is for downstream use. Its stable contract is:
   Structurally incoherent intervals are rejected exactly, before normalization: an infinite
   or NaN lower endpoint, a lower end above the upper end, or a point outside its own
   interval. Positive infinity is coherent only as an unbounded point or upper endpoint.
-  Because exact pre-normalization validation trusts a value's exact ratio while
-  normalization reads the underlying float64 — which a dishonest float subclass can
-  separate — ordering, point containment, NaN and lower-endpoint finiteness are
-  re-validated as final postconditions on the normalized plain floats actually returned,
-  after all coercion. The emitted object itself cannot be inverted or have its point
-  outside its interval.
+  Floating subclasses cannot redefine their stored scalar value: exact ratios are read
+  through base scalar descriptors and normalization is computed from the exact ratio,
+  not through an overridden coercion method. Ordering, point containment, NaN and
+  lower-endpoint finiteness are nevertheless re-validated as final postconditions on
+  the normalized plain floats actually returned. The emitted object itself cannot be
+  inverted or have its point outside its interval.
 - the behavioural numerical gate runs before the fit. If it fails, the result is
   unbounded with `detail["numeric_gate"]["ok"] == False` rather than a plausible number.
   `numerical_report` exposes a copy of the same report.
@@ -51,14 +53,20 @@ import json
 import math
 import numbers
 import sys
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from copy import deepcopy
+from fractions import Fraction
 from importlib import resources
 from typing import Any
 
 import numpy as np
 
-from lacuna._count_validation import INT64_MAX, exact_real_ratio, strict_int64_array
+from lacuna._count_validation import (
+    INT64_MAX,
+    canonical_floating_scalar,
+    exact_real_ratio,
+    strict_int64_array,
+)
 from lacuna.estimators import Estimate, existence, loglinear
 from lacuna.histories import observed_total
 from lacuna.numerics import validate_numerics
@@ -91,13 +99,13 @@ def _exact_less_equal(left: object, right: object) -> bool:
     left_ratio = exact_real_ratio(left)
     right_ratio = exact_real_ratio(right)
     if left_ratio is None:
-        left_sign = -1 if float(left) < 0 else 1
+        left_sign = -1 if float(canonical_floating_scalar(left)) < 0 else 1
         if right_ratio is None:
-            right_sign = -1 if float(right) < 0 else 1
+            right_sign = -1 if float(canonical_floating_scalar(right)) < 0 else 1
             return left_sign <= right_sign
         return left_sign < 0
     if right_ratio is None:
-        right_sign = -1 if float(right) < 0 else 1
+        right_sign = -1 if float(canonical_floating_scalar(right)) < 0 else 1
         return right_sign > 0
     left_numerator, left_denominator = left_ratio
     right_numerator, right_denominator = right_ratio
@@ -113,21 +121,25 @@ def _extension_real(value: object, observed: int) -> tuple[float, bool, tuple[in
     intentionally unbounded quantity, never an accidental conversion overflow. The
     returned boolean is true when the original exact value is below `observed`; the
     returned ratio is the exact numerator/denominator pair, or `None` for an infinity.
-    `float(value)` on an instance of a float subclass is the exact underlying float64
-    value, so the normalized float is an honest plain float even when the subclass's
-    overridden `as_integer_ratio` is not; nothing downstream trusts the ratio without
-    re-checking the normalized float itself.
+    Finite normalization is computed directly from that exact ratio rather than by
+    invoking `float(value)`, so an overridden scalar coercion method cannot redefine the
+    number being normalized. Python and numpy floating subclasses likewise have their
+    exact ratio read from the stored base scalar value. Nothing downstream trusts the
+    input object without re-checking the normalized plain float itself.
     """
     if isinstance(value, (bool, np.bool_)) or not isinstance(value, numbers.Real):
         raise ValueError("an estimator extension returned a non-numeric value")
-    if isinstance(value, (float, np.floating)) and np.isnan(value):
+    if isinstance(value, (float, np.floating)) and np.isnan(canonical_floating_scalar(value)):
         raise ValueError("an estimator extension returned NaN")
     try:
         ratio = exact_real_ratio(value)
     except ValueError as e:
         raise ValueError("an estimator extension returned a non-numeric value") from e
     if ratio is None:
-        normalised = float(value)
+        try:
+            normalised = float(canonical_floating_scalar(value))
+        except (TypeError, ValueError, OverflowError) as e:
+            raise ValueError("an estimator extension returned a non-numeric value") from e
         return normalised, bool(normalised < 0), None
     numerator, denominator = ratio
     below_floor = numerator < observed * denominator
@@ -136,7 +148,7 @@ def _extension_real(value: object, observed: int) -> tuple[float, bool, tuple[in
             "an estimator extension returned a finite value outside float64's finite range"
         )
     try:
-        normalised = float(value)
+        normalised = float(Fraction(numerator, denominator))
     except (TypeError, ValueError, OverflowError) as e:
         raise ValueError("an estimator extension returned a non-numeric value") from e
     if not math.isfinite(normalised):
@@ -162,7 +174,7 @@ def _restore_named_estimator_floor(est: Estimate, observed: int) -> Estimate:
 
     def translate(value: object) -> object:
         if isinstance(value, (float, np.floating)):
-            as_float = float(value)
+            as_float = float(canonical_floating_scalar(value))
             if math.isfinite(as_float) and as_float == encoded:
                 return observed
         return value
@@ -193,9 +205,8 @@ def _validated_numeric_fields(est: Estimate, n: int) -> tuple[float, float, floa
     or otherwise approximated. This is the documented exactness limit of a float64
     output type at counts above 2**53 that are not themselves representable in float64.
     Ordering, containment, NaN and lower-endpoint finiteness are then re-validated one
-    final time on the normalized plain floats themselves, after all coercion, so a
-    dishonest float subclass cannot launder an inverted or incoherent object through the
-    exact pre-normalization checks.
+    final time on the normalized plain floats themselves as defense in depth, even though
+    floating subclass overrides are bypassed when exact ratios and normalization are read.
     """
     exactness_error = (
         "float64 normalization of an exact return is not exactly the observed count; "
@@ -234,12 +245,12 @@ def _validated_numeric_fields(est: Estimate, n: int) -> tuple[float, float, floa
     if point < n or lo < n or hi < n:
         raise ValueError(exactness_error)
     # Final postconditions on the normalized plain floats actually emitted, not only on
-    # the pre-normalization exact inputs. Exact validation of honest values is
-    # monotone-rounding-safe, but a float subclass can override `as_integer_ratio` with
-    # a dishonest exact value while `float()` reads the true underlying float64; the
-    # object this API returns is therefore re-validated as itself, after all coercion.
-    # Plain float comparisons are exact IEEE comparisons, so nothing here can be
-    # laundered through a subclass or an unusual numeric type again.
+    # the pre-normalization exact inputs. Floating subclass overrides are bypassed when
+    # exact ratios are read and when normalization is computed, so coercion cannot
+    # redefine the stored scalar input; the object this API returns is nevertheless
+    # re-validated as itself as a defense in depth. Plain float comparisons are exact
+    # IEEE comparisons, so nothing here can be laundered through a subclass or an
+    # unusual numeric type again.
     if any(math.isnan(v) for v in (point, lo, hi)):
         raise ValueError("an estimator extension returned NaN")
     if not math.isfinite(lo):
@@ -272,8 +283,21 @@ def count_table(counts: Sequence[int] | np.ndarray) -> np.ndarray:
     return arr.copy()
 
 
+def _copied_detail(detail: object) -> dict[str, Any]:
+    """Validate extension metadata as a mapping and return a mutable deep copy."""
+    if not isinstance(detail, Mapping):
+        raise ValueError("an estimator extension returned detail that is not a mapping")
+    try:
+        return deepcopy(dict(detail))
+    except Exception as e:
+        # Extension metadata is user-controlled and the extension itself already runs as
+        # user code. A copy failure is therefore contract-malformed metadata, not an
+        # internal validation error to expose as an implementation-specific exception.
+        raise ValueError("an estimator extension returned detail that could not be copied") from e
+
+
 def _with_api_detail(est: Estimate, estimator: object, gate: dict[str, Any]) -> Estimate:
-    detail = deepcopy(est.detail)
+    detail = _copied_detail(est.detail)
     detail["public_api"] = {
         "version": API_VERSION,
         "estimator": estimator if isinstance(estimator, str) else "callable",
@@ -345,8 +369,9 @@ def estimate_table(
     if int(est.n_observed) != n:
         raise ValueError("an estimator extension reported the wrong observed count")
 
+    detail = _copied_detail(est.detail)
     point, lo, hi = _validated_numeric_fields(est, n)
-    normalised = Estimate(est.name, n, point, lo, hi, deepcopy(est.detail))
+    normalised = Estimate(est.name, n, point, lo, hi, detail)
     return _with_api_detail(normalised, estimator, gate)
 
 

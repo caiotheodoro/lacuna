@@ -13,7 +13,10 @@ not finite, `lo` and `hi` are `None`: omitting non-finite draws and conditioning
 finite remainder could hide exactly the unbounded upper-tail case the diagnostic must
 not erase. `nonfinite_draws` and `nonfinite_mass` report the empirical frequency of
 non-finite Monte Carlo draws that caused that refusal, not the exact resampling mass.
-When every statistic is finite, the endpoints are only a finite-draw sensitivity
+Interpolation is exact rational arithmetic over the finite float64 draws, rather than
+floating subtraction that can overflow at opposite-signed finite extremes. The emitted
+endpoints are postvalidated for finiteness and ordering. When every statistic is finite
+and those postconditions hold, the endpoints are only a finite-draw sensitivity
 diagnostic, not a validated coverage interval.
 """
 
@@ -23,6 +26,7 @@ import math
 import numbers
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from fractions import Fraction
 from typing import Any
 
 import numpy as np
@@ -100,12 +104,50 @@ def _tables(episode_tables: Sequence[Sequence[int]]) -> np.ndarray:
     return arr
 
 
+def _exact_linear_quantile(sorted_finite: np.ndarray, q: float) -> float:
+    """Linearly interpolate one quantile without floating-point subtraction overflow.
+
+    `q` is the exact binary value already produced from `level`. The virtual index,
+    interpolation weight and two endpoint values are converted to exact fractions, so
+    the mathematical convex combination of finite float64 endpoints is formed without
+    an intermediate `b - a` that can overflow. Conversion of the exact result to float
+    is correctly rounded by Python. This is percentile interpolation, not clipping: a
+    value between finite endpoints is finite by construction.
+    """
+    n = len(sorted_finite)
+    if n == 1:
+        return float(sorted_finite[0])
+    position = Fraction(float(q)) * (n - 1)
+    lower = position.numerator // position.denominator
+    weight = position - lower
+    if weight == 0:
+        return float(sorted_finite[lower])
+    a = Fraction(float(sorted_finite[lower]))
+    b = Fraction(float(sorted_finite[lower + 1]))
+    return float((1 - weight) * a + weight * b)
+
+
+def _percentile_endpoints(finite: np.ndarray, alpha: float) -> tuple[float, float] | None:
+    """Overflow-safe endpoints, postvalidated before they can carry the finite label."""
+    ordered = np.sort(finite)
+    lo = _exact_linear_quantile(ordered, alpha)
+    hi = _exact_linear_quantile(ordered, 1.0 - alpha)
+    if not math.isfinite(lo) or not math.isfinite(hi) or not lo <= hi:
+        return None
+    return lo, hi
+
+
 def _value(x: object) -> float:
     value = x.point if isinstance(x, Estimate) else x
     if isinstance(value, (bool, np.bool_)) or not isinstance(value, numbers.Real):
         raise ValueError("a bootstrap statistic must return a real number or an Estimate")
     try:
-        return float(value)
+        # A finite extended-precision statistic outside float64's range converts to
+        # infinity. numpy spells that conversion as a RuntimeWarning, but infinity is
+        # already this helper's explicit fail-closed non-finite-statistic signal; the
+        # warning must not escape as an undocumented error under warnings-as-errors.
+        with np.errstate(over="ignore", invalid="ignore"):
+            return float(value)
     except (TypeError, ValueError, OverflowError) as e:
         raise ValueError("a bootstrap statistic must return a real number or an Estimate") from e
 
@@ -122,10 +164,12 @@ def cluster_bootstrap(
 
     `statistic` is called with the summed table of one resampled set of clusters. It may
     return a number or an `Estimate`, whose point is used. The observed point is the
-    statistic on the sum of all clusters. The percentile endpoints are `numpy.quantile`
-    with linear interpolation when the observed statistic and every draw are finite. If
-    any of them is non-finite, the interval is closed (`lo` and `hi` are `None`) and
-    `interval_status` is `refused-nonfinite-statistic`.
+    statistic on the sum of all clusters. The percentile endpoints use exact rational
+    linear interpolation when the observed statistic and every draw are finite. If any
+    statistic is non-finite, or defensive postvalidation finds a non-finite or inverted
+    interpolated endpoint, the interval is closed (`lo` and `hi` are `None`). The former
+    status is `refused-nonfinite-statistic`; the latter is
+    `refused-invalid-interpolated-endpoints`.
     """
     arr = _tables(episode_tables)
     if not callable(statistic):
@@ -144,10 +188,14 @@ def cluster_bootstrap(
     nonfinite_draws = reps - int(len(finite))
     alpha = (1.0 - level) / 2.0
     if nonfinite_draws == 0 and math.isfinite(observed):
-        lo, hi = np.quantile(finite, [alpha, 1.0 - alpha])
-        out_lo, out_hi = float(lo), float(hi)
+        endpoints = _percentile_endpoints(finite, alpha)
         degenerate = bool(np.all(finite == finite[0]))
-        interval_status = "finite-draw-sensitivity"
+        if endpoints is None:
+            out_lo = out_hi = None
+            interval_status = "refused-invalid-interpolated-endpoints"
+        else:
+            out_lo, out_hi = endpoints
+            interval_status = "finite-draw-sensitivity"
     else:
         out_lo = out_hi = None
         degenerate = False
