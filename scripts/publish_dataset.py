@@ -170,7 +170,7 @@ def version_problems(reports: list[dict | None]) -> list[str]:
 
 
 def strict_commit_problems(reports: list[dict | None]) -> list[str]:
-    """Why reports do not meet the version-3 strict commit contract (D329). The contract
+    """Why reports do not meet the version-3 strict commit contract (D331). The contract
     is deliberately not retroactive: versions 1 and 2 may remain unbound or dirty when
     strict evidence was not requested, but a strict folder contains only version-3
     reports, each bound to one commit and clean at both session ends."""
@@ -232,7 +232,7 @@ def shard_problems(
 
     Bound reports (`commit.head`, D322) must carry one whole commit hash each and agree
     on it. In legacy versions 1 and 2 a report without the field is unbound and never a
-    refusal here. Version 3 is strict evidence (D329): its presence makes the whole
+    refusal here. Version 3 is strict evidence (D331): its presence makes the whole
     folder strict, as does `require_strict_commit`, and strict evidence is version 3 in
     every share, bound, and clean at both session ends.
     """

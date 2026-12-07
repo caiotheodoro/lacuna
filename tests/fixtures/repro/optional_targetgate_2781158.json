@@ -11,7 +11,7 @@
   "release_upload": false,
   "tag_created": false
  },
- "decision": "D329",
+ "decision": "D332",
  "execution_environment": {
   "path_normalization": "machine-local paths are placeholders in embedded logs",
   "python_environment": "existing shared venv reused read-only; no torch/nvidia environment installed"

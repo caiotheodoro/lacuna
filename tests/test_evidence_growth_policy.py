@@ -139,7 +139,7 @@ def test_an_unparseable_compressed_schema_marker_is_counted_invalid(tmp_path):
 
 def test_a_round_trip_mismatch_is_refused_outside_the_pinned_legacy_exceptions(tmp_path):
     raw = egp.canonical({"x": 1}).encode()
-    packed = zlib.compress(raw, 9)
+    packed = zlib.compress(raw, 1)
     envelope = {
         "schema": egp.COMPRESSED_SCHEMA,
         "compression": egp.LEGACY_COMPRESSION,

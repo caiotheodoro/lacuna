@@ -52,7 +52,7 @@ def commit_state(root: Path, exclude: Path | None = None) -> dict:
 
 
 def commit_binding(root: Path, exclude: Path | None = None) -> dict:
-    """The strict version-3 commit binding (D329): the state at session start, with the
+    """The strict version-3 commit binding (D331): the state at session start, with the
     finish fields empty until `pytest_sessionfinish`. A strict report is evidence only of
     one commit whose tree was clean at both ends of the session; versions 1 and 2 keep
     their historical, weaker meaning."""

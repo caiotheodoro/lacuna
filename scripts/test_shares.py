@@ -138,7 +138,7 @@ def commit_binding_problems(
     strict: bool = False,
     exclude: tuple[Path, ...] = (),
 ) -> tuple[list[str], dict]:
-    """Why the reports' commit bindings (D322/D329) are not of the tree at `root`, and
+    """Why the reports' commit bindings (D322/D331) are not of the tree at `root`, and
     what they say. Legacy unbound reports are never a refusal; bound to one other commit
     is a refusal, because equal test names can hide differing test bodies across commits.
     Strict evidence must have a clean git HEAD here to be compared with; otherwise a dirty

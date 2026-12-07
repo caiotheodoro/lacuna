@@ -1,4 +1,4 @@
-"""The wave-22 optional target-gated execution evidence record (D329)."""
+"""The wave-22 optional target-gated execution evidence record (D332)."""
 
 from __future__ import annotations
 
