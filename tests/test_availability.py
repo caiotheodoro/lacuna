@@ -210,7 +210,7 @@ def _problems(docs=None, lookup=None, meta=None, package_version=None) -> str:
 
 
 def test_a_doi_that_was_not_looked_up_is_reported():
-    docs = _changed("README.md", "10.5281/zenodo.24484013", "10.5281/zenodo.99999999")
+    docs = _changed("README.md", "10.5281/zenodo.24693360", "10.5281/zenodo.99999999")
     assert "was not looked up" in _problems(docs)
 
 
@@ -284,4 +284,6 @@ def test_a_draft_label_is_no_tag_and_a_release_label_is_held_to_the_remote():
 def test_an_arxiv_identifier_the_search_did_not_find_is_reported():
     docs = _docs()
     docs["llms.txt"] += "\n- arXiv:2611.01234\n"
-    assert "arXiv identifier" in _problems(docs)
+    lookup = _lookup()
+    lookup["arxiv"]["records"] = []
+    assert "arXiv identifier" in _problems(docs, lookup=lookup)

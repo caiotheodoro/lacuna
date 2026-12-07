@@ -127,7 +127,14 @@ def build() -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--out", default=str(ROOT / "artifacts" / "repro" / "stable-report.json"))
+    parser.add_argument(
+        "--out",
+        type=Path,
+        help=(
+            "optional scratch path for the volatile machine report; when omitted the "
+            "gate writes nothing and therefore cannot dirty the tracked reference artifact"
+        ),
+    )
     args = parser.parse_args(argv)
     try:
         report = build()
@@ -138,10 +145,12 @@ def main(argv: list[str] | None = None) -> int:
             "fatal": f"numpy RuntimeWarning treated as error: {e}",
             "toolchain": toolchain_report(),
         }
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
-    print(f"repro-stable: {'pass' if report['ok'] else 'fail'}; wrote {out}")
+    if args.out is not None:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+        print(f"repro-stable: {'pass' if report['ok'] else 'fail'}; wrote {args.out}")
+    else:
+        print(f"repro-stable: {'pass' if report['ok'] else 'fail'}; no report written")
     return 0 if report["ok"] else 1
 
 

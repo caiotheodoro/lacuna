@@ -1,7 +1,8 @@
-"""EV-1 harness/readiness tests: schema enforcement, power and terminal blocking."""
+"""EV-1 prototype/readiness tests: schema enforcement, power and terminal blocking."""
 
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -155,6 +156,15 @@ def test_committed_readiness_is_terminal_blocked_and_power_is_committed():
     assert readiness["schema"] == "lacuna.ev1.readiness/v1"
     assert readiness["status"] == "BLOCKED"
     assert len(readiness["missing_gates"]) == len(readiness["gates"])
+    for gate in (
+        "schema_producers_ready",
+        "live_originator_and_receipt_writers_ready",
+        "executing_transformer_equivalence_ready",
+        "randomization_inference_frozen",
+        "final_state_effect_checker_ready",
+        "shadow_truth_tap_ready",
+    ):
+        assert gate in readiness["missing_gates"]
     assert power["endpoints"]["E-N1"]["independent_runs"] == 0.880953140285319
     assert power["score_endpoint_power"]["status"] == "BLOCKED"
 
@@ -181,6 +191,11 @@ def test_comparator_freeze_admits_frozen_audit_time_inputs():
         },
         "frozen_at_commit": "933c27d",
         "audit_time_inputs": ["witness_records", "public_collector_health"],
+        "fit_diagnostics": {
+            "artifact_sha256": "1" * 64,
+            "covariance_sha256": "2" * 64,
+            "residuals_sha256": "3" * 64,
+        },
         "outage_seconds_provenance": {"source": "audit-time telemetry", "oracle_schedule": False},
     }
     assert validate_comparator_freeze(obj) == []
@@ -198,6 +213,11 @@ def test_comparator_freeze_denies_oracle_or_post_test_refit():
         },
         "frozen_at_commit": "933c27d",
         "audit_time_inputs": ["outage_schedule"],
+        "fit_diagnostics": {
+            "artifact_sha256": "1" * 64,
+            "covariance_sha256": "2" * 64,
+            "residuals_sha256": "3" * 64,
+        },
         "outage_seconds_provenance": {"source": "oracle", "oracle_schedule": True},
     }
     errors = validate_comparator_freeze(obj)
@@ -223,7 +243,44 @@ def test_terminal_infeasible_is_distinct_from_blocked_and_not_inferred():
 
 def test_readiness_script_can_record_explicit_infeasible_evidence(tmp_path):
     evidence = tmp_path / "evidence.json"
+    artifact = tmp_path / "host-ceiling-note.json"
     out = tmp_path / "readiness.json"
+    artifact_doc = {
+        "schema": "lacuna.ev1.gate-evidence/two_physical_hosts_named/v1",
+        "gate": "two_physical_hosts_named",
+        "evidence_class": "host-attestation",
+        "scientific_measurement": False,
+        "infeasible_under_registered_ceilings": True,
+        "hosts": [
+            {
+                "host_id": "host-a",
+                "physical": True,
+                "shared_tenancy": False,
+                "hardware_profile": "x86-64/8c/32G",
+                "operator_id": "operator-a",
+            },
+            {
+                "host_id": "host-b",
+                "physical": True,
+                "shared_tenancy": False,
+                "hardware_profile": "arm64/8c/32G",
+                "operator_id": "operator-b",
+            },
+        ],
+        "operators": [
+            {
+                "operator_id": "operator-a",
+                "is_ai_assistant": False,
+                "independent_of_repository_author": True,
+            },
+            {
+                "operator_id": "operator-b",
+                "is_ai_assistant": False,
+                "independent_of_repository_author": True,
+            },
+        ],
+    }
+    artifact.write_text(json.dumps(artifact_doc, sort_keys=True))
     evidence.write_text(
         json.dumps(
             {
@@ -231,6 +288,7 @@ def test_readiness_script_can_record_explicit_infeasible_evidence(tmp_path):
                     "two_physical_hosts_named": {
                         "infeasible": True,
                         "artifact": "host-ceiling-note.json",
+                        "artifact_sha256": hashlib.sha256(artifact.read_bytes()).hexdigest(),
                     }
                 }
             }
@@ -251,3 +309,204 @@ def test_readiness_script_can_record_explicit_infeasible_evidence(tmp_path):
     )
     assert got.returncode == 0, got.stderr
     assert json.loads(out.read_text())["status"] == "INFEASIBLE"
+
+
+def test_readiness_rejects_nonexistent_or_digestless_pass_evidence(tmp_path):
+    evidence = tmp_path / "evidence.json"
+    out = tmp_path / "readiness.json"
+    evidence.write_text(
+        json.dumps(
+            {
+                "gates": {
+                    name: {
+                        "pass": True,
+                        "artifact": "does-not-exist.json",
+                    }
+                    for name in json.loads((ROOT / "artifacts/ev1/readiness.json").read_text())[
+                        "gates"
+                    ]
+                }
+            }
+        )
+    )
+    got = subprocess.run(
+        [
+            sys.executable,
+            "scripts/ev1_readiness.py",
+            "--evidence",
+            str(evidence),
+            "--out",
+            str(out),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert got.returncode == 0, got.stderr
+    doc = json.loads(out.read_text())
+    assert doc["status"] == "BLOCKED"
+    assert len(doc["missing_gates"]) == len(doc["gates"])
+    assert all(row["evidence_errors"] for row in doc["gates"].values())
+
+
+def test_observation_closed_schema_rejects_lookalikes_unknowns_and_free_text():
+    bad = observation()
+    bad["own_action_receipt"]["nested"] = {"truthCount": 3}
+    errors = validate_observation(bad)
+    assert any("denied fields present" in e for e in errors)
+    assert any("unknown keys" in e for e in errors)
+
+    bad = observation()
+    bad["own_action_receipt"]["note"] = "ordinary public prose"
+    errors = validate_observation(bad)
+    assert any("unknown keys" in e for e in errors)
+
+    bad = observation()
+    bad["own_action_receipt"]["args_hash"] = "not-a-digest"
+    errors = validate_observation(bad)
+    assert any("sha256" in e for e in errors)
+
+    bad = observation()
+    bad["own_action_receipt"]["tool"] = "ordinary prose with spaces"
+    assert any("machine name" in e for e in validate_observation(bad))
+    bad = observation()
+    bad["public_protocol"]["witnesses"] = ["trace", "free text payload"]
+    assert any("machine name" in e for e in validate_observation(bad))
+
+    for key in ("ledger_ids", "kernelLedger", "endStateRows", "witnessTables", "OUTAGE_SEED"):
+        bad = observation()
+        bad["public_protocol"][key] = []
+        assert any("denied fields present" in e for e in validate_observation(bad)), key
+
+
+def test_comparator_freeze_is_closed_and_rejects_normalized_oracle_lookalikes():
+    obj = {
+        "schema": "lacuna.ev1.comparator-freeze/v1",
+        "name": "rule_add",
+        "coefficients": {"x": 1.0},
+        "calibration": {
+            "input_sha256": ["0" * 64],
+            "fitted_on_ev1_outcomes": False,
+            "command": "fit before freeze",
+        },
+        "frozen_at_commit": "933c27d",
+        "audit_time_inputs": ["kernelLedger"],
+        "fit_diagnostics": {
+            "artifact_sha256": "1" * 64,
+            "covariance_sha256": "2" * 64,
+            "residuals_sha256": "3" * 64,
+        },
+    }
+    errors = validate_comparator_freeze(obj)
+    assert any("outside the audit-time vocabulary" in e for e in errors)
+    assert any("denied oracle/truth" in e for e in errors)
+    obj["audit_time_inputs"] = ["witness_records"]
+    obj["futureRunOutcomes"] = []
+    assert any("unknown keys" in e for e in validate_comparator_freeze(obj))
+
+
+def test_randomization_rejects_three_lanes_on_one_host():
+    rows = schedule_rows()
+    for row in rows:
+        row["host"] = "host-a" if row["lane"] in (0, 1, 2) else "host-b"
+    errors = validate_randomization_schedule(rows)
+    assert any("registered lane pair" in e or "split lanes exactly" in e for e in errors)
+
+
+def test_owner_gate_signature_must_verify_under_a_pinned_key(tmp_path):
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    private = Ed25519PrivateKey.generate()
+    pem = (
+        private.public_key()
+        .public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo)
+        .decode()
+    )
+    fingerprint = hashlib.sha256(pem.encode()).hexdigest()
+    artifact_doc = {
+        "schema": "lacuna.ev1.gate-evidence/owner_signed_registration_tag/v1",
+        "gate": "owner_signed_registration_tag",
+        "evidence_class": "owner-signature",
+        "scientific_measurement": False,
+        "infeasible_under_registered_ceilings": False,
+        "tag_name": "prereg-ev1-test",
+        "tag_object_sha256": "5" * 64,
+        "signature_format": "ed25519-canonical-json",
+        "signature_sha256": "6" * 64,
+        "diff_sha256": "4" * 64,
+    }
+    body_hash = hashlib.sha256(
+        json.dumps(artifact_doc, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    claim = {
+        "gate": "owner_signed_registration_tag",
+        "approved": True,
+        "evidence_body_sha256": body_hash,
+    }
+    canonical = json.dumps(claim, sort_keys=True, separators=(",", ":")).encode()
+    artifact_doc["owner_approval"] = {
+        "approver_type": "owner",
+        "ai_generated": False,
+        "approval_claim": claim,
+        "public_key_pem": pem,
+        "key_fingerprint": fingerprint,
+        "signature_ed25519": private.sign(canonical).hex(),
+    }
+    artifact = tmp_path / "owner-tag.json"
+    artifact.write_text(json.dumps(artifact_doc, sort_keys=True))
+
+    def run(pinned):
+        evidence = tmp_path / "evidence.json"
+        out = tmp_path / "readiness.json"
+        pins = tmp_path / "pins.json"
+        pins.write_text(
+            json.dumps({"schema": "lacuna.ev1.owner-key-pins/v1", "fingerprints": [pinned]})
+        )
+        evidence.write_text(
+            json.dumps(
+                {
+                    "gates": {
+                        "owner_signed_registration_tag": {
+                            "pass": True,
+                            "artifact": "owner-tag.json",
+                            "artifact_sha256": hashlib.sha256(artifact.read_bytes()).hexdigest(),
+                        }
+                    },
+                }
+            )
+        )
+        subprocess.run(
+            [
+                sys.executable,
+                "scripts/ev1_readiness.py",
+                "--evidence",
+                str(evidence),
+                "--pins",
+                str(pins),
+                "--out",
+                str(out),
+            ],
+            cwd=ROOT,
+            check=True,
+        )
+        return json.loads(out.read_text())["gates"]["owner_signed_registration_tag"]
+
+    good = run(fingerprint)
+    assert good["pass"] is True, good["evidence_errors"]
+    bad = run("0" * 64)
+    assert bad["pass"] is False
+    assert any("pinned owner keys" in e for e in bad["evidence_errors"])
+
+    # A valid signature over a bare "approved" claim is still not evidence: the
+    # signed object must bind the exact evidence body, not merely the gate name.
+    generic_claim = {"gate": "owner_signed_registration_tag", "approved": True}
+    generic_doc = json.loads(json.dumps(artifact_doc))
+    generic_doc["owner_approval"]["approval_claim"] = generic_claim
+    generic_doc["owner_approval"]["signature_ed25519"] = private.sign(
+        json.dumps(generic_claim, sort_keys=True, separators=(",", ":")).encode()
+    ).hex()
+    artifact.write_text(json.dumps(generic_doc, sort_keys=True))
+    unbound = run(fingerprint)
+    assert unbound["pass"] is False
+    assert any("evidence body" in e for e in unbound["evidence_errors"])

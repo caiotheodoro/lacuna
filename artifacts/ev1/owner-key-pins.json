@@ -1,0 +1,6 @@
+{
+  "schema": "lacuna.ev1.owner-key-pins/v1",
+  "fingerprints": [],
+  "state": "no owner key fingerprint has been supplied through owner review",
+  "note": "This negative artifact is conservative only. It is not owner evidence and must not be treated as a substituted owner decision."
+}

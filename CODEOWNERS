@@ -18,6 +18,7 @@
 /src/lacuna/public.py @caiotheodoro
 /src/lacuna/numerics.py @caiotheodoro
 /src/lacuna/ev1.py @caiotheodoro
+/src/lacuna/rig/ @caiotheodoro
 /artifacts/ @caiotheodoro
 /paper/ @caiotheodoro
 /.github/workflows/ @caiotheodoro

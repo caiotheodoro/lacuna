@@ -82,7 +82,7 @@ card: ## Rewrite MEASUREMENT_CARD.json from the artifacts on disk.
 paper: ## Regenerate the tables and figures from artifacts, build paper/lacuna-v1.pdf, the one paper (tectonic), and record the build in paper/lacuna-v1.build.json. Drafts in paper/archive are not built.
 	uv run python scripts/paper_tables.py
 	uv run --group paper python scripts/paper_figures.py
-	cd paper && export SOURCE_DATE_EPOCH="$${SOURCE_DATE_EPOCH:-$$(git log -1 --format=%ct -- lacuna-v1.tex refs.bib tables figures 2>/dev/null || echo 0)}" \
+	cd paper && export SOURCE_DATE_EPOCH="$$(cat SOURCE_DATE_EPOCH)" \
 	  && tectonic -X compile --keep-logs lacuna-v1.tex \
 	  && uv run python build_manifest.py
 
@@ -127,15 +127,16 @@ validate-fast: ## First-line PR gate: lint, focused offline tests and stable sup
 		tests/test_public_api.py tests/test_numerics.py tests/test_existence.py \
 		tests/test_public_coherence.py tests/test_ev1.py tests/test_raw_archive_verify.py \
 		tests/test_availability.py tests/test_published_claims.py tests/test_hygiene.py \
-		tests/test_dist.py tests/test_cli.py tests/test_lock_diff.py
+		tests/test_dist.py tests/test_cli.py tests/test_lock_diff.py tests/test_pypi_diff.py
 	timeout 15 $(MAKE) privacy-gate
-	timeout 90 $(MAKE) repro-stable
+	timeout 15 $(MAKE) pypi-diff-check
+	tmp="$$(mktemp)"; timeout 90 uv run python scripts/repro_public_path.py --out "$$tmp"; rc=$$?; rm -f "$$tmp"; exit $$rc
 
 warning-gate: ## Supported-estimator tests with RuntimeWarning as an error.
 	PYTHONWARNINGS='error::RuntimeWarning' uv run pytest -q \
 		tests/test_public_api.py tests/test_numerics.py tests/test_existence.py
 
-repro-stable: ## Stable supported-path numerical gate. Writes artifacts/repro/stable-report.json; not the frozen registered estimator reproduction.
+repro-stable: ## Stable supported-path numerical gate. Writes nothing unless scripts/repro_public_path.py is given a scratch --out; not the frozen registered estimator reproduction.
 	uv run python scripts/repro_public_path.py
 
 ev1-power: ## Rewrite artifacts/ev1/power.json: exact arithmetic only, no measurement.

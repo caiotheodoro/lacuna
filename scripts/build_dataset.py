@@ -536,6 +536,10 @@ NOT_SHIPPED = {
         "the EV-1 terminal readiness ledger (D161): operational governance state, not a "
         "result; in the code repository"
     ),
+    "ev1/owner-key-pins.json": (
+        "the empty EV-1 owner-key pinning placeholder (D162): operational governance state, "
+        "not a result; in the code repository"
+    ),
     "repro/stable-report.json": (
         "the supported-path numerical compatibility report (D161): reproduction machinery, "
         "not a study result; in the code repository"

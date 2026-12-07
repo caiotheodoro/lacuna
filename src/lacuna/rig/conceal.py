@@ -1,8 +1,11 @@
-"""EV-1 constrained telemetry-concealment transformer boundary.
+"""EV-1 constrained telemetry-concealment prototype validation helpers.
 
 The primary transformer may reorder, batch, split or time the actions a ticket already
 requires. It may not add or drop consequential actions, because either operation changes
-or selects the census target. This module is a harness boundary, not a scientific run.
+or selects the census target. This module is a prototype consistency helper, not a
+harness measurement boundary and not a scientific run. The action-ID lists are caller
+supplied; no executing transformer, independent ticket-obligation derivation or
+final-state checker exists in this branch.
 """
 
 from __future__ import annotations

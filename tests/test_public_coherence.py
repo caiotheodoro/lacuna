@@ -103,6 +103,12 @@ def test_no_unverified_release_or_external_validity_claim():
     assert "prepared" in release or "owner" in release
     readiness = json.loads((ROOT / "artifacts" / "ev1" / "readiness.json").read_text())
     assert readiness["status"] == "BLOCKED"
+    ev1_doc = (ROOT / "docs" / "EV1-READINESS.md").read_text()
+    assert "protocol plus partial offline validation prototypes" in ev1_doc
+    assert "harness implemented" in ev1_doc and "never" in ev1_doc
+    assert "caller-supplied ID lists" in ev1_doc
+    assert any("no executing transformer" in x for x in readiness["non_claims"])
+    assert any("no cleaned public study archive" in x for x in readiness["non_claims"])
     public = "\n".join(
         (ROOT / name).read_text() for name in ("README.md", "llms.txt", "paper/lacuna-v1.tex")
     )

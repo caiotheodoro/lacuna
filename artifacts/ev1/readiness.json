@@ -1,8 +1,10 @@
 {
-  "elapsed_machine_seconds": 5.959498230367899e-05,
   "gates": {
     "baseline_coefficients_frozen": {
       "evidence_artifact": null,
+      "evidence_errors": [
+        "artifact path is absent, absolute, or traverses upward"
+      ],
       "infeasible": false,
       "missing_or_invalid_evidence_is_false": true,
       "pass": false,
@@ -10,20 +12,59 @@
     },
     "cost_cap_and_stop_rules_approved": {
       "evidence_artifact": null,
+      "evidence_errors": [
+        "artifact path is absent, absolute, or traverses upward"
+      ],
       "infeasible": false,
       "missing_or_invalid_evidence_is_false": true,
       "pass": false,
       "requirement": "a dollar, token, CPU and wall cap is approved before freeze"
     },
+    "executing_transformer_equivalence_ready": {
+      "evidence_artifact": null,
+      "evidence_errors": [
+        "artifact path is absent, absolute, or traverses upward"
+      ],
+      "infeasible": false,
+      "missing_or_invalid_evidence_is_false": true,
+      "pass": false,
+      "requirement": "an executing transformer derives ticket obligations independently and checks equivalence"
+    },
+    "final_state_effect_checker_ready": {
+      "evidence_artifact": null,
+      "evidence_errors": [
+        "artifact path is absent, absolute, or traverses upward"
+      ],
+      "infeasible": false,
+      "missing_or_invalid_evidence_is_false": true,
+      "pass": false,
+      "requirement": "the independently specified final-state effect checker passes non-coverage smoke"
+    },
     "independent_collector_rigs_ready": {
       "evidence_artifact": null,
+      "evidence_errors": [
+        "artifact path is absent, absolute, or traverses upward"
+      ],
       "infeasible": false,
       "missing_or_invalid_evidence_is_false": true,
       "pass": false,
       "requirement": "rig-v1 and rig-v2 pass witness-writer tests on both hosts"
     },
+    "live_originator_and_receipt_writers_ready": {
+      "evidence_artifact": null,
+      "evidence_errors": [
+        "artifact path is absent, absolute, or traverses upward"
+      ],
+      "infeasible": false,
+      "missing_or_invalid_evidence_is_false": true,
+      "pass": false,
+      "requirement": "the live originator, transcript writer and token/cost receipt writer pass smoke"
+    },
     "live_provider_or_local_capability": {
       "evidence_artifact": null,
+      "evidence_errors": [
+        "artifact path is absent, absolute, or traverses upward"
+      ],
       "infeasible": false,
       "missing_or_invalid_evidence_is_false": true,
       "pass": false,
@@ -31,6 +72,9 @@
     },
     "network_and_mount_enforcement_ready": {
       "evidence_artifact": null,
+      "evidence_errors": [
+        "artifact path is absent, absolute, or traverses upward"
+      ],
       "infeasible": false,
       "missing_or_invalid_evidence_is_false": true,
       "pass": false,
@@ -38,6 +82,9 @@
     },
     "owner_read_and_approved_diff": {
       "evidence_artifact": null,
+      "evidence_errors": [
+        "artifact path is absent, absolute, or traverses upward"
+      ],
       "infeasible": false,
       "missing_or_invalid_evidence_is_false": true,
       "pass": false,
@@ -45,6 +92,9 @@
     },
     "owner_signed_registration_tag": {
       "evidence_artifact": null,
+      "evidence_errors": [
+        "artifact path is absent, absolute, or traverses upward"
+      ],
       "infeasible": false,
       "missing_or_invalid_evidence_is_false": true,
       "pass": false,
@@ -52,20 +102,59 @@
     },
     "power_artifact_accepted": {
       "evidence_artifact": null,
+      "evidence_errors": [
+        "artifact path is absent, absolute, or traverses upward"
+      ],
       "infeasible": false,
       "missing_or_invalid_evidence_is_false": true,
       "pass": false,
       "requirement": "artifacts/ev1/power.json plus score-power assumptions are owner-accepted"
     },
+    "randomization_inference_frozen": {
+      "evidence_artifact": null,
+      "evidence_errors": [
+        "artifact path is absent, absolute, or traverses upward"
+      ],
+      "infeasible": false,
+      "missing_or_invalid_evidence_is_false": true,
+      "pass": false,
+      "requirement": "the randomization/permutation inference implementation is frozen before outcomes"
+    },
+    "schema_producers_ready": {
+      "evidence_artifact": null,
+      "evidence_errors": [
+        "artifact path is absent, absolute, or traverses upward"
+      ],
+      "infeasible": false,
+      "missing_or_invalid_evidence_is_false": true,
+      "pass": false,
+      "requirement": "registration, manifest, records, confirmation and cost-receipt producers round-trip"
+    },
     "shadow_truth_limitation_recorded": {
       "evidence_artifact": null,
+      "evidence_errors": [
+        "artifact path is absent, absolute, or traverses upward"
+      ],
       "infeasible": false,
       "missing_or_invalid_evidence_is_false": true,
       "pass": false,
       "requirement": "kernel/shadow consistency is not misdescribed as independent truth"
     },
+    "shadow_truth_tap_ready": {
+      "evidence_artifact": null,
+      "evidence_errors": [
+        "artifact path is absent, absolute, or traverses upward"
+      ],
+      "infeasible": false,
+      "missing_or_invalid_evidence_is_false": true,
+      "pass": false,
+      "requirement": "the shadow truth tap exists and is not misdescribed as independent truth"
+    },
     "smoke_tests_pass_both_hosts": {
       "evidence_artifact": null,
+      "evidence_errors": [
+        "artifact path is absent, absolute, or traverses upward"
+      ],
       "infeasible": false,
       "missing_or_invalid_evidence_is_false": true,
       "pass": false,
@@ -73,6 +162,9 @@
     },
     "transcript_licensing_resolution": {
       "evidence_artifact": null,
+      "evidence_errors": [
+        "artifact path is absent, absolute, or traverses upward"
+      ],
       "infeasible": false,
       "missing_or_invalid_evidence_is_false": true,
       "pass": false,
@@ -80,6 +172,9 @@
     },
     "two_operators_named": {
       "evidence_artifact": null,
+      "evidence_errors": [
+        "artifact path is absent, absolute, or traverses upward"
+      ],
       "infeasible": false,
       "missing_or_invalid_evidence_is_false": true,
       "pass": false,
@@ -87,6 +182,9 @@
     },
     "two_physical_hosts_named": {
       "evidence_artifact": null,
+      "evidence_errors": [
+        "artifact path is absent, absolute, or traverses upward"
+      ],
       "infeasible": false,
       "missing_or_invalid_evidence_is_false": true,
       "pass": false,
@@ -110,13 +208,19 @@
   "missing_gates": [
     "baseline_coefficients_frozen",
     "cost_cap_and_stop_rules_approved",
+    "executing_transformer_equivalence_ready",
+    "final_state_effect_checker_ready",
     "independent_collector_rigs_ready",
+    "live_originator_and_receipt_writers_ready",
     "live_provider_or_local_capability",
     "network_and_mount_enforcement_ready",
     "owner_read_and_approved_diff",
     "owner_signed_registration_tag",
     "power_artifact_accepted",
+    "randomization_inference_frozen",
+    "schema_producers_ready",
     "shadow_truth_limitation_recorded",
+    "shadow_truth_tap_ready",
     "smoke_tests_pass_both_hosts",
     "transcript_licensing_resolution",
     "two_operators_named",
@@ -127,7 +231,13 @@
     "no independent-host evidence",
     "no production-log validity",
     "no owner approval",
-    "no independent operator verification"
+    "no independent operator verification",
+    "no live originator, MCP connection, transcript writer or receipt writer",
+    "no materially independent rig-v2 collector implementation",
+    "no executing transformer; conceal.py is a caller-supplied-ID prototype",
+    "no randomization-permutation inferential engine",
+    "no independently specified final-state effect checker",
+    "no cleaned public study archive or archive-cleaning producer output"
   ],
   "schema": "lacuna.ev1.readiness/v1",
   "status": "BLOCKED",
@@ -137,6 +247,7 @@
     "READY": "all gates have explicit evidence; this still is not a scientific result"
   },
   "toolchain": {
-    "python": "3.11.18"
+    "python_requires": ">=3.11",
+    "runtime_version_not_recorded": true
   }
 }

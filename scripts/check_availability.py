@@ -8,8 +8,9 @@ them and writes what came back; tests/test_availability.py holds the documents t
 
 What it asks, with no key:
   - DataCite, for each Zenodo DOI the documents name: its state, version label, issued
-    date and version links. (Zenodo's own API is also asked; its answer or refusal is
-    recorded and nothing is read from it.)
+    date and version links. Zenodo's content API is not part of the freshness gate:
+    its status endpoint is rate-limited/flaky and the semantic availability evidence here
+    is the DataCite registration plus handle resolution.
   - doi.org, for whether each DOI is a registered handle.
   - PyPI, for the releases of the distribution in pyproject.toml.
   - Hugging Face, for the dataset's visibility, head commit and tags.
@@ -170,10 +171,41 @@ def arxiv(title: str, timeout: float) -> dict:
     return {"http_status": status, "query_title": phrase, "records": sorted(ids)}
 
 
+def discover_zenodo_dois(timeout: float) -> tuple[list[str], dict[str, dict]]:
+    """Named DOIs plus every version of the paper concept record.
+
+    Citations are looked up because the documents name them, but their version families
+    are irrelevant to this paper's availability.  Only a concept record with this paper's
+    exact title is expanded through `HasVersion`; otherwise a newly deposited paper
+    version cannot be discovered merely because no document named its DOI yet.
+    """
+    initial = named_dois()
+    records = {doi: _try(datacite, doi, timeout) for doi in initial}
+    title = json.loads((ROOT / ".zenodo.json").read_text())["title"]
+    queue = [
+        related
+        for doi, record in records.items()
+        if record.get("title") == title and record.get("has_version")
+        for related in record["has_version"]
+    ]
+    seen = set(initial)
+    while queue and len(seen) < 100:
+        doi = queue.pop(0)
+        if doi in seen or not ZENODO_DOI.fullmatch(doi):
+            continue
+        seen.add(doi)
+        record = _try(datacite, doi, timeout)
+        records[doi] = record
+        for related in record.get("has_version", []):
+            if ZENODO_DOI.fullmatch(related) and related not in seen and related not in queue:
+                queue.append(related)
+    return sorted(seen), records
+
+
 def collect(timeout: float) -> dict:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
     meta = json.loads((ROOT / ".zenodo.json").read_text())
-    dois = named_dois()
+    dois, datacite_records = discover_zenodo_dois(timeout)
     return {
         "about": (
             "Written by scripts/check_availability.py from public registries, with no key. "
@@ -183,9 +215,8 @@ def collect(timeout: float) -> dict:
         "tree": {"paper_version": meta["version"], "package_version": project["version"]},
         "zenodo": {
             doi: {
-                "datacite": _try(datacite, doi, timeout),
+                "datacite": datacite_records[doi],
                 "handle": _try(handle, doi, timeout),
-                "zenodo_api": _try(zenodo_api, doi, timeout),
             }
             for doi in dois
         },
@@ -200,8 +231,23 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--timeout", type=float, default=30.0)
+    ap.add_argument(
+        "--check", action="store_true", help="network check against the committed artifact"
+    )
     args = ap.parse_args()
     result = collect(args.timeout)
+    if args.check:
+        committed = json.loads(args.out.read_text())
+        for doc in (committed, result):
+            doc.pop("checked_utc", None)
+        if committed != result:
+            differing = sorted(
+                k for k in set(committed) | set(result) if committed.get(k) != result.get(k)
+            )
+            print(f"availability registry answers differ from the committed artifact: {differing}")
+            raise SystemExit(1)
+        print("availability registry answers match the committed artifact")
+        return
     args.out.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")
     print(f"wrote {args.out}")
 

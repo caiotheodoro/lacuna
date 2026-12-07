@@ -19,7 +19,16 @@ answers all of these affirmatively:
 
 The artifact records UTC time, diff hash, owner key fingerprint and verification command.
 For signed tags the verification endpoint is `git tag -v <tag>` under a pinned owner key
-fingerprint. A valid signature by an unknown key is not owner approval.
+fingerprint. A valid signature by an unknown key is not owner approval. For EV-1,
+`artifacts/ev1/owner-key-pins.json` is the separate pinning surface: gate evidence cannot
+pin its own trusted key, and an empty/malformed pin artifact yields no trusted owner keys.
+For owner-signed EV-1 evidence the Ed25519 claim is canonical JSON with exactly the gate,
+the approval bit and `evidence_body_sha256`, where the body is the evidence object without
+`owner_approval`. A signature over a bare approval sentence does not bind the diff, caps,
+tag or power artifact and is invalid. Host/operator schema validation checks distinct
+typed identities and their linkage; it is not proof that a human exists. No offline schema
+can prove that. The structural rule is narrower and enforceable: unpinned, unsigned,
+nonexistent, digest-mismatched or malformed evidence cannot make the ledger READY.
 
 ## Scope
 

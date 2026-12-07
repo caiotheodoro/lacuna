@@ -73,9 +73,12 @@ registered estimators or claim bitwise portability. It runs the supported public
 and interior tables under `RuntimeWarning` as an error. Exact categorical structure and
 integer interval endpoints must match. Only the non-integral point estimate uses the
 floating comparison `absolute error <= max(1e-9, 1e-9 * abs(reference))`; interval
-endpoints are exact integer checks and are not widened by that tolerance. It writes
-`artifacts/repro/stable-report.json` with Python, numpy, architecture, numpy's BLAS/LAPACK
-build report, `OPENBLAS_CORETYPE`, per-cell status and machine seconds.
+endpoints are exact integer checks and are not widened by that tolerance. The gate
+itself writes nothing unless `--out` names a scratch path, because Python, numpy,
+architecture, BLAS/LAPACK facts and machine seconds are volatile and must not dirty a
+tracked file merely because validation ran. `artifacts/repro/stable-report.json` is a
+recorded first-implementation snapshot of those facts, not a file refreshed by every
+passing gate.
 
 The reference values are not a claim that one machine's floating output is canonical:
 integer endpoints, hidden-count status and selected interaction pairs are the structural
@@ -131,9 +134,11 @@ Friction that is the machine's, not the repository's:
   `docker pull <image>@sha256:...` before the build). A pull by digest is
   content-addressed, so the images are the pinned ones; the record's image ids are
   checked against `rig/compose.yaml` by `tests/test_repro_record.py`.
-- After a merge that touches `paper/lacuna-v1.tex`, `refs.bib`, `tables` or `figures`,
-  `make paper` takes `SOURCE_DATE_EPOCH` from the merge commit, which does not exist
-  while the merge is being made. The build is recorded in a commit after the merge.
+- `make paper` uses the explicit epoch pinned in `paper/SOURCE_DATE_EPOCH`, not the
+  timestamp of whichever commit last touched the paper sources. The pinned epoch is a
+  reproducibility input only; it is not a claim about when the text was written. The
+  build manifest records the same epoch, and changing either it or the sources requires
+  a rebuilt manifest in the same change.
 
 ## What a clone cannot regenerate
 

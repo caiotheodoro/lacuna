@@ -312,6 +312,7 @@ NOT_SHIPPED = {
     "release/pypi-diff.json",
     "ev1/power.json",
     "ev1/readiness.json",
+    "ev1/owner-key-pins.json",
     "repro/stable-report.json",
     "sim_ll_bic_extended.json",
     *STUDY4_RESULTS,

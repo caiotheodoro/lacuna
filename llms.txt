@@ -9,13 +9,13 @@ This file is an index. Its headline counts are artifact-bound integration warnin
 The lookups behind these lines are in `artifacts/availability.json`, written by `scripts/check_availability.py`; `tests/test_availability.py` holds this file to it.
 
 - Paper in this tree: `paper-v2.3-draft`, source `paper/lacuna-v1.tex`. It is a draft label and not the name of a tag. It is not deposited and no DOI names it. The PDF is not committed; `make paper` builds it.
-- `paper-v2.2` is a tag on the public repository and an earlier text than this tree's: `artifacts/paper_versions.json` holds the sources each tag names, and `tests/test_paper_versions.py` holds this tree's label to it. It is not deposited either.
-- Latest deposited paper: `paper-v2.1`, DOI 10.5281/zenodo.24484013 (Zenodo, CC BY 4.0).
+- `paper-v2.2` is a tag on the public repository and an earlier text than this tree's: `artifacts/paper_versions.json` holds the sources each tag names, and `tests/test_paper_versions.py` holds this tree's label to it. It is deposited as `paper-v2.2`, DOI 10.5281/zenodo.24693360 (Zenodo, CC BY 4.0).
+- Latest deposited paper: `paper-v2.2`, DOI 10.5281/zenodo.24693360 (Zenodo, CC BY 4.0).
 - All versions of the paper: DOI 10.5281/zenodo.24453637, which resolves to the latest deposited version.
-- arXiv: no identifier is recorded in this tree.
+- arXiv: the title search in `artifacts/availability.json` returned `2611.41784v1`; cite the Zenodo DOI unless the owner records otherwise.
 - Code: https://github.com/caiotheodoro/lacuna (Apache-2.0). Package `lacuna-mse` on PyPI; the command and the import package are `lacuna`. The one PyPI wheel has the same version number as this tree but is older code; no current release of this tree is claimed.
 - Dataset: https://huggingface.co/datasets/caiotheodoro/lacuna-capture-histories (capture histories, ledgers and results; episode transcripts withheld).
-- To cite: `CITATION.cff`. Cite the all-versions DOI, or the DOI of `paper-v2.1` for the deposited text. Do not give `paper-v2.2` or `paper-v2.3-draft` a DOI.
+- To cite: `CITATION.cff`. Cite the all-versions DOI, or the DOI of `paper-v2.2` for the latest deposited text. Do not give `paper-v2.3-draft` a DOI.
 
 ## Read first
 

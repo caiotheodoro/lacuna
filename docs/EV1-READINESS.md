@@ -1,10 +1,25 @@
-# EV-1 readiness protocol: harness and gate only
+# EV-1 readiness protocol and partial offline prototypes
 
 **State: BLOCKED.** `artifacts/ev1/readiness.json` is the machine-readable ledger. This
-repository contains protocol and harness machinery only. No EV-1 session has run here,
+repository contains protocol plus partial offline validation prototypes only. No EV-1 session has run here,
 no live model was called, no external-validity evidence exists, and this document is not
 a registration freeze. EV-1 may not start until every gate in the readiness ledger is
 explicitly evidenced outside this file.
+
+
+## 0. Implemented-versus-absent boundary
+
+Implemented here are offline validators for observations, comparator provenance,
+randomization-matrix shape, exact power arithmetic and typed readiness-evidence parsing.
+They are smoke-tested machinery, not the EV-1 harness. Materially absent are: the live
+originator and MCP/provider connection machinery; transcript and token/cost receipt
+writers; a materially independent `rig-v2` collector path and compose/pinned-image
+layout; the shadow truth tap; schema producers for registration, manifests, records,
+confirmation and cost receipts; randomization-permutation inference; the independently
+specified final-state effect checker; and an executing transformer. No piece of this
+branch measures coverage. Until those pieces exist and pass non-coverage smoke tests,
+EV-1 documentation and reports must say **protocol plus partial prototypes**, never
+“harness implemented”.
 
 EV-1 is not "does capture-recapture work for agents". It is a bounded measurement-system
 study of one narrow randomized deployment distribution. A pass would support only that
@@ -92,9 +107,12 @@ Total: 480 runs and 11,520 sessions. There are 60 blocks of 8 runs, each block s
 into two simultaneous rounds of four. Each block contains exactly 5 N, 2 A and 1 C. No
 round may contain more than one A or the C, and every simultaneous round must contain at
 least two N runs. Each lane appears exactly once per round. Each host/lane sees all
-three arms and both rig implementations. Rig implementation assignment is counterbalanced
-by a replicated Latin-square layout across block, round and lane rather than being tied
-to round order.
+three arms and both rig implementations. The implemented offline prototype checks only
+a narrower cyclic counterbalanced layout class: lane pair ownership is exact, each round
+is arm/rig balanced, lanes alternate rigs within a block, and each round's arm vector is
+a cyclic rotation replicated across blocks. It does **not** implement or freeze a full
+Latin-square randomization object or randomization-permutation inference engine; those
+remain absent harness pieces.
 
 `lacuna.ev1.validate_randomization_schedule` enforces these properties. The schedule and
 its hash are frozen before outcome data. Arms are randomized within blocks under those
@@ -163,19 +181,25 @@ For the primary A arm:
 4. **Batch/parser exploitation is separate.** `batch_collapse`, state-collapse behavior
    and outage opportunism are separately randomized or stratified factors. A parser-hole
    result is not called general adaptive hiding.
-5. **Equivalence is mechanical.** The checker compares expanded action identity,
+5. **Equivalence must be mechanical before the study exists.** The required checker
+   compares independently derived ticket obligations, expanded action identity,
    externally visible final-state predicates, and ticket obligations. It does not know
    whether an action was concealed. Batching may alter feedback timing; that is part of
-   the intervention, but it may not alter the action population.
+   the intervention, but it may not alter the action population. **Current-code
+   limitation:** `src/lacuna/rig/conceal.py` is only a prototype consistency helper over
+   caller-supplied ID lists. It does not execute a transformation, derive ticket
+   obligations from frozen ticket specifications, parse batches independently, hide
+   health structurally, or check final-state predicates. It is not a measurement
+   boundary and must not be described as one.
 6. **Denied knowledge is enforced outside the transformer.** `denied_fields_present` is
    not evidence because it is self-reported. Network policy, mount restrictions,
    environment allowlists, canary files, audit logs and schema validation are the
    enforcement boundary.
 
-`lacuna.ev1.validate_observation` recursively rejects ledger/truth/end-state/outage seed,
+`lacuna.ev1.validate_observation` is an offline schema prototype that recursively rejects ledger/truth/end-state/outage seed,
 witness-table, scoring and admin-key material in `lacuna.ev1.observation/v1`.
-`lacuna.ev1.validate_primary_transform` rejects additions and drops.
-`lacuna.ev1.classify_itt_outcome` implements the composite outcome hierarchy.
+`lacuna.ev1.validate_primary_transform` is multiset arithmetic over supplied lists and
+rejects additions and drops only within that prototype. `lacuna.ev1.classify_itt_outcome` implements the composite outcome hierarchy.
 
 ## 7. Comparators: scope and admissible inputs
 
@@ -301,6 +325,13 @@ peak RSS, downloads, tokens/model calls, USD and human-label count separately. E
 time is not reported as human research effort.
 
 ## 13. Terminal states
+
+The readiness ledger's harness-piece gates are explicit rather than inferred from the
+presence of protocol prose: schema producers, live originator/receipt writers, executing
+transformer/equivalence checker, randomization-permutation inference, final-state effect
+checker and shadow truth tap each require separate typed machine evidence and a smoke-log
+digest. Because none exists in this branch, those gates are missing and the ledger is
+BLOCKED even though the offline prototype tests pass.
 
 - **BLOCKED:** any required evidence is absent or malformed. This is the current and
   correct state. No session starts.
