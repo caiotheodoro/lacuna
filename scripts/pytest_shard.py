@@ -16,15 +16,16 @@ from pathlib import Path
 
 import pytest
 
-REPORT_VERSION = 2
+REPORT_VERSION = 3
+LEGACY_REPORT_VERSION = 2
 
 _SHA = re.compile(r"[0-9a-f]{40}")
 
 
-def commit_binding(root: Path) -> dict:
-    """HEAD of the git tree at `root` and whether it is dirty, read once at session start,
-    so that a report says which commit it is evidence of (D322). Outside a git tree both
-    are None, which the checker reads as unbound, never as another commit."""
+def commit_state(root: Path, exclude: Path | None = None) -> dict:
+    """HEAD of the git tree at `root` and whether it is dirty. Outside a git tree both
+    are None, which the checker reads as unbound, never as another commit. `exclude` is
+    the report file itself: writing evidence must not be what makes the evidence dirty."""
 
     def git(*args: str) -> str | None:
         try:
@@ -38,8 +39,25 @@ def commit_binding(root: Path) -> dict:
     head = git("rev-parse", "HEAD")
     if head is None or not _SHA.fullmatch(head):
         return {"head": None, "dirty": None}
-    status = git("status", "--porcelain")
+    status_args = ["status", "--porcelain"]
+    if exclude is not None:
+        try:
+            rel = exclude.resolve().relative_to(root.resolve())
+        except (OSError, ValueError):
+            rel = None
+        if rel is not None:
+            status_args += ["--", ".", f":(exclude){rel.as_posix()}"]
+    status = git(*status_args)
     return {"head": head, "dirty": None if status is None else bool(status)}
+
+
+def commit_binding(root: Path, exclude: Path | None = None) -> dict:
+    """The strict version-3 commit binding (D329): the state at session start, with the
+    finish fields empty until `pytest_sessionfinish`. A strict report is evidence only of
+    one commit whose tree was clean at both ends of the session; versions 1 and 2 keep
+    their historical, weaker meaning."""
+
+    return {**commit_state(root, exclude), "end_head": None, "end_dirty": None}
 
 
 def parse_shard(text: str) -> tuple[int, int]:
@@ -93,7 +111,20 @@ class ShardPlugin:
         self.selected: list[str] = []
         self.results: dict[str, dict] = {}
         self.collect_only = False
-        self.commit = commit_binding(root) if report is not None and root is not None else None
+        self.root = root
+        self.commit = (
+            commit_binding(root, report) if report is not None and root is not None else None
+        )
+        # Strict evidence is version 3 only when a commit exists to bind to. A source tree
+        # without git metadata keeps the historical version-2 meaning rather than failing
+        # ordinary shard mechanics for a proof it cannot possibly carry.
+        self.report_version = (
+            REPORT_VERSION
+            if isinstance(self.commit, dict) and self.commit.get("head")
+            else LEGACY_REPORT_VERSION
+        )
+        if self.report_version == LEGACY_REPORT_VERSION and isinstance(self.commit, dict):
+            self.commit = {"head": self.commit.get("head"), "dirty": self.commit.get("dirty")}
 
     @pytest.hookimpl(trylast=True)
     def pytest_collection_modifyitems(self, config, items) -> None:
@@ -131,13 +162,21 @@ class ShardPlugin:
         self._write(finished=False, exitstatus=None)
 
     def pytest_sessionfinish(self, session, exitstatus) -> None:
+        if (
+            self.report_version == REPORT_VERSION
+            and self.commit is not None
+            and self.root is not None
+        ):
+            end = commit_state(self.root, self.report)
+            self.commit["end_head"] = end["head"]
+            self.commit["end_dirty"] = end["dirty"]
         self._write(finished=True, exitstatus=int(exitstatus))
 
     def _write(self, finished: bool, exitstatus: int | None) -> None:
         if self.report is None:
             return
         body = {
-            "version": REPORT_VERSION,
+            "version": self.report_version,
             "shard": {"index": self.index, "count": self.count},
             "commit": self.commit,
             "by": self.by,

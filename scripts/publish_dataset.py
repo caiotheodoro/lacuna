@@ -135,8 +135,90 @@ def tests_shards() -> int:
     return int(text)
 
 
+def report_version(rep: dict | None) -> int | None:
+    """A share report's schema version: absent means the original version 1. Anything
+    that is not exactly an int is unknown, never read as a version it is not."""
+
+    if not isinstance(rep, dict):
+        return None
+    version = rep.get("version", 1)
+    return version if type(version) is int else None
+
+
+def strict_commit_reports(reports: list[dict | None]) -> bool:
+    """Whether version-3 strict commit evidence is present. One strict report makes the
+    folder strict: a legacy report beside it cannot carry the same proof."""
+
+    return any(report_version(rep) == 3 for rep in reports)
+
+
+def version_problems(reports: list[dict | None]) -> list[str]:
+    """Unsupported report schemas. Versions 1 and 2 are historical legacy evidence and
+    version 3 is strict commit evidence; a later schema is for a newer checker to read."""
+
+    problems = []
+    count = len(reports)
+    for i, rep in enumerate(reports):
+        if rep is None:
+            continue
+        version = report_version(rep)
+        if version not in (1, 2, 3):
+            problems.append(
+                f"share {i}/{count}: report version {rep.get('version')!r} is not supported"
+            )
+    return problems
+
+
+def strict_commit_problems(reports: list[dict | None]) -> list[str]:
+    """Why reports do not meet the version-3 strict commit contract (D329). The contract
+    is deliberately not retroactive: versions 1 and 2 may remain unbound or dirty when
+    strict evidence was not requested, but a strict folder contains only version-3
+    reports, each bound to one commit and clean at both session ends."""
+
+    problems = []
+    count = len(reports)
+    for i, rep in enumerate(reports):
+        if rep is None:
+            continue
+        version = report_version(rep)
+        if version != 3:
+            problems.append(
+                f"share {i}/{count}: strict commit evidence needs report version 3, got {version!r}"
+            )
+            continue
+        if "commit" not in rep:
+            problems.append(f"share {i}/{count}: strict commit evidence has no commit binding")
+            continue
+        commit = rep.get("commit")
+        if not isinstance(commit, dict):
+            continue  # shard_problems already names the malformed binding.
+        head = commit.get("head")
+        if not isinstance(head, str) or not _COMMIT.fullmatch(head):
+            problems.append(
+                f"share {i}/{count}: strict commit evidence is unbound or not one commit hash"
+            )
+            continue
+        if commit.get("dirty") is not False:
+            problems.append(
+                f"share {i}/{count}: strict commit evidence starts with a dirty or unknown tree"
+            )
+        if commit.get("end_head") != head:
+            problems.append(
+                f"share {i}/{count}: strict commit evidence has no same-HEAD finish binding"
+            )
+        if commit.get("end_dirty") is not False:
+            problems.append(
+                f"share {i}/{count}: strict commit evidence finishes with a dirty or unknown tree"
+            )
+    return problems
+
+
 def shard_problems(
-    collected: list[str], reports: list[dict | None], codes: list[int], split=None
+    collected: list[str],
+    reports: list[dict | None],
+    codes: list[int],
+    split=None,
+    require_strict_commit: bool = False,
 ) -> list[str]:
     """Why the shares do not add up to one green run of `collected`; empty if they do.
 
@@ -149,10 +231,15 @@ def shard_problems(
     none and its rule is the one above.
 
     Bound reports (`commit.head`, D322) must carry one whole commit hash each and agree
-    on it. A report without the field is unbound: the older schema, never a refusal here.
+    on it. In legacy versions 1 and 2 a report without the field is unbound and never a
+    refusal here. Version 3 is strict evidence (D329): its presence makes the whole
+    folder strict, as does `require_strict_commit`, and strict evidence is version 3 in
+    every share, bound, and clean at both session ends.
     """
     count = len(reports)
-    problems = []
+    problems = version_problems(reports)
+    if require_strict_commit or strict_commit_reports(reports):
+        problems += strict_commit_problems(reports)
     heads = set()
     for i, rep in enumerate(reports):
         if not isinstance(rep, dict) or "commit" not in rep:
