@@ -90,7 +90,11 @@ package and the guide; `make dist-check` builds both and looks.
 ## Not checked
 
 - A key of a shape not listed. The gate knows prefixes; a bare high-entropy string passes.
-- The raw runs. They are not in this tree, and no scan of them was run for this change.
+- The raw runs already public outside this tree. `docs/ARCHIVE-GOVERNANCE.md` now fixes
+  the derivative, takedown/supersession, mixed-license and verifier rules, and
+  `scripts/raw_archive_verify.py` can structurally verify a supplied cleaned archive. No
+  cleaned study archive is present in this branch and no scan of the already-public raw
+  assets is claimed here.
 - macOS. `COPYFILE_DISABLE` and the sidecar tests were run on Linux, with the sidecars
   written by the tests and not by Finder.
 - History. The gate reads the work tree, not earlier commits.

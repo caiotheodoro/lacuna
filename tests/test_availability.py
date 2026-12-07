@@ -210,7 +210,7 @@ def _problems(docs=None, lookup=None, meta=None, package_version=None) -> str:
 
 
 def test_a_doi_that_was_not_looked_up_is_reported():
-    docs = _changed("README.md", "10.5281/zenodo.24484013", "10.5281/zenodo.99999999")
+    docs = _changed("README.md", "10.5281/zenodo.24693360", "10.5281/zenodo.99999999")
     assert "was not looked up" in _problems(docs)
 
 
@@ -284,4 +284,48 @@ def test_a_draft_label_is_no_tag_and_a_release_label_is_held_to_the_remote():
 def test_an_arxiv_identifier_the_search_did_not_find_is_reported():
     docs = _docs()
     docs["llms.txt"] += "\n- arXiv:2611.01234\n"
-    assert "arXiv identifier" in _problems(docs)
+    lookup = _lookup()
+    lookup["arxiv"]["records"] = []
+    assert "arXiv identifier" in _problems(docs, lookup=lookup)
+
+
+def test_the_lookup_discovers_a_version_through_the_concept_record(monkeypatch):
+    """Regression for the stale-negative failure: a deposit need not already be named."""
+    import importlib.util
+    import sys
+
+    spec = importlib.util.spec_from_file_location(
+        "check_availability", ROOT / "scripts" / "check_availability.py"
+    )
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["check_availability"] = mod
+    spec.loader.exec_module(mod)
+
+    concept = "10.5281/zenodo.24453637"
+    new_version = "10.5281/zenodo.24693360"
+    future_version = "10.5281/zenodo.99999999"
+    title = _meta()["title"]
+    monkeypatch.setattr(mod, "named_dois", lambda: [new_version])
+
+    def fake_datacite(doi: str, timeout: float) -> dict:
+        if doi == concept:
+            # A concept title edit must not silently disable version discovery.
+            return {"title": "edited concept title", "has_version": [new_version, future_version]}
+        if doi == new_version:
+            return {"title": title, "has_version": [], "is_version_of": [concept]}
+        if doi == future_version:
+            return {"title": title, "has_version": [], "is_version_of": [concept]}
+        return {"title": "unrelated", "has_version": []}
+
+    monkeypatch.setattr(mod, "datacite", fake_datacite)
+    dois, records = mod.discover_zenodo_dois(0.01)
+    assert concept in dois
+    assert future_version in dois
+    assert records[future_version]["is_version_of"] == [concept]
+
+    # The same expansion is required when the concept DOI was already named: being in
+    # the initial lookup must not skip expansion of its HasVersion relations.
+    monkeypatch.setattr(mod, "named_dois", lambda: [concept, new_version])
+    dois, records = mod.discover_zenodo_dois(0.01)
+    assert future_version in dois
+    assert records[future_version]["is_version_of"] == [concept]

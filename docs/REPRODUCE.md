@@ -65,6 +65,29 @@ three jobs of three, with 28, 28 and 18 differing cells
 (`tests/fixtures/repro/hosted_runs.json`, D143, D144). The `repro-headline` workflow reports
 both and gates on neither. `make repro-headline` itself pins nothing.
 
+## Supported-path stable reproduction
+
+`make repro-stable` is different from `make repro-headline`. It does not touch the frozen
+registered estimators and does not claim bitwise portability. It runs the supported public
+path, `ll_bic_extended` through `lacuna.public.estimate_table`, on committed synthetic
+boundary and interior tables under `RuntimeWarning` as an error. Exact categorical
+structure and integer interval endpoints must match. Only the non-integral point estimate
+uses the floating comparison `absolute error <= max(1e-9, 1e-9 * abs(reference))`.
+The gate writes nothing unless `--out` names a scratch path, because machine/toolchain
+facts and elapsed seconds are volatile and must not dirty a tracked file merely because
+validation ran. `artifacts/repro/stable-report.json` is a recorded first-implementation
+snapshot, not a file refreshed by every passing gate.
+
+`make validate-fast` is the first-line offline signal. It has Linux wall-clock stage
+budgets and contains lint, focused public/numerics/existence/availability/hygiene/CLI
+tests, the offline PyPI-diff tests and target, the archive-verifier tests, privacy, and
+`repro-stable` to a scratch file. It is not a replacement for full `make validate`.
+
+`scripts/openblas_dispatch.py` is an auxiliary probe for CI kernels: it checks that an
+`OPENBLAS_CORETYPE` value reaches the loaded OpenBLAS corename symbol instead of treating
+the environment variable itself as proof. It does not by itself prove the numerical
+process used that kernel.
+
 ## Runs on record
 
 `tests/fixtures/repro/fresh_clone*.json` are reports this script wrote, one per
@@ -100,9 +123,11 @@ Friction that is the machine's, not the repository's:
   `docker pull <image>@sha256:...` before the build). A pull by digest is
   content-addressed, so the images are the pinned ones; the record's image ids are
   checked against `rig/compose.yaml` by `tests/test_repro_record.py`.
-- After a merge that touches `paper/lacuna-v1.tex`, `refs.bib`, `tables` or `figures`,
-  `make paper` takes `SOURCE_DATE_EPOCH` from the merge commit, which does not exist
-  while the merge is being made. The build is recorded in a commit after the merge.
+- `make paper` uses the explicit epoch pinned in `paper/SOURCE_DATE_EPOCH`, not the
+  timestamp of whichever commit last touched the paper sources. The pinned epoch is a
+  reproducibility input only; it is not a claim about when the text was written. The
+  build manifest records the same epoch, and changing either it or the paper sources
+  requires a rebuilt manifest in the same change.
 
 ## What a clone cannot regenerate
 

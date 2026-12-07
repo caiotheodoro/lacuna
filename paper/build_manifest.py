@@ -60,7 +60,21 @@ def manifest(paper: Path = HERE, epoch: int | None = None) -> dict:
     }
 
 
+def pinned_epoch(paper: Path = HERE) -> int | None:
+    """The repository-pinned reproduction epoch, or None when absent/malformed."""
+    try:
+        text = (paper / "SOURCE_DATE_EPOCH").read_text().strip()
+    except OSError:
+        return None
+    try:
+        return int(text)
+    except ValueError:
+        return None
+
+
 def write(paper: Path = HERE, epoch: int | None = None) -> Path:
+    if epoch is None:
+        epoch = pinned_epoch(paper)
     out = paper / f"{NAME}.build.json"
     out.write_text(json.dumps(manifest(paper, epoch), indent=1) + "\n")
     return out
@@ -78,6 +92,11 @@ def problems(paper: Path = HERE) -> list[str]:
         for rel in sorted(set(now) | set(recorded["sources"]))
         if now.get(rel) != recorded["sources"].get(rel)
     ]
+    pinned = pinned_epoch(paper)
+    if pinned is None:
+        why.append("SOURCE_DATE_EPOCH is missing or is not an integer")
+    elif recorded.get("source_date_epoch") != pinned:
+        why.append("SOURCE_DATE_EPOCH changed since the build")
     pdf = paper / f"{NAME}.pdf"
     if not pdf.exists():
         why.append(f"{pdf.name} is not built")

@@ -329,6 +329,8 @@ What can be rerun from a clone, and what it needs:
 | Command | What it reruns | Needs |
 |---|---|---|
 | `make validate` | lint, the tests (the claim gates on this file and on the paper's source among them), the privacy gate | `uv`; no key, no network after `make install` |
+| `make validate-fast` | a bounded first-line offline subset: lint, focused tests, privacy, the offline PyPI-diff gate and supported-path reproduction | `uv`; no key, no network after `make install` |
+| `make repro-stable` | the supported `ll_bic_extended` public path on synthetic boundary/interior tables, with integer structure exact and only the point compared under its stated tolerance | `uv`; no key, no network |
 | `make repro-headline` | the registered held-out replay and H1-H4, exact and bounded as described above | `uv`; no key, no network |
 | `make paper`, then `make paper-check` | the tables and figures from the artifacts, the PDF, and the checks of the built paper | `tectonic`, `pdftotext` |
 | `make dataset` | the dataset build and a dry run of its publication; uploads nothing | the `dataset` dependency group |
@@ -336,6 +338,7 @@ What can be rerun from a clone, and what it needs:
 | `make rig-smoke` | one unstressed run of the study-5 rig | docker |
 | `make study6s-verify`, `make study7s-verify` | fetches a study's raw run folders from their branch (`data/study6s-runs`, `data/study7s-runs`), checks every folder against the committed hashes, reruns the registered analysis and compares it with `artifacts/study6s/` or `artifacts/study7s/` (D149) | network; no key; about 9 CPU-minutes for 6S |
 | `make pypi-diff-check` | that `artifacts/release/pypi-diff.json`, the list of package files in which this tree differs from the wheel on PyPI, is true of the tree (D151) | `uv`; no network |
+| `make archive-schema-test` | synthetic tests of the cleaned-archive structural verifier; no study archive is present or verified | `uv`; no network |
 
 Not rerunnable from a clone: the live agent episodes (a paid model API) and the 420 rig
 runs of study 5 as they were made (one laptop; their records are sealed in
@@ -355,6 +358,9 @@ each source it read.
   about half the time in study 6S. `lacuna estimate` prints a fit check under the
   estimate; `docs/STUDY7S.md` is the record of what that check does and does not catch,
   and a quiet check is not evidence that the estimate is right.
+- **Not external validity.** The evidence here is from the rigs, sessions and
+  simulated-loss studies described in the artifacts. No independent-host live study
+  exists in this repository, and no external-validity readiness is claimed.
 - **Not the wheel on PyPI.** `pip install lacuna-mse` gives code older than this tree
   under the same version number; `docs/RELEASE.md` lists the difference (D151).
 - `lacuna --help` ends with the first two of these.
@@ -365,16 +371,15 @@ each source it read.
   [`caiotheodoro/lacuna-capture-histories`](https://huggingface.co/datasets/caiotheodoro/lacuna-capture-histories),
   built by `scripts/build_dataset.py`. It withholds the episode transcripts.
 - The paper is deposited on Zenodo under `CC BY 4.0`. The latest deposited version is
-  `paper-v2.1`, [10.5281/zenodo.24484013](https://doi.org/10.5281/zenodo.24484013)
-  (D110, D116, D117); earlier versions are separate records under the all-versions DOI
+  `paper-v2.2`, [10.5281/zenodo.24693360](https://doi.org/10.5281/zenodo.24693360),
+  under the all-versions DOI
   [10.5281/zenodo.24453637](https://doi.org/10.5281/zenodo.24453637). The text in this
   tree is `paper-v2.3-draft` (D118 to D134). It is not deposited and no DOI names it:
   `CITATION.cff` and `.zenodo.json` describe it as prepared for a deposit and give the
-  all-versions DOI, which resolves to `paper-v2.1` until that deposit is made. The tag
-  `paper-v2.2` is on the public repository (D124 corrects D121, which says it was not
-  pushed). It marks an earlier text, which is not deposited either, and it is not
-  moved: the paper's source changed after it (D128, D129), so this tree carries a
-  draft label and no tag (D134). `scripts/paper_versions.py` writes the sources each
+  all-versions DOI. The tag `paper-v2.2` is on the public repository (D124 corrects
+  D121, which says it was not pushed). It marks the earlier text deposited as
+  `paper-v2.2`, and it is not moved: the paper's source changed after it (D128, D129),
+  so this tree carries a draft label and no tag (D134). `scripts/paper_versions.py` writes the sources each
   paper tag names into `artifacts/paper_versions.json`, and
   `tests/test_paper_versions.py` fails when a tree is labelled with the name of a tag
   whose sources it does not have.
@@ -402,10 +407,10 @@ Each row was read from a public registry by `scripts/check_availability.py` into
 
 | What | Where | State at the lookup |
 |---|---|---|
-| Paper, `paper-v2.1` | Zenodo, [10.5281/zenodo.24484013](https://doi.org/10.5281/zenodo.24484013) | deposited; the latest version under the all-versions DOI |
-| Paper, `paper-v2.2` | tag `paper-v2.2` | on the public repository; not deposited; no DOI; an earlier text than this tree's |
+| Paper, `paper-v2.1` | Zenodo, [10.5281/zenodo.24484013](https://doi.org/10.5281/zenodo.24484013) | deposited; superseded under the all-versions DOI |
+| Paper, `paper-v2.2` | tag `paper-v2.2`; Zenodo, [10.5281/zenodo.24693360](https://doi.org/10.5281/zenodo.24693360) | on the public repository and deposited; the latest version under the all-versions DOI; an earlier text than this tree's |
 | Paper, `paper-v2.3-draft` (this tree) | `paper/lacuna-v1.tex`; no tag | not deposited; no DOI; the PDF is built by `make paper` and is not committed |
-| Paper on arXiv | | no identifier is recorded in this tree, and a search of arXiv by the title returned no record |
+| Paper on arXiv | [arXiv:2611.41784](https://arxiv.org/abs/2611.41784) | a title search returned record `2611.41784v1` at the lookup |
 | Package `lacuna-mse` | [PyPI](https://pypi.org/project/lacuna-mse/) | one release, the same version number as `pyproject.toml` but older code than this tree; not a current release of this tree |
 | Dataset | [Hugging Face](https://huggingface.co/datasets/caiotheodoro/lacuna-capture-histories) | public, not gated, tagged `v1.0.0`; last changed before D118, so what D118 to D124 added is in this repository only |
 | Registrations | tags `prereg-bypass`, `prereg-study4`, `prereg-study5` | on the public repository |

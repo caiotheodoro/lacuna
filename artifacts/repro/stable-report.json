@@ -1,0 +1,219 @@
+{
+  "cases": {
+    "boundary": {
+      "checks": {
+        "hidden_count_status_exact": true,
+        "integer_hi_exact": true,
+        "integer_lo_exact": true,
+        "numeric_gate_ok": true,
+        "pairs_exact": true,
+        "point_within_tolerance": true
+      },
+      "expected": {
+        "hidden_count_status": "finite",
+        "integer_hi": 862,
+        "integer_lo": 789,
+        "pairs": [
+          [
+            0,
+            1
+          ]
+        ],
+        "point_reference": 823.5017301038049
+      },
+      "observed": {
+        "hi": 862.0,
+        "hidden_count_status": "finite",
+        "lo": 789.0,
+        "pairs": [
+          [
+            0,
+            1
+          ]
+        ],
+        "point": 823.5017301038049
+      },
+      "ok": true
+    },
+    "interior": {
+      "checks": {
+        "hidden_count_status_exact": true,
+        "integer_hi_exact": true,
+        "integer_lo_exact": true,
+        "numeric_gate_ok": true,
+        "pairs_exact": true,
+        "point_within_tolerance": true
+      },
+      "expected": {
+        "hidden_count_status": "finite",
+        "integer_hi": 490,
+        "integer_lo": 374,
+        "pairs": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "point_reference": 418.9090909090915
+      },
+      "observed": {
+        "hi": 490.0,
+        "hidden_count_status": "finite",
+        "lo": 374.0,
+        "pairs": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "point": 418.9090909090915
+      },
+      "ok": true
+    }
+  },
+  "elapsed_machine_seconds": 0.14344862301368266,
+  "legacy_scope": "repro-headline remains the legacy informational reproduction of frozen registered analyses; this artifact says nothing about bitwise portability",
+  "numeric_gate": {
+    "checks": {
+      "boundary_cells_exact": true,
+      "hidden_count_finite_exact": true,
+      "hidden_count_zero_exact": true,
+      "interior_fit_converges": true,
+      "reduced_face_exact": true,
+      "reference_estimate_within_tolerance": true,
+      "stratified_density_finite": true
+    },
+    "ok": true,
+    "reference_estimate": {
+      "expected": {
+        "hi": 862.0,
+        "lo": 789.0,
+        "point": 823.5017,
+        "tolerance": 0.0001
+      },
+      "observed": {
+        "hi": 862.0,
+        "lo": 789.0,
+        "point": 823.5017301038049
+      },
+      "table": [
+        0,
+        0,
+        0,
+        130,
+        279,
+        0,
+        0,
+        289
+      ]
+    },
+    "toolchain": {
+      "machine": "x86_64",
+      "numpy": "2.4.6",
+      "numpy_build": {
+        "available": true,
+        "blas": {
+          "detection method": "pkgconfig",
+          "found": true,
+          "include directory": "/opt/_internal/cpython-3.11.14/lib/python3.11/site-packages/scipy_openblas64/include",
+          "lib directory": "/opt/_internal/cpython-3.11.14/lib/python3.11/site-packages/scipy_openblas64/lib",
+          "name": "scipy-openblas",
+          "openblas configuration": "OpenBLAS 0.3.31.188.0  USE64BITINT DYNAMIC_ARCH NO_AFFINITY Haswell MAX_THREADS=64",
+          "pc file directory": "/project/.openblas",
+          "version": "0.3.31.188.0"
+        },
+        "lapack": {
+          "detection method": "pkgconfig",
+          "found": true,
+          "include directory": "/opt/_internal/cpython-3.11.14/lib/python3.11/site-packages/scipy_openblas64/include",
+          "lib directory": "/opt/_internal/cpython-3.11.14/lib/python3.11/site-packages/scipy_openblas64/lib",
+          "name": "scipy-openblas",
+          "openblas configuration": "OpenBLAS 0.3.31.188.0  USE64BITINT DYNAMIC_ARCH NO_AFFINITY Haswell MAX_THREADS=64",
+          "pc file directory": "/project/.openblas",
+          "version": "0.3.31.188.0"
+        },
+        "simd": {
+          "baseline": [
+            "X86_V2"
+          ],
+          "found": [
+            "X86_V3"
+          ],
+          "not found": [
+            "X86_V4",
+            "AVX512_ICL",
+            "AVX512_SPR"
+          ]
+        }
+      },
+      "openblas_coretype": null,
+      "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+      "portability_scope": "structural boundary decisions are exact; floating-point fits and interval endpoints are not claimed bitwise-portable across Python, numpy, BLAS or CPU",
+      "python": "3.11.18",
+      "python_implementation": "CPython"
+    }
+  },
+  "ok": true,
+  "openblas_dispatch_probe": "scripts/openblas_dispatch.py verifies OPENBLAS_CORETYPE when a CI leg sets it; the environment value alone is not proof of kernel dispatch",
+  "reference_provenance": "integer endpoints, boundary status and selected interaction pairs are the supported-path structural contract; the floating point references were generated by the first implementation execution of this supported path under the bundled Linux x86-64 numpy/scipy toolchain and are compatibility snapshots, not mathematical truth or independent reproduction",
+  "schema": "lacuna.repro-stable/v1",
+  "supported_path": "lacuna.public.estimate_table(estimator='ll_bic_extended')",
+  "tolerance": {
+    "absolute": 1e-09,
+    "relative": 1e-09
+  },
+  "tolerance_meaning": "integer endpoints and categorical structure are exact; the non-integral point passes if absolute error <= max(absolute, relative * abs(reference)). The floating comparison does not apply to interval endpoints because those are checked as integers",
+  "toolchain": {
+    "machine": "x86_64",
+    "numpy": "2.4.6",
+    "numpy_build": {
+      "available": true,
+      "blas": {
+        "detection method": "pkgconfig",
+        "found": true,
+        "include directory": "/opt/_internal/cpython-3.11.14/lib/python3.11/site-packages/scipy_openblas64/include",
+        "lib directory": "/opt/_internal/cpython-3.11.14/lib/python3.11/site-packages/scipy_openblas64/lib",
+        "name": "scipy-openblas",
+        "openblas configuration": "OpenBLAS 0.3.31.188.0  USE64BITINT DYNAMIC_ARCH NO_AFFINITY Haswell MAX_THREADS=64",
+        "pc file directory": "/project/.openblas",
+        "version": "0.3.31.188.0"
+      },
+      "lapack": {
+        "detection method": "pkgconfig",
+        "found": true,
+        "include directory": "/opt/_internal/cpython-3.11.14/lib/python3.11/site-packages/scipy_openblas64/include",
+        "lib directory": "/opt/_internal/cpython-3.11.14/lib/python3.11/site-packages/scipy_openblas64/lib",
+        "name": "scipy-openblas",
+        "openblas configuration": "OpenBLAS 0.3.31.188.0  USE64BITINT DYNAMIC_ARCH NO_AFFINITY Haswell MAX_THREADS=64",
+        "pc file directory": "/project/.openblas",
+        "version": "0.3.31.188.0"
+      },
+      "simd": {
+        "baseline": [
+          "X86_V2"
+        ],
+        "found": [
+          "X86_V3"
+        ],
+        "not found": [
+          "X86_V4",
+          "AVX512_ICL",
+          "AVX512_SPR"
+        ]
+      }
+    },
+    "openblas_coretype": null,
+    "platform": "Linux-6.8.0-1060-aws-x86_64-with-glibc2.35",
+    "portability_scope": "structural boundary decisions are exact; floating-point fits and interval endpoints are not claimed bitwise-portable across Python, numpy, BLAS or CPU",
+    "python": "3.11.18",
+    "python_implementation": "CPython"
+  }
+}

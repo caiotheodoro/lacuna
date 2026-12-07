@@ -7,7 +7,7 @@ export COPYFILE_DISABLE := 1
 # What privacy-gate greps for. scripts/hygiene.py holds the same shapes, and
 # tests/test_hygiene.py holds both to one planted corpus.
 KEY_SHAPES := (sk-[A-Za-z0-9]{20,}|sk-(ant|proj|or-v1|svcacct|admin)-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{20,}|A[KS]IA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abposr]-[A-Za-z0-9-]{10,}|gsk_[A-Za-z0-9]{40,}|xai-[A-Za-z0-9]{40,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)
-.PHONY: help install lint test sim sim-smoke privacy-gate hygiene validate repro-headline repro-fresh card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check floor floor-check paper-versions outage-floor outage-floor-check study6s-report study6s-report-check study6s-verify study7s-verify study7s-report study7s-report-check pypi-diff pypi-diff-check
+.PHONY: help install lint test sim sim-smoke privacy-gate hygiene validate validate-fast repro-stable archive-schema-test archive-verify-study5 archive-verify-study6s archive-verify-study7s repro-headline repro-fresh card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check floor floor-check paper-versions outage-floor outage-floor-check study6s-report study6s-report-check study6s-verify study7s-verify study7s-report study7s-report-check pypi-diff pypi-diff-check
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -82,7 +82,7 @@ card: ## Rewrite MEASUREMENT_CARD.json from the artifacts on disk.
 paper: ## Regenerate the tables and figures from artifacts, build paper/lacuna-v1.pdf, the one paper (tectonic), and record the build in paper/lacuna-v1.build.json. Drafts in paper/archive are not built.
 	uv run python scripts/paper_tables.py
 	uv run --group paper python scripts/paper_figures.py
-	cd paper && export SOURCE_DATE_EPOCH="$${SOURCE_DATE_EPOCH:-$$(git log -1 --format=%ct -- lacuna-v1.tex refs.bib tables figures 2>/dev/null || echo 0)}" \
+	cd paper && export SOURCE_DATE_EPOCH="$$(cat SOURCE_DATE_EPOCH)" \
 	  && tectonic -X compile --keep-logs lacuna-v1.tex \
 	  && uv run python build_manifest.py
 
@@ -119,6 +119,35 @@ release-manifest-check: ## Rebuild the commit artifacts/release/manifest.json na
 paper-versions: ## Rewrite artifacts/paper_versions.json from the paper-v* tags (needs git and the tags), then fail if the tree's label names a tag with other sources. Moves no tag. Not part of validate.
 	uv run python scripts/paper_versions.py
 	uv run python scripts/paper_versions.py --check
+
+validate-fast: ## First-line offline gate: lint, focused tests, privacy, the offline PyPI diff and stable supported-path reproduction. Linux wall-clock stage budgets.
+	timeout 60 $(MAKE) lint
+	timeout 210 env PYTHONWARNINGS='error::RuntimeWarning' uv run pytest -q \
+		tests/test_public_api.py tests/test_numerics.py tests/test_existence.py \
+		tests/test_availability.py tests/test_published_claims.py tests/test_hygiene.py \
+		tests/test_dist.py tests/test_cli.py tests/test_lock_diff.py tests/test_pypi_diff.py \
+		tests/test_raw_archive_verify.py
+	timeout 15 $(MAKE) privacy-gate
+	timeout 15 $(MAKE) pypi-diff-check
+	tmp="$$(mktemp)"; timeout 90 uv run python scripts/repro_public_path.py --out "$$tmp"; rc=$$?; rm -f "$$tmp"; exit $$rc
+
+repro-stable: ## Stable supported-path numerical gate. Writes nothing unless scripts/repro_public_path.py is given a scratch --out; not the frozen registered estimator reproduction.
+	uv run python scripts/repro_public_path.py
+
+archive-schema-test: ## Synthetic raw-archive verifier tests. Does not claim study archives are present or externally verified.
+	uv run pytest -q tests/test_raw_archive_verify.py
+
+archive-verify-study5: ## BLOCKED unless artifacts/archives/study5-clean.tar.gz is supplied; verifies structure and any raw witness layout present.
+	@test -f artifacts/archives/study5-clean.tar.gz || { echo "archive-verify-study5: BLOCKED: cleaned archive not present"; exit 2; }
+	uv run python scripts/raw_archive_verify.py artifacts/archives/study5-clean.tar.gz --report artifacts/archives/study5-verify-report.json
+
+archive-verify-study6s: ## BLOCKED unless artifacts/archives/study6s-clean.tar.gz is supplied; verifies structure and exact reconstructed counts/tables.
+	@test -f artifacts/archives/study6s-clean.tar.gz || { echo "archive-verify-study6s: BLOCKED: cleaned archive not present"; exit 2; }
+	uv run python scripts/raw_archive_verify.py artifacts/archives/study6s-clean.tar.gz --records artifacts/study6s/records.json --report artifacts/archives/study6s-verify-report.json
+
+archive-verify-study7s: ## BLOCKED unless artifacts/archives/study7s-clean.tar.gz is supplied; verifies structure and exact reconstructed counts/tables.
+	@test -f artifacts/archives/study7s-clean.tar.gz || { echo "archive-verify-study7s: BLOCKED: cleaned archive not present"; exit 2; }
+	uv run python scripts/raw_archive_verify.py artifacts/archives/study7s-clean.tar.gz --records artifacts/study7s/records.json --report artifacts/archives/study7s-verify-report.json
 
 validate: ## Exit condition.
 	$(MAKE) lint

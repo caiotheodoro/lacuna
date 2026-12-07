@@ -528,6 +528,10 @@ NOT_SHIPPED = {
         "the measured difference between the PyPI wheel and this tree under one version "
         "number (D151): a record about the release, not a result; in the code repository"
     ),
+    "repro/stable-report.json": (
+        "a first-machine supported-path numerical reproduction snapshot (D163): operational "
+        "provenance with volatile machine facts, not a scientific result; in the code repository"
+    ),
     "sim_ll_bic_extended.json": (
         "simulated coverage of the opt-in estimator `ll_bic_extended` on the tables of "
         "`sim_coverage.json`, post hoc (D147), written after the dataset revision; in the "

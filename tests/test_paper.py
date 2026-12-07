@@ -2513,6 +2513,7 @@ def test_the_manifest_check_fires_on_a_changed_source(tmp_path):
         (tmp_path / rel).parent.mkdir(exist_ok=True)
         (tmp_path / rel).write_text(f"\\input{{tables/a}} \\includegraphics{{figures/f}} {rel}")
     (tmp_path / "lacuna-v1.pdf").write_bytes(b"%PDF built")
+    (tmp_path / "SOURCE_DATE_EPOCH").write_text("0\n")
     tool.write(tmp_path, epoch=0)
     assert tool.problems(tmp_path) == []
     (tmp_path / "tables" / "a.tex").write_text("0.950")
@@ -2520,6 +2521,9 @@ def test_the_manifest_check_fires_on_a_changed_source(tmp_path):
     tool.write(tmp_path, epoch=0)
     (tmp_path / "lacuna-v1.pdf").write_bytes(b"%PDF another")
     assert any("lacuna-v1.pdf" in why for why in tool.problems(tmp_path))
+    tool.write(tmp_path, epoch=0)
+    (tmp_path / "SOURCE_DATE_EPOCH").write_text("1\n")
+    assert any("SOURCE_DATE_EPOCH" in why for why in tool.problems(tmp_path))
 
 
 def _built_text() -> str:

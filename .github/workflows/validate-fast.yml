@@ -1,0 +1,51 @@
+name: validate-fast
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+          enable-cache: true
+      - name: Install
+        run: make install
+      - name: Fast offline validation
+        run: timeout 300 make validate-fast
+
+  repro-stable:
+    name: repro-stable ${{ matrix.kernel }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        kernel: [runner, Haswell]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+          enable-cache: true
+      - name: Install
+        run: make install
+      - name: Verify requested OpenBLAS dispatch
+        if: matrix.kernel != 'runner'
+        env:
+          OPENBLAS_CORETYPE: ${{ matrix.kernel }}
+        run: uv run python scripts/openblas_dispatch.py
+      - name: Stable supported-path reproduction
+        run: |
+          if [ "${{ matrix.kernel }}" != "runner" ]; then
+            export OPENBLAS_CORETYPE="${{ matrix.kernel }}"
+          fi
+          timeout 600 make repro-stable

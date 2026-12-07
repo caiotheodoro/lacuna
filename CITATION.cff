@@ -1,15 +1,16 @@
 # The fields below describe paper-v2.3-draft, the text in this tree (paper/lacuna-v1.tex).
 # It is the text tagged paper-v2.2 with later changes (docs/DECISIONS.md D134); it has no
-# tag of its own, and neither it nor paper-v2.2 is deposited on Zenodo (D118, D120, D121).
+# tag of its own, and it is not deposited on Zenodo. `paper-v2.2` is deposited
+# (10.5281/zenodo.24693360).
 # `doi` is therefore the all-versions DOI, which resolves to the latest deposited
-# version: paper-v2.1, 10.5281/zenodo.24484013 (D117). When this text is deposited, as
+# version: paper-v2.2, 10.5281/zenodo.24693360. When this text is deposited, as
 # paper-v2.3, its own version DOI is added under `identifiers` by a dated DECISIONS entry.
 # Each DOI here was resolved against DataCite by scripts/check_availability.py into
 # artifacts/availability.json (D124); tests/test_availability.py holds this file to it.
 # `type: software` is the nearest value CFF 1.2.0 allows (software or dataset); the
 # record is the paper, so the licence is the paper's, CC BY 4.0. The code is Apache-2.0.
 cff-version: 1.2.0
-message: "If you use this work, please cite the paper. The version described here, paper-v2.3-draft, is a draft that is not yet deposited and has no tag; the DOI is the all-versions DOI, and the latest deposited version is paper-v2.1 (10.5281/zenodo.24484013)."
+message: "If you use this work, please cite the paper. The version described here, paper-v2.3-draft, is a draft that is not yet deposited and has no tag; the DOI is the all-versions DOI, and the latest deposited version is paper-v2.2 (10.5281/zenodo.24693360)."
 title: "Estimating the agent actions that no log recorded: six conditions for capture-recapture over incomplete logs"
 type: software
 authors:
@@ -18,15 +19,15 @@ authors:
     affiliation: "Avenza Labs"
     orcid: "https://orcid.org/0009-0005-7343-981X"
 version: paper-v2.3-draft
-date-released: 2026-11-30
+date-released: 2026-12-07
 doi: 10.5281/zenodo.24453637
 identifiers:
   - type: doi
     value: 10.5281/zenodo.24453637
     description: "All versions of the paper on Zenodo; resolves to the latest deposited version."
   - type: doi
-    value: 10.5281/zenodo.24484013
-    description: "paper-v2.1, the latest deposited version. Neither paper-v2.2 nor paper-v2.3-draft is deposited."
+    value: 10.5281/zenodo.24693360
+    description: "paper-v2.2, the latest deposited version. paper-v2.3-draft is not deposited."
 license: CC-BY-4.0
 repository-code: "https://github.com/caiotheodoro/lacuna"
 url: "https://doi.org/10.5281/zenodo.24453637"
@@ -38,5 +39,6 @@ keywords:
   - pre-registration
 abstract: >-
   Capture-recapture over several incomplete agent logs, to count the actions
-  that no log recorded, and six conditions under which the count can be relied
-  on. Five pre-registered studies; the code is Apache-2.0, the paper CC BY 4.0.
+  that no log recorded. The pre-registered studies are a boundary and failure
+  map, not a reliability clearance or external-validity evidence. The code is
+  Apache-2.0, the paper CC BY 4.0.

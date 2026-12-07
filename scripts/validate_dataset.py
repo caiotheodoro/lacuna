@@ -310,6 +310,7 @@ NOT_SHIPPED = {
     "study7s/design-6s.json",
     "study7s/runs-archive.json",
     "release/pypi-diff.json",
+    "repro/stable-report.json",
     "sim_ll_bic_extended.json",
     *STUDY4_RESULTS,
     *STUDY5_NOT_SHIPPED,

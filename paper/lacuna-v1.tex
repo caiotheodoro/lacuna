@@ -33,7 +33,7 @@
 \title{Estimating the agent actions that no log recorded:\\six conditions for capture-recapture over incomplete logs}
 \author{Caio Theodoro\\\small Avenza Labs (\texttt{avenza.cloud})\\
 \small ORCID \href{https://orcid.org/0009-0005-7343-981X}{0009-0005-7343-981X}}
-\date{First version 16 November 2026; this version 30 November 2026 (\texttt{paper-v2.3-draft})}
+\date{First version 16 November 2026; this version 7 December 2026 (\texttt{paper-v2.3-draft})}
 
 \begin{document}
 \maketitle
@@ -42,7 +42,8 @@
 An audit of an AI agent starts from its log, and tamper evidence shows that a log was
 not altered, not that it is complete. Where no trusted counter numbers every action, the
 actions missing from every log can still be counted, by capture-recapture over several
-incomplete logs. Five pre-registered studies establish when that count can be relied on.
+incomplete logs. Five pre-registered studies map where that count held in the tested
+rigs and where it failed; they do not establish external reliability.
 In a live rig with two uncoordinated originators, whose telemetry relays are killed and
 restarted and where no loss is simulated, one estimator named in advance held the true
 count inside its 95\% interval in 269 of the 277 runs of the primary condition (Wilson
@@ -86,7 +87,7 @@ several incomplete registers estimates what all of them
 missed~\citep{fienberg1972,bird2018mse}. No work we know of applies this to count the
 actions missing from an agent's logs (\S\ref{sec:related}). The method is known to fail
 when the registers depend on one another in ways its model leaves out, so the question
-is under which conditions the count can be relied on, and what a failure looks like.
+is where the count held in these tests, where it fails, and what a failure looks like.
 
 The answer has two parts. The count can be recovered. On a rig whose telemetry loses
 records by itself, the interval of an estimator named in advance held the true count in
@@ -903,7 +904,8 @@ correction.
 \label{sec:conclusion}
 
 The actions that no log of an agent recorded can be counted from several incomplete
-logs, and five pre-registered studies say when. In the one live case tested, a rig
+logs, and five pre-registered studies map one positive case and several failures. In
+the one live case tested, a rig
 whose telemetry loses records by itself, \texttt{ll\_sa\_hom} covered 269 of the 277
 \texttt{s1} runs left (the criterion as registered is met). 23 of the 300 planned runs
 were set aside on integrity; with those counted as not covered it is 269 of 300, whose
