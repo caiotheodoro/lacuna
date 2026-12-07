@@ -15,7 +15,7 @@ RECORD = ROOT / "tests" / "fixtures" / "repro" / "optional_targetgate_2781158.js
 
 
 def load() -> dict:
-    return json.loads(RECORD.read_text())
+    return otg.load_record()
 
 
 def test_the_committed_record_passes_its_own_check():
@@ -64,7 +64,7 @@ def test_refusals_and_non_attempts_are_explicit_and_none_is_invented_as_output()
 def test_the_boundary_and_privacy_shape_are_not_hidden():
     record = load()
     assert all(value is False for value in record["boundary"].values())
-    text = RECORD.read_text()
+    text = json.dumps(load(), sort_keys=True)
     assert "/home/" not in text
     assert "ghp_" not in text and "hf_" not in text
     assert record["summary"]["executed_surface_logs"] == len(record["surfaces"])

@@ -22,6 +22,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import evidence_growth_policy as egp
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "tests" / "fixtures" / "repro" / "optional_targetgate_2781158.json"
 RIG_RECORD = ROOT / "tests" / "fixtures" / "repro" / "rig_smoke_2781158.json"
@@ -202,6 +204,22 @@ NOT_ATTEMPTED = (
         ),
     },
 )
+
+
+def payload_bytes(record: dict) -> bytes:
+    return (json.dumps(record, indent=1, sort_keys=True) + "\n").encode()
+
+
+def write_record(record: dict) -> None:
+    raw = payload_bytes(record)
+    OUT.write_text(egp.dumps_compressed_exact(raw, egp.JSON_BYTES_SCHEMA, str(OUT)))
+
+
+def load_record(path: Path = OUT) -> dict:
+    text = path.read_text()
+    if egp.top_level_compressed_envelope(text) is not None:
+        return json.loads(egp.decode_compressed(text, str(path)))
+    return json.loads(text)
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -436,12 +454,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--logs", type=Path, default=ROOT / ".git" / "w22-lane-logs")
     args = ap.parse_args(argv)
     if args.write:
-        OUT.write_text(json.dumps(build(args.logs), indent=1, sort_keys=True) + "\n")
+        write_record(build(args.logs))
         print(f"wrote {OUT}")
         return 0
     if args.check:
         try:
-            record = json.loads(OUT.read_text())
+            record = load_record()
         except (OSError, ValueError) as exc:
             print(f"optional-targetgate: no readable record: {exc}", file=sys.stderr)
             return 1
