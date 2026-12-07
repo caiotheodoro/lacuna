@@ -1737,7 +1737,9 @@ class Tree:
             parts = [data]
             if any(schema.encode() in data for schema in egp.COMPRESSED_SCHEMAS):
                 try:
-                    parts.append(egp.decode_compressed(data.decode("utf-8"), f))
+                    text = data.decode("utf-8")
+                    if egp.top_level_compressed_envelope(text) is not None:
+                        parts.append(egp.decode_compressed(text, f))
                 except (UnicodeDecodeError, egp.PolicyError):
                     pass
             for part in parts:
@@ -1819,7 +1821,7 @@ def read_json(path: Path) -> object:
     """JSON at `path`, exact payload first when it is a compressed envelope."""
     text = path.read_text()
     value = json.loads(text)
-    if isinstance(value, dict) and value.get("schema") in egp.COMPRESSED_SCHEMAS:
+    if egp.is_compressed_envelope_object(value):
         return egp.load_compressed_json(text, str(path))
     return value
 

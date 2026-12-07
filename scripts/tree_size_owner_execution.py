@@ -267,12 +267,16 @@ def compression_scan(root: Path = ROOT) -> dict:
         schema = COMPRESSION_SCHEMAS.get(Path(rel).suffix)
         if not schema or not egp.evidence_path(rel):
             continue
-        data = (root / rel).read_bytes()
-        if any(x.encode() in data for x in egp.COMPRESSED_SCHEMAS):
-            already += 1
-            continue
         if rel in fz or rel.startswith(COMPRESSION_NEVER):
             excluded += 1
+            continue
+        data = (root / rel).read_bytes()
+        try:
+            compressed_rows = egp.compressed_envelopes_in_text(data.decode("utf-8"))
+        except UnicodeDecodeError:
+            compressed_rows = []
+        if compressed_rows:
+            already += 1
             continue
         considered += 1
         try:

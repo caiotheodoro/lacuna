@@ -75,8 +75,22 @@ EXCLUDED = {LOG: "immutable input", OUT: "self-report"}
 ENCODED_SCHEMAS: tuple[str, ...] = tuple(sorted(egp.COMPRESSED_SCHEMAS))
 
 
+def compressed_envelope_rows(text: str) -> list[dict]:
+    """Compressed-looking parsed objects in a whole-file JSON/JSONL document."""
+    if not text.lstrip().startswith(("{", "[")):
+        return []
+    return egp.compressed_envelopes_in_text(text)
+
+
+def top_level_envelope(text: str) -> bool:
+    return egp.top_level_compressed_envelope(text) is not None
+
+
 def encoded_envelope(text: str) -> bool:
-    return text.lstrip().startswith("{") and any(x in text for x in ENCODED_SCHEMAS)
+    """Conservative repair stop: structure, or even a raw schema marker in partial text."""
+    return bool(compressed_envelope_rows(text)) or (
+        text.lstrip().startswith("{") and any(x in text for x in ENCODED_SCHEMAS)
+    )
 
 
 def finals(root=ROOT):
@@ -176,8 +190,18 @@ def scan(root=ROOT):
             text = (root / rel).read_text()
         except (OSError, UnicodeDecodeError):
             continue
-        if encoded_envelope(text):
+        envelope_rows = compressed_envelope_rows(text)
+        if envelope_rows:
             encoded += 1
+            if not top_level_envelope(text):
+                where = ", ".join(
+                    f"document {x['document']} at {x['location']}" for x in envelope_rows[:3]
+                )
+                encoded_errors.append(
+                    f"{rel}: compressed envelope is nested or repeated ({where}); "
+                    "payload references cannot be scanned as one top-level record"
+                )
+                continue
             payload_rows, encoded_errors_found = scan_encoded_text(rel, text, final)
             rows += payload_rows
             encoded_errors += encoded_errors_found

@@ -194,8 +194,20 @@ def artifact_findings(rel: str, data: bytes) -> list[str]:
         found.append(f"{rel}: has a carriage return (CRLF line ends differ by machine)")
     if not text.endswith("\n"):
         found.append(f"{rel}: does not end with a newline")
-    if not rel.endswith(".jsonl") and any(x in text for x in egp.COMPRESSED_SCHEMAS):
-        found += egp.compressed_findings(text, rel)
+    envelopes = egp.compressed_envelopes_in_text(text)
+    if envelopes:
+        if (
+            len(envelopes) == 1
+            and envelopes[0]["document"] == 1
+            and envelopes[0]["location"] == "$"
+        ):
+            found += egp.compressed_findings(text, rel)
+        else:
+            where = ", ".join(f"document {x['document']} at {x['location']}" for x in envelopes[:3])
+            found.append(
+                f"{rel}: compressed envelope is nested or repeated ({where}); "
+                "only one top-level envelope is admissible"
+            )
     docs = text.splitlines() if rel.endswith(".jsonl") else [text]
     dup = nonfinite = False
     for n, doc in enumerate(docs, 1):
@@ -381,6 +393,87 @@ def visible_tree_bytes(root: Path) -> int:
     return total
 
 
+# Nested compressed payloads are never admissible evidence, but the privacy scan still
+# decodes hash-valid ones far enough to say they are not hiding a key. The byte ceiling is
+# a second decompression-bomb ceiling across layers; the depth ceiling makes the audit finite.
+COMPRESSED_PRIVACY_DEPTH = 4
+COMPRESSED_PRIVACY_BYTES = 16_000_000
+
+
+def compressed_privacy_findings(text: str, rel: str) -> list[str]:
+    """Key/home-path findings inside compressed payloads, without echoing values.
+
+    A valid top-level envelope is decoded once. A nested or noncanonical envelope is not
+    accepted as a representation, but its object is still decoded when its own hashes and
+    byte counts validate: silence here would make opacity a way around the privacy scan.
+    """
+    if not text.lstrip().startswith(("{", "[")):
+        return []
+    envelopes = egp.compressed_envelopes_in_text(text)
+    if not envelopes:
+        return []
+    found = []
+    queue = []
+    top_level = (
+        len(envelopes) == 1 and envelopes[0]["document"] == 1 and envelopes[0]["location"] == "$"
+    )
+    if top_level:
+        try:
+            payload = egp.decode_compressed(text, rel)
+        except egp.PolicyError:
+            try:
+                payload = egp.decode_compressed_object(
+                    envelopes[0]["object"], rel + " compressed object"
+                )
+            except egp.PolicyError:
+                return [f"{rel}: compressed envelope cannot be decoded for the privacy scan"]
+        queue.append((payload, rel + " compressed payload", 0))
+    else:
+        for row in envelopes:
+            label = f"{rel} compressed envelope document {row['document']} at {row['location']}"
+            try:
+                payload = egp.decode_compressed_object(row["object"], label)
+            except egp.PolicyError:
+                found.append(f"{label}: cannot be decoded for the privacy scan")
+            else:
+                queue.append((payload, label + " payload", 0))
+    total = 0
+    seen = set()
+    while queue:
+        payload, label, depth = queue.pop(0)
+        digest = hashlib.sha256(payload).hexdigest()
+        if digest in seen:
+            continue
+        seen.add(digest)
+        if total + len(payload) > COMPRESSED_PRIVACY_BYTES:
+            found.append(
+                f"{label}: compressed payload privacy audit crosses the "
+                f"{COMPRESSED_PRIVACY_BYTES}-byte ceiling; opacity is not cleared"
+            )
+            break
+        total += len(payload)
+        found += key_findings(payload.decode("utf-8", errors="replace"), label)
+        nested = egp.nested_compressed_envelopes(payload)
+        if nested and depth >= COMPRESSED_PRIVACY_DEPTH:
+            found.append(
+                f"{label}: compressed payload nesting exceeds depth "
+                f"{COMPRESSED_PRIVACY_DEPTH}; opacity is not cleared"
+            )
+            continue
+        for row in nested:
+            nested_label = (
+                f"{label} nested compressed envelope document {row['document']} "
+                f"at {row['location']}"
+            )
+            try:
+                nested_payload = egp.decode_compressed_object(row["object"], nested_label)
+            except egp.PolicyError:
+                found.append(f"{nested_label}: cannot be decoded for the privacy scan")
+            else:
+                queue.append((nested_payload, nested_label + " payload", depth + 1))
+    return found
+
+
 def scan_keys_and_sidecars(root: Path, files: list[str]) -> list[str]:
     found = []
     for rel in files:
@@ -390,16 +483,9 @@ def scan_keys_and_sidecars(root: Path, files: list[str]) -> list[str]:
             continue
         data = path.read_bytes()
         found += sidecar_findings(rel, data[:4])
-        found += key_findings(data.decode("utf-8", errors="replace"), rel)
-        if any(x.encode() in data for x in egp.COMPRESSED_SCHEMAS):
-            try:
-                payload = egp.decode_compressed(data.decode("utf-8", errors="replace"), rel)
-            except (egp.PolicyError, UnicodeDecodeError):
-                pass  # artifact form reports the bad envelope; no partial payload is trusted
-            else:
-                found += key_findings(
-                    payload.decode("utf-8", errors="replace"), rel + " compressed payload"
-                )
+        text = data.decode("utf-8", errors="replace")
+        found += key_findings(text, rel)
+        found += compressed_privacy_findings(text, rel)
     return found
 
 

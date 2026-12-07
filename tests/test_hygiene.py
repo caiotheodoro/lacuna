@@ -224,6 +224,76 @@ def test_a_compressed_payload_cannot_hide_a_key_from_the_hygiene_scan(repo):
     assert PLANTED["GitHub token"] not in "\n".join(found)
 
 
+def test_artifact_form_uses_structure_not_a_schema_substring():
+    packed = egp.dumps_compressed({"note": "x"})
+    hidden = packed.replace(
+        '"' + egp.COMPRESSED_SCHEMA + '"',
+        '"\\u006c' + egp.COMPRESSED_SCHEMA[1:] + '"',
+        1,
+    )
+    assert any(
+        "canonical encoding" in x for x in hygiene.artifact_findings("x.json", hidden.encode())
+    )
+    nested = egp.canonical({"wrapper": json.loads(packed)})
+    assert any(
+        "nested or repeated" in x for x in hygiene.artifact_findings("x.json", nested.encode())
+    )
+
+
+def test_a_unicode_escaped_envelope_cannot_hide_a_key_from_the_privacy_scan(repo):
+    schema = egp.COMPRESSED_SCHEMA
+    packed = egp.dumps_compressed({"note": PLANTED["GitHub token"]})
+    hidden = packed.replace('"' + schema + '"', '"\\u006c' + schema[1:] + '"', 1)
+    assert hidden != packed
+    (repo / "packed.json").write_text(hidden)
+    found = hygiene.scan_keys_and_sidecars(
+        repo, hygiene.git_files(repo, "-co", "--exclude-standard")
+    )
+    assert any("packed.json compressed payload" in x and "GitHub token" in x for x in found)
+    assert PLANTED["GitHub token"] not in "\n".join(found)
+
+
+def test_a_nested_compressed_payload_is_decoded_for_privacy_even_though_it_is_inadmissible(repo):
+    inner = json.loads(egp.dumps_compressed({"note": PLANTED["hf_ token"]}))
+    packed = egp.dumps_compressed({"nested": inner})
+    (repo / "packed.json").write_text(packed)
+    found = hygiene.scan_keys_and_sidecars(
+        repo, hygiene.git_files(repo, "-co", "--exclude-standard")
+    )
+    assert any("nested compressed envelope" in x and "hf_ token" in x for x in found)
+    assert PLANTED["hf_ token"] not in "\n".join(found)
+
+
+def test_an_undecodable_compressed_object_is_an_explicit_privacy_opacity_finding(repo):
+    broken = json.loads(egp.dumps_compressed({"note": "x"}))
+    broken["payload_bytes"] += 1
+    (repo / "packed.json").write_text(egp.canonical(broken))
+    found = hygiene.scan_keys_and_sidecars(
+        repo, hygiene.git_files(repo, "-co", "--exclude-standard")
+    )
+    assert any("cannot be decoded for the privacy scan" in x for x in found)
+
+
+def test_the_compressed_privacy_scan_fails_closed_at_its_byte_ceiling(repo, monkeypatch):
+    (repo / "packed.json").write_text(egp.dumps_compressed({"note": "x"}))
+    monkeypatch.setattr(hygiene, "COMPRESSED_PRIVACY_BYTES", 1)
+    found = hygiene.scan_keys_and_sidecars(
+        repo, hygiene.git_files(repo, "-co", "--exclude-standard")
+    )
+    assert any("byte ceiling" in x and "opacity is not cleared" in x for x in found)
+
+
+def test_compressed_privacy_scan_fails_closed_at_its_depth_ceiling(repo):
+    value = {"note": "x"}
+    for _ in range(hygiene.COMPRESSED_PRIVACY_DEPTH + 2):
+        value = {"nested": json.loads(egp.dumps_compressed(value))}
+    (repo / "packed.json").write_text(egp.dumps_compressed(value))
+    found = hygiene.scan_keys_and_sidecars(
+        repo, hygiene.git_files(repo, "-co", "--exclude-standard")
+    )
+    assert any("nesting exceeds depth" in x and "opacity is not cleared" in x for x in found)
+
+
 def test_the_command_scans_a_folder_that_is_not_a_checkout(tmp_path, capsys):
     assert hygiene.main(["--root", str(tmp_path)]) == 2  # nothing to scan is not a pass
     (tmp_path / "run").mkdir()

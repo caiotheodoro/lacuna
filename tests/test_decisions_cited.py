@@ -112,6 +112,23 @@ def test_compressed_payload_references_are_scanned_and_never_auto_repaired():
     assert dra.ENCODED_SCHEMAS == tuple(sorted(egp.COMPRESSED_SCHEMAS))
 
 
+def test_reference_audit_finds_unicode_escaped_and_nested_envelopes_structurally():
+    encoded = egp.dumps_compressed({"note": "red-holder " + "D" + "279"})
+    schema = egp.COMPRESSED_SCHEMA
+    hidden = encoded.replace('"' + schema + '"', '"\\u006c' + schema[1:] + '"', 1)
+    assert dra.top_level_envelope(hidden)
+    rows, errors = dra.scan_encoded_text("x.json", hidden, {"redholder": "D" + "283"})
+    assert rows == []
+    assert any("canonical encoding" in x for x in errors)
+
+    nested = egp.canonical({"wrapper": json.loads(encoded)})
+    assert not dra.top_level_envelope(nested)
+    rows = dra.compressed_envelope_rows(nested)
+    assert len(rows) == 1 and rows[0]["location"] == "$.wrapper"
+    citing = egp.canonical({"wrapper": json.loads(encoded), "note": "red-holder " + "D" + "279"})
+    assert dra.repair_text("x.json", citing, {"redholder": "D" + "283"}) == (citing, 0)
+
+
 def test_reference_repair_never_writes_immutable_paths():
     old, final = "D" + "279", {"redholder": "D" + "283"}
     text = "red-holder " + old + "\n"

@@ -328,7 +328,7 @@ def load_record_text(text: str, where: str) -> dict:
         head = json.loads(text)
     except ValueError:
         head = None
-    if isinstance(head, dict) and head.get("schema") in egp.COMPRESSED_SCHEMAS:
+    if egp.is_compressed_envelope_object(head):
         return egp.load_compressed_json(text, where)
     return json.loads(text)
 

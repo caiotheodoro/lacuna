@@ -45,6 +45,19 @@ COMPRESSED_SCHEMAS = {
 COMPRESSION = "lzma+base85"
 LEGACY_COMPRESSION = "zlib+base64"
 COMPRESSIONS = {COMPRESSION, LEGACY_COMPRESSION}
+# The two pre-lzma rehearsal envelopes decode exactly but do not re-encode to their
+# stored bytes. Those two legacy representations are pinned here; a round-trip mismatch
+# anywhere else, or a changed payload in one of these two, is an integrity finding.
+LEGACY_ROUND_TRIP_EXCEPTIONS = {
+    "tests/fixtures/repro/availability_owner_rehearsal.json": {
+        "compression": LEGACY_COMPRESSION,
+        "payload_sha256": ("d58fecbb1fe37ea01e4ee0bbb23aa868d448b82bd9d7559e26ebd779215e70c7"),
+    },
+    "tests/fixtures/repro/profile_one_share_rehearsal.json": {
+        "compression": LEGACY_COMPRESSION,
+        "payload_sha256": ("04d75b3632aeb8afa0d4a7b29958f32430b40d5ba385b44ee182261805ec3c3a"),
+    },
+}
 COMPRESSED_KEYS = {
     "schema",
     "compression",
@@ -352,14 +365,21 @@ def _inflate(packed: bytes, expected: int, compression: str) -> bytes:
     return out
 
 
-def decode_compressed(text: str, where: str = "compressed JSON") -> bytes:
-    """The exact uncompressed payload bytes, or PolicyError. No partial result is returned."""
-    obj = _object(text, where)
-    if obj.get("schema") not in COMPRESSED_SCHEMAS:
+def decode_compressed_object(obj: dict, where: str = "compressed JSON") -> bytes:
+    """The validated payload of one compressed-envelope object, or PolicyError.
+
+    Unlike `decode_compressed`, this does not ask whether the bytes that carried `obj`
+    were the canonical outer encoding. That separation matters for audit only: a
+    noncanonical or nested object is never accepted as evidence representation, but its
+    hash-valid payload is still decoded so opacity cannot hide a key-shaped string from
+    the privacy scanner.
+    """
+    if not is_compressed_envelope_object(obj):
         raise PolicyError(f"{where}: schema is not one of {sorted(COMPRESSED_SCHEMAS)}")
     if set(obj) != COMPRESSED_KEYS:
         raise PolicyError(f"{where}: keys are not exactly {sorted(COMPRESSED_KEYS)}")
-    if obj["compression"] not in COMPRESSIONS:
+    compression = obj["compression"]
+    if not isinstance(compression, str) or compression not in COMPRESSIONS:
         raise PolicyError(f"{where}: compression is not one of {sorted(COMPRESSIONS)}")
     if not isinstance(obj["payload_bytes"], int) or obj["payload_bytes"] < 0:
         raise PolicyError(f"{where}: payload_bytes is not a nonnegative integer")
@@ -407,6 +427,13 @@ def decode_compressed(text: str, where: str = "compressed JSON") -> bytes:
         )
         if expected_payload != raw:
             raise PolicyError(f"{where}: uncompressed payload is not canonical JSON")
+    return raw
+
+
+def decode_compressed(text: str, where: str = "compressed JSON") -> bytes:
+    """The exact uncompressed payload bytes, or PolicyError. No partial result is returned."""
+    obj = _object(text, where)
+    raw = decode_compressed_object(obj, where)
     if text != canonical(obj):
         raise PolicyError(f"{where}: envelope is not the canonical encoding")
     return raw
@@ -422,6 +449,90 @@ def compressed_findings(text: str, where: str) -> list[str]:
 
 def load_compressed_json(text: str, where: str = "compressed JSON") -> object:
     return json.loads(decode_compressed(text, where))
+
+
+def _path_key(key: str) -> str:
+    if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key):
+        return "." + key
+    return "[" + json.dumps(key, ensure_ascii=False) + "]"
+
+
+def is_compressed_envelope_object(obj: object) -> bool:
+    """Whether a parsed value structurally claims one of the compressed-envelope schemas."""
+    return (
+        isinstance(obj, dict)
+        and isinstance(obj.get("schema"), str)
+        and obj["schema"] in COMPRESSED_SCHEMAS
+    )
+
+
+def compressed_envelope_locations(obj: object) -> list[tuple[str, dict]]:
+    """Every parsed object that structurally claims a compressed-envelope schema.
+
+    The scan is deliberately after JSON parsing, never a substring search. Unicode
+    escapes, whitespace and key order cannot make an envelope invisible to it. A matched
+    object is not descended into: envelope metadata is scalar by contract, and anything
+    else about it is refused by the decoder.
+    """
+    found = []
+
+    def walk(value: object, path: str) -> None:
+        if isinstance(value, dict):
+            if is_compressed_envelope_object(value):
+                found.append((path, value))
+                return
+            for key, child in value.items():
+                walk(child, path + _path_key(str(key)))
+        elif isinstance(value, list):
+            for index, child in enumerate(value):
+                walk(child, f"{path}[{index}]")
+
+    walk(obj, "$")
+    return found
+
+
+def compressed_envelopes_in_text(text: str) -> list[dict]:
+    """Compressed-looking objects in one JSON document or in JSON-lines text.
+
+    Rows carry only the document number, location and parsed object. Invalid JSON is
+    left to the artifact-form gate; this scanner simply cannot see structure there.
+    """
+    rows = []
+
+    def collect(obj: object, document: int) -> None:
+        rows.extend(
+            {"document": document, "location": location, "object": envelope}
+            for location, envelope in compressed_envelope_locations(obj)
+        )
+
+    try:
+        collect(json.loads(text), 1)
+    except ValueError:
+        for number, line in enumerate(text.splitlines(), 1):
+            if not line.strip():
+                continue
+            try:
+                collect(json.loads(line), number)
+            except ValueError:
+                continue
+    return rows
+
+
+def top_level_compressed_envelope(text: str) -> dict | None:
+    """The one top-level compressed-envelope object in `text`, or None."""
+    rows = compressed_envelopes_in_text(text)
+    if len(rows) == 1 and rows[0]["document"] == 1 and rows[0]["location"] == "$":
+        return rows[0]["object"]
+    return None
+
+
+def nested_compressed_envelopes(raw: bytes) -> list[dict]:
+    """Compressed-looking objects inside an already decoded payload."""
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return []
+    return compressed_envelopes_in_text(text)
 
 
 def git(root: Path, *args: str) -> bytes:
@@ -768,7 +879,7 @@ def json_surface(data: bytes, where: str) -> tuple[bytes, object, str] | None:
     """Payload bytes, value and encoding of a plain or compressed JSON record."""
     try:
         text = data.decode("utf-8")
-        if any(schema in text for schema in COMPRESSED_SCHEMAS):
+        if top_level_compressed_envelope(text) is not None:
             raw = decode_compressed(text, where)
             return raw, _object(raw.decode("utf-8"), where + " payload"), "compressed-envelope"
         return data, _object(text, where), "plain-json"
@@ -1017,15 +1128,20 @@ def representation_provenance(
             continue
         try:
             data = (root / rel).read_bytes()
-            compressed = spec.get("kind") in {
-                "compressed_envelope_migration",
-                "compressed_envelope_reencoding",
-            } or any(schema.encode() in data for schema in COMPRESSED_SCHEMAS)
+            text = data.decode("utf-8")
+            compressed = (
+                spec.get("kind")
+                in {
+                    "compressed_envelope_migration",
+                    "compressed_envelope_reencoding",
+                }
+                or top_level_compressed_envelope(text) is not None
+            )
             if compressed:
-                raw = decode_compressed(data.decode("utf-8"), where)
+                raw = decode_compressed(text, where)
                 obj = _object(raw.decode("utf-8"), where + " payload")
             else:
-                obj = _object(data.decode("utf-8"), where)
+                obj = _object(text, where)
         except (OSError, PolicyError, UnicodeDecodeError) as e:
             found.append(f"{where}: cannot be read as JSON: {e}")
             continue
@@ -1129,26 +1245,92 @@ def compressed_inventory(root: Path, rows: list[dict]) -> tuple[list[dict], list
         if not rel.endswith((".json", ".jsonl")):
             continue
         data = (root / rel).read_bytes()
-        if not any(schema.encode() in data for schema in COMPRESSED_SCHEMAS):
-            continue
         text = data.decode("utf-8", errors="replace")
-        errors = compressed_findings(text, rel)
-        found += errors
-        item = {"path": rel, "stored_bytes": len(data), "valid": not errors}
-        if not errors:
+        envelopes = compressed_envelopes_in_text(text)
+        if not envelopes:
+            if any(schema.encode() in data for schema in COMPRESSED_SCHEMAS):
+                found.append(
+                    f"{rel}: compressed schema marker is present, but no compressed envelope parses"
+                )
+                inventory.append(
+                    {
+                        "path": rel,
+                        "stored_bytes": len(data),
+                        "detection": "schema-marker-unparsed",
+                        "valid": False,
+                    }
+                )
+            continue
+        errors = []
+        top_level = (
+            len(envelopes) == 1
+            and envelopes[0]["document"] == 1
+            and envelopes[0]["location"] == "$"
+        )
+        if not top_level:
+            where = ", ".join(f"document {x['document']} at {x['location']}" for x in envelopes[:3])
+            errors.append(
+                f"{rel}: compressed envelope is nested or repeated ({where}); "
+                "only one top-level envelope is admissible"
+            )
+        else:
+            errors += compressed_findings(text, rel)
+            schema = envelopes[0]["object"].get("schema")
+            if schema == JSONL_BYTES_SCHEMA and not rel.endswith(".jsonl"):
+                errors.append(f"{rel}: exact JSONL compression cannot stand in for a .json file")
+            elif schema == JSON_BYTES_SCHEMA and not rel.endswith(".json"):
+                errors.append(f"{rel}: exact JSON compression cannot stand in for a .jsonl file")
+            elif schema not in EXACT_BYTES_SCHEMAS and rel.endswith(".jsonl"):
+                errors.append(
+                    f"{rel}: a compressed JSON object envelope cannot stand in for JSONL rows"
+                )
+        item = {
+            "path": rel,
+            "stored_bytes": len(data),
+            "detection": "structural-json",
+            "valid": False,
+        }
+        if top_level and not errors:
             raw = decode_compressed(text, rel)
-            schema = json.loads(text)["schema"]
-            item |= {
-                "payload_bytes": len(raw),
-                "payload_sha256": sha256(raw),
-                "bytes_not_spent": len(raw) - len(data),
-                "round_trip": (
+            schema = envelopes[0]["object"]["schema"]
+            nested = nested_compressed_envelopes(raw)
+            item["nested_compressed_envelopes"] = len(nested)
+            if nested:
+                where = ", ".join(
+                    f"document {x['document']} at {x['location']}" for x in nested[:3]
+                )
+                errors.append(
+                    f"{rel}: compressed payload contains a compressed envelope ({where}); "
+                    "layered opaque evidence is not admissible"
+                )
+            else:
+                round_trip = (
                     dumps_compressed_exact(raw, schema, rel).encode()
                     if schema in EXACT_BYTES_SCHEMAS
                     else dump_compressed_value(json.loads(raw), schema).encode()
-                )
-                == data,
-            }
+                ) == data
+                item |= {
+                    "payload_bytes": len(raw),
+                    "payload_sha256": sha256(raw),
+                    "bytes_not_spent": len(raw) - len(data),
+                    "round_trip": round_trip,
+                }
+                if not round_trip:
+                    exception = LEGACY_ROUND_TRIP_EXCEPTIONS.get(rel)
+                    envelope = json.loads(text)
+                    if (
+                        exception is None
+                        or envelope.get("compression") != exception["compression"]
+                        or sha256(raw) != exception["payload_sha256"]
+                    ):
+                        errors.append(
+                            f"{rel}: decodes exactly but does not re-encode to its stored bytes, "
+                            "and is not a pinned legacy round-trip exception"
+                        )
+                    else:
+                        item["round_trip_exception"] = "pinned-legacy-zlib-base64"
+        item["valid"] = not errors
+        found += errors
         inventory.append(item)
     return inventory, found
 
@@ -1162,6 +1344,19 @@ def audit(root: Path = ROOT, pending: list[str] | None = None) -> dict:
     limit = read_limit(root)
     objects, problems = metadata_objects(root)
     inventory, compressed_problems = compressed_inventory(root, visible)
+    compressed_summary = {
+        "detection": "structural-json",
+        "envelopes": len(inventory),
+        "valid": sum(1 for x in inventory if x["valid"]),
+        "invalid": sum(1 for x in inventory if not x["valid"]),
+        "round_trip_false": sum(1 for x in inventory if x.get("round_trip") is False),
+        "pinned_legacy_round_trip_exceptions": sum(
+            1 for x in inventory if x.get("round_trip_exception") == "pinned-legacy-zlib-base64"
+        ),
+        "nested_compressed_envelopes": sum(
+            x.get("nested_compressed_envelopes", 0) for x in inventory
+        ),
+    }
     representations, representation_problems = representation_provenance(root)
     rewrite_scan, rewrite_problems = post_policy_rewrites(root)
     deletion_problems, replaced = deletion_findings(root, objects)
@@ -1186,6 +1381,7 @@ def audit(root: Path = ROOT, pending: list[str] | None = None) -> dict:
         },
         "byte_budgets": byte_budgets(rows, frozen, limit),
         "compressed_json": inventory,
+        "compressed_integrity": compressed_summary,
         "representation_policy_decision": "D292",
         "representation_scan_decision": "D299",
         "representation_provenance": representations,
@@ -1215,6 +1411,10 @@ def audit(root: Path = ROOT, pending: list[str] | None = None) -> dict:
             "a later byte rewrite preserving the JSON value is representation, not prior "
             "writer bytes",
             "an exact-byte compressed payload must decode to every input byte, formatting included",
+            "compressed envelopes are found structurally after JSON parsing, not by a substring",
+            "a nested, repeated or layered compressed envelope is opaque evidence and is refused",
+            "an exact JSON or JSONL envelope must stand at a path with the matching suffix",
+            "a round-trip mismatch is admitted only for a pinned legacy zlib rehearsal envelope",
         ],
         "problems": sorted(problems),
     }
@@ -1235,6 +1435,14 @@ def text(report: dict) -> str:
     lines += [
         f"  {x['class']}: {x['bytes']} bytes in {x['files']} files" for x in report["byte_budgets"]
     ]
+    summary = report["compressed_integrity"]
+    lines.append(
+        "compressed integrity: "
+        f"{summary['envelopes']} envelopes, {summary['valid']} valid, "
+        f"{summary['invalid']} invalid, {summary['round_trip_false']} round-trip false "
+        f"({summary['pinned_legacy_round_trip_exceptions']} pinned legacy), "
+        f"{summary['nested_compressed_envelopes']} nested in payloads"
+    )
     lines.append("compressed JSON:")
     if report["compressed_json"]:
         for x in report["compressed_json"]:
