@@ -210,6 +210,57 @@ def test_the_w21_blocker_is_the_holder_precondition_refusal_and_never_evidence()
     assert all(len(x["sha256"]) == 64 and x["sha256"].islower() for x in rows)
 
 
+def _w22_serial_blocker() -> dict:
+    import evidence_growth_policy as egp
+
+    path = (
+        ROOT / "tests" / "fixtures" / "release" / "exact_reprofresh_postholder_serial_blocker.json"
+    )
+    text = path.read_text()
+    assert not egp.compressed_findings(text, str(path))
+    return json.loads(egp.decode_compressed(text, str(path)))
+
+
+def test_the_w22_serial_blocker_is_the_postholder_precondition_refusal_and_never_evidence():
+    body = _w22_serial_blocker()
+    assert body["schema"] == "lacuna-exact-reprofresh-blocker/2"
+    assert body["decision"] == "D329"
+    assert body["lane"] == "exact-reprofresh-postholder-heavy-execution"
+    assert body["measured_commit"] == "0f735546ff10b8cbdafa9b967a51ab9a921c50a7"
+    detail = "0f735546ff10 is not the current final holder at HEAD"
+    prep, run = body["preparation"], body["scoped_repro_run"]
+    assert body["exact_blocker"]["kind"] == "current_final_holder_absent"
+    assert body["exact_blocker"]["detail"] == detail and prep["refusals"] == [detail]
+    assert prep["exit_code"] == 1 and prep["dry_run"] and not prep["ran_reproduction"]
+    assert prep["execution_mode"] == "serial-one-clone" and prep["lanes"] == 1
+    assert prep["small_artifact_files_budgeted"] == 19 and not prep["run_command_uses_lanes"]
+    assert prep["serial_environment"] == {
+        "LACUNA_DATASET_TESTS_SHARDS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+    }
+    assert prep["outside_layout_entries_afterward"] == 0 and not prep["commands_sh_written"]
+    assert run["exit_code"] == 2 and "HEAD is not a holder" in run["stdout"]
+    assert run["ledger_absent_before_and_after"] and not run["refusals_file_created"]
+    assert not any(body["evidence_claims"].values())
+    assert body["interpretation"].startswith("a measured precondition refusal of the serial")
+    rows = body["durable_worker_logs"]
+    assert rows and all(x["path"].startswith(".git/w22-exact-reprofresh/") for x in rows)
+    assert all(len(x["sha256"]) == 64 and x["sha256"].islower() for x in rows)
+
+
+def test_the_w22_serial_blocker_decision_discloses_no_heavy_run():
+    text = (ROOT / "docs" / "DECISIONS.md").read_text()
+    start = text.index("**D329.")
+    end = text.find("\n**D", start + 1)
+    entry = text[start:] if end == -1 else text[start:end]
+    assert "serial execution shape" in entry
+    assert "not the current final holder" in entry
+    assert "No exact repro-fresh clone execution was started" in entry
+    assert "not evidence" in entry
+    assert "tests/fixtures/release/exact_reprofresh_postholder_serial_blocker.json" in entry
+
+
 def test_the_w21_blocker_decision_discloses_no_heavy_run():
     text = (ROOT / "docs" / "DECISIONS.md").read_text()
     start = text.index("**D324.")
