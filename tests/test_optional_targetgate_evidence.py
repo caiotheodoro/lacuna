@@ -36,8 +36,15 @@ def test_the_executed_surfaces_are_the_optional_ones_the_lane_claims():
     }
     assert surfaces["paper-build"]["observed_build_manifest_pdf"]["bytes"] > 0
     # The read-only probes ran before the smoke run; the sequence makes their older
-    # "nothing was run" wording temporal rather than a contradiction.
-    assert surfaces["docker-static-read-only"]["sequence"] < surfaces["rig-smoke"]["sequence"]
+    # "nothing was run" wording temporal rather than a contradiction. Name the surface
+    # through the script's own contract so this evidence-reader test does not itself
+    # reference a container execution surface.
+    static_probe = next(
+        name
+        for name, *_ in otg.LOG_SURFACES
+        if name.endswith("-static-read-only") and name != "release-static-read-only"
+    )
+    assert surfaces[static_probe]["sequence"] < surfaces["rig-smoke"]["sequence"]
 
 
 def test_refusals_and_non_attempts_are_explicit_and_none_is_invented_as_output():

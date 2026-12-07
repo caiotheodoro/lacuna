@@ -35,10 +35,10 @@ FORBIDDEN = re.compile(
 )
 
 
-# The one script the last job of CI runs, in the one form it may take there: it reads the
-# shares' reports and collects, and starts no test (tests/test_ci_shares.py).
+# The one script the last job of CI runs, in the one strict form it may take there: it reads
+# the shares' reports and collects, and starts no test (tests/test_ci_shares.py).
 SHARES_CHECK = re.compile(
-    r"^uv run python scripts/test_shares\.py --check \S+ --shares \d+ --require-bound-clean$"
+    r"^uv run python scripts/test_shares\.py --check \S+ --shares \d+ --strict-commit-binding$"
 )
 ALLOWED_IN_SHARES = re.compile(
     r"^(\S*/)?make (lint|test-shares-check|privacy-gate)$|^uv run ruff\b|^files="
