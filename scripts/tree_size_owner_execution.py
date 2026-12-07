@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Byte-cap owner execution package for the byte limit (D286); nothing is chosen or applied.
 
-Candidates are alternatives; external payloads never count as in-tree evidence. Apply needs
-a clean tree and owner-decided entry. Integration check: exit 3 over cap, 4 undeclared
+Candidates are alternatives. Tombstones follow D279: external payloads never count as
+in-tree evidence. Apply needs a clean tree and owner-decided entry. Integration check:
+exit 3 over cap, 4 undeclared
 pending. Compression pricing is representation only; frozen/sealed Study 5 excluded. No
 compression, removal, external substitution, expiry, cap movement or owner choice is made
 or authorized.
