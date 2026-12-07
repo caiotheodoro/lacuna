@@ -75,6 +75,40 @@ def test_prepare_writes_exact_commands_layout_budget_and_no_heavy_artifact(order
     assert "--resume" in r["exit_handling"]["3"]
 
 
+def test_serial_prepare_is_one_clone_with_every_step_and_no_lanes(order, tmp_path):
+    outside = tmp_path / "exact-serial"
+    r = oot.prepare_exact(order["repo"], order["H2"], outside, env_bytes=0, serial=True)
+    assert r["refusals"] == [] and r["dry_run"] and not r["ran_reproduction"]
+    run = r["commands"]["run"]
+    assert "--with-dataset" in run and "--lanes" not in run
+    b = r["budget"]
+    assert b["execution_mode"] == "serial-one-clone" and b["lanes"] == 1
+    assert b["small_artifact_files_budgeted"] == 19
+    assert b["reserve_bytes"] == (
+        b["committed_tree_bytes_per_clone"]
+        + b["git_object_payload_reserve_bytes_per_clone"]
+        + b["small_artifact_reserve_bytes"]
+    )
+    shell = (outside / "commands.sh").read_text()
+    subprocess.run(["sh", "-n", str(outside / "commands.sh")], check=True)
+    assert "--lanes" not in shell
+    assert "export LACUNA_DATASET_TESTS_SHARDS=1\n" in shell
+    assert "export OPENBLAS_NUM_THREADS=1\n" in shell
+    assert "export OMP_NUM_THREADS=1\n" in shell
+    assert r["serial_environment"]["LACUNA_DATASET_TESTS_SHARDS"] == "1"
+    assert "fresh_clone_repro.py" in shell and "--with-dataset" in shell
+
+
+def test_parallel_prepare_remains_the_default_contract(order, tmp_path):
+    outside = tmp_path / "exact-parallel"
+    r = oot.prepare_exact(order["repo"], order["H2"], outside, env_bytes=0)
+    assert "--lanes" in r["commands"]["run"]
+    assert r["budget"]["execution_mode"] == "parallel-lanes"
+    assert r["budget"]["lanes"] == 4 and r["budget"]["small_artifact_files_budgeted"] == 22
+    assert r["serial_environment"] == {}
+    assert "LACUNA_DATASET_TESTS_SHARDS" not in (outside / "commands.sh").read_text()
+
+
 def test_shell_refusal_is_journaled_before_heavy_work(order, tmp_path):
     outside = tmp_path / "exact"
     r = oot.prepare_exact(order["repo"], order["H2"], outside, env_bytes=0)

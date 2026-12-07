@@ -186,18 +186,38 @@ uv run python scripts/evidence_out_of_tree.py --prepare "$OUT"
 sh "$OUT/commands.sh"
 ```
 
+On a shared machine the serial preparation is the scoped execution form:
+
+```
+uv run python scripts/evidence_out_of_tree.py --prepare "$OUT" --serial
+```
+
+`--serial` changes the execution shape alone: the same twelve clone steps run in one
+clone one after another, without `--lanes`, so the reserve prices one checkout, one
+object-payload copy and one environment reference rather than four of each. The generated
+shell declares `LACUNA_DATASET_TESTS_SHARDS=1`, `OPENBLAS_NUM_THREADS=1` and
+`OMP_NUM_THREADS=1` for the clone, so the dataset mutation tests still run every item but
+in one share and the usual thread-pool variables do not create parallel work beside the
+serial lane; all three declarations are recorded by the clone report. It does not drop or
+reorder a step, does not make the run exact by itself, and is not a lesser claim: the
+receipt still requires `exact-out-of-tree:repro-fresh` and `clone-dataset-exact`.
+
 The preparation runs no clone, test or dataset step. It refuses a ref that is not HEAD's
 current holder, a dirty source tree, a layout inside the clone, a non-empty layout, or
-free disk under its reserve. The reserve is printed in `preflight.json`: four lane
-checkouts and their object payloads, an environment reference per lane, and twenty-two
-small artifacts (fifteen step logs, report, partial, receipt, refusals, journal,
-commands and preflight), each budgeted at the repository's file-size limit. It is an
-operational reserve, not a prediction.
+free disk under its reserve. The reserve is printed in `preflight.json`. In the default
+parallel-lane form it prices four lane checkouts and their object payloads, an
+environment reference per lane, and twenty-two small artifacts (fifteen step logs,
+report, partial, receipt, refusals, journal, commands and preflight); in `--serial` form
+it prices one checkout and object-payload copy, one environment reference, and nineteen
+small artifacts (twelve step logs and the same seven orchestration files), each budgeted
+at the repository's file-size limit. Either figure is an operational reserve, not a
+prediction.
 
 `preflight.json` is the executable integration package: final holder, outside-tree
 layout, exact argv commands, byte reserve, refusal conditions, retention policy and the
-`commands.sh` entrypoint. The shell runs `fresh_clone_repro.py --ref <40 characters>
---lanes --with-dataset`, then the receipt command requiring `no-impossible-record`,
+`commands.sh` entrypoint. In the default form the shell runs `fresh_clone_repro.py
+--ref <40 characters> --lanes --with-dataset` (without `--lanes` in the serial form),
+then the receipt command requiring `no-impossible-record`,
 `exact-out-of-tree:repro-fresh` and `clone-dataset-exact`, then `--verify`. It appends
 `journal.jsonl` outside the git tree for shell start, command starts/exits, refusals,
 HUP/INT/TERM traps and verification: durable orchestration evidence beside the clone's

@@ -744,7 +744,9 @@ def exact_layout(outside: Path) -> dict[str, Path]:
     }
 
 
-def exact_commands(repo: Path, sha: str, layout: dict[str, Path]) -> dict[str, list[str]]:
+def exact_commands(
+    repo: Path, sha: str, layout: dict[str, Path], serial: bool = False
+) -> dict[str, list[str]]:
     """The commands the prepared shell file runs, as argv lists before shell quoting."""
     run = [
         "uv",
@@ -753,7 +755,7 @@ def exact_commands(repo: Path, sha: str, layout: dict[str, Path]) -> dict[str, l
         "scripts/fresh_clone_repro.py",
         "--ref",
         sha,
-        "--lanes",
+        *([] if serial else ["--lanes"]),
         "--with-dataset",
         "--report",
         str(layout["report"]),
@@ -795,14 +797,18 @@ def exact_commands(repo: Path, sha: str, layout: dict[str, Path]) -> dict[str, l
     }
 
 
-def exact_budget(repo: Path, ref: str, env_bytes: int | None) -> dict:
+def exact_budget(repo: Path, ref: str, env_bytes: int | None, serial: bool = False) -> dict:
     import fresh_clone_repro as fc
     import hygiene
 
     tree = committed_tree_bytes(repo, ref)
     objects = object_payload_bytes(repo)
-    lanes = len(fc.LANES)
-    logs = sum(len(steps) + ("install" not in steps) for _, steps in fc.LANES)
+    lane_steps = [list(fc.STEPS)] if serial else [list(steps) for _, steps in fc.LANES]
+    lanes = len(lane_steps)
+    logs = sum(
+        len(steps) + (not any(getattr(step, "name", step) == "install" for step in steps))
+        for steps in lane_steps
+    )
     small_files = logs + 7  # report, partial, receipt, refusals, journal, commands, preflight
     small_reserve = small_files * hygiene.MAX_FILE_BYTES
     prior = []
@@ -815,6 +821,7 @@ def exact_budget(repo: Path, ref: str, env_bytes: int | None) -> dict:
     reserve = lanes * (tree + objects + (env_bytes or 0)) + small_reserve
     return {
         "lanes": lanes,
+        "execution_mode": "serial-one-clone" if serial else "parallel-lanes",
         "committed_tree_bytes_per_clone": tree,
         "checked_out_trees_bytes": lanes * tree,
         "git_object_payload_reserve_bytes_per_clone": objects,
@@ -832,10 +839,21 @@ def exact_budget(repo: Path, ref: str, env_bytes: int | None) -> dict:
 
 
 def exact_shell(
-    repo: Path, sha: str, layout: dict[str, Path], commands: dict[str, list[str]]
+    repo: Path,
+    sha: str,
+    layout: dict[str, Path],
+    commands: dict[str, list[str]],
+    serial: bool = False,
 ) -> str:
     q = shlex.join
     run, receipt, verify = (q(commands[k]) for k in ("run", "receipt", "verify"))
+    serial_exports = (
+        "export LACUNA_DATASET_TESTS_SHARDS=1\n"
+        "export OPENBLAS_NUM_THREADS=1\n"
+        "export OMP_NUM_THREADS=1\n"
+        if serial
+        else ""
+    )
     return f"""#!/bin/sh
 set -eu
 jline() {{
@@ -847,7 +865,7 @@ trap 'jline shell.interrupted 129; exit 129' HUP
 trap 'jline shell.interrupted 130; exit 130' INT
 trap 'jline shell.interrupted 143; exit 143' TERM
 cd {q([str(repo)])}
-jline shell.started null
+{serial_exports}jline shell.started null
 if [ -n "$(git status --porcelain)" ]; then
   jline refusal.dirty-source 2
   echo 'exact: the source working copy is not clean; nothing is started' >&2; exit 2
@@ -900,6 +918,7 @@ def prepare_exact(
     outside: Path,
     env_bytes: int | None = None,
     write: bool = True,
+    serial: bool = False,
 ) -> dict:
     """Prepare, and never start, the exact repro-fresh evidence path at HEAD.
 
@@ -925,7 +944,7 @@ def prepare_exact(
     if env_bytes is None:
         problems.append("the environment size is unknown; pass --env-bytes")
         env_bytes = 0
-    budget = exact_budget(repo, sha, env_bytes)
+    budget = exact_budget(repo, sha, env_bytes, serial)
     parent = outside
     while not parent.exists() and parent != parent.parent:
         parent = parent.parent
@@ -934,7 +953,7 @@ def prepare_exact(
         problems.append(
             f"free disk {free} bytes is under the operational reserve {budget['reserve_bytes']}"
         )
-    commands = exact_commands(repo, sha, layout)
+    commands = exact_commands(repo, sha, layout, serial)
     report = {
         "schema": EXACT_SCHEMA,
         "decision": EXACT_DECISION,
@@ -946,6 +965,15 @@ def prepare_exact(
         "budget": budget,
         "free_bytes_at_prepare": free,
         "commands": commands,
+        "serial_environment": (
+            {
+                "LACUNA_DATASET_TESTS_SHARDS": "1",
+                "OPENBLAS_NUM_THREADS": "1",
+                "OMP_NUM_THREADS": "1",
+            }
+            if serial
+            else {}
+        ),
         "integration_package": {
             "purpose": "exact fresh-clone reproduction evidence at the final holder",
             "entrypoint": str(layout["commands"]),
@@ -997,7 +1025,7 @@ def prepare_exact(
     outside.mkdir(parents=True, exist_ok=True)
     layout["clones"].mkdir()
     layout["logs"].mkdir()
-    layout["commands"].write_text(exact_shell(repo, sha, layout, commands))
+    layout["commands"].write_text(exact_shell(repo, sha, layout, commands, serial))
     layout["commands"].chmod(0o755)
     layout["preflight"].write_text(json.dumps(report, indent=1) + "\n")
     return report
@@ -1011,7 +1039,7 @@ def prepare_lines(report: dict) -> list[str]:
         b = report["budget"]
         lines.append(
             f"exact-ready: reserve {b['reserve_bytes']} bytes "
-            f"({b['lanes']} lanes; free {report['free_bytes_at_prepare']})"
+            f"({b['lanes']} lane(s), {b['execution_mode']}; free {report['free_bytes_at_prepare']})"
         )
         lines.append(f"exact-ready: run: sh {report['layout']['commands']}")
     return lines
@@ -1038,6 +1066,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--out", type=Path, metavar="RECEIPT", help="outside the clone")
     ap.add_argument("--env-bytes", type=int, help="environment bytes per lane for --prepare")
+    ap.add_argument(
+        "--serial",
+        action="store_true",
+        help="prepare the exact clone as one serial lane, not four parallel lane clones",
+    )
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--prepare", type=Path, metavar="DIR", help="empty dir outside the clone")
     mode.add_argument("--verify", type=Path, metavar="RECEIPT")
@@ -1048,7 +1081,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.prepare:
             if args.files:
                 raise OutOfTreeError("--prepare takes no report FILE: it runs nothing")
-            r = prepare_exact(ROOT, args.ref, args.prepare, args.env_bytes)
+            r = prepare_exact(ROOT, args.ref, args.prepare, args.env_bytes, serial=args.serial)
             print(dump(r) if args.json else "\n".join(prepare_lines(r)))
             return 1 if r["refusals"] else 0
         if args.doc or args.check:
