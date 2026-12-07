@@ -5,9 +5,10 @@
 directory, and writes `tests/fixtures/repro/optional_targetgate_2781158.json`. The
 committed record carries the normalized output text itself: the only normalization is
 replacement of machine-local paths by named placeholders, and the record says so. Raw
-log digests are kept with it. `--check` validates the committed record's shape and
-internal arithmetic; it does not turn a historical execution into a claim that the same
-surface runs now.
+log digests are kept with it. `--write-echo-audit` writes the separate derivative
+audit of whether embedded command echoes match the invocation list; `--check` requires
+that audit as well as the committed record's shape and internal arithmetic. Neither turns
+a historical execution into a claim that the same surface runs now.
 
 Nothing here uploads, creates a holder, or treats a smoke run as release evidence.
 """
@@ -26,6 +27,7 @@ import evidence_growth_policy as egp
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "tests" / "fixtures" / "repro" / "optional_targetgate_2781158.json"
+ECHO_OUT = ROOT / "tests" / "fixtures" / "repro" / "optional_targetgate_echo_audit.json"
 RIG_RECORD = ROOT / "tests" / "fixtures" / "repro" / "rig_smoke_2781158.json"
 SCHEMA = "lacuna-optional-targetgate-evidence/1"
 DECISION = "D332"
@@ -290,8 +292,9 @@ def read_log(logs: Path, names: tuple[str, ...], selective: bool = False) -> dic
         "raw_sha256": sha256_bytes(raw),
         "raw_bytes": len(raw),
         "normalization": (
-            "included lines are exact except machine-local paths replaced by <repo>, "
-            "<shared-venv-python>, <shared-venv> and <home>"
+            "machine-local paths are replaced by <repo>, <shared-venv-python>, "
+            "<shared-venv> and <home>; non-command output lines are otherwise exact, "
+            "and command echo lines are qualified by the separate echo audit"
         ),
         "text_scope": (
             "selected exact lines; repetitive status context is omitted and not claimed"
@@ -306,6 +309,78 @@ def read_log(logs: Path, names: tuple[str, ...], selective: bool = False) -> dic
 def count_passed(text: str) -> int | None:
     m = re.search(r"(?m)^(\d+) passed in ", text)
     return int(m.group(1)) if m else None
+
+
+def command_echo_audit(surface: dict) -> dict:
+    """Whether embedded `command:` lines are exact evidence of the invocation list."""
+    commands = list(surface.get("commands_exact_after_path_normalization") or [])
+    text = (surface.get("log") or {}).get("text")
+    echoes = re.findall(r"(?m)^command: (.*)$", text if isinstance(text, str) else "")
+    if not echoes:
+        state = "no_echo_lines"
+    elif echoes == commands:
+        state = "exact"
+    else:
+        state = "differs"
+    return {"echo_lines": len(echoes), "state": state}
+
+
+def exactness_boundary() -> str:
+    return (
+        "embedded `command:` lines are compared with the invocation list in each "
+        "surface's command_echo_audit; `no_echo_lines` and `differs` are not exact "
+        "invocation evidence. The raw lane logs are outside the "
+        "tracked tree, so historical echo shorthand cannot be resolved from this record"
+    )
+
+
+def record_payload_bytes(path: Path = OUT) -> bytes:
+    text = path.read_text()
+    if egp.top_level_compressed_envelope(text) is not None:
+        return egp.decode_compressed(text, str(path))
+    return path.read_bytes()
+
+
+def echo_audit(record: dict) -> dict:
+    payload = record_payload_bytes()
+    return {
+        "schema": "lacuna-optional-targetgate-echo-audit/1",
+        "decision": "D335",
+        "about": (
+            "Derivative audit of the committed optional-targetgate evidence record; "
+            "it adds no execution evidence and does not rewrite the historical record"
+        ),
+        "subject": {
+            "path": OUT.relative_to(ROOT).as_posix(),
+            "sha256": sha256_file(OUT),
+            "payload_sha256": sha256_bytes(payload),
+            "payload_bytes": len(payload),
+        },
+        "boundary": exactness_boundary(),
+        "raw_lane_logs_in_tracked_tree": False,
+        "surfaces": {
+            row["surface"]: command_echo_audit(row) for row in record.get("surfaces") or []
+        },
+    }
+
+
+def echo_audit_bytes(record: dict) -> bytes:
+    return egp.canonical(echo_audit(record)).encode()
+
+
+def write_echo_audit(record: dict) -> None:
+    raw = echo_audit_bytes(record)
+    ECHO_OUT.write_bytes(raw)
+
+
+def load_echo_audit() -> dict:
+    return json.loads(ECHO_OUT.read_text())
+
+
+def echo_audit_problems(record: dict, audit: dict) -> list[str]:
+    if egp.canonical(audit) != egp.canonical(echo_audit(record)):
+        return ["command echo audit is not recomputed from the evidence record"]
+    return []
 
 
 def build(logs: Path) -> dict:
@@ -451,26 +526,34 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--write-echo-audit", action="store_true")
     ap.add_argument("--logs", type=Path, default=ROOT / ".git" / "w22-lane-logs")
     args = ap.parse_args(argv)
     if args.write:
-        write_record(build(args.logs))
-        print(f"wrote {OUT}")
+        record = build(args.logs)
+        write_record(record)
+        write_echo_audit(record)
+        print(f"wrote {OUT} and {ECHO_OUT}")
+        return 0
+    if args.write_echo_audit:
+        write_echo_audit(load_record())
+        print(f"wrote {ECHO_OUT}")
         return 0
     if args.check:
         try:
             record = load_record()
-        except (OSError, ValueError) as exc:
+            audit = load_echo_audit()
+        except (OSError, ValueError, egp.PolicyError) as exc:
             print(f"optional-targetgate: no readable record: {exc}", file=sys.stderr)
             return 1
-        found = problems(record)
+        found = problems(record) + echo_audit_problems(record, audit)
         for line in found:
             print(f"optional-targetgate: {line}", file=sys.stderr)
         if found:
             return 1
         print("optional-targetgate: record internally consistent")
         return 0
-    ap.error("one of --write or --check is needed")
+    ap.error("one of --write, --write-echo-audit or --check is needed")
     return 2
 
 

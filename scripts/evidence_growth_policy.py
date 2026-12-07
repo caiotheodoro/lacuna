@@ -223,6 +223,12 @@ POST_WRITE_COMPACTIONS = {
         "commit": "accdab5a7147f4764e02178c699c396e8d9fbd6e",
         "kind": "compressed_envelope_migration",
     },
+    "tests/fixtures/repro/optional_targetgate_2781158.json": {
+        "writer": "scripts/optional_targetgate_evidence.py",
+        "compaction_decision": "D335",
+        "commit": "008b4f1cfe67d4a810e8b3bf2aa5d99062c8acb1",
+        "kind": "exact_byte_compression",
+    },
 }
 EVIDENCE_PREFIXES = (
     "artifacts/",

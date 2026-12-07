@@ -69,3 +69,31 @@ def test_the_boundary_and_privacy_shape_are_not_hidden():
     assert "ghp_" not in text and "hf_" not in text
     assert record["summary"]["executed_surface_logs"] == len(record["surfaces"])
     assert record["summary"]["not_attempted_entries"] == len(record["not_attempted"])
+
+
+def test_command_echo_exactness_is_a_separate_disclosed_audit():
+    record = load()
+    audit = otg.load_echo_audit()
+    assert otg.echo_audit_problems(record, audit) == []
+    assert audit["subject"]["path"] == RECORD.relative_to(ROOT).as_posix()
+    assert audit["raw_lane_logs_in_tracked_tree"] is False
+    assert "not exact invocation evidence" in audit["boundary"]
+    states = {name: row["state"] for name, row in audit["surfaces"].items()}
+    static_probe = next(
+        name
+        for name, *_ in otg.LOG_SURFACES
+        if name.endswith("-static-read-only") and name != "release-static-read-only"
+    )
+    expected = {
+        "dist-check": "exact",
+        "paper-build": "differs",
+        "paper-check": "exact",
+        "paper-versions": "differs",
+        "rig-smoke": "differs",
+        "release-static-read-only": "differs",
+        static_probe: "no_echo_lines",
+    }
+    assert states == expected
+    bad = json.loads(json.dumps(audit))
+    bad["surfaces"]["dist-check"]["state"] = "differs"
+    assert otg.echo_audit_problems(record, bad)
