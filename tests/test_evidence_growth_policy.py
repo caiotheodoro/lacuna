@@ -13,6 +13,7 @@ import hashlib
 import json
 import subprocess
 import sys
+import zlib
 from pathlib import Path
 
 import pytest
@@ -74,6 +75,86 @@ def test_exact_byte_compression_is_a_detected_representation_rewrite():
     assert row["byte_relation"] == "stored_envelope_bytes_changed"
     assert row["after_encoding"] == egp.JSON_BYTES_SCHEMA
     assert row["registered_post_write_compaction"] is True
+
+
+def _unicode_escaped_envelope(text: str) -> str:
+    schema = egp.COMPRESSED_SCHEMA
+    literal = '"' + schema + '"'
+    assert literal in text
+    return text.replace(literal, '"\\u006c' + schema[1:] + '"', 1)
+
+
+def test_a_unicode_escaped_schema_cannot_hide_an_envelope_from_the_structural_scan():
+    assert not egp.is_compressed_envelope_object({"schema": {"nested": "not-a-schema-name"}})
+    _, raw, text = valid_parts()
+    hidden = _unicode_escaped_envelope(text)
+    assert ('"schema":"' + egp.COMPRESSED_SCHEMA + '"') not in hidden
+    rows = egp.compressed_envelopes_in_text(hidden)
+    assert len(rows) == 1 and rows[0]["location"] == "$"
+    assert any("canonical encoding" in x for x in egp.compressed_findings(hidden, "x.json"))
+    assert egp.decode_compressed_object(rows[0]["object"], "x.json") == raw
+
+
+def test_nested_and_layered_envelopes_are_refused_structurally(tmp_path):
+    inner = json.loads(egp.dumps_compressed({"x": 1}))
+    folder = tmp_path / "artifacts"
+    folder.mkdir()
+    plain = folder / "nested.json"
+    plain.write_text(egp.canonical({"wrapper": inner}))
+    inventory, problems = egp.compressed_inventory(tmp_path, [{"path": "artifacts/nested.json"}])
+    assert inventory[0]["valid"] is False
+    assert any("nested or repeated" in x for x in problems)
+
+    layered = folder / "layered.json"
+    layered.write_text(egp.dumps_compressed({"nested": inner}))
+    inventory, problems = egp.compressed_inventory(tmp_path, [{"path": "artifacts/layered.json"}])
+    assert inventory[0]["valid"] is False
+    assert inventory[0]["nested_compressed_envelopes"] == 1
+    assert any("layered opaque evidence" in x for x in problems)
+
+
+def test_exact_byte_compression_must_match_the_evidence_path_suffix(tmp_path):
+    folder = tmp_path / "artifacts"
+    folder.mkdir()
+    wrong_json = folder / "x.jsonl"
+    wrong_json.write_text(egp.dumps_compressed_exact(b'{"a": 1}\n', egp.JSON_BYTES_SCHEMA))
+    _, problems = egp.compressed_inventory(tmp_path, [{"path": "artifacts/x.jsonl"}])
+    assert any("exact JSON compression cannot stand in" in x for x in problems)
+
+    wrong_jsonl = folder / "y.json"
+    wrong_jsonl.write_text(egp.dumps_compressed_exact(b'{"a":1}\n', egp.JSONL_BYTES_SCHEMA))
+    _, problems = egp.compressed_inventory(tmp_path, [{"path": "artifacts/y.json"}])
+    assert any("exact JSONL compression cannot stand in" in x for x in problems)
+
+
+def test_an_unparseable_compressed_schema_marker_is_counted_invalid(tmp_path):
+    folder = tmp_path / "artifacts"
+    folder.mkdir()
+    (folder / "bad.json").write_text('{"schema":"' + egp.COMPRESSED_SCHEMA + '"')
+    inventory, problems = egp.compressed_inventory(tmp_path, [{"path": "artifacts/bad.json"}])
+    assert inventory[0]["valid"] is False
+    assert inventory[0]["detection"] == "schema-marker-unparsed"
+    assert any("no compressed envelope parses" in x for x in problems)
+
+
+def test_a_round_trip_mismatch_is_refused_outside_the_pinned_legacy_exceptions(tmp_path):
+    raw = egp.canonical({"x": 1}).encode()
+    packed = zlib.compress(raw, 9)
+    envelope = {
+        "schema": egp.COMPRESSED_SCHEMA,
+        "compression": egp.LEGACY_COMPRESSION,
+        "payload_sha256": hashlib.sha256(raw).hexdigest(),
+        "payload_bytes": len(raw),
+        "packed_sha256": hashlib.sha256(packed).hexdigest(),
+        "payload": base64.b64encode(packed).decode(),
+    }
+    folder = tmp_path / "artifacts"
+    folder.mkdir()
+    (folder / "legacy.json").write_text(egp.canonical(envelope))
+    inventory, problems = egp.compressed_inventory(tmp_path, [{"path": "artifacts/legacy.json"}])
+    assert inventory[0]["valid"] is False
+    assert inventory[0]["round_trip"] is False
+    assert any("not a pinned legacy round-trip exception" in x for x in problems)
 
 
 def test_the_dataset_profile_compaction_is_explicit_and_not_writer_bytes():
@@ -526,6 +607,21 @@ def test_the_tree_audit_accounts_for_every_byte_and_makes_no_choice():
     compressed = {x["path"]: x for x in report["compressed_json"]}
     assert compressed[OWNER_RECORD]["round_trip"] is True
     assert compressed[OWNER_RECORD]["payload_bytes"] > compressed[OWNER_RECORD]["stored_bytes"]
+    assert {rel for rel, row in compressed.items() if row.get("round_trip") is False} == set(
+        egp.LEGACY_ROUND_TRIP_EXCEPTIONS
+    )
+    assert all(
+        compressed[rel]["round_trip_exception"] == "pinned-legacy-zlib-base64"
+        for rel in egp.LEGACY_ROUND_TRIP_EXCEPTIONS
+    )
+    assert all(row["nested_compressed_envelopes"] == 0 for row in compressed.values())
+    summary = report["compressed_integrity"]
+    assert summary["envelopes"] == len(compressed)
+    assert summary["valid"] + summary["invalid"] == len(compressed)
+    assert summary["invalid"] == 0
+    assert summary["round_trip_false"] == len(egp.LEGACY_ROUND_TRIP_EXCEPTIONS)
+    assert summary["pinned_legacy_round_trip_exceptions"] == len(egp.LEGACY_ROUND_TRIP_EXCEPTIONS)
+    assert summary["nested_compressed_envelopes"] == 0
     scan = report["post_policy_rewrites"]
     assert scan["status"] == "scanned"
     assert all(x["registered_post_write_compaction"] for x in scan["representation_only_rewrites"])

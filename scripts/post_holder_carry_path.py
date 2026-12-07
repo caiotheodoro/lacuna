@@ -143,9 +143,10 @@ def reprice(path: dict, base: int, visible: int) -> dict:
 
 def load_artifact(text: str) -> dict:
     """A path artifact, whether a compressed envelope or the older plain JSON form."""
-    if any(x in text for x in egp.COMPRESSED_SCHEMAS):
+    value = json.loads(text)
+    if egp.is_compressed_envelope_object(value):
         return egp.load_compressed_json(text, "post-holder carry path")
-    return json.loads(text)
+    return value
 
 
 def artifact_text(path: dict) -> str:
