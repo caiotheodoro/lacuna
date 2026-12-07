@@ -1,25 +1,11 @@
 #!/usr/bin/env python3
-"""Executable owner package for the tracked-tree byte limit (D286). Nothing is chosen.
-This sharpens the tree-size owner execution rehearsal without moving the cap.
+"""Byte-cap owner execution package for the byte limit (D286); nothing is chosen or applied.
 
-Committed carry evidence is detected by exact path, bytes and SHA-256 and is not priced
-again. Removal and external substitution write the tombstones D279 requires, so metadata
-cost is priced with payload bytes. Apply needs a clean tree, `--decision N --owner NAME
---yes`, and an owner-decided entry naming the exact choice, script, owner and external
-terms. `--rehearse` exercises removal, external substitution with expiry and a cap edit
-through apply, pre-commit restore, post-commit revert and byte comparison in a removed
-clone. No network.
-
-The final owner menu (D308) prices every non-dominated candidate subset exactly on union
-paths and names the smallest sufficient cap move; `--integration-check` is the machine
-gate integration runs on a candidate tree (exit 3 refuses growth that does not fit while
-the cap is unchanged), and `--audit-movement BASE` names every cap move, tombstone or
-external reference in BASE..HEAD that no owner-decided entry authorizes (exit 2).
-`--compression-packet` (D319) adds disjoint exact-byte JSON/JSONL compression rows beside
-the removal, external-substitution and cap accounting. Compression is representation
-only: every row must round-trip to the same input bytes, frozen/sealed Study 5 evidence is
-excluded, registration cost is explicit rather than hidden, and nothing is applied. No cap
-movement, removal, external substitution or compression is ever made or authorized here.
+Candidates are alternatives; external payloads never count as in-tree evidence. Apply needs
+a clean tree and owner-decided entry. Integration check: exit 3 over cap, 4 undeclared
+pending. Compression pricing is representation only; frozen/sealed Study 5 excluded. No
+compression, removal, external substitution, expiry, cap movement or owner choice is made
+or authorized.
 """
 
 from __future__ import annotations
@@ -329,6 +315,7 @@ def compression_packet(root: Path = ROOT) -> dict:
         "schema": "lacuna-bytecap-compression-owner-packet/1",
         "decision": "D319",
         "chosen": None,
+        "dependency_order": OPTION_DEPENDENCIES,
         "tree": plan["tree"],
         "owed_growth": plan["growth"],
         "exact_byte_compression": scan
@@ -407,8 +394,17 @@ def action_summary(meta, payload, lim, total, growth, cid, action):
     }
 
 
+def declared_input(name, essential):
+    return any(name == (y := x.rstrip("/")) or name.startswith(y + "/") for x in essential)
+
+
 def build(
-    root=ROOT, pending=(), extra=(), locator_template=DEFAULT_LOCATOR, expiry_when=PREVIEW_EXPIRY
+    root=ROOT,
+    pending=(),
+    extra=(),
+    locator_template=DEFAULT_LOCATOR,
+    expiry_when=PREVIEW_EXPIRY,
+    essential=(),
 ):
     rs = rows(root)
     total = sum(r["bytes"] for r in rs)
@@ -420,7 +416,14 @@ def build(
         if not p.exists():
             raise Refused(f"pending input does not exist: {name}")
         fs = sorted(x for x in p.rglob("*") if x.is_file()) if p.is_dir() else [p]
-        pins.append({"input": name, "files": len(fs), "bytes": sum(x.stat().st_size for x in fs)})
+        pins.append(
+            {
+                "input": name,
+                "files": len(fs),
+                "bytes": sum(x.stat().st_size for x in fs),
+                "essential": declared_input(name, essential),
+            }
+        )
         pend += pins[-1]["bytes"]
     carries = carry_states(root, ev, {r["path"] for r in rs})
     bad = [x for x in carries if x["status"] == "path_present_with_other_bytes"]
@@ -511,6 +514,7 @@ def build(
             "carry_records_not_in_tree": sum(x["status"] == "not_in_tree" for x in carries),
             "carries": carries,
             "pending_bytes": pend,
+            "undeclared_bytes": sum(x["bytes"] for x in pins if not x["essential"]),
             "pending": pins,
             "total_bytes": growth,
             "headroom_after_it_bytes": lim - total - growth,
@@ -668,13 +672,29 @@ OWNER_GATE = (
     "removed or externally substituted without an owner-decided entry"
 )
 
+OPTION_DEPENDENCIES = {
+    "compression": "readers fixedpoints rehearsed owner_entry apply_register validate".split(),
+    "removal": "owner_entry clean_tree tombstones_first verify_absence validate".split(),
+    "external_substitution": "owner_entry expiry_first clean_tree reference_first validate".split(),
+    "cap_move": "owner_entry clean_tree not_below_tree one_line validate".split(),
+    "cross_option": "compression_first alternatives_not_sums expiry_never_first "
+    "frozen_sealed_never integration_last".split(),
+}
 
-def integration_report(root=ROOT, pending=(), extra=()):
+
+def integration_report(root=ROOT, pending=(), extra=(), essential=()):
     """The machine gate integration runs on a candidate tree before accepting growth."""
-    plan = build(root, pending, extra)
+    plan = build(root, pending, extra, essential=essential)
     menu = subset_menu(root, plan)
     head_after = plan["growth"]["headroom_after_it_bytes"]
-    verdict = "within_cap_after_growth" if head_after >= 0 else "refused_cap_unchanged"
+    undeclared = plan["growth"]["undeclared_bytes"]
+    verdict = (
+        "refused_undeclared_growth"
+        if undeclared
+        else "within_cap_after_growth"
+        if head_after >= 0
+        else "refused_cap_unchanged"
+    )
     return {
         "schema": "lacuna-tree-cap-integration-check/1",
         "chosen": None,
@@ -683,15 +703,18 @@ def integration_report(root=ROOT, pending=(), extra=()):
         "limit_bytes": plan["tree"]["limit_bytes"],
         "headroom_bytes": plan["tree"]["headroom_bytes"],
         "owed_growth_bytes": plan["growth"]["total_bytes"],
+        "undeclared_bytes": undeclared,
         "headroom_after_growth_bytes": head_after,
         "overflow_bytes": max(0, -head_after),
         "sufficient_without_cap_move": menu["sufficient_without_cap_move"],
         "sufficient_subset_count": menu["sufficient_subset_count"],
         "smallest_sufficient_cap_move_bytes": menu["smallest_sufficient_cap_move_bytes"],
+        "dependency_order": OPTION_DEPENDENCIES,
         "owner_gate": OWNER_GATE,
         "machine_rule": (
             "exit 0 accepts growth; exit 3 refuses it while the cap is unchanged and no "
-            "owner-decided path is applied; integration never applies one itself"
+            "owner-decided path is applied; exit 4 refuses undeclared pending growth; "
+            "integration never applies an owner path itself"
         ),
     }
 
@@ -1025,6 +1048,7 @@ def main(argv=None):
     p.add_argument("--json", action="store_true")
     p.add_argument("--candidate")
     p.add_argument("--pending", action="append", default=[])
+    p.add_argument("--essential", action="append", default=[])
     p.add_argument("--limit", type=int, action="append", default=[])
     p.add_argument("--locator-template", default=DEFAULT_LOCATOR)
     p.add_argument("--expiry-when")
@@ -1045,9 +1069,11 @@ def main(argv=None):
         if a.self_test:
             print("\n".join("control held: " + x for x in self_test()))
         elif a.integration_check:
-            report = integration_report(ROOT, a.pending, a.limit)
+            report = integration_report(ROOT, a.pending, a.limit, a.essential)
             print(json.dumps(report, indent=1, sort_keys=True))
-            return 0 if report["verdict"] == "within_cap_after_growth" else 3
+            if report["verdict"] == "within_cap_after_growth":
+                return 0
+            return 4 if report["verdict"] == "refused_undeclared_growth" else 3
         elif a.compression_packet:
             print(json.dumps(compression_packet(ROOT), indent=1, sort_keys=True))
         elif a.audit_movement:
