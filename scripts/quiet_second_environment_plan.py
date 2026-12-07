@@ -25,6 +25,7 @@ KINDS = ("repro-fresh", "rig-smoke", "dataset-profile")
 ENV_KEYS = ("machine", "environment", "python", "python_requested", "tools", "docker_server")
 EXECUTION_SCHEMA = "lacuna-heavy-evidence-execution/1"
 RUNNER_JOURNAL_SCHEMA = "lacuna-heavy-evidence-runner-journal/1"
+BLOCKER_SCHEMA = "lacuna-quiet-second-heavy-blocker/1"
 OPTIONAL_VARS = ("$ALT_PYTHON", "$ALT_DOCKER_HOST")
 RUNNER = r'''#!/usr/bin/env python3
 """Serialized heavy-evidence runner emitted by quiet_second_environment_plan.py.
@@ -644,6 +645,30 @@ def problems(plan: dict) -> list[str]:
         if "kind_code" in case and got["kinds"]["repro-fresh"]["code"] != case["kind_code"]:
             bad.append(f"{case.get('name')}: kind code differs")
     bad += execution_problems(plan)
+    blocker = plan.get("measured_blocker") or {}
+    pos = blocker.get("status") or {}
+    pre = blocker.get("repro_primary_preflight") or {}
+    exact = blocker.get("exact_prepare") or {}
+    scoped = blocker.get("scoped_rehearsal") or {}
+    claims = blocker.get("claims") or {}
+    if not (
+        blocker.get("schema") == BLOCKER_SCHEMA
+        and pos.get("is_holder") is False
+        and pos.get("exit") == 1
+        and (pos.get("passing_records") or {}).get("repro-fresh") == 0
+        and pre.get("exit") == 2
+        and "HEAD is not a holder" in str(pre.get("stdout"))
+        and pre.get("clone_started") is False
+        and pre.get("quiet_gate_reached") is False
+        and exact.get("exit") == 1
+        and "current final holder" in str(exact.get("refusal"))
+        and exact.get("commands_sh_written") is False
+        and scoped.get("heavy_evidence_started") is False
+        and scoped.get("commands_sh_executed") is False
+        and claims
+        and not any(claims.values())
+    ):
+        bad.append("measured blocker is not the pre-holder non-evidence refusal")
     return bad
 
 

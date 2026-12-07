@@ -23,7 +23,7 @@ def test_the_curated_plan_checks_and_makes_no_evidence_claim():
     plan = qsp.load()
     assert qsp.problems(plan) == []
     assert plan["status"].endswith("no evidence claim is created")
-    assert "no run" in plan["nonclaims"][0]
+    assert "no heavy run" in plan["nonclaims"][0]
     assert plan["resource_isolation"]["required_env"] == {
         "UV_CACHE_DIR": "$QSE_OUT/uv-cache",
         "TMPDIR": "$QSE_OUT/tmp",
@@ -34,6 +34,10 @@ def test_the_curated_plan_checks_and_makes_no_evidence_claim():
     assert execution["state"] == "emittable-only; emitting writes a runner and runs nothing"
     assert execution["durable_logs"]["journal_schema"] == qsp.RUNNER_JOURNAL_SCHEMA
     assert execution["exact_repro_handoff"]["execute"] == ["sh", "$QSE_OUT/exact/commands.sh"]
+    blocker = plan["measured_blocker"]
+    assert blocker["status"]["is_holder"] is False
+    assert blocker["repro_primary_preflight"]["exit"] == 2
+    assert not any(blocker["claims"].values())
 
 
 def test_every_evidence_run_is_quiet_gated_and_none_claims_exclusivity():
