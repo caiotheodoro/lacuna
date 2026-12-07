@@ -7,7 +7,7 @@
   uv run python scripts/owner_decision_packets.py --status-json  # status as data
   uv run python scripts/owner_decision_packets.py --packet D241.2   # one packet, as text
   uv run python scripts/owner_decision_packets.py --operator-packet D241.2  # operator packet
-  uv run python scripts/owner_decision_packets.py --validate-attestation FILE  # shape only
+  uv run python scripts/owner_decision_packets.py --validate-attestation FILE  # shape/evidence
   uv run python scripts/owner_decision_packets.py --list     # the ids, in the order of reading
 
 D247 ends on a line of choices that are the owner's: three of D241, four of D243, four of
@@ -1889,18 +1889,247 @@ def read_package(root: Path, spec: dict | None) -> dict | None:
     return out
 
 
-def order_of_reading(packets: list[dict]) -> list[str]:
-    """The ids so that a packet comes after those it waits for; ties in the order typed."""
+def _alias_components(packets: list[dict]) -> tuple[list[list[str]], dict[str, int]]:
+    """Undirected `same_as` components, in typed order.
+
+    Aliases are duplicate statements of one owner question, not dependency edges. The
+    components are used only to keep those duplicates adjacent in the reading order.
+    """
     ids = [p["id"] for p in packets]
-    waits = {p["id"]: [w for w in p.get("waits_for", [])] for p in packets}
+    parent = {pid: pid for pid in ids}
+
+    def find(pid: str) -> str:
+        while parent[pid] != pid:
+            parent[pid] = parent[parent[pid]]
+            pid = parent[pid]
+        return pid
+
+    def union(a: str, b: str) -> None:
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    by_id = {p["id"]: p for p in packets}
+    for p in packets:
+        for other in p.get("same_as", []):
+            if other in by_id:
+                union(p["id"], other)
+    grouped: dict[str, list[str]] = {}
+    for pid in ids:
+        grouped.setdefault(find(pid), []).append(pid)
+    first = {pid: i for i, pid in enumerate(ids)}
+    components = [sorted(xs, key=first.__getitem__) for xs in grouped.values()]
+    components.sort(key=lambda xs: first[xs[0]])
+    component_of = {pid: i for i, xs in enumerate(components) for pid in xs}
+    return components, component_of
+
+
+def order_of_reading(packets: list[dict]) -> list[str]:
+    """A dependency-respecting reading order, with duplicate questions kept adjacent.
+
+    `waits_for` remains the only hard dependency field: every packet it names must come
+    first. `same_as` is not a hard edge; it only groups rows that state the same question.
+    A group is emitted after the union of its members' outside waits, a conservative display
+    constraint that keeps a duplicate from appearing before the evidence its target waits
+    for. Inside a group, rows with options precede pointer-only rows; remaining ties are
+    the typed packet order. Neither grouping nor position ranks an option.
+    """
+    ids = [p["id"] for p in packets]
+    first = {pid: i for i, pid in enumerate(ids)}
+    by_id = {p["id"]: p for p in packets}
+    components, component_of = _alias_components(packets)
+    for p in packets:
+        for other in p.get("waits_for", []):
+            if other in by_id and component_of[other] == component_of[p["id"]]:
+                raise PacketError(
+                    f"{p['id']} both waits for and aliases {other}: no reading order can "
+                    "use one row as both a prerequisite and a duplicate"
+                )
+    group_waits: dict[int, set[str]] = {}
+    for i, xs in enumerate(components):
+        waits: set[str] = set()
+        for pid in xs:
+            for w in by_id[pid].get("waits_for", []):
+                if component_of[w] != i:
+                    waits.add(w)
+        group_waits[i] = waits
+    done_groups: set[int] = set()
     done: list[str] = []
     while len(done) < len(ids):
-        ready = [i for i in ids if i not in done and all(w in done for w in waits[i])]
+        ready = [
+            i
+            for i, xs in enumerate(components)
+            if i not in done_groups and all(component_of[w] in done_groups for w in group_waits[i])
+        ]
         if not ready:
-            left = [i for i in ids if i not in done]
+            left = [pid for pid in ids if pid not in done]
             raise PacketError(f"the packets wait for each other in a ring: {left}")
-        done.append(ready[0])
+        group = min(ready, key=lambda i: first[components[i][0]])
+
+        def inside_key(pid: str) -> tuple[bool, int]:
+            pointer_only = len(by_id[pid].get("options", [])) == 1
+            return (pointer_only, first[pid])
+
+        done.extend(sorted(components[group], key=inside_key))
+        done_groups.add(group)
     return done
+
+
+def _transitive_waits(packets: list[dict]) -> dict[str, list[str]]:
+    by_id = {p["id"]: p for p in packets}
+    out: dict[str, list[str]] = {}
+
+    def walk(pid: str, seen: set[str]) -> list[str]:
+        if pid in out:
+            return out[pid]
+        found: set[str] = set()
+        for w in by_id[pid].get("waits_for", []):
+            if w in seen:
+                raise PacketError(f"the packets wait for each other in a ring at {pid}")
+            found.add(w)
+            found.update(walk(w, seen | {w}))
+        out[pid] = sorted(found)
+        return out[pid]
+
+    for p in packets:
+        walk(p["id"], {p["id"]})
+    return out
+
+
+def dependency_ordering(packets: list[dict], order: list[str]) -> dict:
+    """Machine-checkable evidence for the ballot's reading order."""
+    by_id = {p["id"]: p for p in packets}
+    components, component_of = _alias_components(packets)
+    position = {pid: i + 1 for i, pid in enumerate(order)}
+    transitive = _transitive_waits(packets)
+
+    def depth(pid: str, seen: set[str] | None = None) -> int:
+        seen = set() if seen is None else seen
+        if pid in seen:
+            raise PacketError(f"the packets wait for each other in a ring at {pid}")
+        waits = by_id[pid].get("waits_for", [])
+        if not waits:
+            return 0
+        return 1 + max(depth(w, seen | {pid}) for w in waits)
+
+    rows = []
+    for pid in order:
+        p = by_id[pid]
+        group = components[component_of[pid]]
+        outside = sorted(
+            {w for member in group for w in by_id[member].get("waits_for", []) if w not in group},
+            key=position.__getitem__,
+        )
+        own = set(p.get("waits_for", []))
+        rows.append(
+            {
+                "id": pid,
+                "order_position": position[pid],
+                "waits_for": p.get("waits_for", []),
+                "transitive_waits_for": sorted(transitive[pid], key=position.__getitem__),
+                "same_as": p.get("same_as", []),
+                "alias_group": group,
+                "topological_depth": depth(pid),
+                "pointer_only": len(p.get("options", [])) == 1,
+                "display_waits_added_by_alias_grouping": [w for w in outside if w not in own],
+            }
+        )
+    contiguous = []
+    for group in components:
+        places = sorted(position[pid] for pid in group)
+        contiguous.append(places == list(range(places[0], places[0] + len(places))))
+    direct_before = all(
+        position[w] < position[p["id"]] for p in packets for w in p.get("waits_for", [])
+    )
+    return {
+        "schema": "lacuna-owner-dependency-ordering/1",
+        "method": {
+            "hard_edges": "waits_for only; every one must precede the packet that names it",
+            "alias_edges": "same_as only keeps duplicates adjacent; it is not a dependency",
+            "group_order": "a duplicate group waits for the union of its members' outside waits",
+            "group_order_is_not_an_added_adoption_requirement": True,
+            "within_group": "rows with options before pointer-only rows, then typed order",
+            "ties": "the earliest packet in the typed packet list",
+            "ordering_is_not_a_recommendation": True,
+        },
+        "checks": {
+            "every_waits_for_precedes_its_packet": direct_before,
+            "same_as_groups_are_contiguous": all(contiguous),
+            "no_dependency_ring": True,
+            "transitive_waits_are_read_before_their_packet": all(
+                position[w] < position[row["id"]]
+                for row in rows
+                for w in row["transitive_waits_for"]
+            ),
+        },
+        "rows": rows,
+    }
+
+
+def owner_bullet_lines(entry: str) -> list[str]:
+    """The exact single-line owner bullets of an entry, without their newline."""
+    return [line.strip() for line in entry.splitlines() if _OWNER_BULLET.match(line)]
+
+
+def owner_line_citations(text: str) -> list[int]:
+    """Decision numbers cited by an owner line, with explicit `D<n> to D<m>` ranges opened."""
+    found = {int(n) for n in _CITES.findall(text)}
+    for a, b in re.findall(r"D([0-9]+) to D([0-9]+)", text):
+        lo, hi = int(a), int(b)
+        if lo <= hi:
+            found.update(range(lo, hi + 1))
+    return sorted(found)
+
+
+def owner_review_index(
+    log: dict[int, str], packets: list[dict], order: list[str], ordering: dict
+) -> dict:
+    """A completeness index for packeted and still-unpacketed owner lines.
+
+    The unpacketed rows copy exact owner bullets so the machine record does not paraphrase
+    them. Copying is indexing only: no option, open state, dependency or recommendation is
+    inferred from prose.
+    """
+    packet_decisions = {p["decision"] for p in packets}
+    after = [n for n in sorted(log) if n > LEDGER + 1]
+    with_owner = [n for n in after if owner_bullet_lines(log[n])]
+    unpacketed_numbers = later_with_a_line_for_the_owner(log, packets)
+    unpacketed = []
+    for n in unpacketed_numbers:
+        lines = owner_bullet_lines(log[n])
+        citations = owner_line_citations("\n".join(lines))
+        unpacketed.append(
+            {
+                "decision": n,
+                "owner_lines": lines,
+                "owner_review": owner_review_of(log[n]),
+                "cites_decisions": [f"D{k}" for k in citations],
+                "packet_decisions_cited": [f"D{k}" for k in citations if k in packet_decisions],
+                "choice_state": "not_machine_judged",
+                "no_packet_or_options_inferred": True,
+                "citations_are_references_not_dependencies": True,
+            }
+        )
+    return {
+        "schema": "lacuna-owner-review-index/1",
+        "scope": "the packet ledger plus entries after D248 with an exact owner-bullet line",
+        "coverage": {
+            "entries_after_D248_scanned": len(after),
+            "entries_with_exact_owner_line": len(with_owner),
+            "packet_decisions": len(packet_decisions),
+            "entries_with_exact_owner_line_and_no_packet": len(unpacketed),
+            "complete_for_exact_owner_bullet_pattern": unpacketed_numbers
+            == sorted(n for n in with_owner if n not in packet_decisions),
+            "pattern": "a line beginning `- **For the owner.**`, `- **The owner's part.**` "
+            "or `- **Decided.**`",
+            "not_covered": "a choice written outside that exact bullet pattern; prose "
+            "mentions of the owner are not enough",
+        },
+        "no_choice_or_dependency_is_inferred_from_prose": True,
+        "no_option_is_ranked_or_recommended": True,
+        "unpacketed_owner_line_entries": unpacketed,
+        "dependency_ordering": ordering,
+    }
 
 
 def build(root: Path = ROOT, packets: list[dict] | None = None, tree: Tree | None = None) -> dict:
@@ -1975,7 +2204,7 @@ def build(root: Path = ROOT, packets: list[dict] | None = None, tree: Tree | Non
         by_decision[p["decision"]] = by_decision.get(p["decision"], 0) + 1
     counts = ledger_counts(log[LEDGER]) if LEDGER in log else {}
     named = ledger_still_open(log[LEDGER]) if LEDGER in log else []
-    return {
+    out = {
         "about": "The choices docs/DECISIONS.md leaves to the owner, each with its options, "
         "the files an option edits, the files of the working copy that hold a hash of those, the "
         "commands that follow, the way back and what it means. Written by "
@@ -2017,6 +2246,11 @@ def build(root: Path = ROOT, packets: list[dict] | None = None, tree: Tree | Non
         "governance": governance_for(out_packets),
         "packets": out_packets,
     }
+    ordering = dependency_ordering(out_packets, out["order_of_reading"])
+    out["owner_review_index"] = owner_review_index(
+        log, out_packets, out["order_of_reading"], ordering
+    )
+    return out
 
 
 # --------------------------------------------------------------------------- the page
@@ -2117,14 +2351,17 @@ def _compact_row(i: int, p: dict) -> str:
     return f"{i}. {p['id']} {p['topic']}: {p['clause']} => {options}{_compact_flags(p)}"
 
 
-def _coverage_line(led: dict) -> str:
+def _coverage_line(led: dict, index: dict) -> str:
     exact = led["counts_it_gives"] == led["packets_of_those"] and not led["of_those_with_no_packet"]
     state = "counts/still-open list exact" if exact else "MISMATCH: see the JSON record"
     extras = ",".join(led["packets_of_entries_it_does_not_name"]) or "none"
+    outside = (
+        ",".join(f"D{row['decision']}" for row in index["unpacketed_owner_line_entries"]) or "none"
+    )
     return (
         f"Coverage: D{led['entry']} {state}; extra packet decisions {extras}. "
-        f"Entries after D{LEDGER + 1} with owner lines are outside this ballot; "
-        "`make owner-decision-status` names them."
+        f"Outside-ballot owner-line index {outside}: exact lines in JSON; "
+        "no choice or dependency inferred."
     )
 
 
@@ -2150,8 +2387,10 @@ def page(record: dict) -> str:
         "Read in order. `=>` introduces exact option tokens in order (`leave` first). "
         "Flags: `F` edits a frozen file (owner-alone); `f` a frozen file holds an edited "
         "file's hash; `X` outside-tree effect; `P` existing package; `after=`/`same=` "
-        "dependency/aliases; `CLOSED` state not open. A row with only `leave` and `same=` "
-        "is a pointer: act at the referenced row, not twice. Before any non-`leave` "
+        "hard dependencies/aliases; `CLOSED` state not open. A row with only `leave` and "
+        "`same=` is a pointer: act at the referenced row, not twice. `same=` rows are "
+        "adjacent for de-duplication; adjacency is not an added dependency. Before any "
+        "non-`leave` "
         "authorization read `uv run python scripts/owner_decision_packets.py "
         "--operator-packet ID`; it carries evidence, holders, consequences, rollback and "
         "the stopping rule. The JSON "
@@ -2162,12 +2401,13 @@ def page(record: dict) -> str:
         f"`{ATTESTATION_VERSION}`, "
         "`packet_id`, `option`, `owner`, `statement`, `decision_entry`, `record_sha256`, "
         "`date_utc`, `rollback_read=true`, `signature=null`; optional `notes`). "
-        "`--validate-attestation FILE` checks shape only; shape validity proves neither "
-        "identity, review nor intent. Rollback text is authoritative, never automatic or "
+        "`--validate-attestation FILE` validates shape and reports objective entry "
+        "cross-references; neither proves identity, review nor intent. Rollback text is "
+        "authoritative, never automatic or "
         "rehearsed. No command adopts, applies or signs. Stop before edits without that "
         "owner action.",
         "",
-        _coverage_line(led),
+        _coverage_line(led, record["owner_review_index"]),
         "",
         "## Ballot",
         "",
@@ -2267,20 +2507,152 @@ def validate_attestation(obj: object, root: Path = ROOT) -> list[str]:
     return errors
 
 
+def attestation_entry_evidence(obj: object, root: Path = ROOT) -> dict:
+    """Objective cross-references between a would-be attestation and the decision log.
+
+    These checks never decide whether prose is an adoption. They only report whether the
+    named entry exists and mechanically names the packet, decision and option. A missing
+    cross-reference is evidence about the attestation package, not a verdict about owner
+    review, intent or authority.
+    """
+    out = {
+        "schema": "lacuna-owner-attestation-entry-evidence/1",
+        "decision_entry_exists": None,
+        "decision_entry_after_packet_entry": None,
+        "decision_entry_names_packet_id": None,
+        "decision_entry_cites_packet_decision": None,
+        "decision_entry_names_option_token": None,
+        "decision_entry_has_an_owner_line": None,
+        "warnings": [],
+        "these_are_evidence_not_shape_requirements": True,
+        "prose_evidence_is_not_identity_review_or_authorization": True,
+    }
+    if not isinstance(obj, dict):
+        return out
+    packet_id = obj.get("packet_id")
+    option = obj.get("option")
+    decision = obj.get("decision_entry")
+    if not isinstance(decision, str) or not re.fullmatch(r"D[1-9][0-9]*", decision):
+        return out
+    try:
+        log = entries((root / LOG).read_text())
+        record = load((root / RECORD).read_text())
+    except (OSError, UnicodeDecodeError, ValueError, json.JSONDecodeError):
+        return out
+    n = int(decision[1:])
+    exists = n in log
+    out["decision_entry_exists"] = exists
+    if not exists:
+        out["warnings"].append("the named decision entry is absent")
+        return out
+    packet = next((p for p in record.get("packets", []) if p.get("id") == packet_id), None)
+    text = log[n]
+    if packet is not None:
+        after = n > packet["decision"]
+        out["decision_entry_after_packet_entry"] = after
+        if not after:
+            out["warnings"].append("the named entry is not after the packet's entry")
+        cites = packet["decision"] in owner_line_citations(text)
+        out["decision_entry_cites_packet_decision"] = cites
+        if not cites:
+            out["warnings"].append("the named entry does not cite the packet's decision")
+    if isinstance(packet_id, str):
+        names_packet = packet_id in text
+        out["decision_entry_names_packet_id"] = names_packet
+        if not names_packet:
+            out["warnings"].append("the named entry does not name the packet id")
+    if isinstance(option, str):
+        token = re.search(rf"(?<![A-Za-z0-9_]){re.escape(option)}(?![A-Za-z0-9_])", text)
+        out["decision_entry_names_option_token"] = token is not None
+        if token is None:
+            out["warnings"].append("the named entry does not name the exact option token")
+    owner_line = any(_OWNER_BULLET.match(line) for line in text.splitlines())
+    out["decision_entry_has_an_owner_line"] = owner_line
+    if not owner_line:
+        out["warnings"].append("the named entry has no owner-bullet line")
+    return out
+
+
 def attestation_report(obj: object, root: Path = ROOT) -> dict:
     errors = validate_attestation(obj, root)
     return {
-        "schema": "lacuna-owner-attestation-check/1",
+        "schema": "lacuna-owner-attestation-check/2",
         "shape_valid": not errors,
         "errors": errors,
+        "entry_evidence": attestation_entry_evidence(obj, root),
         "shape_valid_means_reviewed_or_authorized": False,
         "adopted": False,
         "signed": False,
     }
 
 
+def _json_document(data: bytes, rel: str) -> object | None:
+    """A top-level JSON document, decoding a compressed envelope in memory only."""
+    try:
+        text = data.decode("utf-8")
+        value = json.loads(text)
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    if isinstance(value, dict) and value.get("schema") in egp.COMPRESSED_SCHEMAS:
+        try:
+            return egp.load_compressed_json(text, rel)
+        except (ValueError, json.JSONDecodeError, egp.PolicyError):
+            return None
+    return value
+
+
+def attestation_evidence(root: Path = ROOT, tree: Tree | None = None) -> dict:
+    """Visible top-level attestation documents, without treating any as adoption.
+
+    This scan is deliberately status-only rather than part of the generated packet record:
+    a shape-valid attestation pins that record's bytes, so writing the scan back into the
+    same record would make the evidence self-invalidating.
+    """
+    tree = Tree(root) if tree is None else tree
+    marker = ATTESTATION_VERSION.encode()
+    rows = []
+    candidate_files = 0
+    for rel, data in tree._bytes.items():
+        compressed = any(schema.encode() in data for schema in egp.COMPRESSED_SCHEMAS)
+        if marker not in data and not compressed:
+            continue
+        candidate_files += 1
+        value = _json_document(data, rel)
+        if not (isinstance(value, dict) and value.get("schema") == ATTESTATION_VERSION):
+            continue
+        report = attestation_report(value, root)
+        rows.append(
+            {
+                "file": rel,
+                "shape_valid": report["shape_valid"],
+                "errors": report["errors"],
+                "entry_evidence": report["entry_evidence"],
+                "counts_as_owner_review_or_authorization": False,
+                "adopted": False,
+                "signed": False,
+            }
+        )
+    return {
+        "schema": "lacuna-owner-attestation-evidence/1",
+        "scan": "top-level JSON documents in files git sees; compressed envelopes are "
+        "decoded in memory only",
+        "candidate_files_scanned": candidate_files,
+        "files_with_attestation_schema": rows,
+        "none_found": not rows,
+        "none_found_means": "no visible top-level attestation file in this tree; it does "
+        "not prove that no review happened anywhere",
+        "does_not_scan": "nested objects, malformed JSON, files git does not see, or "
+        "anything outside this working copy",
+        "shape_valid_means_reviewed_or_authorized": False,
+        "status_only_not_written_to_the_packet_record": True,
+        "adopted": False,
+        "signed": False,
+    }
+
+
 def status_record(root: Path = ROOT) -> dict:
-    record = build(root)
+    tree = Tree(root)
+    record = build(root, tree=tree)
     log = entries((root / LOG).read_text())
     packets = []
     for p in record["packets"]:
@@ -2297,8 +2669,9 @@ def status_record(root: Path = ROOT) -> dict:
                 ],
             }
         )
+    index = record["owner_review_index"]
     return {
-        "schema": "lacuna-owner-status/1",
+        "schema": "lacuna-owner-status/2",
         "owner_review": record["governance"]["owner_review"],
         "none_adopted": all(p["state"]["open"] for p in record["packets"])
         and record["adopted"] is None
@@ -2311,6 +2684,15 @@ def status_record(root: Path = ROOT) -> dict:
         "entries_after_the_packet_ledger_with_an_owner_line_and_no_packet": [
             f"D{n}" for n in later_with_a_line_for_the_owner(log, record["packets"])
         ],
+        "owner_review_index": {
+            "coverage": index["coverage"],
+            "unpacketed_owner_line_entries": index["unpacketed_owner_line_entries"],
+            "dependency_ordering_checks": index["dependency_ordering"]["checks"],
+            "no_choice_or_dependency_is_inferred_from_prose": index[
+                "no_choice_or_dependency_is_inferred_from_prose"
+            ],
+        },
+        "attestation_evidence": attestation_evidence(root, tree),
         "packets": packets,
         "machine_readable": True,
         "writes_nothing": True,
@@ -2332,8 +2714,9 @@ def operator_packet_text(packet: dict) -> str:
         "3. `uv run python scripts/owner_decision_packets.py --status-json`",
         "4. `uv run python scripts/owner_decision_packets.py --validate-attestation FILE`",
         "",
-        "The last command checks shape only. It writes nothing and proves neither identity "
-        "nor review. No command of this script applies an option.",
+        "The last command validates shape and reports objective entry cross-references. "
+        "It writes nothing and proves neither identity nor review. No command of this "
+        "script applies an option.",
         "",
         "## Authorization boundary",
         "",
@@ -2443,7 +2826,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--validate-attestation",
         metavar="FILE",
-        help="shape-check an attestation file; never adopts; write nothing",
+        help="shape-check and cross-reference an attestation file; never adopts; writes nothing",
     )
     ap.add_argument("--list", action="store_true", help="print the ids in the order of reading")
     args = ap.parse_args(argv)

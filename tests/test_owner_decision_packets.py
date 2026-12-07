@@ -243,6 +243,16 @@ def test_the_page_is_a_compact_ballot_naming_every_packet_in_dependency_order(on
     assert "[f same=D229.1]" in rows_by_id["D241.2"]
     assert "[X after=D218.3 same=D222.4,D233.2]" in rows_by_id["D243.2"]
     assert "Holds a hash of" not in page and "###" not in page
+    index = on_file["owner_review_index"]
+    positions = {pid: i + 1 for i, pid in enumerate(order)}
+    for row in index["dependency_ordering"]["rows"]:
+        assert row["order_position"] == positions[row["id"]]
+        assert all(positions[w] < positions[row["id"]] for w in row["waits_for"])
+    for group in {tuple(row["alias_group"]) for row in index["dependency_ordering"]["rows"]}:
+        places = sorted(positions[pid] for pid in group)
+        assert places == list(range(places[0], places[0] + len(places)))
+    assert "`same=` rows are adjacent for de-duplication" in page
+    assert "Outside-ballot owner-line index " in page
 
 
 def test_the_record_copies_nothing_a_release_holder_writes(on_file):
@@ -264,6 +274,32 @@ def test_the_makefile_has_the_targets_and_validate_does_not_need_them():
     for t in ("owner-decision-packets", "owner-decision-packets-check", "owner-decision-status"):
         assert re.search(rf"(?m)^{t}: ## ", make), t
         assert re.search(rf"(?m)^\.PHONY:.*\b{t}\b", make), t
+
+
+def test_the_owner_review_index_copies_every_unpacketed_owner_line_exactly(on_file):
+    log = odp.entries((ROOT / odp.LOG).read_text())
+    index = on_file["owner_review_index"]
+    rows = index["unpacketed_owner_line_entries"]
+    expected = odp.later_with_a_line_for_the_owner(log, on_file["packets"])
+    assert [row["decision"] for row in rows] == expected
+    packet_decisions = {p["decision"] for p in on_file["packets"]}
+    for row in rows:
+        entry = log[row["decision"]]
+        lines = [line.strip() for line in entry.splitlines() if odp._OWNER_BULLET.match(line)]
+        assert row["owner_lines"] == lines
+        assert row["owner_review"] == odp.owner_review_of(entry)
+        assert row["choice_state"] == "not_machine_judged"
+        assert row["no_packet_or_options_inferred"] is True
+        assert row["citations_are_references_not_dependencies"] is True
+        cited = odp.owner_line_citations("\n".join(lines))
+        assert row["cites_decisions"] == [f"D{n}" for n in cited]
+        assert row["packet_decisions_cited"] == [f"D{n}" for n in cited if n in packet_decisions]
+    coverage = index["coverage"]
+    with_owner = [n for n in sorted(log) if n > odp.LEDGER + 1 and odp.owner_bullet_lines(log[n])]
+    assert coverage["entries_after_D248_scanned"] == len([n for n in log if n > odp.LEDGER + 1])
+    assert coverage["entries_with_exact_owner_line"] == len(with_owner)
+    assert coverage["entries_with_exact_owner_line_and_no_packet"] == len(rows)
+    assert coverage["complete_for_exact_owner_bullet_pattern"] is True
 
 
 # ----------------------------------------------------------------- governance, as data
@@ -301,7 +337,7 @@ def test_owner_review_adoption_and_rollback_are_machine_readable(on_file):
 
 def test_status_json_is_machine_readable_and_reports_no_script_adoption():
     status = odp.status_record()
-    assert status["schema"] == "lacuna-owner-status/1"
+    assert status["schema"] == "lacuna-owner-status/2"
     assert status["machine_readable"] is True and status["writes_nothing"] is True
     assert status["none_adopted"] is True
     assert status["prose_adoption_not_machine_judged"] is True
@@ -314,6 +350,18 @@ def test_status_json_is_machine_readable_and_reports_no_script_adoption():
         for p in status["packets"]
         if p["id"] != "D207.1"
     )
+    index = status["owner_review_index"]
+    assert index["coverage"]["complete_for_exact_owner_bullet_pattern"] is True
+    assert index["no_choice_or_dependency_is_inferred_from_prose"] is True
+    assert all(
+        row["choice_state"] == "not_machine_judged"
+        for row in index["unpacketed_owner_line_entries"]
+    )
+    assert all(index["dependency_ordering_checks"].values())
+    evidence = status["attestation_evidence"]
+    assert evidence["schema"] == "lacuna-owner-attestation-evidence/1"
+    assert evidence["status_only_not_written_to_the_packet_record"] is True
+    assert evidence["adopted"] is False and evidence["signed"] is False
 
 
 def _shape_vector() -> dict:
@@ -338,9 +386,21 @@ def test_attestation_shape_check_accepts_only_the_schema_and_never_adopts():
     good = _shape_vector()
     assert odp.validate_attestation(good) == []
     report = odp.attestation_report(good)
+    assert report["schema"] == "lacuna-owner-attestation-check/2"
     assert report["shape_valid"] is True
     assert report["shape_valid_means_reviewed_or_authorized"] is False
     assert report["adopted"] is False and report["signed"] is False
+    entry = report["entry_evidence"]
+    assert entry["schema"] == "lacuna-owner-attestation-entry-evidence/1"
+    assert entry["decision_entry_exists"] is True
+    assert entry["decision_entry_after_packet_entry"] is True
+    assert entry["these_are_evidence_not_shape_requirements"] is True
+    assert entry["prose_evidence_is_not_identity_review_or_authorization"] is True
+    older = good | {"decision_entry": "D207"}
+    older_report = odp.attestation_report(older)
+    assert older_report["shape_valid"] is True, "cross-references are not shape rules"
+    assert older_report["entry_evidence"]["decision_entry_after_packet_entry"] is False
+    assert "not after the packet's entry" in " ".join(older_report["entry_evidence"]["warnings"])
     for key, value in [
         ("statement", "owner-approved"),
         ("option", "not-an-option"),
@@ -391,6 +451,29 @@ def test_a_compressed_envelope_is_a_holder_by_its_exact_payload(toy):
     assert rel in odp.Tree(toy).holders("scripts/a.py")
     packed = odp.egp.load_compressed_json((toy / rel).read_text(), rel)
     assert packed["pins"]["scripts/a.py"] == sha
+
+
+def test_attestation_evidence_scans_top_level_documents_and_never_adopts(toy):
+    obj = {"schema": odp.ATTESTATION_VERSION, "packet_id": "D1.1"}
+    (toy / "attestation.json").write_text(json.dumps(obj))
+    (toy / "packed-attestation.json").write_text(odp.egp.dumps_compressed(obj))
+    (toy / "nested.json").write_text(json.dumps({"nested": obj}))
+    evidence = odp.attestation_evidence(toy, odp.Tree(toy))
+    rows = {row["file"]: row for row in evidence["files_with_attestation_schema"]}
+    assert sorted(rows) == ["attestation.json", "packed-attestation.json"]
+    assert evidence["none_found"] is False
+    for row in rows.values():
+        assert row["shape_valid"] is False, "the toy has no current packet record to pin"
+        assert row["counts_as_owner_review_or_authorization"] is False
+        assert row["adopted"] is False and row["signed"] is False
+
+
+def test_attestation_evidence_of_an_empty_tree_is_absence_in_this_tree_only(toy):
+    evidence = odp.attestation_evidence(toy, odp.Tree(toy))
+    assert evidence["files_with_attestation_schema"] == []
+    assert evidence["none_found"] is True
+    assert "does not prove" in evidence["none_found_means"]
+    assert evidence["adopted"] is False and evidence["signed"] is False
 
 
 def test_an_ignored_untracked_file_is_not_a_holder_but_a_visible_one_is(toy):
@@ -461,6 +544,51 @@ def test_two_packets_that_wait_for_each_other_stop_the_script(toy):
         odp.build(toy, [a, b])
 
 
+def test_alias_rows_are_grouped_without_making_aliases_hard_dependencies():
+    target = _toy_packet(same_as=["D1.3"])
+    independent = _toy_packet(id="D1.2", clause="whether it should not.")
+    pointer = _toy_packet(
+        id="D1.3",
+        clause="whether a.py should print two;",
+        options=[odp._leave("See D1.1.")],
+        same_as=["D1.1"],
+    )
+    order = odp.order_of_reading([target, independent, pointer])
+    assert order == ["D1.1", "D1.3", "D1.2"]
+    evidence = odp.dependency_ordering([target, independent, pointer], order)
+    assert evidence["checks"]["same_as_groups_are_contiguous"] is True
+    rows = {row["id"]: row for row in evidence["rows"]}
+    assert rows["D1.3"]["pointer_only"] is True
+    assert rows["D1.3"]["waits_for"] == []
+    assert rows["D1.3"]["display_waits_added_by_alias_grouping"] == []
+
+
+def test_alias_group_display_waits_are_reported_apart_from_hard_dependencies():
+    target = _toy_packet(same_as=["D1.2"], waits_for=["D1.3"])
+    pointer = _toy_packet(
+        id="D1.2",
+        clause="whether a.py should print two;",
+        options=[odp._leave("See D1.1.")],
+        same_as=["D1.1"],
+    )
+    dependency = _toy_packet(id="D1.3", clause="whether it should not.")
+    packets = [target, pointer, dependency]
+    order = odp.order_of_reading(packets)
+    assert order == ["D1.3", "D1.1", "D1.2"]
+    rows = {row["id"]: row for row in odp.dependency_ordering(packets, order)["rows"]}
+    assert rows["D1.2"]["waits_for"] == []
+    assert rows["D1.2"]["display_waits_added_by_alias_grouping"] == ["D1.3"]
+    assert rows["D1.1"]["display_waits_added_by_alias_grouping"] == []
+    assert rows["D1.1"]["transitive_waits_for"] == ["D1.3"]
+
+
+def test_a_packet_cannot_both_wait_for_and_alias_another_packet():
+    a = _toy_packet(same_as=["D1.2"], waits_for=["D1.2"])
+    b = _toy_packet(id="D1.2", clause="whether it should not.")
+    with pytest.raises(odp.PacketError, match="both waits for and aliases"):
+        odp.order_of_reading([a, b])
+
+
 def test_a_choice_that_is_made_reads_as_not_open(toy):
     (toy / "adoption.json").write_text(json.dumps({"adopted": []}))
     spec = {"file": "adoption.json", "key": "adopted", "open_when": []}
@@ -488,6 +616,7 @@ def test_the_ledgers_line_is_read_with_its_ranges():
     )
     assert odp.ledger_counts(line) == {3: 3, 4: 2}
     assert odp.ledger_still_open(line) == [1, 2, 7, 8, 9]
+    assert odp.owner_line_citations("D249 to D258, and D260") == list(range(249, 259)) + [260]
 
 
 def test_a_later_entry_with_a_line_for_the_owner_and_no_packet_is_named(on_file):
@@ -514,9 +643,11 @@ def test_a_later_entry_with_a_line_for_the_owner_and_no_packet_is_named(on_file)
         assert re.search(rf"\bD{n}\b", said[0])
     # Naming them is not a verdict on any choice: the exit code is the packets' alone.
     assert odp.status()[0] == 0
-    assert f"Entries after D{odp.LEDGER + 1} with owner lines are outside this ballot" in odp.page(
-        on_file
-    )
+    page = odp.page(on_file)
+    assert "Outside-ballot owner-line index " in page
+    for n in named:
+        assert re.search(rf"\bD{n}\b", page)
+    assert "no choice or dependency inferred" in page
 
 
 def test_the_writer_refuses_a_compact_page_above_the_byte_cap(monkeypatch, on_file):
