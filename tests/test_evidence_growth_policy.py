@@ -195,6 +195,22 @@ def test_ordered_and_canonical_envelopes_speak_of_key_order_exactly():
     assert egp.decode_compressed(plain) != egp.ordered_json_bytes(obj)
 
 
+def test_legacy_zlib_envelopes_reencode_in_their_declared_compression():
+    obj, raw, _ = valid_parts()
+    legacy = egp.canonical(egp.compressed_envelope_as(raw, egp.COMPRESSED_SCHEMA, "zlib+base64"))
+    assert egp.compressed_findings(legacy, "legacy.json") == []
+    assert egp.dump_compressed_value(obj, egp.COMPRESSED_SCHEMA, "zlib+base64") == legacy
+    assert json.loads(legacy)["compression"] == "zlib+base64"
+    exact_raw = b'{"b": 1, "a": [true,  2]}\n'
+    exact_legacy = egp.dumps_compressed_exact(
+        exact_raw, egp.JSON_BYTES_SCHEMA, "legacy.json", compression="zlib+base64"
+    )
+    assert egp.decode_compressed(exact_legacy, "legacy.json") == exact_raw
+    assert egp.compressed_findings(exact_legacy, "legacy.json") == []
+    with pytest.raises(egp.PolicyError, match="compression is not one of"):
+        egp.compressed_envelope_as(raw, egp.COMPRESSED_SCHEMA, "xz")
+
+
 def _git(cwd: Path, *args: str) -> str:
     r = subprocess.run(
         ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
@@ -526,6 +542,11 @@ def test_the_tree_audit_accounts_for_every_byte_and_makes_no_choice():
     compressed = {x["path"]: x for x in report["compressed_json"]}
     assert compressed[OWNER_RECORD]["round_trip"] is True
     assert compressed[OWNER_RECORD]["payload_bytes"] > compressed[OWNER_RECORD]["stored_bytes"]
+    for rel in (
+        "tests/fixtures/repro/availability_owner_rehearsal.json",
+        "tests/fixtures/repro/profile_one_share_rehearsal.json",
+    ):
+        assert compressed[rel]["round_trip"] is True
     scan = report["post_policy_rewrites"]
     assert scan["status"] == "scanned"
     assert all(x["registered_post_write_compaction"] for x in scan["representation_only_rewrites"])

@@ -73,6 +73,11 @@ skip, edit a test to make the candidate pass, or treat a partial/interrupted run
 If the manifest tests themselves are the subject of a repair, run that file separately and
 record the reconciliation state honestly rather than hiding it.
 
+A complete green `make validate-shares` composition is useful ordinary integration evidence,
+but it is not this stage-II serial command and does not satisfy the endgame's pre-holder
+machine gate. The same is true of a hosted four-share run: exact-commit and green, still
+compositional rather than the uninterrupted serial suite named above.
+
 ## Integration stage III: pre-holder prediction
 
 Only after stages I and II are green:

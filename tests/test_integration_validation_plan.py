@@ -42,6 +42,16 @@ def test_the_ordinary_head_broad_command_is_the_whole_suite_without_deselection(
     assert "partial/interrupted run" in words
 
 
+def test_compositional_share_validation_is_not_the_serial_stage_ii_gate():
+    page = text()
+    broad = page[page.index("## Integration stage II") : page.index("## Integration stage III")]
+    words = " ".join(broad.split())
+    assert "make validate-shares" in words
+    assert "not this stage-II serial command" in words
+    assert "does not satisfy the endgame's pre-holder machine gate" in words
+    assert "hosted four-share run" in words and "compositional" in words
+
+
 def test_the_full_unmodified_validate_is_reserved_to_holder_validation():
     page = text()
     broad = page.index("## Integration stage II")

@@ -2,7 +2,9 @@
 """Check that CI's pytest shares add up to one whole green `make test`.
 
 Collection is rerun only to compare; no test is run. Missing, unreadable, narrowed,
-repeated, failed or unfinished shares are refusals, and each `MUST_PASS` test must pass."""
+repeated, failed or unfinished shares are refusals, and each `MUST_PASS` test must pass.
+The strict exact-commit mode used by CI also refuses an unbound share, a dirty-bound share,
+or a dirty checker tree."""
 
 from __future__ import annotations
 
@@ -37,6 +39,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--check", type=Path, required=True, metavar="DIR", help="where share-I.json are"
     )
     p.add_argument("--shares", type=int, required=True, metavar="K", help="how many shares ran")
+    p.add_argument(
+        "--require-bound-clean",
+        action="store_true",
+        help="refuse unbound, dirty-bound or dirty-tree reports; exact-commit CI use",
+    )
     p.add_argument("--summary", type=Path, default=None, help="write what was found, as JSON")
     return p.parse_args(argv)
 
@@ -100,10 +107,28 @@ def repo_head(root: Path) -> str | None:
     return head if done.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", head) else None
 
 
-def commit_binding_problems(reports: list[dict | None], root: Path) -> tuple[list[str], dict]:
+def repo_dirty(root: Path) -> bool | None:
+    """Whether git sees any tracked or untracked change at `root`; None if it cannot say."""
+    try:
+        done = subprocess.run(
+            ["git", "-C", str(root), "status", "--porcelain"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return bool(done.stdout.strip()) if done.returncode == 0 else None
+
+
+def commit_binding_problems(
+    reports: list[dict | None], root: Path, require_bound_clean: bool = False
+) -> tuple[list[str], dict]:
     """Why the reports' commit bindings (D322) are not of the tree at `root`, and what they
-    say. Unbound is the older schema, never a refusal; bound to one other commit is a
-    refusal, because equal test names can hide differing test bodies across commits."""
+    say. Unbound is the older schema, never a refusal in the compatible reading; bound to
+    one other commit is a refusal, because equal test names can hide differing test bodies
+    across commits. The strict exact-commit reading also refuses an unbound or dirty-bound
+    share and a dirty checker tree (D329)."""
     bound = sorted(
         {
             rep["commit"]["head"]
@@ -115,10 +140,25 @@ def commit_binding_problems(reports: list[dict | None], root: Path) -> tuple[lis
         }
     )
     here = repo_head(root)
+    dirty = repo_dirty(root)
     problems = []
     if here is not None and len(bound) == 1 and bound[0] != here:
         problems.append(f"the shares are of commit {bound[0][:12]}, this tree is at {here[:12]}")
-    return problems, {"bound": bound, "tree": here}
+    if require_bound_clean:
+        count = len(reports)
+        for i, rep in enumerate(reports):
+            commit = rep.get("commit") if isinstance(rep, dict) else None
+            head = commit.get("head") if isinstance(commit, dict) else None
+            if not isinstance(head, str) or not re.fullmatch(r"[0-9a-f]{40}", head):
+                problems.append(f"share {i}/{count}: no exact commit binding")
+            if not isinstance(commit, dict) or commit.get("dirty") is not False:
+                got = commit.get("dirty") if isinstance(commit, dict) else "absent"
+                problems.append(f"share {i}/{count}: dirty flag is {got!r}, not false")
+        if here is None:
+            problems.append("this tree has no commit to bind the shares to")
+        if dirty is not False:
+            problems.append("this tree is not clean, so collection is not exact-commit evidence")
+    return problems, {"bound": bound, "tree": here, "tree_dirty": dirty}
 
 
 def exit_codes(reports: list[dict | None]) -> list[int]:
@@ -163,13 +203,16 @@ def check(
     collected: list[str],
     must_pass: tuple[str, ...] | None = None,
     root: Path | None = None,
+    require_bound_clean: bool = False,
 ) -> tuple[list[str], dict]:
     """Why the reports in `folder` are not `collected` run whole and green in `count`
     shares (empty if they are), and what they say, for the last line and --summary."""
     reports, problems = read_reports(folder, count)
     problems += shard_problems(collected, reports, exit_codes(reports), split=share_by_file)
     problems += must_pass_problems(reports, MUST_PASS if must_pass is None else must_pass)
-    binding_problems, binding = commit_binding_problems(reports, ROOT if root is None else root)
+    binding_problems, binding = commit_binding_problems(
+        reports, ROOT if root is None else root, require_bound_clean
+    )
     problems += binding_problems
     results = {k: v for rep in reports if rep for k, v in (rep.get("results") or {}).items()}
     outcomes = [row.get("outcome") for row in results.values()]
@@ -212,7 +255,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"test-shares: --shares must be from 1 to {SHARDS_MAX}", file=sys.stderr)
         return 2
     collected, why = collect()
-    problems, found = check(args.check, args.shares, collected)
+    problems, found = check(
+        args.check, args.shares, collected, require_bound_clean=args.require_bound_clean
+    )
     if why:
         problems.insert(0, why)
         found["problems"] = problems

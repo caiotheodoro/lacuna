@@ -234,18 +234,30 @@ def canonical(obj: object) -> str:
     return json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":")) + "\n"
 
 
-def compressed_envelope(raw: bytes, schema: str = COMPRESSED_SCHEMA) -> dict:
+def compressed_envelope_as(raw: bytes, schema: str, compression: str) -> dict:
+    """An envelope in exactly the declared compression; legacy is readback only."""
     if schema not in COMPRESSED_SCHEMAS:
         raise PolicyError(f"unknown compressed JSON schema {schema}")
-    packed = lzma.compress(raw, preset=9 | lzma.PRESET_EXTREME)
+    if compression == COMPRESSION:
+        packed = lzma.compress(raw, preset=9 | lzma.PRESET_EXTREME)
+        encoded = base64.b85encode(packed).decode()
+    elif compression == LEGACY_COMPRESSION:
+        packed = zlib.compress(raw, 9)
+        encoded = base64.b64encode(packed).decode()
+    else:
+        raise PolicyError(f"compression is not one of {sorted(COMPRESSIONS)}")
     return {
         "schema": schema,
-        "compression": COMPRESSION,
+        "compression": compression,
         "payload_sha256": sha256(raw),
         "payload_bytes": len(raw),
         "packed_sha256": sha256(packed),
-        "payload": base64.b85encode(packed).decode(),
+        "payload": encoded,
     }
+
+
+def compressed_envelope(raw: bytes, schema: str = COMPRESSED_SCHEMA) -> dict:
+    return compressed_envelope_as(raw, schema, COMPRESSION)
 
 
 def ordered_json_bytes(obj: object) -> bytes:
@@ -264,12 +276,11 @@ def dumps_compressed_ordered(obj: object) -> str:
     return canonical(compressed_envelope(ordered_json_bytes(obj), ORDERED_COMPRESSED_SCHEMA))
 
 
-def dump_compressed_value(obj: object, schema: str) -> str:
-    return (
-        dumps_compressed_ordered(obj)
-        if schema == ORDERED_COMPRESSED_SCHEMA
-        else dumps_compressed(obj)
+def dump_compressed_value(obj: object, schema: str, compression: str = COMPRESSION) -> str:
+    raw = (
+        ordered_json_bytes(obj) if schema == ORDERED_COMPRESSED_SCHEMA else canonical(obj).encode()
     )
+    return canonical(compressed_envelope_as(raw, schema, compression))
 
 
 def _json_value(text: str, where: str) -> object:
@@ -317,10 +328,15 @@ def validate_exact_payload(raw: bytes, schema: str, where: str) -> None:
         raise PolicyError(f"{where}: schema is not an exact-byte compression schema")
 
 
-def dumps_compressed_exact(raw: bytes, schema: str, where: str = "exact-byte compression") -> str:
+def dumps_compressed_exact(
+    raw: bytes,
+    schema: str,
+    where: str = "exact-byte compression",
+    compression: str = COMPRESSION,
+) -> str:
     """A lossless envelope whose payload is byte-for-byte `raw`, not canonicalized JSON."""
     validate_exact_payload(raw, schema, where)
-    return canonical(compressed_envelope(raw, schema))
+    return canonical(compressed_envelope_as(raw, schema, compression))
 
 
 def _inflate(packed: bytes, expected: int, compression: str) -> bytes:
@@ -1143,9 +1159,13 @@ def compressed_inventory(root: Path, rows: list[dict]) -> tuple[list[dict], list
                 "payload_sha256": sha256(raw),
                 "bytes_not_spent": len(raw) - len(data),
                 "round_trip": (
-                    dumps_compressed_exact(raw, schema, rel).encode()
+                    dumps_compressed_exact(
+                        raw, schema, rel, compression=json.loads(text)["compression"]
+                    ).encode()
                     if schema in EXACT_BYTES_SCHEMAS
-                    else dump_compressed_value(json.loads(raw), schema).encode()
+                    else dump_compressed_value(
+                        json.loads(raw), schema, json.loads(text)["compression"]
+                    ).encode()
                 )
                 == data,
             }
