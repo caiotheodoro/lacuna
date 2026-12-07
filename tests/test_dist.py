@@ -132,8 +132,13 @@ def test_the_wheel_holds_the_package_and_nothing_else(built):
     assert {n.split("/")[0] for n in names} == {"lacuna", f"{STEM}.dist-info"}
     assert "lacuna/cli.py" in names and "lacuna/estimators/stratified.py" in names
     assert not [n for n in names if n.endswith(".pyc") or "__pycache__" in n]
-    source = {str(p.relative_to(ROOT / "src")) for p in (ROOT / "src" / "lacuna").rglob("*.py")}
+    source = {
+        str(p.relative_to(ROOT / "src"))
+        for p in (ROOT / "src" / "lacuna").rglob("*")
+        if p.is_file() and "__pycache__" not in p.parts
+    }
     assert {n for n in names if n.startswith("lacuna/")} == source
+    assert "lacuna/fixtures/v1/three-witness-tables.json" in names
     assert meta.startswith("Metadata-Version: 2.4\n")
     assert f"Name: {NAME}\n" in meta and f"Version: {VERSION}\n" in meta
     assert "License-Expression: Apache-2.0\n" in meta and "Requires-Python: >=3.11\n" in meta
@@ -152,9 +157,9 @@ def test_the_sdist_holds_the_source_and_the_guide_and_no_study(built):
     assert info.startswith("Metadata-Version: 2.4\n") and f"Name: {NAME}\n" in info
     top = {"pyproject.toml", "README.md", "LICENSE", "NOTICE", "PKG-INFO", ".gitignore"}
     rest = {n for n in names - top if not n.startswith("src/lacuna/")}
-    assert rest == {"docs/GUIDE.md"}, sorted(rest)
+    assert rest == {"docs/GUIDE.md", "docs/EXTENSIONS.md"}, sorted(rest)
     assert top <= names and "src/lacuna/cli.py" in names
-    assert built["sdist"].stat().st_size < 400_000  # no artifacts, no paper, no fixtures
+    assert built["sdist"].stat().st_size < 400_000  # no artifacts, no paper, no study fixtures
 
 
 @building
@@ -195,3 +200,25 @@ def test_the_installed_command_lints_and_estimates_and_refuses_one_recorder(venv
     r = _run([lacuna, "lint", "--map", bad], tmp_path)
     assert r.returncode == 1, r.stdout + r.stderr
     assert "plane p: 1 of the map's witnesses can see it" in r.stdout
+
+
+@building
+def test_a_downstream_wheel_import_uses_the_public_api_and_packaged_fixture(venv):
+    """The reuse path a downstream user is told to rely on, in the fresh wheel venv."""
+    code = (
+        "import lacuna\n"
+        "f = lacuna.load_fixture()\n"
+        "e = lacuna.estimate_table(f['tables']['boundary']['counts'])\n"
+        "print(f['schema'])\n"
+        "print(e.name)\n"
+        "print(e.detail['numeric_gate']['ok'])\n"
+        "print(round(e.point, 1), e.lo, e.hi)\n"
+    )
+    r = _run([venv / "python", "-c", code], venv)
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.splitlines() == [
+        "lacuna.public-fixture/v1",
+        "ll_bic_extended",
+        "True",
+        "823.5 789.0 862.0",
+    ]

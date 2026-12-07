@@ -546,6 +546,23 @@ def test_the_recorded_rig_files_still_estimate(capsys):
     assert (code, err) == (0, "")
 
 
+def test_a_failed_numerical_gate_stops_estimate_before_a_plausible_number(
+    capsys, tmp_path, monkeypatch
+):
+    monkeypatch.setattr(
+        cli,
+        "validate_numerics",
+        lambda: {"ok": False, "checks": {"planted": False}, "toolchain": {}},
+    )
+    argv = files(tmp_path, log=[pay(1), pay(2)], state=[pay(2)])
+    code, out, err = run(capsys, "estimate", *argv)
+    assert (code, out) == (2, "")
+    assert "numerical behaviour gate failed (planted)" in err
+    assert "no estimate is printed" in err
+    code, out, _ = run(capsys, "table", *argv)
+    assert code == 0 and "log+state" in out  # counting needs no numerical fit
+
+
 # Wrong input ---------------------------------------------------------------------------
 
 

@@ -43,8 +43,19 @@ def test_while_the_tree_differs_from_the_wheel_the_package_and_the_docs_say_so()
     assert doc["wheel"]["sha256"] in release
 
 
+def test_release_notes_do_not_confuse_distribution_metadata_with_module_attributes():
+    """Adversarial regression: the live old wheel has no module `__version__`."""
+    release = (ROOT / "docs" / "RELEASE.md").read_text()
+    assert "`lacuna.__version__` is `1.0.0` for both" not in release
+    assert "live old wheel's `lacuna` module has" in release
+    assert "no `__version__`, no `NOT_THE_PYPI_WHEEL` and no public API" in release
+    assert "both carry metadata version 1.0.0" in release
+
+
 def test_the_version_is_the_installed_one_and_is_exported():
     from importlib.metadata import version
 
     assert lacuna.__version__ == version("lacuna-mse")
-    assert set(lacuna.__all__) == {"NOT_THE_PYPI_WHEEL", "__version__"}
+    assert {"NOT_THE_PYPI_WHEEL", "__version__", "estimate_table", "load_fixture"} <= set(
+        lacuna.__all__
+    )

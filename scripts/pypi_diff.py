@@ -6,13 +6,15 @@
 
 The tree's `pyproject.toml` says 1.0.0 and so does the wheel on PyPI, and they are not
 the same code (D151). This reads PyPI's own JSON for the project, downloads the wheel of
-`VERSION`, checks the SHA-256 PyPI gives for it, and compares every module in the wheel
-with `src/lacuna`. The file it writes holds the wheel's hash, each module's hash in the
-wheel, and which modules differ, exist only in the tree, or only in the wheel.
+`VERSION`, checks the SHA-256 PyPI gives for it, and compares every package file in the wheel
+with `src/lacuna`. The file it writes holds the wheel's hash, each package file's hash in
+the wheel, and which files differ, exist only in the tree, or only in the wheel.
 
-`--check` uses no network. It recomputes the tree's side: a module the file calls the
+`--check` uses no network. It recomputes the tree's side: a package file the file calls the
 same must still have the wheel's hash, one it calls different must not, and the tree
-must hold exactly the modules the file lists. `tests/test_pypi_diff.py` runs it.
+must hold exactly the package files the file lists. The JSON key
+`wheel_modules_sha256` keeps its first name for compatibility; it now covers data files
+too. `tests/test_pypi_diff.py` runs it.
 """
 
 from __future__ import annotations
@@ -38,10 +40,11 @@ def sha256(data: bytes) -> str:
 
 
 def tree_modules() -> dict[str, str]:
+    """Every packaged file, not only Python modules; the name predates data fixtures."""
     return {
         str(f.relative_to(SRC)): sha256(f.read_bytes())
-        for f in sorted((SRC / "lacuna").rglob("*.py"))
-        if "__pycache__" not in f.parts
+        for f in sorted((SRC / "lacuna").rglob("*"))
+        if f.is_file() and "__pycache__" not in f.parts
     }
 
 
@@ -68,7 +71,7 @@ def fetch() -> dict:
         raise SystemExit("the wheel is not the one PyPI's index hashes")
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         wheel = {n: sha256(z.read(n)) for n in sorted(z.namelist())
-                 if n.startswith("lacuna/") and n.endswith(".py")}  # fmt: skip
+                 if n.startswith("lacuna/") and not n.endswith("/")}  # fmt: skip
     return {
         "project": PROJECT,
         "version": VERSION,

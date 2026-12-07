@@ -1,8 +1,10 @@
 # Using lacuna
 
 For an engineer who has logs from an agent system and wants to know how many actions no log
-recorded. This guide is for version 1.0.0. The distribution is `lacuna-mse`; the command and the
-import package are `lacuna`.
+recorded. This guide is for the repository's version 1.0.0. The distribution is `lacuna-mse`;
+the command and the import package are `lacuna`. The one wheel currently on PyPI also says
+1.0.0 but is older code than this repository (`docs/RELEASE.md`, D151); no 1.0.1 release is
+claimed here.
 
 ## What it answers
 
@@ -41,9 +43,10 @@ capture-recapture.
 ## Install
 
 ```bash
+# The published package, currently older than this repository under the same version number:
 pip install lacuna-mse
-# If PyPI does not have it yet (this guide was written before any upload):
-pip install git+https://github.com/caiotheodoro/lacuna
+# This repository's current code, from a clone of it:
+pip install .
 ```
 
 It needs Python 3.11 or later and installs one dependency, numpy. The PyPI project named `lacuna` is
@@ -51,6 +54,12 @@ a different project by someone else; do not install that one. The extras `agents
 rerunning the studies. The command needs neither. The examples below use a map and recorded logs
 from the repository (`rig/map.toml`, `tests/fixtures/rig`). They are not in the installed package.
 Clone the repository and run the commands from its root.
+
+For use as a library, the stable surface and extension recipe are `docs/EXTENSIONS.md`. In a
+wheel built from this tree the same recipe is implemented by the top-level names `Estimate`,
+`ClusterBootstrap`, `estimate_table`, `count_table`, `load_fixture`, `numerical_report`,
+`cluster_bootstrap_point` and `stable_point`; a small versioned synthetic fixture is included
+in that wheel. The older same-numbered PyPI wheel does not contain this API or fixture.
 
 ## The three commands
 
@@ -315,6 +324,14 @@ stops with exit status 2 and says so, because its per-session counts would no lo
 
 `--json` prints the same content under `planes` and `blocks`, and for `estimate` also `total` and
 `assumes`.
+
+Before fitting, `estimate` runs the small numerical-behaviour gate described in
+`docs/EXTENSIONS.md`. If that gate fails, the command exits 2 and prints no estimate, because a
+plausible-looking number from a stack that fails even the pinned boundary check would be worse than
+no number. `table` is not gated: counting records needs no numerical fit. A passed gate is not a
+claim that interval endpoints are bitwise-portable across Python, numpy, BLAS or CPU, and it is
+not input-specific validation of the fit on the user's own table; it is only the pinned
+toolchain smoke gate described above.
 
 ## What the estimate assumes, and how each assumption fails
 

@@ -90,11 +90,11 @@ build-backend = "hatchling.build"
 packages = ["src/lacuna"]
 core-metadata-version = "2.4"
 
-# The sdist is the package's source and the guide, with what the metadata names
-# (README, LICENSE, NOTICE). The studies stay in the repository: artifacts/, paper/,
+# The sdist is the package's source and the two guide documents, with what the metadata
+# names (README, LICENSE, NOTICE). The studies stay in the repository: artifacts/, paper/,
 # scripts/, rig/ and tests/ are not in it, so the tests do not run from an sdist.
 [tool.hatch.build.targets.sdist]
-only-include = ["src/lacuna", "docs/GUIDE.md"]
+only-include = ["src/lacuna", "docs/GUIDE.md", "docs/EXTENSIONS.md"]
 core-metadata-version = "2.4"
 
 [tool.ruff]

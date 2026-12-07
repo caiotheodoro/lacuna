@@ -93,6 +93,7 @@ from lacuna.estimators.sa_hom import NAME as SA_HOM
 from lacuna.estimators.sa_hom import sa_hom
 from lacuna.estimators.stratified import strat_bic
 from lacuna.histories import keep_witnesses
+from lacuna.numerics import validate_numerics
 
 ASSUMES = (
     "This assumes the witnesses miss actions independently and every record is a real "
@@ -132,7 +133,8 @@ HELP = {
     "lint": "check what a map says: two witnesses a plane, by two pipelines as it names them",
     "table": "per plane, how many actions each combination of witnesses recorded",
     "estimate": "the tables, and an estimate of how many actions happened. It names the "
-    "estimator and says whether it is the one study 5 tested. " + ASSUMES,
+    "estimator and says whether it is the one study 5 tested. A small numerical-behaviour "
+    "gate runs first; if it fails no estimate is printed. " + ASSUMES,
 }
 
 
@@ -437,6 +439,16 @@ def main(argv: list[str] | None = None) -> int:
         if a.command == "lint":
             return _lint(m, a.json)
         sources = _sources(a.inputs)
+        if a.command == "estimate":
+            gate = validate_numerics()
+            if not gate["ok"]:
+                failed = ",".join(k for k, ok in gate["checks"].items() if not ok)
+                print(
+                    "lacuna: the numerical behaviour gate failed "
+                    f"({failed}); no estimate is printed. `lacuna table` still prints the counts.",
+                    file=sys.stderr,
+                )
+                return 2
         out = tables(m, sources) if a.command == "table" else estimate(m, sources)
     except (mapfile.MapError, OSError) as e:
         print(f"lacuna: {e}", file=sys.stderr)

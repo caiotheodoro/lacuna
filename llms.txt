@@ -13,7 +13,7 @@ The lookups behind these lines are in `artifacts/availability.json`, written by 
 - Latest deposited paper: `paper-v2.1`, DOI 10.5281/zenodo.24484013 (Zenodo, CC BY 4.0).
 - All versions of the paper: DOI 10.5281/zenodo.24453637, which resolves to the latest deposited version.
 - arXiv: no identifier is recorded in this tree.
-- Code: https://github.com/caiotheodoro/lacuna (Apache-2.0). Package `lacuna-mse` on PyPI; the command and the import package are `lacuna`.
+- Code: https://github.com/caiotheodoro/lacuna (Apache-2.0). Package `lacuna-mse` on PyPI; the command and the import package are `lacuna`. The one PyPI wheel has the same version number as this tree but is older code; no current release of this tree is claimed.
 - Dataset: https://huggingface.co/datasets/caiotheodoro/lacuna-capture-histories (capture histories, ledgers and results; episode transcripts withheld).
 - To cite: `CITATION.cff`. Cite the all-versions DOI, or the DOI of `paper-v2.1` for the deposited text. Do not give `paper-v2.2` or `paper-v2.3-draft` a DOI.
 
@@ -23,6 +23,7 @@ The lookups behind these lines are in `artifacts/availability.json`, written by 
 - [paper/lacuna-v1.tex](paper/lacuna-v1.tex): the paper.
 - [docs/DECISIONS.md](docs/DECISIONS.md): the dated log. A later entry corrects an earlier one and the earlier one is not edited, so read the latest entry on a topic.
 - [docs/GUIDE.md](docs/GUIDE.md): using the `lacuna` command on your own logs.
+- [docs/EXTENSIONS.md](docs/EXTENSIONS.md): the small public API, estimator-extension recipe, numerical gate and bounded cluster bootstrap.
 - [MEASUREMENT_CARD.json](MEASUREMENT_CARD.json): the figures the README may state, built from the artifacts.
 
 ## Registrations (frozen; never edited)

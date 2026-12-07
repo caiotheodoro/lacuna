@@ -176,7 +176,10 @@ Terms:
 ## Quickstart
 
 ```bash
+# The published wheel is older than this tree under the same version number.
 pip install lacuna-mse    # the command and the import package are both `lacuna`
+# For this tree's code instead, from a clone of it:
+pip install .
 # The map and the three logs below are files of this repository, not of the wheel:
 # run the rest from a clone.
 W=tests/fixtures/rig/run/witnesses
@@ -187,7 +190,9 @@ lacuna estimate --map rig/map.toml --in spans=$W/spans.jsonl --in logs=$W/logs.j
 
 `lint` checks a map file, `table` counts what each combination of logs recorded,
 `estimate` adds an estimate of what no log recorded. Maps for your own logs, reading the
-output and the assumptions: [docs/GUIDE.md](docs/GUIDE.md).
+output and the assumptions: [docs/GUIDE.md](docs/GUIDE.md). For use as a library, the small
+stable API, its numerical gate and its bounded cluster bootstrap are in
+[docs/EXTENSIONS.md](docs/EXTENSIONS.md).
 
 From a clone:
 
@@ -330,7 +335,7 @@ What can be rerun from a clone, and what it needs:
 | `uv run python scripts/check_availability.py` | the registry lookups behind the availability table below, into `artifacts/availability.json` | network; no key |
 | `make rig-smoke` | one unstressed run of the study-5 rig | docker |
 | `make study6s-verify`, `make study7s-verify` | fetches a study's raw run folders from their branch (`data/study6s-runs`, `data/study7s-runs`), checks every folder against the committed hashes, reruns the registered analysis and compares it with `artifacts/study6s/` or `artifacts/study7s/` (D149) | network; no key; about 9 CPU-minutes for 6S |
-| `make pypi-diff-check` | that `artifacts/release/pypi-diff.json`, the list of modules in which this tree differs from the wheel on PyPI, is true of the tree (D151) | `uv`; no network |
+| `make pypi-diff-check` | that `artifacts/release/pypi-diff.json`, the list of package files in which this tree differs from the wheel on PyPI, is true of the tree (D151) | `uv`; no network |
 
 Not rerunnable from a clone: the live agent episodes (a paid model API) and the 420 rig
 runs of study 5 as they were made (one laptop; their records are sealed in
@@ -401,7 +406,7 @@ Each row was read from a public registry by `scripts/check_availability.py` into
 | Paper, `paper-v2.2` | tag `paper-v2.2` | on the public repository; not deposited; no DOI; an earlier text than this tree's |
 | Paper, `paper-v2.3-draft` (this tree) | `paper/lacuna-v1.tex`; no tag | not deposited; no DOI; the PDF is built by `make paper` and is not committed |
 | Paper on arXiv | | no identifier is recorded in this tree, and a search of arXiv by the title returned no record |
-| Package `lacuna-mse` | [PyPI](https://pypi.org/project/lacuna-mse/) | the release is the version in `pyproject.toml` |
+| Package `lacuna-mse` | [PyPI](https://pypi.org/project/lacuna-mse/) | one release, the same version number as `pyproject.toml` but older code than this tree; not a current release of this tree |
 | Dataset | [Hugging Face](https://huggingface.co/datasets/caiotheodoro/lacuna-capture-histories) | public, not gated, tagged `v1.0.0`; last changed before D118, so what D118 to D124 added is in this repository only |
 | Registrations | tags `prereg-bypass`, `prereg-study4`, `prereg-study5` | on the public repository |
 | Peer review | | none |
