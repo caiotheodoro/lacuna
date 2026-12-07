@@ -15,7 +15,11 @@ RECORD = ROOT / "tests" / "fixtures" / "repro" / "optional_targetgate_2781158.js
 
 
 def load() -> dict:
-    return json.loads(RECORD.read_text())
+    return otg.load_record(RECORD)
+
+
+def load_renewal() -> dict:
+    return otg.load_payload_record(RECORD)
 
 
 def test_the_committed_record_passes_its_own_check():
@@ -69,3 +73,32 @@ def test_the_boundary_and_privacy_shape_are_not_hidden():
     assert "ghp_" not in text and "hf_" not in text
     assert record["summary"]["executed_surface_logs"] == len(record["surfaces"])
     assert record["summary"]["not_attempted_entries"] == len(record["not_attempted"])
+
+
+def test_the_final_head_renewal_record_passes_its_stricter_check():
+    record = load_renewal()
+    assert otg.main(["--check-renewal"]) == 0
+    assert otg.problems_renewal(record) == []
+    assert record["schema"] == otg.RENEWAL_SCHEMA
+    assert record["base_commit"] == "c722baa6d860254204b564165eeb89212c47ab26"
+    assert json.loads(record["historical_record_json"])["decision"] == "D332"
+    surfaces = {row["surface"]: row for row in record["surfaces"]}
+    assert surfaces["release-static-read-only"]["log"]["exit_codes_in_order"] == [0, 0, 1, 1]
+    assert surfaces["rig-smoke"]["distilled_record"]["source_worktree_dirty"] is False
+    assert surfaces["rig-smoke"]["distilled_record"]["integrity"] == {"ok": True, "problems": []}
+    for row in record["surfaces"]:
+        assert (
+            row["log"]["command_echoes_in_order"] == row["commands_exact_after_path_normalization"]
+        )
+
+
+def test_the_renewal_is_compressed_process_evidence_with_the_same_boundary():
+    text = RECORD.read_text()
+    assert "lacuna-compressed-json-bytes/1" in text
+    record = load_renewal()
+    assert all(value is False for value in record["boundary"].values())
+    assert "collapsed paper-versions echo" in record["prior_record_exactness_disclosure"]
+    assert (
+        record["not_attempted"][-1]["surface"]
+        == "release upload / tag / pull request / arXiv action"
+    )
