@@ -147,7 +147,7 @@ def test_the_user_facing_doc_names_the_final_preparation_entry():
     assert stale not in doc
 
 
-def _w21_blocker() -> dict:
+def _w23_blocker() -> dict:
     import evidence_growth_policy as egp
 
     path = ROOT / "tests" / "fixtures" / "release" / "exact_reprofresh_blocker.json"
@@ -156,12 +156,12 @@ def _w21_blocker() -> dict:
     return json.loads(egp.decode_compressed(text, str(path)))
 
 
-def test_the_w21_blocker_is_the_holder_precondition_refusal_and_never_evidence():
-    body = _w21_blocker()
+def test_the_w23_blocker_is_the_holder_precondition_refusal_and_never_evidence():
+    body = _w23_blocker()
     assert body["schema"] == "lacuna-exact-reprofresh-blocker/1"
-    assert body["decision"] == "D324"
-    assert body["measured_commit"] == "b56ba1dc36a76bb648afb9e2d5acbeb39bbb2e55"
-    detail = "b56ba1dc36a7 is not the current final holder at HEAD"
+    assert body["decision"] == "D335"
+    assert body["measured_commit"] == "c722baa6d860254204b564165eeb89212c47ab26"
+    detail = "c722baa6d860 is not the current final holder at HEAD"
     prep, run = body["preparation"], body["scoped_repro_run"]
     assert body["exact_blocker"]["kind"] == "current_final_holder_absent"
     assert body["exact_blocker"]["detail"] == detail and prep["refusals"] == [detail]
@@ -172,13 +172,13 @@ def test_the_w21_blocker_is_the_holder_precondition_refusal_and_never_evidence()
     assert not any(body["evidence_claims"].values())
     assert body["interpretation"].startswith("a measured precondition refusal, not repro-fresh")
     rows = body["durable_worker_logs"]
-    assert rows and all(x["path"].startswith(".git/w21-exact-reprofresh/") for x in rows)
+    assert rows and all(x["path"].startswith(".git/w23-exact-reprofresh/") for x in rows)
     assert all(len(x["sha256"]) == 64 and x["sha256"].islower() for x in rows)
 
 
-def test_the_w21_blocker_decision_discloses_no_heavy_run():
+def test_the_w23_blocker_decision_discloses_no_heavy_run():
     text = (ROOT / "docs" / "DECISIONS.md").read_text()
-    start = text.index("**D324.")
+    start = text.index("**D335.")
     end = text.find("\n**D", start + 1)
     entry = text[start:] if end == -1 else text[start:end]
     assert "not the current final holder" in entry
