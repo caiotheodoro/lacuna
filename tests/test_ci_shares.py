@@ -275,6 +275,25 @@ def test_unbound_reports_are_the_old_schema_and_bound_ones_are_named(tmp_path):
     assert problems == [] and found["commit"]["bound"] == [shares.repo_head(ROOT)]
 
 
+def test_strict_commit_binding_refuses_unbound_and_accepts_exact_clean(tmp_path, monkeypatch):
+    monkeypatch.setattr(shares, "repo_dirty", lambda root: False)
+    here = shares.repo_head(ROOT)
+
+    def strict(reports):
+        return shares.check(
+            _write(tmp_path / "r", reports), 4, IDS, GATE, require_bound_clean=True
+        )[0]
+
+    reports = _reports(IDS, 4)
+    problems = strict(reports)
+    assert sum("no exact commit binding" in p for p in problems) == 4
+    assert sum("dirty flag is 'absent'" in p for p in problems) == 4
+    _bind(reports, here, dirty=False)
+    assert strict(reports) == []
+    reports[1]["commit"]["dirty"] = None
+    assert any("share 1/4: dirty flag is None" in p for p in strict(reports))
+
+
 def test_wrong_or_malformed_commit_bindings_are_refused(tmp_path):
     here = shares.repo_head(ROOT)
 
@@ -324,6 +343,19 @@ def test_the_plugin_binds_a_git_tree_and_leaves_a_plain_folder_unbound(project, 
     collected, why = shares.collect(project.root)
     assert why == ""
     assert shares.check(folder, 2, collected, (), root=project.root)[0] == []
+    strict = shares.check(folder, 2, collected, (), root=project.root, require_bound_clean=True)[0]
+    assert any("dirty flag is True" in p for p in strict), strict
+    assert any("this tree is not clean" in p for p in strict), strict
+    (project.root / "dirty.txt").unlink()
+    strict = shares.check(folder, 2, collected, (), root=project.root, require_bound_clean=True)[0]
+    assert any("dirty flag is True" in p for p in strict), strict
+    for i in range(2):
+        one = json.loads((folder / f"share-{i}.json").read_text())
+        one["commit"]["dirty"] = False
+        (folder / f"share-{i}.json").write_text(json.dumps(one))
+    assert (
+        shares.check(folder, 2, collected, (), root=project.root, require_bound_clean=True)[0] == []
+    )
     # Bound to another commit than the tree checked against, the same reports are refused.
     one = json.loads((folder / "share-0.json").read_text())
     one["commit"] = {"head": OTHER, "dirty": True}
@@ -377,6 +409,7 @@ def project(tmp_path):
     """A tree with one test file and this repository's plugin, run in real shares."""
     (tmp_path / "src").mkdir()
     (tmp_path / "tests").mkdir()
+    (tmp_path / ".gitignore").write_text(".test-shares/\n__pycache__/\n")
     (tmp_path / "pyproject.toml").write_text('[tool.pytest.ini_options]\ntestpaths = ["tests"]\n')
     env = {k: v for k, v in os.environ.items() if k != "PYTEST_ADDOPTS"}
     env["PYTHONPATH"] = os.pathsep.join([str(tmp_path / "src"), str(SCRIPTS)])
@@ -531,9 +564,11 @@ def test_the_check_is_the_publishers_and_starts_no_test():
         in (SCRIPTS / "test_shares.py").read_text()
     )
     text = (SCRIPTS / "test_shares.py").read_text()
-    # One pytest is started, and it collects; the other subprocess is git reading HEAD.
-    assert text.count('"pytest"') == 1 and text.count("subprocess.run(") == 2
+    # One pytest is started, and it collects; the other subprocesses are git reading
+    # HEAD and the dirty state.
+    assert text.count('"pytest"') == 1 and text.count("subprocess.run(") == 3
     assert '"git", "-C", str(root), "rev-parse", "HEAD"' in text
+    assert '"git", "-C", str(root), "status", "--porcelain"' in text
     assert '"--collect-only", "--shard", "0/1", "--shard-by", "file"' in text
     for word in ("-k", "--deselect", "-m ", "--ignore", 'PYTEST_ADDOPTS"]'):
         assert word not in text.replace('-m", "pytest', ""), word
@@ -640,5 +675,6 @@ def test_validate_in_shares_is_validate_but_for_the_test_step():
         "$(MAKE) test-shares-check" if line == "$(MAKE) test" else line for line in whole
     ]
     assert recipe("test-shares-check") == [
-        "uv run python scripts/test_shares.py --check $(SHARE_REPORTS) --shares $(SHARES)"
+        "uv run python scripts/test_shares.py --check $(SHARE_REPORTS) --shares $(SHARES) "
+        "--require-bound-clean"
     ]

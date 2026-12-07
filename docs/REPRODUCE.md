@@ -232,8 +232,10 @@ CI does not run `make validate` as one command (D170). Its `tests` jobs run
 positions I, I+4, ... among the files of pytest's collection of `tests/`. Its last job
 runs `make validate-shares`: lint, `make test-shares-check`, privacy-gate. The check
 collects the folder again and fails unless the reports the shares uploaded are every
-share of that collection, each test run once by its own share, none failed, and the test
-that runs the mutation tests passed and was not skipped. So the tests CI runs are those
+share of that collection, each test run once by its own share, none failed, the test
+that runs the mutation tests passed and was not skipped, every report is bound to the
+same commit as the checkout with its dirty flag false, and the checking checkout itself
+is clean. So the tests CI runs are those
 of `make test`, each once, and a clone runs `make validate` as before. The checkout
 takes the history and the tags, which the dataset validator's freeze check reads.
 `tests/fixtures/ci/shares_runs.json` holds what the first runs took.

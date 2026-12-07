@@ -276,6 +276,22 @@ def test_ordered_and_canonical_envelopes_speak_of_key_order_exactly():
     assert egp.decode_compressed(plain) != egp.ordered_json_bytes(obj)
 
 
+def test_legacy_zlib_envelopes_reencode_in_their_declared_compression():
+    obj, raw, _ = valid_parts()
+    legacy = egp.canonical(egp.compressed_envelope_as(raw, egp.COMPRESSED_SCHEMA, "zlib+base64"))
+    assert egp.compressed_findings(legacy, "legacy.json") == []
+    assert egp.dump_compressed_value(obj, egp.COMPRESSED_SCHEMA, "zlib+base64") == legacy
+    assert json.loads(legacy)["compression"] == "zlib+base64"
+    exact_raw = b'{"b": 1, "a": [true,  2]}\n'
+    exact_legacy = egp.dumps_compressed_exact(
+        exact_raw, egp.JSON_BYTES_SCHEMA, "legacy.json", compression="zlib+base64"
+    )
+    assert egp.decode_compressed(exact_legacy, "legacy.json") == exact_raw
+    assert egp.compressed_findings(exact_legacy, "legacy.json") == []
+    with pytest.raises(egp.PolicyError, match="compression is not one of"):
+        egp.compressed_envelope_as(raw, egp.COMPRESSED_SCHEMA, "xz")
+
+
 def _git(cwd: Path, *args: str) -> str:
     r = subprocess.run(
         ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
@@ -607,20 +623,19 @@ def test_the_tree_audit_accounts_for_every_byte_and_makes_no_choice():
     compressed = {x["path"]: x for x in report["compressed_json"]}
     assert compressed[OWNER_RECORD]["round_trip"] is True
     assert compressed[OWNER_RECORD]["payload_bytes"] > compressed[OWNER_RECORD]["stored_bytes"]
-    assert {rel for rel, row in compressed.items() if row.get("round_trip") is False} == set(
-        egp.LEGACY_ROUND_TRIP_EXCEPTIONS
-    )
-    assert all(
-        compressed[rel]["round_trip_exception"] == "pinned-legacy-zlib-base64"
-        for rel in egp.LEGACY_ROUND_TRIP_EXCEPTIONS
-    )
+    assert all(row.get("round_trip") is True for row in compressed.values())
     assert all(row["nested_compressed_envelopes"] == 0 for row in compressed.values())
+    for rel in (
+        "tests/fixtures/repro/availability_owner_rehearsal.json",
+        "tests/fixtures/repro/profile_one_share_rehearsal.json",
+    ):
+        assert compressed[rel]["round_trip"] is True
     summary = report["compressed_integrity"]
     assert summary["envelopes"] == len(compressed)
     assert summary["valid"] + summary["invalid"] == len(compressed)
     assert summary["invalid"] == 0
-    assert summary["round_trip_false"] == len(egp.LEGACY_ROUND_TRIP_EXCEPTIONS)
-    assert summary["pinned_legacy_round_trip_exceptions"] == len(egp.LEGACY_ROUND_TRIP_EXCEPTIONS)
+    assert summary["round_trip_false"] == 0
+    assert summary["pinned_legacy_round_trip_exceptions"] == 0
     assert summary["nested_compressed_envelopes"] == 0
     scan = report["post_policy_rewrites"]
     assert scan["status"] == "scanned"

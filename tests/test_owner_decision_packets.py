@@ -514,9 +514,13 @@ def test_a_later_entry_with_a_line_for_the_owner_and_no_packet_is_named(on_file)
         assert re.search(rf"\bD{n}\b", said[0])
     # Naming them is not a verdict on any choice: the exit code is the packets' alone.
     assert odp.status()[0] == 0
-    assert f"Entries after D{odp.LEDGER + 1} with owner lines are outside this ballot" in odp.page(
-        on_file
-    )
+    page = odp.page(on_file)
+    assert f"Entries after D{odp.LEDGER + 1} with owner lines are outside this ballot:" in page
+    for n in named:
+        assert re.search(rf"\bD{n}\b", page)
+    assert on_file["ledger"]["after_ledger_owner_line_entries_without_packets"] == [
+        f"D{n}" for n in named
+    ]
 
 
 def test_the_writer_refuses_a_compact_page_above_the_byte_cap(monkeypatch, on_file):

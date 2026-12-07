@@ -1977,6 +1977,7 @@ def build(root: Path = ROOT, packets: list[dict] | None = None, tree: Tree | Non
         by_decision[p["decision"]] = by_decision.get(p["decision"], 0) + 1
     counts = ledger_counts(log[LEDGER]) if LEDGER in log else {}
     named = ledger_still_open(log[LEDGER]) if LEDGER in log else []
+    unpacked_later = later_with_a_line_for_the_owner(log, out_packets)
     return {
         "about": "The choices docs/DECISIONS.md leaves to the owner, each with its options, "
         "the files an option edits, the files of the working copy that hold a hash of those, the "
@@ -2014,6 +2015,7 @@ def build(root: Path = ROOT, packets: list[dict] | None = None, tree: Tree | Non
                 {f"D{k}" for k in by_decision if k not in named and k not in counts},
                 key=lambda s: int(s[1:]),
             ),
+            "after_ledger_owner_line_entries_without_packets": [f"D{k}" for k in unpacked_later],
         },
         "order_of_reading": order_of_reading(packets),
         "governance": governance_for(out_packets),
@@ -2125,8 +2127,9 @@ def _coverage_line(led: dict) -> str:
     extras = ",".join(led["packets_of_entries_it_does_not_name"]) or "none"
     return (
         f"Coverage: D{led['entry']} {state}; extra packet decisions {extras}. "
-        f"Entries after D{LEDGER + 1} with owner lines are outside this ballot; "
-        "`make owner-decision-status` names them."
+        f"Entries after D{LEDGER + 1} with owner lines are outside this ballot: "
+        f"{','.join(led['after_ledger_owner_line_entries_without_packets']) or 'none'}. "
+        "`make owner-decision-status` names later citations."
     )
 
 
