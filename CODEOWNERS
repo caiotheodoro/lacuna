@@ -1,0 +1,23 @@
+# Owner review is required for the claim-bearing and governance surfaces.  Branch
+# protection still has to be enabled by the repository owner; this file alone does not
+# enforce it (docs/OWNER-REVIEW.md).
+/docs/PREREG* @caiotheodoro
+/docs/DECISIONS.md @caiotheodoro
+/docs/RELEASE.md @caiotheodoro
+/docs/EV1-READINESS.md @caiotheodoro
+/docs/ARCHIVE-GOVERNANCE.md @caiotheodoro
+/docs/OWNER-REVIEW.md @caiotheodoro
+/docs/PUBLIC-CLAIMS.md @caiotheodoro
+/scripts/study* @caiotheodoro
+/scripts/ev1_* @caiotheodoro
+/scripts/raw_archive_verify.py @caiotheodoro
+/scripts/lock_diff.py @caiotheodoro
+/scripts/repro_public_path.py @caiotheodoro
+/scripts/openblas_dispatch.py @caiotheodoro
+/src/lacuna/estimators/ @caiotheodoro
+/src/lacuna/public.py @caiotheodoro
+/src/lacuna/numerics.py @caiotheodoro
+/src/lacuna/ev1.py @caiotheodoro
+/artifacts/ @caiotheodoro
+/paper/ @caiotheodoro
+/.github/workflows/ @caiotheodoro

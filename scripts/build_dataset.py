@@ -528,6 +528,18 @@ NOT_SHIPPED = {
         "the measured difference between the PyPI wheel and this tree under one version "
         "number (D151): a record about the release, not a result; in the code repository"
     ),
+    "ev1/power.json": (
+        "exact EV-1 arithmetic only (D161): no measurement and no live-session evidence; "
+        "in the code repository"
+    ),
+    "ev1/readiness.json": (
+        "the EV-1 terminal readiness ledger (D161): operational governance state, not a "
+        "result; in the code repository"
+    ),
+    "repro/stable-report.json": (
+        "the supported-path numerical compatibility report (D161): reproduction machinery, "
+        "not a study result; in the code repository"
+    ),
     "sim_ll_bic_extended.json": (
         "simulated coverage of the opt-in estimator `ll_bic_extended` on the tables of "
         "`sim_coverage.json`, post hoc (D147), written after the dataset revision; in the "

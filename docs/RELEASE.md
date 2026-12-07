@@ -117,8 +117,15 @@ superseded and why the resolved dependencies are the same.
 What the owner would do, in order (D103's reversal clause: "A fault is fixed in 1.0.1 and
 1.0.0 yanked"). None of it was done here; no key for PyPI was present and none was asked for.
 
-1. Set `version = "1.0.1"` in `pyproject.toml`, `uv lock`, and record in a decision entry
-   that `uv.lock` differs from study 6S's and study 7S's registered one in that line only.
+1. Set `version = "1.0.1"` in `pyproject.toml`, run `uv lock`, and record in a decision
+   entry a machine-generated lock-diff classification from `scripts/lock_diff.py`.
+   Dependency names, versions and hashes must be unchanged unless explicitly approved;
+   ordering, metadata or resolver formatting differences are classified rather than
+   hidden. The old requirement that
+   the lock differ "in that line only" is retired because a resolver rewrite can change
+   ordering without changing dependencies. Until the live 1.0.1 wheel is verified on
+   PyPI, source and docs must continue to say **prepared, not published**, and
+   `NOT_THE_PYPI_WHEEL` semantics remain.
 2. `make dist-check`, tag, `uv publish` as in Commands below.
 3. `make pypi-diff`; the file should then list no differing package file for the new version
    (`scripts/pypi_diff.py` names the version it compares).

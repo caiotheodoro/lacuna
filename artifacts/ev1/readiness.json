@@ -1,0 +1,142 @@
+{
+  "elapsed_machine_seconds": 5.959498230367899e-05,
+  "gates": {
+    "baseline_coefficients_frozen": {
+      "evidence_artifact": null,
+      "infeasible": false,
+      "missing_or_invalid_evidence_is_false": true,
+      "pass": false,
+      "requirement": "within-family heuristic inputs and coefficients are frozen"
+    },
+    "cost_cap_and_stop_rules_approved": {
+      "evidence_artifact": null,
+      "infeasible": false,
+      "missing_or_invalid_evidence_is_false": true,
+      "pass": false,
+      "requirement": "a dollar, token, CPU and wall cap is approved before freeze"
+    },
+    "independent_collector_rigs_ready": {
+      "evidence_artifact": null,
+      "infeasible": false,
+      "missing_or_invalid_evidence_is_false": true,
+      "pass": false,
+      "requirement": "rig-v1 and rig-v2 pass witness-writer tests on both hosts"
+    },
+    "live_provider_or_local_capability": {
+      "evidence_artifact": null,
+      "infeasible": false,
+      "missing_or_invalid_evidence_is_false": true,
+      "pass": false,
+      "requirement": "provider/price artifact or passing local capability probe exists"
+    },
+    "network_and_mount_enforcement_ready": {
+      "evidence_artifact": null,
+      "infeasible": false,
+      "missing_or_invalid_evidence_is_false": true,
+      "pass": false,
+      "requirement": "egress, mount, environment and audit-log controls are attested"
+    },
+    "owner_read_and_approved_diff": {
+      "evidence_artifact": null,
+      "infeasible": false,
+      "missing_or_invalid_evidence_is_false": true,
+      "pass": false,
+      "requirement": "the owner checklist names the exact diff hash"
+    },
+    "owner_signed_registration_tag": {
+      "evidence_artifact": null,
+      "infeasible": false,
+      "missing_or_invalid_evidence_is_false": true,
+      "pass": false,
+      "requirement": "an owner-signed tag verifies under the pinned key fingerprint"
+    },
+    "power_artifact_accepted": {
+      "evidence_artifact": null,
+      "infeasible": false,
+      "missing_or_invalid_evidence_is_false": true,
+      "pass": false,
+      "requirement": "artifacts/ev1/power.json plus score-power assumptions are owner-accepted"
+    },
+    "shadow_truth_limitation_recorded": {
+      "evidence_artifact": null,
+      "infeasible": false,
+      "missing_or_invalid_evidence_is_false": true,
+      "pass": false,
+      "requirement": "kernel/shadow consistency is not misdescribed as independent truth"
+    },
+    "smoke_tests_pass_both_hosts": {
+      "evidence_artifact": null,
+      "infeasible": false,
+      "missing_or_invalid_evidence_is_false": true,
+      "pass": false,
+      "requirement": "schema, leak and operational smokes pass on both physical hosts"
+    },
+    "transcript_licensing_resolution": {
+      "evidence_artifact": null,
+      "infeasible": false,
+      "missing_or_invalid_evidence_is_false": true,
+      "pass": false,
+      "requirement": "licensed release, redaction plan, escrow or withholding is chosen"
+    },
+    "two_operators_named": {
+      "evidence_artifact": null,
+      "infeasible": false,
+      "missing_or_invalid_evidence_is_false": true,
+      "pass": false,
+      "requirement": "two independent operators are named; an AI assistant is not one"
+    },
+    "two_physical_hosts_named": {
+      "evidence_artifact": null,
+      "infeasible": false,
+      "missing_or_invalid_evidence_is_false": true,
+      "pass": false,
+      "requirement": "two non-shared physical hosts are named with hardware facts"
+    }
+  },
+  "machine_resource_ceilings": {
+    "archive_verify_study5_cpu_minutes": 60,
+    "archive_verify_study6s_cpu_minutes": 15,
+    "archive_verify_study7s_cpu_minutes": 5,
+    "live_study_concurrent_runs": 4,
+    "live_study_concurrent_sessions_per_run": 24,
+    "live_study_runs": 480,
+    "live_study_sessions": 11520,
+    "live_study_total_idealized_wall_hours_before_failures": 20,
+    "live_study_wall_clock_cap_hours": 72,
+    "local_capability_episodes": 20,
+    "local_capability_machine_minutes_per_episode": 10,
+    "scripted_smoke_wall_minutes": 30
+  },
+  "missing_gates": [
+    "baseline_coefficients_frozen",
+    "cost_cap_and_stop_rules_approved",
+    "independent_collector_rigs_ready",
+    "live_provider_or_local_capability",
+    "network_and_mount_enforcement_ready",
+    "owner_read_and_approved_diff",
+    "owner_signed_registration_tag",
+    "power_artifact_accepted",
+    "shadow_truth_limitation_recorded",
+    "smoke_tests_pass_both_hosts",
+    "transcript_licensing_resolution",
+    "two_operators_named",
+    "two_physical_hosts_named"
+  ],
+  "non_claims": [
+    "no live-model external validity",
+    "no independent-host evidence",
+    "no production-log validity",
+    "no owner approval",
+    "no independent operator verification"
+  ],
+  "schema": "lacuna.ev1.readiness/v1",
+  "status": "BLOCKED",
+  "terminal_state_meaning": {
+    "BLOCKED": "EV-1 must not start; stopping here is the correct outcome",
+    "INFEASIBLE": "a registered ceiling cannot be met; requires a new registration, never silent scope reduction",
+    "READY": "all gates have explicit evidence; this still is not a scientific result"
+  },
+  "toolchain": {
+    "python": "3.11.18"
+  }
+}

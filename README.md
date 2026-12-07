@@ -214,7 +214,8 @@ Numbers here are quoted from artifacts through `tests/claims_map.json`; the pape
 `paper/lacuna-v1.tex`, the only one `make paper` builds. The long report with the full
 tables of the earlier studies and the short paper written before study 5 are kept, no
 longer built, in `paper/archive/` (`lacuna.tex`, `lacuna-workshop.tex`). The decision
-trail is in `docs/DECISIONS.md` (D44–D54, D61–D73, D92–D95).
+trail is in `docs/DECISIONS.md` (D44–D54, D61–D73, D92–D95); the later replication studies'
+public claim corrections are in `docs/PUBLIC-CLAIMS.md`.
 
 - **Linkage broke the first two, not the estimator.** Signature matching merges distinct
   actions and manufactures false overlaps; matching by ledger id is nominal in both
@@ -355,8 +356,17 @@ each source it read.
   about half the time in study 6S. `lacuna estimate` prints a fit check under the
   estimate; `docs/STUDY7S.md` is the record of what that check does and does not catch,
   and a quiet check is not evidence that the estimate is right.
+- **Not external validity.** The live independent-host study does not exist.
+  `docs/EV1-READINESS.md` is harness and gate machinery only, and
+  `artifacts/ev1/readiness.json` is terminally `BLOCKED` until owner, two-host,
+  two-operator, cost, licensing, comparator-freeze and leak-control evidence exists.
+- **Not an immutable raw-evidence release.** The raw runs remain release/branch assets,
+  not immutable in the strong sense, and unresolved transcript-bearing material is governed
+  by `docs/ARCHIVE-GOVERNANCE.md`. No cleaned public derivative or second-host verification
+  is claimed here.
 - **Not the wheel on PyPI.** `pip install lacuna-mse` gives code older than this tree
-  under the same version number; `docs/RELEASE.md` lists the difference (D151).
+  under the same version number; `docs/RELEASE.md` lists the difference (D151). A corrected
+  release is prepared only in the sense that commands are written down; none is published.
 - `lacuna --help` ends with the first two of these.
 
 ## Data and license

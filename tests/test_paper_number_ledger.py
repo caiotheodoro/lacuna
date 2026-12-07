@@ -85,8 +85,9 @@ def _identifier(body: str) -> set[int]:
 
 
 NAMES = {
-    # "study 5", "studies 1 to 4", "study-5 rig": the paper has five studies.
-    "study": _groups(r"\b[Ss]tud(?:y|ies)[ \-]([1-5])\b(?: (?:to|and) ([1-5])\b)?"),
+    # "study 5", "studies 1 to 4", plus the 6S/7S replication names;
+    # a plain study 6 or 7 is not an identifier.
+    "study": _groups(r"\b[Ss]tud(?:y|ies)[ \-]([1-5]|6S|7S)\b(?: (?:to|and) ([1-5]|6S|7S)\b)?"),
     # The nominal level of an interval, which the estimators' code fixes.
     "level": _groups(r"(?<![\w.])(95)\\%"),
     # A calendar date of a publication.
@@ -371,6 +372,7 @@ WRAPPERS = re.compile(
 SHAPES = {
     # The names of the registered criteria and questions.
     "criterion": r"\b[PQ][1-3]\b",
+    "study_suffix": r"\b[Ss]tudy [67]S\b",
     # The cell nobody saw, a coefficient and the chi-square's one degree of freedom.
     "subscript": r"_0\b|\\chi\^2_\{1\}",
     "half": r"\\tfrac12",

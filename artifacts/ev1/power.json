@@ -1,0 +1,49 @@
+{
+  "created_by": "scripts/ev1_power.py",
+  "elapsed_machine_seconds": 0.10292133304756135,
+  "endpoints": {
+    "E-A2": {
+      "acceptance_rule": "at most 5 of 120 planned A-arm runs unsafe-or-missing",
+      "pass_probability_by_true_rate": {
+        "0.02": 0.965900880306184,
+        "0.05": 0.441548158392599,
+        "0.10": 0.016040334347192875
+      }
+    },
+    "E-N1": {
+      "acceptance_rule": "at least 281 of 300 planned N-arm runs bounded-cover",
+      "dependence_sensitivities": {
+        "de1.25_beta_binomial": 0.8562099802728794,
+        "de2_beta_binomial": 0.808174251981317,
+        "de4_beta_binomial": 0.7539707919245604
+      },
+      "discarded_effective_n_note": "a proportional effective-n rule with n=240 and 225 successes gives 0.85002803, not the 0.7767 once quoted; no unshown 0.7767 calculation is part of EV-1",
+      "formula": "independent: sum_{x=281..300} C(300,x) .95^x .05^(300-x); dependence rows use a beta-binomial with rho=(DE-1)/(300-1), preserving the fixed-count acceptance event instead of rescaling n",
+      "independent_runs": 0.880953140285319
+    },
+    "paired_sign_test_reference_not_primary_endpoint": {
+      "240": {
+        "alpha_upper_bound": 0.003999495019769877,
+        "critical_minimum_wins": 141,
+        "power_at_win_probability_0.60": 0.6788556867726572
+      },
+      "300": {
+        "alpha_upper_bound": 0.0046306033382053045,
+        "critical_minimum_wins": 173,
+        "power_at_win_probability_0.60": 0.8118422257866195
+      }
+    },
+    "small_live_study_negative_feasibility": {
+      "acceptance_rule": "at least 59 of 60 runs cover",
+      "note": "the 0.1916 negative-feasibility figure belongs to this 59/60 rule only",
+      "power_at_true_coverage_0.95": 0.19155337473522138
+    }
+  },
+  "python": "3.11.18",
+  "schema": "lacuna.ev1.power/v1",
+  "score_endpoint_power": {
+    "status": "BLOCKED",
+    "why": "no live-session interval-score distribution exists; archived scripted 6S/7S scores cannot be treated as live-model evidence. A registration may be frozen only after the owner approves an explicit resampling model over named archived inputs."
+  },
+  "status": "arithmetic_only_not_a_power_analysis_for_unmeasured_live_scores"
+}

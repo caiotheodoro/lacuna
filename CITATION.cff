@@ -18,7 +18,7 @@ authors:
     affiliation: "Avenza Labs"
     orcid: "https://orcid.org/0009-0005-7343-981X"
 version: paper-v2.3-draft
-date-released: 2026-11-30
+date-released: 2026-12-07
 doi: 10.5281/zenodo.24453637
 identifiers:
   - type: doi
@@ -38,5 +38,8 @@ keywords:
   - pre-registration
 abstract: >-
   Capture-recapture over several incomplete agent logs, to count the actions
-  that no log recorded, and six conditions under which the count can be relied
-  on. Five pre-registered studies; the code is Apache-2.0, the paper CC BY 4.0.
+  that no log recorded. The pre-registered studies are a boundary and failure
+  map, not a reliability clearance: study 6S passed at 144 of 150 planned runs,
+  study 7S did not replicate at 51 of 60 where 54 were required, the two fixed
+  rules covered 50 each, and a quiet fit check is not reassurance. The code is
+  Apache-2.0, the paper CC BY 4.0.

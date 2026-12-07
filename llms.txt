@@ -1,8 +1,8 @@
 # lacuna
 
-> Capture-recapture over several incomplete logs of an AI agent, to estimate how many actions no log recorded, and six conditions under which that estimate can be relied on. Five pre-registered studies. Not peer reviewed.
+> Capture-recapture over several incomplete logs of an AI agent, to estimate how many actions no log recorded. The registered evidence is a boundary and failure map, not a reliability clearance: study 6S passed at 144 of 150 planned runs, study 7S did not replicate at 51 of 60 where 54 were required, and fixed rules covered 50 each. A quiet fit check is not reassurance. Not peer reviewed.
 
-This file is an index. It states no result: every number is in an artifact under `artifacts/`, and `README.md` quotes them through `tests/claims_map.json`. Quote a number from the artifact it names, not from this file or from memory.
+This file is an index. Its headline counts are artifact-bound integration warnings, not independent evidence: the underlying records are under `artifacts/study6s/` and `artifacts/study7s/`, and `README.md` quotes measurements through `tests/claims_map.json`. Quote a number from the artifact it names, not from this file or from memory.
 
 ## What exists, and where
 
@@ -20,6 +20,7 @@ The lookups behind these lines are in `artifacts/availability.json`, written by 
 ## Read first
 
 - [README.md](README.md): the status table (what holds, what fails, what is scoped), terms, and how to rerun.
+- [docs/PUBLIC-CLAIMS.md](docs/PUBLIC-CLAIMS.md): the claim-level correction surface after studies 6S and 7S.
 - [paper/lacuna-v1.tex](paper/lacuna-v1.tex): the paper.
 - [docs/DECISIONS.md](docs/DECISIONS.md): the dated log. A later entry corrects an earlier one and the earlier one is not edited, so read the latest entry on a topic.
 - [docs/GUIDE.md](docs/GUIDE.md): using the `lacuna` command on your own logs.
@@ -33,11 +34,15 @@ The lookups behind these lines are in `artifacts/availability.json`, written by 
 - [docs/PREREG-BYPASS.md](docs/PREREG-BYPASS.md): actions that bypass the gateway.
 - [docs/PREREG-STUDY4.md](docs/PREREG-STUDY4.md): a second model and a live adversary.
 - [docs/PREREG-STUDY5.md](docs/PREREG-STUDY5.md): several originators and real log loss (the rig).
+- [docs/PREREG-STUDY6S.md](docs/PREREG-STUDY6S.md): scripted sessions, no session shared between runs, on one cloud VM.
+- [docs/PREREG-STUDY7S.md](docs/PREREG-STUDY7S.md): fresh-seed replication plus fit-check and fixed-rule comparator tests.
 
 ## Findings
 
 - [docs/CONFIRMATORY.md](docs/CONFIRMATORY.md): the registered confirmatory analysis and what `make repro-headline` reproduces exactly and within a declared envelope.
 - [docs/TRANSFER.md](docs/TRANSFER.md), [docs/RIG-FINDINGS.md](docs/RIG-FINDINGS.md), [docs/SIM-FINDINGS.md](docs/SIM-FINDINGS.md), [docs/ENV-FINDINGS.md](docs/ENV-FINDINGS.md), [docs/MNAR-ROBUSTNESS.md](docs/MNAR-ROBUSTNESS.md).
+- [docs/STUDY6S.md](docs/STUDY6S.md) and [docs/STUDY7S.md](docs/STUDY7S.md): generated reports of the scripted replication sequence, including the failed q1 replication, fixed-rule comparator pressure, and the fit check's missed failures.
+- [docs/EV1-READINESS.md](docs/EV1-READINESS.md) and [artifacts/ev1/readiness.json](artifacts/ev1/readiness.json): the external-validity gate. Its committed state is BLOCKED; no external-validity measurement exists.
 
 ## How to read the results
 
