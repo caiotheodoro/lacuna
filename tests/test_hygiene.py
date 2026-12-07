@@ -832,6 +832,22 @@ def test_bytecap_compression_packet_is_neutral_and_exact(tmp_path, monkeypatch):
     )
     assert compression_option["scientific_evidence_deleted"] is False
     assert compression_option["external_evidence_created"] is False
+    assert packet["dependency_order"]["cross_option"][-1] == "integration_last"
+
+
+def test_tree_cap_guard_prices_undeclared_pending(tmp_path, monkeypatch):
+    import tree_size_owner_execution as ts
+
+    f = tmp_path / "x"
+    f.write_bytes(b"x")
+    p = (str(f),)
+    assert ts.build(pending=p)["growth"]["undeclared_bytes"] == 1
+    assert ts.build(pending=p, essential=p)["growth"]["undeclared_bytes"] == 0
+    assert ts.declared_input("d", ("d/",)) and not ts.declared_input("dx", ("d",))
+    monkeypatch.setattr(
+        ts, "integration_report", lambda *a, **k: {"verdict": "refused_undeclared_growth"}
+    )
+    assert ts.main(["--integration-check"]) == 4
 
 
 def test_owner_authorization_reads_only_owner_decided_entries(tmp_path):

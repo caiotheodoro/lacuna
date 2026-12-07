@@ -504,7 +504,7 @@ evidence-completeness-doc: ## Rewrite the generated block of docs/EVIDENCE-COMPL
 	uv run python scripts/evidence_completeness.py --doc
 
 tree-cap-integration-check: ## The machine gate integration runs on a candidate tree before accepting growth (D308): owed carry and pending bytes priced exactly against the unchanged cap, verdict within_cap_after_growth or refused_cap_unchanged, the owner actions that suffice priced on union paths, and the smallest sufficient cap move named. Exit 3 is the refusal: integration may execute only after a compliant owner/cap path, and never applies one itself. PENDING=<file-or-directory> prices growth not yet in the tree. Reads git; runs nothing, no network. Not part of validate: the verdict is read at the tree integration stands on, not assumed.
-	uv run python scripts/tree_size_owner_execution.py --integration-check $(if $(PENDING),--pending $(PENDING))
+	uv run python scripts/tree_size_owner_execution.py --integration-check $(if $(PENDING),--pending $(PENDING)) $(TREE_CAP_ARGS)
 
 tree-cap-movement-audit: ## Every cap move, tombstone or external reference in BASE..HEAD, each owner-authorized by a decision entry or not (D308); exit 2 names unauthorized movement. Nothing is authorized, moved, removed or substituted here. Reads git; no network. Not part of validate.
 	uv run python scripts/tree_size_owner_execution.py --audit-movement $(BASE)
