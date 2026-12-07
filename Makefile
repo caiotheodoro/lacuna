@@ -509,6 +509,13 @@ tree-cap-integration-check: ## The machine gate integration runs on a candidate 
 tree-cap-movement-audit: ## Every cap move, tombstone or external reference in BASE..HEAD, each owner-authorized by a decision entry or not (D308); exit 2 names unauthorized movement. Nothing is authorized, moved, removed or substituted here. Reads git; no network. Not part of validate.
 	uv run python scripts/tree_size_owner_execution.py --audit-movement $(BASE)
 
+bytecap-owner-governance: ## The finalized byte-cap owner governance packet (D329): exact compression/removal/expiry/cap-move consequences, rollback paths, frozen/scientific exclusions and dependency order, with `chosen` null everywhere. Printed on demand because the byte figures move with every commit; the generated owner page docs/BYTECAP-OWNER-GOVERNANCE.md carries no volatile figure. Adds no apply path; decides, applies, compresses, removes, expires and moves nothing. Reads git; runs nothing; no network. Not part of validate.
+	uv run python scripts/bytecap_owner_governance.py --check
+	uv run python scripts/bytecap_owner_governance.py
+
+bytecap-owner-governance-doc: ## Rewrite docs/BYTECAP-OWNER-GOVERNANCE.md from its generator (D329). Runs nothing else; tests hold the page byte-for-byte to the generator.
+	uv run python scripts/bytecap_owner_governance.py --doc
+
 bytecap-compression-packet: ## The owner's byte-cap compression/externalization packet (D319): disjoint exact-byte JSON/JSONL compression rows, removal/external substitution and cap accounting, nothing applied or chosen. The scan compresses candidate bytes in memory and can take minutes on the full tree; reads git, no network, writes nothing. Not part of validate.
 	uv run python scripts/tree_size_owner_execution.py --compression-packet
 
