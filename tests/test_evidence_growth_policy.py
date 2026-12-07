@@ -623,6 +623,12 @@ def test_the_tree_audit_accounts_for_every_byte_and_makes_no_choice():
     compressed = {x["path"]: x for x in report["compressed_json"]}
     assert compressed[OWNER_RECORD]["round_trip"] is True
     assert compressed[OWNER_RECORD]["payload_bytes"] > compressed[OWNER_RECORD]["stored_bytes"]
+    optional = compressed["tests/fixtures/repro/optional_targetgate_2781158.json"]
+    assert optional["bytes_not_spent"] == optional["payload_bytes"] - optional["stored_bytes"]
+    provenance = {x["path"]: x for x in report["representation_provenance"]}
+    optional_chain = provenance["tests/fixtures/repro/optional_targetgate_2781158.json"]
+    assert optional_chain["json_value_relation"] == "same_bytes_exactly"
+    assert optional_chain["writer_bytes"] is True
     assert all(row.get("round_trip") is True for row in compressed.values())
     assert all(row["nested_compressed_envelopes"] == 0 for row in compressed.values())
     for rel in (
