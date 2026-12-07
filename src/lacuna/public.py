@@ -34,9 +34,12 @@ this module. This API is for downstream use. Its stable contract is:
   Structurally incoherent intervals are rejected exactly, before normalization: an infinite
   or NaN lower endpoint, a lower end above the upper end, or a point outside its own
   interval. Positive infinity is coherent only as an unbounded point or upper endpoint.
-  Floating subclasses cannot redefine their stored scalar value: exact ratios are read
-  through base scalar descriptors and normalization is computed from the exact ratio,
-  not through an overridden coercion method. Ordering, point containment, NaN and
+  Floating and integral subclasses cannot redefine their stored scalar value: exact
+  ratios are read through concrete base scalar descriptors and normalization is computed
+  from the exact ratio, not through an overridden coercion, comparison or arithmetic
+  method. The exact rational representation is `fractions.Fraction`, read through its
+  own member slots; other rational-looking objects are outside the validated contract.
+  Ordering, point containment, NaN and
   lower-endpoint finiteness are nevertheless re-validated as final postconditions on
   the normalized plain floats actually returned. The emitted object itself cannot be
   inverted or have its point outside its interval.
@@ -64,7 +67,9 @@ import numpy as np
 from lacuna._count_validation import (
     INT64_MAX,
     canonical_floating_scalar,
+    canonical_integral_scalar,
     exact_real_ratio,
+    is_concrete_instance,
     strict_int64_array,
 )
 from lacuna.estimators import Estimate, existence, loglinear
@@ -123,13 +128,15 @@ def _extension_real(value: object, observed: int) -> tuple[float, bool, tuple[in
     returned ratio is the exact numerator/denominator pair, or `None` for an infinity.
     Finite normalization is computed directly from that exact ratio rather than by
     invoking `float(value)`, so an overridden scalar coercion method cannot redefine the
-    number being normalized. Python and numpy floating subclasses likewise have their
-    exact ratio read from the stored base scalar value. Nothing downstream trusts the
-    input object without re-checking the normalized plain float itself.
+    number being normalized. Python and numpy floating and integral subclasses likewise
+    have their exact ratios read from stored base scalar values. Nothing downstream
+    trusts the input object without re-checking the normalized plain float itself.
     """
-    if isinstance(value, (bool, np.bool_)) or not isinstance(value, numbers.Real):
+    if is_concrete_instance(value, (bool, np.bool_)) or not isinstance(value, numbers.Real):
         raise ValueError("an estimator extension returned a non-numeric value")
-    if isinstance(value, (float, np.floating)) and np.isnan(canonical_floating_scalar(value)):
+    if is_concrete_instance(value, (float, np.floating)) and np.isnan(
+        canonical_floating_scalar(value)
+    ):
         raise ValueError("an estimator extension returned NaN")
     try:
         ratio = exact_real_ratio(value)
@@ -173,7 +180,7 @@ def _restore_named_estimator_floor(est: Estimate, observed: int) -> Estimate:
     encoded = float(observed)
 
     def translate(value: object) -> object:
-        if isinstance(value, (float, np.floating)):
+        if is_concrete_instance(value, (float, np.floating)):
             as_float = float(canonical_floating_scalar(value))
             if math.isfinite(as_float) and as_float == encoded:
                 return observed
@@ -300,12 +307,12 @@ def _with_api_detail(est: Estimate, estimator: object, gate: dict[str, Any]) -> 
     detail = _copied_detail(est.detail)
     detail["public_api"] = {
         "version": API_VERSION,
-        "estimator": estimator if isinstance(estimator, str) else "callable",
+        "estimator": estimator if is_concrete_instance(estimator, str) else "callable",
         "post_hoc_to_registrations": True,
     }
     detail["numeric_gate"] = {"ok": bool(gate["ok"]), "checks": deepcopy(gate["checks"])}
     detail["numerics_scope"] = NUMERIC_SCOPE
-    if estimator == "ll_bic":
+    if is_concrete_instance(estimator, str) and estimator == "ll_bic":
         detail["numerical_warning"] = (
             "ll_bic is the frozen legacy path; on boundary tables its fit choice can depend "
             "on floating-point convergence. Use the default ll_bic_extended unless reproducing it."
@@ -347,7 +354,8 @@ def estimate_table(
         # handing out an object whose covers(n) is false.
         point, lo, hi = _validated_numeric_fields(refusal, n)
         return Estimate(refusal.name, n, point, lo, hi, refusal.detail)
-    if isinstance(estimator, str):
+    if is_concrete_instance(estimator, str):
+        estimator = str.__str__(estimator)
         if estimator not in ESTIMATORS:
             raise ValueError(f"estimator must be one of {sorted(ESTIMATORS)} or a callable")
         fn = ESTIMATORS[estimator]
@@ -356,17 +364,17 @@ def estimate_table(
     else:
         raise ValueError("estimator must be a named public estimator or a callable")
     est = fn(table)
-    if isinstance(estimator, str) and isinstance(est, Estimate):
+    if is_concrete_instance(estimator, str) and is_concrete_instance(est, Estimate):
         est = _restore_named_estimator_floor(est, n)
-    if not isinstance(est, Estimate):
+    if not is_concrete_instance(est, Estimate):
         raise ValueError("an estimator extension must return the stable lacuna.Estimate type")
-    if not isinstance(est.name, str):
+    if not is_concrete_instance(est.name, str):
         raise ValueError("an estimator extension returned a non-string name")
-    if isinstance(est.n_observed, (bool, np.bool_)) or not isinstance(
-        est.n_observed, numbers.Integral
+    if is_concrete_instance(est.n_observed, (bool, np.bool_)) or not is_concrete_instance(
+        est.n_observed, (int, np.integer)
     ):
         raise ValueError("an estimator extension returned a non-integral observed count")
-    if int(est.n_observed) != n:
+    if canonical_integral_scalar(est.n_observed) != n:
         raise ValueError("an estimator extension reported the wrong observed count")
 
     detail = _copied_detail(est.detail)

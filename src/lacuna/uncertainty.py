@@ -15,9 +15,11 @@ not erase. `nonfinite_draws` and `nonfinite_mass` report the empirical frequency
 non-finite Monte Carlo draws that caused that refusal, not the exact resampling mass.
 Interpolation is exact rational arithmetic over the finite float64 draws, rather than
 floating subtraction that can overflow at opposite-signed finite extremes. The emitted
-endpoints are postvalidated for finiteness and ordering. When every statistic is finite
-and those postconditions hold, the endpoints are only a finite-draw sensitivity
-diagnostic, not a validated coverage interval.
+endpoints are postvalidated for finiteness and ordering. Scalar parameters and statistic
+returns are canonicalized through concrete stored-base representations before validation,
+comparison or arithmetic; subclass overrides are not conversion boundaries. When every
+statistic is finite and those postconditions hold, the endpoints are only a finite-draw
+sensitivity diagnostic, not a validated coverage interval.
 """
 
 from __future__ import annotations
@@ -31,7 +33,14 @@ from typing import Any
 
 import numpy as np
 
-from lacuna._count_validation import INT64_MAX, strict_int64_array
+from lacuna._count_validation import (
+    INT64_MAX,
+    canonical_floating_scalar,
+    canonical_integral_scalar,
+    exact_real_ratio,
+    is_concrete_instance,
+    strict_int64_array,
+)
 from lacuna.estimators import Estimate
 
 
@@ -137,18 +146,97 @@ def _percentile_endpoints(finite: np.ndarray, alpha: float) -> tuple[float, floa
     return lo, hi
 
 
+def _canonical_reps(value: object) -> int:
+    """Validate `reps` only after reading its stored integer representation."""
+    if is_concrete_instance(value, (bool, np.bool_)) or not is_concrete_instance(
+        value, (int, np.integer)
+    ):
+        raise ValueError("reps must be an integer of at least 20")
+    reps = canonical_integral_scalar(value)
+    if reps < 20:
+        raise ValueError("reps must be an integer of at least 20")
+    return reps
+
+
+def _canonical_seed(value: object) -> int:
+    """Validate `seed` as a concrete integer scalar before numpy consumes it."""
+    if is_concrete_instance(value, (bool, np.bool_)) or not is_concrete_instance(
+        value, (int, np.integer)
+    ):
+        raise ValueError("seed must be a Python or numpy integer scalar")
+    return canonical_integral_scalar(value)
+
+
+def _canonical_level(value: object) -> float:
+    """Validate `level` as a stored floating scalar and return a plain float.
+
+    Validation of the stored scalar happens before conversion. Conversion to the plain
+    float used in alpha arithmetic must itself remain strictly inside the documented
+    domain; an extended-precision value so close to a boundary that its float64 form
+    lands on the boundary is refused rather than giving alpha a zero-width or inverted
+    meaning. The conversion target is a base scalar, so no subclass arithmetic,
+    comparison or coercion method participates.
+    """
+    error = "level must be strictly between 0.5 and 1"
+    if is_concrete_instance(value, (bool, np.bool_)) or not is_concrete_instance(
+        value, (float, np.floating)
+    ):
+        raise ValueError(error)
+    canonical = canonical_floating_scalar(value)
+    if not bool(np.isfinite(canonical)) or not (canonical > 0.5 and canonical < 1.0):
+        raise ValueError(error)
+    with np.errstate(over="ignore", invalid="ignore"):
+        plain = float(canonical)
+    if not math.isfinite(plain) or not 0.5 < plain < 1.0:
+        raise ValueError(error)
+    return plain
+
+
+def _statistic_name(statistic: Callable[[np.ndarray], object]) -> str:
+    """Return strict plain-string metadata even when a callable's `__name__` is not one."""
+    raw = getattr(statistic, "__name__", None)
+    if is_concrete_instance(raw, str):
+        return str.__str__(raw)
+    fallback = type(statistic).__name__
+    if is_concrete_instance(fallback, str):
+        return str.__str__(fallback)
+    return "statistic"
+
+
 def _value(x: object) -> float:
-    value = x.point if isinstance(x, Estimate) else x
-    if isinstance(value, (bool, np.bool_)) or not isinstance(value, numbers.Real):
+    value = x.point if is_concrete_instance(x, Estimate) else x
+    if is_concrete_instance(value, (bool, np.bool_)) or not isinstance(value, numbers.Real):
         raise ValueError("a bootstrap statistic must return a real number or an Estimate")
+    if is_concrete_instance(value, (float, np.floating)):
+        canonical = canonical_floating_scalar(value)
+        try:
+            # A finite extended-precision statistic outside float64's range converts to
+            # infinity. numpy spells that conversion as a RuntimeWarning, but infinity is
+            # already this helper's explicit fail-closed non-finite-statistic signal; the
+            # warning must not escape as an undocumented error under warnings-as-errors.
+            # The conversion input is a canonical base scalar, not the user subclass.
+            with np.errstate(over="ignore", invalid="ignore"):
+                return float(canonical)
+        except (TypeError, ValueError, OverflowError) as e:
+            raise ValueError(
+                "a bootstrap statistic must return a real number or an Estimate"
+            ) from e
     try:
-        # A finite extended-precision statistic outside float64's range converts to
-        # infinity. numpy spells that conversion as a RuntimeWarning, but infinity is
-        # already this helper's explicit fail-closed non-finite-statistic signal; the
-        # warning must not escape as an undocumented error under warnings-as-errors.
-        with np.errstate(over="ignore", invalid="ignore"):
-            return float(value)
-    except (TypeError, ValueError, OverflowError) as e:
+        ratio = exact_real_ratio(value)
+    except ValueError as e:
+        raise ValueError("a bootstrap statistic must return a real number or an Estimate") from e
+    if ratio is None:  # only floating scalars are infinities, and they returned above
+        raise ValueError("a bootstrap statistic must return a real number or an Estimate")
+    numerator, denominator = ratio
+    try:
+        return float(Fraction(numerator, denominator))
+    except OverflowError:
+        # A finite exact integer or fraction outside float64's range cannot be represented
+        # in the float64 result type. Bootstrap semantics treat that conversion overflow as
+        # non-finite statistic evidence and close the interval, just as extended-precision
+        # floating conversion overflow does; it is not silently clipped to a finite endpoint.
+        return -math.inf if numerator < 0 else math.inf
+    except (TypeError, ValueError) as e:
         raise ValueError("a bootstrap statistic must return a real number or an Estimate") from e
 
 
@@ -170,14 +258,20 @@ def cluster_bootstrap(
     interpolated endpoint, the interval is closed (`lo` and `hi` are `None`). The former
     status is `refused-nonfinite-statistic`; the latter is
     `refused-invalid-interpolated-endpoints`.
+
+    `reps`, `seed` and `level` are canonical Python/numpy scalar inputs: stored integer
+    or floating base values are read before validation and arithmetic, never overridden
+    subclass operations. The emitted `reps` and `level` are a plain `int` and plain
+    `float`. Statistic returns follow the same stored-scalar conversion model as the
+    extension API, while their distinct bootstrap semantics remain: conversion overflow
+    is non-finite statistic evidence and closes the interval.
     """
     arr = _tables(episode_tables)
     if not callable(statistic):
         raise ValueError("statistic must be callable")
-    if not isinstance(reps, int) or reps < 20:
-        raise ValueError("reps must be an integer of at least 20")
-    if not 0.5 < level < 1.0:
-        raise ValueError("level must be strictly between 0.5 and 1")
+    reps = _canonical_reps(reps)
+    level = _canonical_level(level)
+    seed = _canonical_seed(seed)
     observed = _value(statistic(arr.sum(axis=0)))
     rng = np.random.default_rng(seed)
     draws = []
@@ -185,7 +279,7 @@ def cluster_bootstrap(
         chosen = rng.integers(0, arr.shape[0], arr.shape[0])
         draws.append(_value(statistic(arr[chosen].sum(axis=0))))
     finite = np.array([x for x in draws if math.isfinite(x)], dtype=float)
-    nonfinite_draws = reps - int(len(finite))
+    nonfinite_draws = reps - len(finite)
     alpha = (1.0 - level) / 2.0
     if nonfinite_draws == 0 and math.isfinite(observed):
         endpoints = _percentile_endpoints(finite, alpha)
@@ -201,7 +295,7 @@ def cluster_bootstrap(
         degenerate = False
         interval_status = "refused-nonfinite-statistic"
     return ClusterBootstrap(
-        statistic_name=getattr(statistic, "__name__", type(statistic).__name__),
+        statistic_name=_statistic_name(statistic),
         level=level,
         reps=reps,
         clusters=int(arr.shape[0]),

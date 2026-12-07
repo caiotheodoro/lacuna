@@ -14,6 +14,7 @@ import numpy as np
 import pytest
 
 import lacuna
+from lacuna._count_validation import exact_real_ratio
 from lacuna.estimators import Estimate
 from lacuna.public import count_table, estimate_table, load_fixture
 from lacuna.uncertainty import cluster_bootstrap
@@ -198,6 +199,32 @@ def test_an_estimator_extension_is_a_callable_with_a_checked_contract():
         estimate_table(BOUNDARY, below_floor)
     with pytest.raises(ValueError, match="must return"):
         estimate_table(BOUNDARY, lambda counts: 3)
+
+
+def test_extension_type_and_name_boundaries_do_not_honor_spoofed_classes():
+    """Concrete type checks close the same whitelist hole for strict metadata."""
+
+    class SpoofedEstimate:
+        @property
+        def __class__(self):
+            return Estimate
+
+    assert isinstance(SpoofedEstimate(), Estimate)  # the hostile premise
+    with pytest.raises(ValueError, match="stable lacuna.Estimate type"):
+        estimate_table(BOUNDARY, lambda counts: SpoofedEstimate())
+
+    class SpoofedString:
+        @property
+        def __class__(self):
+            return str
+
+    n = sum(BOUNDARY)
+
+    def bad_name(counts):
+        return Estimate(SpoofedString(), n, float(n), float(n), float(n))
+
+    with pytest.raises(ValueError, match="non-string name"):
+        estimate_table(BOUNDARY, bad_name)
 
 
 def test_extension_pseudo_numeric_strings_and_float_objects_are_rejected():
@@ -990,3 +1017,332 @@ def test_extension_immutable_mapping_detail_is_copied_into_mutable_metadata():
     assert est.detail["public_api"]["estimator"] == "callable"
     est.detail["source"]["items"].append(2)
     assert source_list == [1]
+
+
+class _LaunderedInt(int):
+    """Stored one integer while every user-dispatching coercion reports another."""
+
+    calls = 0
+
+    def __new__(cls, stored, forged):
+        obj = int.__new__(cls, stored)
+        obj.forged = forged
+        return obj
+
+    def __int__(self):
+        type(self).calls += 1
+        return self.forged
+
+    def __index__(self):
+        type(self).calls += 1
+        return self.forged
+
+
+class _LaunderedNumpyInt(np.int64):
+    calls = 0
+
+    def __int__(self):
+        type(self).calls += 1
+        return 999
+
+
+def test_integral_subclass_ratio_and_count_validation_use_the_stored_base_scalar():
+    """Verifier regression: neither `int()` nor numpy conversion can launder a count."""
+    _LaunderedInt.calls = 0
+    valid = _LaunderedInt(10, 5)
+    assert exact_real_ratio(valid) == (10, 1)
+    arr = count_table([0, valid, 0, 0])
+    assert arr.tolist() == [0, 10, 0, 0]
+
+    with pytest.raises(ValueError, match="fit in int64"):
+        count_table([0, _LaunderedInt(2**63, 1), 0, 0])
+    assert _LaunderedInt.calls == 0
+
+    _LaunderedNumpyInt.calls = 0
+    arr = count_table([0, _LaunderedNumpyInt(5), 0, 0])
+    assert arr.tolist() == [0, 5, 0, 0]
+    assert _LaunderedNumpyInt.calls == 0
+
+
+def test_integral_subclass_cannot_rewrite_a_valid_count_below_the_floor():
+    """The end-to-end floor attack: stored count 10 must not become a floor of 5."""
+    _LaunderedInt.calls = 0
+    stored_count = _LaunderedInt(10, 5)
+
+    def floor_extension(counts):
+        n = int(counts[1:].sum())
+        return Estimate("floor_extension", n, n, n, n)
+
+    est = estimate_table([0, stored_count, 0, 0], floor_extension)
+    assert est.n_observed == 10
+    assert est.point == est.lo == est.hi == 10.0
+    assert est.covers(10)
+    assert _LaunderedInt.calls == 0
+
+
+def test_integral_subclass_cannot_launder_extension_fields_or_observed_count():
+    """Observed-count validation and exact numeric ratios read the same stored scalar."""
+    n = sum(BOUNDARY)
+    _LaunderedInt.calls = 0
+
+    def coherent_stored_values(counts):
+        return Estimate(
+            "integral_subclass",
+            _LaunderedInt(n, 1),
+            _LaunderedInt(n + 1, 1),
+            _LaunderedInt(n, 1),
+            _LaunderedInt(n + 2, 1),
+        )
+
+    est = estimate_table(BOUNDARY, coherent_stored_values)
+    assert est.n_observed == n
+    assert (est.lo, est.point, est.hi) == (float(n), float(n + 1), float(n + 2))
+    assert _LaunderedInt.calls == 0
+
+    def wrong_stored_observed(counts):
+        return Estimate(
+            "wrong_stored_observed",
+            _LaunderedInt(n + 1, n),
+            float(n),
+            float(n),
+            float(n),
+        )
+
+    with pytest.raises(ValueError, match="wrong observed count"):
+        estimate_table(BOUNDARY, wrong_stored_observed)
+    assert _LaunderedInt.calls == 0
+
+
+def test_fraction_subclass_cannot_override_its_stored_exact_ratio():
+    """Exact-ratio extraction uses Fraction's slots, not properties or attribute hooks."""
+
+    class HostileFraction(Fraction):
+        def __getattribute__(self, name):
+            if name in {"_numerator", "_denominator", "numerator", "denominator"}:
+                return 999
+            return object.__getattribute__(self, name)
+
+    assert exact_real_ratio(HostileFraction(2, 4)) == (1, 2)
+
+
+def test_spoofed_class_and_abc_registration_do_not_widen_the_scalar_whitelist():
+    """A non-scalar can spoof `isinstance(x, int)`; concrete type checks cannot."""
+
+    class SpoofedInteger:
+        @property
+        def __class__(self):
+            return int
+
+    numbers.Real.register(SpoofedInteger)
+    spoof = SpoofedInteger()
+    assert isinstance(spoof, int)  # the hostile premise: ordinary isinstance is fooled
+    with pytest.raises(ValueError, match="exact numeric representation"):
+        exact_real_ratio(spoof)
+    with pytest.raises(ValueError, match="counts must be real numbers"):
+        count_table([0, spoof, 0, 0])
+    with pytest.raises(ValueError, match="reps must be an integer"):
+        cluster_bootstrap(CLUSTERS[:2], lambda counts: 1.0, reps=spoof)
+
+
+class _ComparisonLaunderedReps(int):
+    calls = 0
+
+    def __lt__(self, other):
+        type(self).calls += 1
+        return False
+
+    def __int__(self):
+        type(self).calls += 1
+        return 20
+
+    def __index__(self):
+        type(self).calls += 1
+        return 20
+
+
+@pytest.mark.parametrize("stored", [1, -100, 0])
+def test_cluster_bootstrap_reps_is_validated_from_the_stored_integer(stored):
+    """Verifier regression: stored reps 1, negative and zero cannot pass as 20."""
+    _ComparisonLaunderedReps.calls = 0
+    with pytest.raises(ValueError, match="reps must be an integer of at least 20"):
+        cluster_bootstrap(
+            CLUSTERS[:2],
+            lambda counts: 1.0,
+            reps=_ComparisonLaunderedReps(stored),
+        )
+    assert _ComparisonLaunderedReps.calls == 0
+
+
+def test_cluster_bootstrap_reps_numpy_subclass_uses_stored_value_and_emits_plain_int():
+    class ValidStoredReps(np.int64):
+        calls = 0
+
+        def __int__(self):
+            type(self).calls += 1
+            return 1
+
+        def __index__(self):
+            type(self).calls += 1
+            return 1
+
+    out = cluster_bootstrap(CLUSTERS[:2], lambda counts: 1.0, reps=ValidStoredReps(20))
+    assert out.reps == 20 and type(out.reps) is int
+    assert out.finite_draws == 20 and out.nonfinite_draws == 0
+    assert ValidStoredReps.calls == 0
+
+
+class _ComparisonLaunderedLevel(float):
+    calls = 0
+
+    def __lt__(self, other):
+        type(self).calls += 1
+        return False
+
+    def __gt__(self, other):
+        type(self).calls += 1
+        return True
+
+    def __float__(self):
+        type(self).calls += 1
+        return 0.95
+
+
+def test_cluster_bootstrap_level_01_is_rejected_from_the_stored_float():
+    """Verifier regression: comparison lies cannot turn a stored 10% level into 95%."""
+    _ComparisonLaunderedLevel.calls = 0
+    with pytest.raises(ValueError, match="level must be strictly between 0.5 and 1"):
+        cluster_bootstrap(
+            CLUSTERS[:2],
+            lambda counts: 1.0,
+            reps=20,
+            level=_ComparisonLaunderedLevel(0.1),
+        )
+    assert _ComparisonLaunderedLevel.calls == 0
+
+
+class _ArithmeticLieLevel(float):
+    calls = 0
+
+    def __sub__(self, other):
+        type(self).calls += 1
+        return 999.0
+
+    def __rsub__(self, other):
+        type(self).calls += 1
+        return 999.0
+
+    def __truediv__(self, other):
+        type(self).calls += 1
+        return 999.0
+
+    def __rtruediv__(self, other):
+        type(self).calls += 1
+        return 999.0
+
+    def __float__(self):
+        type(self).calls += 1
+        return 0.1
+
+
+def test_cluster_bootstrap_alpha_uses_a_canonical_plain_float_not_subclass_arithmetic():
+    """Verifier regression: a valid stored .95 with lying arithmetic cannot corrupt alpha."""
+
+    def total(counts):
+        return float(counts[1:].sum())
+
+    _ArithmeticLieLevel.calls = 0
+    attack = cluster_bootstrap(
+        CLUSTERS,
+        total,
+        reps=20,
+        seed=3,
+        level=_ArithmeticLieLevel(0.95),
+    )
+    control = cluster_bootstrap(CLUSTERS, total, reps=20, seed=3, level=0.95)
+    assert type(attack.level) is float and attack.level == 0.95
+    assert type(attack.reps) is int and attack.reps == 20
+    assert attack.as_dict() == control.as_dict()
+    assert attack.interval_status == "finite-draw-sensitivity"
+    assert _ArithmeticLieLevel.calls == 0
+
+
+def test_cluster_bootstrap_statistic_uses_the_stored_scalar_conversion_model():
+    """Documented decision: statistic returns follow the same base-scalar model."""
+
+    class StatisticLieFloat(float):
+        calls = 0
+
+        def __float__(self):
+            type(self).calls += 1
+            return 1.0
+
+    def floating(counts):
+        return StatisticLieFloat(2.0)
+
+    out = cluster_bootstrap(CLUSTERS[:2], floating, reps=20, seed=0)
+    assert out.point == out.lo == out.hi == 2.0
+    assert StatisticLieFloat.calls == 0
+
+    def integral(counts):
+        return _LaunderedInt(3, 1)
+
+    _LaunderedInt.calls = 0
+    out = cluster_bootstrap(CLUSTERS[:2], integral, reps=20, seed=0)
+    assert out.point == out.lo == out.hi == 3.0
+    assert _LaunderedInt.calls == 0
+
+
+def test_cluster_bootstrap_exact_conversion_overflow_is_a_nonfinite_statistic():
+    """Huge finite exact statistics are closed as conversion overflow, never clipped."""
+
+    def huge_integral(counts):
+        return 10**400
+
+    out = cluster_bootstrap(CLUSTERS[:2], huge_integral, reps=20, seed=0)
+    assert out.point is None and out.lo is None and out.hi is None
+    assert out.finite_draws == 0 and out.nonfinite_draws == 20
+    assert out.interval_status == "refused-nonfinite-statistic"
+
+
+def test_cluster_bootstrap_seed_is_canonicalized_before_numpy_consumes_it():
+    class SeedLie(int):
+        calls = 0
+
+        def __index__(self):
+            type(self).calls += 1
+            return 999
+
+    def total(counts):
+        return float(counts[1:].sum())
+
+    attack = cluster_bootstrap(CLUSTERS, total, reps=20, seed=SeedLie(0))
+    control = cluster_bootstrap(CLUSTERS, total, reps=20, seed=0)
+    assert attack.as_dict() == control.as_dict()
+    assert SeedLie.calls == 0
+
+
+def test_cluster_bootstrap_statistic_name_is_strict_plain_string_metadata():
+    class CallableWithMissingName:
+        __name__ = None
+
+        def __call__(self, counts):
+            return 1.0
+
+    out = cluster_bootstrap(CLUSTERS[:2], CallableWithMissingName(), reps=20)
+    assert out.statistic_name == "CallableWithMissingName"
+    assert type(out.statistic_name) is str
+
+    class SpoofedString:
+        @property
+        def __class__(self):
+            return str
+
+    class CallableWithSpoofedName:
+        __name__ = SpoofedString()
+
+        def __call__(self, counts):
+            return 1.0
+
+    out = cluster_bootstrap(CLUSTERS[:2], CallableWithSpoofedName(), reps=20)
+    assert out.statistic_name == "CallableWithSpoofedName"
+    assert type(out.statistic_name) is str

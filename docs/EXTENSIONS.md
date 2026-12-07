@@ -90,8 +90,11 @@ coherent only as a deliberately unbounded point or upper endpoint (the represent
 frozen modules already use), never as a lower endpoint, where it is empty over finite
 counts and would make `width` NaN. `point`, `lo` and
 `hi` must be real numbers in the returned object, not strings or objects that merely
-implement `__float__`; accepted numpy/Python integer, rational and floating values are
-normalised to float64 so the returned `Estimate`'s own arithmetic methods work.
+implement `__float__`; accepted numpy/Python integer and floating values and
+`fractions.Fraction` values are normalised to float64 so the returned `Estimate`'s own
+arithmetic methods work. The exact rational contract is intentionally concrete rather
+than ABC-shaped: other rational-looking or integer-looking objects are refused because
+their numeric methods are user-controlled and cannot be a validation boundary.
 
 **Exactness limit, fail-closed.** Float64 normalization is the nearest representable
 approximation, and round-to-nearest rounds some non-representable exact values downward
@@ -116,18 +119,25 @@ validated like any other return. A finite input outside
 float64's finite range is rejected: positive infinity is reserved for a deliberately
 unbounded estimate and must never arise accidentally from conversion.
 
-**Scalar conversion and final-object revalidation.** For a Python or numpy floating
-subclass, the numeric input is the scalar's stored base representation, not whatever an
-overridden `as_integer_ratio` or `__float__` chooses to report. Exact ratios are read
-through the base scalar representation, finite normalization is computed directly from
-the exact numerator/denominator ratio rather than through overridden scalar coercion,
-and infinite endpoints are read through the canonical base scalar. Those overrides are
-therefore bypassed and are not invoked by validation. Ordering, point containment, NaN
-and lower-endpoint finiteness are nevertheless re-validated as final postconditions on
-the normalized plain floats actually returned, as defense in depth. Plain float
-comparisons are exact IEEE comparisons, so the emitted object itself — not merely the
-pre-normalization input — cannot be inverted, cannot have its point outside its interval,
-and cannot have an infinite lower endpoint.
+**Scalar conversion and final-object revalidation.** For a Python or numpy floating or
+integral subclass, the numeric input is the scalar's stored base representation, not
+whatever an overridden `as_integer_ratio`, `__float__`, `__int__`, comparison,
+arithmetic or indexing method chooses to report. Python integers are read through the
+base `int` slot, numpy integers through the base numpy-integer slot, Python floats
+through the base `float` slot, numpy floats through the base numpy-floating copy slot,
+and `Fraction` numerator/denominator values through `Fraction`'s own member slots. The
+canonical result is a plain Python integer or base floating scalar before any
+validation, comparison or arithmetic uses it. Exact ratios are read through that stored
+base representation, finite normalization is computed directly from the exact
+numerator/denominator ratio rather than through overridden scalar coercion, and infinite
+endpoints are read through the canonical base scalar. Those overrides are therefore
+bypassed and are not invoked by validation; the regression tests require their call
+counts to remain zero. Ordering, point containment, NaN and lower-endpoint finiteness
+are nevertheless re-validated as final postconditions on the normalized plain floats
+actually returned, as defense in depth. Plain float comparisons are exact IEEE
+comparisons, so the emitted object itself — not merely the pre-normalization input —
+cannot be inverted, cannot have its point outside its interval, and cannot have an
+infinite lower endpoint.
 The two frozen named estimator modules are registration-hashed and encode an exact
 observed-count floor as `float(n)`; at the public boundary a finite numeric field exactly
 equal to that encoding is therefore interpreted as exact `n` before validation. This does
@@ -185,6 +195,31 @@ and `interval_status` is `refused-invalid-interpolated-endpoints`; it is never l
 postvalidation, `interval_status` is `finite-draw-sensitivity`; that label is literal.
 The endpoints quantify sensitivity of the point statistic under whole-row resampling and
 are not a validated coverage interval.
+
+Bootstrap scalar parameters use the same stored-base boundary model. `reps` must be a
+Python or numpy integer scalar and is canonicalized to a plain `int` before its minimum
+is checked, before `range` or count arithmetic uses it, and before it is emitted. `level`
+must be a Python or numpy floating scalar; the stored base scalar is validated as finite
+and strictly between 0.5 and 1, then converted to a canonical finite plain float. Alpha
+is computed only from that plain float, and the emitted level is that normalized plain
+float. If float64 conversion of an in-domain extended-precision value lands exactly on a
+boundary, the input is refused rather than giving alpha a different meaning. `seed` is
+likewise canonicalized as a concrete Python or numpy integer before numpy consumes it.
+Subclass comparison, coercion, arithmetic and indexing overrides are therefore not
+invoked; permanent regressions cover stored `reps` values 1, negative and zero, stored
+`level=0.1`, and a valid stored level whose arithmetic methods lie.
+
+The bootstrap statistic is user-supplied trusted code, but its scalar returns still
+follow the same conversion decision as extension numeric fields: Python/numpy integer
+and floating subclasses and `Fraction` values are read as their stored base values, never
+through overridden coercion or ratio methods. The statistical semantics are deliberately
+different from extension-field validation: there is no observed-count floor or interval
+containment contract for one bootstrap statistic, and a finite extended-precision,
+integer or Fraction value whose conversion overflows float64 is the already-documented
+non-finite-statistic refusal rather than a structural extension error. No such value is
+clipped to a finite endpoint. `statistic_name` is strict metadata: a string
+`__name__` is normalized to a plain `str`; absent or non-string names fall back to the
+callable's class name, so the dataclass's `str` contract is true of the emitted object.
 
 `cluster_bootstrap_point` accepts a generic power-of-two table width of at least two cells
 because the statistic is user-supplied. That is deliberately wider than `count_table`'s
