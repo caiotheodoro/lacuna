@@ -234,8 +234,11 @@ runs `make validate-shares`: lint, `make test-shares-check`, privacy-gate. The c
 collects the folder again and fails unless the reports the shares uploaded are every
 share of that collection, each test run once by its own share, none failed, the test
 that runs the mutation tests passed and was not skipped, every report is bound to the
-same commit as the checkout with its dirty flag false, and the checking checkout itself
-is clean. So the tests CI runs are those
+same commit as the checkout, clean when each share starts and finishes, and the checking
+checkout itself is clean. That is endpoint evidence only: it cannot exclude an edit made
+and reverted inside a share, and no monitor run by the same operator in the same checkout
+can prove continuous integrity; only a watcher outside that control could. So the tests
+CI runs are those
 of `make test`, each once, and a clone runs `make validate` as before. The checkout
 takes the history and the tags, which the dataset validator's freeze check reads.
 `tests/fixtures/ci/shares_runs.json` holds what the first runs took.
