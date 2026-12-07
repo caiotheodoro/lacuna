@@ -221,6 +221,42 @@ def test_the_commit_binding_of_the_shares_is_one_hash_or_a_refusal():
     assert any("not one object" in p for p in problems(bound(None, "x")))
 
 
+def test_version_three_commit_binding_is_strict_and_legacy_versions_are_not_rewritten():
+    one, other = "a" * 40, "b" * 40
+
+    def strict(head=one, dirty=False, end_head=None, end_dirty=False):
+        reps = _reports(IDS, 3)
+        for rep in reps:
+            rep["version"] = 3
+            rep["commit"] = {
+                "head": head,
+                "dirty": dirty,
+                "end_head": head if end_head is None else end_head,
+                "end_dirty": end_dirty,
+            }
+        return reps
+
+    def problems(reps, require=False):
+        return publish.shard_problems(IDS, reps, [0, 0, 0], require_strict_commit=require)
+
+    assert problems(strict()) == []
+    assert any("starts with a dirty" in p for p in problems(strict(dirty=True)))
+    assert any("finishes with a dirty" in p for p in problems(strict(end_dirty=True)))
+    assert any("no same-HEAD finish" in p for p in problems(strict(end_head=other)))
+    reps = strict()
+    reps[1]["version"] = 2
+    reps[1]["commit"] = {"head": one, "dirty": False}
+    assert any("needs report version 3" in p for p in problems(reps))
+    # Explicitly requested strict evidence is not read back into the historical schema.
+    legacy = _reports(IDS, 3)
+    assert problems(legacy) == []
+    assert any("needs report version 3" in p for p in problems(legacy, require=True))
+    # A version this checker does not know is never read as the older schema.
+    newer = _reports(IDS, 3)
+    newer[0]["version"] = 4
+    assert any("not supported" in p for p in problems(newer))
+
+
 def test_the_number_of_shares_is_a_whole_number_in_range_or_a_refusal(monkeypatch):
     monkeypatch.delenv("LACUNA_DATASET_TESTS_SHARDS", raising=False)
     assert 1 <= publish.tests_shards() <= publish.SHARDS_DEFAULT_MAX == 8

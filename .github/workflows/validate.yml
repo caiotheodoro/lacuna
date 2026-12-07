@@ -11,8 +11,9 @@ permissions:
 # runs one share of the collection of tests/ and uploads a report of what it collected and
 # ran. The `validate` job runs whatever the shares did, and is the one that decides: lint,
 # the check that the reports are every share of the collection as it is at this commit,
-# each test run once and none failed, and the privacy gate. A share that failed, was
-# cancelled or left no report fails it; it is never skipped.
+# each test run once and none failed, strict version-3 evidence that every share was clean
+# at both ends of its session at this commit, and the privacy gate. A share that failed,
+# was cancelled or left no report fails it; it is never skipped.
 jobs:
   tests:
     name: tests (share ${{ matrix.share }})

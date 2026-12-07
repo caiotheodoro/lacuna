@@ -18,7 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import optional_features  # noqa: E402
-from publish_dataset import SHARDS_MAX, shard_problems  # noqa: E402
+from publish_dataset import SHARDS_MAX, shard_problems, strict_commit_reports  # noqa: E402
 from pytest_shard import share_by_file  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,6 +38,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     p.add_argument("--shares", type=int, required=True, metavar="K", help="how many shares ran")
     p.add_argument("--summary", type=Path, default=None, help="write what was found, as JSON")
+    p.add_argument(
+        "--strict-commit-binding",
+        action="store_true",
+        help="require version-3 reports clean at both ends and a clean comparison tree",
+    )
     return p.parse_args(argv)
 
 
@@ -100,10 +105,44 @@ def repo_head(root: Path) -> str | None:
     return head if done.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}", head) else None
 
 
-def commit_binding_problems(reports: list[dict | None], root: Path) -> tuple[list[str], dict]:
-    """Why the reports' commit bindings (D322) are not of the tree at `root`, and what they
-    say. Unbound is the older schema, never a refusal; bound to one other commit is a
-    refusal, because equal test names can hide differing test bodies across commits."""
+def repo_dirty(root: Path, exclude: tuple[Path, ...] = ()) -> bool | None:
+    """Whether the git tree at `root` is dirty, ignoring only the report files being
+    checked. None means git cannot say. The reports are evidence outputs; everything else,
+    tracked or untracked, makes a strict comparison tree dirty."""
+
+    status_args = ["status", "--porcelain"]
+    exclusions = []
+    for path in exclude:
+        try:
+            rel = path.resolve().relative_to(root.resolve())
+        except (OSError, ValueError):
+            continue
+        exclusions.append(f":(exclude){rel.as_posix()}")
+    if exclusions:
+        status_args += ["--", ".", *exclusions]
+    try:
+        done = subprocess.run(
+            ["git", "-C", str(root), *status_args],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return None if done.returncode != 0 else bool(done.stdout.strip())
+
+
+def commit_binding_problems(
+    reports: list[dict | None],
+    root: Path,
+    strict: bool = False,
+    exclude: tuple[Path, ...] = (),
+) -> tuple[list[str], dict]:
+    """Why the reports' commit bindings (D322/D329) are not of the tree at `root`, and
+    what they say. Legacy unbound reports are never a refusal; bound to one other commit
+    is a refusal, because equal test names can hide differing test bodies across commits.
+    Strict evidence must have a clean git HEAD here to be compared with; otherwise a dirty
+    comparison tree, rather than the commit's tree, can be what collection reads."""
     bound = sorted(
         {
             rep["commit"]["head"]
@@ -115,10 +154,15 @@ def commit_binding_problems(reports: list[dict | None], root: Path) -> tuple[lis
         }
     )
     here = repo_head(root)
+    dirty = repo_dirty(root, exclude) if strict else None
     problems = []
+    if strict and here is None:
+        problems.append("strict commit evidence cannot be checked outside a git tree")
+    if strict and dirty is not False:
+        problems.append("strict commit evidence cannot be checked against a dirty or unknown tree")
     if here is not None and len(bound) == 1 and bound[0] != here:
         problems.append(f"the shares are of commit {bound[0][:12]}, this tree is at {here[:12]}")
-    return problems, {"bound": bound, "tree": here}
+    return problems, {"bound": bound, "tree": here, "tree_dirty": dirty, "strict": strict}
 
 
 def exit_codes(reports: list[dict | None]) -> list[int]:
@@ -163,13 +207,27 @@ def check(
     collected: list[str],
     must_pass: tuple[str, ...] | None = None,
     root: Path | None = None,
+    require_strict_commit: bool = False,
 ) -> tuple[list[str], dict]:
     """Why the reports in `folder` are not `collected` run whole and green in `count`
     shares (empty if they are), and what they say, for the last line and --summary."""
     reports, problems = read_reports(folder, count)
-    problems += shard_problems(collected, reports, exit_codes(reports), split=share_by_file)
+    strict = require_strict_commit or strict_commit_reports(reports)
+    problems += shard_problems(
+        collected,
+        reports,
+        exit_codes(reports),
+        split=share_by_file,
+        require_strict_commit=strict,
+    )
     problems += must_pass_problems(reports, MUST_PASS if must_pass is None else must_pass)
-    binding_problems, binding = commit_binding_problems(reports, ROOT if root is None else root)
+    here = ROOT if root is None else root
+    binding_problems, binding = commit_binding_problems(
+        reports,
+        here,
+        strict=strict,
+        exclude=tuple(folder / f"share-{i}.json" for i in range(count)),
+    )
     problems += binding_problems
     results = {k: v for rep in reports if rep for k, v in (rep.get("results") or {}).items()}
     outcomes = [row.get("outcome") for row in results.values()]
@@ -212,7 +270,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"test-shares: --shares must be from 1 to {SHARDS_MAX}", file=sys.stderr)
         return 2
     collected, why = collect()
-    problems, found = check(args.check, args.shares, collected)
+    problems, found = check(
+        args.check, args.shares, collected, require_strict_commit=args.strict_commit_binding
+    )
     if why:
         problems.insert(0, why)
         found["problems"] = problems
@@ -237,6 +297,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     bound = found["commit"]["bound"]
     commit = f"commit {bound[0][:12]}" if len(bound) == 1 else "commit unbound"
+    commit += " strict-clean" if found["commit"]["strict"] else " legacy"
     print(
         f"TEST SHARES: PASS ({found['passed']} passed, {len(found['skipped'])} skipped, all "
         f"{found['collected']} collected, each run once, in {args.shares} shares; "

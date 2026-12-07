@@ -259,20 +259,33 @@ def test_shares_that_are_not_the_whole_run_green_are_refused(tmp_path, spoil):
 OTHER = "0" * 40
 
 
-def _bind(reports, head, dirty=False):
+def _bind(reports, head, dirty=False, version=2):
     for rep in reports:
+        rep["version"] = version
         rep["commit"] = {"head": head, "dirty": dirty}
+
+
+def _strict_bind(reports, head, dirty=False, end_head=None, end_dirty=False):
+    for rep in reports:
+        rep["version"] = 3
+        rep["commit"] = {
+            "head": head,
+            "dirty": dirty,
+            "end_head": head if end_head is None else end_head,
+            "end_dirty": end_dirty,
+        }
 
 
 def test_unbound_reports_are_the_old_schema_and_bound_ones_are_named(tmp_path):
     folder = _write(tmp_path / "r", _reports(IDS, 4))
     problems, found = shares.check(folder, 4, IDS, GATE)
-    assert problems == [] and found["commit"]["bound"] == []
+    assert problems == [] and found["commit"]["bound"] == [] and found["commit"]["strict"] is False
     assert isinstance(found["commit"]["tree"], str)  # this repository is a git tree
     reports = _reports(IDS, 4)
     _bind(reports, shares.repo_head(ROOT), dirty=True)
     problems, found = shares.check(_write(tmp_path / "b", reports), 4, IDS, GATE)
     assert problems == [] and found["commit"]["bound"] == [shares.repo_head(ROOT)]
+    assert found["commit"]["strict"] is False  # version 2's dirty flag stays historical metadata
 
 
 def test_wrong_or_malformed_commit_bindings_are_refused(tmp_path):
@@ -298,12 +311,105 @@ def test_wrong_or_malformed_commit_bindings_are_refused(tmp_path):
     assert shares.repo_head(tmp_path) is None and isinstance(here, str)
 
 
+def test_version_three_strict_reports_pass_only_clean_at_the_same_head(tmp_path, monkeypatch):
+    monkeypatch.setattr(shares, "repo_dirty", lambda root, exclude=(): False)
+    here = shares.repo_head(ROOT)
+    reports = _reports(IDS, 4)
+    _strict_bind(reports, here)
+    folder = _write(tmp_path / "strict", reports)
+    problems, found = shares.check(folder, 4, IDS, GATE)
+    assert problems == [] and found["commit"]["strict"] is True
+
+    def problems_of(mutate) -> list[str]:
+        reps = _reports(IDS, 4)
+        _strict_bind(reps, here)
+        mutate(reps)
+        return shares.check(_write(tmp_path / "bad", reps), 4, IDS, GATE)[0]
+
+    assert any(
+        "starts with a dirty" in p for p in problems_of(lambda r: _strict_bind(r, here, dirty=True))
+    )
+    assert any(
+        "finishes with a dirty" in p
+        for p in problems_of(lambda r: _strict_bind(r, here, end_dirty=True))
+    )
+    assert any(
+        "no same-HEAD finish" in p
+        for p in problems_of(lambda r: _strict_bind(r, here, end_head=OTHER))
+    )
+
+    def unbound(reps):
+        for rep in reps:
+            rep["commit"] = {"head": None, "dirty": None, "end_head": None, "end_dirty": None}
+
+    assert problems_of(unbound)
+
+    def no_commit(reps):
+        del reps[0]["commit"]
+
+    assert any("no commit binding" in p for p in problems_of(no_commit))
+
+    def mixed_legacy(reps):
+        reps[2]["version"] = 2
+        reps[2]["commit"] = {"head": here, "dirty": False}
+
+    assert any("needs report version 3" in p for p in problems_of(mixed_legacy))
+    # Strictness is attached to schema version 3 itself: it cannot be weakened by a legacy caller.
+    reps = _reports(IDS, 4)
+    _strict_bind(reps, here, dirty=True)
+    assert shares.check(_write(tmp_path / "legacy-caller", reps), 4, IDS, GATE)[0]
+
+
+def test_explicit_strict_mode_does_not_reinterpret_historical_reports(tmp_path):
+    here = shares.repo_head(ROOT)
+    reports = _reports(IDS, 4)
+    _bind(reports, here, dirty=False, version=2)
+    folder = _write(tmp_path / "r", reports)
+    assert shares.check(folder, 4, IDS, GATE)[0] == []
+    problems = shares.check(folder, 4, IDS, GATE, require_strict_commit=True)[0]
+    assert any("needs report version 3" in p for p in problems)
+    # An unknown later schema is never read as legacy by this checker.
+    reports = _reports(IDS, 4)
+    for rep in reports:
+        rep["version"] = 4
+    assert any(
+        "version 4" in p for p in shares.check(_write(tmp_path / "newer", reports), 4, IDS, GATE)[0]
+    )
+
+
+def test_the_report_file_itself_is_not_what_makes_a_strict_tree_dirty(tmp_path):
+    def git(*args):
+        return subprocess.run(["git", "-C", str(tmp_path), *args], capture_output=True, text=True)
+
+    assert git("init", "-q").returncode == 0
+    assert (
+        git(
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "user.name=t",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "one",
+        ).returncode
+        == 0
+    )
+    report = tmp_path / "share-0.json"
+    report.write_text("{}")
+    assert shard.commit_state(tmp_path)["dirty"] is True
+    assert shard.commit_state(tmp_path, report)["dirty"] is False
+    (tmp_path / "other.txt").write_text("x")
+    assert shard.commit_state(tmp_path, report)["dirty"] is True
+
+
 def test_the_plugin_binds_a_git_tree_and_leaves_a_plain_folder_unbound(project, tmp_path):
     folder = project(SEVEN, 2)
     report = json.loads((folder / "share-0.json").read_text())
-    # The small project is no git tree: the binding is present and unbound.
+    # The small project is no git tree: the binding is present, unbound, and legacy.
     assert report["commit"] == {"head": None, "dirty": None}
-    assert report["version"] == shard.REPORT_VERSION == 2
+    assert report["version"] == shard.LEGACY_REPORT_VERSION == 2
 
     def git(*args):
         return subprocess.run(
@@ -320,13 +426,30 @@ def test_the_plugin_binds_a_git_tree_and_leaves_a_plain_folder_unbound(project, 
     (project.root / "dirty.txt").write_text("x")
     folder = project(SEVEN, 2)
     report = json.loads((folder / "share-0.json").read_text())
-    assert report["commit"] == {"head": head, "dirty": True}
+    assert report["version"] == shard.REPORT_VERSION == 3
+    assert report["commit"] == {"head": head, "dirty": True, "end_head": head, "end_dirty": True}
     collected, why = shares.collect(project.root)
     assert why == ""
+    dirty_problems = shares.check(folder, 2, collected, (), root=project.root)[0]
+    assert any("starts with a dirty" in p for p in dirty_problems)
+    assert any("finishes with a dirty" in p for p in dirty_problems)
+    # Clean at both ends, the same version-3 reports are strict evidence of the commit.
+    (project.root / "dirty.txt").unlink()
+    folder = project(SEVEN, 2)
+    report = json.loads((folder / "share-0.json").read_text())
+    assert report["commit"] == {"head": head, "dirty": False, "end_head": head, "end_dirty": False}
     assert shares.check(folder, 2, collected, (), root=project.root)[0] == []
+    # A dirty comparison tree is also refused: otherwise collection could read content the
+    # bound commit does not contain even though the share reports themselves are clean.
+    (project.root / "checkdirty.txt").write_text("x")
+    assert any(
+        "dirty or unknown tree" in p
+        for p in shares.check(folder, 2, collected, (), root=project.root)[0]
+    )
+    (project.root / "checkdirty.txt").unlink()
     # Bound to another commit than the tree checked against, the same reports are refused.
     one = json.loads((folder / "share-0.json").read_text())
-    one["commit"] = {"head": OTHER, "dirty": True}
+    one["commit"] = {"head": OTHER, "dirty": False, "end_head": OTHER, "end_dirty": False}
     (folder / "share-0.json").write_text(json.dumps(one))
     assert shares.check(folder, 2, collected, (), root=project.root)[0]
 
@@ -378,6 +501,7 @@ def project(tmp_path):
     (tmp_path / "src").mkdir()
     (tmp_path / "tests").mkdir()
     (tmp_path / "pyproject.toml").write_text('[tool.pytest.ini_options]\ntestpaths = ["tests"]\n')
+    (tmp_path / ".gitignore").write_text(".test-shares/\n.pytest_cache/\n__pycache__/\n")
     env = {k: v for k, v in os.environ.items() if k != "PYTEST_ADDOPTS"}
     env["PYTHONPATH"] = os.pathsep.join([str(tmp_path / "src"), str(SCRIPTS)])
     folder = tmp_path / ".test-shares"
@@ -497,9 +621,12 @@ def test_main_exits_1_on_an_empty_folder_and_2_on_a_count_out_of_range(
     assert shares.main(["--check", str(folder), "--shares", "4", "--summary", str(out)]) == 0
     shown = capsys.readouterr().out
     assert "TEST SHARES: PASS (11 passed, 0 skipped, all 11 collected" in shown
+    assert "commit unbound legacy" in shown
     assert "skip causes: none" in shown
     summary = json.loads(out.read_text())
     assert summary["problems"] == [] and summary["skip_causes"]["word"] == "none"
+    assert summary["commit"]["strict"] is False
+    assert shares.main(["--check", str(folder), "--shares", "4", "--strict-commit-binding"]) == 1
     # A collection that failed is a failure whatever the reports say.
     monkeypatch.setattr(shares, "collect", lambda: ([], "collection failed (pytest exited 2): x"))
     assert shares.main(["--check", str(folder), "--shares", "4"]) == 1
@@ -526,13 +653,11 @@ def test_the_check_is_the_publishers_and_starts_no_test():
     assert shares.shard_problems.__module__ == "publish_dataset"
     assert inspect.getsource(shares.shard_problems) == inspect.getsource(publish.shard_problems)
     assert inspect.getsource(shares.share_by_file) == inspect.getsource(shard.share_by_file)
-    assert (
-        "shard_problems(collected, reports, exit_codes(reports), split=share_by_file)"
-        in (SCRIPTS / "test_shares.py").read_text()
-    )
+    assert "require_strict_commit=strict" in (SCRIPTS / "test_shares.py").read_text()
     text = (SCRIPTS / "test_shares.py").read_text()
-    # One pytest is started, and it collects; the other subprocess is git reading HEAD.
-    assert text.count('"pytest"') == 1 and text.count("subprocess.run(") == 2
+    # One pytest is started, and it collects; the other subprocesses are git reading HEAD
+    # and the strict comparison tree's dirty state.
+    assert text.count('"pytest"') == 1 and text.count("subprocess.run(") == 3
     assert '"git", "-C", str(root), "rev-parse", "HEAD"' in text
     assert '"--collect-only", "--shard", "0/1", "--shard-by", "file"' in text
     for word in ("-k", "--deselect", "-m ", "--ignore", 'PYTEST_ADDOPTS"]'):
@@ -640,5 +765,6 @@ def test_validate_in_shares_is_validate_but_for_the_test_step():
         "$(MAKE) test-shares-check" if line == "$(MAKE) test" else line for line in whole
     ]
     assert recipe("test-shares-check") == [
-        "uv run python scripts/test_shares.py --check $(SHARE_REPORTS) --shares $(SHARES)"
+        "uv run python scripts/test_shares.py --check $(SHARE_REPORTS) --shares $(SHARES) "
+        "--strict-commit-binding"
     ]
