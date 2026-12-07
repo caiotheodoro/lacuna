@@ -46,7 +46,7 @@ Each row is the records in `tests/fixtures/repro` (`rig_smoke*.json`) that have 
 | Records | Source hash | Built image ids | Docker servers |
 |---|---|---|---|
 | 1: `rig_smoke.json` | `4eb67120ba28` | 1: `5e32673482cd` | 29.9.2 |
-| 7: `rig_smoke_43c0f17.json`, `rig_smoke_61f205b.json`, `rig_smoke_7e63ea4.json`, `rig_smoke_8879672.json`, `rig_smoke_a729ad9.json`, `rig_smoke_ef56b0e.json`, `rig_smoke_f00de30.json` | `946b4b031706` | 1: `bc890ed3fc39` | 29.9.2 |
+| 8: `rig_smoke_2781158.json`, `rig_smoke_43c0f17.json`, `rig_smoke_61f205b.json`, `rig_smoke_7e63ea4.json`, `rig_smoke_8879672.json`, `rig_smoke_a729ad9.json`, `rig_smoke_ef56b0e.json`, `rig_smoke_f00de30.json` | `946b4b031706` | 1: `bc890ed3fc39` | 29.9.2 |
 
 ## Preflights on file
 
