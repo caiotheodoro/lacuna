@@ -185,7 +185,8 @@ def test_extension_pseudo_numeric_strings_and_float_objects_are_rejected():
 
 
 def test_extension_integer_floor_is_exact_before_float64_normalization():
-    """Adversarial regression: an exact count above 2**53 is not falsely below the floor."""
+    """Adversarial regression: an exact count above 2**53 is not falsely below the floor,
+    and a normalization that would fall below it is refused rather than approximated."""
     n = 2**53 + 1
 
     def exact_union(counts):
@@ -193,24 +194,111 @@ def test_extension_integer_floor_is_exact_before_float64_normalization():
 
     with warnings.catch_warnings():
         warnings.simplefilter("error")
-        est = estimate_table([0, n, 0, 0], exact_union)
-    assert est.n_observed == n
-    # The output type contract is float64. Validation uses the exact input; normalization
-    # is then the documented nearest float64 approximation, which can be smaller than n.
-    assert est.point == est.lo == est.hi == float(n)
-    assert est.point < n
+        with pytest.raises(ValueError, match="exactness domain"):
+            estimate_table([0, n, 0, 0], exact_union)
+
+    # An exact return whose values are representable in float64 is still accepted exactly.
+    m = 2**53 + 2  # exactly representable in float64
+
+    def exact_representable(counts):
+        return Estimate("exact_representable", m, m, m, m)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        est = estimate_table([0, m, 0, 0], exact_representable)
+    assert est.point == est.lo == est.hi == float(m) == m
+    assert est.covers(m)
+
+    # Exact inputs at or below 2**53 are representable and pass through unchanged.
+    small = 2**53 + 1 - 2  # 2**53 - 1, exactly representable
+
+    def exact_small(counts):
+        return Estimate("exact_small", small, small, small, small)
+
+    est = estimate_table([0, small, 0, 0], exact_small)
+    assert est.point == small and est.covers(small)
 
 
-def test_named_estimators_keep_the_exact_observed_floor_past_the_float53_boundary():
-    """Adversarial regression: frozen float(n) encodings must not reject valid tables."""
+def test_no_returned_estimate_can_have_covers_false_at_the_observed_count():
+    """Adversarial regression: every accepted return satisfies the exact postcondition."""
+    for counts in (BOUNDARY, INTERIOR, [0, 2**53, 0, 0], [0, 7, 0, 0]):
+        n = sum(int(x) for x in counts)
+        est = estimate_table(counts)
+        assert est.point >= n and est.lo >= n and est.hi >= n
+        assert math.isnan(est.width) is False
+
+
+def test_named_estimators_refuse_past_the_float53_exactness_boundary():
+    """Adversarial regression: frozen float(n) encodings must not reject valid tables, but
+    at a count with no exact float64 representation the API fails closed instead of
+    returning an object whose covers(n) is false."""
     n = 2**53 + 1
-    est = estimate_table([0, n, 0, 0])
+    with pytest.raises(ValueError, match="exactness domain"):
+        estimate_table([0, n, 0, 0])
+    with pytest.raises(ValueError, match="exactness domain"):
+        estimate_table([0, n, 0, 0], "ll_bic")
+    # Exactly representable counts at the boundary are still served exactly.
+    representable = 2**53
+    est = estimate_table([0, representable, 0, 0])
     assert est.name == "ll_bic_extended"
-    assert est.n_observed == n
+    assert est.n_observed == representable
     assert math.isinf(est.point) and math.isinf(est.hi)
-    assert est.lo == float(n)
-    legacy = estimate_table([0, n, 0, 0], "ll_bic")
-    assert legacy.n_observed == n and legacy.lo == float(n)
+    assert est.lo == float(representable) == representable
+    legacy = estimate_table([0, representable, 0, 0], "ll_bic")
+    assert legacy.n_observed == representable and legacy.lo == float(representable)
+
+
+def test_extension_structurally_incoherent_intervals_are_rejected():
+    """Adversarial regression: infinite lower endpoints, NaN width and points outside
+    their interval are structural type defects, not statistical judgements."""
+    n = sum(BOUNDARY)
+
+    def mk(point, lo, hi):
+        def extension(counts):
+            return Estimate("incoherent", n, point, lo, hi)
+
+        return extension
+
+    with pytest.raises(ValueError, match="infinite lower endpoint"):
+        estimate_table(BOUNDARY, mk(math.inf, math.inf, math.inf))
+    with pytest.raises(ValueError, match="infinite lower endpoint"):
+        estimate_table(BOUNDARY, mk(float(n + 2), math.inf, math.inf))
+    with pytest.raises(ValueError, match="point outside its interval"):
+        estimate_table(BOUNDARY, mk(float(n + 2), float(n), float(n + 1)))
+    with pytest.raises(ValueError, match="point outside its interval"):
+        estimate_table(BOUNDARY, mk(float(n), float(n + 1), float(n + 2)))
+    with pytest.raises(ValueError, match="low above high"):
+        estimate_table(BOUNDARY, mk(float(n), float(n + 2), float(n + 1)))
+
+    # Positive infinity is coherent as an unbounded point or upper endpoint: accepted.
+    est = estimate_table(BOUNDARY, mk(math.inf, float(n), math.inf))
+    assert math.isinf(est.point) and math.isinf(est.hi) and not math.isnan(est.width)
+    est = estimate_table(BOUNDARY, mk(float(n + 2), float(n), math.inf))
+    assert math.isinf(est.hi) and math.isfinite(est.point)
+
+
+def test_named_estimator_degenerate_interval_with_point_outside_is_refused():
+    """Adversarial regression: a frozen module's real-valued MLE can land outside a
+    degenerate integer profile interval; the API refuses rather than repairing it."""
+    with pytest.raises(ValueError, match="point outside its interval"):
+        estimate_table([0, 1, 4, 11, 1, 4, 7, 1])
+
+
+def test_numeric_gate_refusal_is_itself_refused_past_the_exactness_boundary(monkeypatch):
+    """The fail-closed refusal object is validated like any other return."""
+    import lacuna.public as public
+
+    monkeypatch.setattr(
+        public,
+        "validate_numerics",
+        lambda: {"ok": False, "checks": {"planted": False}, "toolchain": {}},
+    )
+    est = estimate_table(BOUNDARY)
+    assert est.name == "numeric_gate_refusal"
+    assert math.isinf(est.point) and math.isinf(est.hi)
+    assert est.lo == float(sum(BOUNDARY))
+    with pytest.raises(ValueError, match="exactness domain"):
+        estimate_table([0, 2**53 + 1, 0, 0])
 
 
 def test_extension_rejects_finite_values_that_overflow_float64_normalization():

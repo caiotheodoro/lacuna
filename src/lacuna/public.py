@@ -18,8 +18,17 @@ this module. This API is for downstream use. Its stable contract is:
   The registration-hashed named estimators encode an exact observed-count floor as
   `float(n)`; that encoding is translated back to exact `n` at this boundary before
   validation, without changing their frozen output or its float64 normalization. Float64
-  normalization is the nearest representable approximation, so a returned float can be
-  below the exact observed count even when the exact input passed the floor check.
+  normalization is the nearest representable approximation, so the normalized float can be
+  below an exact input that passed the floor check. This API never returns such an object:
+  after normalization the exactness postcondition is re-checked in exact float64/integer
+  arithmetic, and a return whose normalized point or lower endpoint fell below the observed
+  count — or whose upper endpoint did — is refused rather than approximated. At observed
+  counts above 2**53 that are not themselves representable in float64, no float64 value is
+  exactly the observed count, so floor-hugging returns are outside this API's exactness
+  domain and are rejected with a documented error instead of a `covers(n)`-false object.
+  Structurally incoherent intervals are rejected exactly, before normalization: an infinite
+  or NaN lower endpoint, a lower end above the upper end, or a point outside its own
+  interval. Positive infinity is coherent only as an unbounded point or upper endpoint.
 - the behavioural numerical gate runs before the fit. If it fails, the result is
   unbounded with `detail["numeric_gate"]["ok"] == False` rather than a plausible number.
   `numerical_report` exposes a copy of the same report.
@@ -154,6 +163,45 @@ def _restore_named_estimator_floor(est: Estimate, observed: int) -> Estimate:
     )
 
 
+def _validated_numeric_fields(est: Estimate, n: int) -> tuple[float, float, float]:
+    """Exact structural validation, then float64 normalization, then exact postconditions.
+
+    The floor, interval ordering and point containment are proven on the exact input
+    ratios before any rounding. Structural coherence is part of the type contract: the
+    lower endpoint must be finite (an infinite lower end is empty over finite counts and
+    makes `width` NaN), the point must lie inside its own interval, and positive infinity
+    is coherent only as an unbounded point or upper endpoint. After normalization the
+    postcondition is re-checked in exact float64/integer arithmetic: a normalized point or
+    endpoint below the observed count is refused, never silently truncated, rounded back
+    up or otherwise approximated. This is the documented exactness limit of a float64
+    output type at counts above 2**53 that are not themselves representable in float64.
+    """
+    checked = [_extension_real(v, n) for v in (est.point, est.lo, est.hi)]
+    numeric = [value for value, _ in checked]
+    if any(math.isnan(v) for v in numeric):
+        raise ValueError("an estimator extension returned NaN")
+    point, lo, hi = numeric
+    if checked[0][1] or checked[1][1]:
+        raise ValueError("an estimator extension reported fewer actions than were observed")
+    if exact_real_ratio(est.lo) is None:
+        raise ValueError(
+            "an estimator extension returned an infinite lower endpoint, which is "
+            "structurally empty over finite counts"
+        )
+    if not _exact_less_equal(est.lo, est.hi):
+        raise ValueError("an estimator extension returned an interval with low above high")
+    if not _exact_less_equal(est.lo, est.point) or not _exact_less_equal(est.point, est.hi):
+        raise ValueError("an estimator extension returned a point outside its interval")
+    if point < n or lo < n or hi < n:
+        raise ValueError(
+            "float64 normalization of an exact return fell below the observed count; "
+            "exact inputs above 2**53 that are not representable in float64 are outside "
+            "this API's exactness domain, and the API refuses rather than returning an "
+            "object whose covers(n) is false (see docs/EXTENSIONS.md)"
+        )
+    return point, lo, hi
+
+
 def count_table(counts: Sequence[int] | np.ndarray) -> np.ndarray:
     """Validate and copy a capture-history count table for the public API."""
     raw = np.asarray(counts, dtype=object)
@@ -205,11 +253,11 @@ def estimate_table(
     gate = validate_numerics()
     n = observed_total(table)
     if require_numeric_gate and not gate["ok"]:
-        return Estimate(
+        refusal = Estimate(
             "numeric_gate_refusal",
             n,
             math.inf,
-            float(n),
+            n,
             math.inf,
             {
                 "unbounded": True,
@@ -218,6 +266,11 @@ def estimate_table(
                 "reason": "the numerical behaviour gate failed; no plausible estimate is printed",
             },
         )
+        # The refusal is validated like any other return: at an observed count whose exact
+        # floor is not representable in float64 even the refusal is refused, rather than
+        # handing out an object whose covers(n) is false.
+        point, lo, hi = _validated_numeric_fields(refusal, n)
+        return Estimate(refusal.name, n, point, lo, hi, refusal.detail)
     if isinstance(estimator, str):
         if estimator not in ESTIMATORS:
             raise ValueError(f"estimator must be one of {sorted(ESTIMATORS)} or a callable")
@@ -240,15 +293,7 @@ def estimate_table(
     if int(est.n_observed) != n:
         raise ValueError("an estimator extension reported the wrong observed count")
 
-    checked = [_extension_real(v, n) for v in (est.point, est.lo, est.hi)]
-    numeric = [value for value, _ in checked]
-    if any(math.isnan(v) for v in numeric):
-        raise ValueError("an estimator extension returned NaN")
-    point, lo, hi = numeric
-    if checked[0][1] or checked[1][1]:
-        raise ValueError("an estimator extension reported fewer actions than were observed")
-    if not _exact_less_equal(est.lo, est.hi):
-        raise ValueError("an estimator extension returned an interval with low above high")
+    point, lo, hi = _validated_numeric_fields(est, n)
     normalised = Estimate(est.name, n, point, lo, hi, deepcopy(est.detail))
     return _with_api_detail(normalised, estimator, gate)
 

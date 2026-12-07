@@ -74,25 +74,49 @@ estimate = lacuna.estimate_table(counts, union_only)
 ```
 
 The API refuses an extension that does not return `Estimate`, reports the wrong observed
-count, returns NaN, puts the point or interval below the observed count, or returns an
-interval whose lower end is above its upper end. The observed-count floor and interval
-ordering are checked in exact numerator/denominator arithmetic before normalization, so an
-exact integer above 2**53 is not rejected merely because its nearest float64 is smaller,
-and an inverted rational interval cannot be hidden by float rounding. `point`, `lo` and
+count, returns NaN, puts the point or interval below the observed count, returns an
+interval whose lower end is above its upper end, returns an infinite lower endpoint, or
+returns a point outside its own interval. The observed-count floor, interval ordering and
+point containment are checked in exact numerator/denominator arithmetic before
+normalization, so an exact integer above 2**53 is not rejected merely because its nearest
+float64 is smaller, and an inverted rational interval cannot be hidden by float rounding.
+These are structural type constraints, not statistical validation: positive infinity is
+coherent only as a deliberately unbounded point or upper endpoint (the representation the
+frozen modules already use), never as a lower endpoint, where it is empty over finite
+counts and would make `width` NaN. `point`, `lo` and
 `hi` must be real numbers in the returned object, not strings or objects that merely
 implement `__float__`; accepted numpy/Python integer, rational and floating values are
-normalised to float64 so the returned `Estimate`'s own arithmetic methods work. That
-normalization is an approximation when the exact input is not representable in float64;
-in particular, the nearest float64 to an exact value above 2**53 can be below the observed
-count even though the exact input passed the floor check. The floor and ordering proofs
-are about the exact input, not the rounded representation. A finite input outside
+normalised to float64 so the returned `Estimate`'s own arithmetic methods work.
+
+**Exactness limit, fail-closed.** Float64 normalization is the nearest representable
+approximation, so the nearest float64 to an exact input above 2**53 can be below the
+observed count even though the exact input passed the floor check. The API never returns
+such an object: after normalization the postcondition is re-checked in exact
+float64/integer arithmetic, and if the normalized point or either endpoint fell below the
+observed count the return is refused with an `exactness domain` error. Nothing is silently
+truncated, rounded back up or otherwise approximated. The practical boundary: at an
+observed count above 2**53 that is not itself representable in float64, no float64 value
+is exactly the observed count, so a floor-hugging return — the exact union bound, or the
+frozen modules' unbounded `[n, inf)` — cannot be represented and is refused. Exact inputs
+above 2**53 that *are* representable in float64 (such as 2**53 itself or 2**53 + 2) are
+still served exactly, and an extension can return any representable values at or above the
+floor. The same refusal applies to the numerical-gate refusal object itself, which is
+validated like any other return. A finite input outside
 float64's finite range is rejected: positive infinity is reserved for a deliberately
 unbounded estimate and must never arise accidentally from conversion.
 The two frozen named estimator modules are registration-hashed and encode an exact
 observed-count floor as `float(n)`; at the public boundary a finite numeric field exactly
 equal to that encoding is therefore interpreted as exact `n` before validation. This does
 not change their float64 output. Callable extensions receive no such translation because
-they can return exact integers themselves. This is a calling convention, not proof that
+they can return exact integers themselves.
+One further frozen-module consequence: the named estimators' point is a real-valued MLE
+while their interval is an integer profile-likelihood interval, so on rare tables the
+point can land marginally outside a degenerate integer interval (for example the point
+29.013 with the interval [29, 29]). Because rewriting either field would alter a frozen
+estimator's output, the public API refuses such a return rather than repairing it; this is
+a structural refusal on a small minority of tables, not a statistical judgement, and the
+frozen modules remain directly importable for reproduction.
+This is a calling convention, not proof that
 the extension is statistically valid. A new estimator used in a scientific claim still
 needs its own protocol, measurement and floor comparison; adding it to this recipe is not
 registration.
