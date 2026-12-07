@@ -18,17 +18,26 @@ this module. This API is for downstream use. Its stable contract is:
   The registration-hashed named estimators encode an exact observed-count floor as
   `float(n)`; that encoding is translated back to exact `n` at this boundary before
   validation, without changing their frozen output or its float64 normalization. Float64
-  normalization is the nearest representable approximation, so the normalized float can be
-  below an exact input that passed the floor check. This API never returns such an object:
-  after normalization the exactness postcondition is re-checked in exact float64/integer
-  arithmetic, and a return whose normalized point or lower endpoint fell below the observed
-  count — or whose upper endpoint did — is refused rather than approximated. At observed
-  counts above 2**53 that are not themselves representable in float64, no float64 value is
-  exactly the observed count, so floor-hugging returns are outside this API's exactness
-  domain and are rejected with a documented error instead of a `covers(n)`-false object.
+  normalization is the nearest representable approximation, and round-to-nearest rounds
+  some non-representable exact values downward and others upward, so the normalized
+  float can differ from an exact input in either direction. This API never returns such
+  an object when the exact input is exactly the observed count: after normalization the
+  exactness postcondition is re-checked in exact float64/integer arithmetic,
+  symmetrically — a normalized point or endpoint that is not exactly the observed count
+  when the exact input was, or that falls below the observed count in any case, is
+  refused rather than approximated. At observed counts above 2**53 that are not
+  themselves representable in float64, no float64 value is exactly the observed count,
+  so floor-hugging returns are outside this API's exactness domain and are rejected with
+  a documented error instead of a `covers(n)`-false object.
   Structurally incoherent intervals are rejected exactly, before normalization: an infinite
   or NaN lower endpoint, a lower end above the upper end, or a point outside its own
   interval. Positive infinity is coherent only as an unbounded point or upper endpoint.
+  Because exact pre-normalization validation trusts a value's exact ratio while
+  normalization reads the underlying float64 — which a dishonest float subclass can
+  separate — ordering, point containment, NaN and lower-endpoint finiteness are
+  re-validated as final postconditions on the normalized plain floats actually returned,
+  after all coercion. The emitted object itself cannot be inverted or have its point
+  outside its interval.
 - the behavioural numerical gate runs before the fit. If it fails, the result is
   unbounded with `detail["numeric_gate"]["ok"] == False` rather than a plausible number.
   `numerical_report` exposes a copy of the same report.
@@ -95,14 +104,19 @@ def _exact_less_equal(left: object, right: object) -> bool:
     return left_numerator * right_denominator <= right_numerator * left_denominator
 
 
-def _extension_real(value: object, observed: int) -> tuple[float, bool]:
+def _extension_real(value: object, observed: int) -> tuple[float, bool, tuple[int, int] | None]:
     """Normalize an extension field and exact-check it against the observed floor.
 
     The floor comparison uses the value's exact integer ratio before normalization, so
     int64 and extended-precision inputs are not first rounded through float64. Finite
     inputs outside float64's finite range are rejected: in this API infinity means an
     intentionally unbounded quantity, never an accidental conversion overflow. The
-    returned boolean is true when the original exact value is below `observed`.
+    returned boolean is true when the original exact value is below `observed`; the
+    returned ratio is the exact numerator/denominator pair, or `None` for an infinity.
+    `float(value)` on an instance of a float subclass is the exact underlying float64
+    value, so the normalized float is an honest plain float even when the subclass's
+    overridden `as_integer_ratio` is not; nothing downstream trusts the ratio without
+    re-checking the normalized float itself.
     """
     if isinstance(value, (bool, np.bool_)) or not isinstance(value, numbers.Real):
         raise ValueError("an estimator extension returned a non-numeric value")
@@ -114,7 +128,7 @@ def _extension_real(value: object, observed: int) -> tuple[float, bool]:
         raise ValueError("an estimator extension returned a non-numeric value") from e
     if ratio is None:
         normalised = float(value)
-        return normalised, bool(normalised < 0)
+        return normalised, bool(normalised < 0), None
     numerator, denominator = ratio
     below_floor = numerator < observed * denominator
     if not _fits_float64(numerator, denominator):
@@ -129,7 +143,7 @@ def _extension_real(value: object, observed: int) -> tuple[float, bool]:
         raise ValueError(
             "an estimator extension returned a finite value outside float64's finite range"
         )
-    return normalised, below_floor
+    return normalised, below_floor, ratio
 
 
 def _restore_named_estimator_floor(est: Estimate, observed: int) -> Estimate:
@@ -171,13 +185,26 @@ def _validated_numeric_fields(est: Estimate, n: int) -> tuple[float, float, floa
     lower endpoint must be finite (an infinite lower end is empty over finite counts and
     makes `width` NaN), the point must lie inside its own interval, and positive infinity
     is coherent only as an unbounded point or upper endpoint. After normalization the
-    postcondition is re-checked in exact float64/integer arithmetic: a normalized point or
-    endpoint below the observed count is refused, never silently truncated, rounded back
-    up or otherwise approximated. This is the documented exactness limit of a float64
+    postcondition is re-checked in exact float64/integer arithmetic, symmetrically:
+    round-to-nearest rounds some non-representable exact counts downward and others
+    upward, so when an exact input is exactly the observed count its normalized float64
+    must be exactly that same mathematical value, and no normalized field may fall below
+    the observed count. Anything else is refused, never silently truncated, rounded back
+    or otherwise approximated. This is the documented exactness limit of a float64
     output type at counts above 2**53 that are not themselves representable in float64.
+    Ordering, containment, NaN and lower-endpoint finiteness are then re-validated one
+    final time on the normalized plain floats themselves, after all coercion, so a
+    dishonest float subclass cannot launder an inverted or incoherent object through the
+    exact pre-normalization checks.
     """
+    exactness_error = (
+        "float64 normalization of an exact return is not exactly the observed count; "
+        "exact inputs above 2**53 that are not representable in float64 are outside "
+        "this API's exactness domain, and the API refuses rather than returning an "
+        "object whose covers(n) is false (see docs/EXTENSIONS.md)"
+    )
     checked = [_extension_real(v, n) for v in (est.point, est.lo, est.hi)]
-    numeric = [value for value, _ in checked]
+    numeric = [value for value, _, _ in checked]
     if any(math.isnan(v) for v in numeric):
         raise ValueError("an estimator extension returned NaN")
     point, lo, hi = numeric
@@ -192,13 +219,38 @@ def _validated_numeric_fields(est: Estimate, n: int) -> tuple[float, float, floa
         raise ValueError("an estimator extension returned an interval with low above high")
     if not _exact_less_equal(est.lo, est.point) or not _exact_less_equal(est.point, est.hi):
         raise ValueError("an estimator extension returned a point outside its interval")
+    # The exactness postcondition is symmetric and conversion-aware. Round-to-nearest
+    # rounds some non-representable exact counts downward and others upward, so no
+    # one-sided inequality can state it: when an exact input is exactly the observed
+    # count, its float64 normalization must be exactly that same mathematical value.
+    # A normalization that rounds in either direction hands downstream a different
+    # number than the extension returned — upward-rounding breaks covers(n) just as
+    # downward-rounding breaks the floor — so both are refused, never approximated.
+    for normalised, _, ratio in checked:
+        if ratio is not None:
+            numerator, denominator = ratio
+            if numerator == n * denominator and normalised != n:
+                raise ValueError(exactness_error)
     if point < n or lo < n or hi < n:
+        raise ValueError(exactness_error)
+    # Final postconditions on the normalized plain floats actually emitted, not only on
+    # the pre-normalization exact inputs. Exact validation of honest values is
+    # monotone-rounding-safe, but a float subclass can override `as_integer_ratio` with
+    # a dishonest exact value while `float()` reads the true underlying float64; the
+    # object this API returns is therefore re-validated as itself, after all coercion.
+    # Plain float comparisons are exact IEEE comparisons, so nothing here can be
+    # laundered through a subclass or an unusual numeric type again.
+    if any(math.isnan(v) for v in (point, lo, hi)):
+        raise ValueError("an estimator extension returned NaN")
+    if not math.isfinite(lo):
         raise ValueError(
-            "float64 normalization of an exact return fell below the observed count; "
-            "exact inputs above 2**53 that are not representable in float64 are outside "
-            "this API's exactness domain, and the API refuses rather than returning an "
-            "object whose covers(n) is false (see docs/EXTENSIONS.md)"
+            "an estimator extension returned an infinite lower endpoint, which is "
+            "structurally empty over finite counts"
         )
+    if not lo <= hi:
+        raise ValueError("an estimator extension returned an interval with low above high")
+    if not lo <= point or not point <= hi:
+        raise ValueError("an estimator extension returned a point outside its interval")
     return point, lo, hi
 
 

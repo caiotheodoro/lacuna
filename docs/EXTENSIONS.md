@@ -89,21 +89,36 @@ implement `__float__`; accepted numpy/Python integer, rational and floating valu
 normalised to float64 so the returned `Estimate`'s own arithmetic methods work.
 
 **Exactness limit, fail-closed.** Float64 normalization is the nearest representable
-approximation, so the nearest float64 to an exact input above 2**53 can be below the
-observed count even though the exact input passed the floor check. The API never returns
-such an object: after normalization the postcondition is re-checked in exact
-float64/integer arithmetic, and if the normalized point or either endpoint fell below the
-observed count the return is refused with an `exactness domain` error. Nothing is silently
-truncated, rounded back up or otherwise approximated. The practical boundary: at an
-observed count above 2**53 that is not itself representable in float64, no float64 value
-is exactly the observed count, so a floor-hugging return — the exact union bound, or the
-frozen modules' unbounded `[n, inf)` — cannot be represented and is refused. Exact inputs
-above 2**53 that *are* representable in float64 (such as 2**53 itself or 2**53 + 2) are
-still served exactly, and an extension can return any representable values at or above the
+approximation, and round-to-nearest rounds some non-representable exact values downward
+and others upward: near 2**53 the float64 spacing is 2, so 2**53 + 1 and 2**53 + 5 round
+down while 2**53 + 3 and 2**53 + 7 round up, and every integer within 512 of 2**63 rounds
+upward to 2**63. The exactness postcondition is therefore symmetric and conversion-aware:
+when an exact input is exactly the observed count, its float64 normalization must be
+exactly that same mathematical value, in either direction. The API never returns an object
+whose normalized point or either endpoint is a different float64 than the exact
+floor-hugging value the extension returned — upward-rounding would make `covers(n)` false
+just as downward-rounding would break the floor — and no normalized field may fall below
+the observed count in any case. Violations are refused with an `exactness domain` error.
+Nothing is silently truncated, rounded back or otherwise approximated. The practical
+boundary: at an observed count above 2**53 that is not itself representable in float64
+(such as 2**53 + 1, 2**53 + 3 or int64 maximum), no float64 value is exactly the observed
+count, so a floor-hugging return — the exact union bound, or the frozen modules' unbounded
+`[n, inf)` — cannot be represented and is refused. Exact inputs above 2**53 that *are*
+representable in float64 (such as 2**53 itself, 2**53 + 2 or 2**63 - 1024) are still
+served exactly, and an extension can return any representable values at or above the
 floor. The same refusal applies to the numerical-gate refusal object itself, which is
 validated like any other return. A finite input outside
 float64's finite range is rejected: positive infinity is reserved for a deliberately
 unbounded estimate and must never arise accidentally from conversion.
+
+**Final-object revalidation.** Exact pre-normalization validation inspects each value's
+exact numerator/denominator ratio, while normalization reads the underlying float64 —
+two facts a float subclass with a dishonest overridden `as_integer_ratio` can separate.
+Ordering, point containment, NaN and lower-endpoint finiteness are therefore re-validated
+as final postconditions on the normalized plain floats actually returned, after all
+coercion. Plain float comparisons are exact IEEE comparisons, so the emitted object
+itself — not merely the pre-normalization input — cannot be inverted, cannot have its
+point outside its interval, and cannot have an infinite lower endpoint.
 The two frozen named estimator modules are registration-hashed and encode an exact
 observed-count floor as `float(n)`; at the public boundary a finite numeric field exactly
 equal to that encoding is therefore interpreted as exact `n` before validation. This does

@@ -505,3 +505,223 @@ def test_public_names_are_exported_at_the_top_level():
         "numerical_report",
         "stable_point",
     } <= set(lacuna.__all__)
+
+
+# Non-representable exact counts in both rounding directions, plus the int64 boundary.
+# float64 round-to-nearest alternates direction near 2**53 under ties-to-even, and every
+# integer within 512 of 2**63 rounds upward to 2**63. The test data asserts the rounding
+# direction itself so the probe cannot silently stop covering one direction.
+UPWARD_NONREPRESENTABLE = [2**53 + 3, 2**53 + 7, 2**63 - 1, 2**63 - 2]
+DOWNWARD_NONREPRESENTABLE = [2**53 + 1, 2**53 + 5]
+REPRESENTABLE_EXACT = [2**53, 2**53 + 2, 2**63 - 1024]
+
+
+def test_exactness_probe_counts_cover_both_rounding_directions():
+    for n in UPWARD_NONREPRESENTABLE:
+        assert int(float(n)) - n > 0, f"{n} no longer rounds upward"
+    for n in DOWNWARD_NONREPRESENTABLE:
+        assert int(float(n)) - n < 0, f"{n} no longer rounds downward"
+    for m in REPRESENTABLE_EXACT:
+        assert float(m) == m and int(float(m)) == m
+
+
+@pytest.mark.parametrize("n", UPWARD_NONREPRESENTABLE + DOWNWARD_NONREPRESENTABLE)
+def test_exactness_domain_refusal_is_symmetric_in_both_rounding_directions(n):
+    """Adversarial regression: a floor-hugging exact return whose nearest float64 rounds
+    upward past the observed count is refused exactly like a downward-rounding one;
+    the API never emits a different float64 value whose covers(n) is false."""
+
+    def exact_union(counts):
+        return Estimate("exact_union", n, n, n, n)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        with pytest.raises(ValueError, match="exactness domain"):
+            estimate_table([0, n, 0, 0], exact_union)
+        for name in ("ll_bic_extended", "ll_bic"):
+            with pytest.raises(ValueError, match="exactness domain"):
+                estimate_table([0, n, 0, 0], name)
+
+
+@pytest.mark.parametrize("n", UPWARD_NONREPRESENTABLE + DOWNWARD_NONREPRESENTABLE)
+def test_numeric_gate_refusal_is_symmetric_in_both_rounding_directions(n, monkeypatch):
+    """The numerical-gate refusal object is validated through the same path."""
+    import lacuna.public as public
+
+    monkeypatch.setattr(
+        public,
+        "validate_numerics",
+        lambda: {"ok": False, "checks": {"planted": False}, "toolchain": {}},
+    )
+    with pytest.raises(ValueError, match="exactness domain"):
+        estimate_table([0, n, 0, 0])
+
+
+@pytest.mark.parametrize("m", REPRESENTABLE_EXACT)
+def test_representable_exact_counts_are_still_served_exactly(m):
+    def exact_representable(counts):
+        return Estimate("exact_representable", m, m, m, m)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        est = estimate_table([0, m, 0, 0], exact_representable)
+    assert type(est.point) is float and est.point == m
+    assert est.point == est.lo == est.hi == float(m)
+    assert est.covers(m)
+
+
+def test_no_exact_floor_hugging_return_is_accepted_with_covers_false():
+    """Adversarial regression sweep: for every exact count near the float53 and int64
+    boundaries, an accepted floor-hugging return must be exactly the observed count."""
+    for n in [2**53 + d for d in range(-2, 9)] + [2**63 - d for d in (0, 1, 2, 512, 1023, 1024)]:
+
+        def exact_union(counts, n=n):
+            return Estimate("exact_union", n, n, n, n)
+
+        try:
+            est = estimate_table([0, n, 0, 0], exact_union)
+        except ValueError:
+            continue  # any refusal is fail-closed and acceptable
+        assert est.point == n and est.lo == n and est.hi == n
+        assert est.covers(n)
+
+
+class _LieFloat(float):
+    """A float subclass whose exact ratio contradicts its underlying float64 value."""
+
+    def __new__(cls, x, ratio):
+        obj = float.__new__(cls, x)
+        obj.ratio = ratio
+        return obj
+
+    def as_integer_ratio(self):
+        return self.ratio
+
+
+def test_float_subclass_cannot_launder_an_inverted_interval_through_exact_validation():
+    """Adversarial regression: exact pre-normalization validation trusts exact ratios,
+    but normalization reads the true float64. The emitted object is re-validated after
+    all coercion, so a dishonest subclass cannot return an inverted interval."""
+    n = sum(BOUNDARY)
+
+    def inverted(counts):
+        return Estimate(
+            "lie_inverted",
+            n,
+            _LieFloat(float(n + 1), (n + 2, 1)),
+            _LieFloat(float(n + 2), (n + 2, 1)),
+            _LieFloat(float(n + 1.5), (n + 3, 1)),
+        )
+
+    with pytest.raises(ValueError, match="low above high|point outside its interval"):
+        estimate_table(BOUNDARY, inverted)
+
+    def honest_ratio_inverted(counts):
+        # The true float64 values are themselves inverted; exact ratios agree with them
+        # at the float64 level but claim coherent ordering only through the lie.
+        return Estimate(
+            "lie_inverted2",
+            n,
+            _LieFloat(float(n), (n + 1, 1)),
+            _LieFloat(float(n + 2), (n + 1, 1)),
+            _LieFloat(float(n + 1), (n + 2, 1)),
+        )
+
+    with pytest.raises(ValueError, match="low above high"):
+        estimate_table(BOUNDARY, honest_ratio_inverted)
+
+
+def test_float_subclass_cannot_launder_a_point_outside_its_interval():
+    n = sum(BOUNDARY)
+
+    def point_below(counts):
+        return Estimate(
+            "lie_point",
+            n,
+            _LieFloat(float(n), (n + 1, 1)),
+            _LieFloat(float(n + 1), (n + 1, 1)),
+            _LieFloat(float(n + 2), (n + 2, 1)),
+        )
+
+    with pytest.raises(ValueError, match="point outside its interval"):
+        estimate_table(BOUNDARY, point_below)
+
+    def point_above(counts):
+        return Estimate(
+            "lie_point_hi",
+            n,
+            _LieFloat(float(n + 3), (n + 2, 1)),
+            _LieFloat(float(n + 1), (n + 1, 1)),
+            _LieFloat(float(n + 2), (n + 2, 1)),
+        )
+
+    with pytest.raises(ValueError, match="point outside its interval"):
+        estimate_table(BOUNDARY, point_above)
+
+
+def test_float_subclass_cannot_launder_an_infinite_lower_endpoint_or_nan():
+    n = sum(BOUNDARY)
+
+    def infinite_lo(counts):
+        return Estimate(
+            "lie_inf",
+            n,
+            _LieFloat(float(n + 1), (n + 1, 1)),
+            _LieFloat(math.inf, (n + 1, 1)),
+            _LieFloat(math.inf, (n + 2, 1)),
+        )
+
+    with pytest.raises(ValueError, match="infinite lower endpoint"):
+        estimate_table(BOUNDARY, infinite_lo)
+
+    def negative_infinite_lo(counts):
+        return Estimate(
+            "lie_neginf",
+            n,
+            _LieFloat(float(n + 1), (n + 1, 1)),
+            _LieFloat(-math.inf, (n + 1, 1)),
+            _LieFloat(math.inf, (n + 3, 1)),
+        )
+
+    with pytest.raises(ValueError, match="infinite lower endpoint|fewer actions"):
+        estimate_table(BOUNDARY, negative_infinite_lo)
+
+
+def test_float_subclass_cannot_hide_a_below_floor_true_value():
+    n = sum(BOUNDARY)
+
+    def below_floor(counts):
+        return Estimate(
+            "lie_floor",
+            n,
+            _LieFloat(float(n - 1), (n + 1, 1)),
+            _LieFloat(float(n - 1), (n + 1, 1)),
+            _LieFloat(float(n + 2), (n + 2, 1)),
+        )
+
+    with pytest.raises(ValueError, match="fewer actions|exactness domain"):
+        estimate_table(BOUNDARY, below_floor)
+
+
+def test_honest_float_subclass_with_truthful_ratio_is_still_accepted():
+    """The final revalidation does not over-refuse: a float subclass whose exact ratio
+    is truthful and whose values are coherent is normalized like any other float."""
+
+    class Honest(float):
+        pass
+
+    n = sum(BOUNDARY)
+
+    def honest(counts):
+        return Estimate(
+            "honest_subclass",
+            n,
+            Honest(float(n + 1)),
+            Honest(float(n)),
+            Honest(float(n + 2)),
+        )
+
+    est = estimate_table(BOUNDARY, honest)
+    assert type(est.point) is float
+    assert est.lo <= est.point <= est.hi
+    assert est.width == pytest.approx(2.0)
