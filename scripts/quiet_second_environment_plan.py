@@ -9,6 +9,7 @@ attempts, and differing recorded environment fields are not a claim of two machi
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import subprocess
 import sys
@@ -25,6 +26,9 @@ KINDS = ("repro-fresh", "rig-smoke", "dataset-profile")
 ENV_KEYS = ("machine", "environment", "python", "python_requested", "tools", "docker_server")
 EXECUTION_SCHEMA = "lacuna-heavy-evidence-execution/1"
 RUNNER_JOURNAL_SCHEMA = "lacuna-heavy-evidence-runner-journal/1"
+BLOCKER = ROOT / "tests/fixtures/repro/quiet_second_environment_blocker.json"
+BLOCKER_SCHEMA = "lacuna-quiet-second-heavy-blocker/1"
+BLOCKER_DECISION = "D329"
 OPTIONAL_VARS = ("$ALT_PYTHON", "$ALT_DOCKER_HOST")
 RUNNER = r'''#!/usr/bin/env python3
 """Serialized heavy-evidence runner emitted by quiet_second_environment_plan.py.
@@ -513,6 +517,301 @@ def emit(
     }
 
 
+def _sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _measurement_files(measured: Path) -> tuple[dict, dict, dict, str]:
+    """Read one worker-local precondition measurement; never run its commands again."""
+    summary_path = measured / "measurement-summary.json"
+    summary = json.loads(summary_path.read_text())
+    status_raw = (measured / "status.stdout").read_bytes()
+    prepare_raw = (measured / "prepare.stdout").read_bytes()
+    repro_raw = (measured / "repro_preflight.stdout").read_bytes()
+    measurement_blobs = (
+        ("status", status_raw),
+        ("prepare", prepare_raw),
+        ("repro_preflight", repro_raw),
+    )
+    for name, raw in measurement_blobs:
+        part = summary.get(name) or {}
+        if part.get("stdout_sha256") != _sha256_bytes(raw) or part.get("stdout_bytes") != len(raw):
+            raise ValueError(f"measurement summary does not match {name}.stdout")
+        err = (measured / f"{name}.stderr").read_bytes()
+        if part.get("stderr_sha256") != _sha256_bytes(err) or part.get("stderr_bytes") != len(err):
+            raise ValueError(f"measurement summary does not match {name}.stderr")
+    return summary, json.loads(status_raw), json.loads(prepare_raw), repro_raw.decode()
+
+
+def blocker_model(measured: Path, plan: dict | None = None) -> dict:
+    """The measured pre-holder blocker for repeat/quiet/second-environment execution.
+
+    The input is a measurement directory outside the tracked tree. This function reads
+    the captured bytes and the current curated plan; it starts no command itself.
+    """
+    plan = plan or load()
+    bad = problems(plan)
+    if bad:
+        raise ValueError("the curated plan is not valid: " + "; ".join(bad))
+    summary, status, prepare, repro_stdout = _measurement_files(measured)
+    commit = summary.get("measured_commit")
+    if not isinstance(commit, str) or len(commit) != 40:
+        raise ValueError("the measurement does not name one full commit")
+    if status.get("ref") != commit:
+        raise ValueError("the status measurement names another commit")
+    if status.get("is_holder") is not False:
+        raise ValueError("this blocker writer only reads a measured non-holder state")
+    repro = summary.get("repro_preflight") or {}
+    prep = summary.get("prepare") or {}
+    short = commit[:12]
+    refusal = f"{short} is not the current final holder at HEAD"
+    if prep.get("exit_code") != 1 or prepare.get("refusals") != [refusal]:
+        raise ValueError("the exact preparation measurement is not the holder refusal")
+    if repro.get("exit_code") != 2 or "HEAD is not a holder" not in repro_stdout:
+        raise ValueError("the repro-fresh preflight measurement is not the holder refusal")
+    if summary.get("ledger_exists_afterward") is not False:
+        raise ValueError("the measurement created a release-evidence ledger")
+    if summary.get("refusals_file_exists_afterward") is not False:
+        raise ValueError("the measurement created a refusals file")
+    if summary.get("prepare_dir_entries_afterward") != 0:
+        raise ValueError("the refused exact preparation left layout entries")
+
+    stages = plan["stages"]
+    ids = [s["id"] for s in stages]
+    first_heavy = "repro-primary"
+    heavy = ids[ids.index(first_heavy) : ids.index("collect")]
+    repro_counting = len(status["kinds"]["repro-fresh"].get("counting") or ())
+    dataset_counting = len(status["kinds"]["dataset-profile"].get("counting") or ())
+    exact_scope = {
+        "exit_code": prep.get("exit_code"),
+        "stdout_bytes": prep.get("stdout_bytes"),
+        "stdout_sha256": prep.get("stdout_sha256"),
+        "stderr_bytes": prep.get("stderr_bytes"),
+        "stderr_sha256": prep.get("stderr_sha256"),
+        "dry_run": prepare.get("dry_run"),
+        "ran_reproduction": prepare.get("ran_reproduction"),
+        "refusals": list(prepare.get("refusals") or []),
+        "commands_sh_written": False,
+        "outside_layout_entries_afterward": summary.get("prepare_dir_entries_afterward"),
+    }
+    preflight_scope = {
+        "exit_code": repro.get("exit_code"),
+        "stdout": repro_stdout,
+        "stdout_bytes": repro.get("stdout_bytes"),
+        "stdout_sha256": repro.get("stdout_sha256"),
+        "stderr_bytes": repro.get("stderr_bytes"),
+        "stderr_sha256": repro.get("stderr_sha256"),
+        "ledger_absent_after_preflight": not summary["ledger_exists_afterward"],
+        "refusals_file_created": summary["refusals_file_exists_afterward"],
+        "clone_started": False,
+        "quiet_gate_reached": False,
+    }
+    return {
+        "schema": BLOCKER_SCHEMA,
+        "decision": BLOCKER_DECISION,
+        "lane": "repeat-quiet-second-environment-heavy-execution",
+        "measured_commit": commit,
+        "recorded_at_utc": summary.get("recorded_at_utc"),
+        "measurement_kind": (
+            "non-heavy release-order preconditions; no serialized heavy runner was started"
+        ),
+        "position": {
+            "head_is_holder": False,
+            "status_exit_code": (summary.get("status") or {}).get("exit_code"),
+            "status_stdout_sha256": (summary.get("status") or {}).get("stdout_sha256"),
+            "status_stdout_bytes": (summary.get("status") or {}).get("stdout_bytes"),
+            "missing_kinds": list(status.get("missing") or []),
+            "current_passing_records": {
+                "repro-fresh": repro_counting,
+                "dataset-profile": dataset_counting,
+            },
+        },
+        "plan_static": {
+            "first_heavy_stage": first_heavy,
+            "heavy_stages_before_collect": heavy,
+            "collect_and_read": ids[ids.index("collect") :],
+            "serialization_order": plan["execution"]["serialization"]["order"],
+            "serialization_stop": plan["execution"]["serialization"]["stop"],
+            "scoped_stages": plan["execution"]["scoped"]["stages"],
+            "scoped_claims": plan["execution"]["scoped"]["claims"],
+        },
+        "measured_commands": {
+            "exact_prepare": exact_scope | {"command": prep.get("command")},
+            "repro_primary_preflight": preflight_scope | {"command": repro.get("command")},
+        },
+        "blocker": {
+            "kind": "holder_and_primary_repro_fresh_preconditions_absent",
+            "holder_precondition": "HEAD is not H1; the repro-primary command exits before cloning",
+            "repro_fresh_precondition": (
+                "no repro-fresh record that holds and passed exists at the measured commit, "
+                "so there is no primary attempt for a repeat or second-environment reading"
+            ),
+            "exact_handoff_precondition": refusal,
+            "missing_before_repeat_stages": [
+                "R1: create H1 in the release sequence",
+                "R2: validate H1",
+                "R3: a passing primary repro-fresh attempt with the dataset step at H1",
+            ],
+            "serialized_consequence": (
+                "repro-primary is the first heavy stage and its measured preflight exit is 2; "
+                "the runner's stop rule means no rig, dataset, alternate, collect "
+                "or read stage starts"
+            ),
+            "alternate_environments": (
+                "not assessed: the release-order and primary-repro-fresh blockers occur before "
+                "alternate availability can matter"
+            ),
+            "lawful_next_state": (
+                "after H1 validation and a passing primary repro-fresh comparator; the exact "
+                "handoff additionally waits for the current final holder H2"
+            ),
+        },
+        "scoped_rehearsal_boundary": {
+            "prior_scoped_rehearsal_used_as_evidence": False,
+            "scoped_rehearsal_counts_as_evidence": False,
+            "reason": plan["execution"]["scoped"]["claims"],
+        },
+        "evidence_claims": {
+            "heavy_runner_started": False,
+            "heavy_runner_completed": False,
+            "reproduction_run_started": False,
+            "repeat_stage_started": False,
+            "quiet_start": False,
+            "repeated": False,
+            "second_environment": False,
+            "exact_out_of_tree": False,
+            "clone_dataset_exact": False,
+        },
+        "durable_worker_logs": [
+            {
+                "path": str(measured / "measurement-summary.json"),
+                "sha256": _sha256_bytes((measured / "measurement-summary.json").read_bytes()),
+            },
+            *[
+                {
+                    "path": str(measured / f"{name}.{stream}"),
+                    "sha256": _sha256_bytes((measured / f"{name}.{stream}").read_bytes()),
+                }
+                for name in ("status", "prepare", "repro_preflight")
+                for stream in ("stdout", "stderr")
+            ],
+        ],
+        "log_custody": (
+            "worker-local durable audit logs under the lane clone's git directory; "
+            "hashes are recorded here and the logs are not evidence"
+        ),
+        "interpretation": (
+            "a measured precondition refusal, not evidence: no repeat, quiet-start, "
+            "second-environment, exact-out-of-tree or clone-dataset-exact claim"
+        ),
+    }
+
+
+def blocker_dump(model: dict) -> str:
+    return egp.dumps_compressed_ordered(model)
+
+
+def write_blocker(measured: Path) -> dict:
+    model = blocker_model(measured)
+    BLOCKER.write_text(blocker_dump(model))
+    return model
+
+
+def load_blocker() -> dict:
+    text = BLOCKER.read_text()
+    return json.loads(egp.decode_compressed(text, str(BLOCKER.relative_to(ROOT))))
+
+
+def blocker_problems(body: dict) -> list[str]:
+    """Why a blocker artifact is not internally and plan-consistently a non-evidence blocker."""
+    found = []
+    if body.get("schema") != BLOCKER_SCHEMA or body.get("decision") != BLOCKER_DECISION:
+        found.append("wrong blocker schema or decision")
+    if body.get("lane") != "repeat-quiet-second-environment-heavy-execution":
+        found.append("wrong lane")
+    try:
+        plan = load()
+        ids = [s["id"] for s in plan["stages"]]
+        static = body.get("plan_static") or {}
+        if static.get("first_heavy_stage") != "repro-primary":
+            found.append("the first heavy stage moved or is misread")
+        want_heavy = ids[ids.index("repro-primary") : ids.index("collect")]
+        if static.get("heavy_stages_before_collect") != want_heavy:
+            found.append("the heavy-stage list is not the curated plan's")
+        if static.get("serialization_stop") != plan["execution"]["serialization"]["stop"]:
+            found.append("the serialized stop rule is misquoted")
+        if static.get("scoped_claims") != plan["execution"]["scoped"]["claims"]:
+            found.append("the scoped no-evidence boundary is misquoted")
+    except (OSError, ValueError, KeyError) as e:
+        found.append(f"the curated plan cannot be compared: {e}")
+    pos = body.get("position") or {}
+    if pos.get("head_is_holder") is not False or pos.get("status_exit_code") != 1:
+        found.append("the measured position is not a non-holder refusal")
+    if (pos.get("current_passing_records") or {}).get("repro-fresh") != 0:
+        found.append("the measured position has a primary repro-fresh comparator")
+    prep = (body.get("measured_commands") or {}).get("exact_prepare") or {}
+    commit = str(body.get("measured_commit") or "")
+    refusal = f"{commit[:12]} is not the current final holder at HEAD"
+    if prep.get("exit_code") != 1 or prep.get("refusals") != [refusal]:
+        found.append("exact preparation is not the measured current-final-holder refusal")
+    if prep.get("dry_run") is not True or prep.get("ran_reproduction") is not False:
+        found.append("exact preparation is misread as a reproduction run")
+    run = (body.get("measured_commands") or {}).get("repro_primary_preflight") or {}
+    if run.get("exit_code") != 2 or "HEAD is not a holder" not in str(run.get("stdout")):
+        found.append("repro-primary preflight is not the measured holder refusal")
+    if run.get("stdout_sha256") != _sha256_bytes(str(run.get("stdout")).encode()):
+        found.append("the embedded preflight output does not hash to its recorded hash")
+    if not run.get("ledger_absent_after_preflight") or run.get("refusals_file_created"):
+        found.append("the preflight measurement is not ledger/refusals clean")
+    claims = body.get("evidence_claims") or {}
+    want_claims = {
+        "heavy_runner_started",
+        "heavy_runner_completed",
+        "reproduction_run_started",
+        "repeat_stage_started",
+        "quiet_start",
+        "repeated",
+        "second_environment",
+        "exact_out_of_tree",
+        "clone_dataset_exact",
+    }
+    if set(claims) != want_claims or any(claims.values()):
+        found.append("an evidence claim is true, missing or unexpected")
+    measured_commit = body.get("measured_commit")
+    if (
+        not isinstance(measured_commit, str)
+        or len(measured_commit) != 40
+        or not all(c in "0123456789abcdef" for c in measured_commit)
+    ):
+        found.append("the measured commit is not lowercase hexadecimal")
+    logs = body.get("durable_worker_logs") or []
+    if len(logs) != 7 or any(
+        not isinstance(x.get("path"), str)
+        or not isinstance(x.get("sha256"), str)
+        or len(x.get("sha256")) != 64
+        or not all(c in "0123456789abcdef" for c in x.get("sha256", ""))
+        for x in logs
+    ):
+        found.append("the durable-log custody list is incomplete or malformed")
+    else:
+        by_suffix = {str(x["path"]).rsplit("/", 1)[-1]: x["sha256"] for x in logs}
+        custody_pairs = (
+            ("status.stdout", pos.get("status_stdout_sha256")),
+            ("prepare.stdout", prep.get("stdout_sha256")),
+            ("prepare.stderr", prep.get("stderr_sha256")),
+            ("repro_preflight.stdout", run.get("stdout_sha256")),
+            ("repro_preflight.stderr", run.get("stderr_sha256")),
+        )
+        if any(by_suffix.get(name) != want for name, want in custody_pairs):
+            found.append("the durable-log custody hashes do not match the measured command fields")
+    boundary = body.get("scoped_rehearsal_boundary") or {}
+    if boundary.get("prior_scoped_rehearsal_used_as_evidence") is not False:
+        found.append("a scoped rehearsal is used as evidence")
+    if "not evidence" not in str(body.get("interpretation")):
+        found.append("the interpretation hides the non-evidence reading")
+    return found
+
+
 def execution_problems(plan: dict) -> list[str]:
     """Why the execution serialization block is not the one the emitter honors."""
     exe = plan.get("execution") if isinstance(plan.get("execution"), dict) else {}
@@ -652,9 +951,36 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--interpret", type=Path, metavar="ROWS.json")
     ap.add_argument("--emit", type=Path, metavar="DIR", help="empty dir outside the clone")
+    ap.add_argument("--write-blocker", type=Path, metavar="MEASUREMENT_DIR")
+    ap.add_argument("--check-blocker", action="store_true")
     ap.add_argument("--alt-python", help="concrete alternate Python for the emitted runner")
     ap.add_argument("--alt-docker-host", help="concrete alternate Docker endpoint for the runner")
     args = ap.parse_args(argv)
+    if args.write_blocker:
+        try:
+            made = write_blocker(args.write_blocker)
+        except (OSError, ValueError, KeyError, json.JSONDecodeError) as e:
+            print(f"quiet-second-environment-blocker: not written: {e}", file=sys.stderr)
+            return 2
+        print(
+            "quiet-second-environment-blocker: wrote "
+            f"{BLOCKER.relative_to(ROOT)} for {made['measured_commit'][:12]}; no evidence claim"
+        )
+        return 0
+    if args.check_blocker:
+        try:
+            body = load_blocker()
+            bad = blocker_problems(body)
+        except (OSError, ValueError, KeyError, json.JSONDecodeError) as e:
+            bad = [f"artifact cannot be read: {e}"]
+        for line in bad:
+            print(f"quiet-second-environment-blocker: {line}", file=sys.stderr)
+        if not bad:
+            print(
+                "quiet-second-environment-blocker: measured preconditions block heavy "
+                "execution; no evidence claim"
+            )
+        return bool(bad)
     if args.interpret:
         print(canon(interpret(json.loads(args.interpret.read_text()))), end="")
         return 0

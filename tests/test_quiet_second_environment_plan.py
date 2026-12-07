@@ -15,6 +15,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import evidence_growth_policy as egp  # noqa: E402
 import evidence_out_of_tree as oot  # noqa: E402
 import quiet_second_environment_plan as qsp  # noqa: E402
 
@@ -242,3 +243,148 @@ def test_scoped_runner_stops_before_heavy_stages_and_never_executes_exact_comman
     assert ended["event"] == "runner_exited"
     assert ended["exit_status"] == 0 and ended["mode"] == "scoped"
     assert ended["heavy_evidence_claimed"] is False
+
+
+def _w22_blocker() -> tuple[str, dict]:
+    path = ROOT / "tests" / "fixtures" / "repro" / "quiet_second_environment_blocker.json"
+    text = path.read_text()
+    assert not egp.compressed_findings(text, str(path))
+    return text, json.loads(egp.decode_compressed(text, str(path)))
+
+
+def test_the_w22_blocker_is_the_holder_and_primary_repro_precondition_refusal():
+    _text, body = _w22_blocker()
+    assert body["schema"] == qsp.BLOCKER_SCHEMA
+    assert body["decision"] == "D329"
+    assert body["lane"] == "repeat-quiet-second-environment-heavy-execution"
+    assert body["measured_commit"] == "2781158953045ae7b1bcdc19a73d009042a75c64"
+    assert qsp.blocker_problems(body) == []
+
+    pos = body["position"]
+    assert pos["head_is_holder"] is False and pos["status_exit_code"] == 1
+    assert pos["current_passing_records"]["repro-fresh"] == 0
+    assert "repro-fresh" in pos["missing_kinds"]
+
+    prep = body["measured_commands"]["exact_prepare"]
+    refusal = "278115895304 is not the current final holder at HEAD"
+    assert prep["exit_code"] == 1 and prep["refusals"] == [refusal]
+    assert prep["dry_run"] is True and prep["ran_reproduction"] is False
+    assert prep["commands_sh_written"] is False
+    assert prep["outside_layout_entries_afterward"] == 0
+
+    run = body["measured_commands"]["repro_primary_preflight"]
+    assert run["exit_code"] == 2 and "HEAD is not a holder" in run["stdout"]
+    assert run["clone_started"] is False and run["quiet_gate_reached"] is False
+    assert run["ledger_absent_after_preflight"] is True
+    assert run["refusals_file_created"] is False
+    assert hashlib.sha256(run["stdout"].encode()).hexdigest() == run["stdout_sha256"]
+
+    blocker = body["blocker"]
+    assert blocker["kind"] == "holder_and_primary_repro_fresh_preconditions_absent"
+    assert blocker["exact_handoff_precondition"] == refusal
+    assert "no primary attempt" in blocker["repro_fresh_precondition"]
+    assert (
+        "no rig, dataset, alternate, collect or read stage starts"
+        in blocker["serialized_consequence"]
+    )
+    assert "not assessed" in blocker["alternate_environments"]
+    assert not any(body["evidence_claims"].values())
+    assert body["scoped_rehearsal_boundary"]["prior_scoped_rehearsal_used_as_evidence"] is False
+
+
+def test_the_w22_blocker_plan_reading_and_negative_controls_are_machine_checked():
+    _text, body = _w22_blocker()
+    plan = qsp.load()
+    ids = [s["id"] for s in plan["stages"]]
+    assert body["plan_static"]["first_heavy_stage"] == "repro-primary"
+    assert (
+        body["plan_static"]["heavy_stages_before_collect"]
+        == ids[ids.index("repro-primary") : ids.index("collect")]
+    )
+    assert "no later heavy stage starts" in body["plan_static"]["serialization_stop"]
+    assert body["plan_static"]["scoped_claims"] == plan["execution"]["scoped"]["claims"]
+
+    changed = json.loads(json.dumps(body))
+    changed["evidence_claims"]["repeated"] = True
+    assert "an evidence claim is true, missing or unexpected" in qsp.blocker_problems(changed)
+    changed = json.loads(json.dumps(body))
+    changed["measured_commands"]["repro_primary_preflight"]["stdout"] += "x"
+    assert any("does not hash" in x for x in qsp.blocker_problems(changed))
+    changed = json.loads(json.dumps(body))
+    status_log = next(
+        x for x in changed["durable_worker_logs"] if x["path"].endswith("status.stdout")
+    )
+    status_log["sha256"] = "0" * 64
+    assert any("custody hashes" in x for x in qsp.blocker_problems(changed))
+    changed = json.loads(json.dumps(body))
+    changed["scoped_rehearsal_boundary"]["prior_scoped_rehearsal_used_as_evidence"] = True
+    assert "a scoped rehearsal is used as evidence" in qsp.blocker_problems(changed)
+
+
+def test_the_blocker_writer_refuses_a_holder_measurement(tmp_path):
+    commit = "a" * 40
+    refusal = f"{commit[:12]} is not the current final holder at HEAD"
+    status = {
+        "ref": commit,
+        "is_holder": True,
+        "missing": [],
+        "kinds": {
+            "repro-fresh": {"counting": []},
+            "dataset-profile": {"counting": []},
+        },
+    }
+    prepare = {"dry_run": True, "ran_reproduction": False, "refusals": [refusal]}
+    repro = b"evidence: HEAD is not a holder\n"
+    blobs = {
+        "status.stdout": (json.dumps(status) + "\n").encode(),
+        "prepare.stdout": (json.dumps(prepare) + "\n").encode(),
+        "repro_preflight.stdout": repro,
+    }
+    summary = {
+        "measured_commit": commit,
+        "recorded_at_utc": "2026-12-07T00:00:00Z",
+        "ledger_exists_afterward": False,
+        "refusals_file_exists_afterward": False,
+        "prepare_dir_entries_afterward": 0,
+    }
+    commands = {
+        "status": ["status"],
+        "prepare": ["prepare"],
+        "repro_preflight": ["repro"],
+    }
+    exits = {"status": 1, "prepare": 1, "repro_preflight": 2}
+    for name, data in blobs.items():
+        (tmp_path / name).write_bytes(data)
+    for name in commands:
+        stem = f"{name}.stdout"
+        data = blobs[stem]
+        (tmp_path / f"{name}.stderr").write_bytes(b"")
+        summary[name] = {
+            "command": commands[name],
+            "exit_code": exits[name],
+            "stdout_sha256": hashlib.sha256(data).hexdigest(),
+            "stdout_bytes": len(data),
+            "stderr_sha256": hashlib.sha256(b"").hexdigest(),
+            "stderr_bytes": 0,
+        }
+    (tmp_path / "measurement-summary.json").write_text(json.dumps(summary) + "\n")
+    with pytest.raises(ValueError, match="non-holder"):
+        qsp.blocker_model(tmp_path)
+
+
+def test_the_w22_blocker_cli_and_decision_disclose_no_heavy_execution():
+    run = subprocess.run(
+        [sys.executable, "scripts/quiet_second_environment_plan.py", "--check-blocker"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert run.returncode == 0 and "no evidence claim" in run.stdout
+    text = (ROOT / "docs" / "DECISIONS.md").read_text()
+    start = text.index("**D329.")
+    end = text.find("\n**D", start + 1)
+    entry = text[start:] if end == -1 else text[start:end]
+    assert "tests/fixtures/repro/quiet_second_environment_blocker.json" in entry
+    assert "No serialized heavy runner" in entry
+    assert "not evidence" in entry
+    assert "scoped rehearsal" in entry
