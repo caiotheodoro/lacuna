@@ -3,11 +3,11 @@
 
 `--write` reads the lane's primary logs, held outside the tracked tree under the git
 directory, and writes `tests/fixtures/repro/optional_targetgate_2781158.json`. The
-committed record carries the normalized output text itself: the only normalization is
-replacement of machine-local paths by named placeholders, and the record says so. Raw
-log digests are kept with it. `--check` validates the committed record's shape and
-internal arithmetic; it does not turn a historical execution into a claim that the same
-surface runs now.
+committed record carries reconstructed invocations because the raw logs are outside the
+tracked tree. Embedded command echo lines are classified and machine-checked rather than
+claimed byte-exact. `--check` validates the committed record's shape and internal
+arithmetic; it does not turn a historical execution into a claim that the same surface
+runs now.
 
 Nothing here uploads, creates a holder, or treats a smoke run as release evidence.
 """
@@ -25,8 +25,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "tests" / "fixtures" / "repro" / "optional_targetgate_2781158.json"
 RIG_RECORD = ROOT / "tests" / "fixtures" / "repro" / "rig_smoke_2781158.json"
-SCHEMA = "lacuna-optional-targetgate-evidence/1"
-DECISION = "D332"
+SCHEMA = "lacuna-optional-targetgate-evidence/2"
+DECISION = "D335"
 HOME = Path.home()
 SHARED_VENV = HOME / "repos" / "lacuna-swarm" / ".venv"
 SHARED_PYTHON = str(SHARED_VENV / "bin" / "python")
@@ -88,8 +88,8 @@ LOG_SURFACES = (
     ),
 )
 
-# The invocations as run, already using the artifact's placeholder for the reused
-# interpreter. They are machine evidence, not instructions to reuse another lane's venv.
+# Reconstructed invocations with the artifact's interpreter placeholder; they are machine
+# evidence, not instructions to reuse another lane's venv.
 COMMANDS = {
     "dist-check": (
         "LACUNA_DIST_CHECK=1 PYTHONPATH=src <shared-venv-python> -m pytest -q "
@@ -271,12 +271,8 @@ def read_log(logs: Path, names: tuple[str, ...], selective: bool = False) -> dic
     return {
         "raw_sha256": sha256_bytes(raw),
         "raw_bytes": len(raw),
-        "normalization": (
-            "included lines are exact except machine-local paths replaced by <repo>, "
-            "<shared-venv-python>, <shared-venv> and <home>"
-        ),
         "text_scope": (
-            "selected exact lines; repetitive status context is omitted and not claimed"
+            "selected lines; repetitive status context is omitted and not claimed"
             if selective
             else "full normalized log"
         ),
@@ -290,6 +286,25 @@ def count_passed(text: str) -> int | None:
     return int(m.group(1)) if m else None
 
 
+def echo_kind(commands: list[str], text: str) -> str:
+    echoes = [line[9:] for line in text.splitlines() if line.startswith("command: ")]
+    if echoes == commands:
+        return "exact"
+    if not echoes:
+        return "absent"
+    if len(echoes) < len(commands) and any("&& --check" in x for x in echoes):
+        return "collapsed"
+    if any("shared-venv-python" in x and "<shared-venv-python>" not in x for x in echoes):
+        return "bare-python"
+    prefix = "/usr/bin/time -v env "
+    if commands and commands[0].startswith(prefix) and echoes[0] == commands[0][len(prefix) :]:
+        return "inner-only"
+    return "mismatch"
+
+
+EXACTNESS = {"raw_logs_in_tree": False, "commands": "reconstructed in the checker"}
+
+
 def build(logs: Path) -> dict:
     surfaces = []
     for index, (surface, kind, names, what) in enumerate(LOG_SURFACES, 1):
@@ -300,7 +315,7 @@ def build(logs: Path) -> dict:
             "kind": kind,
             "attempted": True,
             "what": what,
-            "commands_exact_after_path_normalization": list(COMMANDS[surface]),
+            "command_echo": echo_kind(list(COMMANDS[surface]), log["text"]),
             "log": log,
         }
         passed = count_passed(log["text"])
@@ -363,6 +378,7 @@ def build(logs: Path) -> dict:
             ),
             "path_normalization": "machine-local paths are placeholders in embedded logs",
         },
+        "exactness": dict(EXACTNESS),
         "surfaces": surfaces,
         "not_attempted": skips,
         "summary": summary,
@@ -379,17 +395,28 @@ def problems(record: dict) -> list[str]:
     if [s.get("surface") for s in surfaces] != [s[0] for s in LOG_SURFACES]:
         found.append("surface order differs")
     for seq, surface in enumerate(surfaces, 1):
+        name = surface.get("surface")
         log = surface.get("log") or {}
         if surface.get("sequence") != seq or surface.get("attempted") is not True:
-            found.append(f"{surface.get('surface')}: sequence/attempt marker wrong")
+            found.append(f"{name}: sequence/attempt marker wrong")
         if not re.fullmatch(r"[0-9a-f]{64}", str(log.get("raw_sha256"))):
-            found.append(f"{surface.get('surface')}: raw log digest missing")
+            found.append(f"{name}: raw log digest missing")
         if not log.get("exit_codes_in_order"):
-            found.append(f"{surface.get('surface')}: no exit code recorded")
+            found.append(f"{name}: no exit code recorded")
         if isinstance(log.get("text"), str) and (
             "/home/" in log["text"] or str(ROOT) in log["text"]
         ):
-            found.append(f"{surface.get('surface')}: machine-local path leaked into normalized log")
+            found.append(f"{name}: machine-local path leaked into normalized log")
+        kind = echo_kind(list(COMMANDS.get(name, ())), log.get("text", ""))
+        if (
+            "commands" in surface
+            or "commands_exact_after_path_normalization" in surface
+            or surface.get("command_echo") != kind
+            or kind == "mismatch"
+        ):
+            found.append(f"{name}: command contract does not recompute")
+    if record.get("exactness") != EXACTNESS:
+        found.append("exactness boundary missing or strengthened")
     boundary = record.get("boundary") or {}
     for key, wanted in {
         "release_upload": False,
