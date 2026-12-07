@@ -83,6 +83,40 @@ budgets and contains lint, focused public/numerics/existence/availability/hygien
 tests, the offline PyPI-diff tests and target, the archive-verifier tests, privacy, and
 `repro-stable` to a scratch file. It is not a replacement for full `make validate`.
 
+The canonical validation environment is the declared dev dependency group and nothing
+else: `make install` (`uv sync --group dev`) in a clean clone, then `make validate`. In
+that environment `tests/test_dataset_mutations.py` skips at its `importorskip` boundary
+(PyYAML is in the optional `dataset` group) and the one matplotlib-gated drawing test
+skips (matplotlib is in the `paper` group). `uv.lock` is frozen registration evidence —
+`artifacts/study6s/registered.json` and `artifacts/study7s/registered.json` record its
+SHA-256 and the study tests hold the file to it — so dependency declarations cannot be
+edited after the freeze to make a larger environment "declared". The canonical count is
+therefore the clean-clone serial count, and a pass count produced in a contaminated
+pre-existing environment is not validation evidence and must not be reported as one.
+
+The optional parallel/mutation-inclusive run uses an exact, pinned, ephemeral overlay
+that does not edit the lock or the project environment:
+
+```sh
+uv run --with pytest-xdist==3.8.0 --with pyyaml==6.0.3 pytest -q -n 4
+```
+
+That invocation is reproducible: anyone can run the same pins against the same lock and
+tree. It is documented here so that a count reported from it names its exact environment;
+it is a convenience accelerant over the same test suite, not a replacement for the
+canonical clean-clone gate, and the PyYAML overlay exists because the dataset-mutation
+suite is worth running in validation even though PyYAML belongs to the `dataset` group.
+
+The `make paper` tectonic build emits `warning: TeX rerun seems needed, but stopping at
+6 passes` together with `warning: internal consistency problem when checking if
+lacuna-v1.bbl changed`. This is carried, not solved: bibtex regenerates `lacuna-v1.bbl`
+on each pass and tectonic's change detection never quiesces within its pass limit, so
+the warning does not prove that TeX reached a converged fixed point. What is known: two
+independent `make paper` invocations produce byte-identical PDFs and manifests, so the
+output is stable in practice on one host. The warning must not be read as proof of
+convergence, and a future correction that makes the bibliography pass quiesce should
+retire this paragraph.
+
 `scripts/openblas_dispatch.py` is an auxiliary probe for CI kernels: it checks that an
 `OPENBLAS_CORETYPE` value reaches the loaded OpenBLAS corename symbol instead of treating
 the environment variable itself as proof. It does not by itself prove the numerical

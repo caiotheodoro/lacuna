@@ -78,12 +78,46 @@ and must be attested in that decision.
 
 `scripts/raw_archive_verify.py` implements the first structural layer without importing
 lacuna analysis modules: schema shape, unsafe paths, duplicate/non-regular members,
-hash membership, transformation counts, provenance classes, unresolved transcript presence,
-privacy report status, JSONL parse counts and key-shaped bytes. When raw witness layouts
-are present, it also reconstructs capture-history tables and action/union counts through a
-small stdlib reimplementation of the witness reader/table builder and, when a committed
-`records.json` is supplied, compares `tables`, `actions`, `actions_by_plane` and
-`union_count` by exact integer equality. That is still first-machine deterministic
+hash membership, transformation rows, provenance classes, unresolved transcript presence,
+privacy report status, media classes, JSON/JSONL parseability and key-shaped bytes.
+Admission rules a producer must know:
+
+- Canonical paths are tracked across every tar member type. A directory and a regular
+  file at one canonical path is a duplicate and fatal, in either order. A cleaned
+  archive is flat regular files: explicit directory members are never necessary and are
+  fatal, as is any other non-regular member.
+- A member whose name ends in `.json` is classified `text/json` only when its bytes parse
+  as strict JSON; NaN and Infinity are not JSON. Anything else in a `.json` member is a
+  classification mismatch and fatal.
+- The key scan uses exactly the key-shape corpus of `scripts/hygiene.py`, which is the
+  corpus the Makefile privacy gate greps and `tests/test_hygiene.py` plants. Because
+  `PRIVACY-REPORT.json` is producer-supplied, an archive carrying any payload member
+  without the report's `independent_key_scan` attestation is fatal even when the
+  verifier's own scan finds nothing.
+- Transformations are a closed vocabulary: `drop` (glob `pattern`), `redact-json-string`
+  (JSON `pointer` plus before/after SHA-256), `drop-payload` (canonical `member` plus
+  before SHA-256) and `redact-bytes` (canonical `member`, `media_type`, `reason`,
+  before/after SHA-256). Unknown operations, negative or non-integer counts and missing
+  required fields are fatal. Every manifest transformation row must bind one-to-one to a
+  transform report row carrying the same operation, count and required fields; report
+  rows that bind to nothing are as fatal as manifest rows with no report row.
+- When `--records` is supplied the comparison is bound to the registered evidence shape:
+  `--plan` takes a machine-readable planned-run manifest (a run-name list, or an object
+  whose `runs` member is a list or keyed by run name, the `runs-sha256.json` shape) and
+  `--exclusions` a machine-readable ledger mapping run names to non-empty evidence
+  reasons (or an object with a `not_analysed` member of that shape, the study confirm
+  artifact). Integrity/schedule-excluded runs are audit evidence: they must be present
+  and reconstructable in the archive, never dropped to make a naive comparison pass.
+  Analysed runs must match `records.json` exactly; duplicate record run names, runs that
+  are both analysed and excluded, planned runs that are neither, and reconstructable
+  archive runs that are neither analysed nor excluded are all fatal.
+
+When raw witness layouts are present, it also reconstructs capture-history tables and
+action/union counts through a small stdlib reimplementation of the witness reader/table
+builder and compares `tables`, `actions`, `actions_by_plane` and `union_count` by exact
+integer equality. Structural admission errors do not abort the read, so this
+reconstruction layer also diagnoses raw evidence archives that are not — and are not
+claimed to be — cleaned derivatives. That is still first-machine deterministic
 verification, not independent scientific replication: independent human review and
 second-host execution remain mandatory.
 

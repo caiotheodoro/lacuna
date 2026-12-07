@@ -143,11 +143,11 @@ archive-verify-study5: ## BLOCKED unless artifacts/archives/study5-clean.tar.gz 
 
 archive-verify-study6s: ## BLOCKED unless artifacts/archives/study6s-clean.tar.gz is supplied; verifies structure and exact reconstructed counts/tables.
 	@test -f artifacts/archives/study6s-clean.tar.gz || { echo "archive-verify-study6s: BLOCKED: cleaned archive not present"; exit 2; }
-	uv run python scripts/raw_archive_verify.py artifacts/archives/study6s-clean.tar.gz --records artifacts/study6s/records.json --report artifacts/archives/study6s-verify-report.json
+	uv run python scripts/raw_archive_verify.py artifacts/archives/study6s-clean.tar.gz --records artifacts/study6s/records.json --plan artifacts/study6s/runs-sha256.json --exclusions artifacts/study6s/confirm.json --report artifacts/archives/study6s-verify-report.json
 
 archive-verify-study7s: ## BLOCKED unless artifacts/archives/study7s-clean.tar.gz is supplied; verifies structure and exact reconstructed counts/tables.
 	@test -f artifacts/archives/study7s-clean.tar.gz || { echo "archive-verify-study7s: BLOCKED: cleaned archive not present"; exit 2; }
-	uv run python scripts/raw_archive_verify.py artifacts/archives/study7s-clean.tar.gz --records artifacts/study7s/records.json --report artifacts/archives/study7s-verify-report.json
+	uv run python scripts/raw_archive_verify.py artifacts/archives/study7s-clean.tar.gz --records artifacts/study7s/records.json --plan artifacts/study7s/runs-sha256.json --exclusions artifacts/study7s/confirm.json --report artifacts/archives/study7s-verify-report.json
 
 validate: ## Exit condition.
 	$(MAKE) lint
