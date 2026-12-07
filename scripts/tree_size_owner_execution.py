@@ -18,16 +18,23 @@ external reference in BASE..HEAD that no owner-decided entry authorizes (exit 2)
 `--compression-packet` (D319) adds disjoint exact-byte JSON/JSONL compression rows beside
 the removal, external-substitution and cap accounting. Compression is representation
 only: every row must round-trip to the same input bytes, frozen/sealed Study 5 evidence is
-excluded, registration cost is explicit rather than hidden, and nothing is applied. No cap
-movement, removal, external substitution or compression is ever made or authorized here.
+excluded, and registration cost is explicit rather than hidden. `--compression-reader-audit`
+(D335) conservatively names plain, byte-sensitive or unclassified executable references;
+`--compression-preconditions` fails closed unless the exact selection token, reader-audit
+digest, aftercare terms, owner, clean tree and exclusions all line up; `--apply-compression`
+is the only compression writer and `--rehearse-compression` exercises its byte-exact inverse
+in a removed clone. The reporting paths apply nothing, no owner option is chosen here, and
+no compression has been applied to this tree by this lane.
 """
 
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import itertools
 import json
+import os
 import re
 import shlex
 import shutil
@@ -385,6 +392,567 @@ def compression_packet(root: Path = ROOT) -> dict:
             "owner choice",
         ],
     }
+
+
+# ---------------------------------------------------------------------------
+# exact-byte compression apply machinery: gates first, representation only
+# ---------------------------------------------------------------------------
+
+COMPRESSION_INFRASTRUCTURE = {
+    "scripts/evidence_growth_policy.py",
+    "scripts/hygiene.py",
+    SELF,
+}
+COMPRESSION_TOKEN_RE = re.compile(r"(?:artifacts|tests/fixtures)/[^\s\"'`\\]+")
+COMPRESSION_AWARE_WORDS = (
+    "decode_compressed",
+    "load_compressed_json",
+    "load_record_text",
+    "exact_bytes_surface",
+    "compressed_envelopes_in_text",
+)
+COMPRESSION_BYTE_WORDS = ("json.loads", "json.load", "read_bytes", "sha256", "hashlib")
+COMPRESSION_AFTERCARE = (
+    "post-write registration",
+    "fixedpoint regeneration",
+    "exact-commit validation",
+)
+
+
+def compression_rows_selected(root: Path, paths: list[str], all_positive=False) -> list[dict]:
+    """Current positive rows for an exact path selection; every unsafe row refuses."""
+    if all_positive:
+        if paths:
+            raise Refused("all-positive compression cannot also name paths")
+        return compression_scan(root)["rows"]
+    if not paths:
+        raise Refused("no compression paths are selected")
+    if len(set(paths)) != len(paths):
+        raise Refused("compression selection repeats a path")
+    fz = frozen(root)
+    tracked = {r["path"] for r in rows(root)}
+    out = []
+    for rel in sorted(paths):
+        if rel not in tracked:
+            raise Refused(f"{rel}: not a tracked file")
+        if rel in fz or rel.startswith(COMPRESSION_NEVER):
+            raise Refused(f"{rel}: frozen or sealed evidence is never compressed here")
+        if not egp.evidence_path(rel) or Path(rel).suffix not in COMPRESSION_SCHEMAS:
+            raise Refused(f"{rel}: not exact-byte compressible JSON/JSONL evidence")
+        data = (root / rel).read_bytes()
+        try:
+            if egp.compressed_envelopes_in_text(data.decode("utf-8")):
+                raise Refused(f"{rel}: already compressed")
+        except UnicodeDecodeError as e:
+            raise Refused(f"{rel}: not UTF-8") from e
+        try:
+            row = compression_file_row(root, rel)
+        except egp.PolicyError as e:
+            raise Refused(f"{rel}: exact-byte compression refuses the payload: {e}") from e
+        if row["net_bytes_freed_before_registration"] <= 0:
+            raise Refused(f"{rel}: compression is not byte-positive")
+        out.append(row)
+    return out
+
+
+def compression_selection_material(rows: list[dict]) -> list[dict]:
+    keys = (
+        "path",
+        "schema",
+        "plain_bytes",
+        "compressed_envelope_bytes",
+        "payload_sha256",
+        "envelope_sha256",
+    )
+    return sorted(({k: row[k] for k in keys} for row in rows), key=lambda x: x["path"])
+
+
+def compression_selection_token(rows: list[dict]) -> str:
+    material = compression_selection_material(rows)
+    return "compression-selection:" + hashlib.sha256(egp.canonical(material).encode()).hexdigest()
+
+
+def compression_surface(path: str) -> str:
+    if path in COMPRESSION_INFRASTRUCTURE:
+        return "compression_infrastructure"
+    if path == "Makefile" or path.startswith(("scripts/", "src/", "tests/", ".github/")):
+        return "executable"
+    if path.endswith((".md", ".tex", ".txt")):
+        return "documentation"
+    return "other"
+
+
+def compression_reference_kind(token: str, rel: str) -> str | None:
+    token = token.rstrip(".,);:]")
+    if token.rstrip("/") in {"artifacts", "tests/fixtures"}:
+        return None
+    if token == rel:
+        return "exact"
+    stem = token.split("{", 1)[0].split("$", 1)[0]
+    if stem != token or token.endswith("/"):
+        stem = stem.rstrip(".,);:]")
+        if len(stem) >= len("artifacts/x/") and rel.startswith(stem):
+            return "dynamic-prefix"
+    parent = str(Path(rel).parent)
+    base = token.rstrip("/")
+    if len(base) >= len("artifacts/x") and (parent == base or parent.startswith(base + "/")):
+        return "directory"
+    return None
+
+
+def compression_reference_class(context: str) -> str:
+    aware = any(word in context for word in COMPRESSION_AWARE_WORDS)
+    byte_sensitive = any(word in context for word in COMPRESSION_BYTE_WORDS) or (
+        "read_text" in context and not aware
+    )
+    if aware and not byte_sensitive:
+        return "compression_aware_reader"
+    if byte_sensitive:
+        return "plain_or_byte_sensitive_reader"
+    return "unclassified_reference"
+
+
+def python_docstring_lines(text: str) -> set[int]:
+    """Line numbers inside Python docstrings; parse failure means no exemption."""
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        return set()
+    lines = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Module | ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+            continue
+        if not node.body or not isinstance(node.body[0], ast.Expr):
+            continue
+        value = node.body[0].value
+        if isinstance(value, ast.Constant) and isinstance(value.value, str):
+            end = getattr(value, "end_lineno", value.lineno)
+            lines.update(range(value.lineno, end + 1))
+    return lines
+
+
+def compression_path_trie(paths: list[str]) -> dict:
+    """A tiny prefix index: each node carries every selected path at or below it."""
+    root: dict = {"#": []}
+    for rel in paths:
+        node = root
+        node["#"].append(rel)
+        for char in rel:
+            node = node.setdefault(char, {"#": []})
+            node["#"].append(rel)
+    return root
+
+
+def compression_trie_lookup(trie: dict, token: str) -> list[str]:
+    node = trie
+    for char in token:
+        if char not in node:
+            return []
+        node = node[char]
+    return node["#"]
+
+
+def compression_reader_audit(root: Path, rows: list[dict]) -> dict:
+    """A conservative static reader audit for exactly these compression rows.
+
+    This is not a proof that no dynamic reader exists. It is a machine-readable audit of
+    exact and recognizable prefix references in tracked executable surfaces. A plain,
+    byte-sensitive, mixed or unclassified executable reference blocks the gate; audit
+    infrastructure and documentation are named rather than silently ignored.
+    """
+    selected = [row["path"] for row in rows]
+    chosen = set(selected)
+    hits = []
+    seen_hits = set()
+    scanned = 0
+    trie = compression_path_trie(selected)
+    consumers = [
+        item["path"]
+        for item in rows_of_interest(root)
+        if item["path"] not in chosen and compression_scannable_consumer(item["path"])
+    ]
+    executable_consumers = sorted(
+        x
+        for x in consumers
+        if compression_surface(x) in {"executable", "compression_infrastructure"}
+    )
+    executable_consumer_sha256 = hashlib.sha256(
+        egp.canonical(executable_consumers).encode()
+    ).hexdigest()
+    for consumer in consumers:
+        try:
+            text = (root / consumer).read_text()
+            lines = text.splitlines()
+        except (UnicodeDecodeError, OSError):
+            continue
+        scanned += 1
+        docstring_lines = python_docstring_lines(text) if consumer.endswith(".py") else set()
+        for number, line in enumerate(lines, 1):
+            tokens = COMPRESSION_TOKEN_RE.findall(line)
+            if not tokens:
+                continue
+            for token in tokens:
+                clean_token = token.rstrip(".,);:]<>")
+                lookup_token = clean_token.split("{", 1)[0].split("$", 1)[0]
+                for rel in compression_trie_lookup(trie, lookup_token):
+                    kind = compression_reference_kind(clean_token, rel)
+                    if kind is None:
+                        continue
+                    key = (rel, consumer, number, clean_token, kind)
+                    if key in seen_hits:
+                        continue
+                    seen_hits.add(key)
+                    context = "\n".join(lines[max(0, number - 3) : number + 2])
+                    surface = compression_surface(consumer)
+                    if number in docstring_lines or line.lstrip().startswith("#"):
+                        surface = "documentation"
+                    hits.append(
+                        {
+                            "path": rel,
+                            "consumer": consumer,
+                            "line": number,
+                            "token": clean_token,
+                            "reference": kind,
+                            "surface": surface,
+                            "classification": compression_infrastructure_class(consumer)
+                            if surface == "compression_infrastructure"
+                            else compression_reference_class(context),
+                        }
+                    )
+    hits.sort(key=lambda x: (x["path"], x["consumer"], x["line"], x["token"]))
+    blocking = [
+        x
+        for x in hits
+        if x["surface"] == "executable" and x["classification"] != "compression_aware_reader"
+    ]
+    executable_hits = [x for x in hits if x["surface"] == "executable"]
+    digest_material = {
+        "schema": "lacuna-bytecap-compression-reader-audit/1",
+        "rows": compression_selection_material(rows),
+        "executable_hits": executable_hits,
+        "blocking_executable_references": blocking,
+        "executable_consumer_files": len(executable_consumers),
+        "executable_consumer_sha256": executable_consumer_sha256,
+        "static_limit": (
+            "string concatenation, generated paths, external readers and runtime behavior are "
+            "outside this static audit; the owner decision must name this audit digest and the "
+            "aftercare terms rather than treating the scan as a proof"
+        ),
+    }
+    digest = hashlib.sha256(egp.canonical(digest_material).encode()).hexdigest()
+    return digest_material | {
+        "hits": hits,
+        "documentation_reference_count": sum(x["surface"] == "documentation" for x in hits),
+        "scanned_consumer_files": scanned,
+        "audit_sha256": digest,
+        "selected_files": len(selected),
+        "references": len(hits),
+        "blocking_reference_count": len(blocking),
+        "paths_without_static_reference": sorted(set(selected) - {x["path"] for x in hits}),
+        "verdict": "ready" if not blocking else "blocked",
+    }
+
+
+def rows_of_interest(root: Path) -> list[dict]:
+    return rows(root)
+
+
+def compression_scannable_consumer(path: str) -> bool:
+    return path == "Makefile" or path.endswith(
+        (".py", ".sh", ".yml", ".yaml", ".md", ".tex", ".txt")
+    )
+
+
+def compression_infrastructure_class(consumer: str) -> str:
+    return "compression_infrastructure"
+
+
+def compression_preconditions(
+    root: Path, rows: list[dict], decision: int | None, owner: str | None, yes: bool
+) -> dict:
+    """Fail-closed owner gates for compression apply. No gate chooses or applies anything."""
+    token = compression_selection_token(rows)
+    audit = compression_reader_audit(root, rows)
+    gates = []
+
+    def gate(name, ok, detail):
+        gates.append({"gate": name, "ok": bool(ok), "detail": detail})
+        return ok
+
+    current = True
+    for row in rows:
+        try:
+            data = (root / row["path"]).read_bytes()
+            current_row = compression_file_row(root, row["path"])
+        except (OSError, Refused, egp.PolicyError):
+            current = False
+            continue
+        current &= sha256(data) == row["payload_sha256"] and current_row == row
+    gate(
+        "selection_current_positive_and_round_tripping",
+        current
+        and bool(rows)
+        and all(
+            row["net_bytes_freed_before_registration"] > 0 and row["round_trip"] for row in rows
+        ),
+        "selected rows are tracked, byte-positive and hash-current",
+    )
+    fz = frozen(root)
+    gate(
+        "frozen_and_sealed_excluded",
+        not any(row["path"] in fz or row["path"].startswith(COMPRESSION_NEVER) for row in rows),
+        "no selected path is frozen-pinned or under artifacts/study5/",
+    )
+    gate(
+        "reader_audit_ready",
+        audit["verdict"] == "ready",
+        f"audit {audit['audit_sha256']} has {audit['blocking_reference_count']} blocking "
+        "executable references",
+    )
+    gate(
+        "not_already_registered_as_post_write_compaction",
+        not any(row["path"] in egp.POST_WRITE_COMPACTIONS for row in rows),
+        "no selected path is already registered",
+    )
+    owner_ok = False
+    owner_detail = "no owner-decided entry authorizes this exact selection and audit"
+    try:
+        authorize(
+            root,
+            decision,
+            owner,
+            token,
+            yes,
+            [audit["audit_sha256"], *COMPRESSION_AFTERCARE],
+        )
+        owner_ok = True
+        owner_detail = "owner-decided entry names selection, audit digest and aftercare"
+    except Refused as e:
+        owner_detail = str(e)
+    gate("owner_decision_exact_selection_audit_and_aftercare", owner_ok, owner_detail)
+    try:
+        clean(root)
+        clean_ok, clean_detail = True, "work tree is clean"
+    except Refused as e:
+        clean_ok, clean_detail = False, str(e)
+    gate("clean_work_tree", clean_ok, clean_detail)
+    return {
+        "schema": "lacuna-bytecap-compression-preconditions/1",
+        "selection_token": token,
+        "reader_audit_sha256": audit["audit_sha256"],
+        "reader_audit": audit,
+        "gates": gates,
+        "ready": all(x["ok"] for x in gates),
+        "chosen": None,
+        "aftercare_required_after_apply": [
+            "register every exact post-write compression chain in POST_WRITE_COMPACTIONS",
+            "regenerate generated fixedpoints that compare or embed bytes",
+            "run broad validation at the exact commit before calling the migration green",
+        ],
+    }
+
+
+def compression_rollback_command(paths: list[str]) -> str:
+    return "git restore --source=HEAD --staged --worktree -- " + shlex.join(sorted(paths))
+
+
+def apply_compression(
+    root: Path,
+    paths: list[str],
+    decision: int | None,
+    owner: str | None,
+    yes: bool,
+    all_positive=False,
+) -> dict:
+    """Apply exact-byte compression after every owner precondition, atomically per file.
+
+    The apply remains reversible because the tree is clean at entry: pre-commit rollback is
+    an exact git restore, and a post-commit inverse is a revert of the registration and
+    migration commits in reverse order. This function is never called by reporting paths.
+    """
+    selected = compression_rows_selected(root, paths, all_positive)
+    pre = compression_preconditions(root, selected, decision, owner, yes)
+    if not pre["ready"]:
+        failed = ", ".join(x["gate"] for x in pre["gates"] if not x["ok"])
+        raise Refused("compression preconditions failed: " + failed)
+    originals = {}
+    temporary = []
+    written = []
+    try:
+        for row in selected:
+            rel = row["path"]
+            path = root / rel
+            data = path.read_bytes()
+            if sha256(data) != row["payload_sha256"]:
+                raise Refused(f"{rel}: bytes moved after the owner-gated selection")
+            packed = egp.dumps_compressed_exact(data, row["schema"], rel).encode()
+            if sha256(packed) != row["envelope_sha256"]:
+                raise Refused(f"{rel}: compression envelope moved after selection")
+            tmp = path.with_name("." + path.name + ".compression-tmp")
+            tmp.write_bytes(packed)
+            temporary.append(tmp)
+            os.replace(tmp, path)
+            temporary.pop()
+            originals[rel] = data
+            written.append(rel)
+    except Exception:
+        for rel, data in originals.items():
+            (root / rel).write_bytes(data)
+        for tmp in temporary:
+            tmp.unlink(missing_ok=True)
+        raise
+    return {
+        "schema": "lacuna-bytecap-compression-apply/1",
+        "selection_token": pre["selection_token"],
+        "files": written,
+        "payload_bytes": sum(x["plain_bytes"] for x in selected),
+        "envelope_bytes": sum(x["compressed_envelope_bytes"] for x in selected),
+        "net_bytes_freed_before_registration": sum(
+            x["net_bytes_freed_before_registration"] for x in selected
+        ),
+        "payload_preservation": "byte_for_byte",
+        "pre_commit_rollback": compression_rollback_command(written),
+        "post_commit_rollback": (
+            "before registration, revert the compression migration commit; after registration, "
+            "revert the registration commit first and then the migration commit, because removing "
+            "only the migration leaves registration pointing at absent provenance"
+        ),
+        "aftercare_required": pre["aftercare_required_after_apply"],
+    }
+
+
+def rehearse_compression(root=ROOT):
+    """Exercise compression apply, registration and both inverse paths in a removed clone."""
+    tmp = Path(tempfile.mkdtemp(prefix="compression-rehearsal-", dir=root / ".git"))
+    try:
+        c = tmp / "c"
+        subprocess.run(["git", "clone", "-q", "--shared", str(root), str(c)], check=True)
+        for rel in (SELF, "scripts/evidence_growth_policy.py"):
+            (c / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(root / rel, c / rel)
+
+        def run(*args):
+            subprocess.run(list(args), cwd=c, check=True, stdout=subprocess.DEVNULL)
+
+        def commit(msg):
+            run(
+                "git",
+                "-c",
+                "user.name=r",
+                "-c",
+                "user.email=r@x.invalid",
+                "commit",
+                "-q",
+                "-m",
+                msg,
+            )
+
+        rel = "artifacts/rehearsal-" + "compression.json"
+        raw = (
+            json.dumps({"padding": "x" * 4000, "rows": list(range(80))}, indent=1) + "\n"
+        ).encode()
+        (c / rel).write_bytes(raw)
+        run("git", "add", SELF, "scripts/evidence_growth_policy.py", rel)
+        commit("compression rehearsal fixture")
+        selected = compression_rows_selected(c, [rel])
+        audit = compression_reader_audit(c, selected)
+        token = compression_selection_token(selected)
+        with (c / LOG).open("a") as f:
+            f.write(
+                "\n**D999. Compression rehearsal only.** The owner decided "
+                f"{token} through {SELF}; owner rehearsal; reader audit "
+                f"{audit['audit_sha256']}; post-write registration; fixedpoint "
+                "regeneration; exact-commit validation.\n"
+            )
+        run("git", "add", LOG)
+        commit("compression rehearsal authorization")
+        before = (c / rel).read_bytes()
+        pre = compression_preconditions(c, selected, 999, "rehearsal", True)
+        assert pre["ready"], pre
+        steps = []
+        for post in (False, True):
+            result = apply_compression(c, [rel], 999, "rehearsal", True)
+            packed = (c / rel).read_bytes()
+            assert len(packed) < len(before)
+            assert egp.decode_compressed(packed.decode(), rel) == before
+            if not post:
+                run(
+                    "git",
+                    "restore",
+                    "--source=HEAD",
+                    "--staged",
+                    "--worktree",
+                    "--",
+                    rel,
+                )
+                assert (c / rel).read_bytes() == before
+                steps.append("pre-commit git restore held byte for byte")
+                continue
+            assert result["files"] == [rel]
+            run("git", "add", rel)
+            commit("rehearse exact-byte compression")
+            migration = git(c, "rev-parse", "HEAD").decode().strip()
+            spec = {
+                rel: {
+                    "writer": "rehearsal-writer",
+                    "compaction_decision": "D999",
+                    "commit": migration,
+                    "kind": "exact_byte_compression",
+                }
+            }
+            provenance, problems = egp.representation_provenance(c, spec)
+            assert not problems, problems
+            assert provenance[0]["byte_provenance"] == (
+                "exact_byte_compression_after_write_not_writer_bytes"
+            )
+            policy = c / "scripts/evidence_growth_policy.py"
+            text = policy.read_text()
+            marker = "POST_WRITE_COMPACTIONS = {\n"
+            insertion = (
+                f"    {json.dumps(rel)}: {{\n"
+                '        "writer": "rehearsal-writer",\n'
+                '        "compaction_decision": "D999",\n'
+                f'        "commit": "{migration}",\n'
+                '        "kind": "exact_byte_compression",\n'
+                "    },\n"
+            )
+            assert marker in text and insertion not in text
+            policy.write_text(text.replace(marker, marker + insertion, 1))
+            run("git", "add", "scripts/evidence_growth_policy.py")
+            commit("register rehearsed exact-byte compression")
+            subprocess.run(
+                [
+                    sys.executable,
+                    "-c",
+                    "import sys; sys.path.insert(0, 'scripts'); "
+                    "import evidence_growth_policy as e; "
+                    "rows, found = e.representation_provenance(); "
+                    "assert not found, found; "
+                    "row = next(x for x in rows if "
+                    "x['path'].endswith('rehearsal-compression.json')); "
+                    "assert row['byte_provenance'] == "
+                    "'exact_byte_compression_after_write_not_writer_bytes'",
+                ],
+                cwd=c,
+                check=True,
+                stdout=subprocess.DEVNULL,
+            )
+            steps.append("post-write registration made the exact chain readable")
+            run("git", "revert", "--no-edit", "HEAD")
+            run("git", "revert", "--no-edit", migration)
+            assert (c / rel).read_bytes() == before
+            steps.append("post-commit registration/migration reverts held byte for byte")
+        return {
+            "ok": True,
+            "representative": [rel],
+            "selection_token": token,
+            "reader_audit_sha256": audit["audit_sha256"],
+            "steps": steps + ["exact post-write provenance shape verified in the clone"],
+            "clone": "removed",
+            "applied_to_the_real_tree": False,
+        }
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def action_summary(meta, payload, lim, total, growth, cid, action):
@@ -1020,6 +1588,14 @@ def self_test():
     ]
 
 
+def compression_cli_rows(selector: str | None, paths: list[str], default_all=False) -> list[dict]:
+    chosen = list(paths)
+    all_positive = selector == "all-positive" or (default_all and not chosen and not selector)
+    if selector and selector != "all-positive":
+        chosen += [x for x in selector.split(",") if x]
+    return compression_rows_selected(ROOT, chosen, all_positive)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--json", action="store_true")
@@ -1033,6 +1609,12 @@ def main(argv=None):
     p.add_argument("--rehearse", action="store_true")
     p.add_argument("--integration-check", action="store_true")
     p.add_argument("--compression-packet", action="store_true")
+    p.add_argument("--compression-path", action="append", default=[])
+    p.add_argument("--compression-reader-audit", action="store_true")
+    p.add_argument("--compression-preconditions", action="store_true")
+    p.add_argument("--rollback-compression-command")
+    p.add_argument("--rehearse-compression", action="store_true")
+    p.add_argument("--apply-compression", metavar="PATHS|all-positive")
     p.add_argument("--audit-movement", metavar="BASE")
     p.add_argument("--apply-remove")
     p.add_argument("--apply-external")
@@ -1050,6 +1632,33 @@ def main(argv=None):
             return 0 if report["verdict"] == "within_cap_after_growth" else 3
         elif a.compression_packet:
             print(json.dumps(compression_packet(ROOT), indent=1, sort_keys=True))
+        elif a.compression_reader_audit:
+            selected = compression_cli_rows(None, a.compression_path, default_all=True)
+            print(json.dumps(compression_reader_audit(ROOT, selected), indent=1, sort_keys=True))
+        elif a.compression_preconditions:
+            selector = a.apply_compression if a.apply_compression else None
+            selected = compression_cli_rows(selector, a.compression_path, default_all=True)
+            report = compression_preconditions(ROOT, selected, a.decision, a.owner, a.yes)
+            print(json.dumps(report, indent=1, sort_keys=True))
+            return 0 if report["ready"] else 2
+        elif a.rollback_compression_command:
+            paths = a.compression_path + [x for x in a.rollback_compression_command.split(",") if x]
+            if not paths:
+                raise Refused("no compression rollback paths are selected")
+            print(compression_rollback_command(paths))
+        elif a.rehearse_compression:
+            print(json.dumps(rehearse_compression(ROOT), indent=1, sort_keys=True))
+        elif a.apply_compression:
+            selected = compression_cli_rows(a.apply_compression, a.compression_path)
+            result = apply_compression(
+                ROOT,
+                [] if a.apply_compression == "all-positive" else [x["path"] for x in selected],
+                a.decision,
+                a.owner,
+                a.yes,
+                a.apply_compression == "all-positive",
+            )
+            print(json.dumps(result, indent=1, sort_keys=True))
         elif a.audit_movement:
             report = audit_movement(ROOT, a.audit_movement)
             print(json.dumps(report, indent=1, sort_keys=True))
