@@ -237,6 +237,12 @@ POST_WRITE_COMPACTIONS = {
         "commit": "2615c1111dec4c0cea4ea8ff91bd96bf30602bf9",
         "kind": "exact_byte_compression",
     },
+    "tests/fixtures/paper/bibliography.json": {
+        "writer": "scripts/check_bibliography.py",
+        "compaction_decision": "D341",
+        "commit": "e6d22ef0156f0317159b7fc126f19be2e99d094c",
+        "kind": "exact_byte_compression",
+    },
 }
 EVIDENCE_PREFIXES = (
     "artifacts/",
@@ -244,6 +250,7 @@ EVIDENCE_PREFIXES = (
     "tests/fixtures/release/",
     "tests/fixtures/ci/",
     "tests/fixtures/dataset_upload/",
+    "tests/fixtures/paper/",
 )
 _SHA = re.compile(r"^[0-9a-f]{64}$")
 _ENTRY = re.compile(r"(?ms)^\*\*D{n}\. .*?(?=^\*\*D[1-9][0-9]*\. |\Z)")

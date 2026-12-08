@@ -10,7 +10,6 @@ asked about and the one no registry holds are named below, and are not passes.
 
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
@@ -56,6 +55,21 @@ def record() -> dict:
 @pytest.fixture(scope="module")
 def entries() -> dict[str, dict[str, str]]:
     return cb.bib_entries(cb.BIB.read_text())
+
+
+def test_the_writer_emits_the_exact_byte_compressed_record(tmp_path):
+    doc = {"schema": cb.SCHEMA, "entries": {}}
+    out = tmp_path / "bibliography.json"
+    cb.write_record(out, doc)
+    raw = egp.decode_compressed(out.read_text(), str(out)).decode()
+    assert raw == cb.json.dumps(doc, indent=1, sort_keys=True, ensure_ascii=False) + "\n"
+    assert egp.load_compressed_json(out.read_text(), str(out)) == doc
+
+
+def test_the_committed_record_is_the_writer_representation(record, tmp_path):
+    out = tmp_path / "bibliography.json"
+    cb.write_record(out, record)
+    assert out.read_bytes() == RECORD.read_bytes()
 
 
 # --- the comparisons ----------------------------------------------------------

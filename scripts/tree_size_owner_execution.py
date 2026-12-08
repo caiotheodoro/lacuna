@@ -765,6 +765,11 @@ def owner_packet(root=ROOT):
                 "frozen sealed_study5 already_compressed not_positive writer_refused".split()
             ),
             unmet_preconditions="reader_audit fixedpoint_audit rehearsed_apply owner_entry".split(),
+            executable_headroom_relief_bytes=0,
+            priced_scope=(
+                "theoretical scan only; registered process-record representation repairs "
+                "are separate and create no owner compression apply path"
+            ),
         ),
         "removal_with_tombstones": fam(
             rehearsed,
@@ -822,6 +827,12 @@ def owner_packet(root=ROOT):
         "integration_guard": guard,
         "families": families,
         "pricing": pricing,
+        "candidate_scope_boundary": (
+            "floor/robustness/repro-fixture families are priced owner candidates, not "
+            "permanently sealed non-candidates; they are scientific/validation evidence, "
+            "not mere cache, and pricing neither certifies recompute nor authorizes "
+            "removal or external substitution"
+        ),
         "cross_option_dependency_order": OPTION_DEPENDENCIES["cross_option"],
         "frozen_scientific_exclusions": {
             "frozen_pin_record": "tests/fixtures/frozen-sha256.json",
@@ -870,6 +881,12 @@ def owner_packet_findings(packet):
     x(
         comp["apply_machinery_exists"] or not comp["unmet_preconditions"],
         "compression preconditions",
+    )
+    x(comp.get("executable_headroom_relief_bytes") != 0, "compression relief")
+    x(
+        "not permanently sealed non-candidates" not in packet.get("candidate_scope_boundary", "")
+        or "not mere cache" not in packet.get("candidate_scope_boundary", ""),
+        "candidate scope",
     )
     x(packet["pricing"]["chosen"] is not None, "pricing chooses")
     for row in packet["pricing"]["externalization_and_removal_accounting"]:

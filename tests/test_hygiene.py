@@ -857,10 +857,20 @@ def test_bytecap_owner_packet_is_neutral_exact_and_guarded(monkeypatch):
     comp = packet["families"]["exact_byte_compression"]
     assert comp["status"] == "priced_only_no_apply_machinery"
     assert comp["apply_machinery_exists"] is False and comp["unmet_preconditions"]
+    assert comp["executable_headroom_relief_bytes"] == 0
+    assert "theoretical scan only" in comp["priced_scope"]
+    scope = packet["candidate_scope_boundary"]
+    assert "not permanently sealed non-candidates" in scope and "not mere cache" in scope
     assert packet["cross_option_dependency_order"][-1] == "integration_last"
     broken = copy.deepcopy(packet)
     broken["families"]["exact_byte_compression"]["unmet_preconditions"] = []
     assert "compression preconditions" in ts.owner_packet_findings(broken)
+    broken = copy.deepcopy(packet)
+    broken["families"]["exact_byte_compression"]["executable_headroom_relief_bytes"] = 1
+    assert "compression relief" in ts.owner_packet_findings(broken)
+    broken = copy.deepcopy(packet)
+    del broken["candidate_scope_boundary"]
+    assert "candidate scope" in ts.owner_packet_findings(broken)
 
 
 def test_tree_cap_guard_prices_undeclared_pending(tmp_path, monkeypatch):
