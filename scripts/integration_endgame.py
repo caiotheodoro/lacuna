@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import hygiene  # noqa: E402
 
 SCHEMA = "lacuna-integration-endgame/3"
-DECISION = "D304, D314, D315, D323"
+DECISION = "D304, D314, D315, D323, D352"
 RED_RUN = "47625707075"
 RED_COMMIT = "b7008e964d5265bfee5d5ed468843b7c0ada1919"
 REQUIRE_MISSING_HOLDER = (
@@ -43,6 +43,20 @@ HOLDER_PREDICTION = "pre-holder-prediction.json"
 ORDER_PREDICTION = "evidence-order-prediction.json"
 SWEEPS = {"h1": "h1-sweep.json", "h2": "h2-sweep.json"}
 ROLLBACK_SCHEMA = "lacuna-integration-endgame-rollback/1"
+CUSTODY_SCHEMA = "lacuna-endpoint-custody-index/1"
+CUSTODY_BOUNDARY = (
+    "endpoint custody only; transient edit-and-revert not excluded; "
+    "no continuous monitoring, holder validation or release evidence"
+)
+CUSTODY_META = {
+    "schema": CUSTODY_SCHEMA,
+    "manifest": "logs/SHA256SUMS",
+    "row_metadata": "logs/*.log.meta",
+    "boundary": CUSTODY_BOUNDARY,
+    "self_authenticating": False,
+}
+CUSTODY_ROW_KEYS = "schema phase log exit head_before head_after clean_after boundary".split()
+CUSTODY_SUM = re.compile(r"([0-9a-f]{64})  (logs/[A-Za-z0-9._-]+\.log(?:\.meta)?)\Z")
 STATE_ORDER = ("h1", "evidence", "h2", "observation", "counts-block")
 ROLLBACK_TARGETS = ("c", "h1", "evidence", "h2")
 
@@ -609,6 +623,86 @@ def rollback_package(repo: Path, out: Path, name: str) -> dict:
     return record
 
 
+# Endpoint custody ----------------------------------------------------------------------
+
+
+def custody_meta_sound(row):
+    return (
+        isinstance(row, dict)
+        and set(row) == set(CUSTODY_ROW_KEYS)
+        and row["schema"] == CUSTODY_SCHEMA
+        and row["boundary"] == CUSTODY_BOUNDARY
+        and isinstance(row["phase"], str)
+        and re.fullmatch(r"[A-Za-z0-9._-]+", row["phase"])
+        and isinstance(row["log"], str)
+        and CUSTODY_SUM.fullmatch("0" * 64 + "  " + row["log"])
+        and type(row["exit"]) is int
+        and 0 <= row["exit"] <= 255
+        and type(row["clean_after"]) is bool
+        and all(
+            isinstance(row[k], str) and HEX40.fullmatch(row[k])
+            for k in ("head_before", "head_after")
+        )
+    )
+
+
+def custody_check(out):
+    (pkg, problems), rows, seen = read_package(out), [], set()
+    bad = problems.append
+    if pkg.get("endpoint_custody") != CUSTODY_META:
+        bad("endpoint custody metadata is missing or altered")
+    logs, manifest = out / "logs", out / "logs" / "SHA256SUMS"
+    if logs.is_symlink() or manifest.is_symlink():
+        bad("custody logs or manifest is a symlink")
+    elif manifest.is_file():
+        for n, line in enumerate(manifest.read_text().splitlines(), 1):
+            where = f"custody line {n}"
+            match = CUSTODY_SUM.fullmatch(line)
+            if not match:
+                bad(f"{where}: bad sha256sum row")
+                continue
+            digest, rel = match.groups()
+            if rel in seen:
+                bad(f"{where}: repeated payload")
+                continue
+            path = out / rel
+            if path.is_symlink() or not path.is_file():
+                bad(f"{where}: payload missing or not regular")
+                continue
+            data = path.read_bytes()
+            seen.add(rel)
+            if _sha256_bytes(data) != digest:
+                bad(f"{where}: payload bytes do not match")
+            if rel.endswith(".meta"):
+                try:
+                    row = json.loads(data)
+                except json.JSONDecodeError:
+                    bad(f"{where}: metadata is not JSON")
+                    continue
+                if not custody_meta_sound(row):
+                    bad(f"{where}: bad metadata or boundary")
+                    continue
+                if row["log"] != rel[:-5] or not Path(rel).name.startswith(row["phase"] + "-"):
+                    bad(f"{where}: metadata does not name its log")
+                rows.append((rel, row))
+            elif hygiene.key_findings(data.decode("utf-8", errors="ignore"), rel):
+                bad(f"{where}: key-shaped/home-path string; value not echoed")
+        pairs = {x for x in seen if x.endswith(".log")}
+        pairs ^= {x[:-5] for x in seen if x.endswith(".log.meta")}
+        for rel in sorted(pairs):
+            bad(f"{rel}: log/metadata pair is incomplete")
+        extra = [
+            p.name
+            for p in logs.iterdir()
+            if p.name != "SHA256SUMS" and f"logs/{p.name}" not in seen
+        ]
+        if extra:
+            bad("unindexed custody bytes: " + ", ".join(sorted(extra)))
+    elif logs.exists() and any(logs.iterdir()):
+        bad("durable logs exist without a custody manifest")
+    return rows, problems
+
+
 def package(root: Path, base: str, branch: str) -> dict:
     validate_inputs(base, branch)
     visible, limit, headroom = check_cap(root)
@@ -616,6 +710,7 @@ def package(root: Path, base: str, branch: str) -> dict:
         "schema": SCHEMA,
         "decision": DECISION,
         "purpose": "Execute integration content C through H1, validation, evidence, E, H2, validation, push and hosted observation without spending a byte of the tracked tree on the package.",
+        "endpoint_custody": dict(CUSTODY_META),
         "machine_gates": {
             "ordinary_validation": (
                 "the integration plan's static/generated gates pass at C",
@@ -695,6 +790,8 @@ def commands_sh(pkg: dict) -> str:
     c = pkg["source"]["commit"]
     repair_pytest = " ".join(REPAIR_TESTS)
     red_account = " ".join(pkg["report_required_facts"][:2])
+    custody_schema = q(CUSTODY_SCHEMA)
+    custody_boundary = q(CUSTODY_BOUNDARY)
     return f"""#!/bin/sh
 # Generated by scripts/integration_endgame.py. Prepares nothing green: every gate decides.
 set -eu
@@ -948,12 +1045,20 @@ if [ "${{ENDGAME_LOGGED:-0}}" != 1 ]; then
     log_n=$((log_n + 1))
     phase_log="$log_base-$log_n.log"
   done
+  head_before=$(git rev-parse HEAD)
   set +e
   ENDGAME_LOGGED=1 sh "$PKG/commands.sh" "$@" > "$phase_log.tmp" 2>&1
   rc=$?
   set -e
-  cat "$phase_log.tmp"
   mv "$phase_log.tmp" "$phase_log"
+  head_after=$(git rev-parse HEAD)
+  clean_after=false
+  test -z "$(git status --porcelain)" && clean_after=true
+  rel_log=${{phase_log#$PKG/}}
+  printf '{{"schema":"%s","phase":"%s","log":"%s","exit":%s,"head_before":"%s","head_after":"%s","clean_after":%s,"boundary":"%s"}}\n' \
+    {custody_schema} "$phase_name" "$rel_log" "$rc" "$head_before" "$head_after" "$clean_after" {custody_boundary} > "$phase_log.meta"
+  (cd "$PKG" && sha256sum "$rel_log" "$rel_log.meta") >> "$PKG/logs/SHA256SUMS"
+  cat "$phase_log"
   exit "$rc"
 fi
 ENDGAME_PHASE=${{1:-}}
@@ -1083,7 +1188,7 @@ def main(argv: list[str] | None = None) -> int:
     w.add_argument("out", type=Path)
     w.add_argument("--base", required=True)
     w.add_argument("--branch", required=True)
-    c = sub.add_parser("check", help="check a written package; runs nothing")
+    c = sub.add_parser("check", help="check a written package and custody bytes; runs nothing")
     c.add_argument("out", type=Path)
     sub.add_parser("check-cap", help="exit 1 if the visible tracked tree is over the byte cap")
     cp = sub.add_parser("check-predictions", help="check the two stored pre-holder predictions")
@@ -1130,10 +1235,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.what == "rollback":
         rollback_package(ROOT, args.out, args.target)
         return 0
-    _, problems = read_package(args.out)
+    problems = custody_check(args.out)[1]
     for p in problems:
         print(p)
-    print("integration-endgame package: " + ("FAIL" if problems else "pass"))
+    print("integration-endgame package/custody: " + ("FAIL" if problems else "pass"))
     return 1 if problems else 0
 
 
