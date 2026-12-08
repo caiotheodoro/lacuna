@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""Records of the workflow's runs on GitHub's machines, and the prose-citation check
-(AGENTS.md rule 2; D178). `--fetch` writes one record under `tests/fixtures/ci/runs/`;
-`--report` writes `docs/CI-RUNS.md`; `--check` reads no network and holds records, page
-and prose together; `--live` asks the host again. A record reduces each uploaded share
-report to counts, sums and the names skipped or failed, with hashes of report and archive.
-A time is of one run on machines this repository does not control, and is not effort.
-What it cannot show is that a record is what GitHub held after the host drops it."""
+"""Hosted workflow-run records and their prose-citation check (D178).
+
+`--fetch` writes records, `--report` their page, `--check` holds both offline and
+`--live` rereads the host. Times are of uncontrolled machines and are not effort;
+retention expiry cannot be rewritten away."""
 
 from __future__ import annotations
 
@@ -74,7 +72,7 @@ _CLOSING = re.compile(
 _SHARE_JOB = re.compile(r"^tests \(share (\d+)\)$")
 
 
-# ---------------------------------------------------------------- reading the host
+# reading the host
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -143,6 +141,11 @@ def read_log(text: str) -> dict:
     return found
 
 
+def artifact_report_match(artifact_name: str, member: str, index: int) -> bool:
+    """Whether host artifact name, inner report name and report shard agree."""
+    return member == f"share-{index}.json" and artifact_name == f"test-share-{index}"
+
+
 def reduce_report(raw: bytes) -> dict:
     """A share's report (scripts/pytest_shard.py) as counts, sums and names."""
     body = json.loads(raw)
@@ -181,8 +184,7 @@ def reduce_report(raw: bytes) -> dict:
 
 
 def totals(record: dict) -> dict:
-    """What is summed or ranged over a record's jobs and shares. Written into the record
-    so that a figure of prose is a figure of the file, and recomputed by the check."""
+    """Sums and ranges written into a record and recomputed by its check."""
     jobs, shares = record["jobs"], record["shares"]
     share_jobs = [j["wall_s"] for j in jobs if _SHARE_JOB.match(j["name"]) and j["wall_s"]]
     pytest_s = [j["pytest_wall_s"] for j in jobs if j.get("pytest_wall_s") is not None]
@@ -283,6 +285,8 @@ def fetch(
             if len(names) != 1:
                 raise SystemExit(f"ci-runs: {art['name']}: holds {archive.namelist()}")
             share = reduce_report(archive.read(names[0]))
+        if not artifact_report_match(art["name"], names[0], share["index"]):
+            raise SystemExit(f"ci-runs: {art['name']}: artifact/report share composition mismatch")
         share["artifact"] = about
         shares.append(share)
     shares.sort(key=lambda s: s["index"])
@@ -319,12 +323,7 @@ def dump_compressed(record: dict) -> str:
 
 
 def load_record_text(text: str, where: str) -> dict:
-    """A record in the current compressed form or an older plain-JSON form.
-
-    The routing is structural, not by substring: a plain record whose log lines
-    happen to name a compressed schema string is still plain JSON, and only an
-    object whose own top-level `schema` is a compressed schema is decompressed.
-    """
+    """Plain JSON, or compressed only when its own top-level schema says so."""
     try:
         head = json.loads(text)
     except ValueError:
@@ -334,7 +333,7 @@ def load_record_text(text: str, where: str) -> dict:
     return json.loads(text)
 
 
-# ---------------------------------------------------------------- the records
+# the records
 
 
 def load_records(folder: Path = RECORDS) -> dict[int, dict]:
@@ -355,8 +354,7 @@ def load_legacy(path: Path = LEGACY) -> dict[int, dict]:
 
 
 def load_observations(folder: Path = OBSERVATIONS) -> dict[int, dict]:
-    """The runs recorded at a release holder after it was sent (D201), each as the record
-    `fetch` made of it. scripts/post_holder_record.py is their check, not this script."""
+    """Post-send records (D201); scripts/post_holder_record.py checks them."""
     out = {}
     for path in sorted(folder.glob("*/*.json")) if folder.is_dir() else []:
         try:
@@ -460,12 +458,27 @@ def record_problems(run_id: int, record: dict) -> list[str]:
             bad(f"share {i}: pytest's seconds are outside its job's window")
         if pw is not None and share["wall_s_in_tests"] > pw + 1:
             bad(f"share {i}: the tests' seconds are outside pytest's")
-        created = (share.get("artifact") or {}).get("created")
+        artifact = share.get("artifact") or {}
+        want = f"test-share-{i}"
+        if artifact.get("name") != want:
+            bad(f"share {i}: artifact is not {want}")
+        shape = {
+            "digest": re.fullmatch(r"sha256:[0-9a-f]{64}", str(artifact.get("digest"))),
+            "bytes": type(artifact.get("bytes")) is int and artifact["bytes"] > 0,
+            "id": type(artifact.get("id")) is int,
+        }
+        for key, ok in shape.items():
+            if not ok:
+                bad(f"share {i}: bad artifact {key}")
+        created = artifact.get("created")
         if created and (
             (_seconds(job.get("started"), created) or 0) < 0
             or (_seconds(created, job.get("completed")) or 0) < -120
         ):
             bad(f"share {i}: its artifact was not created inside its job's window")
+    ids = [(s.get("artifact") or {}).get("id") for s in read]
+    if len(ids) != len(set(ids)):
+        bad("two shares cite the same artifact id")
     if read and len(read) == len(shares):
         if sorted(s["index"] for s in shares) != list(range(len(shares))):
             bad("the shares are not 0 to K-1, each once")
@@ -574,7 +587,7 @@ def lines_of(value) -> set[str]:
     return out
 
 
-# ---------------------------------------------------------------- the prose
+# the prose
 
 # A run's number: GitHub's are eleven digits now; ten to twelve are taken, after the word.
 _RUN = re.compile(r"(?i)\bruns?\b[^.;:\n]{0,40}?`?(?<![0-9])([0-9]{10,12})(?![0-9])`?")
@@ -684,7 +697,7 @@ def prose_problems(root: Path = ROOT, known: dict[int, dict] | None = None) -> l
     return out
 
 
-# ---------------------------------------------------------------- the page
+# the page
 
 
 def page(records: dict[int, dict]) -> str:
@@ -750,7 +763,7 @@ def page(records: dict[int, dict]) -> str:
     return "\n".join(rows) + "\n"
 
 
-# ---------------------------------------------------------------- commands
+# commands
 
 
 def check(root: Path = ROOT) -> list[str]:

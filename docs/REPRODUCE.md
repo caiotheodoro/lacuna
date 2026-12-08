@@ -235,13 +235,15 @@ collects the folder again and fails unless the reports the shares uploaded are e
 share of that collection, each test run once by its own share, none failed, the test
 that runs the mutation tests passed and was not skipped, every report is bound to the
 same commit as the checkout, clean when each share starts and finishes, and the checking
-checkout itself is clean. That is endpoint evidence only: it cannot exclude an edit made
-and reverted inside a share. The run records also hold each report to the host's own
-timestamps (D340): the artifact is created inside its job's window and pytest's seconds
-fit inside the job's, which narrows what a doctored record can claim. No monitor run by
-the same operator in the same checkout can prove continuous integrity; only a watcher
-outside that control could. So the tests CI runs are those of `make test`, each once,
-and a clone runs `make validate` as before. The checkout takes the history and the tags,
+checkout itself is clean. That is endpoint evidence only: edit-and-revert inside a
+share is invisible. Run recording and record checks cross-check artifact composition
+and timing (D340/D344): `test-share-I`, inner `share-I.json` and report shard agree;
+artifact ids are distinct; digests and sizes are host-shaped; creation is within the
+job and pytest's seconds fit.
+These are record-consistency controls, not external monitoring; none is claimed, and a
+monitor under the same operator cannot close the class. So the tests CI runs are those
+of `make test`, each once, and a clone runs `make validate` as before. The checkout
+takes the history and the tags,
 which the dataset validator's freeze check reads.
 `tests/fixtures/ci/shares_runs.json` holds what the first runs took.
 
