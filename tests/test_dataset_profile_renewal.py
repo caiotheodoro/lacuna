@@ -92,6 +92,7 @@ def test_the_renewal_blocker_recomputes_and_preserves_the_negative_outcome():
     assert profile["inputs_moved"] == [
         "scripts/build_dataset.py",
         "scripts/dataset_tests_profile.py",
+        "scripts/publish_dataset.py",
         "scripts/pytest_shard.py",
         "scripts/validate_dataset.py",
     ]
