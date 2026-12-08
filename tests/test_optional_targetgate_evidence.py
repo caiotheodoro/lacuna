@@ -94,6 +94,10 @@ def test_command_echo_exactness_is_a_separate_disclosed_audit():
         static_probe: "no_echo_lines",
     }
     assert states == expected
+    diffs = [r for r in audit["surfaces"].values() if r["state"] == "differs"]
+    assert [r["echo_accounted"] for r in diffs] == [True] * 4
+    assert otg.echoes_accounted(["a", "a --check"], ["a && --check"])
+    assert not otg.echoes_accounted(["a"], ["b"])
     bad = json.loads(json.dumps(audit))
     bad["surfaces"]["dist-check"]["state"] = "differs"
     assert otg.echo_audit_problems(record, bad)

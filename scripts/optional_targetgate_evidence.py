@@ -311,6 +311,21 @@ def count_passed(text: str) -> int | None:
     return int(m.group(1)) if m else None
 
 
+def _canon(cmd: str) -> str:
+    return cmd.removeprefix("/usr/bin/time -v env ").replace(
+        "<shared-venv-python>", "shared-venv-python"
+    )
+
+
+def echoes_accounted(commands: list, echoes: list) -> bool:
+    """Echoes equal the invocations modulo the shorthand grammar of D338."""
+    got = []
+    for echo in echoes:
+        base = echo.removesuffix(" && --check")
+        got += [base] + [base + " --check"] * (base != echo)
+    return [_canon(c) for c in got] == [_canon(c) for c in commands]
+
+
 def command_echo_audit(surface: dict) -> dict:
     """Whether embedded `command:` lines are exact evidence of the invocation list."""
     commands = list(surface.get("commands_exact_after_path_normalization") or [])
@@ -322,7 +337,10 @@ def command_echo_audit(surface: dict) -> dict:
         state = "exact"
     else:
         state = "differs"
-    return {"echo_lines": len(echoes), "state": state}
+    out = {"echo_lines": len(echoes), "state": state}
+    if state == "differs":
+        out["echo_accounted"] = echoes_accounted(commands, echoes)
+    return out
 
 
 def exactness_boundary() -> str:
