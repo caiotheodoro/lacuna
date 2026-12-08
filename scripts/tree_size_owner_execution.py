@@ -217,7 +217,6 @@ def metadata_plan(
 COMPRESSION_SCHEMAS = {".json": egp.JSON_BYTES_SCHEMA, ".jsonl": egp.JSONL_BYTES_SCHEMA}
 COMPRESSION_NEVER = (SEALED_PREFIX,)
 COMPRESSION_PROCESS_PREFIXES = (
-    "tests/fixtures/repro/",
     "tests/fixtures/ci/",
     "tests/fixtures/release/",
     "tests/fixtures/dataset_upload/",
@@ -234,9 +233,11 @@ COMPRESSION_SCIENCE_CHOICE = "compress_owner_gated_scientific_or_release_rows"
 
 
 def compression_class(rel: str) -> str:
+    # Reproduction fixtures are validation/scientific evidence even when they are
+    # process-shaped records; never let the repro prefix pool them into process relief.
     if rel.startswith(COMPRESSION_PROCESS_PREFIXES) or rel in COMPRESSION_PROCESS_PATHS:
         return "process_evidence"
-    if rel.startswith("artifacts/"):
+    if rel.startswith("tests/fixtures/repro/") or rel.startswith("artifacts/"):
         return "owner_gated_scientific_or_release_evidence"
     return "owner_review_evidence"
 
@@ -319,7 +320,7 @@ def compression_scan(root: Path = ROOT) -> dict:
 def compression_class_totals(rows: list[dict]) -> dict:
     out = {}
     for row in rows:
-        kind = row.get("class") or compression_class(row["path"])
+        kind = compression_class(row["path"])
         x = out.setdefault(
             kind, {"files": 0, "plain_bytes": 0, "compressed_envelope_bytes": 0, "gross_bytes": 0}
         )
@@ -494,6 +495,7 @@ def compression_packet(root: Path = ROOT, plan=None, scan=None) -> dict:
             "byte for byte",
             "compression is not safe or byte-positive until owner, reader, writer and "
             "fixedpoint migrations are exact; scientific/release rows are separately owner-gated",
+            "tests/fixtures/repro rows are never pooled into process-only compression relief",
             "an external reference is an index only and never counts as in-tree evidence",
             "frozen and sealed Study 5 evidence is excluded from compression candidates",
             "no scientific evidence is deleted by compression; removal remains a separate "

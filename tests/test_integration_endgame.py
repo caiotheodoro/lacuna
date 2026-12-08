@@ -456,6 +456,8 @@ def test_wave24_blocker_binds_the_serial_gate_candidate_and_static_wiring():
     body = blocker_body()
     assert body["schema"] == "lacuna-endgame-serial-validation-blocker/2"
     assert body["decision"] == "D341"
+    assert body["corrected_by_decision"] == "D347"
+    assert "no validation evidence is created" in body["correction"]
     assert body["candidate"]["commit"] == "44a0483bd3d96afe0ebeb309ac8c1a65e71ffbc0"
     assert body["candidate"]["verifier_reported_serial_gate"] == "unrun_at_candidate"
     gate = body["serial_gate"]
@@ -497,6 +499,8 @@ def test_wave24_blocker_is_nonexecution_negative_provenance_never_release_eviden
         "release_ready",
     }
     assert not any(body["evidence_claims"].values())
+    assert "positive release-evidence claims only" in body["evidence_claims_scope"]
+    assert "not validation evidence" in body["evidence_claims_scope"]
     assert body["exact_blocker"]["kind"] == "serial_gate_green_evidence_absent_at_candidate"
     assert "not a red run" in body["exact_blocker"]["detail"]
     scope = body["worker_scope"]
@@ -505,6 +509,16 @@ def test_wave24_blocker_is_nonexecution_negative_provenance_never_release_eviden
     assert scope["serial_gate_started"] is False
     recon = body["integration_reconciliation"]
     assert recon["serial_retake_commit"] == "764e53d6dc05f06cb3a4739fe26a0375fc1be00c"
+    assert recon["serial_retake_raw_log_sha256"] == (
+        "025903932907552f45392930249487900ea414679bbdbd1fc4aa5dba124a160e"
+    )
+    assert recon["serial_retake_pytest_output_sha256"] == (
+        "4e080c77f73870c70e23e1f572f1e263d2fda7e2b447257d24042223a073ebea"
+    )
+    assert recon["serial_retake_tracked_files_changed"] == 0
+    assert recon["serial_retake_tree_empty"] is True
+    assert "worker-local .git residue" in recon["serial_retake_custody"]
+    assert "not continuous integrity evidence" in recon["serial_retake_custody"]
     assert recon["candidate_red_negative_provenance"] is True
     assert recon["candidate_red_summary"] == (
         "1 failed, 3679 passed, 20 skipped, 8 warnings in 3856.70s (1:04:16)"
