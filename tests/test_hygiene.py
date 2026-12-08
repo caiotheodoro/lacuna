@@ -790,12 +790,16 @@ def test_tree_cap_subset_menu_exactness_and_dominance():
 def test_bytecap_compression_packet_is_neutral_and_exact(tmp_path, monkeypatch):
     import tree_size_owner_execution as ts
 
-    target = tmp_path / "artifacts/x.json"
-    target.parent.mkdir()
+    target = tmp_path / "tests/fixtures/repro/x.json"
+    target.parent.mkdir(parents=True)
     raw = (json.dumps({"a": "x" * 2000}, indent=1) + "\n").encode()
     target.write_bytes(raw)
-    row = ts.compression_file_row(tmp_path, "artifacts/x.json")
+    row = ts.compression_file_row(tmp_path, "tests/fixtures/repro/x.json")
     assert row["payload_preserved"] == "byte_for_byte"
+    assert row["class"] == "process_evidence"
+    assert ts.compression_class("artifacts/floor/report.json") == (
+        "owner_gated_scientific_or_release_evidence"
+    )
     assert row["plain_bytes"] == len(raw)
     assert row["compressed_envelope_bytes"] < len(raw)
     assert row["net_bytes_freed_before_registration"] == (
@@ -810,25 +814,42 @@ def test_bytecap_compression_packet_is_neutral_and_exact(tmp_path, monkeypatch):
     }
     monkeypatch.setattr(ts, "compression_scan", lambda root=ts.ROOT: scan)
     packet = ts.compression_packet()
-    assert packet["schema"] == "lacuna-bytecap-compression-owner-packet/1"
+    assert packet["schema"] == "lacuna-bytecap-compression-owner-packet/2"
     assert packet["chosen"] is None
     assert all(option["chosen"] is False for option in packet["owner_options"])
     compression = packet["exact_byte_compression"]
     freed = scan["net_bytes_freed_before_registration"]
     assert compression["metadata_bytes_added"] == compression["content_bytes_removed"] == 0
-    assert compression["headroom_after_compression_bytes"] == (
-        packet["tree"]["headroom_bytes"] + freed
-    )
-    assert compression["headroom_after_compression_and_owed_growth_bytes"] == (
-        packet["tree"]["headroom_bytes"] + freed - packet["owed_growth"]["total_bytes"]
-    )
+    assert compression["process_batch"]["gross_bytes_before_required_costs"] == freed
+    batch = compression["process_batch"]
+    pre_rows = [[row["path"], row["plain_bytes"], row["payload_sha256"]]]
+    post_rows = [[row["path"], row["compressed_envelope_bytes"], row["envelope_sha256"]]]
+    assert batch["preimage_plan_sha256"] == ts.sha256(egp.canonical(pre_rows).encode())
+    assert batch["postimage_plan_sha256"] == ts.sha256(egp.canonical(post_rows).encode())
+    assert compression["bankable_net_bytes_freed_now"] == 0
+    assert compression["net_bytes_freed_after_required_costs_bytes"] is None
+    assert compression[
+        "headroom_upper_bound_after_process_compression_before_required_costs_bytes"
+    ] == (packet["tree"]["headroom_bytes"] + freed)
     assert compression["registration_cost_bytes"] is None
+    pre = compression["preconditions"]
+    assert pre["preimage_plan"]["status"] == "exact_in_memory_unregistered"
+    assert pre["fixedpoint_migration"]["status"] == "unmet_not_rehearsed"
+    assert pre["owner_entry"]["status"] == "absent"
+    assert "representation-ambiguous" in pre["fixedpoint_migration"]["reason"]
     assert "never counts as in-tree evidence" in " ".join(packet["boundaries"])
     compression_option = next(
-        x for x in packet["owner_options"] if x["name"] == "compress_all_positive_exact_byte_rows"
+        x for x in packet["owner_options"] if x["name"] == ts.COMPRESSION_PROCESS_CHOICE
     )
     assert compression_option["scientific_evidence_deleted"] is False
     assert compression_option["external_evidence_created"] is False
+    assert (
+        compression_option["owner_entry"]["required_terms"] == pre["owner_entry"]["required_terms"]
+    )
+    science_option = next(
+        x for x in packet["owner_options"] if x["name"] == ts.COMPRESSION_SCIENCE_CHOICE
+    )
+    assert science_option["stored_representation_hash_pins_must_migrate"] is True
     assert packet["dependency_order"]["cross_option"][-1] == "integration_last"
 
 
@@ -857,10 +878,19 @@ def test_bytecap_owner_packet_is_neutral_exact_and_guarded(monkeypatch):
     comp = packet["families"]["exact_byte_compression"]
     assert comp["status"] == "priced_only_no_apply_machinery"
     assert comp["apply_machinery_exists"] is False and comp["unmet_preconditions"]
+    assert comp["unmet_preconditions"]["owner_entry"]["status"] == "absent"
+    assert comp["owner_entry"]["required_choice"] == ts.COMPRESSION_PROCESS_CHOICE
+    assert "stored envelope hash changes" in " ".join(comp["consequences"])
     assert packet["cross_option_dependency_order"][-1] == "integration_last"
     broken = copy.deepcopy(packet)
     broken["families"]["exact_byte_compression"]["unmet_preconditions"] = []
     assert "compression preconditions" in ts.owner_packet_findings(broken)
+    broken = copy.deepcopy(packet)
+    broken["pricing"]["exact_byte_compression"]["bankable_net_bytes_freed_now"] = 1
+    assert "compression gross banked" in ts.owner_packet_findings(broken)
+    broken = copy.deepcopy(packet)
+    broken["pricing"]["exact_byte_compression"]["gross_bytes_before_required_costs"] = 1
+    assert "compression classes overlap" in ts.owner_packet_findings(broken)
 
 
 def test_tree_cap_guard_prices_undeclared_pending(tmp_path, monkeypatch):
@@ -894,6 +924,21 @@ def test_owner_authorization_reads_only_owner_decided_entries(tmp_path):
     assert ts.owner_authorization(tmp_path, "68000000") is None
     log.write_text("**D5. x.** the owner has not read it; 65000000.\n")
     assert ts.owner_authorization(tmp_path, "65000000") is None
+    terms = ["a" * 64, "b" * 64]
+    batch = {
+        "preimage_plan_sha256": terms[0],
+        "postimage_plan_sha256": terms[1],
+    }
+    log.write_text(
+        f"**D6. x.** The owner decided {ts.COMPRESSION_PROCESS_CHOICE} through {ts.SELF}; "
+        f"{terms[0]} {terms[1]}.\n"
+    )
+    assert ts.compression_preconditions(tmp_path, batch)["owner_entry"]["status"] == "present"
+    log.write_text(
+        f"**D6. x.** The owner decided {ts.COMPRESSION_PROCESS_CHOICE} through {ts.SELF}; "
+        f"{terms[0]}.\n"
+    )
+    assert ts.compression_preconditions(tmp_path, batch)["owner_entry"]["status"] == "absent"
 
 
 def test_cap_movement_audit_detects_ownerless_and_authorized_moves(tmp_path):

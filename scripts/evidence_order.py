@@ -1,61 +1,20 @@
 #!/usr/bin/env python3
-"""The order of the evidence as data, and three checks that a change cannot break it unseen.
+"""Evidence order as data; changes cannot break it unseen (D268).
 
-  uv run python scripts/evidence_order.py model              # the order, and whether the
-                                                             # scripts and the runbook agree
-  uv run python scripts/evidence_order.py walk [--ref REF] [--against OLD] [--json]
-                                             # the commits of the walk under REF, what each
-                                             # placed, and each kind that held at the tip
-                                             # before this walk and does not hold now
-  uv run python scripts/evidence_order.py predict [--ref REF] [--depth N] [--out FILE]
-                                             # at a commit of work: the tests that pass
-                                             # there and fail once a record is placed
-  uv run python scripts/evidence_order.py closure            # between `collect` and
-                                                             # `commit`: what a partial
-                                                             # copy has left out
-  uv run python scripts/evidence_order.py --check FILE       # a record of `predict`
+  uv run python scripts/evidence_order.py model|walk|predict|closure|--check FILE ...
 
-Sends nothing, pushes nothing, makes no tag and no branch. `model`, `walk` and `closure`
-run no test and write nothing. `predict` writes in a worktree inside the git directory,
-removed after, and the file `--out` names. D268.
+Sends nothing, pushes nothing, makes no tag or branch. `model`, `walk` and `closure` run
+no test and write nothing; `predict` uses a temporary worktree in the git directory and
+the named output file. D202's order is work C, holder H1, runs, evidence commit E,
+holder H2. `RULES` is the invariant; the runbook and D246/D260/D268 carry the history.
 
-What it is for. D202 fixed an order: work C, holder H1, the runs, evidence commit E
-(their records and registration alone), holder H2. Wave 13 showed that a commit of work
-could make a record impossible to place without any check saying so before the walk
-(D260). `RULES` writes the invariant; D268 gives the history. D246 holds the same rule
-for the holder's two records. This script holds it for the records of runs.
-
-`model`. The order as a table (`STEPS`): each step, the steps it needs, where it writes,
-and the rows of docs/EVIDENCE-ORDER-RUNBOOK.md that take it. `model_problems` fails if
-the table has a loop or names a step that is not there, if a row of the page comes
-before a row of a step it needs, if a row is in no step, if a kind `release_evidence`
-runs has no step, if a path `collect` places is not a record by that script's own rule,
-if a file a registering command writes (`GENERATORS`) is not one E may change, or if a
-release record is. It reads the scripts' own tables, so a change to either side that
-is not made on the other fails `make test`.
-
-`walk` reads git: the roles of the commits under REF, what each evidence commit placed,
-and whether each record is of the holder under it. The regression baseline is the last
-completed second holder before C (or `--against`): a first holder interrupted by later
-work is skipped. A kind that counted there and has none here is `regressed`; at a commit
-of work it is `owed to the walk`. Exit 1 on disorder or regression.
-
-`predict`, at a commit of work, places made-up records as `collect` would in a worktree,
-runs the registering commands, and runs reachable tests before and after. A pass that
-becomes a failure predicts a failure at H2. `profile` is renamed to the commit and the
-worktree's input hashes; `repeat` is the newest passing clone report with one second
-added, and `repro_repeat.py` must call the pair agreeing attempts. A made-up record is
-not a run and shows only where a record could not be put. `--depth` chooses how many
-files that reach a record are run; `LEFT_OUT` names the rest. `OWED` lists known flips,
-never waiving rule 8.
-
-`closure`, in a working copy after `collect`. A partial copy is a set of changes that
-would make a commit of records which is not whole: a second attempt without the report
-it repeats, a copy under another name given as a repeat, a record on file taken out, a
-record cut short, a record without the generated lines that carry it, no entry in the
-log, a file that follows from a record and is not a path of evidence. `closure_problems`
-names each. It reads the files and runs the `--check` of each registering command; it
-runs no test. `release_evidence.commit` still decides what is committed.
+`model` compares `STEPS`, record paths, generators, kinds and runbook rows and fails on
+loops, ordering gaps or unregistered writes. `walk` reads git roles, evidence commits and
+holder linkage; a kind held at the baseline but absent now is regressed or owed. `predict`
+places made-up records in a worktree, regenerates, and compares reachable tests before
+and after; the records are not runs and only expose placement failures. `closure` names
+partial-copy problems after `collect` and before `commit`: missing repeats, registration,
+log entries or evidence paths. `release_evidence.commit` remains the committing gate.
 """
 
 from __future__ import annotations

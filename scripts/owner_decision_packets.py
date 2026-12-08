@@ -1,20 +1,17 @@
 #!/usr/bin/env python3
 """Owner choices left open by the decision log, each as an evidence packet.
 
-  uv run python scripts/owner_decision_packets.py [--check|--status|--status-json|--list]
-  uv run python scripts/owner_decision_packets.py --packet ID|--operator-packet ID
-  uv run python scripts/owner_decision_packets.py --validate-attestation FILE
+  uv run python scripts/owner_decision_packets.py [--check|--status|--packet ID|
+                                                   --validate-attestation FILE]
 
-Typed option prose is an AI reading; quoted clauses are held to their entries. Read from
-the tree: state, open status, holders and readers. A holder is a git-visible tracked or
-untracked/non-ignored file containing the edited file's SHA-256 or git blob id;
-compressed envelopes are decoded. Further holders are recursive. `artifacts/release/*`
-and this script's own four files are excluded. The scan misses partial, combined or
-copied pins and cannot distinguish enforced pins from historical records. Readers are
-`scripts/` and `tests/` files containing the path. No network. This script prints and
-shape-validates only; it never adopts, signs, infers assent, edits frozen files or
-treats shape as identity, review or intent. The constants below govern adoption and
-rollback.
+Typed prose is an AI reading; quoted clauses are held to entries. The scan reads state,
+holders and readers, decoding compressed envelopes; holders are recursive but partial or
+copied pins are missed and enforcement is not distinguished from history. `artifacts/release/*`
+and this script's own files are excluded; readers are `scripts/` and `tests/` files naming
+the path. No network.
+This script prints and shape-validates only: it never adopts, signs, infers assent,
+edits frozen files or treats shape as identity, review or intent. Constants below govern
+adoption and rollback.
 """
 
 from __future__ import annotations
