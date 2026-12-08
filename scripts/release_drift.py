@@ -39,6 +39,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import evidence_growth_policy as egp  # noqa: E402
 import release_bundle as rb  # noqa: E402
 import release_holder as rh  # noqa: E402
 import release_manifest as rm  # noqa: E402
@@ -650,6 +651,22 @@ def read(
     }
 
 
+def record_value_and_writer_bytes(path: Path) -> tuple[dict, bytes]:
+    """The record value and the exact bytes its writer form must preserve.
+
+    A committed record may be a registered exact-byte compressed envelope. The envelope
+    is evidence representation, not a summary: its decoded payload must be the writer's
+    bytes byte-for-byte before the record's own semantic checks are made.
+    """
+    data = path.read_bytes()
+    text = data.decode("utf-8")
+    obj = json.loads(text)
+    if egp.is_compressed_envelope_object(obj):
+        raw = egp.decode_compressed(text, str(path))
+        return json.loads(raw.decode("utf-8")), raw
+    return obj, data
+
+
 def record_problems(path: Path, repo: Path = ROOT) -> list[str]:
     """What is wrong with a written record. No network.
 
@@ -658,13 +675,13 @@ def record_problems(path: Path, repo: Path = ROOT) -> list[str]:
     hold that commit checks the form alone and says so.
     """
     try:
-        d = json.loads(path.read_text())
-    except (OSError, ValueError) as e:
+        d, stored_writer_bytes = record_value_and_writer_bytes(path)
+    except (OSError, UnicodeDecodeError, ValueError, egp.PolicyError) as e:
         return [f"{path.name}: {e}"]
     if d.get("schema") != SCHEMA:
         return [f"schema is {d.get('schema')!r}, not {SCHEMA!r}"]
     why = []
-    if path.read_bytes() != rm.manifest_bytes(d):
+    if stored_writer_bytes != rm.manifest_bytes(d):
         why.append("the file is not in the form artifacts are written in")
     if d.get("uploaded") is not False:
         why.append("`uploaded` is not false: this script uploads nothing")

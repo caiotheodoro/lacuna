@@ -46,6 +46,10 @@ def _file(data: bytes) -> dict:
     }
 
 
+def _record_value(path: Path) -> dict:
+    return rd.record_value_and_writer_bytes(path)[0]
+
+
 FILES = {"README.md": b"card of the build\n", "rows/a.jsonl": b"{}\n"}
 PUBLISHED = {**FILES, "README.md": b"card of the published\n", ".gitattributes": b"x\n"}
 BUILD = {p: _file(b) for p, b in FILES.items()}
@@ -823,7 +827,7 @@ def test_a_record_of_a_live_reading_is_committed():
 
 @pytest.mark.parametrize("path", RECORDS, ids=lambda p: p.name)
 def test_a_committed_record_says_what_its_stored_states_give(path: Path):
-    d = json.loads(path.read_text())
+    d = _record_value(path)
     assert d["uploaded"] is False and d["credentials_present"]["hub"] is False
     assert d["verdict"] in ("unmoved", "moved")  # a lookup that failed is not committed
     assert "error" not in d["hub"] and "releases_error" not in d["github"]
@@ -834,7 +838,7 @@ def test_a_committed_record_says_what_its_stored_states_give(path: Path):
 
 @pytest.mark.parametrize("path", RECORDS[:1], ids=lambda p: p.name)
 def test_a_record_whose_findings_or_states_were_edited_is_refused(path: Path, tmp_path):
-    d = json.loads(path.read_text())
+    d = _record_value(path)
     if shutil.which("git") is None or not rm._has_commit(ROOT, d["head"]):
         pytest.skip("this clone does not hold the commit the record was read at")
 
@@ -866,7 +870,7 @@ def test_the_runbook_of_the_committed_records_is_written_at_their_holder_and_now
 ):
     if not RECORDS or shutil.which("git") is None:
         pytest.skip("no record, or no git")
-    d = json.loads(RECORDS[0].read_text())
+    d = _record_value(RECORDS[0])
     holder, commit = d["head"], d["commit"]
     if not rm._has_commit(ROOT, holder):
         pytest.skip("this clone does not hold the holder the record was read at")
