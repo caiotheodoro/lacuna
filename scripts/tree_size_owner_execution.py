@@ -237,6 +237,12 @@ COMPRESSION_SCIENCE_CHOICE = "compress_owner_gated_scientific_or_release_rows"
 # scientific, release, reproduction, frozen and sealed evidence is outside them.
 PROCESS_REPAIR_DECISION = 352
 PROCESS_REPAIR_CHOICE = "dataset_profile_process_exact_byte_representation_repair"
+PROCESS_REPAIR_PREIMAGE_PLAN_SHA256 = (
+    "73986da2f21f79a043846348875ddb3c412b14e9c88f172e640cd9c0d4a736b2"
+)
+PROCESS_REPAIR_POSTIMAGE_PLAN_SHA256 = (
+    "9af923b276721f333b2a990a3e528f4480e0a946fd308ca0f3ac024b5fceb7f1"
+)
 PROCESS_REPAIR_PATHS = (
     "artifacts/dataset_tests/profile_eight_shares.json",
     "artifacts/dataset_tests/profile_one_share.json",
@@ -673,6 +679,19 @@ def process_repair_state(root: Path = ROOT) -> dict:
     }
     provenance, provenance_problems = egp.representation_provenance(root, specs)
     findings += provenance_problems
+    exact_rows = [row for row in rows_out if row.get("status") == "compressed_exact"]
+    preimage_rows = [
+        [row["path"], row["payload_bytes"], row["payload_sha256"]] for row in exact_rows
+    ]
+    postimage_rows = [
+        [row["path"], row["stored_bytes"], row["stored_sha256"]] for row in exact_rows
+    ]
+    preimage_plan = sha256(egp.canonical(preimage_rows).encode())
+    postimage_plan = sha256(egp.canonical(postimage_rows).encode())
+    if preimage_plan != PROCESS_REPAIR_PREIMAGE_PLAN_SHA256:
+        findings.append("the compressed rows do not reconstruct D352's preimage plan digest")
+    if postimage_plan != PROCESS_REPAIR_POSTIMAGE_PLAN_SHA256:
+        findings.append("the compressed rows do not reconstruct D352's postimage plan digest")
     writer_missing = source_pin_missing(root, PROCESS_REPAIR_WRITER_PINS)
     reader_missing = source_pin_missing(root, PROCESS_REPAIR_READER_PINS)
     findings += [f"writer migration missing {rel}: {x}" for rel, x in writer_missing.items()]
@@ -686,6 +705,8 @@ def process_repair_state(root: Path = ROOT) -> dict:
         "stored_bytes_below_payload_bytes": sum(
             row.get("stored_bytes_below_payload_bytes", 0) for row in rows_out
         ),
+        "preimage_plan_sha256": preimage_plan,
+        "postimage_plan_sha256": postimage_plan,
         "registration": registration,
         "representation_provenance": provenance,
         "writer_migration_missing": writer_missing,
@@ -738,6 +759,8 @@ def process_repair_summary(root: Path, scan: dict) -> dict:
         "unwritten_preimage_plan_sha256": batch["preimage_plan_sha256"] if batch else None,
         "unwritten_postimage_plan_sha256": batch["postimage_plan_sha256"] if batch else None,
         "stored_bytes_below_payload_bytes_now": stored_below,
+        "decision_preimage_plan_sha256": PROCESS_REPAIR_PREIMAGE_PLAN_SHA256,
+        "decision_postimage_plan_sha256": PROCESS_REPAIR_POSTIMAGE_PLAN_SHA256,
         "owner_compression_choice": COMPRESSION_PROCESS_CHOICE,
         "not_the_owner_compression_choice": True,
         "owner_path_chosen_adopted_or_applied": False,

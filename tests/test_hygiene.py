@@ -888,6 +888,12 @@ def test_bytecap_compression_packet_is_neutral_and_exact(tmp_path, monkeypatch):
     assert repair["not_the_owner_compression_choice"] is True
     assert repair["owner_path_chosen_adopted_or_applied"] is False
     assert repair["scientific_or_release_rows_touched"] == 0
+    assert repair["decision_preimage_plan_sha256"] == ts.PROCESS_REPAIR_PREIMAGE_PLAN_SHA256
+    assert repair["decision_postimage_plan_sha256"] == ts.PROCESS_REPAIR_POSTIMAGE_PLAN_SHA256
+    state = ts.process_repair_state()
+    assert state["findings"] == []
+    assert state["preimage_plan_sha256"] == ts.PROCESS_REPAIR_PREIMAGE_PLAN_SHA256
+    assert state["postimage_plan_sha256"] == ts.PROCESS_REPAIR_POSTIMAGE_PLAN_SHA256
     compression_option = next(
         x for x in packet["owner_options"] if x["name"] == ts.COMPRESSION_PROCESS_CHOICE
     )
@@ -901,6 +907,20 @@ def test_bytecap_compression_packet_is_neutral_and_exact(tmp_path, monkeypatch):
     )
     assert science_option["stored_representation_hash_pins_must_migrate"] is True
     assert packet["dependency_order"]["cross_option"][-1] == "integration_last"
+
+
+def test_process_repair_write_is_not_recallable_or_owner_apply_machinery():
+    import tree_size_owner_execution as ts
+
+    with pytest.raises(ts.Refused, match="decision 352"):
+        ts.write_process_repair(ts.ROOT, decision=351)
+    with pytest.raises(ts.Refused, match="already compressed"):
+        ts.write_process_repair(ts.ROOT, decision=352)
+    packet = ts.owner_packet()
+    compression = packet["families"]["exact_byte_compression"]
+    assert compression["status"] == "priced_only_no_apply_machinery"
+    assert compression["apply_machinery_exists"] is False
+    assert packet["applied"] is False and packet["chosen"] is None
 
 
 def test_bytecap_compression_scan_nonfinite_boundary_is_exact_and_zero(tmp_path, monkeypatch):

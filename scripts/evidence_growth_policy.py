@@ -94,8 +94,14 @@ REFERENCE_DIRS = ("artifacts/evidence-refs", "artifacts/evidence-tombstones")
 POST_WRITE_COMPACTIONS = {
     "artifacts/dataset_tests/profile.json": {
         "writer": "scripts/dataset_tests_profile.py",
-        "compaction_decision": "D280",
-        "commit": "cdaf2cde1acb2fc45018daf2aac02833040b4ab3",
+        "compaction_decision": "D352",
+        "commit": "3e8fbb8049ae0e59c924ed9773411066180c1468",
+        "kind": "exact_byte_compression",
+        "prior_compaction": {
+            "compaction_decision": "D280",
+            "commit": "cdaf2cde1acb2fc45018daf2aac02833040b4ab3",
+            "kind": "whitespace_compaction",
+        },
     },
     "tests/fixtures/repro/profile_one_share_execution.json": {
         "writer": "scripts/profile_one_share_execution.py",
@@ -253,6 +259,24 @@ POST_WRITE_COMPACTIONS = {
         "writer": "scripts/stopped_marks.py",
         "compaction_decision": "D343",
         "commit": "27277ea568889aa1a8a0ad69d6c1f1e21732b24d",
+        "kind": "exact_byte_compression",
+    },
+    "artifacts/dataset_tests/profile_eight_shares.json": {
+        "writer": "scripts/dataset_tests_profile.py",
+        "compaction_decision": "D352",
+        "commit": "3e8fbb8049ae0e59c924ed9773411066180c1468",
+        "kind": "exact_byte_compression",
+    },
+    "artifacts/dataset_tests/profile_one_share.json": {
+        "writer": "scripts/dataset_tests_profile.py",
+        "compaction_decision": "D352",
+        "commit": "3e8fbb8049ae0e59c924ed9773411066180c1468",
+        "kind": "exact_byte_compression",
+    },
+    "artifacts/dataset_tests/repeat.json": {
+        "writer": "scripts/dataset_tests_profile_repeat.py",
+        "compaction_decision": "D352",
+        "commit": "3e8fbb8049ae0e59c924ed9773411066180c1468",
         "kind": "exact_byte_compression",
     },
 }
@@ -1161,6 +1185,49 @@ def dataset_profile_writer_bytes(obj: object, root: Path = ROOT) -> tuple[bytes,
     return legacy, "legacy_indent1_writer"
 
 
+def prior_whitespace_compaction(
+    root: Path, rel: str, spec: dict, exact_preimage: bytes
+) -> tuple[dict | None, list[str]]:
+    """Verify a registered whitespace compaction below an exact compression layer."""
+    prior = spec.get("prior_compaction")
+    if prior is None:
+        return None, []
+    where = f"{rel} prior whitespace compaction"
+    if prior.get("kind") != "whitespace_compaction":
+        return None, [f"{where}: kind is not whitespace_compaction"]
+    try:
+        commit = prior["commit"]
+        git(root, "merge-base", "--is-ancestor", commit, spec["commit"])
+        before = git(root, "show", f"{commit}^:{rel}")
+        compacted = git(root, "show", f"{commit}:{rel}")
+        obj = _object(compacted.decode("utf-8"), where + " compact bytes")
+        before_obj = _object(before.decode("utf-8"), where + " preimage")
+        exact = (
+            before == writer_indent1_bytes(obj)
+            and compacted == compact_json_bytes(obj)
+            and before_obj == obj
+            and list(before_obj) == list(obj)
+            and compacted == exact_preimage
+        )
+    except (OSError, PolicyError, UnicodeDecodeError, subprocess.CalledProcessError) as e:
+        return None, [f"{where}: chain cannot be read: {e}"]
+    row = {
+        "compaction_decision": prior["compaction_decision"],
+        "commit": commit,
+        "kind": prior["kind"],
+        "preimage_bytes": len(before),
+        "preimage_sha256": sha256(before),
+        "compacted_bytes": len(compacted),
+        "compacted_sha256": sha256(compacted),
+        "same_value_and_key_order": before_obj == obj and list(before_obj) == list(obj),
+        "feeds_exact_compression_preimage": compacted == exact_preimage,
+        "exact": exact,
+    }
+    if not exact:
+        return row, [f"{where}: not the registered whitespace compaction chain"]
+    return row, []
+
+
 def representation_provenance(
     root: Path = ROOT, specs: dict[str, dict] = POST_WRITE_COMPACTIONS
 ) -> tuple[list[dict], list[str]]:
@@ -1207,6 +1274,10 @@ def representation_provenance(
                     "json_value_relation": "unproven",
                 }
                 found.append(f"{where}: not the registered exact-byte compression chain")
+            prior_row, prior_problems = prior_whitespace_compaction(root, rel, spec, before)
+            if prior_row is not None:
+                row["prior_compaction"] = prior_row
+            found += prior_problems
             rows.append(row)
             continue
         try:
