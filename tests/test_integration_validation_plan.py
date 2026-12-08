@@ -51,6 +51,9 @@ def test_compositional_share_validation_is_not_the_serial_stage_ii_gate():
     assert "not this stage-II serial command" in words
     assert "does not satisfy the endgame's pre-holder machine gate" in words
     assert "hosted four-share run" in words and "compositional" in words
+    assert "endpoint_custody.py write OUT" in words
+    assert "scattered `.git` residue" in page
+    assert "not continuous monitoring, holder validation or release evidence" in words
 
 
 def test_the_full_unmodified_validate_is_reserved_to_holder_validation():

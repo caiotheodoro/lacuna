@@ -83,6 +83,15 @@ compositional rather than the uninterrupted serial suite named above. When prese
 evidence, call SHA-256s of the extracted `share-I.json` files exactly that; they are not
 digests of the outer artifact zip downloads.
 
+When preserving the serial command output or a supplementary local share report, do not leave
+the only copy as scattered `.git` residue. Copy the report and its output/log into one
+endpoint-custody package and carry the receipt digest with the integration account, for example
+`uv run python scripts/endpoint_custody.py write OUT --commit COMMIT --command 'COMMAND'
+--artifact share-1.json=share-report --artifact pytest.log=pytest-log`, then
+`uv run python scripts/endpoint_custody.py check OUT`. The endgame's ordinary-broad-validation
+wrapper writes such a package for its phase log. This is byte custody and endpoint provenance
+only; it is not continuous monitoring, holder validation or release evidence.
+
 ## Integration stage III: pre-holder prediction
 
 Only after stages I and II are green:

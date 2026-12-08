@@ -308,6 +308,10 @@ def test_commands_shell_has_exact_prediction_gates_logging_and_rollback(tmp_path
         "rollback-evidence) phase_rollback evidence ;;",
         "rollback-h2) phase_rollback h2 ;;",
         'log_base="$PKG/logs/$phase_name-$(date -u +%Y%m%dT%H%M%SZ)"',
+        'scripts/endpoint_custody.py write "$PKG/custody-$phase_id"',
+        "--command 'LACUNA_DATASET_TESTS_SHARDS=1 uv run pytest -q'",
+        '--artifact "$phase_log=pytest-log"',
+        'phase_id=$(basename "$phase_log" .log)',
         "trap endgame_exit EXIT",
     ):
         assert needle in text
