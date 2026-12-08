@@ -629,6 +629,9 @@ def test_the_tree_audit_accounts_for_every_byte_and_makes_no_choice():
     optional_chain = provenance["tests/fixtures/repro/optional_targetgate_2781158.json"]
     assert optional_chain["json_value_relation"] == "same_bytes_exactly"
     assert optional_chain["writer_bytes"] is True
+    drift_chain = provenance["tests/fixtures/release/drift_5ab91b2_at_7e63ea4.json"]
+    assert drift_chain["json_value_relation"] == "same_bytes_exactly"
+    assert drift_chain["compaction_decision"] == "D341"
     assert all(row.get("round_trip") is True for row in compressed.values())
     assert all(row["nested_compressed_envelopes"] == 0 for row in compressed.values())
     for rel in (

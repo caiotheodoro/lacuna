@@ -237,6 +237,12 @@ POST_WRITE_COMPACTIONS = {
         "commit": "2615c1111dec4c0cea4ea8ff91bd96bf30602bf9",
         "kind": "exact_byte_compression",
     },
+    "tests/fixtures/release/drift_5ab91b2_at_7e63ea4.json": {
+        "writer": "scripts/release_drift.py",
+        "compaction_decision": "D341",
+        "commit": "65da0b6ab50e8bcf634a546276fe9f8da5cfa55b",
+        "kind": "exact_byte_compression",
+    },
 }
 EVIDENCE_PREFIXES = (
     "artifacts/",

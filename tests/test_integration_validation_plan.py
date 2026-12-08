@@ -34,7 +34,7 @@ def test_the_ordinary_head_broad_command_is_the_whole_suite_without_deselection(
     broad = page[page.index("## Integration stage II") : page.index("## Integration stage III")]
     assert "--deselect" not in broad
     assert "LACUNA_DATASET_TESTS_SHARDS=1 uv run pytest -q" in broad
-    assert "mutation-test composition serial" in broad
+    assert "mutation-test composition serial" in " ".join(broad.split())
     assert "D314" in broad and "lifecycle-aware" in broad
     words = " ".join(broad.split())
     assert "no deselection" in words

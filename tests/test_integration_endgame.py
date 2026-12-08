@@ -13,6 +13,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import evidence_growth_policy as egp  # noqa: E402
 import integration_endgame as ie  # noqa: E402
 
 
@@ -438,3 +439,73 @@ def test_rollback_refuses_unpublished_guesswork_and_unrelated_work(tmp_path, mon
         ie.rollback_package(repo, out, "h1")
     assert _git(repo, "rev-parse", "HEAD") == head
     assert (repo / "src/unrelated.py").is_file()
+
+
+BLOCKER = ROOT / "tests" / "fixtures" / "release" / "endgame_serial_validation_blocker.json"
+
+
+def blocker_body() -> dict:
+    text = BLOCKER.read_text()
+    assert egp.compressed_findings(text, str(BLOCKER)) == []
+    body = egp.load_compressed_json(text, str(BLOCKER))
+    assert text == egp.dumps_compressed(body)
+    return body
+
+
+def test_wave24_blocker_binds_the_serial_gate_candidate_and_static_wiring():
+    body = blocker_body()
+    assert body["schema"] == "lacuna-endgame-serial-validation-blocker/2"
+    assert body["decision"] == "D341"
+    assert body["candidate"]["commit"] == "44a0483bd3d96afe0ebeb309ac8c1a65e71ffbc0"
+    assert body["candidate"]["verifier_reported_serial_gate"] == "unrun_at_candidate"
+    gate = body["serial_gate"]
+    assert gate["command"] == ie.SERIAL_GATE
+    assert gate["required_before"] == "pre-holder-prediction"
+    assert gate["green_at_candidate"] is False and gate["red_at_candidate"] is False
+    assert gate["hosted_or_parallel_shares_substitute"] is False
+    wiring = body["wiring_probe"]
+    assert wiring["package_schema"] == ie.SCHEMA and wiring["phases"] == len(ie.PHASES)
+    assert wiring["ordinary_broad_validation_command"] == ie.SERIAL_GATE
+    assert wiring["ordinary_before_pre_holder"] is True
+    assert wiring["package_write_exit"] == wiring["package_check_exit"] == 0
+    assert wiring["commands_sh_syntax_exit"] == 0 and wiring["phase_execution_started"] is False
+
+
+def test_wave24_blocker_is_nonexecution_negative_provenance_never_release_evidence():
+    body = blocker_body()
+    assert set(body["executed"]) == {
+        "serial_gate",
+        "repair_gates_phase",
+        "pre_holder_prediction",
+        "holder_creation",
+        "holder_validation",
+        "evidence_run",
+        "evidence_commit",
+        "push_phase",
+        "hosted_observation",
+        "release_action",
+    }
+    assert not any(body["executed"].values())
+    assert set(body["evidence_claims"]) == {
+        "ordinary_head_serial_passed",
+        "ordinary_head_serial_failed",
+        "holder_prediction_passed",
+        "holder_created",
+        "holder_validated",
+        "evidence_renewed",
+        "release_ready",
+    }
+    assert not any(body["evidence_claims"].values())
+    assert body["exact_blocker"]["kind"] == "serial_gate_not_green_at_candidate"
+    assert "not a red run" in body["exact_blocker"]["detail"]
+    scope = body["worker_scope"]
+    assert scope["lane_begins_heavy_allowed"] is False
+    assert scope["broad_serial_pytest_permitted_in_worker_phase"] is False
+    assert scope["serial_gate_started"] is False
+    logs = body["durable_worker_logs"]
+    assert {x["path"] for x in logs} >= {"package/package.json", "package/commands.sh"}
+    assert all(len(x["sha256"]) == 64 and x["sha256"].islower() for x in logs)
+    entry = (ROOT / "docs" / "DECISIONS.md").read_text().split("**D341.", 1)[-1]
+    assert "endgame_serial_validation_blocker.json" in entry
+    assert "No serial broad pytest run" in entry
+    assert "Release publication remains blocked" in entry
