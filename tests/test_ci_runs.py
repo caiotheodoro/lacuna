@@ -197,9 +197,14 @@ def _schema(rec):
     rec["schema"] = "lacuna-ci-run/0"
 
 
+def _artifact_time(rec):
+    rec["shares"][0]["artifact"]["created"] = "2000-01-01T00:00:00Z"
+
+
 WRONG = [
     _wall, _total, _line, _pytest_s, _failed_test, _failed_job, _closing, _no_closing,
     _share_gone, _collection, _outcomes, _commit, _other_run, _exit, _what, _gate_line, _schema,
+    _artifact_time,
 ]  # fmt: skip
 
 
