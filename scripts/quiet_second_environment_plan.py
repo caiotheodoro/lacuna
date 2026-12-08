@@ -25,6 +25,7 @@ KINDS = ("repro-fresh", "rig-smoke", "dataset-profile")
 ENV_KEYS = ("machine", "environment", "python", "python_requested", "tools", "docker_server")
 EXECUTION_SCHEMA = "lacuna-heavy-evidence-execution/1"
 RUNNER_JOURNAL_SCHEMA = "lacuna-heavy-evidence-runner-journal/1"
+BLOCKER_SCHEMA = "lacuna-quiet-second-heavy-blocker/1"
 OPTIONAL_VARS = ("$ALT_PYTHON", "$ALT_DOCKER_HOST")
 RUNNER = r'''#!/usr/bin/env python3
 """Serialized heavy-evidence runner emitted by quiet_second_environment_plan.py.
@@ -644,6 +645,19 @@ def problems(plan: dict) -> list[str]:
         if "kind_code" in case and got["kinds"]["repro-fresh"]["code"] != case["kind_code"]:
             bad.append(f"{case.get('name')}: kind code differs")
     bad += execution_problems(plan)
+    b = plan.get("measured_blocker") or {}
+    claims = b.get("claims") or {}
+    scoped = b.get("scoped") or {}
+    if not (
+        b.get("schema") == BLOCKER_SCHEMA
+        and (b.get("status") or {}).get("holder") is False
+        and (b.get("preflight") or {}).get("clone_started") is False
+        and scoped.get("heavy_evidence_started") is False
+        and scoped.get("commands_sh_executed") is False
+        and len(claims) == 8
+        and not any(claims.values())
+    ):
+        bad.append("measured blocker is not the pre-holder non-evidence refusal")
     return bad
 
 

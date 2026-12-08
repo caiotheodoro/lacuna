@@ -23,7 +23,7 @@ def test_the_curated_plan_checks_and_makes_no_evidence_claim():
     plan = qsp.load()
     assert qsp.problems(plan) == []
     assert plan["status"].endswith("no evidence claim is created")
-    assert "no run" in plan["nonclaims"][0]
+    assert "no heavy run" in plan["nonclaims"][0]
     assert plan["resource_isolation"]["required_env"] == {
         "UV_CACHE_DIR": "$QSE_OUT/uv-cache",
         "TMPDIR": "$QSE_OUT/tmp",
