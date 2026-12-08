@@ -216,6 +216,28 @@ def metadata_plan(
 
 COMPRESSION_SCHEMAS = {".json": egp.JSON_BYTES_SCHEMA, ".jsonl": egp.JSONL_BYTES_SCHEMA}
 COMPRESSION_NEVER = (SEALED_PREFIX,)
+COMPRESSION_PROCESS_PREFIXES = (
+    "tests/fixtures/repro/",
+    "tests/fixtures/ci/",
+    "tests/fixtures/release/",
+    "tests/fixtures/dataset_upload/",
+    "artifacts/dataset_tests/",
+)
+COMPRESSION_PROCESS_PATHS = {
+    "artifacts/availability.json",
+    "artifacts/dataset_card/dry-run.json",
+    "artifacts/paper_versions.json",
+}
+COMPRESSION_PROCESS_CHOICE = "compress_process_positive_exact_byte_rows"
+COMPRESSION_SCIENCE_CHOICE = "compress_owner_gated_scientific_or_release_rows"
+
+
+def compression_class(rel: str) -> str:
+    if rel.startswith(COMPRESSION_PROCESS_PREFIXES) or rel in COMPRESSION_PROCESS_PATHS:
+        return "process_evidence"
+    if rel.startswith("artifacts/"):
+        return "owner_gated_scientific_or_release_evidence"
+    return "owner_review_evidence"
 
 
 def compression_file_row(root: Path, rel: str) -> dict:
@@ -233,6 +255,7 @@ def compression_file_row(root: Path, rel: str) -> dict:
         "net_bytes_freed_before_registration": len(data) - len(envelope),
         "payload_sha256": sha256(data),
         "envelope_sha256": sha256(envelope),
+        "class": compression_class(rel),
         "payload_preserved": "byte_for_byte",
         "round_trip": True,
     }
@@ -292,6 +315,75 @@ def compression_scan(root: Path = ROOT) -> dict:
     }
 
 
+def compression_class_totals(rows: list[dict]) -> dict:
+    out = {}
+    for row in rows:
+        kind = row.get("class") or compression_class(row["path"])
+        x = out.setdefault(
+            kind, {"files": 0, "plain_bytes": 0, "compressed_envelope_bytes": 0, "gross_bytes": 0}
+        )
+        x["files"] += 1
+        x["plain_bytes"] += row["plain_bytes"]
+        x["compressed_envelope_bytes"] += row["compressed_envelope_bytes"]
+        x["gross_bytes"] += row["net_bytes_freed_before_registration"]
+    return dict(sorted(out.items()))
+
+
+def compression_batch(rows: list[dict]) -> dict:
+    def plan_hash(preimage: bool) -> str:
+        size = "plain_bytes" if preimage else "compressed_envelope_bytes"
+        digest = "payload_sha256" if preimage else "envelope_sha256"
+        rows_in = [[r["path"], r[size], r[digest]] for r in rows]
+        return sha256(egp.canonical(rows_in).encode())
+
+    plain = sum(r["plain_bytes"] for r in rows)
+    packed = sum(r["compressed_envelope_bytes"] for r in rows)
+    return {
+        "files": len(rows),
+        "plain_bytes": plain,
+        "compressed_envelope_bytes": packed,
+        "gross_bytes_before_required_costs": plain - packed,
+        "preimage_plan_sha256": plan_hash(True),
+        "postimage_plan_sha256": plan_hash(False),
+    }
+
+
+def compression_preconditions(root: Path, batch: dict) -> dict:
+    terms = [batch["preimage_plan_sha256"], batch["postimage_plan_sha256"]]
+    auth = owner_authorization(root, COMPRESSION_PROCESS_CHOICE, terms)
+    return {
+        "schema": "lacuna-compression-preconditions/1",
+        "preimage_plan": {
+            "status": "exact_in_memory_unregistered",
+            "preimage_plan_sha256": terms[0],
+            "postimage_plan_sha256": terms[1],
+        },
+        "reader_migration": {
+            "status": "unmet_not_rehearsed",
+            "reason": "no batch-specific reader migration rehearsal is registered",
+        },
+        "fixedpoint_migration": {
+            "status": "unmet_not_rehearsed",
+            "reason": "before migration a plain file's stored hash and payload hash are "
+            "identical, so existing pins are representation-ambiguous until audited",
+        },
+        "writer_migration": {
+            "status": "unmet_not_rehearsed",
+            "reason": "regenerated writers must not silently restore plain bytes",
+        },
+        "owner_entry": {
+            "status": "absent" if auth is None else "present",
+            "authorizing_decision": auth,
+            "required_choice": COMPRESSION_PROCESS_CHOICE,
+            "required_terms": terms,
+        },
+        "apply_register_validate": {
+            "status": "blocked_no_apply_machinery",
+            "rule": "never compress or apply without the owner entry naming this exact batch",
+        },
+    }
+
+
 def compression_packet(root: Path = ROOT, plan=None, scan=None) -> dict:
     """The owner's exact byte-cap compression/externalization packet. Nothing is chosen."""
     plan = build(root) if plan is None else plan
@@ -299,6 +391,17 @@ def compression_packet(root: Path = ROOT, plan=None, scan=None) -> dict:
     freed = scan["net_bytes_freed_before_registration"]
     head = plan["tree"]["headroom_bytes"]
     growth = plan["growth"]["total_bytes"]
+    rows = scan.get("rows", [])
+    process_rows = [r for r in rows if compression_class(r["path"]) == "process_evidence"]
+    science_rows = [
+        r
+        for r in rows
+        if compression_class(r["path"]) == "owner_gated_scientific_or_release_evidence"
+    ]
+    process = compression_batch(process_rows)
+    science = compression_batch(science_rows)
+    preconditions = compression_preconditions(root, process)
+    process_gross = process["gross_bytes_before_required_costs"]
     candidates = []
     for c in plan["candidates"]:
         candidates.append(
@@ -311,7 +414,7 @@ def compression_packet(root: Path = ROOT, plan=None, scan=None) -> dict:
             }
         )
     return {
-        "schema": "lacuna-bytecap-compression-owner-packet/1",
+        "schema": "lacuna-bytecap-compression-owner-packet/2",
         "decision": "D319",
         "chosen": None,
         "dependency_order": OPTION_DEPENDENCIES,
@@ -321,13 +424,24 @@ def compression_packet(root: Path = ROOT, plan=None, scan=None) -> dict:
         | {
             "metadata_bytes_added": 0,
             "content_bytes_removed": 0,
-            "headroom_after_compression_bytes": head + freed,
-            "headroom_after_compression_and_owed_growth_bytes": head + freed - growth,
+            "class_totals": compression_class_totals(rows),
+            "process_batch": process,
+            "owner_gated_scientific_or_release_batch": science,
+            "preconditions": preconditions,
+            "gross_bytes_before_required_costs": freed,
+            "bankable_net_bytes_freed_now": 0,
+            "net_bytes_freed_after_required_costs_bytes": None,
+            "headroom_upper_bound_after_process_compression_before_required_costs_bytes": (
+                head + process_gross
+            ),
+            "headroom_upper_bound_after_process_compression_and_owed_growth_bytes": (
+                head + process_gross - growth
+            ),
             "registration_cost_bytes": None,
             "registration_cost_rule": (
-                "variable decision/registration prose is outside the byte arithmetic, as it "
-                "is for the removal and cap previews; a real compression migration is green "
-                "only after its exact post-write chain is registered"
+                "decision, registration, reader/writer migration, fixedpoint regeneration "
+                "and validation costs are unpriced until the owner entry names an exact "
+                "batch; gross savings are an upper bound, never bankable headroom"
             ),
         },
         "externalization_and_removal_accounting": candidates,
@@ -335,10 +449,23 @@ def compression_packet(root: Path = ROOT, plan=None, scan=None) -> dict:
         "owner_options": [
             {"name": "leave", "chosen": False, "tree_bytes_changed": 0},
             {
-                "name": "compress_all_positive_exact_byte_rows",
+                "name": COMPRESSION_PROCESS_CHOICE,
                 "chosen": False,
-                "tree_bytes_freed_before_registration": freed,
+                "gross_upper_bound_bytes_before_required_costs": process_gross,
+                "bankable_net_bytes_freed_now": 0,
                 "scientific_evidence_deleted": False,
+                "external_evidence_created": False,
+                "owner_entry": preconditions["owner_entry"],
+            },
+            {
+                "name": COMPRESSION_SCIENCE_CHOICE,
+                "chosen": False,
+                "gross_upper_bound_bytes_before_required_costs": science[
+                    "gross_bytes_before_required_costs"
+                ],
+                "bankable_net_bytes_freed_now": 0,
+                "scientific_evidence_deleted": False,
+                "stored_representation_hash_pins_must_migrate": True,
                 "external_evidence_created": False,
             },
             {
@@ -364,7 +491,8 @@ def compression_packet(root: Path = ROOT, plan=None, scan=None) -> dict:
             "this packet applies nothing and adopts nothing",
             "exact-byte compression is representation only: the payload is recoverable "
             "byte for byte",
-            "compression is not safe to apply until readers and generated fixedpoints are audited",
+            "compression is not safe or byte-positive until owner, reader, writer and "
+            "fixedpoint migrations are exact; scientific/release rows are separately owner-gated",
             "an external reference is an index only and never counts as in-tree evidence",
             "frozen and sealed Study 5 evidence is excluded from compression candidates",
             "no scientific evidence is deleted by compression; removal remains a separate "
@@ -753,8 +881,11 @@ def owner_packet(root=ROOT):
         "exact_byte_compression": fam(
             "priced_only_no_apply_machinery",
             [
-                "payload stays at its path with byte-for-byte round-trip proof",
-                "no tombstone or content removal; registration prose costs extra bytes",
+                "payload stays byte-for-byte; the stored envelope hash changes",
+                "gross savings are only an upper bound until registration, reader/writer "
+                "and fixedpoint migration costs are paid",
+                "scientific/release rows are separately owner-gated, never pooled with "
+                "process rows",
             ],
             "decode exact bytes; no apply exists now, so nothing is rolled back",
             OPTION_DEPENDENCIES["compression"],
@@ -763,7 +894,8 @@ def owner_packet(root=ROOT):
             exclusions=(
                 "frozen sealed_study5 already_compressed not_positive writer_refused".split()
             ),
-            unmet_preconditions="reader_audit fixedpoint_audit rehearsed_apply owner_entry".split(),
+            unmet_preconditions=pricing["exact_byte_compression"]["preconditions"],
+            owner_entry=pricing["exact_byte_compression"]["preconditions"]["owner_entry"],
             executable_headroom_relief_bytes=0,
             priced_scope=(
                 "theoretical scan only; registered process-record representation repairs "
@@ -898,8 +1030,9 @@ def owner_packet_findings(packet):
         "integration guard",
     )
     comp = packet["families"]["exact_byte_compression"]
+    pre = comp["unmet_preconditions"]
     x(
-        comp["apply_machinery_exists"] or not comp["unmet_preconditions"],
+        comp["apply_machinery_exists"] or not pre,
         "compression preconditions",
     )
     x(comp.get("executable_headroom_relief_bytes") != 0, "compression relief")
@@ -907,6 +1040,18 @@ def owner_packet_findings(packet):
         "not permanently sealed non-candidates" not in packet.get("candidate_scope_boundary", "")
         or "not mere cache" not in packet.get("candidate_scope_boundary", ""),
         "candidate scope",
+    )
+    need_pre = {"preimage_plan", "reader_migration", "fixedpoint_migration", "owner_entry"}
+    x(not isinstance(pre, dict) or any(k not in pre for k in need_pre), "precondition shape")
+    comp_pricing = packet["pricing"]["exact_byte_compression"]
+    x(comp_pricing.get("bankable_net_bytes_freed_now") != 0, "compression gross banked")
+    classes = comp_pricing.get("class_totals")
+    x(not isinstance(classes, dict), "compression classes missing")
+    x(
+        not isinstance(classes, dict)
+        or sum(row["gross_bytes"] for row in classes.values())
+        != comp_pricing.get("gross_bytes_before_required_costs"),
+        "compression classes overlap",
     )
     x(packet["pricing"]["chosen"] is not None, "pricing chooses")
     for row in packet["pricing"]["externalization_and_removal_accounting"]:

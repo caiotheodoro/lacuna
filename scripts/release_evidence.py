@@ -1,71 +1,23 @@
 #!/usr/bin/env python3
-"""The order of release evidence and what a record is still worth.
+"""Release-evidence order and what a record is worth (D202; details in the runbook).
 
-  uv run python scripts/release_evidence.py status [--ref REF] [--json]
-  uv run python scripts/release_evidence.py plan
-  uv run python scripts/release_evidence.py run KIND [--again] [--dry-run] [--with-dataset]
-      [--disclose TEXT .. | --disclose-none] [--require-quiet] [--wait-quiet SECONDS]
-      [--refusals FILE]
-  uv run python scripts/release_evidence.py collect [--require-run KIND[,KIND]]
-      [--require-dataset-step] [--repeats]
-  uv run python scripts/release_evidence.py register [--check]
-  uv run python scripts/release_evidence.py commit
+  uv run python scripts/release_evidence.py status|plan|run|collect|register|commit ...
 
-Uploads nothing, pushes nothing, makes no tag. `status` and `plan` run nothing and
-write nothing. `run` starts one of the repository's three evidence commands
-(`repro-fresh`, `rig-smoke`, `dataset-profile`) with its output under the git
-directory. D202.
+Uploads nothing, pushes nothing, makes no tag. `status` and `plan` run nothing and write
+nothing. `run` starts `repro-fresh`, `rig-smoke` or `dataset-profile` under the git
+directory. The order is work C, holder H1, clean runs, one evidence commit E, holder H2;
+post-holder observations are walked over. `status` classifies records as `exact`,
+`same-content`, `evidence-only`, `inputs-equal`, `stale` or `unknown`; only the first
+four hold, at the ref's history, and `--require-in-order` refuses order violations.
 
-The order is C (last work), H1 (its holder), the runs at H1 with a clean working copy,
-E (one evidence commit: the records and their registration alone), H2. Commits of
-hosted-run observations (D201) may sit on top of a holder and are walked over as
-observations. The order costs two holders because a passing clone report must be of a
-holder and committing that report necessarily makes a later commit.
-
-`status` reads records in the commit, not the working copy, and classifies each record's
-commit against the ref: `exact`, `same-content` (release records alone moved),
-`evidence-only` (only records, registration paths and chain observations moved),
-`inputs-equal` (nothing the kind reads moved), `stale`, or `unknown`. The first four
-hold, and only in the ref's history. `evidence-only` names the records, documents and
-code the run did not see; a test file among them matters because the run did not run
-that version of it. `status` is exit 0 only at a holder with every required kind
-holding and passed; `--require-in-order` also refuses clone/profile records that did
-not enter by the evidence order.
-
-The ledger in the git directory is operational state, never a committed record: tree
-hash, attempts, states, commands, process ids, files and hashes. A kind that ended is
-not rerun without `--again`. A stopped attempt is taken up: the clone by its own
-`--resume`, the other kinds from their start. A live process is not duplicated. A
-note for another tree is never overwritten; `--new` moves it aside. `plan` prints the
-attempts, and `collect` names every attempt it does not copy, including stopped and
-unfinished ones.
-
-Load and disclosure. Every attempt notes load at each start and end. Other kinds with
-live running attempts at its start are disclosed. For repro-fresh those disclosures,
-`--disclose` text, `--wait-quiet`, `--require-quiet` and `--refusals` are handed to
-`scripts/fresh_clone_repro.py`; its own gate decides immediately before cloning, so
-its wait and refusal lines are the authoritative ones. `--disclose-none` adds the
-explicit statement that nothing else was known to run. A refusal is not an attempt:
-no evidence attempt is left in the ledger. The default refusal file is in the git
-directory; `--refusals FILE` must stay outside the working copy. For rig-smoke and
-dataset-profile, which have no such child gate, this script's preflight refusal is
-written in the same schema with their kind. Lines of other kinds are not counted as
-clone refusals.
-
-`collect` copies the last ended attempt of each kind into the tree. With `--repeats`
-it also copies earlier passing repro-fresh attempts under the `attempt<n>` names and
-prints `scripts/repro_repeat.py`'s comparison; anything copied imperfectly is a
-problem, not silent evidence. `--require-dataset-step` refuses a clone record without
-a passing dataset step; `--require-run` refuses excuses for kinds that must have run
-here. A kind not asked by `plan` may stand on an older record only where D229 permits,
-and is labelled as such.
-
-`register` regenerates every file in GENERATED from the working copy, in dependency
-components iterated to a byte fixedpoint (compressed envelopes included); `--check`
-writes nothing and fails if copied records and generated registrations disagree. `commit`
-commits only evidence paths after the same checks and refuses partial repeats
-(`repro_repeat.tree_problems`). The manual half of registration remains manual: test
-names and the dated decision entry.
+The git-directory ledger is operational state, never a committed record. Ended kinds are
+not rerun without `--again`; stopped attempts resume as their kind specifies, live ones
+are not duplicated, and notes of other trees are not overwritten. Load, disclosure and
+refusal lines are recorded by the child gate where one exists. `collect` copies only
+ended evidence attempts, with repeats explicit; imperfections are problems, never silent
+evidence. `register` iterates generated files, compressed envelopes included, to a byte
+fixedpoint; `--check` writes nothing. `commit` commits evidence paths only after those
+checks. Test names and the dated decision entry remain manual.
 """
 
 from __future__ import annotations

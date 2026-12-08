@@ -1,29 +1,13 @@
 #!/usr/bin/env python3
-"""The tree's hygiene, as one check with no dependency: keys, macOS sidecars, artifact
-form, the frozen files, and what a slim release may hold.
+"""Tree hygiene with no dependency: keys, sidecars, artifact form, frozen files, slimness.
 
-    uv run python scripts/hygiene.py                 # every check on this tree; exit 1 on a finding
-    uv run python scripts/hygiene.py --root DIR      # keys and sidecars in any folder (a copy of
-                                                     # the raw runs, an unpacked archive)
-    uv run python scripts/hygiene.py --write-frozen  # rewrite tests/fixtures/frozen-sha256.json
+    uv run python scripts/hygiene.py [--root DIR|--write-frozen]
 
-`make privacy-gate` is a grep and stays the gate of record; `tests/test_hygiene.py` runs
-that recipe on planted keys and runs every check here, so `make validate` covers both.
-What this adds to the grep:
-
-- keys: the shapes the grep has, plus a path under a home directory, which the grep
-  cannot allow by file. The one known file is listed in `HOME_PATHS_KNOWN` with its count.
-- sidecars: no `._*`, `.DS_Store` or other Finder or Explorer residue among the files git
-  sees, none that begins with the AppleDouble magic number, and the ignore files name them.
-  `scripts/clean_sidecars.py` removes them from a copy of the raw runs; this refuses them.
-- artifacts: each committed JSON and JSONL file is UTF-8, has LF line ends, ends with a
-  newline, parses, repeats no key, and holds no NaN or Infinity outside the files listed.
-- frozen: the registrations, `rig/`, the two frozen study-5 scripts and the study-5
-  artifacts have the SHA-256 recorded in `tests/fixtures/frozen-sha256.json`.
-- slim: the tracked tree holds no raw run, no archive, no file above `MAX_FILE_BYTES`,
-  no link, nothing git ignores, and stays under `MAX_TREE_BYTES`.
-
-Nothing is read off the machine and nothing is written except by `--write-frozen`.
+`make privacy-gate` is the grep gate of record; `tests/test_hygiene.py` holds both to a
+planted corpus. This adds home-path key refusal, Finder/Explorer sidecar refusal, strict
+UTF-8/LF/JSON/JSONL artifact form, frozen SHA-256 verification, and slim-tree limits for
+raw runs, archives, file bytes, links, ignored files and `MAX_TREE_BYTES`. Nothing is
+read off the machine and nothing is written except by `--write-frozen`.
 """
 
 from __future__ import annotations

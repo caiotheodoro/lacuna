@@ -1,47 +1,16 @@
 #!/usr/bin/env python3
-"""The exact carry path of every noted run owed at HEAD, rehearsed as one sequence, priced
-in bytes against the tree cap cumulatively, and refused while the cap is unchanged.
+"""Exact cumulative carry-path rehearsal and byte-cap refusal (D301).
 
-  uv run python scripts/post_holder_carry_path.py \\
-      --carry RUN:FILE:FILE_SHA256:NOTE_SHA256 \\
-      --carry RUN:FILE:FILE_SHA256:NOTE_SHA256 ...   # oldest holder first, both hashes
-                                                     # pinned as the report of the release
-                                                     # names them
-  ... --json                                         # one JSON object on standard output
-  ... --out FILE                                     # write the distilled path artifact
+  uv run python scripts/post_holder_carry_path.py --carry RUN:FILE:FILE_SHA256:NOTE_SHA256 ...
 
-Reads no network, sends nothing, and writes nothing in this clone except the file `--out`
-names. The rehearsal itself is `scripts/post_holder_carry_sequence.py` (D264), which is
-`scripts/post_holder_carry_rehearsal.py` (D249) once per run and then the carries made one
-after another in clones of HEAD that are thrown away. This script adds what neither of
-those says (docs/DECISIONS.md D301):
-
-- **every open link is in the path or named outside it.** `post-holder-notes-status`
-  lists every last link the tree does not record. A link whose run is one of the carries
-  is covered. A link in state `open-carriable` with no note -- the older zero-run holder
-  link, 49154a910fd1 at wave 17 -- has nothing to carry while the host ran nothing
-  there, and stays owed in every tree (D257); the path is void if a live
-  `make post-holder-last-link` at execution time finds a run at one, because then the
-  sequence owed is a different one and this rehearsal is of the wrong carries. A link in
-  state `open-inherent` is the chain HEAD is on: nothing can be carried for it yet.
-- **byte accounting is cumulative.** The rehearsal of one carry prices its record
-  against the checkout as it is; two carries owed at once cost the sum of both records,
-  and the second does not fit because the first fits. Here each record in the order
-  given is priced against the exact tracked tree of HEAD with the records before it
-  already in it: the cap, the headroom after each carry, and the first carry that does
-  not fit. Visible working-copy bytes are diagnostic and never the clean-commit base.
-- **the verdict is a refusal while the cap is unchanged.** If the cumulative cost does
-  not fit, the verdict is `refused_cap_unchanged`: integration may execute the carries
-  only after a compliant owner tree-cap/removal/expiry/external-substitution path
-  (the tree-size owner execution rehearsal of D286,
-  scripts/tree_size_owner_execution.py) makes the bytes fit, and this path must
-  then be re-derived at the integration HEAD, because a rehearsal is of the HEAD it
-  names. Nothing here moves the cap, and nothing is carried.
-
-What it does not show. Everything the rehearsal it calls does not show: that a note is
-what the host held, what `make validate` says of the tree with the records in it, the
-ids of the real commits. That the owner will ever choose a cap path: the verdict is
-derived, not decided.
+Reads no network, sends nothing, and writes only the optional `--out` artifact in this
+clone. It composes the D249/D264 rehearsals, covers every open link or names why it is
+outside the path, and prices records cumulatively in the given order against the exact
+tracked tree of HEAD. Visible working-copy bytes are diagnostic only. If cost does not
+fit, the verdict is `refused_cap_unchanged`: integration first needs a compliant owner
+tree-cap path and rederivation at the integration HEAD. Nothing here moves the cap,
+carries a note, validates the tree, or proves host-side note content; the owner choice
+is derived as a constraint, never made.
 """
 
 from __future__ import annotations

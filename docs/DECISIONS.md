@@ -4832,3 +4832,8 @@ Oldest-first: 47295978453, 47307839180, 47538098724. Rehearsal passed 160/160 st
 **D344. Hosted artifact/share composition is exact; no continuous-integrity claim (2026-12-08 UTC).** AI-written on `hillclimb/w25/lacuna-strictendpoint-externalmonitor-boundary-closure`; the owner has not read it. Post hoc. No frozen/sealed/scientific/public surface edited. `MAX_TREE_BYTES` unchanged.
 
 - Fetching requires artifact `test-share-I`, inner `share-I.json` and report shard I to agree; record checks require artifact name/shard agreement, host-shaped digest/size/id fields and distinct artifact ids. Existing records pass; schemas, reports and historical strict lines stay valid. Summaries add `external_monitor: none claimed`: these are record-consistency controls, not monitoring. Edit-and-revert, evidence, holder and owner gaps remain. Focused tests/ruff only. Reversal: revert.
+
+**D345. Net-conservative compression preconditions; nothing compressed (2026-12-08 UTC).** AI-written on `hillclimb/w25/lacuna-compression-netcost-precondition-endgame`; the owner has not read it. Post hoc. No frozen/sealed/scientific/release surface or cap line edited.
+
+- Compression packet /2 classes process rows apart from owner-gated scientific/release rows. Gross savings are upper bounds; bankable net is zero until owner entry, registration, reader/writer migration, fixedpoints and validation are exact. Exact batch preimage/postimage digests are printed; owner entry is absent. Plain-file stored/payload hash equality makes old pins representation-ambiguous. No apply machinery or adoption; nothing compressed.
+- Process module prefaces condensed for the cap; gates unchanged. Focused tests/ruff. Reversal: revert.
