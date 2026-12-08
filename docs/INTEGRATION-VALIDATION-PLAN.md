@@ -55,7 +55,8 @@ make tree-cap-integration-check
 ```
 
 `make tree-cap-integration-check` is read at the candidate tree itself. Its verdict is not
-assumed from any worker lane.
+assumed from any worker lane. It is also inside both validate targets, so a tree or owed
+growth that crosses the unchanged cap is validation-red rather than silent.
 
 ## Integration stage II: broad ordinary-head pytest
 

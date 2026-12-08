@@ -18,7 +18,7 @@ spec.loader.exec_module(sm)
 
 
 def _found() -> tuple[dict, dict]:
-    return json.loads(sm.OUT.read_text()), json.loads(sm.RECORD.read_text())
+    return sm.load_json(sm.OUT), sm.load_json(sm.RECORD)
 
 
 def test_the_committed_window_follows_from_the_record():
@@ -42,7 +42,8 @@ def test_the_percentage_fixes_the_whole_lines():
 
 def test_it_names_no_test_and_keeps_no_path():
     found, _ = _found()
-    text = sm.OUT.read_text()
+    text = sm.egp.decode_compressed(sm.OUT.read_text(), str(sm.OUT)).decode()
+    assert json.loads(text) == found
     assert "::" not in text and "/home" not in text and "/tmp" not in text
     assert "names no test as failed" in found["about"]
     marks = found["from_the_record"]["failure_marks"]

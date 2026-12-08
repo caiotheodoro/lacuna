@@ -837,6 +837,14 @@ def owner_packet(root=ROOT):
         "frozen_scientific_exclusions": {
             "frozen_pin_record": "tests/fixtures/frozen-sha256.json",
             "sealed_study5_prefix": "artifacts/study5/",
+            "priced_candidate_scope": {
+                c["id"]: not c["frozen_intersection"]
+                and not any(x.startswith("artifacts/study5/") for x in c["paths"])
+                for c in plan["candidates"]
+            },
+            "candidate_scope_rule": (
+                "true: owner-priced, not frozen/sealed at this tree; never permission/apply"
+            ),
             "never_candidates": [
                 "src/",
                 "README.md",

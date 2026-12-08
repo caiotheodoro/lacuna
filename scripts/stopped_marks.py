@@ -26,6 +26,8 @@ import json
 import sys
 from pathlib import Path
 
+import evidence_growth_policy as egp
+
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests" / "fixtures" / "repro"
 RECORD = FIXTURES / "stopped_lanes_7e63ea4.json"
@@ -146,18 +148,26 @@ def problems(found: dict, record: dict) -> list[str]:
     return out
 
 
+def load_json(path: Path) -> dict:
+    """A plain or exact-byte compressed JSON record."""
+    text = path.read_text()
+    if egp.top_level_compressed_envelope(text) is not None:
+        return egp.load_compressed_json(text, str(path))
+    return json.loads(text)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--collect", type=Path, help="output of pytest --collect-only -q")
     ap.add_argument("--sources", type=Path, help="the checkout the collection was made in")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args(argv)
-    record = json.loads(RECORD.read_text())
+    record = load_json(RECORD)
     if args.check:
         if not OUT.exists():
             print(f"stopped-marks: {OUT.relative_to(ROOT)} is absent", file=sys.stderr)
             return 1
-        bad = problems(json.loads(OUT.read_text()), record)
+        bad = problems(load_json(OUT), record)
         for line in bad:
             print(f"stopped-marks: {line}", file=sys.stderr)
         print("stopped-marks: " + ("FAIL" if bad else "the window follows from the record"))
@@ -167,7 +177,8 @@ def main(argv: list[str] | None = None) -> int:
     ids = [x.strip() for x in args.collect.read_text().splitlines() if "::" in x]
     names = sorted({i.split("::", 1)[0] for i in ids})
     sources = {n: (args.sources / n).read_text() for n in names}
-    OUT.write_text(json.dumps(build(record, ids, sources), indent=1) + "\n")
+    raw = (json.dumps(build(record, ids, sources), indent=1) + "\n").encode()
+    OUT.write_text(egp.dumps_compressed_exact(raw, egp.JSON_BYTES_SCHEMA, str(OUT)))
     print(f"stopped-marks: wrote {OUT.relative_to(ROOT)}")
     return 0
 

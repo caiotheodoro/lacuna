@@ -24,7 +24,10 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "validate.yml"
 
 # What the gate may run: its three sub-targets and the tools they call, nothing else.
-ALLOWED = re.compile(r"^(\S*/)?make (lint|test|privacy-gate)$|^uv run (ruff|pytest)\b|^files=")
+ALLOWED = re.compile(
+    r"^(\S*/)?make (lint|test|tree-cap-integration-check|privacy-gate)$"
+    r"|^uv run (ruff|pytest)\b|^files="
+)
 # Anything that reaches off the machine, builds the paper, runs a script or needs a key.
 FORBIDDEN = re.compile(
     r"\b(curl|wget|ssh|scp|rsync|docker|podman|tectonic|latexmk|huggingface-cli|npm|pip|brew|apt)\b"
@@ -41,8 +44,12 @@ FORBIDDEN = re.compile(
 SHARES_CHECK = re.compile(
     r"^uv run python scripts/test_shares\.py --check \S+ --shares \d+ --strict-commit-binding$"
 )
+TREE_CAP_CHECK = re.compile(
+    r"^uv run python scripts/tree_size_owner_execution\.py --integration-check$"
+)
 ALLOWED_IN_SHARES = re.compile(
-    r"^(\S*/)?make (lint|test-shares-check|privacy-gate)$|^uv run ruff\b|^files="
+    r"^(\S*/)?make (lint|test-shares-check|tree-cap-integration-check|privacy-gate)$"
+    r"|^uv run ruff\b|^files="
 )
 
 
@@ -88,10 +95,14 @@ def test_workflow_installs_then_validates():
 def test_validate_target_stays_offline():
     commands = _expanded_validate()
     joined = "\n".join(commands)
-    # lint (check, format), test, privacy-gate: three sub-makes and four commands.
+    # lint (check, format), byte-cap gate, test, privacy-gate.
     assert "uv run ruff check" in joined and "uv run ruff format --check" in joined, joined
     assert "uv run pytest -q" in joined and "privacy-gate" in joined, joined
+    cap = [c for c in commands if TREE_CAP_CHECK.search(c)]
+    assert len(cap) == 1, commands
     for c in commands:
+        if c in cap:
+            continue
         assert ALLOWED.search(c), f"validate runs something not reviewed here: {c}"
         # The privacy gate names token prefixes in its grep pattern; those are patterns, not uses.
         probe = c.split("xargs grep", 1)[0] if c.startswith("files=") else c
@@ -108,8 +119,10 @@ def test_validate_in_shares_stays_offline_and_differs_from_validate_in_the_test_
     assert commands == [
         re.sub(r"make test$", "make test-shares-check", swap.get(c, c)) for c in whole
     ]
+    cap = [c for c in commands if TREE_CAP_CHECK.search(c)]
+    assert len(cap) == 1, commands
     for c in commands:
-        if c in check:
+        if c in check or c in cap:
             continue
         assert ALLOWED_IN_SHARES.search(c), f"validate-shares runs something not reviewed here: {c}"
         probe = c.split("xargs grep", 1)[0] if c.startswith("files=") else c
