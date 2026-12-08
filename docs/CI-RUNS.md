@@ -23,6 +23,7 @@ Passed and skipped are raw environment-dependent counts, never compared bare. `t
 | 48047282207 | `03569a1` | `hillclimb/w25-integrated-lacuna` | 2026-12-08T11:11:27Z | failure | 315, 545, 655, 717 | 293.16, 534.23, 642.09, 704.8 | 2127.3 | 751 | 3686 | 20 | 3 | 3709 |
 | 48137265479 | `25115b7` | `hillclimb/w27/lacuna-bytecap-capacitycrisis-ownerrelief-endgame` | 2026-12-08T19:02:11Z | failure | 402, 771, 422, 706 | 388.64, 756.27, 404.97, 692.55 | 2192.4 | 800 | 3692 | 20 | 4 | 3716 |
 | 48165257658 | `4a1ffb3` | `hillclimb/w27-integrated-lacuna` | 2026-12-08T21:26:44Z | failure | 412, 521, 405, 533 | 395.45, 503.28, 391.43, 520.83 | 1765.8 | 563 | 3700 | 20 | 2 | 3722 |
+| 48178743788 | `da882ee` | `hillclimb/w27-integrated-lacuna` | 2026-12-08T22:39:42Z | failure | 402, 445, 491, 406 | 389.8, 433.24, 480.29, 393.78 | 1660.3 | 518 | 3702 | 20 | 1 | 3723 |
 
 ## Run 46630516146
 
@@ -315,3 +316,19 @@ Failed:
 
 - `tests/test_ci_hermetic.py::test_validate_in_shares_stays_offline_and_differs_from_validate_in_the_test_step_alone`
 - `tests/test_ci_hermetic.py::test_validate_target_stays_offline`
+
+## Run 48178743788
+
+Commit `da882eed6db244ed0f15e60d36c5203bf1122aee`, `push` to `hillclimb/w27-integrated-lacuna`, attempt 1, conclusion failure; read 2026-12-08T22:49:08Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | success | 402 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `849 passed, 2 skipped, 2872 deselected in 389.80s (0:06:29)` |
+| tests (share 1) | success | 445 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1138 passed, 7 skipped, 2578 deselected, 5 warnings in 433.24s (0:07:13)` |
+| tests (share 2) | success | 491 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `884 passed, 4 skipped, 2835 deselected, 2 warnings in 480.29s (0:08:00)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 226 s` |
+| tests (share 3) | failure | 406 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1 failed, 831 passed, 7 skipped, 2884 deselected, 1 warning in 393.78s (0:06:33)` |
+| validate | failure | 24 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `TEST SHARES: FAIL (2 found)` |
+
+Failed:
+
+- `tests/test_decisions_cited.py::test_wave16_reference_audit_is_current_and_clean`
