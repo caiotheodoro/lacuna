@@ -410,7 +410,7 @@ def build(
     rs = rows(root)
     total = sum(r["bytes"] for r in rs)
     lim = limit(root)
-    ev = json.loads((root / EVIDENCE).read_text())
+    ev = egp.load_compressed_json((root / EVIDENCE).read_text(), EVIDENCE)
     pins, pend = [], 0
     for name in pending:
         p = Path(name)
