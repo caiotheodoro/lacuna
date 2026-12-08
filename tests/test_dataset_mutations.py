@@ -1035,18 +1035,18 @@ def test_the_dataset_ships_loss_sim_byte_for_byte(clean):
     assert (clean / "scripts" / "loss_sim.py").read_bytes() == LOSS_SIM_REPO.read_bytes()
 
 
-def test_loss_sim_reproduces_the_card_snippet_draw(clean):
-    sys.path.insert(0, str(clean / "scripts"))
+def test_loss_sim_reproduces_the_card_snippet_draw(copy):
+    sys.path.insert(0, str(copy / "scripts"))
     try:
         import loss_sim
 
         out = loss_sim.thin(
-            loss_sim.load("confirm", clean), {0: 0.5, 1: 0.5}, env_view="financial", seed=4242
+            loss_sim.load("confirm", copy), {0: 0.5, 1: 0.5}, env_view="financial", seed=4242
         )
     finally:
-        sys.path.remove(str(clean / "scripts"))
+        sys.path.remove(str(copy / "scripts"))
         sys.modules.pop("loss_sim", None)
-    assert f"true N {out['n_true']}  unseen by all {out['unseen']}  " in build.run_snippet(clean)
+    assert f"true N {out['n_true']}  unseen by all {out['unseen']}  " in build.run_snippet(copy)
 
 
 def test_the_card_documents_loss_sim(clean):
