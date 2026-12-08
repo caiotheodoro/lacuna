@@ -7,14 +7,16 @@ The size of a future record is unknown until that record exists.
 
 ## Smallest in-tree path
 
-1. Finish this commit of work and make the first holder in D202's order.
-2. Run `make release-evidence-run KIND=dataset-profile` there.
-3. Collect only a passing record, register generated files, write the log entry, and
+1. Finish this commit of work and make the first holder in D202's order (R1).
+2. Run R2 there: verify the holder and `make validate`; continue only when all exit 0.
+3. Run `make release-evidence-run KIND=repro-fresh` as R3 and let an attempt end passed.
+4. Run `make release-evidence-run KIND=dataset-profile` as R4 at that holder.
+5. Collect only a passing record, register generated files, write the log entry, and
    commit the evidence alone.
-4. Before that commit, `scripts/evidence_order.py closure` prices the visible tree. The
+6. Before that commit, `scripts/evidence_order.py closure` prices the visible tree. The
    replacement rule is exact: `artifacts/dataset_tests/profile.json` already exists, so growth is the new record's
    bytes minus the old record's bytes plus registration deltas, not the whole record.
-5. Make the second holder. Only then ask `release-evidence status` and the evidence-order
+7. Make the second holder. Only then ask `release-evidence status` and the evidence-order
    walk again.
 
 The writer now emits compact JSON directly. That is representation only: the measured

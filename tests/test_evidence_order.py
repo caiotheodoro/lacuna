@@ -55,6 +55,8 @@ def _has(problems: list[str], text: str) -> bool:
 def test_the_table_the_scripts_and_the_runbook_of_this_tree_say_one_order():
     assert eo.model_problems() == []
     assert eo.linear()[0] == "work" and eo.linear()[-1] == "observation"
+    assert eo.STEPS["profile"]["needs"] == ("holder-1", "clone")
+    assert eo.linear().index("clone") < eo.linear().index("profile")
     assert set(eo.OPTIONAL) <= set(eo.STEPS)
 
 

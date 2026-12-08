@@ -49,6 +49,9 @@ def test_the_design_carries_its_negative_controls_and_no_overclaim():
         assert phrase in text
     external = next(a for a in model["alternatives"] if a["name"] == "external-report-receipt")
     assert external["can_close_the_evidence_order_regression"] is False
+    assert model["controls"]["runner_requires_h1_for_dataset_profile"] is True
+    assert model["controls"]["runner_requires_passed_r3_before_r4"] is True
+    assert model["controls"]["order_model_puts_r4_after_r3"] is True
 
 
 def test_the_writer_representation_is_compact_and_preserves_the_json_value():
@@ -95,6 +98,7 @@ def test_the_renewal_blocker_recomputes_and_preserves_the_negative_outcome():
         "scripts/publish_dataset.py",
         "scripts/pytest_shard.py",
         "scripts/validate_dataset.py",
+        "tests/test_dataset_mutations.py",
     ]
 
 

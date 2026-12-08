@@ -627,7 +627,7 @@ KINDS: dict[str, dict] = {
         "read": _profile,
         "inputs": _profile_moved,
         "required": True,
-        "at_holder": False,
+        "at_holder": True,
         "tree_path": "artifacts/dataset_tests/profile.json",
     },
     # Read when on file, never asked for: a hosted run is of a commit that was sent, and
@@ -642,6 +642,10 @@ KINDS: dict[str, dict] = {
     },
 }
 RUNNABLE = tuple(k for k, v in KINDS.items() if v["tree_path"])
+# Serial dependencies inside the at-holder run order. A kind not named here has no
+# machine-checked predecessor; the runbook remains the operator's full order, with R2's
+# local validation before every long run.
+RUN_AFTER = {"dataset-profile": ("repro-fresh",)}
 
 
 def records_at(repo: Path, ref: str, kind: str) -> dict[str, dict]:
@@ -1038,11 +1042,19 @@ def run_problems(repo: Path, kind: str) -> list[str]:
             f"the working copy has {len(paths)} changes ({', '.join(paths[:5])}): a record names a "
             "commit, and the runs write nothing into the tree"
         )
-    if KINDS[kind]["at_holder"] and not rh.holders_of(repo):
+    holders = rh.holders_of(repo)
+    if KINDS[kind]["at_holder"] and not holders:
         found.append(
             "HEAD is not a holder: the release evidence order runs this kind at H1 so "
             "the records can be committed and carried into H2 (D202). `make release-holder` first"
         )
+    if kind == "dataset-profile" and holders and "repro-fresh" in RUN_AFTER.get(kind, ()):
+        clone = ended_in_note(repo).get("repro-fresh")
+        if not clone or not clone.get("passed"):
+            found.append(
+                "dataset-profile is R4 and repro-fresh is R3: the note of this holder has "
+                "no repro-fresh attempt that ended passed; finish R1-R3 before the timing"
+            )
     return found
 
 
