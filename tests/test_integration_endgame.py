@@ -109,11 +109,12 @@ def test_repair_gates_name_every_wave18_content_fixed_point():
 
 def test_ordinary_broad_validation_is_the_whole_suite_before_prediction():
     by_id = {p["id"]: p for p in ie.PHASES}
-    assert by_id["ordinary-broad-validation"]["commands"] == ("uv run pytest -q",)
-    assert "uv run pytest -q" not in by_id["pre-holder-prediction"]["commands"]
+    assert by_id["ordinary-broad-validation"]["commands"] == (ie.SERIAL_GATE,)
+    assert ie.SERIAL_GATE == "LACUNA_DATASET_TESTS_SHARDS=1 uv run pytest -q"
+    assert ie.SERIAL_GATE not in by_id["pre-holder-prediction"]["commands"]
     gates = ie.package(ROOT, "0" * 40, "hillclimb/w21/test")["machine_gates"]
     assert (
-        "uv run pytest -q exits 0 at C before prediction or holder creation"
+        f"{ie.SERIAL_GATE} exits 0 at C before prediction or holder creation"
         in gates["ordinary_validation"]
     )
     assert "done marker at the same HEAD" in gates["phase_order"]
@@ -177,6 +178,10 @@ def test_write_package_writes_outside_the_tree_and_check_round_trips(tmp_path, m
     assert stored["source"]["commit"] == pkg["source"]["commit"]
     again, problems = ie.read_package(out)
     assert problems == [] and again["schema"] == ie.SCHEMA
+    moved = json.loads((out / "package.json").read_text())
+    moved["phases"][1]["commands"] = ["uv run pytest -q"]
+    (out / "package.json").write_text(json.dumps(moved))
+    assert any("exact one-shard" in x for x in ie.read_package(out)[1])
 
 
 def test_write_refuses_a_path_inside_the_tracked_tree_and_bad_inputs(tmp_path, monkeypatch):
@@ -295,6 +300,7 @@ def test_commands_shell_has_exact_prediction_gates_logging_and_rollback(tmp_path
         "make release-holder\n  cap\n  write_state h1",
         'make post-holder-record RUN="$RUN"\n  cap\n  write_state observation',
         "ordinary-broad-validation) phase_ordinary_broad_validation ;;",
+        "LACUNA_DATASET_TESTS_SHARDS=1 uv run pytest -q",
         'write_done "$1"',
         "rollback-c) phase_rollback c ;;",
         "rollback-h1) phase_rollback h1 ;;",

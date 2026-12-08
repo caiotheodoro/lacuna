@@ -38,6 +38,7 @@ REQUIRE_MISSING_HOLDER = (
 REQUIRE_HOLDER_CURRENT = 'make release-reconcile RECONCILE_ARGS="--require holder-current"'
 BRANCH_RX = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]*[A-Za-z0-9]")
 HEX40 = re.compile(r"[0-9a-f]{40}\Z")
+SERIAL_GATE = "LACUNA_DATASET_TESTS_SHARDS=1 uv run pytest -q"
 HOLDER_PREDICTION = "pre-holder-prediction.json"
 ORDER_PREDICTION = "evidence-order-prediction.json"
 SWEEPS = {"h1": "h1-sweep.json", "h2": "h2-sweep.json"}
@@ -88,7 +89,7 @@ PHASES: tuple[dict, ...] = (
     {
         "id": "ordinary-broad-validation",
         "acts": "At C, run the whole ordinary-head pytest suite before any holder work.",
-        "commands": ("uv run pytest -q",),
+        "commands": (SERIAL_GATE,),
     },
     {
         "id": "pre-holder-prediction",
@@ -618,7 +619,7 @@ def package(root: Path, base: str, branch: str) -> dict:
         "machine_gates": {
             "ordinary_validation": (
                 "the integration plan's static/generated gates pass at C",
-                "uv run pytest -q exits 0 at C before prediction or holder creation",
+                f"{SERIAL_GATE} exits 0 at C before prediction or holder creation",
             ),
             "phase_order": "after repair-gates, each phase requires the prior phase's done marker at the same HEAD; rollback conservatively removes every done marker",
             "pre_holder": (
@@ -780,7 +781,7 @@ phase_repair_gates() {{
 }}
 phase_ordinary_broad_validation() {{
   need_head "$C"; need_clean; cap; need_done repair-gates
-  uv run pytest -q
+  LACUNA_DATASET_TESTS_SHARDS=1 uv run pytest -q
 }}
 phase_pre_holder_prediction() {{
   need_head "$C"; need_clean; cap; need_done ordinary-broad-validation
@@ -1054,6 +1055,11 @@ def read_package(out: Path) -> tuple[dict, list[str]]:
     ids = [p.get("id") for p in pkg.get("phases", [])]
     if ids != [p["id"] for p in PHASES]:
         problems.append("the phase order is not the script's")
+    ordinary = next(
+        (p for p in pkg.get("phases", []) if p.get("id") == "ordinary-broad-validation"), {}
+    )
+    if ordinary.get("commands") != [SERIAL_GATE]:
+        problems.append("the ordinary serial gate is not the exact one-shard command")
     rollback = pkg.get("rollback") or {}
     want_commands = {name: f"sh commands.sh rollback-{name}" for name in ROLLBACK_TARGETS}
     if rollback.get("schema") != ROLLBACK_SCHEMA or rollback.get("commands") != want_commands:
@@ -1064,6 +1070,9 @@ def read_package(out: Path) -> tuple[dict, list[str]]:
     gates = pkg.get("machine_gates") or {}
     if "pre_holder" not in gates or "holders" not in gates:
         problems.append("the exact pre-holder or holder gates are missing")
+    ordinary_gates = " ".join(gates.get("ordinary_validation") or ())
+    if SERIAL_GATE not in ordinary_gates or "before prediction" not in ordinary_gates:
+        problems.append("the ordinary serial gate is not bound before prediction")
     return pkg, problems
 
 
