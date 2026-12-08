@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import check_bibliography as cb  # noqa: E402
+import evidence_growth_policy as egp  # noqa: E402
 
 RECORD = ROOT / "tests" / "fixtures" / "paper" / "bibliography.json"
 
@@ -49,7 +50,7 @@ IN_PART = {
 
 @pytest.fixture(scope="module")
 def record() -> dict:
-    return json.loads(RECORD.read_text())
+    return egp.load_compressed_json(RECORD.read_text(), str(RECORD))
 
 
 @pytest.fixture(scope="module")
