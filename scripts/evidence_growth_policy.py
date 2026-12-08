@@ -237,6 +237,12 @@ POST_WRITE_COMPACTIONS = {
         "commit": "2615c1111dec4c0cea4ea8ff91bd96bf30602bf9",
         "kind": "exact_byte_compression",
     },
+    "tests/fixtures/repro/stopped_marks_7e63ea4.json": {
+        "writer": "scripts/stopped_marks.py",
+        "compaction_decision": "D341",
+        "commit": "27277ea568889aa1a8a0ad69d6c1f1e21732b24d",
+        "kind": "exact_byte_compression",
+    },
 }
 EVIDENCE_PREFIXES = (
     "artifacts/",
