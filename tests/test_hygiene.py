@@ -970,6 +970,22 @@ def test_bytecap_owner_packet_is_neutral_exact_and_guarded(monkeypatch):
     assert scope["floor-report"] == "recomputable; not frozen/sealed"
     assert scope["robustness-json"] == "recomputable; not frozen/sealed"
     assert scope["repro-fixtures-json"].startswith("mixed:")
+    ctl = packet["byte_governance_controls"]
+    assert ctl["schema"] == "lacuna-bytecap-governance-controls/1"
+    assert ctl["adopts_or_applies_nothing"] is True
+    size = {r["path"]: r["bytes"] for r in ts.rows(ts.ROOT)}
+    cands = {c[0]: {r for r in size if ts.match(c, r)} for c in ts.CANDIDATES}
+    got = {
+        tuple(x["candidates"]): (x["shared_files"], x["shared_payload_bytes"])
+        for x in ctl["candidate_overlap_pairs"]
+    }
+    expect = {
+        (a, b): (len(s), sum(size[p] for p in s))
+        for i, a in enumerate(sorted(cands))
+        for b in sorted(cands)[i + 1 :]
+        for s in [sorted(cands[a] & cands[b])]
+    }
+    assert got == expect
     broken = copy.deepcopy(packet)
     broken["families"]["exact_byte_compression"]["unmet_preconditions"] = []
     assert "compression preconditions" in ts.owner_packet_findings(broken)
@@ -1005,6 +1021,14 @@ def test_bytecap_owner_packet_is_neutral_exact_and_guarded(monkeypatch):
     broken = copy.deepcopy(packet)
     broken["pricing"]["exact_byte_compression"]["gross_bytes_before_required_costs"] = 1
     assert "compression classes overlap" in ts.owner_packet_findings(broken)
+    broken = copy.deepcopy(packet)
+    pair = broken["byte_governance_controls"]["candidate_overlap_pairs"][0]
+    pair["shared_payload_bytes"] = 10**12
+    assert "overlap incoherent" in ts.owner_packet_findings(broken)
+    broken = copy.deepcopy(packet)
+    row = broken["integration_guard"]["sufficient_without_cap_move"][0]
+    row["payload_cascade"][-1]["union_payload_bytes_so_far"] += 1
+    assert "cascade incoherent" in ts.owner_packet_findings(broken)
 
 
 def test_tree_cap_guard_prices_undeclared_pending(tmp_path, monkeypatch):

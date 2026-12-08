@@ -714,14 +714,19 @@ def build(
         }
         for n in sorted(set(LIMITS) | set(extra))
     ]
+    pathsets = {c["id"]: set(c["paths"]) for c in parts}
+    sizes = {r["path"]: r["bytes"] for r in rs}
     overlaps = []
-    for i, a in enumerate(parts):
-        for b in parts[i + 1 :]:
-            both = sorted(set(a["paths"]) & set(b["paths"]))
-            if both:
-                overlaps.append(
-                    {"a": a["id"], "b": b["id"], "files": len(both), "rule": "alternatives"}
-                )
+    for a, b in itertools.combinations(sorted(pathsets), 2):
+        shared = sorted(pathsets[a] & pathsets[b])
+        overlaps.append(
+            {
+                "candidates": [a, b],
+                "shared_files": len(shared),
+                "shared_payload_bytes": sum(sizes[p] for p in shared),
+                "rule": "alternatives; no shared byte is priced twice",
+            }
+        )
     return {
         "package": "tree-size-owner-execution",
         "chosen": None,
@@ -831,11 +836,7 @@ def text(plan):
 
 
 def subset_menu(root, plan):
-    """Every owner action making the owed growth fit, priced exactly on union paths.
-
-    Overlapping candidates are alternatives; dominated subsets drop out. Byte arithmetic
-    is exact for the preview assumptions. Nothing is chosen: `chosen` stays null.
-    """
+    """Exact preview subset prices on union paths; overlaps are alternatives; chosen null."""
     rs = rows(root)
     size = {r["path"]: r["bytes"] for r in rs}
     cands = {c["id"]: set(c["paths"]) for c in plan["candidates"]}
@@ -865,6 +866,21 @@ def subset_menu(root, plan):
                 continue
             payload = sum(size[p] for p in union)
             row = {"candidates": list(subset), "files": len(union), "payload_bytes": payload}
+            cascade = []
+            so_far: set[str] = set()
+            for x in subset:
+                marginal = sorted(cands[x] - so_far)
+                so_far |= cands[x]
+                cascade.append(
+                    {
+                        "candidate": x,
+                        "marginal_files": len(marginal),
+                        "marginal_payload_bytes": sum(size[p] for p in marginal),
+                        "union_files_so_far": len(so_far),
+                        "union_payload_bytes_so_far": sum(size[p] for p in so_far),
+                    }
+                )
+            row["payload_cascade"] = cascade
             for key, external, expiry in (
                 ("remove_with_tombstones", False, None),
                 ("external_substitution_with_expiry", True, PREVIEW_EXPIRY),
@@ -889,6 +905,7 @@ def subset_menu(root, plan):
         "sufficient_without_cap_move": sufficient[:5],
         "sufficient_subset_count": len(sufficient),
         "smallest_sufficient_cap_move_bytes": min(moves) if moves else None,
+        "overlap_pairs": plan["candidate_overlaps"],
         "growth_bytes": growth,
         "headroom_bytes": head,
         "overflow_bytes": max(0, growth - head),
@@ -937,6 +954,7 @@ def guard_fields(plan, menu):
         "sufficient_without_cap_move": menu["sufficient_without_cap_move"],
         "sufficient_subset_count": menu["sufficient_subset_count"],
         "smallest_sufficient_cap_move_bytes": menu["smallest_sufficient_cap_move_bytes"],
+        "candidate_overlap_pairs": menu["overlap_pairs"],
         "dependency_order": OPTION_DEPENDENCIES,
         "owner_gate": OWNER_GATE,
     }
@@ -1068,6 +1086,15 @@ def owner_packet(root=ROOT):
             "not mere cache, and pricing neither certifies recompute nor authorizes "
             "removal or external substitution"
         ),
+        "byte_governance_controls": {
+            "schema": "lacuna-bytecap-governance-controls/1",
+            "candidate_overlap_pairs": menu["overlap_pairs"],
+            "overlap_rule": "exact shared files/bytes",
+            "payload_cascade_rule": "marginal/running union files/bytes; no byte priced twice",
+            "owner_review_packet_link": "owner_decision_packets.py marks candidate edits; "
+            "neither script adopts, applies or ranks",
+            "adopts_or_applies_nothing": True,
+        },
         "cross_option_dependency_order": OPTION_DEPENDENCIES["cross_option"],
         "candidate_scope_clarity": {
             "no_candidate_is_frozen_or_sealed": not any(
@@ -1194,6 +1221,33 @@ def owner_packet_findings(packet):
     for row in packet["pricing"]["cap_move_accounting"]:
         x(row["files_removed"] or row["content_bytes_removed"], "cap content removal")
     x(packet["cross_option_dependency_order"][0] != "compression_first", "compression not first")
+    ctl = packet.get("byte_governance_controls", {})
+    x(ctl.get("adopts_or_applies_nothing") is not True, "controls adopt")
+    payloads = {
+        row["id"]: row["payload_bytes"]
+        for row in packet["pricing"]["externalization_and_removal_accounting"]
+    }
+    for pair in ctl.get("candidate_overlap_pairs", []):
+        a, b = pair["candidates"]
+        files, paid = pair["shared_files"], pair["shared_payload_bytes"]
+        x(
+            files < 0
+            or paid < 0
+            or paid > min(payloads.get(a, 0), payloads.get(b, 0))
+            or bool(files) != bool(paid),
+            "overlap incoherent",
+        )
+    for row in guard.get("sufficient_without_cap_move", []):
+        cascade = row.get("payload_cascade", [])
+        x(
+            [c["candidate"] for c in cascade] != row["candidates"]
+            or sum(c["marginal_payload_bytes"] for c in cascade) != row["payload_bytes"]
+            or bool(cascade)
+            and cascade[-1]["union_payload_bytes_so_far"] != row["payload_bytes"]
+            or bool(cascade)
+            and cascade[-1]["union_files_so_far"] != row["files"],
+            "cascade incoherent",
+        )
     return sorted(bad)
 
 
