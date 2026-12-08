@@ -503,7 +503,7 @@ evidence-completeness: ## What the records of runs at HEAD are complete for, cla
 evidence-completeness-doc: ## Rewrite the generated block of docs/EVIDENCE-COMPLETENESS.md, which is the output of `make evidence-completeness` at the tip of the first walk of D202's order (D216). Runs nothing. `make test` fails if the block is not the script's.
 	uv run python scripts/evidence_completeness.py --doc
 
-tree-cap-integration-check: ## Machine gate (D308/D336): exact owed/pending bytes; exit 0 fits, 3 exceeds the unchanged cap without an owner path, 4 is undeclared pending growth. The owner packet names alternatives; integration never applies one. PENDING=<path> prices untracked growth. Reads git; no network. Not part of validate.
+tree-cap-integration-check: ## Machine gate (D308/D336): exact owed/pending bytes; exit 0 fits, 3 exceeds the unchanged cap without an owner path, 4 is undeclared pending growth. The owner packet names alternatives; integration never applies one. PENDING=<path> prices untracked growth. Reads git; no network. Part of validate.
 	uv run python scripts/tree_size_owner_execution.py --integration-check $(if $(PENDING),--pending $(PENDING)) $(TREE_CAP_ARGS)
 
 tree-cap-movement-audit: ## Every cap move, tombstone or external reference in BASE..HEAD, each owner-authorized by a decision entry or not (D308); exit 2 names unauthorized movement. Nothing is authorized, moved, removed or substituted here. Reads git; no network. Not part of validate.
@@ -658,10 +658,12 @@ generated-fixedpoint: ## Rewrite generated inputs before their readers.
 
 validate: ## Exit condition.
 	$(MAKE) lint
+	$(MAKE) tree-cap-integration-check
 	$(MAKE) test
 	$(MAKE) privacy-gate
 
-validate-shares: ## `make validate` with its test step already run elsewhere in shares (`make test-share`, once per share, on any machines): lint, the check that the shares are the whole of `make test` and green, privacy-gate. What CI's last job runs (D170).
+validate-shares: ## `make validate` with its test step already run elsewhere in shares (`make test-share`, once per share, on any machines): lint, the byte-cap gate, the check that the shares are the whole of `make test` and green, privacy-gate. What CI's last job runs (D170).
 	$(MAKE) lint
+	$(MAKE) tree-cap-integration-check
 	$(MAKE) test-shares-check
 	$(MAKE) privacy-gate

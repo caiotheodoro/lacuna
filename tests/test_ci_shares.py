@@ -761,7 +761,12 @@ def test_validate_in_shares_is_validate_but_for_the_test_step():
         return [line.strip() for line in body.splitlines()]
 
     whole = recipe("validate")
-    assert whole == ["$(MAKE) lint", "$(MAKE) test", "$(MAKE) privacy-gate"]
+    assert whole == [
+        "$(MAKE) lint",
+        "$(MAKE) tree-cap-integration-check",
+        "$(MAKE) test",
+        "$(MAKE) privacy-gate",
+    ]
     assert recipe("validate-shares") == [
         "$(MAKE) test-shares-check" if line == "$(MAKE) test" else line for line in whole
     ]
