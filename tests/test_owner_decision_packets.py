@@ -529,3 +529,137 @@ def test_the_writer_refuses_a_compact_page_above_the_byte_cap(monkeypatch, on_fi
     monkeypatch.setattr(odp, "page", lambda record: "x" * 2)
     monkeypatch.setattr(odp, "COMPACT_PAGE_BYTE_CAP", 1)
     assert odp.main(["--check"]) == 1
+
+
+# ----------------------------------------------------------------- the consequence cascade
+
+
+def test_the_reverse_index_and_the_depths_are_machine_exact(on_file):
+    by_id = {p["id"]: p for p in on_file["packets"]}
+    for p in on_file["packets"]:
+        expect = sorted(q["id"] for q in on_file["packets"] if p["id"] in q["waits_for"])
+        assert p["waited_on_by"] == expect, p["id"]
+        if not p["waits_for"]:
+            assert p["dependency_depth"] == 0, p["id"]
+        else:
+            assert p["dependency_depth"] == 1 + max(
+                by_id[w]["dependency_depth"] for w in p["waits_for"]
+            ), p["id"]
+        for w in p["waits_for"]:
+            assert p["id"] in by_id[w]["waited_on_by"]
+    order = on_file["order_of_reading"]
+    for pid in order:
+        for w in by_id[pid]["waits_for"]:
+            assert order.index(w) < order.index(pid)
+
+
+def test_the_edit_bytes_and_the_byte_cap_marks_are_machine_exact(on_file):
+    import tree_size_owner_execution as tse
+
+    for p in on_file["packets"]:
+        for o in p["options"]:
+            expect = {rel: (ROOT / rel).stat().st_size for rel in o["edits"]}
+            assert o["edit_bytes"] == expect, (p["id"], o["name"])
+            assert o["edit_bytes_total"] == sum(expect.values())
+            caps = {
+                rel: [c[0] for c in tse.CANDIDATES if tse.match(c, rel)]
+                for rel in o["edits"]
+                if any(tse.match(c, rel) for c in tse.CANDIDATES)
+            }
+            assert o["byte_cap_candidate_edits"] == caps, (p["id"], o["name"])
+            for rel in caps:
+                assert set(caps[rel]) <= {c[0] for c in tse.CANDIDATES}
+    hits = [
+        (p["id"], o["name"], o["byte_cap_candidate_edits"])
+        for p in on_file["packets"]
+        for o in p["options"]
+        if o["byte_cap_candidate_edits"]
+    ]
+    assert hits, "no edited file in a byte-cap candidate family: the link would be untested"
+
+
+def test_the_edit_overlap_index_is_symmetric_and_exact(on_file):
+    seen = {}
+    for p in on_file["packets"]:
+        for o in p["options"]:
+            seen[f"{p['id']}/{o['name']}"] = set(o["edits"])
+    pairs = 0
+    for p in on_file["packets"]:
+        for o in p["options"]:
+            mine = f"{p['id']}/{o['name']}"
+            expect = sorted(
+                other for other, edits in seen.items() if other != mine and edits & set(o["edits"])
+            )
+            assert o["shares_edits_with"] == expect, mine
+            for ref in o["shares_edits_with"]:
+                pid, oname = ref.split("/", 1)
+                other = next(x for x in on_file["packets"] if x["id"] == pid)
+                assert (
+                    mine
+                    in next(x for x in other["options"] if x["name"] == oname)["shares_edits_with"]
+                ), "the overlap index is not symmetric"
+                pairs += 1
+    assert pairs == 2 * on_file["governance"]["cascade"]["edit_overlap_option_pairs"]
+
+
+def test_the_cascade_governance_block_is_machine_exact_and_adopts_nothing(on_file):
+    cas = on_file["governance"]["cascade"]
+    assert cas["schema"] == "lacuna-owner-cascade/1"
+    assert cas["adopts_or_ranks_nothing"] is True
+    assert cas["acyclic_waiting_order"] is True
+    packets = on_file["packets"]
+    assert cas["max_dependency_depth"] == max(p["dependency_depth"] for p in packets)
+    assert cas["packets_waiting"] == sum(bool(p["waits_for"]) for p in packets)
+    assert cas["packets_waited_on"] == sum(bool(p["waited_on_by"]) for p in packets)
+    assert cas["options_editing_byte_cap_candidates"] == sum(
+        bool(o["byte_cap_candidate_edits"]) for p in packets for o in p["options"]
+    )
+    assert set(cas["machine_derived_fields"]) == {
+        "waited_on_by",
+        "dependency_depth",
+        "edit_bytes",
+        "byte_cap_candidate_edits",
+        "shares_edits_with",
+    }
+
+
+def test_on_a_toy_the_cascade_follows_the_edits(toy):
+    a = _toy_packet()
+    b = _toy_packet(
+        id="D1.2",
+        clause="whether it should not.",
+        waits_for=["D1.1"],
+        options=[
+            odp._leave("It prints one.", "Nothing."),
+            odp._opt("three", "It prints three.", edits=("scripts/a.py",), remake=("again",)),
+        ],
+    )
+    rec = odp.build(toy, [a, b])
+    by_id = {p["id"]: p for p in rec["packets"]}
+    assert by_id["D1.1"]["waited_on_by"] == ["D1.2"]
+    assert by_id["D1.2"]["waited_on_by"] == []
+    assert (by_id["D1.1"]["dependency_depth"], by_id["D1.2"]["dependency_depth"]) == (0, 1)
+    first = by_id["D1.1"]["options"][1]
+    assert first["edit_bytes"] == {"scripts/a.py": len(b"print('one')\n")}
+    assert first["edit_bytes_total"] == len(b"print('one')\n")
+    assert first["shares_edits_with"] == ["D1.2/three"]
+    second = by_id["D1.2"]["options"][1]
+    assert second["shares_edits_with"] == ["D1.1/two"]
+    assert first["byte_cap_candidate_edits"] == {}
+    cas = rec["governance"]["cascade"]
+    assert cas["edit_overlap_option_pairs"] == 1 and cas["max_dependency_depth"] == 1
+    assert cas["packets_waiting"] == 1 and cas["packets_waited_on"] == 1
+
+
+def test_the_packet_text_carries_the_cascade_lines(on_file):
+    p = next(p for p in on_file["packets"] if p["waited_on_by"])
+    text = odp.operator_packet_text(p)
+    assert f"- Waited on by: {', '.join(p['waited_on_by'])}." in text
+    assert f"- Dependency depth in the waiting order: {p['dependency_depth']}." in text
+    o = next(o for o in p["options"] if o["edits"])
+    assert f"total {o['edit_bytes_total']} bytes." in text
+    shared = next(
+        (x for x in on_file["packets"] for x in x["options"] if x["shares_edits_with"]),
+        None,
+    )
+    assert shared is not None, "no overlap in the real ballot: a cascade line is untested"

@@ -982,3 +982,97 @@ def test_cap_movement_audit_detects_ownerless_and_authorized_moves(tmp_path):
     authorized = ts.audit_movement(tmp_path, base)
     assert authorized["verdict"] == "owner_authorized"
     assert authorized["movements"][0]["authorizing_decision"] == 9
+
+
+def test_tree_cap_overlap_pairs_and_payload_cascades_are_machine_exact():
+    """The byte-governance controls: exact shared bytes between candidate families and
+    exact marginal/running prefix sums inside every priced subset exposed to the owner.
+    Nothing is chosen or applied by pricing."""
+    import itertools
+
+    import tree_size_owner_execution as ts
+
+    plan = ts.build()
+    menu = ts.subset_menu(ts.ROOT, plan)
+    size = {r["path"]: r["bytes"] for r in ts.rows(ts.ROOT)}
+    cands = {c["id"]: set(c["paths"]) for c in plan["candidates"]}
+    expect = {}
+    for a, b in itertools.combinations(sorted(cands), 2):
+        shared = sorted(cands[a] & cands[b])
+        expect[(a, b)] = (len(shared), sum(size[p] for p in shared))
+    got = {
+        tuple(x["candidates"]): (x["shared_files"], x["shared_payload_bytes"])
+        for x in menu["overlap_pairs"]
+    }
+    assert got == expect
+    key = ("episodes-all", "episodes-jsonl")
+    assert got[key][0] > 0 and got[key][1] > 0, "the one overlap named in prose is exact now"
+    small = sum(size[p] for p in cands["episodes-jsonl"])
+    assert got[key][1] == small, "episodes-jsonl is inside episodes-all: all its bytes shared"
+    for row in menu["sufficient_without_cap_move"]:
+        cascade = row["payload_cascade"]
+        assert [c["candidate"] for c in cascade] == row["candidates"]
+        so_far = set()
+        for step in cascade:
+            marginal = sorted(cands[step["candidate"]] - so_far)
+            so_far |= cands[step["candidate"]]
+            assert step["marginal_files"] == len(marginal)
+            assert step["marginal_payload_bytes"] == sum(size[p] for p in marginal)
+            assert step["union_files_so_far"] == len(so_far)
+            assert step["union_payload_bytes_so_far"] == sum(size[p] for p in so_far)
+        assert sum(c["marginal_payload_bytes"] for c in cascade) == row["payload_bytes"]
+        assert cascade[-1]["union_payload_bytes_so_far"] == row["payload_bytes"]
+        assert cascade[-1]["union_files_so_far"] == row["files"]
+        overlaps = [
+            x
+            for x in row["candidates"]
+            if cands[x] & set().union(*(cands[y] for y in row["candidates"] if y != x))
+        ]
+        for x in overlaps:
+            step = next(c for c in cascade if c["candidate"] == x)
+            assert step["marginal_payload_bytes"] < sum(size[p] for p in cands[x]), (
+                "a shared byte is never priced twice"
+            )
+
+
+def test_bytecap_governance_controls_are_neutral_and_their_invariants_bite(monkeypatch):
+    import copy
+
+    import tree_size_owner_execution as ts
+
+    scan = {
+        "schema": "lacuna-exact-byte-compression-scan/1",
+        "rows_are_disjoint": True,
+        "rows": [],
+        "net_bytes_freed_before_registration": 0,
+    }
+    monkeypatch.setattr(ts, "compression_scan", lambda root=ts.ROOT: scan)
+    packet = ts.owner_packet()
+    assert ts.owner_packet_findings(packet) == []
+    ctl = packet["byte_governance_controls"]
+    assert ctl["schema"] == "lacuna-bytecap-governance-controls/1"
+    assert ctl["adopts_or_applies_nothing"] is True
+    assert ctl["candidate_overlap_pairs"], "the exact overlap rows are exposed to the owner"
+    assert "never priced" in ctl["payload_cascade_rule"]
+    assert "owner_decision_packets" in ctl["owner_review_packet_link"]
+    guard = packet["integration_guard"]
+    assert guard["candidate_overlap_pairs"] == ctl["candidate_overlap_pairs"]
+    broken = copy.deepcopy(packet)
+    pair = broken["byte_governance_controls"]["candidate_overlap_pairs"]
+    shared = next(x for x in pair if x["shared_files"])
+    shared["shared_payload_bytes"] = 10**12
+    assert "overlap bytes incoherent" in ts.owner_packet_findings(broken)
+    broken = copy.deepcopy(packet)
+    row = broken["integration_guard"]["sufficient_without_cap_move"][0]
+    row["payload_cascade"][-1]["union_payload_bytes_so_far"] += 1
+    assert "cascade prefix sum" in ts.owner_packet_findings(broken)
+    broken = copy.deepcopy(packet)
+    row = broken["integration_guard"]["sufficient_without_cap_move"][0]
+    row["payload_cascade"][0]["marginal_payload_bytes"] += 1
+    assert "cascade marginal sum" in ts.owner_packet_findings(broken)
+    broken = copy.deepcopy(packet)
+    row = broken["integration_guard"]["sufficient_without_cap_move"][0]
+    row["payload_cascade"] = list(reversed(row["payload_cascade"]))
+    findings = ts.owner_packet_findings(broken)
+    if len(row["candidates"]) > 1:
+        assert "cascade order" in findings

@@ -28,6 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import evidence_growth_policy as egp  # noqa: E402
+import tree_size_owner_execution as tse  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 LOG = "docs/DECISIONS.md"
@@ -195,12 +196,49 @@ def rollback_of(option: dict) -> dict:
     return out
 
 
+def cascade_for(packets: list[dict]) -> dict:
+    """The consequence cascade of the whole ballot, machine-derived; it chooses nothing."""
+    overlap_pairs = set()
+    for p in packets:
+        for o in p["options"]:
+            for ref in o["shares_edits_with"]:
+                overlap_pairs.add(frozenset((f"{p['id']}/{o['name']}", ref)))
+    return {
+        "schema": "lacuna-owner-cascade/1",
+        "machine_derived_fields": {
+            "waited_on_by": "the reverse of waits_for; a packet in it changes meaning "
+            "when this one is resolved",
+            "dependency_depth": "longest chain of waits_for ending at the packet; "
+            "zero waits for nothing",
+            "edit_bytes": "exact current bytes of each edited file; byte-for-byte, not an estimate",
+            "byte_cap_candidate_edits": "the byte-cap owner candidate families of "
+            "scripts/tree_size_owner_execution.py an edited file is in; pricing there, "
+            "no path adopted",
+            "shares_edits_with": "other options of any packet editing one of the same "
+            "files; adopting either rewrites what the other's bytes, holders and "
+            "rollback text describe",
+        },
+        "max_dependency_depth": max((p["dependency_depth"] for p in packets), default=0),
+        "packets_waiting": sum(bool(p["waits_for"]) for p in packets),
+        "packets_waited_on": sum(bool(p["waited_on_by"]) for p in packets),
+        "edit_overlap_option_pairs": len(overlap_pairs),
+        "options_editing_byte_cap_candidates": sum(
+            bool(o["byte_cap_candidate_edits"]) for p in packets for o in p["options"]
+        ),
+        "acyclic_waiting_order": True,
+        "acyclic_meaning": "order_of_reading is a linear order with every waiter after "
+        "what it waits for; a ring stops the script before this record is written",
+        "adopts_or_ranks_nothing": True,
+    }
+
+
 def governance_for(packets: list[dict]) -> dict:
     unread, not_recorded = [], []
     for n in sorted({p["decision"] for p in packets}):
         statuses = {p["owner_review"]["status"] for p in packets if p["decision"] == n}
         (unread if statuses == {"explicitly_owner_unread"} else not_recorded).append(f"D{n}")
     return {
+        "cascade": cascade_for(packets),
         "owner_review": {
             "schema": "lacuna-owner-review-status/1",
             "status": "all_packet_entries_explicitly_owner_unread" if not not_recorded else "mixed",
@@ -1934,6 +1972,40 @@ def build(root: Path = ROOT, packets: list[dict] | None = None, tree: Tree | Non
                 "options": options,
             }
         )
+    # The consequence cascade, machine-derived after every packet is read: the reverse
+    # of `waits_for`, the depth of each packet in that waiting order, the exact bytes an
+    # option's edited files have now, the byte-cap owner family an edited file is in, and
+    # the other options of any packet editing one of the same files. None of it is typed
+    # prose, and none of it adopts or ranks an option.
+    order = order_of_reading(packets)  # raises on a ring before the depth walk below
+    waits_of = {p["id"]: p["waits_for"] for p in out_packets}
+    depth: dict[str, int] = {}
+    for pid in order:
+        depth[pid] = 0 if not waits_of[pid] else 1 + max(depth[w] for w in waits_of[pid])
+    edited_by: dict[str, list[tuple[str, str]]] = {}
+    for p in out_packets:
+        for o in p["options"]:
+            for rel in o["edits"]:
+                edited_by.setdefault(rel, []).append((p["id"], o["name"]))
+    for p in out_packets:
+        p["waited_on_by"] = sorted(q["id"] for q in out_packets if p["id"] in q["waits_for"])
+        p["dependency_depth"] = depth[p["id"]]
+        for o in p["options"]:
+            o["edit_bytes"] = {rel: (root / rel).stat().st_size for rel in o["edits"]}
+            o["edit_bytes_total"] = sum(o["edit_bytes"].values())
+            o["byte_cap_candidate_edits"] = {
+                rel: [c[0] for c in tse.CANDIDATES if tse.match(c, rel)]
+                for rel in o["edits"]
+                if any(tse.match(c, rel) for c in tse.CANDIDATES)
+            }
+            o["shares_edits_with"] = sorted(
+                {
+                    f"{pid}/{oname}"
+                    for rel in o["edits"]
+                    for pid, oname in edited_by.get(rel, [])
+                    if (pid, oname) != (p["id"], o["name"])
+                }
+            )
     by_decision: dict[int, int] = {}
     for p in packets:
         by_decision[p["decision"]] = by_decision.get(p["decision"], 0) + 1
@@ -1953,7 +2025,8 @@ def build(root: Path = ROOT, packets: list[dict] | None = None, tree: Tree | Non
             "typed": "the words of each option, by an AI assistant from the entries and "
             "pages named as evidence; no figure",
             "read": "clause (held to the entry), state, package, edits_a_frozen_file, "
-            "holders, frozen_holders, further_holders, readers",
+            "holders, frozen_holders, further_holders, readers, waited_on_by, "
+            "dependency_depth, edit_bytes, byte_cap_candidate_edits, shares_edits_with",
         },
         "scan": {
             "holder": "a file git sees in the working copy (tracked, or untracked and not "
@@ -1979,7 +2052,7 @@ def build(root: Path = ROOT, packets: list[dict] | None = None, tree: Tree | Non
             ),
             "after_ledger_owner_line_entries_without_packets": [f"D{k}" for k in unpacked_later],
         },
-        "order_of_reading": order_of_reading(packets),
+        "order_of_reading": order,
         "governance": governance_for(out_packets),
         "packets": out_packets,
     }
@@ -2008,6 +2081,9 @@ def _packet_lines(p: dict, level: str = "###") -> list[str]:
         out.append(f"- The same question as: {', '.join(p['same_as'])}.")
     if p["waits_for"]:
         out.append(f"- Waits for: {', '.join(p['waits_for'])}.")
+    if p["waited_on_by"]:
+        out.append(f"- Waited on by: {', '.join(p['waited_on_by'])}.")
+    out.append(f"- Dependency depth in the waiting order: {p['dependency_depth']}.")
     out.append(f"- Evidence: {_names(p['evidence'])}.")
     pk = p["package"]
     if pk:
@@ -2031,6 +2107,24 @@ def _packet_lines(p: dict, level: str = "###") -> list[str]:
             out.append("")
             continue
         out.append(f"- Edits: {_names(o['edits'])}.")
+        if o["edits"]:
+            sized = ", ".join(f"`{rel}` ({o['edit_bytes'][rel]} bytes)" for rel in o["edits"])
+            out.append(f"- Exact bytes now: {sized}; total {o['edit_bytes_total']} bytes.")
+        if o["byte_cap_candidate_edits"]:
+            fams = ", ".join(
+                f"`{rel}` in {', '.join(o['byte_cap_candidate_edits'][rel])}"
+                for rel in o["byte_cap_candidate_edits"]
+            )
+            out.append(
+                f"- Byte-cap owner candidate families among the edits: {fams} "
+                "(priced in `scripts/tree_size_owner_execution.py`; no path adopted)."
+            )
+        if o["shares_edits_with"]:
+            out.append(
+                f"- Shares edited files with: {', '.join(o['shares_edits_with'])}; "
+                "adopting either rewrites what the other's bytes, holders and rollback "
+                "text describe."
+            )
         if o["edits_a_frozen_file"]:
             out.append(f"- **Frozen files among the edits: {_names(o['edits_a_frozen_file'])}.**")
         for rel in o["edits"]:

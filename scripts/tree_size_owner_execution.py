@@ -762,6 +762,24 @@ def subset_menu(root, plan):
                 continue
             payload = sum(size[p] for p in union)
             row = {"candidates": list(subset), "files": len(union), "payload_bytes": payload}
+            # The exact byte consequence cascade of the subset in the order its candidates
+            # are named: what each candidate adds beyond the ones before it (overlap is
+            # never priced twice) and the running union. Prefix sums are exact.
+            cascade = []
+            so_far: set[str] = set()
+            for x in subset:
+                marginal = sorted(cands[x] - so_far)
+                so_far |= cands[x]
+                cascade.append(
+                    {
+                        "candidate": x,
+                        "marginal_files": len(marginal),
+                        "marginal_payload_bytes": sum(size[p] for p in marginal),
+                        "union_files_so_far": len(so_far),
+                        "union_payload_bytes_so_far": sum(size[p] for p in so_far),
+                    }
+                )
+            row["payload_cascade"] = cascade
             for key, external, expiry in (
                 ("remove_with_tombstones", False, None),
                 ("external_substitution_with_expiry", True, PREVIEW_EXPIRY),
@@ -781,11 +799,26 @@ def subset_menu(root, plan):
         for x in plan["limit_options"]
         if not x["refused_if_below_tree"] and x["headroom_after_growth_bytes"] >= 0
     ]
+    overlap_pairs = []
+    for a, b in itertools.combinations(sorted(cands), 2):
+        shared = sorted(cands[a] & cands[b])
+        overlap_pairs.append(
+            {
+                "candidates": [a, b],
+                "shared_files": len(shared),
+                "shared_payload_bytes": sum(size[p] for p in shared),
+            }
+        )
     return {
         "subsets_priced": len(out),
         "sufficient_without_cap_move": sufficient[:5],
         "sufficient_subset_count": len(sufficient),
         "smallest_sufficient_cap_move_bytes": min(moves) if moves else None,
+        "overlap_pairs": overlap_pairs,
+        "overlap_pairs_meaning": (
+            "exact shared files and payload bytes between candidate families; overlapping "
+            "candidates are alternatives, and a subset never prices a shared byte twice"
+        ),
         "growth_bytes": growth,
         "headroom_bytes": head,
         "overflow_bytes": max(0, growth - head),
@@ -834,6 +867,8 @@ def guard_fields(plan, menu):
         "sufficient_without_cap_move": menu["sufficient_without_cap_move"],
         "sufficient_subset_count": menu["sufficient_subset_count"],
         "smallest_sufficient_cap_move_bytes": menu["smallest_sufficient_cap_move_bytes"],
+        "candidate_overlap_pairs": menu["overlap_pairs"],
+        "candidate_overlap_pairs_meaning": menu["overlap_pairs_meaning"],
         "dependency_order": OPTION_DEPENDENCIES,
         "owner_gate": OWNER_GATE,
     }
@@ -965,6 +1000,23 @@ def owner_packet(root=ROOT):
             "not mere cache, and pricing neither certifies recompute nor authorizes "
             "removal or external substitution"
         ),
+        "byte_governance_controls": {
+            "schema": "lacuna-bytecap-governance-controls/1",
+            "candidate_overlap_pairs": menu["overlap_pairs"],
+            "overlap_rule": menu["overlap_pairs_meaning"],
+            "payload_cascade_rule": (
+                "every priced subset carries payload_cascade: marginal files and payload "
+                "bytes of each candidate in naming order beyond the candidates before it, "
+                "with exact running union prefix sums; overlapping bytes are never priced "
+                "twice and the last prefix sum is the subset's payload_bytes"
+            ),
+            "owner_review_packet_link": (
+                "scripts/owner_decision_packets.py machine-marks every edited file that "
+                "falls in a candidate family here (byte_cap_candidate_edits) and the exact "
+                "bytes it has now; neither script adopts, applies or ranks a path"
+            ),
+            "adopts_or_applies_nothing": True,
+        },
         "cross_option_dependency_order": OPTION_DEPENDENCIES["cross_option"],
         "candidate_scope_clarity": {
             "no_candidate_is_frozen_or_sealed": not any(
@@ -1065,6 +1117,42 @@ def owner_packet_findings(packet):
     for row in packet["pricing"]["cap_move_accounting"]:
         x(row["files_removed"] or row["content_bytes_removed"], "cap content removal")
     x(packet["cross_option_dependency_order"][0] != "compression_first", "compression not first")
+    ctl = packet.get("byte_governance_controls", {})
+    x(ctl.get("adopts_or_applies_nothing") is not True, "controls adopt")
+    payloads = {
+        row["id"]: row["payload_bytes"]
+        for row in packet["pricing"]["externalization_and_removal_accounting"]
+    }
+    for pair in ctl.get("candidate_overlap_pairs", []):
+        a, b = pair["candidates"]
+        x(
+            pair["shared_payload_bytes"] < 0
+            or pair["shared_files"] < 0
+            or pair["shared_payload_bytes"] > min(payloads.get(a, 0), payloads.get(b, 0)),
+            "overlap bytes incoherent",
+        )
+        x(
+            (pair["shared_files"] == 0) != (pair["shared_payload_bytes"] == 0),
+            "overlap files/bytes disagree",
+        )
+    for row in guard.get("sufficient_without_cap_move", []):
+        cascade = row.get("payload_cascade", [])
+        x(
+            [c["candidate"] for c in cascade] != row["candidates"],
+            "cascade order",
+        )
+        x(
+            sum(c["marginal_payload_bytes"] for c in cascade) != row["payload_bytes"],
+            "cascade marginal sum",
+        )
+        x(
+            bool(cascade) and cascade[-1]["union_payload_bytes_so_far"] != row["payload_bytes"],
+            "cascade prefix sum",
+        )
+        x(
+            bool(cascade) and cascade[-1]["union_files_so_far"] != row["files"],
+            "cascade file count",
+        )
     return sorted(bad)
 
 
