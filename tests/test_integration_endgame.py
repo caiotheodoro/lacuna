@@ -182,7 +182,7 @@ def test_write_package_writes_outside_the_tree_and_check_round_trips(tmp_path, m
 def test_write_refuses_a_path_inside_the_tracked_tree_and_bad_inputs(tmp_path, monkeypatch):
     monkeypatch.setattr(ie, "clean", lambda root: True)
     with pytest.raises(SystemExit, match="outside the tracked working copy"):
-        ie.write_package(ROOT, ROOT / "not-allowed", "0" * 40, "valid/branch")
+        ie.write_package(ROOT, ROOT / "not allowed", "0" * 40, "valid/branch")
     with pytest.raises(SystemExit, match="full 40-character"):
         ie.write_package(ROOT, tmp_path / "x", "abc", "valid/branch")
     with pytest.raises(SystemExit, match="unsafe branch"):

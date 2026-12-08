@@ -1014,15 +1014,15 @@ def write_package(root: Path, out: Path, base: str, branch: str) -> dict:
         raise SystemExit(f"integration-endgame: {cap_text(root)}")
     pkg = package(root, base, branch)
     out = out.resolve()
-    if any(x.isspace() for x in str(out)):
-        raise SystemExit(
-            "integration-endgame: OUT must not contain whitespace: make-variable gates use it exactly"
-        )
     root_resolved = root.resolve()
     git_dir = root_resolved / ".git"
     if inside(out, root_resolved) and not (git_dir.is_dir() and inside(out, git_dir.resolve())):
         raise SystemExit(
             "integration-endgame: OUT must be outside the tracked working copy or inside .git"
+        )
+    if any(x.isspace() for x in str(out)):
+        raise SystemExit(
+            "integration-endgame: OUT must not contain whitespace: make-variable gates use it exactly"
         )
     if out.exists() and any(out.iterdir()):
         raise SystemExit("integration-endgame: OUT exists and is not empty")
