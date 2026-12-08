@@ -54,6 +54,8 @@ import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
 
+import evidence_growth_policy as egp
+
 ROOT = Path(__file__).resolve().parents[1]
 BIB = ROOT / "paper" / "refs.bib"
 TEX = ROOT / "paper" / "lacuna-v1.tex"
@@ -461,14 +463,19 @@ def build(timeout: float, pause: float = 1.0) -> dict:
     }
 
 
+def write_record(path: Path, doc: dict) -> None:
+    raw = (json.dumps(doc, indent=1, sort_keys=True, ensure_ascii=False) + "\n").encode()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(egp.dumps_compressed_exact(raw, egp.JSON_BYTES_SCHEMA, str(path)))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--timeout", type=float, default=30.0)
     args = ap.parse_args()
     doc = build(args.timeout)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(doc, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
+    write_record(args.out, doc)
     for key, r in doc["entries"].items():
         mark = "cited" if r["cited"] else "     "
         print(f"{mark} {r['status']:<14} {key} {' '.join(r['differences'])}")

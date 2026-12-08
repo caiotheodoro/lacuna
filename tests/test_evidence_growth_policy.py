@@ -625,6 +625,8 @@ def test_the_tree_audit_accounts_for_every_byte_and_makes_no_choice():
     assert compressed[OWNER_RECORD]["payload_bytes"] > compressed[OWNER_RECORD]["stored_bytes"]
     optional = compressed["tests/fixtures/repro/optional_targetgate_2781158.json"]
     assert optional["bytes_not_spent"] == optional["payload_bytes"] - optional["stored_bytes"]
+    biblio = compressed["tests/fixtures/paper/bibliography.json"]
+    assert biblio["round_trip"] is True and biblio["bytes_not_spent"] > 0
     provenance = {x["path"]: x for x in report["representation_provenance"]}
     optional_chain = provenance["tests/fixtures/repro/optional_targetgate_2781158.json"]
     assert optional_chain["json_value_relation"] == "same_bytes_exactly"
@@ -632,6 +634,13 @@ def test_the_tree_audit_accounts_for_every_byte_and_makes_no_choice():
     drift_chain = provenance["tests/fixtures/release/drift_5ab91b2_at_7e63ea4.json"]
     assert drift_chain["json_value_relation"] == "same_bytes_exactly"
     assert drift_chain["compaction_decision"] == "D341"
+    biblio_chain = provenance["tests/fixtures/paper/bibliography.json"]
+    assert biblio_chain["byte_provenance"] == (
+        "exact_byte_compression_after_write_not_writer_bytes"
+    )
+    assert biblio_chain["writer_preimage_sha256"] == biblio["payload_sha256"]
+    assert biblio_chain["compaction_decision"] == "D342"
+    assert "tests/fixtures/paper/" in egp.EVIDENCE_PREFIXES
     assert all(row.get("round_trip") is True for row in compressed.values())
     assert all(row["nested_compressed_envelopes"] == 0 for row in compressed.values())
     for rel in (
