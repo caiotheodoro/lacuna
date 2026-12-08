@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 443.5" role="img">
+<title>Coverage by condition against the registered bar; the README's Status table has the same numbers</title>
+<g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="20">
+<text x="0" y="26" fill="#9a9a90" text-anchor="start">loss simulated on complete logs</text>
+<text x="0" y="301" fill="#9a9a90" text-anchor="start">loss from a real pipeline, one rig</text>
+<path stroke="#9a9a90" stroke-width="1" opacity="0.45" d="M282 40V377.5M656 40V377.5"/>
+<path stroke="#9a9a90" stroke-width="2" d="M618.6 40V377.5"/>
+<circle cx="615.98" cy="55" r="4.6" fill="#0d1117" stroke="#fffff5" stroke-width="2.2"/>
+<circle cx="431.97" cy="84" r="4.6" fill="#0d1117" stroke="#fffff5" stroke-width="2.2"/>
+<circle cx="565.87" cy="113" r="4.6" fill="#0d1117" stroke="#fffff5" stroke-width="2.2"/>
+<circle cx="457.41" cy="142" r="4.6" fill="#0d1117" stroke="#fffff5" stroke-width="2.2"/>
+<circle cx="523.98" cy="171" r="4.6" fill="#0d1117" stroke="#fffff5" stroke-width="2.2"/>
+<circle cx="351.94" cy="200" r="4.6" fill="#0d1117" stroke="#fffff5" stroke-width="2.2"/>
+<circle cx="491.07" cy="229" r="4.6" fill="#0d1117" stroke="#fffff5" stroke-width="2.2"/>
+<circle cx="559.51" cy="258" r="4.6" fill="#0d1117" stroke="#fffff5" stroke-width="2.2"/>
+<path stroke="#fffff5" stroke-width="2" fill="none" d="M635.06 322V338M635.06 330H650.39M650.39 322V338"/>
+<circle cx="645.2" cy="330" r="5.5" fill="#fffff5"/>
+<path stroke="#fffff5" stroke-width="2" fill="none" d="M602.52 351V367M602.52 359H628.32M628.32 351V367"/>
+<circle cx="617.35" cy="359" r="4.6" fill="#0d1117" stroke="#fffff5" stroke-width="2.2"/>
+<text x="0" y="62" fill="#fffff5" text-anchor="start">back-office</text>
+<text x="780" y="62" fill="#fffff5" text-anchor="end">0.893</text>
+<text x="0" y="91" fill="#fffff5" text-anchor="start">second environment</text>
+<text x="780" y="91" fill="#fffff5" text-anchor="end">0.401</text>
+<text x="0" y="120" fill="#fffff5" text-anchor="start">batch-tool bypass</text>
+<text x="780" y="120" fill="#fffff5" text-anchor="end">0.759</text>
+<text x="0" y="149" fill="#fffff5" text-anchor="start">script lines lost together</text>
+<text x="780" y="149" fill="#fffff5" text-anchor="end">0.469</text>
+<text x="0" y="178" fill="#fffff5" text-anchor="start">a tenth more loss by action</text>
+<text x="780" y="178" fill="#fffff5" text-anchor="end">0.647</text>
+<text x="0" y="207" fill="#fffff5" text-anchor="start">a fifth more loss by action</text>
+<text x="780" y="207" fill="#fffff5" text-anchor="end">0.187</text>
+<text x="0" y="236" fill="#fffff5" text-anchor="start">loss in bursts</text>
+<text x="780" y="236" fill="#fffff5" text-anchor="end">0.559</text>
+<text x="0" y="265" fill="#fffff5" text-anchor="start">loss rate drifts</text>
+<text x="780" y="265" fill="#fffff5" text-anchor="end">0.742</text>
+<text x="0" y="337" fill="#fffff5" text-anchor="start">runs left</text>
+<text x="780" y="337" fill="#fffff5" text-anchor="end" font-weight="600">269 of 277</text>
+<text x="0" y="366" fill="#fffff5" text-anchor="start">all planned runs</text>
+<text x="780" y="366" fill="#fffff5" text-anchor="end">269 of 300</text>
+<text x="282" y="401.5" fill="#9a9a90" text-anchor="middle">0</text>
+<text x="656" y="401.5" fill="#9a9a90" text-anchor="middle">1</text>
+<text x="618.6" y="26" fill="#9a9a90" text-anchor="middle">bar 0.90</text>
+<text x="0" y="433.5" fill="#9a9a90" text-anchor="start">coverage; a hollow mark is short of the bar</text>
+</g>
+</svg>

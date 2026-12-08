@@ -1,9 +1,54 @@
-# lacuna
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caiotheodoro/lacuna/main/docs/assets/mark-dark.svg">
+    <img src="https://raw.githubusercontent.com/caiotheodoro/lacuna/main/docs/assets/mark-light.svg" alt="" width="72" height="72" align="absmiddle">
+  </picture>
+  &nbsp;lacuna
+</h1>
+
+<p align="center"><strong>Estimates how many agent actions no log recorded, by capture-recapture over several logs of the same system.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/caiotheodoro/lacuna/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/caiotheodoro/lacuna/validate.yml?branch=main&amp;label=validate&amp;style=flat-square&amp;labelColor=111111" alt="validate workflow status"></a>
+  <a href="https://github.com/caiotheodoro/lacuna/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-666660?style=flat-square&amp;labelColor=111111" alt="license: Apache-2.0"></a>
+  <a href="https://huggingface.co/datasets/caiotheodoro/lacuna-capture-histories"><img src="https://img.shields.io/badge/dataset-lacuna--capture--histories-666660?style=flat-square&amp;labelColor=111111" alt="dataset: lacuna-capture-histories on Hugging Face"></a>
+</p>
+
+<p align="center"><a href="#quickstart"><strong>Quickstart</strong></a> · <a href="#status-what-holds">Results</a> · <a href="#what-this-is-not-for">Limits</a> · <a href="https://github.com/caiotheodoro/lacuna/blob/main/docs/GUIDE.md">Guide</a></p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caiotheodoro/lacuna/main/docs/assets/hero-dark.svg">
+    <img src="https://raw.githubusercontent.com/caiotheodoro/lacuna/main/docs/assets/hero-light.svg" alt="Illustration: three rows of overlapping rings, one row per log, with a ring for each action that log recorded. In two columns no row has a ring, and those actions are marked in purple as in no log." width="880">
+  </picture>
+</p>
+
+<p align="center"><sub>Illustration, not data: three logs of one run. A ring is an action a log recorded, and the purple columns are in no log.</sub></p>
 
 How many consequential actions did an AI agent take that no log shows? lacuna
 estimates that count with capture-recapture (the method for counting casualties nobody
 recorded): each log sees part of what the agent did, and the overlaps between logs
 estimate what none of them saw.
+
+Four of the six claims in the table below fail and two are scoped. The count is bounded
+when every channel is itemised by at least two logs and records are lost action by
+action. The agents were benign and, outside the rig runs, all log loss is simulated
+afterwards on complete logs.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caiotheodoro/lacuna/main/docs/assets/fig-coverage-dark.svg">
+    <img src="https://raw.githubusercontent.com/caiotheodoro/lacuna/main/docs/assets/fig-coverage-light.svg" alt="Dot chart of coverage against the registered bar, one row per condition. A hollow mark is short of the bar. The Status table below carries the same numbers." width="720">
+  </picture>
+</p>
+
+Coverage by condition against the registered bar: the share of replicates, or of rig
+runs, whose interval holds the true count. For the first two rows the longer run is
+drawn, not the registered seed, and the [Status table](#status-what-holds) has both.
+Every number is read from `MEASUREMENT_CARD.json` by
+`python scripts/make_readme_figure.py`.
+
+**Contents:** [Status](#status-what-holds) · [Quickstart](#quickstart) · [What the results mean](#what-the-results-mean) · [Layout](#layout) · [Run](#run) · [What this is not for](#what-this-is-not-for) · [Data and license](#data-and-license) · [Availability](#availability-as-the-registries-answered)
 
 ## Status: what holds
 
@@ -31,6 +76,9 @@ spans and access logs are killed together and restarted 15 to 45 s later. Scope,
 registration's terms: where a trusted counter exists at the source or the sink, use it;
 this is the case of originators that share no counter (two here) and loss from a real
 telemetry pipeline, in one rig, at those outage lengths. What goes with the row:
+
+<details>
+<summary>Caveats, post hoc checks and two scripted follow-up studies. In the second, the pass on the first condition did not replicate</summary>
 
 - The caveats the registration puts on the coverage figures: the bounds treat runs as
   independent and they replay shared sessions; one rig; an interval with no upper end
@@ -152,6 +200,8 @@ telemetry pipeline, in one rig, at those outage lengths. What goes with the row:
     quiet check is not reassurance. A line that uses knowledge of the rig's outage
     covered 31 of the same planned runs, more than any estimator.
 
+</details>
+
 Terms:
 - Channel, itemised: a channel is a route an action can take, a direct tool call or
   `run_script`, a batch tool that runs a script of many operations in one call. A log
@@ -269,6 +319,9 @@ trail is in `docs/DECISIONS.md` (D44–D54, D61–D73, D92–D95).
 
 ## Layout
 
+<details>
+<summary>Where each part of the tree lives</summary>
+
 - `src/lacuna/sim.py`: capture-history simulator across the threat ladder
 - `src/lacuna/estimators/`: floor baselines, log-linear MSE with profile-likelihood
   intervals, latent-class model, env-anchored Γ bounds
@@ -284,6 +337,8 @@ trail is in `docs/DECISIONS.md` (D44–D54, D61–D73, D92–D95).
   from them by `make card`
 - `docs/`: the registrations (frozen), `DECISIONS.md` (the dated log), the findings and
   `GUIDE.md`; `llms.txt` is a short index of all of it for a language model
+
+</details>
 
 ## Run
 
