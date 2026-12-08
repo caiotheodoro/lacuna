@@ -323,6 +323,7 @@ def compression_scan(root: Path = ROOT) -> dict:
     stored = sum(x["plain_bytes"] for x in rows_out)
     packed = sum(x["compressed_envelope_bytes"] for x in rows_out)
     invalid_plain = sum(x["plain_bytes"] for x in invalid)
+    overlap = sorted({x["path"] for x in rows_out} & {x["path"] for x in invalid})
     return {
         "schema": "lacuna-exact-byte-compression-scan/2",
         "files_scanned": considered,
@@ -334,6 +335,8 @@ def compression_scan(root: Path = ROOT) -> dict:
         "invalid_files_plain_bytes": invalid_plain,
         "invalid_files_gross_bytes_before_required_costs": 0,
         "invalid_files_bankable_net_bytes_freed_now": 0,
+        "invalid_class_totals": compression_invalid_class_totals(invalid),
+        "positive_and_invalid_rows_disjoint": not overlap,
         "rows": rows_out,
         "plain_bytes": stored,
         "compressed_envelope_bytes": packed,
@@ -341,6 +344,31 @@ def compression_scan(root: Path = ROOT) -> dict:
         "rows_are_disjoint": True,
         "payload_preservation": "every row round-trips to the exact input bytes",
     }
+
+
+def compression_invalid_class_totals(rows: list[dict]) -> dict:
+    """Exact admission-refusal totals by recomputed path class; relief stays zero."""
+    out = {}
+    for row in rows:
+        kind = compression_class(row["path"])
+        x = out.setdefault(
+            kind,
+            {
+                "files": 0,
+                "plain_bytes": 0,
+                "gross_bytes_before_required_costs": 0,
+                "bankable_net_bytes_freed_now": 0,
+                "tree_bytes_changed": 0,
+                "nonstandard_json_number_files": 0,
+            },
+        )
+        x["files"] += 1
+        x["plain_bytes"] += row["plain_bytes"]
+        x["gross_bytes_before_required_costs"] += row["gross_bytes_before_required_costs"]
+        x["bankable_net_bytes_freed_now"] += row["bankable_net_bytes_freed_now"]
+        x["tree_bytes_changed"] += row["tree_bytes_changed"]
+        x["nonstandard_json_number_files"] += bool(row["nonstandard_json_number"])
+    return dict(sorted(out.items()))
 
 
 def compression_class_totals(rows: list[dict]) -> dict:
@@ -376,10 +404,21 @@ def compression_batch(rows: list[dict]) -> dict:
     }
 
 
+COMPRESSION_PRECONDITION_TARGETS = {
+    "preimage_plan": "registered_exact_batch_plan",
+    "reader_migration": "rehearsed_exact_postimage",
+    "writer_migration": "rehearsed_no_plain_restore",
+    "fixedpoint_migration": "audited_exact_representation_pins",
+    "owner_entry": "present",
+    "apply_register_validate": "machinery_ready_not_applied",
+}
+COMPRESSION_PRECONDITION_ORDER = tuple(COMPRESSION_PRECONDITION_TARGETS)
+
+
 def compression_preconditions(root: Path, batch: dict) -> dict:
     terms = [batch["preimage_plan_sha256"], batch["postimage_plan_sha256"]]
     auth = owner_authorization(root, COMPRESSION_PROCESS_CHOICE, terms)
-    return {
+    out = {
         "schema": "lacuna-compression-preconditions/1",
         "preimage_plan": {
             "status": "exact_in_memory_unregistered",
@@ -390,14 +429,14 @@ def compression_preconditions(root: Path, batch: dict) -> dict:
             "status": "unmet_not_rehearsed",
             "reason": "no batch-specific reader migration rehearsal is registered",
         },
+        "writer_migration": {
+            "status": "unmet_not_rehearsed",
+            "reason": "regenerated writers must not silently restore plain bytes",
+        },
         "fixedpoint_migration": {
             "status": "unmet_not_rehearsed",
             "reason": "before migration a plain file's stored hash and payload hash are "
             "identical, so existing pins are representation-ambiguous until audited",
-        },
-        "writer_migration": {
-            "status": "unmet_not_rehearsed",
-            "reason": "regenerated writers must not silently restore plain bytes",
         },
         "owner_entry": {
             "status": "absent" if auth is None else "present",
@@ -410,6 +449,20 @@ def compression_preconditions(root: Path, batch: dict) -> dict:
             "rule": "never compress or apply without the owner entry naming this exact batch",
         },
     }
+    unmet = [
+        key
+        for key in COMPRESSION_PRECONDITION_ORDER
+        if out[key]["status"] != COMPRESSION_PRECONDITION_TARGETS[key]
+    ]
+    out["apply_gate"] = {
+        "status": "blocked" if unmet else "preconditions_met_apply_still_not_evidence",
+        "apply_permitted_now": not unmet,
+        "first_unmet_stage": unmet[0] if unmet else None,
+        "unmet_stages": unmet,
+        "owner_entry_necessary_not_sufficient": True,
+        "owner_path_apply": "forbidden_even_if_this_process_batch_is_authorized",
+    }
+    return out
 
 
 COMPRESSION_REQUIRED_COSTS = (
@@ -464,6 +517,8 @@ def compression_cost_boundary(scan: dict, process: dict, science: dict) -> dict:
                 "frozen_or_sealed_files_excluded", 0
             ),
             "owner_gated_invalid_files": sorted(x["path"] for x in invalid if x.get("owner_gated")),
+            "invalid_class_totals": scan.get("invalid_class_totals", {}),
+            "positive_and_invalid_rows_disjoint": scan.get("positive_and_invalid_rows_disjoint"),
             "nonfinite_result_files_are_untouched": True,
             "generic_byte_compression_of_invalid_files": ("unpriced_not_exact_json_compression"),
             "exact_json_refusal_is_integrity_defect": False,
@@ -904,7 +959,8 @@ OWNER_GATE = (
 )
 
 OPTION_DEPENDENCIES = {
-    "compression": "readers fixedpoints rehearsed owner_entry apply_register validate".split(),
+    "compression": "preimage readers writers fixedpoints rehearsed owner_entry "
+    "apply_register validate".split(),
     "removal": "owner_entry clean_tree tombstones_first verify_absence validate".split(),
     "external_substitution": "owner_entry expiry_first clean_tree reference_first validate".split(),
     "cap_move": "owner_entry clean_tree not_below_tree one_line validate".split(),
@@ -1145,8 +1201,23 @@ def owner_packet_findings(packet):
         or "not mere cache" not in packet.get("candidate_scope_boundary", ""),
         "candidate scope",
     )
-    need_pre = {"preimage_plan", "reader_migration", "fixedpoint_migration", "owner_entry"}
+    need_pre = {
+        "preimage_plan",
+        "reader_migration",
+        "writer_migration",
+        "fixedpoint_migration",
+        "owner_entry",
+        "apply_register_validate",
+        "apply_gate",
+    }
     x(not isinstance(pre, dict) or any(k not in pre for k in need_pre), "precondition shape")
+    gate = pre.get("apply_gate", {}) if isinstance(pre, dict) else {}
+    x(
+        gate.get("apply_permitted_now") is not False
+        or gate.get("owner_entry_necessary_not_sufficient") is not True
+        or "forbidden_even_if" not in gate.get("owner_path_apply", ""),
+        "compression apply gate",
+    )
     comp_pricing = packet["pricing"]["exact_byte_compression"]
     x(comp_pricing.get("bankable_net_bytes_freed_now") != 0, "compression gross banked")
     boundary = comp_pricing.get("net_cost_boundary", {})
@@ -1165,6 +1236,7 @@ def owner_packet_findings(packet):
     x(
         admission.get("invalid_gross_bytes_before_required_costs") != 0
         or admission.get("invalid_bankable_net_bytes_freed_now") != 0
+        or admission.get("positive_and_invalid_rows_disjoint") is not True
         or admission.get("exact_json_refusal_is_integrity_defect") is not False
         or admission.get("artifact_form_gate_decides_underlying_integrity") is not True,
         "compression invalid boundary",
