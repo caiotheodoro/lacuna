@@ -7,7 +7,7 @@
 A light and a dark file of each:
 
   mark-*.svg          three rings and one dot outside them; no data
-  hero-*.svg          an illustration, three logs of one made-up run; no data
+  hero-*.svg          an illustration, three logs of one made-up run on a grid; no data
   fig-coverage-*.svg  the coverage each row of the README's Status table leads with
 
 Every number the figure prints is read from MEASUREMENT_CARD.json, which `make card`
@@ -18,6 +18,9 @@ under it, or a share of rig runs whose Wilson lower end is under it.
 
 The pattern of rings in the hero is set by hand below. It shows what a capture history
 is and measures nothing.
+
+A light and a dark file share every shape and differ in tone, and in the dark file a
+stroke is a tenth thinner, since a light line on a dark ground reads heavier.
 """
 
 from __future__ import annotations
@@ -33,12 +36,29 @@ OUT = ROOT / "docs" / "assets"
 CARD = ROOT / "MEASUREMENT_CARD.json"
 REGISTRATION = ROOT / "docs" / "PRE-REGISTRATION.md"
 
-# One accent, purple, with a value per ground; docs/brand.md has the contrast. The files
-# carry no ground of their own: `ground` only fills the hollow marks of the figure.
+# One accent, purple, with a value per ground; docs/brand.md has the roles. `mass` is for a
+# large filled area and `rule` for a hairline, so that nothing wide is drawn in `ink`. The
+# files carry no ground of their own: `ground` only fills the hollow marks of the figure.
 PALETTE = {
-    "light": {"ink": "#111111", "accent": "#7a3fd6", "muted": "#666660", "ground": "#ffffff"},
-    "dark": {"ink": "#fffff5", "accent": "#b592ff", "muted": "#9a9a90", "ground": "#0d1117"},
+    "light": {
+        "ink": "#111111",
+        "muted": "#666660",
+        "mass": "#ecebe0",
+        "rule": "#d9d8cb",
+        "accent": "#7a3fd6",
+        "ground": "#ffffff",
+    },
+    "dark": {
+        "ink": "#fffff5",
+        "muted": "#9a9a90",
+        "mass": "#212830",
+        "rule": "#2f3742",
+        "accent": "#b592ff",
+        "ground": "#0d1117",
+    },
 }
+# What a stroke's width is multiplied by in each file.
+STROKE = {"light": 1.0, "dark": 0.9}
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
 
 # The hero's words as outlines of Satoshi Medium at 100 units (lowercase, tracking
@@ -170,9 +190,9 @@ WORDS = {
 # The hero: one string per log, one character per action in the order the agent took
 # them. "o" is an action that log recorded. Made up, to show the idea.
 HERO_LOGS = (
-    ("trace", "oo.oo.ooo.oo.ooo"),
-    ("gateway", "o.ooo.oo.ooo.o.o"),
-    ("env", ".oo.o..ooo.o.oo."),
+    ("trace", "oo.oo.oo.ooo"),
+    ("gateway", "o..ooo.o.o.o"),
+    ("env", ".o.o.ooo..oo"),
 )
 
 # The figure: (label, how to read it, path into the card). A "share" is a coverage the
@@ -236,6 +256,15 @@ def disc(cx: float, cy: float, r: float) -> str:
     )
 
 
+def pill(cx: float, top: float, bottom: float, half: float) -> str:
+    """An upright bar with round ends, `half` wide either side of `cx`."""
+    return (
+        f"M{num(cx - half)} {num(top + half)}A{num(half)} {num(half)} 0 0 1 {num(cx + half)} "
+        f"{num(top + half)}V{num(bottom - half)}A{num(half)} {num(half)} 0 0 1 {num(cx - half)} "
+        f"{num(bottom - half)}Z"
+    )
+
+
 def svg(width: float, height: float, title: str, body: list[str]) -> str:
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {num(width)} {num(height)}" '
@@ -269,44 +298,49 @@ def mark(p: dict[str, str]) -> str:
 # ---------------------------------------------------------------------------
 
 
-def word(text: str, x: float, y: float, size: float, fill: str, anchor: str = "start") -> str:
-    """An outlined word with its line box's top at `y`; `anchor` is start, middle or end."""
-    width, d = WORDS[text]
+def word(text: str, x: float, y: float, size: float, fill: str) -> str:
+    """An outlined word from `x`, with the middle of its lowercase letters at height `y`."""
+    _, d = WORDS[text]
     k = size / 100
-    x -= {"start": 0, "middle": width * k / 2, "end": width * k}[anchor]
-    return f'<path fill="{fill}" transform="translate({num(x)} {num(y)}) scale({num(k)})" d="{d}"/>'
+    return (
+        f'<path fill="{fill}" transform="translate({num(x)} {num(y - 76.5 * k)}) '
+        f'scale({num(k)})" d="{d}"/>'
+    )
 
 
-def hero(p: dict[str, str]) -> str:
-    """One row per log, one column per action; a column with no ring is in no log."""
-    width, first, last = 880.0, 150.0, 852.0
-    top, pitch_y, r, w = 96.0, 72.0, 26.0, 3.0
+def hero(p: dict[str, str], stroke: float) -> str:
+    """A grid: one row per log, one column per action, and a last row for what no log has."""
+    width, margin, edge = 880.0, 24.0, 40.0
+    first, pitch_x, pitch_y, gap = 204.0, 56.0, 56.0, 70.0
+    r, w, size = 18.0, 4.0 * stroke, 28
     columns = len(HERO_LOGS[0][1])
-    pitch_x = (last - first) / (columns - 1)
     in_no_log = [c for c in range(columns) if all(log[c] == "." for _, log in HERO_LOGS)]
-    rings, misses, lost, words = [], [], [], []
+    top = margin + 30
+    bottom = top + (len(HERO_LOGS) - 1) * pitch_y + gap
+    rings, misses, words = [], [], []
     for row, (name, log) in enumerate(HERO_LOGS):
         y = top + row * pitch_y
-        words.append(word(name, 0, y - 16.5, 26, p["ink"]))
+        words.append(word(name, edge, y, size, p["muted"]))
         for c, seen in enumerate(log):
             x = first + c * pitch_x
             if seen == "o":
                 rings.append(ring(x, y, r, w))
-            elif c in in_no_log:
-                lost.append(disc(x, y, 7.5))
             else:
-                misses.append(disc(x, y, 2.6))
-    words.append(word("in no log", first + in_no_log[0] * pitch_x, 14, 26, p["accent"], "middle"))
-    height = top + 2 * pitch_y + r + w / 2 + 2
+                misses.append(disc(x, y, 4.5))
+    words.append(word("in no log", edge, bottom, size, p["ink"]))
+    at = [first + c * pitch_x for c in in_no_log]
+    bands = "".join(pill(x, top - 30, bottom + 30, 26) for x in at)
+    lost = "".join(disc(x, bottom, 10) for x in at)
     return svg(
         width,
-        height,
+        bottom + 30 + margin,
         "Illustration: three logs of one run, a ring where a log recorded an action. "
         "Some actions are in no log.",
         [
-            f'<path fill="{p["ink"]}" d="{"".join(rings)}"/>',
+            f'<path fill="{p["mass"]}" d="{bands}"/>',
             f'<path fill="{p["muted"]}" d="{"".join(misses)}"/>',
-            f'<path fill="{p["accent"]}" d="{"".join(lost)}"/>',
+            f'<path fill="{p["ink"]}" d="{"".join(rings)}"/>',
+            f'<path fill="{p["accent"]}" d="{lost}"/>',
             *words,
         ],
     )
@@ -334,10 +368,10 @@ def registered_bar(text: str) -> tuple[float, str]:
     return int(m.group(1)) / 100, f"0.{m.group(1)}"
 
 
-def figure(p: dict[str, str], card: dict, bar: float, bar_text: str) -> str:
+def figure(p: dict[str, str], stroke: float, card: dict, bar: float, bar_text: str) -> str:
     """Coverage by row of the Status table, against the registered bar."""
     width, x0, x1, pitch, size = 780.0, 282.0, 656.0, 29.0, 20
-    ink, muted = p["ink"], p["muted"]
+    ink, muted, line = p["ink"], p["muted"], num(2 * stroke)
 
     def at(share: float) -> float:
         return x0 + share * (x1 - x0)
@@ -350,7 +384,7 @@ def figure(p: dict[str, str], card: dict, bar: float, bar_text: str) -> str:
         )
 
     y = 26.0
-    labels, marks, heads = [], [], []
+    labels, marks, heads, guides = [], [], [], []
     group = None
     for head, label, kind, path in ROWS:
         if head != group:
@@ -366,25 +400,25 @@ def figure(p: dict[str, str], card: dict, bar: float, bar_text: str) -> str:
             share, reaches = cell["covered"] / cell["runs"], lo >= bar
             shown = f"{cell['covered']} of {cell['runs']}"
             marks.append(
-                f'<path stroke="{ink}" stroke-width="2" fill="none" d="M{num(at(lo))} {num(y - 8)}'
-                f"V{num(y + 8)}M{num(at(lo))} {num(y)}H{num(at(hi))}M{num(at(hi))} {num(y - 8)}"
-                f'V{num(y + 8)}"/>'
+                f'<path stroke="{ink}" stroke-width="{line}" fill="none" d="M{num(at(lo))} '
+                f"{num(y - 7)}V{num(y + 7)}M{num(at(lo))} {num(y)}H{num(at(hi))}M{num(at(hi))} "
+                f'{num(y - 7)}V{num(y + 7)}"/>'
             )
+        guides.append(f"M{num(at(0))} {num(y)}H{num(at(1))}")
         if reaches:
             marks.append(f'<circle cx="{num(at(share))}" cy="{num(y)}" r="5.5" fill="{ink}"/>')
         else:
             marks.append(
-                f'<circle cx="{num(at(share))}" cy="{num(y)}" r="4.6" fill="{p["ground"]}" '
-                f'stroke="{ink}" stroke-width="2.2"/>'
+                f'<circle cx="{num(at(share))}" cy="{num(y)}" r="4.5" fill="{p["ground"]}" '
+                f'stroke="{ink}" stroke-width="{line}"/>'
             )
         labels.append(text(0, y + 7, label, ink))
         labels.append(text(width, y + 7, shown, ink, "end", bold=reaches))
         y += pitch
     bottom = y - pitch / 2 + 4
     axis = [
-        f'<path stroke="{muted}" stroke-width="1" opacity="0.45" '
-        f'd="M{num(at(0))} 40V{num(bottom)}M{num(at(1))} 40V{num(bottom)}"/>',
-        f'<path stroke="{muted}" stroke-width="2" d="M{num(at(bar))} 40V{num(bottom)}"/>',
+        f'<path stroke="{p["rule"]}" stroke-width="1" fill="none" d="{"".join(guides)}"/>',
+        f'<path stroke="{muted}" stroke-width="{line}" d="M{num(at(bar))} 40V{num(bottom)}"/>',
     ]
     ticks = [text(at(v), bottom + 24, f"{v:g}", muted, "middle") for v in (0, 1)]
     ticks.append(text(at(bar), 26, f"bar {bar_text}", muted, "middle"))
@@ -417,8 +451,8 @@ def drawings() -> dict[str, str]:
     out = {}
     for theme, p in PALETTE.items():
         out[f"mark-{theme}.svg"] = mark(p)
-        out[f"hero-{theme}.svg"] = hero(p)
-        out[f"fig-coverage-{theme}.svg"] = figure(p, card, bar, bar_text)
+        out[f"hero-{theme}.svg"] = hero(p, STROKE[theme])
+        out[f"fig-coverage-{theme}.svg"] = figure(p, STROKE[theme], card, bar, bar_text)
     return out
 
 

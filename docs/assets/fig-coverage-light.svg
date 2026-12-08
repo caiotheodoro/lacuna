@@ -3,20 +3,20 @@
 <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="20">
 <text x="0" y="26" fill="#666660" text-anchor="start">loss simulated on complete logs</text>
 <text x="0" y="301" fill="#666660" text-anchor="start">loss from a real pipeline, one rig</text>
-<path stroke="#666660" stroke-width="1" opacity="0.45" d="M282 40V377.5M656 40V377.5"/>
+<path stroke="#d9d8cb" stroke-width="1" fill="none" d="M282 55H656M282 84H656M282 113H656M282 142H656M282 171H656M282 200H656M282 229H656M282 258H656M282 330H656M282 359H656"/>
 <path stroke="#666660" stroke-width="2" d="M618.6 40V377.5"/>
-<circle cx="615.98" cy="55" r="4.6" fill="#ffffff" stroke="#111111" stroke-width="2.2"/>
-<circle cx="431.97" cy="84" r="4.6" fill="#ffffff" stroke="#111111" stroke-width="2.2"/>
-<circle cx="565.87" cy="113" r="4.6" fill="#ffffff" stroke="#111111" stroke-width="2.2"/>
-<circle cx="457.41" cy="142" r="4.6" fill="#ffffff" stroke="#111111" stroke-width="2.2"/>
-<circle cx="523.98" cy="171" r="4.6" fill="#ffffff" stroke="#111111" stroke-width="2.2"/>
-<circle cx="351.94" cy="200" r="4.6" fill="#ffffff" stroke="#111111" stroke-width="2.2"/>
-<circle cx="491.07" cy="229" r="4.6" fill="#ffffff" stroke="#111111" stroke-width="2.2"/>
-<circle cx="559.51" cy="258" r="4.6" fill="#ffffff" stroke="#111111" stroke-width="2.2"/>
-<path stroke="#111111" stroke-width="2" fill="none" d="M635.06 322V338M635.06 330H650.39M650.39 322V338"/>
+<circle cx="615.98" cy="55" r="4.5" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<circle cx="431.97" cy="84" r="4.5" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<circle cx="565.87" cy="113" r="4.5" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<circle cx="457.41" cy="142" r="4.5" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<circle cx="523.98" cy="171" r="4.5" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<circle cx="351.94" cy="200" r="4.5" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<circle cx="491.07" cy="229" r="4.5" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<circle cx="559.51" cy="258" r="4.5" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<path stroke="#111111" stroke-width="2" fill="none" d="M635.06 323V337M635.06 330H650.39M650.39 323V337"/>
 <circle cx="645.2" cy="330" r="5.5" fill="#111111"/>
-<path stroke="#111111" stroke-width="2" fill="none" d="M602.52 351V367M602.52 359H628.32M628.32 351V367"/>
-<circle cx="617.35" cy="359" r="4.6" fill="#ffffff" stroke="#111111" stroke-width="2.2"/>
+<path stroke="#111111" stroke-width="2" fill="none" d="M602.52 352V366M602.52 359H628.32M628.32 352V366"/>
+<circle cx="617.35" cy="359" r="4.5" fill="#ffffff" stroke="#111111" stroke-width="2"/>
 <text x="0" y="62" fill="#111111" text-anchor="start">back-office</text>
 <text x="780" y="62" fill="#111111" text-anchor="end">0.893</text>
 <text x="0" y="91" fill="#111111" text-anchor="start">second environment</text>

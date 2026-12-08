@@ -19,11 +19,11 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/caiotheodoro/lacuna/main/docs/assets/hero-dark.svg">
-    <img src="https://raw.githubusercontent.com/caiotheodoro/lacuna/main/docs/assets/hero-light.svg" alt="Illustration: three rows of overlapping rings, one row per log, with a ring for each action that log recorded. In two columns no row has a ring, and those actions are marked in purple as in no log." width="880">
+    <img src="https://raw.githubusercontent.com/caiotheodoro/lacuna/main/docs/assets/hero-light.svg" alt="Illustration: a grid with one row per log, named trace, gateway and env, and one column per action. A ring is an action that log recorded and a small dot is one it missed. In two columns no log has a ring, and a purple dot marks each of them on a last row named in no log." width="880">
   </picture>
 </p>
 
-<p align="center"><sub>Illustration, not data: three logs of one run. A ring is an action a log recorded, and the purple columns are in no log.</sub></p>
+<p align="center"><sub>Illustration, not data: three logs of one run, one column per action. A ring is an action a log recorded, a dot is one it missed, and the purple dots are the actions in no log.</sub></p>
 
 How many consequential actions did an AI agent take that no log shows? lacuna
 estimates that count with capture-recapture (the method for counting casualties nobody
