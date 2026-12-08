@@ -17,6 +17,7 @@ adoption and rollback.
 from __future__ import annotations
 
 import argparse
+import copy
 import datetime
 import hashlib
 import json
@@ -28,6 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import evidence_growth_policy as egp  # noqa: E402
+import tree_size_owner_execution as tse  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 LOG = "docs/DECISIONS.md"
@@ -195,12 +197,35 @@ def rollback_of(option: dict) -> dict:
     return out
 
 
+def cascade_for(packets: list[dict]) -> dict:
+    pairs = {
+        frozenset((f"{p['id']}/{o['name']}", ref))
+        for p in packets
+        for o in p["options"]
+        for ref in o["shares_edits_with"]
+    }
+    return {
+        "schema": "lacuna-owner-cascade/1",
+        "max_dependency_depth": max((p["dependency_depth"] for p in packets), default=0),
+        "packets_waiting": sum(bool(p["waits_for"]) for p in packets),
+        "packets_waited_on": sum(bool(p["waited_on_by"]) for p in packets),
+        "edit_overlap_option_pairs": len(pairs),
+        "options_editing_byte_cap_candidates": sum(
+            bool(o["byte_cap_candidate_edits"]) for p in packets for o in p["options"]
+        ),
+        "acyclic_waiting_order": True,
+        "detail_stored_in_fixedpoint": False,
+        "adopts_or_ranks_nothing": True,
+    }
+
+
 def governance_for(packets: list[dict]) -> dict:
     unread, not_recorded = [], []
     for n in sorted({p["decision"] for p in packets}):
         statuses = {p["owner_review"]["status"] for p in packets if p["decision"] == n}
         (unread if statuses == {"explicitly_owner_unread"} else not_recorded).append(f"D{n}")
     return {
+        "cascade": cascade_for(packets),
         "owner_review": {
             "schema": "lacuna-owner-review-status/1",
             "status": "all_packet_entries_explicitly_owner_unread" if not not_recorded else "mixed",
@@ -1934,6 +1959,30 @@ def build(root: Path = ROOT, packets: list[dict] | None = None, tree: Tree | Non
                 "options": options,
             }
         )
+    order = order_of_reading(packets)  # a ring is refused before the depth walk
+    waits_of = {p["id"]: p["waits_for"] for p in out_packets}
+    depth: dict[str, int] = {}
+    for pid in order:
+        depth[pid] = 1 + max((depth[w] for w in waits_of[pid]), default=-1)
+    edited_by: dict[str, set[str]] = {}
+    for p in out_packets:
+        for o in p["options"]:
+            for rel in o["edits"]:
+                edited_by.setdefault(rel, set()).add(f"{p['id']}/{o['name']}")
+    for p in out_packets:
+        p["waited_on_by"] = sorted(q["id"] for q in out_packets if p["id"] in q["waits_for"])
+        p["dependency_depth"] = depth[p["id"]]
+        for o in p["options"]:
+            o["edit_bytes"] = {rel: (root / rel).stat().st_size for rel in o["edits"]}
+            o["byte_cap_candidate_edits"] = {
+                rel: [c[0] for c in tse.CANDIDATES if tse.match(c, rel)]
+                for rel in o["edits"]
+                if any(tse.match(c, rel) for c in tse.CANDIDATES)
+            }
+            me = f"{p['id']}/{o['name']}"
+            o["shares_edits_with"] = sorted(
+                {ref for rel in o["edits"] for ref in edited_by.get(rel, ())} - {me}
+            )
     by_decision: dict[int, int] = {}
     for p in packets:
         by_decision[p["decision"]] = by_decision.get(p["decision"], 0) + 1
@@ -1979,7 +2028,7 @@ def build(root: Path = ROOT, packets: list[dict] | None = None, tree: Tree | Non
             ),
             "after_ledger_owner_line_entries_without_packets": [f"D{k}" for k in unpacked_later],
         },
-        "order_of_reading": order_of_reading(packets),
+        "order_of_reading": order,
         "governance": governance_for(out_packets),
         "packets": out_packets,
     }
@@ -2008,6 +2057,9 @@ def _packet_lines(p: dict, level: str = "###") -> list[str]:
         out.append(f"- The same question as: {', '.join(p['same_as'])}.")
     if p["waits_for"]:
         out.append(f"- Waits for: {', '.join(p['waits_for'])}.")
+    if p["waited_on_by"]:
+        out.append(f"- Waited on by: {', '.join(p['waited_on_by'])}.")
+    out.append(f"- Dependency depth in the waiting order: {p['dependency_depth']}.")
     out.append(f"- Evidence: {_names(p['evidence'])}.")
     pk = p["package"]
     if pk:
@@ -2031,6 +2083,16 @@ def _packet_lines(p: dict, level: str = "###") -> list[str]:
             out.append("")
             continue
         out.append(f"- Edits: {_names(o['edits'])}.")
+        if o["edits"]:
+            out.append("- Exact bytes now: " + json.dumps(o["edit_bytes"], sort_keys=True) + ".")
+        if o["byte_cap_candidate_edits"]:
+            out.append(
+                "- Byte-cap candidate edits: "
+                + json.dumps(o["byte_cap_candidate_edits"], sort_keys=True)
+                + "."
+            )
+        if o["shares_edits_with"]:
+            out.append("- Shares edited files with: " + ", ".join(o["shares_edits_with"]) + ".")
         if o["edits_a_frozen_file"]:
             out.append(f"- **Frozen files among the edits: {_names(o['edits_a_frozen_file'])}.**")
         for rel in o["edits"]:
@@ -2149,10 +2211,21 @@ def page(record: dict) -> str:
     return "\n".join(out)
 
 
+def fixedpoint_form(record: dict) -> dict:
+    out = copy.deepcopy(record)
+    for p in out["packets"]:
+        p.pop("waited_on_by", None)
+        p.pop("dependency_depth", None)
+        for o in p["options"]:
+            for key in ("edit_bytes", "byte_cap_candidate_edits", "shares_edits_with"):
+                o.pop(key, None)
+    return out
+
+
 def dump(record: dict) -> str:
     # A lossless compressed envelope: representation is not evidence (D279). The payload
-    # is the compact JSON value byte for byte, with its byte count and SHA-256 declared.
-    return egp.dumps_compressed(record)
+    # is the compact stored JSON value byte for byte, with its byte count and SHA-256 declared.
+    return egp.dumps_compressed(fixedpoint_form(record))
 
 
 def load(text: str) -> dict:

@@ -299,6 +299,16 @@ def test_owner_review_adoption_and_rollback_are_machine_readable(on_file):
     assert frozen["authorization"]["frozen_edit_owner_alone"] is True
 
 
+def test_cascade_governance_is_neutral_and_detail_is_not_stored(on_file):
+    cas = on_file["governance"]["cascade"]
+    assert cas["schema"] == "lacuna-owner-cascade/1"
+    assert cas["adopts_or_ranks_nothing"] is True and cas["acyclic_waiting_order"] is True
+    assert cas["detail_stored_in_fixedpoint"] is False
+    stored = json.dumps(on_file["packets"])
+    detail = "waited_on_by dependency_depth edit_bytes byte_cap_candidate_edits shares_edits_with"
+    assert all(key not in stored for key in detail.split())
+
+
 def test_status_json_is_machine_readable_and_reports_no_script_adoption():
     status = odp.status_record()
     assert status["schema"] == "lacuna-owner-status/1"
@@ -356,8 +366,8 @@ def test_attestation_shape_check_accepts_only_the_schema_and_never_adopts():
     assert odp.validate_attestation([]) == ["the attestation is not a JSON object"]
 
 
-def test_operator_packet_is_exact_read_only_and_carries_the_stopping_rule(on_file):
-    p = next(p for p in on_file["packets"] if p["id"] == "D241.1")
+def test_operator_packet_is_exact_read_only_and_carries_the_stopping_rule(record):
+    p = next(p for p in record["packets"] if p["id"] == "D241.1")
     text = odp.operator_packet_text(p)
     assert f"--operator-packet {p['id']}" in text
     assert "--validate-attestation FILE" in text
@@ -456,6 +466,17 @@ def test_a_packet_the_tree_does_not_bear_out_stops_the_script(toy, over, says):
 
 def test_two_packets_that_wait_for_each_other_stop_the_script(toy):
     a = _toy_packet(waits_for=["D1.2"])
+    one_way = _toy_packet(id="D1.2", clause="whether it should not.")
+    rec = odp.build(toy, [a, one_way])
+    by_id = {p["id"]: p for p in rec["packets"]}
+    assert by_id["D1.2"]["waited_on_by"] == ["D1.1"]
+    assert (by_id["D1.1"]["dependency_depth"], by_id["D1.2"]["dependency_depth"]) == (1, 0)
+    first = by_id["D1.1"]["options"][1]
+    second = by_id["D1.2"]["options"][1]
+    assert first["edit_bytes"] == {"scripts/a.py": len(b"print('one')\n")}
+    assert first["shares_edits_with"] == ["D1.2/two"]
+    assert second["shares_edits_with"] == ["D1.1/two"]
+    assert rec["governance"]["cascade"]["edit_overlap_option_pairs"] == 1
     b = _toy_packet(id="D1.2", clause="whether it should not.", waits_for=["D1.1"])
     with pytest.raises(odp.PacketError, match="in a ring"):
         odp.build(toy, [a, b])
