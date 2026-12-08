@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import os
 import re
+import shlex
 import shutil
 import subprocess
 from pathlib import Path
@@ -119,7 +120,11 @@ def test_one_share_is_the_test_step_with_the_split_and_nothing_narrowed():
     commands = _expanded_validate("test-share", "SHARE=1", "SHARES=3", "SHARE_REPORTS=.r")
     runs = [c for c in commands if "pytest" in c]
     assert len(runs) == 1, commands
-    words = runs[0].split()
+    words = shlex.split(runs[0])
+    assignment = f"PYTHONPATH='{ROOT}/src:{ROOT}/scripts'"
+    assert runs[0].startswith(assignment + " ")
+    assert runs[0].endswith("--shard-report '.r/share-1.json'")
+    assert "mkdir -p '.r' && rm -f '.r/share-1.json'" in commands
     # Where the plugin is found, then `make test`'s own command, then the plugin's options.
     assert words[0] == f"PYTHONPATH={ROOT}/src:{ROOT}/scripts"
     assert words[1:5] == ["uv", "run", "pytest", "-q"]
@@ -134,7 +139,7 @@ def test_one_share_is_the_test_step_with_the_split_and_nothing_narrowed():
         ".r/share-1.json",
     ]
     for c in commands:
-        assert not FORBIDDEN.search(c.replace(words[0], "")), c
+        assert not FORBIDDEN.search(c.replace(assignment, "")), c
 
 
 @pytest.mark.parametrize("share", ["", "x", "1/4", "-1", "1 -k test_a"])

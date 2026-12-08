@@ -591,7 +591,7 @@ def test_the_tree_size_owner_package_is_neutral_and_exact(tmp_path, monkeypatch)
     import evidence_growth_policy as egp
     import tree_size_owner_execution as ts
 
-    ev = json.loads((ROOT / ts.EVIDENCE).read_text())
+    ev = egp.load_compressed_json((ROOT / ts.EVIDENCE).read_text(), ts.EVIDENCE)
     w = ev["wave15_final"]
     assert ev["chosen"] is None and ev["schema"] == "lacuna-tree-size-owner-evidence/3"
     assert w["headroom_bytes"] == w["limit_bytes"] - w["tree_bytes"]

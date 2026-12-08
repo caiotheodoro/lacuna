@@ -29,8 +29,8 @@ SHARES ?= 4
 SHARE_REPORTS ?= .test-shares
 test-share: ## One share of `make test`, SHARE=I with I from 0 to SHARES-1: every test of the files at positions I, I+SHARES, ... among the files of pytest's collection of tests/, and a report of what was collected and run in $(SHARE_REPORTS)/share-I.json. One share alone is not a pass: `make test-shares-check` decides.
 	@case "$(SHARE)" in ''|*[!0-9]*) echo "test-share: SHARE must be a whole number from 0 to SHARES-1, got '$(SHARE)'" >&2; exit 2;; esac
-	@mkdir -p $(SHARE_REPORTS) && rm -f $(SHARE_REPORTS)/share-$(SHARE).json
-	PYTHONPATH=$(CURDIR)/src:$(CURDIR)/scripts uv run pytest -q -p pytest_shard --shard $(SHARE)/$(SHARES) --shard-by file --shard-report $(SHARE_REPORTS)/share-$(SHARE).json
+	@mkdir -p '$(SHARE_REPORTS)' && rm -f '$(SHARE_REPORTS)/share-$(SHARE).json'
+	PYTHONPATH='$(CURDIR)/src:$(CURDIR)/scripts' uv run pytest -q -p pytest_shard --shard $(SHARE)/$(SHARES) --shard-by file --shard-report '$(SHARE_REPORTS)/share-$(SHARE).json'
 
 test-shares-check: ## Fail unless the reports in $(SHARE_REPORTS) are SHARES shares of the collection of tests/ as it is now, every test run once by its own share, none failed, every share finished, the mutation gate passed and was not skipped, and every report is version-3 strict commit evidence bound to this HEAD and clean at both session ends. Runs no test. Historical version-1/2 reports remain readable by running scripts/test_shares.py directly without --strict-commit-binding.
 	uv run python scripts/test_shares.py --check $(SHARE_REPORTS) --shares $(SHARES) --strict-commit-binding

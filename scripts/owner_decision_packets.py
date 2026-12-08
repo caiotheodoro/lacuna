@@ -80,7 +80,7 @@ COMPACT_PAGE_BYTE_CAP = 10_000
 
 _ENTRY = re.compile(r"(?m)^(?=\*\*D[1-9][0-9]*\. )")
 _NUMBER = re.compile(r"\*\*D([1-9][0-9]*)\. ")
-_OWNER_BULLET = re.compile(r"^- \*\*(For the owner|The owner's part|Decided)\.\*\* ")
+_OWNER_BULLET = re.compile(r"^- \*\*(For the owner|The owner's part|Decided|Not decided)\.\*\* ")
 _HEX = re.compile(rb"(?<![0-9a-f])(?:[0-9a-f]{64}|[0-9a-f]{40})(?![0-9a-f])")
 _CITES = re.compile(r"(?<![A-Za-z0-9_])D([1-9][0-9]{0,2})(?![A-Za-z0-9_])")
 _WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
