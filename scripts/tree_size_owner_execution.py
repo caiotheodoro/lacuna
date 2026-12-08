@@ -33,20 +33,21 @@ LINE = re.compile(r"(?m)^MAX_TREE_BYTES = ([0-9_]+)$")
 CANDIDATES = [
     ("episodes-jsonl", "artifacts/episodes/", ".jsonl", "episode payloads leave the slim tree"),
     ("episodes-all", "artifacts/episodes/", "", "all episode evidence; overlaps episodes-jsonl"),
-    ("floor-report", "", "artifacts/floor/report.json", "the floor report is rebuilt or external"),
+    ("floor-report", "", "artifacts/floor/report.json", "recomputable; not frozen/sealed"),
     (
         "robustness-json",
         "artifacts/robustness/",
         ".json",
-        "robustness records are rebuilt or external",
+        "recomputable; not frozen/sealed",
     ),
     (
         "repro-fixtures-json",
         "tests/fixtures/repro/",
         ".json",
-        "fixture checks are rebuilt, changed or external",
+        "mixed: check fixtures recompute, commit-bound records do not; not frozen/sealed",
     ),
 ]
+SEALED_PREFIX = "artifacts/study5/"
 LIMITS = (64_000_000, 65_000_000, 68_000_000, 72_000_000, 80_000_000)
 PREVIEW_DECISION = 999  # three digits, like every owner decision this package can now meet
 PREVIEW_EXPIRY = "when the owner-written expiry decision says"
@@ -214,7 +215,7 @@ def metadata_plan(
 
 
 COMPRESSION_SCHEMAS = {".json": egp.JSON_BYTES_SCHEMA, ".jsonl": egp.JSONL_BYTES_SCHEMA}
-COMPRESSION_NEVER = ("artifacts/study5/",)
+COMPRESSION_NEVER = (SEALED_PREFIX,)
 
 
 def compression_file_row(root: Path, rel: str) -> dict:
@@ -240,9 +241,8 @@ def compression_file_row(root: Path, rel: str) -> dict:
 def compression_scan(root: Path = ROOT) -> dict:
     """All disjoint positive exact-byte compression opportunities in tracked evidence.
 
-    Frozen and sealed Study 5 paths are never candidates. Already compressed files are
-    counted, not compressed again. Rows are disjoint, so their byte totals add exactly;
-    nothing is written and no scientific evidence is deleted.
+    Frozen/sealed Study 5 paths are never candidates; already compressed files are counted,
+    not compressed again; rows are disjoint so byte totals add exactly; nothing is written.
     """
     fz = frozen(root)
     rows_out, invalid, already, excluded, not_positive = [], [], 0, 0, 0
@@ -460,6 +460,7 @@ def build(
                 "bytes": size,
                 "paths": paths,
                 "frozen_intersection": sorted(set(paths) & fz),
+                "sealed_intersection": sorted(p for p in paths if p.startswith(SEALED_PREFIX)),
                 "actions": actions,
                 "external_substitution_meaning": (
                     "payload bytes leave; tombstones carry hash, bytes, locator and expiry; "
@@ -598,12 +599,10 @@ def text(plan):
 
 
 def subset_menu(root, plan):
-    """Every owner action that makes the owed growth fit, priced exactly on union paths.
+    """Every owner action making the owed growth fit, priced exactly on union paths.
 
-    Candidates are alternatives where they overlap; a subset containing a candidate whose
-    paths are wholly inside another member's is dominated and dropped. Byte arithmetic is
-    exact for the preview assumptions (decision width, locator template, expiry text).
-    Nothing is chosen: the menu is the owner's, `chosen` stays null.
+    Overlapping candidates are alternatives; dominated subsets drop out. Byte arithmetic
+    is exact for the preview assumptions. Nothing is chosen: `chosen` stays null.
     """
     rs = rows(root)
     size = {r["path"]: r["bytes"] for r in rs}
@@ -834,12 +833,21 @@ def owner_packet(root=ROOT):
             "removal or external substitution"
         ),
         "cross_option_dependency_order": OPTION_DEPENDENCIES["cross_option"],
+        "candidate_scope_clarity": {
+            "no_candidate_is_frozen_or_sealed": not any(
+                c["frozen_intersection"] or c["sealed_intersection"] for c in plan["candidates"]
+            ),
+            "meaning": (
+                "floor-report, robustness-json and repro-fixtures-json are owner-removable "
+                "evidence, not permanently sealed non-candidates; consequences mark "
+                "recomputable or mixed; chooses nothing"
+            ),
+        },
         "frozen_scientific_exclusions": {
             "frozen_pin_record": "tests/fixtures/frozen-sha256.json",
-            "sealed_study5_prefix": "artifacts/study5/",
+            "sealed_study5_prefix": SEALED_PREFIX,
             "priced_candidate_scope": {
-                c["id"]: not c["frozen_intersection"]
-                and not any(x.startswith("artifacts/study5/") for x in c["paths"])
+                c["id"]: not c["frozen_intersection"] and not c["sealed_intersection"]
                 for c in plan["candidates"]
             },
             "candidate_scope_rule": (
@@ -867,6 +875,10 @@ def owner_packet_findings(packet):
             bad.append(code)
 
     x(packet["schema"] != "lacuna-bytecap-owner-governance/1", "schema")
+    x(
+        not packet["candidate_scope_clarity"]["no_candidate_is_frozen_or_sealed"],
+        "candidate frozen/sealed intersection",
+    )
     x(packet["chosen"] is not None or packet["applied"], "packet chosen/applied")
     need = ("consequences", "rollback", "dependency_order", "pricing")
     for name, family in packet["families"].items():
@@ -1029,8 +1041,8 @@ def candidate(root, cid):
     found = [c for c in build(root)["candidates"] if c["id"] == cid]
     if not found:
         raise Refused(f"unknown removal candidate {cid}")
-    if found[0]["frozen_intersection"]:
-        raise Refused(f"{cid} names frozen-pinned files")
+    if found[0]["frozen_intersection"] or found[0]["sealed_intersection"]:
+        raise Refused(f"{cid} names frozen or sealed files")
     return found[0]
 
 
@@ -1244,11 +1256,14 @@ def main(argv=None):
     p.add_argument("--locator-template", default=DEFAULT_LOCATOR)
     p.add_argument("--expiry-when")
     p.add_argument("--rollback-command")
-    p.add_argument("--self-test", action="store_true")
-    p.add_argument("--rehearse", action="store_true")
-    p.add_argument("--integration-check", action="store_true")
-    p.add_argument("--owner-packet", action="store_true")
-    p.add_argument("--compression-packet", action="store_true")
+    for flag in (
+        "self-test",
+        "rehearse",
+        "integration-check",
+        "owner-packet",
+        "compression-packet",
+    ):
+        p.add_argument("--" + flag, action="store_true")
     p.add_argument("--audit-movement", metavar="BASE")
     p.add_argument("--apply-remove")
     p.add_argument("--apply-external")
