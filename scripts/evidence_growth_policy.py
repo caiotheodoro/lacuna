@@ -1,16 +1,12 @@
 #!/usr/bin/env python3
-"""The tree's evidence-growth policy: lossless compression, byte budgets, explicit absence.
+"""Evidence-growth policy: lossless compression, byte budgets and explicit absence.
 
-  uv run python scripts/evidence_growth_policy.py           # text report; exit 1 on a violation
-  uv run python scripts/evidence_growth_policy.py --json    # the same audit as JSON
-  uv run python scripts/evidence_growth_policy.py --pending PATH  # price growth not yet in the tree
-  uv run python scripts/evidence_growth_policy.py --decode FILE   # exact payload to stdout
+  uv run python scripts/evidence_growth_policy.py [--json] [--pending PATH] [--decode FILE]
 
-Nothing here chooses removal, expiry, external storage, compression or a larger cap. A
-compressed JSON envelope is a representation of the same value, never a summary; the
-exact-byte JSON/JSONL envelopes of D319 preserve even formatting byte for byte. An external
-reference is never in-tree evidence. A tombstone is the only admissible absence of evidence
-that was once tracked. D279.
+Nothing here chooses removal, expiry, external storage, compression or a larger cap.
+Compressed envelopes are representations, never summaries; exact-byte JSON/JSONL
+envelopes preserve formatting byte for byte. External references are never in-tree
+evidence. A tombstone is the only admissible absence of evidence once tracked. D279.
 """
 
 from __future__ import annotations

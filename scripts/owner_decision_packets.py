@@ -1,55 +1,20 @@
 #!/usr/bin/env python3
-"""The choices the decision log leaves to the owner, each as a packet of evidence.
+"""Owner choices left open by the decision log, each as an evidence packet.
 
-  uv run python scripts/owner_decision_packets.py            # write the record and the page
-  uv run python scripts/owner_decision_packets.py --check    # both made again and compared
-  uv run python scripts/owner_decision_packets.py --status   # is each still open; who cites it
-  uv run python scripts/owner_decision_packets.py --status-json  # status as data
-  uv run python scripts/owner_decision_packets.py --packet D241.2   # one packet, as text
-  uv run python scripts/owner_decision_packets.py --operator-packet D241.2  # operator packet
-  uv run python scripts/owner_decision_packets.py --validate-attestation FILE  # shape only
-  uv run python scripts/owner_decision_packets.py --list     # the ids, in the order of reading
+  uv run python scripts/owner_decision_packets.py [--check|--status|--status-json|--list]
+  uv run python scripts/owner_decision_packets.py --packet ID|--operator-packet ID
+  uv run python scripts/owner_decision_packets.py --validate-attestation FILE
 
-D247 ends on a line of choices that are the owner's: three of D241, four of D243, four of
-D244, two of D245, and those of D218, D221, D222, D226, D227 and D231 to D235. Each is one
-sentence at the foot of a long entry. This script makes a packet of each: the question in
-the entry's own words, the options, the files an option would edit, the files of the working copy
-that hold a hash of those files (found by reading the tree, not typed), which of those are
-frozen, the commands that make the moved records again, the way back, what the option
-means for the results, what leaving it means, and which other choice it waits for.
-
-It decides nothing and edits nothing but its own record and page. No option is ranked, and
-a packet carries no recommendation. Where an entry's author gave a reading, the packet
-names the entry and does not repeat the reading as its own.
-
-What is typed here and what is read:
-  typed   the words of each option (what it is, what it means, the way back). They are
-          this script's reading of the entries and pages named beside them, written by an
-          AI assistant, and they hold no figure. `clause` is held, as a string, to the
-          entry it quotes; a clause the entry does not hold stops the script.
-  read    whether a choice is still open, from the records and the constants that would
-          hold an adoption; the options of the choices that already have a record of
-          their own; and, for every file an option edits, the holders and the readers.
-
-HOLDERS. A holder of a file is a file git sees in the working copy — tracked,
-or untracked and not ignored — that contains the SHA-256 of the file's bytes or its git
-blob id. Untracked files are part of the scan because `register` runs before the evidence
-commit is staged: a record copied into the working copy must move this record then, not
-only after `git add` (D274). After an edit a holder names bytes the tree no longer has: a
-pin that a check enforces then fails until the holder is made again, and a record of a
-past run then reads as a run of other inputs. The scan cannot tell which of the two a
-holder is, and it does not find a pin made another way (a hash of a part of a file, of
-several files together, or a figure copied). `artifacts/release/` is left out of the
-scan: the manifest there holds a hash of every released file and is written again by
-every release holder, so it is a holder of every file and would make this record stale
-at each holder (the defect D239 corrected in another record). FURTHER holders are the
-holders of the holders, and so on: they move only if the holder before them is written
-again. A frozen file is never written again, so the walk stops at it and names it.
-
-READERS are the files of `scripts/` and `tests/` that contain the path as a string.
-
-No network. Git is asked for the list of files it sees and nothing else. D258; the
-working-copy scan is D274.
+Typed option prose is an AI reading; quoted clauses are held to their entries. Read from
+the tree: state, open status, holders and readers. A holder is a git-visible tracked or
+untracked/non-ignored file containing the edited file's SHA-256 or git blob id;
+compressed envelopes are decoded. Further holders are recursive. `artifacts/release/*`
+and this script's own four files are excluded. The scan misses partial, combined or
+copied pins and cannot distinguish enforced pins from historical records. Readers are
+`scripts/` and `tests/` files containing the path. No network. This script prints and
+shape-validates only; it never adopts, signs, infers assent, edits frozen files or
+treats shape as identity, review or intent. The constants below govern adoption and
+rollback.
 """
 
 from __future__ import annotations

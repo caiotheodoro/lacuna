@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
-"""Byte-cap owner execution package for the byte limit (D286); nothing is chosen or applied.
+"""Byte-cap owner execution for the byte limit (D286); nothing is chosen or applied.
 
 Candidates are alternatives. Tombstones follow D279: external payloads never count as
-in-tree evidence. Apply needs a clean tree and owner-decided entry. Integration check:
-exit 3 over cap, 4 undeclared
-pending. Compression pricing is representation only; frozen/sealed Study 5 excluded. No
-compression, removal, external substitution, expiry, cap movement or owner choice is made
-or authorized.
+in-tree evidence. Compression pricing is representation only; frozen/sealed Study 5 is
+excluded. No compression, removal, external substitution, expiry, cap movement or owner
+choice is made or authorized.
 """
 
 from __future__ import annotations
@@ -294,10 +292,10 @@ def compression_scan(root: Path = ROOT) -> dict:
     }
 
 
-def compression_packet(root: Path = ROOT) -> dict:
+def compression_packet(root: Path = ROOT, plan=None, scan=None) -> dict:
     """The owner's exact byte-cap compression/externalization packet. Nothing is chosen."""
-    plan = build(root)
-    scan = compression_scan(root)
+    plan = build(root) if plan is None else plan
+    scan = compression_scan(root) if scan is None else scan
     freed = scan["net_bytes_freed_before_registration"]
     head = plan["tree"]["headroom_bytes"]
     growth = plan["growth"]["total_bytes"]
@@ -670,7 +668,8 @@ OWNER_GATE = (
     "integration may execute growth that does not fit only after a compliant owner "
     "tree-cap/removal/expiry/external-substitution path through "
     "scripts/tree_size_owner_execution.py makes the bytes fit; the cap is never moved, "
-    "removed or externally substituted without an owner-decided entry"
+    "removed or externally substituted without an owner-decided entry; integration never "
+    "applies an owner path itself"
 )
 
 OPTION_DEPENDENCIES = {
@@ -683,10 +682,8 @@ OPTION_DEPENDENCIES = {
 }
 
 
-def integration_report(root=ROOT, pending=(), extra=(), essential=()):
+def guard_fields(plan, menu):
     """The machine gate integration runs on a candidate tree before accepting growth."""
-    plan = build(root, pending, extra, essential=essential)
-    menu = subset_menu(root, plan)
     head_after = plan["growth"]["headroom_after_it_bytes"]
     undeclared = plan["growth"]["undeclared_bytes"]
     verdict = (
@@ -697,7 +694,6 @@ def integration_report(root=ROOT, pending=(), extra=(), essential=()):
         else "refused_cap_unchanged"
     )
     return {
-        "schema": "lacuna-tree-cap-integration-check/1",
         "chosen": None,
         "verdict": verdict,
         "tree_bytes": plan["tree"]["bytes"],
@@ -712,12 +708,181 @@ def integration_report(root=ROOT, pending=(), extra=(), essential=()):
         "smallest_sufficient_cap_move_bytes": menu["smallest_sufficient_cap_move_bytes"],
         "dependency_order": OPTION_DEPENDENCIES,
         "owner_gate": OWNER_GATE,
+    }
+
+
+def integration_report(root=ROOT, pending=(), extra=(), essential=()):
+    plan = build(root, pending, extra, essential=essential)
+    return {
+        "schema": "lacuna-tree-cap-integration-check/1",
+        **guard_fields(plan, subset_menu(root, plan)),
+        "owner_packet": f"python {SELF} --owner-packet",
         "machine_rule": (
             "exit 0 accepts growth; exit 3 refuses it while the cap is unchanged and no "
             "owner-decided path is applied; exit 4 refuses undeclared pending growth; "
             "integration never applies an owner path itself"
         ),
     }
+
+
+def owner_packet(root=ROOT):
+    """The owner-facing byte-cap decision packet: exact, validated, and never an adoption."""
+    plan = build(root)
+    menu = subset_menu(root, plan)
+    guard = guard_fields(plan, menu)
+    pricing = compression_packet(root, plan, compression_scan(root))
+
+    def fam(status, consequences, rollback, order, priced_at, **extra):
+        return {
+            "chosen": False,
+            "applied": False,
+            "status": status,
+            "consequences": consequences,
+            "rollback": rollback,
+            "dependency_order": order,
+            "pricing": priced_at,
+            **extra,
+        }
+
+    rehearsed = "machinery_rehearsed_never_applied"
+    tombstone_rollback = {
+        "pre_commit": f"python {SELF} --rollback-command ID",
+        "post_commit": "git revert --no-edit the apply commit; remake generated records",
+        "rehearsed": True,
+    }
+    families = {
+        "exact_byte_compression": fam(
+            "priced_only_no_apply_machinery",
+            [
+                "payload stays at its path with byte-for-byte round-trip proof",
+                "no tombstone or content removal; registration prose costs extra bytes",
+            ],
+            "decode exact bytes; no apply exists now, so nothing is rolled back",
+            OPTION_DEPENDENCIES["compression"],
+            "pricing.exact_byte_compression",
+            apply_machinery_exists=False,
+            exclusions=(
+                "frozen sealed_study5 already_compressed not_positive writer_refused".split()
+            ),
+            unmet_preconditions="reader_audit fixedpoint_audit rehearsed_apply owner_entry".split(),
+        ),
+        "removal_with_tombstones": fam(
+            rehearsed,
+            [
+                "payload bytes leave the tree; scientific evidence may leave it",
+                "tombstones first carry hash, bytes, decision, reason; overlaps are alternatives",
+            ],
+            tombstone_rollback,
+            OPTION_DEPENDENCIES["removal"],
+            "pricing.externalization_and_removal_accounting",
+        ),
+        "external_substitution_with_expiry": fam(
+            rehearsed,
+            [
+                "the locator is an index only and never counts as in-tree evidence",
+                "expiry is null without its own owner-decided entry and strictly costs bytes",
+            ],
+            tombstone_rollback
+            | {"post_commit": tombstone_rollback["post_commit"] + "; payloads are not recalled"},
+            OPTION_DEPENDENCIES["external_substitution"],
+            "pricing.externalization_and_removal_accounting",
+        ),
+        "cap_move": fam(
+            rehearsed,
+            [
+                "exactly MAX_TREE_BYTES moves; zero files and zero content bytes are removed",
+                "a move below the tracked tree is refused",
+            ],
+            {
+                "pre_commit": f"git restore --source=HEAD --staged --worktree -- {HYGIENE}",
+                "post_commit": "git revert --no-edit the apply commit",
+                "rehearsed": True,
+            },
+            OPTION_DEPENDENCIES["cap_move"],
+            "pricing.cap_move_accounting",
+        ),
+    }
+    return {
+        "schema": "lacuna-bytecap-owner-governance/1",
+        "chosen": None,
+        "applied": False,
+        "owner_question": "leave the cap unchanged or personally authorize exactly one priced path",
+        "not_a_resolution": (
+            "the owner has not read or adopted this; no path is lawful until that entry exists"
+        ),
+        "state": {
+            "tree_bytes": plan["tree"]["bytes"],
+            "tree_files": plan["tree"]["files"],
+            "limit_bytes": plan["tree"]["limit_bytes"],
+            "headroom_bytes": plan["tree"]["headroom_bytes"],
+            "owed_growth_bytes": plan["growth"]["total_bytes"],
+            "headroom_after_growth_bytes": guard["headroom_after_growth_bytes"],
+            "overflow_bytes": guard["overflow_bytes"],
+        },
+        "integration_guard": guard,
+        "families": families,
+        "pricing": pricing,
+        "cross_option_dependency_order": OPTION_DEPENDENCIES["cross_option"],
+        "frozen_scientific_exclusions": {
+            "frozen_pin_record": "tests/fixtures/frozen-sha256.json",
+            "sealed_study5_prefix": "artifacts/study5/",
+            "never_candidates": [
+                "src/",
+                "README.md",
+                "MEASUREMENT_CARD.json",
+                "paper/",
+                "rig/",
+                "docs/PRE-REGISTRATION.md and docs/PREREG-*.md",
+                "scripts/study5_lib.py and scripts/study5_posthoc3.py",
+            ],
+        },
+    }
+
+
+def owner_packet_findings(packet):
+    """Invariant violations in the owner packet; empty means coherent."""
+    bad = []
+
+    def x(condition, code):
+        if condition and code not in bad:
+            bad.append(code)
+
+    x(packet["schema"] != "lacuna-bytecap-owner-governance/1", "schema")
+    x(packet["chosen"] is not None or packet["applied"], "packet chosen/applied")
+    need = ("consequences", "rollback", "dependency_order", "pricing")
+    for name, family in packet["families"].items():
+        x(family["chosen"] is not False or family["applied"] is not False, name + " chosen/applied")
+        x(any(not family.get(k) for k in need), name + " incomplete")
+    state, guard = packet["state"], packet["integration_guard"]
+    x(state["headroom_bytes"] != state["limit_bytes"] - state["tree_bytes"], "headroom")
+    x(
+        state["headroom_after_growth_bytes"]
+        != state["headroom_bytes"] - state["owed_growth_bytes"],
+        "growth",
+    )
+    verdicts = {"refused_undeclared_growth", "within_cap_after_growth", "refused_cap_unchanged"}
+    x(
+        guard["verdict"] not in verdicts
+        or "never applies an owner path" not in guard["owner_gate"],
+        "integration guard",
+    )
+    comp = packet["families"]["exact_byte_compression"]
+    x(
+        comp["apply_machinery_exists"] or not comp["unmet_preconditions"],
+        "compression preconditions",
+    )
+    x(packet["pricing"]["chosen"] is not None, "pricing chooses")
+    for row in packet["pricing"]["externalization_and_removal_accounting"]:
+        acts = row["actions"]
+        x(
+            acts["external_substitution_with_expiry"]["net_bytes_freed"]
+            >= acts["external_substitution"]["net_bytes_freed"],
+            "expiry free",
+        )
+    for row in packet["pricing"]["cap_move_accounting"]:
+        x(row["files_removed"] or row["content_bytes_removed"], "cap content removal")
+    x(packet["cross_option_dependency_order"][0] != "compression_first", "compression not first")
+    return sorted(bad)
 
 
 def owner_authorization(root, choice, terms=()):
@@ -1057,6 +1222,7 @@ def main(argv=None):
     p.add_argument("--self-test", action="store_true")
     p.add_argument("--rehearse", action="store_true")
     p.add_argument("--integration-check", action="store_true")
+    p.add_argument("--owner-packet", action="store_true")
     p.add_argument("--compression-packet", action="store_true")
     p.add_argument("--audit-movement", metavar="BASE")
     p.add_argument("--apply-remove")
@@ -1075,6 +1241,12 @@ def main(argv=None):
             if report["verdict"] == "within_cap_after_growth":
                 return 0
             return 4 if report["verdict"] == "refused_undeclared_growth" else 3
+        elif a.owner_packet:
+            packet = owner_packet(ROOT)
+            bad = owner_packet_findings(packet)
+            if bad:
+                raise Refused("owner packet invariant failed: " + ", ".join(bad))
+            print(json.dumps(packet, indent=1, sort_keys=True))
         elif a.compression_packet:
             print(json.dumps(compression_packet(ROOT), indent=1, sort_keys=True))
         elif a.audit_movement:
