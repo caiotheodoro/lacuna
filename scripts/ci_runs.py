@@ -350,7 +350,8 @@ def load_legacy(path: Path = LEGACY) -> dict[int, dict]:
     """The runs of `shares_runs.json`, the record D170 made by hand before this script."""
     if not path.is_file():
         return {}
-    return {int(r["run_id"]): r for r in json.loads(path.read_text()).get("runs") or []}
+    body = load_record_text(path.read_text(), str(path))
+    return {int(r["run_id"]): r for r in body.get("runs") or []}
 
 
 def load_observations(folder: Path = OBSERVATIONS) -> dict[int, dict]:
@@ -452,6 +453,19 @@ def record_problems(run_id: int, record: dict) -> list[str]:
         gate_line = (job.get("lines") or {}).get("mutation_gate")
         if ("mutation_gate" in share) != bool(gate_line) and job.get("log") == "read":
             bad(f"share {i}: the mutation gate is in one of its report and its log, not both")
+        # D340: the host's timestamps bind the report to the job window; still endpoint
+        # evidence, transient edit-and-revert not excluded.
+        pw = job.get("pytest_wall_s")
+        if pw is not None and job.get("wall_s") is not None and pw > job["wall_s"] + 2:
+            bad(f"share {i}: pytest's seconds are outside its job's window")
+        if pw is not None and share["wall_s_in_tests"] > pw + 1:
+            bad(f"share {i}: the tests' seconds are outside pytest's")
+        created = (share.get("artifact") or {}).get("created")
+        if created and (
+            (_seconds(job.get("started"), created) or 0) < 0
+            or (_seconds(created, job.get("completed")) or 0) < -120
+        ):
+            bad(f"share {i}: its artifact was not created inside its job's window")
     if read and len(read) == len(shares):
         if sorted(s["index"] for s in shares) != list(range(len(shares))):
             bad("the shares are not 0 to K-1, each once")

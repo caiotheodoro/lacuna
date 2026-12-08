@@ -236,11 +236,13 @@ share of that collection, each test run once by its own share, none failed, the 
 that runs the mutation tests passed and was not skipped, every report is bound to the
 same commit as the checkout, clean when each share starts and finishes, and the checking
 checkout itself is clean. That is endpoint evidence only: it cannot exclude an edit made
-and reverted inside a share, and no monitor run by the same operator in the same checkout
-can prove continuous integrity; only a watcher outside that control could. So the tests
-CI runs are those
-of `make test`, each once, and a clone runs `make validate` as before. The checkout
-takes the history and the tags, which the dataset validator's freeze check reads.
+and reverted inside a share. The run records also hold each report to the host's own
+timestamps (D340): the artifact is created inside its job's window and pytest's seconds
+fit inside the job's, which narrows what a doctored record can claim. No monitor run by
+the same operator in the same checkout can prove continuous integrity; only a watcher
+outside that control could. So the tests CI runs are those of `make test`, each once,
+and a clone runs `make validate` as before. The checkout takes the history and the tags,
+which the dataset validator's freeze check reads.
 `tests/fixtures/ci/shares_runs.json` holds what the first runs took.
 
 What a run of the workflow on GitHub's machines showed is a record, not a sentence
