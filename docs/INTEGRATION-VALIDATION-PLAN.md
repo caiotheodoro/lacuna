@@ -83,6 +83,11 @@ compositional rather than the uninterrupted serial suite named above. When prese
 evidence, call SHA-256s of the extracted `share-I.json` files exactly that; they are not
 digests of the outer artifact zip downloads.
 
+The endgame package hash-binds each phase log and `.meta` row in `logs/SHA256SUMS`. After
+copying the whole package, run `uv run python scripts/integration_endgame.py check PKG`; carry
+package and manifest digests independently. This is endpoint custody only, never continuous
+monitoring, holder validation or release evidence; old `.git` residue is not upgraded.
+
 ## Integration stage III: pre-holder prediction
 
 Only after stages I and II are green:

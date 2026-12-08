@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -439,6 +440,41 @@ def test_rollback_refuses_unpublished_guesswork_and_unrelated_work(tmp_path, mon
         ie.rollback_package(repo, out, "h1")
     assert _git(repo, "rev-parse", "HEAD") == head
     assert (repo / "src/unrelated.py").is_file()
+
+
+def test_endpoint_custody_manifest_is_portable_and_refuses_tampering(tmp_path):
+    repo, _c, _h1, out = _toy_repo(tmp_path)
+    run = subprocess.run(["sh", str(out / "commands.sh")], cwd=repo, capture_output=True)
+    assert run.returncode == 2
+    logs, manifest = out / "logs", out / "logs" / "SHA256SUMS"
+    log = next(logs.glob("usage-*.log"))
+    meta = Path(str(log) + ".meta")
+    body = json.loads(meta.read_bytes())
+    assert body["schema"] == ie.CUSTODY_SCHEMA and body["exit"] == 2
+    assert body["boundary"] == ie.CUSTODY_BOUNDARY
+    assert len(list(logs.iterdir())) == 3
+    assert len(manifest.read_text().splitlines()) == 2
+    rows, problems = ie.custody_check(out)
+    assert (problems, [x[1] for x in rows]) == ([], [body])
+    assert ie.main(["check", str(out)]) == 0
+
+    moved = tmp_path / "moved"
+    shutil.copytree(out, moved)
+    assert ie.custody_check(moved)[1] == []
+    moved_log = moved / "logs" / log.name
+    original = log.read_bytes()
+    moved_log.write_bytes(original + b"x")
+    assert any("do not match" in x for x in ie.custody_check(moved)[1])
+
+    altered = dict(body, boundary="continuous monitoring")
+    assert not ie.custody_meta_sound(altered)
+    secret = b"sk-" + b"x" * 24 + b"\n"
+    log.write_bytes(secret)
+    old = hashlib.sha256(original).hexdigest()
+    manifest.write_text(manifest.read_text().replace(old, hashlib.sha256(secret).hexdigest(), 1))
+    assert any("key-shaped" in x for x in ie.custody_check(out)[1])
+    (logs / "extra.log").write_text("x\n")
+    assert any("unindexed" in x for x in ie.custody_check(out)[1])
 
 
 BLOCKER = ROOT / "tests" / "fixtures" / "release" / "endgame_serial_validation_blocker.json"
