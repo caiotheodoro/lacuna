@@ -229,6 +229,12 @@ POST_WRITE_COMPACTIONS = {
         "commit": "008b4f1cfe67d4a810e8b3bf2aa5d99062c8acb1",
         "kind": "exact_byte_compression",
     },
+    "tests/fixtures/ci/shares_runs.json": {
+        "writer": "scripts/ci_runs.py",
+        "compaction_decision": "D338",
+        "commit": "2615c1111dec4c0cea4ea8ff91bd96bf30602bf9",
+        "kind": "exact_byte_compression",
+    },
 }
 EVIDENCE_PREFIXES = (
     "artifacts/",
