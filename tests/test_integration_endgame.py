@@ -655,9 +655,7 @@ def test_wave26_positive_serial_provenance_is_tree_empty_and_commit_bound():
     assert pos["edit_and_revert"] == "not excluded"
     assert "not continuous integrity evidence" in pos["custody"]
     assert "wave-26 input tree only" in pos["validation_scope"]
-    assert pos["pytest_summary"] == (
-        "3694 passed, 20 skipped, 8 warnings in 4282.09s (1:11:22)"
-    )
+    assert pos["pytest_summary"] == ("3694 passed, 20 skipped, 8 warnings in 4282.09s (1:11:22)")
     assert pos["dataset_mutation_composition"] == (
         "499 passed, 0 skipped, all 499 collected, in 1 shares, 1740 s"
     )
