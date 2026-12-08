@@ -858,6 +858,9 @@ def test_bytecap_owner_packet_is_neutral_exact_and_guarded(monkeypatch):
     assert comp["status"] == "priced_only_no_apply_machinery"
     assert comp["apply_machinery_exists"] is False and comp["unmet_preconditions"]
     assert packet["cross_option_dependency_order"][-1] == "integration_last"
+    scope = packet["frozen_scientific_exclusions"]["priced_candidate_scope"]
+    assert all(scope[x] for x in ("floor-report", "robustness-json", "repro-fixtures-json"))
+    assert "never permission" in packet["frozen_scientific_exclusions"]["candidate_scope_rule"]
     broken = copy.deepcopy(packet)
     broken["families"]["exact_byte_compression"]["unmet_preconditions"] = []
     assert "compression preconditions" in ts.owner_packet_findings(broken)
