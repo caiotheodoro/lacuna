@@ -65,10 +65,12 @@ visible without failing a sound pre-holder tree. This stage therefore runs the w
 suite with no deselection:
 
 ```sh
-uv run pytest -q
+LACUNA_DATASET_TESTS_SHARDS=1 uv run pytest -q
 ```
 
-The command must exit zero. Any failure is integration red. Do not add a deselection, use a
+The command must exit zero. The one-shard setting makes the mutation-test composition
+serial inside the already serial ordinary-head run. Any failure is integration red. Do not
+add a deselection, use a
 skip, edit a test to make the candidate pass, or treat a partial/interrupted run as evidence.
 If the manifest tests themselves are the subject of a repair, run that file separately and
 record the reconciliation state honestly rather than hiding it.
