@@ -94,8 +94,14 @@ REFERENCE_DIRS = ("artifacts/evidence-refs", "artifacts/evidence-tombstones")
 POST_WRITE_COMPACTIONS = {
     "artifacts/dataset_tests/profile.json": {
         "writer": "scripts/dataset_tests_profile.py",
-        "compaction_decision": "D280",
-        "commit": "cdaf2cde1acb2fc45018daf2aac02833040b4ab3",
+        "compaction_decision": "D352",
+        "commit": "3e8fbb8049ae0e59c924ed9773411066180c1468",
+        "kind": "exact_byte_compression",
+        "prior_compaction": {
+            "compaction_decision": "D280",
+            "commit": "cdaf2cde1acb2fc45018daf2aac02833040b4ab3",
+            "kind": "whitespace_compaction",
+        },
     },
     "tests/fixtures/repro/profile_one_share_execution.json": {
         "writer": "scripts/profile_one_share_execution.py",
@@ -253,6 +259,24 @@ POST_WRITE_COMPACTIONS = {
         "writer": "scripts/stopped_marks.py",
         "compaction_decision": "D343",
         "commit": "27277ea568889aa1a8a0ad69d6c1f1e21732b24d",
+        "kind": "exact_byte_compression",
+    },
+    "artifacts/dataset_tests/profile_eight_shares.json": {
+        "writer": "scripts/dataset_tests_profile.py",
+        "compaction_decision": "D352",
+        "commit": "3e8fbb8049ae0e59c924ed9773411066180c1468",
+        "kind": "exact_byte_compression",
+    },
+    "artifacts/dataset_tests/profile_one_share.json": {
+        "writer": "scripts/dataset_tests_profile.py",
+        "compaction_decision": "D352",
+        "commit": "3e8fbb8049ae0e59c924ed9773411066180c1468",
+        "kind": "exact_byte_compression",
+    },
+    "artifacts/dataset_tests/repeat.json": {
+        "writer": "scripts/dataset_tests_profile_repeat.py",
+        "compaction_decision": "D352",
+        "commit": "3e8fbb8049ae0e59c924ed9773411066180c1468",
         "kind": "exact_byte_compression",
     },
 }
@@ -498,6 +522,35 @@ def compressed_findings(text: str, where: str) -> list[str]:
 
 def load_compressed_json(text: str, where: str = "compressed JSON") -> object:
     return json.loads(decode_compressed(text, where))
+
+
+def load_json_representation(text: str, where: str = "JSON record") -> object:
+    """The value of a plain JSON object record or of its compressed envelope.
+
+    Compression is representation, never the record's value. This helper is deliberately
+    small: it accepts exactly the two stored forms and performs no repair of either.
+    """
+    if top_level_compressed_envelope(text) is not None:
+        return load_compressed_json(text, where)
+    return json.loads(text)
+
+
+def json_representation_payload(data: bytes, where: str = "JSON record") -> tuple[bytes, str]:
+    """The record payload bytes behind a plain or compressed representation."""
+    text = data.decode("utf-8")
+    if top_level_compressed_envelope(text) is not None:
+        return decode_compressed(text, where), "compressed-envelope"
+    return data, "plain-bytes"
+
+
+def read_json_representation(path: Path) -> object:
+    """The JSON value of `path`, whether stored plain or compressed."""
+    return load_json_representation(path.read_text(), str(path))
+
+
+def read_json_payload(path: Path) -> tuple[bytes, str]:
+    """The payload bytes and storage kind of `path`, whether plain or compressed."""
+    return json_representation_payload(path.read_bytes(), str(path))
 
 
 def _path_key(key: str) -> str:
@@ -1110,9 +1163,10 @@ def dataset_profile_writer_bytes(obj: object, root: Path = ROOT) -> tuple[bytes,
     """The byte form the writer named by a dataset-profile record would use.
 
     Records made before D298 were written with one-space indentation and some were
-    compacted afterwards. From D298 the writer itself emits compact JSON. A record that
-    binds the current writer's hash in `inputs` is therefore read against compact bytes;
-    any other record is read against the legacy form. This is representation provenance,
+    compacted afterwards. From D298 the writer emitted compact JSON; from D352 it emits
+    exact compressed bytes of that compact payload. A record that binds the current
+    writer's hash in `inputs` is therefore read against the exact compressed form; any
+    other record is read against the legacy form. This is representation provenance,
     never a judgement of the measurement in the object.
     """
     legacy = writer_indent1_bytes(obj)
@@ -1123,8 +1177,55 @@ def dataset_profile_writer_bytes(obj: object, root: Path = ROOT) -> tuple[bytes,
     except OSError:
         return legacy, "legacy_indent1_writer_unread"
     if isinstance(inputs, dict) and inputs.get(writer) == current:
-        return compact_json_bytes(obj), "compact_writer_from_D298"
+        raw = compact_json_bytes(obj)
+        return (
+            dumps_compressed_exact(raw, JSON_BYTES_SCHEMA, "dataset-profile writer").encode(),
+            "exact_compressed_writer_from_D352",
+        )
     return legacy, "legacy_indent1_writer"
+
+
+def prior_whitespace_compaction(
+    root: Path, rel: str, spec: dict, exact_preimage: bytes
+) -> tuple[dict | None, list[str]]:
+    """Verify a registered whitespace compaction below an exact compression layer."""
+    prior = spec.get("prior_compaction")
+    if prior is None:
+        return None, []
+    where = f"{rel} prior whitespace compaction"
+    if prior.get("kind") != "whitespace_compaction":
+        return None, [f"{where}: kind is not whitespace_compaction"]
+    try:
+        commit = prior["commit"]
+        git(root, "merge-base", "--is-ancestor", commit, spec["commit"])
+        before = git(root, "show", f"{commit}^:{rel}")
+        compacted = git(root, "show", f"{commit}:{rel}")
+        obj = _object(compacted.decode("utf-8"), where + " compact bytes")
+        before_obj = _object(before.decode("utf-8"), where + " preimage")
+        exact = (
+            before == writer_indent1_bytes(obj)
+            and compacted == compact_json_bytes(obj)
+            and before_obj == obj
+            and list(before_obj) == list(obj)
+            and compacted == exact_preimage
+        )
+    except (OSError, PolicyError, UnicodeDecodeError, subprocess.CalledProcessError) as e:
+        return None, [f"{where}: chain cannot be read: {e}"]
+    row = {
+        "compaction_decision": prior["compaction_decision"],
+        "commit": commit,
+        "kind": prior["kind"],
+        "preimage_bytes": len(before),
+        "preimage_sha256": sha256(before),
+        "compacted_bytes": len(compacted),
+        "compacted_sha256": sha256(compacted),
+        "same_value_and_key_order": before_obj == obj and list(before_obj) == list(obj),
+        "feeds_exact_compression_preimage": compacted == exact_preimage,
+        "exact": exact,
+    }
+    if not exact:
+        return row, [f"{where}: not the registered whitespace compaction chain"]
+    return row, []
 
 
 def representation_provenance(
@@ -1173,6 +1274,10 @@ def representation_provenance(
                     "json_value_relation": "unproven",
                 }
                 found.append(f"{where}: not the registered exact-byte compression chain")
+            prior_row, prior_problems = prior_whitespace_compaction(root, rel, spec, before)
+            if prior_row is not None:
+                row["prior_compaction"] = prior_row
+            found += prior_problems
             rows.append(row)
             continue
         try:

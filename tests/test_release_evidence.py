@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import ci_runs as ci  # noqa: E402
+import evidence_growth_policy as egp  # noqa: E402
 import post_holder_record as ph  # noqa: E402
 import release_evidence as ev  # noqa: E402
 import release_holder as rh  # noqa: E402
@@ -834,7 +835,7 @@ def test_the_paths_the_script_names_are_paths_of_this_tree():
         "lock_sha256",
     }
     # The profile's own check and this one read the same key of the record.
-    assert "inputs" in json.loads((ROOT / PROFILE).read_text())
+    assert "inputs" in egp.read_json_representation(ROOT / PROFILE)
 
 
 def test_the_commands_are_the_ones_the_makefile_and_the_scripts_have():

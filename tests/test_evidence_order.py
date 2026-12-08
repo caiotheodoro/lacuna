@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
 
+import evidence_growth_policy as egp  # noqa: E402
 import evidence_order as eo  # noqa: E402
 import release_evidence as ev  # noqa: E402
 import test_release_evidence as te  # noqa: E402
@@ -460,7 +461,8 @@ def test_the_tests_owed_are_within_the_default_depth_and_the_heavy_files_are_lef
 def test_the_made_up_timing_of_this_tree_is_a_record_that_does_not_contradict_itself():
     head = "0123456789abcdef0123456789abcdef01234567"
     ((path, text),) = eo.made_up_profile(ROOT, head).items()
-    on_file, made = json.loads((ROOT / path).read_text()), json.loads(text)
+    on_file = egp.read_json_representation(ROOT / path)
+    made = egp.load_json_representation(text, path)
     assert path == eo.PROFILE and made["commit"] == head[: len(on_file["commit"])]
     assert made["written_utc"] > on_file["written_utc"]
     moved = {k for k in made if made[k] != on_file[k]}

@@ -16,7 +16,6 @@ this file holds only that the script's answer is the answer of each record's own
 from __future__ import annotations
 
 import importlib.util
-import json
 import subprocess
 import sys
 from pathlib import Path
@@ -42,6 +41,7 @@ def _load(name: str):
 fr = _load("dataset_records_freshness")
 staleness = _load("dataset_tests_profile_staleness")
 profile = _load("dataset_tests_profile")
+egp = _load("evidence_growth_policy")
 
 TOY_BUILDER = """
 from pathlib import Path
@@ -289,7 +289,7 @@ def test_the_answer_at_this_tree_is_each_records_own(real_trace):
     got = fr.status(tr=real_trace)
     by = {r["record"]: r for r in got["records"]}
     assert {r["verdict"] for r in got["records"]} <= {"current", "stale"}
-    body = json.loads((ROOT / "artifacts" / "dataset_tests" / "profile.json").read_text())
+    body = egp.read_json_representation(ROOT / "artifacts" / "dataset_tests" / "profile.json")
     own = staleness.status(body)
     assert by["profile"]["verdict"] == own["verdict"]
     assert [m["path"] for m in by["profile"]["moved"]] == [m["path"] for m in own["moved_inputs"]]

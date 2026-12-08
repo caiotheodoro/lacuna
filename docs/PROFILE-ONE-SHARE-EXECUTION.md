@@ -55,9 +55,9 @@ A choice is written into docs/DECISIONS.md, which is a commit of work: the relea
   3. **the generated page.** it prints figures of the three records. Writes: `docs/PROFILE-ONE-SHARE-DECISION.md`.
      - `make dataset-tests-one-share-decision`
 - Exactly what moves:
-  - `artifacts/dataset_tests/profile_eight_shares.json` overwritten: artifacts/dataset_tests/profile.json, byte for byte (now blob `0f498c7a4b5e`)
-  - `artifacts/dataset_tests/profile_one_share.json` overwritten: the new record (now blob `dbab5a6bbb2f`)
-  - `artifacts/dataset_tests/repeat.json` overwritten: what scripts/dataset_tests_profile_repeat.py gives of the two (now blob `7fa6873122c0`)
+  - `artifacts/dataset_tests/profile_eight_shares.json` overwritten: artifacts/dataset_tests/profile.json, byte for byte (now blob `edefc06062e7`)
+  - `artifacts/dataset_tests/profile_one_share.json` overwritten: the new record (now blob `d1dd439cce4d`)
+  - `artifacts/dataset_tests/repeat.json` overwritten: what scripts/dataset_tests_profile_repeat.py gives of the two (now blob `daaa05c03a33`)
   - `docs/PROFILE-ONE-SHARE-DECISION.md` generated again: make dataset-tests-one-share-decision
 - Files the profile holds a hash of that move: none.
 - Runs of the dataset tests owed (a count; seconds are not stored):
@@ -95,7 +95,7 @@ A choice is written into docs/DECISIONS.md, which is a commit of work: the relea
 - Stages:
   1. **the mechanical stage.** the files, the rows of the two tables and the Makefile targets. The tree does not pass its tests after this stage alone. Writes: `artifacts/dataset_tests/profile_one_share.json`, `artifacts/dataset_tests/profile_eight_shares.json`, `artifacts/dataset_tests/repeat.json`, `scripts/dataset_tests_profile_repeat.py`, `tests/test_dataset_profile_repeat.py`, `scripts/build_dataset.py`, `scripts/validate_dataset.py`, `Makefile`.
      - `uv run python scripts/profile_one_share_execution.py --apply remove --decided-by NAME --decision D000`
-  2. **by hand.** every line that names what is gone (`--plan remove` prints them); the scripts of the generated files among them. Writes: `Makefile`, `docs/CI-RUNS.md`, `docs/REPRODUCE.md`, `scripts/dataset_records_freshness.py`, `scripts/evidence_growth_policy.py`, `scripts/evidence_order.py`, `scripts/integration_endgame.py`, `scripts/profile_one_share_decision.py`, `scripts/profile_one_share_execution.py`, `scripts/release_evidence.py`, `tests/fixtures/release/evidence_order_predict_854f2f6.json`, `tests/test_dataset_records_freshness.py`, `tests/test_evidence_growth_policy.py`, `tests/test_evidence_order.py`, `tests/test_integration_endgame.py`, `tests/test_profile_one_share_decision.py`, `tests/test_profile_one_share_execution.py`, `tests/test_release_evidence_register.py`.
+  2. **by hand.** every line that names what is gone (`--plan remove` prints them); the scripts of the generated files among them. Writes: `Makefile`, `docs/CI-RUNS.md`, `docs/REPRODUCE.md`, `scripts/dataset_records_freshness.py`, `scripts/evidence_growth_policy.py`, `scripts/evidence_order.py`, `scripts/integration_endgame.py`, `scripts/profile_one_share_decision.py`, `scripts/profile_one_share_execution.py`, `scripts/release_evidence.py`, `scripts/tree_size_owner_execution.py`, `tests/fixtures/release/evidence_order_predict_854f2f6.json`, `tests/test_dataset_records_freshness.py`, `tests/test_evidence_growth_policy.py`, `tests/test_evidence_order.py`, `tests/test_integration_endgame.py`, `tests/test_profile_one_share_decision.py`, `tests/test_profile_one_share_execution.py`, `tests/test_release_evidence_register.py`.
   3. **the generated files.** after their scripts are edited; a script whose subject is gone goes with its file. Writes: `docs/PROFILE-ONE-SHARE-DECISION.md`, `docs/PROFILE-ONE-SHARE-EXECUTION.md`, `tests/fixtures/repro/owner_decision_packets.json`, `tests/fixtures/repro/profile_one_share_execution.json`.
      - `make dataset-tests-one-share-decision`
      - `make dataset-tests-one-share-execution`
@@ -105,19 +105,19 @@ A choice is written into docs/DECISIONS.md, which is a commit of work: the relea
      - `make release-evidence-run KIND=dataset-profile   # in D202's order`
      - `make dataset-card-dry-run   # if the status says the build moved`
 - Exactly what the mechanical stage moves:
-  - `artifacts/dataset_tests/profile_one_share.json` removed (blob `dbab5a6bbb2f`)
-  - `artifacts/dataset_tests/profile_eight_shares.json` removed (blob `0f498c7a4b5e`)
-  - `artifacts/dataset_tests/repeat.json` removed (blob `7fa6873122c0`)
-  - `scripts/dataset_tests_profile_repeat.py` removed (blob `b230ad5c805e`)
-  - `tests/test_dataset_profile_repeat.py` removed (blob `613216ba679b`)
+  - `artifacts/dataset_tests/profile_one_share.json` removed (blob `d1dd439cce4d`)
+  - `artifacts/dataset_tests/profile_eight_shares.json` removed (blob `edefc06062e7`)
+  - `artifacts/dataset_tests/repeat.json` removed (blob `daaa05c03a33`)
+  - `scripts/dataset_tests_profile_repeat.py` removed (blob `e3cdba971eb3`)
+  - `tests/test_dataset_profile_repeat.py` removed (blob `59f813bde1a0`)
   - `scripts/build_dataset.py` edited: rows `dataset_tests/profile_eight_shares.json`, `dataset_tests/profile_one_share.json`, `dataset_tests/repeat.json` taken out; a file the profile holds a hash of
   - `scripts/validate_dataset.py` edited: rows `dataset_tests/profile_eight_shares.json`, `dataset_tests/profile_one_share.json`, `dataset_tests/repeat.json` taken out; a file the profile holds a hash of
   - `Makefile` edited: targets `dataset-tests-profile-repeat`, `dataset-tests-profile-repeat-check` taken out
-- What still names what is gone after that stage: 23 files.
+- What still names what is gone after that stage: 24 files.
   - an entry of the decisions: not rewritten; it would point at files of the history (1): `docs/DECISIONS.md`
   - written by a script: edit the script, then run its command (4): `docs/PROFILE-ONE-SHARE-DECISION.md`, `docs/PROFILE-ONE-SHARE-EXECUTION.md`, `tests/fixtures/repro/owner_decision_packets.json`, `tests/fixtures/repro/profile_one_share_execution.json`
-  - Python that loads the removed script: it fails until edited (5): `scripts/dataset_records_freshness.py`, `scripts/profile_one_share_decision.py`, `scripts/profile_one_share_execution.py`, `tests/test_dataset_records_freshness.py`, `tests/test_profile_one_share_decision.py`
-  - sentences or code written by hand (13): `Makefile`, `docs/CI-RUNS.md`, `docs/REPRODUCE.md`, `scripts/evidence_growth_policy.py`, `scripts/evidence_order.py`, `scripts/integration_endgame.py`, `scripts/release_evidence.py`, `tests/fixtures/release/evidence_order_predict_854f2f6.json`, `tests/test_evidence_growth_policy.py`, `tests/test_evidence_order.py`, `tests/test_integration_endgame.py`, `tests/test_profile_one_share_execution.py`, `tests/test_release_evidence_register.py`
+  - Python that loads the removed script: it fails until edited (7): `scripts/dataset_records_freshness.py`, `scripts/evidence_growth_policy.py`, `scripts/profile_one_share_decision.py`, `scripts/profile_one_share_execution.py`, `scripts/tree_size_owner_execution.py`, `tests/test_dataset_records_freshness.py`, `tests/test_profile_one_share_decision.py`
+  - sentences or code written by hand (12): `Makefile`, `docs/CI-RUNS.md`, `docs/REPRODUCE.md`, `scripts/evidence_order.py`, `scripts/integration_endgame.py`, `scripts/release_evidence.py`, `tests/fixtures/release/evidence_order_predict_854f2f6.json`, `tests/test_evidence_growth_policy.py`, `tests/test_evidence_order.py`, `tests/test_integration_endgame.py`, `tests/test_profile_one_share_execution.py`, `tests/test_release_evidence_register.py`
 - Files the profile holds a hash of that move: `scripts/build_dataset.py`, `scripts/validate_dataset.py`.
 - Runs of the dataset tests owed (a count; seconds are not stored):
   - the profile on file: 2 runs (the dataset tests, once with the memo and once without), in the publisher's shares, 1 process at a time, limit the publisher's default; always: scripts/build_dataset.py, scripts/validate_dataset.py are hashed by it.

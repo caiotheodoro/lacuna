@@ -45,6 +45,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import evidence_growth_policy as egp  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = ROOT / "artifacts" / "dataset_tests" / "profile.json"
@@ -459,7 +460,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--analysis", action="store_true")
     args = ap.parse_args(argv)
-    body = json.loads(RECORD.read_text())
+    body = egp.read_json_representation(RECORD)
     if args.analysis:
         print(json.dumps(timeout_analysis(body), indent=1))
         return 0

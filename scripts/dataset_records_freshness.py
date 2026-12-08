@@ -74,6 +74,7 @@ import dataset_card_dry_run as dry  # noqa: E402
 import dataset_tests_profile as profile  # noqa: E402
 import dataset_tests_profile_doc as profile_doc  # noqa: E402
 import dataset_tests_profile_staleness as staleness  # noqa: E402
+import evidence_growth_policy as egp  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 DECISION = "D242"
@@ -477,7 +478,7 @@ def _judge_profile(path: str) -> dict:
     file = ROOT / path
     if not file.is_file():
         return {"verdict": "absent", "said": [f"{path} is not in the tree"]}
-    body = json.loads(file.read_text())
+    body = egp.read_json_representation(file)
     answer = staleness.status(body, record=path)
     moved = [
         {**m, "names_moved": _moved_names(m["path"], answer["record_commit"], None)}

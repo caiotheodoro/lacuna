@@ -19,16 +19,16 @@ The size of a future record is unknown until that record exists.
 7. Make the second holder. Only then ask `release-evidence status` and the evidence-order
    walk again.
 
-The writer now emits compact JSON directly. That is representation only: the measured
-object is unchanged, while the post-write compaction needed for the older record is not
-repeated as writer-byte provenance. `make evidence-order-predict` uses the same writer
-representation for its made-up placement.
+The writer now emits exact compressed JSON directly. That is representation only: the
+measured object is unchanged, the compact payload decodes byte for byte, and the post-write
+compactions needed for older records are not repeated as writer-byte provenance.
+`make evidence-order-predict` uses the same writer representation for its made-up placement.
 
 ## Alternatives and boundaries
 
 | alternative | boundary |
 |---|---|
-| `in-tree-compact-writer` | yes, only if a real run passes and the evidence commit fits |
+| `in-tree-exact-compressed-writer` | yes, only if a real run passes and the evidence commit fits |
 | `external-report-receipt` | a complement read by evidence_out_of_tree.py; bytes must be supplied again |
 | `post-write-compaction` | weaker byte provenance than writer-original compact bytes and another exact chain to register |
 | `owner-byte-cap-removal-or-external-substitution` | an owner decision; this design neither needs nor makes one |

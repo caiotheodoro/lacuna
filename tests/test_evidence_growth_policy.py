@@ -157,15 +157,32 @@ def test_a_round_trip_mismatch_is_refused_outside_the_pinned_legacy_exceptions(t
     assert any("not a pinned legacy round-trip exception" in x for x in problems)
 
 
-def test_the_dataset_profile_compaction_is_explicit_and_not_writer_bytes():
+def test_the_dataset_profile_compaction_is_exact_and_registered():
     rows, found = egp.representation_provenance(ROOT)
     assert found == []
     bypath = {row["path"]: row for row in rows}
     row = bypath["artifacts/dataset_tests/profile.json"]
-    assert row["writer_bytes"] is False
-    assert row["byte_provenance"] == "compacted_after_write_not_writer_bytes"
-    assert row["json_value_relation"] == "same_value_and_key_order_as_writer_preimage"
+    assert row["writer_bytes"] is True
+    assert row["writer_representation"] == "exact_byte_compressed_writer"
+    assert row["byte_provenance"] == "exact_byte_compression_after_write_not_writer_bytes"
+    assert row["json_value_relation"] == "same_bytes_exactly"
     assert row["writer_preimage_sha256"] != row["sha256"]
+    prior = row["prior_compaction"]
+    assert prior["compaction_decision"] == "D280"
+    assert prior["exact"] is True
+    assert prior["same_value_and_key_order"] is True
+    assert prior["feeds_exact_compression_preimage"] is True
+    for rel in (
+        "artifacts/dataset_tests/profile_eight_shares.json",
+        "artifacts/dataset_tests/profile_one_share.json",
+        "artifacts/dataset_tests/profile.json",
+        "artifacts/dataset_tests/repeat.json",
+    ):
+        assert bypath[rel]["compaction_decision"] == "D352"
+        assert bypath[rel]["byte_provenance"] == (
+            "exact_byte_compression_after_write_not_writer_bytes"
+        )
+        assert bypath[rel]["json_value_relation"] == "same_bytes_exactly"
     moved = bypath["tests/fixtures/repro/profile_one_share_execution.json"]
     assert moved["byte_provenance"] == "original_writer_bytes"
     assert moved["compaction_decision"] == "D290"

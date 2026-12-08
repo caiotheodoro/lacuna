@@ -95,6 +95,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import build_dataset  # noqa: E402
+import evidence_growth_policy as egp  # noqa: E402
 import publish_dataset as publish  # noqa: E402
 import validate_dataset as gate  # noqa: E402
 
@@ -213,12 +214,14 @@ def input_hashes() -> dict[str, str]:
 
 
 def record_json(body: dict) -> str:
-    """The record's byte representation: the same JSON value, without decorative blanks.
+    """The record's byte representation: exact compressed bytes of its JSON value.
 
-    The measurement is the object, never its whitespace. Compact writer bytes are what
-    the tree-size renewal path prices; a post-write compaction is no longer needed.
+    The measurement is the object, never its whitespace or storage envelope. The writer
+    emits D352's lossless exact-byte representation, so regenerating the record cannot
+    restore the repaired plain bytes while the compressed payload decodes byte for byte.
     """
-    return json.dumps(body, separators=(",", ":")) + "\n"
+    raw = (json.dumps(body, separators=(",", ":")) + "\n").encode()
+    return egp.dumps_compressed_exact(raw, egp.JSON_BYTES_SCHEMA, "dataset-test profile")
 
 
 def moved_inputs(body: dict) -> list[str]:
@@ -540,7 +543,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.require_quiet and args.wait_quiet is None:
         ap.error("--require-quiet needs --wait-quiet")
     if args.check:
-        body = json.loads(args.out.read_text())
+        body = egp.read_json_representation(args.out)
         problems, moved = record_problems(body), moved_inputs(body)
         for line in problems:
             print(f"profile: {line}")

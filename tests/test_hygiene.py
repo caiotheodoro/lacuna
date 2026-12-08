@@ -153,6 +153,18 @@ def test_the_gate_refuses_each_planted_key_and_does_not_print_it(repo):
 
 
 @needs_git_and_make
+def test_the_gate_decodes_a_compressed_payload_before_calling_it_private(repo):
+    raw = (json.dumps({"k": PLANTED["sk- key"]}, separators=(",", ":")) + "\n").encode()
+    (repo / "packed.json").write_text(
+        egp.dumps_compressed_exact(raw, egp.JSON_BYTES_SCHEMA, "packed.json")
+    )
+    r = _gate(repo)
+    assert r.returncode != 0
+    assert "compressed payload privacy scan" in r.stderr
+    assert PLANTED["sk- key"] not in r.stdout + r.stderr
+
+
+@needs_git_and_make
 @pytest.mark.parametrize("where", ["untracked", "tracked", "a name with a space", "nested/dir"])
 def test_the_gate_refuses_a_key_wherever_the_file_is(repo, where):
     path = repo / ("nested/dir/k.txt" if "/" in where else f"{where}.txt")
@@ -817,7 +829,7 @@ def test_bytecap_compression_packet_is_neutral_and_exact(tmp_path, monkeypatch):
     }
     monkeypatch.setattr(ts, "compression_scan", lambda root=ts.ROOT: scan)
     packet = ts.compression_packet()
-    assert packet["schema"] == "lacuna-bytecap-compression-owner-packet/3"
+    assert packet["schema"] == "lacuna-bytecap-compression-owner-packet/4"
     assert packet["chosen"] is None
     assert all(option["chosen"] is False for option in packet["owner_options"])
     compression = packet["exact_byte_compression"]
@@ -869,6 +881,19 @@ def test_bytecap_compression_packet_is_neutral_and_exact(tmp_path, monkeypatch):
     assert "representation-ambiguous" in pre["fixedpoint_migration"]["reason"]
     assert "never counts as in-tree evidence" in " ".join(packet["boundaries"])
     assert "repro rows are never pooled into process-only" in " ".join(packet["boundaries"])
+    repair = compression["separate_process_representation_repair"]
+    assert repair["schema"] == "lacuna-process-representation-repair-summary/1"
+    assert repair["choice"] == ts.PROCESS_REPAIR_CHOICE
+    assert repair["paths"] == list(ts.PROCESS_REPAIR_PATHS)
+    assert repair["not_the_owner_compression_choice"] is True
+    assert repair["owner_path_chosen_adopted_or_applied"] is False
+    assert repair["scientific_or_release_rows_touched"] == 0
+    assert repair["decision_preimage_plan_sha256"] == ts.PROCESS_REPAIR_PREIMAGE_PLAN_SHA256
+    assert repair["decision_postimage_plan_sha256"] == ts.PROCESS_REPAIR_POSTIMAGE_PLAN_SHA256
+    state = ts.process_repair_state()
+    assert state["findings"] == []
+    assert state["preimage_plan_sha256"] == ts.PROCESS_REPAIR_PREIMAGE_PLAN_SHA256
+    assert state["postimage_plan_sha256"] == ts.PROCESS_REPAIR_POSTIMAGE_PLAN_SHA256
     compression_option = next(
         x for x in packet["owner_options"] if x["name"] == ts.COMPRESSION_PROCESS_CHOICE
     )
@@ -882,6 +907,20 @@ def test_bytecap_compression_packet_is_neutral_and_exact(tmp_path, monkeypatch):
     )
     assert science_option["stored_representation_hash_pins_must_migrate"] is True
     assert packet["dependency_order"]["cross_option"][-1] == "integration_last"
+
+
+def test_process_repair_write_is_not_recallable_or_owner_apply_machinery():
+    import tree_size_owner_execution as ts
+
+    with pytest.raises(ts.Refused, match="decision 352"):
+        ts.write_process_repair(ts.ROOT, decision=351)
+    with pytest.raises(ts.Refused, match="already compressed"):
+        ts.write_process_repair(ts.ROOT, decision=352)
+    packet = ts.owner_packet()
+    compression = packet["families"]["exact_byte_compression"]
+    assert compression["status"] == "priced_only_no_apply_machinery"
+    assert compression["apply_machinery_exists"] is False
+    assert packet["applied"] is False and packet["chosen"] is None
 
 
 def test_bytecap_compression_scan_nonfinite_boundary_is_exact_and_zero(tmp_path, monkeypatch):
@@ -959,6 +998,10 @@ def test_bytecap_owner_packet_is_neutral_exact_and_guarded(monkeypatch):
     assert comp["owner_entry"]["required_choice"] == ts.COMPRESSION_PROCESS_CHOICE
     assert "stored envelope hash changes" in " ".join(comp["consequences"])
     assert packet["cross_option_dependency_order"][-1] == "integration_last"
+    repair = packet["lawful_process_representation_relief"]
+    assert repair["choice"] == ts.PROCESS_REPAIR_CHOICE
+    assert repair["owner_path_chosen_adopted_or_applied"] is False
+    assert repair["scientific_or_release_rows_touched"] == 0
     priced_scope = packet["frozen_scientific_exclusions"]["priced_candidate_scope"]
     assert all(priced_scope[x] for x in ("floor-report", "robustness-json", "repro-fixtures-json"))
     assert "never permission" in packet["frozen_scientific_exclusions"]["candidate_scope_rule"]
