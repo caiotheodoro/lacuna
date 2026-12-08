@@ -79,7 +79,10 @@ Emission writes `emitted-plan.json` and `heavy_runner.py` and runs nothing. The 
 executes the curated stages in artifact order, one at a time: position, primary
 repro-fresh with the dataset step, rig, dataset profile, the alternate-Python and
 alternate-Docker repetitions, collection with repeats, and the out-of-tree reading.
-It stops after the first nonzero exit, refusal, export failure or signal. Stage output
+It stops after the first nonzero exit, refusal, export failure or signal. After the
+position stage it reads the release order without writing; unless HEAD is exactly at
+the H1 `runs` stage, it journals `precondition_refused` and exits 2 before any heavy
+evidence command is started. Stage output
 is under `$QSE_OUT/logs/`; orchestration events are append-only JSON lines in
 `$QSE_OUT/journal.jsonl`; ended attempt records, failed attempts included, are copied
 with hash checks under `$QSE_OUT/exports/`. Give `--alt-python` or
@@ -90,11 +93,13 @@ the logs or pretend the primary attempts were not made.
 
 For the lawful scoped rehearsal on a shared machine, run the same entrypoint with
 `QSE_SCOPED=1` in its environment. That mode executes the non-heavy `position` stage,
-stops before the first stage outside the scoped list, and then runs only the exact
-package's preparation command. It never executes `$QSE_OUT/exact/commands.sh`. A
-preparation exit of 1 is journaled as a reported refusal, not as evidence; any other
-nonzero preparation exit fails the rehearsal. The scoped mode makes no repeat, quiet-start,
-second-environment, exact-out-of-tree or clone-dataset-exact claim.
+stops before the first stage outside the scoped list, and reads the release order
+without writing. Only at H2 (`final`) does it run the exact package's preparation
+command; before that it journals `precondition_refused` and `exact_prepare_not_started`.
+It never executes `$QSE_OUT/exact/commands.sh`. A preparation exit of 1 is journaled
+as a reported refusal, not as evidence; any other nonzero preparation exit fails the
+rehearsal. The scoped mode makes no repeat, quiet-start, second-environment,
+exact-out-of-tree or clone-dataset-exact claim.
 
 The runner ends before the manual registration of R7: generated files, test names,
 the decision entry, the evidence commit and the second holder still follow this

@@ -34,6 +34,10 @@ def test_the_curated_plan_checks_and_makes_no_evidence_claim():
     assert execution["state"] == "emittable-only; emitting writes a runner and runs nothing"
     assert execution["durable_logs"]["journal_schema"] == qsp.RUNNER_JOURNAL_SCHEMA
     assert execution["exact_repro_handoff"]["execute"] == ["sh", "$QSE_OUT/exact/commands.sh"]
+    pre = execution["preconditions"]
+    assert pre["heavy_stages"]["required_stage"] == "runs"
+    assert pre["exact_prepare"]["required_stage"] == "final"
+    assert "writes nothing" in pre["probe"]
 
 
 def test_every_evidence_run_is_quiet_gated_and_none_claims_exclusivity():
@@ -123,6 +127,7 @@ def test_emit_writes_an_executable_package_and_runs_nothing(tmp_path):
     assert emitted["stages"] == qsp.load()["stages"]
     assert emitted["exact_repro_handoff"]["prepare"][-1] == "$QSE_OUT/exact"
     assert emitted["scoped_execution"]["stages"] == ["position"]
+    assert emitted["preconditions"]["heavy_stages"]["exit"] == 2
     assert body["variables"]["$QSE_OUT"] == str(out)
     assert body["variables"]["$GITDIR"] == str((ROOT / ".git").resolve())
     assert body["variables"]["$ALT_PYTHON"] == "3.11"
@@ -204,14 +209,16 @@ def test_the_runner_inserts_read_files_before_options_and_marks_missing_alternat
     assert "$ALT_PYTHON" in missing and env["UV_PYTHON"] == "$ALT_PYTHON"
 
 
+@pytest.mark.parametrize("second_holder", [False, True])
 def test_scoped_runner_stops_before_heavy_stages_and_never_executes_exact_commands(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, second_holder
 ):
     out = tmp_path / "heavy"
     qsp.emit(out, ROOT)
     mod = _load_runner(out / "heavy_runner.py")
     marker = tmp_path / "position-ran"
     forbidden = tmp_path / "heavy-ran"
+    prepared = tmp_path / "prepare-ran"
     write_marker = "import sys,pathlib;pathlib.Path(sys.argv[1]).write_text('x')"
     stages = [
         {
@@ -227,18 +234,69 @@ def test_scoped_runner_stops_before_heavy_stages_and_never_executes_exact_comman
     ]
     execution = dict(mod.EXECUTION)
     execution["stages"] = stages
-    execution["exact_repro_handoff"] = {"prepare": [sys.executable, "-c", "import sys;sys.exit(1)"]}
+    execution["exact_repro_handoff"] = {
+        "prepare": [sys.executable, "-c", write_marker + ";sys.exit(1)", str(prepared)]
+    }
     monkeypatch.setattr(mod, "EXECUTION", execution)
     monkeypatch.setattr(mod, "SCOPED", True)
+    stage = "final" if second_holder else "content"
+    monkeypatch.setattr(
+        mod,
+        "order_probe",
+        lambda: {
+            "stage": stage,
+            "dirty": 0,
+            "is_holder": second_holder,
+            "records_ok": second_holder,
+        },
+    )
     assert mod.run() == 0
     assert marker.read_text() == "x" and not forbidden.exists()
     journal = [json.loads(x) for x in mod.JOURNAL.read_text().splitlines()]
     events = [x["event"] for x in journal]
     assert "stage_outside_scoped_execution" in events
     assert "runner_scoped_boundary" in events
-    prepare = next(x for x in journal if x["event"] == "exact_prepare_exited")
-    assert prepare["exit_status"] == 1 and prepare["commands_sh_executed"] is False
+    if second_holder:
+        assert prepared.exists()
+        prepare = next(x for x in journal if x["event"] == "exact_prepare_exited")
+        assert prepare["exit_status"] == 1 and prepare["commands_sh_executed"] is False
+    else:
+        assert not prepared.exists()
+        assert "exact_prepare_not_started" in events
+        assert "exact_prepare_started" not in events
+        refused = next(x for x in journal if x["event"] == "precondition_refused")
+        assert refused["purpose"] == "exact-repro-preparation"
+        assert refused["required_stage"] == "final"
     ended = journal[-1]
     assert ended["event"] == "runner_exited"
     assert ended["exit_status"] == 0 and ended["mode"] == "scoped"
     assert ended["heavy_evidence_claimed"] is False
+
+
+def test_full_runner_checks_the_order_before_starting_heavy_evidence(tmp_path, monkeypatch):
+    out = tmp_path / "heavy"
+    qsp.emit(out, ROOT)
+    mod = _load_runner(out / "heavy_runner.py")
+    forbidden = tmp_path / "heavy-ran"
+    write = "import sys,pathlib;pathlib.Path(sys.argv[1]).write_text('x')"
+    execution = dict(mod.EXECUTION)
+    execution["stages"] = [
+        {
+            "id": "repro-primary",
+            "command_template": [sys.executable, "-c", write, str(forbidden)],
+            "env": {},
+        }
+    ]
+    monkeypatch.setattr(mod, "EXECUTION", execution)
+    monkeypatch.setattr(mod, "SCOPED", False)
+    monkeypatch.setattr(
+        mod,
+        "order_probe",
+        lambda: {"stage": "content", "dirty": 0, "is_holder": False, "records_ok": False},
+    )
+    assert mod.run() == 2 and not forbidden.exists()
+    journal = [json.loads(x) for x in mod.JOURNAL.read_text().splitlines()]
+    refused = next(x for x in journal if x["event"] == "precondition_refused")
+    assert refused["purpose"] == "heavy-evidence-stages"
+    assert refused["required_stage"] == "runs" and refused["actual_stage"] == "content"
+    assert not any(x["event"] == "stage_started" for x in journal)
