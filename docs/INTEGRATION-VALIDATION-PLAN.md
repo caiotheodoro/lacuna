@@ -76,7 +76,9 @@ record the reconciliation state honestly rather than hiding it.
 A complete green `make validate-shares` composition is useful ordinary integration evidence,
 but it is not this stage-II serial command and does not satisfy the endgame's pre-holder
 machine gate. The same is true of a hosted four-share run: exact-commit and green, still
-compositional rather than the uninterrupted serial suite named above.
+compositional rather than the uninterrupted serial suite named above. When preserving its
+evidence, call SHA-256s of the extracted `share-I.json` files exactly that; they are not
+digests of the outer artifact zip downloads.
 
 ## Integration stage III: pre-holder prediction
 

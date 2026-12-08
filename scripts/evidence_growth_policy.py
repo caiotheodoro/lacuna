@@ -229,6 +229,12 @@ POST_WRITE_COMPACTIONS = {
         "commit": "008b4f1cfe67d4a810e8b3bf2aa5d99062c8acb1",
         "kind": "exact_byte_compression",
     },
+    "tests/fixtures/repro/tree_size_owner_evidence.json": {
+        "writer": "wave-16 measurement assembly",
+        "compaction_decision": "D338",
+        "commit": "d4ca45a9fa77193fab6f7c426702aa4eda1b816b",
+        "kind": "exact_byte_compression",
+    },
 }
 EVIDENCE_PREFIXES = (
     "artifacts/",
