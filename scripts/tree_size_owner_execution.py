@@ -23,6 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import evidence_growth_policy as egp  # noqa: E402
+import hygiene  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 SELF = "scripts/tree_size_owner_execution.py"
@@ -262,6 +263,27 @@ def compression_file_row(root: Path, rel: str) -> dict:
     }
 
 
+def compression_invalid_row(rel: str, data: bytes, error: egp.PolicyError) -> dict:
+    """One exact-JSON admission refusal; it contributes zero savings and is never written."""
+    reason = str(error)
+    hit = re.search(r"nonstandard JSON number (NaN|Infinity|-Infinity)", reason)
+    kind = compression_class(rel)
+    return {
+        "path": rel,
+        "class": kind,
+        "plain_bytes": len(data),
+        "reason": reason,
+        "nonstandard_json_number": hit.group(1) if hit else None,
+        "exact_json_admission": "refused",
+        "generic_byte_compressibility": "unpriced_not_an_exact_json_candidate",
+        "gross_bytes_before_required_costs": 0,
+        "bankable_net_bytes_freed_now": 0,
+        "tree_bytes_changed": 0,
+        "owner_gated": kind == "owner_gated_scientific_or_release_evidence",
+        "known_nonfinite_result_exception": rel in hygiene.NONFINITE_KNOWN,
+    }
+
+
 def compression_scan(root: Path = ROOT) -> dict:
     """All disjoint positive exact-byte compression opportunities in tracked evidence.
 
@@ -291,7 +313,7 @@ def compression_scan(root: Path = ROOT) -> dict:
         try:
             out = compression_file_row(root, rel)
         except egp.PolicyError as e:
-            invalid.append({"path": rel, "reason": str(e)})
+            invalid.append(compression_invalid_row(rel, data, e))
             continue
         if out["net_bytes_freed_before_registration"] > 0:
             rows_out.append(out)
@@ -299,14 +321,18 @@ def compression_scan(root: Path = ROOT) -> dict:
             not_positive += 1
     stored = sum(x["plain_bytes"] for x in rows_out)
     packed = sum(x["compressed_envelope_bytes"] for x in rows_out)
+    invalid_plain = sum(x["plain_bytes"] for x in invalid)
     return {
-        "schema": "lacuna-exact-byte-compression-scan/1",
+        "schema": "lacuna-exact-byte-compression-scan/2",
         "files_scanned": considered,
         "positive_files": len(rows_out),
         "not_positive_files": not_positive,
         "already_compressed_files": already,
         "frozen_or_sealed_files_excluded": excluded,
         "invalid_files": invalid,
+        "invalid_files_plain_bytes": invalid_plain,
+        "invalid_files_gross_bytes_before_required_costs": 0,
+        "invalid_files_bankable_net_bytes_freed_now": 0,
         "rows": rows_out,
         "plain_bytes": stored,
         "compressed_envelope_bytes": packed,
@@ -385,6 +411,76 @@ def compression_preconditions(root: Path, batch: dict) -> dict:
     }
 
 
+COMPRESSION_REQUIRED_COSTS = (
+    ("owner_decision_log_bytes", "the owner entry must name this exact batch and both digests"),
+    ("migration_registration_bytes", "the batch preimage/postimage migration must be registered"),
+    ("reader_migration_bytes", "readers must be rehearsed against the exact postimage"),
+    ("writer_migration_bytes", "writers must not silently restore plain bytes"),
+    ("fixedpoint_migration_bytes", "hash pins and generated fixedpoints must be audited"),
+    ("validation_bytes", "the exact migration must be validated before any relief is banked"),
+)
+
+
+def compression_cost_boundary(scan: dict, process: dict, science: dict) -> dict:
+    """Byte-conservative compression economics: exact zeros now, unknown future costs unpriced."""
+    invalid = scan.get("invalid_files", [])
+    nonfinite = sorted(x["path"] for x in invalid if x.get("nonstandard_json_number"))
+    return {
+        "schema": "lacuna-compression-net-cost-boundary/1",
+        "tree_bytes_changed_by_scan_or_packet": 0,
+        "content_bytes_removed_now": 0,
+        "metadata_bytes_added_now": 0,
+        "tree_files_rewritten_compressed_or_applied_now": 0,
+        "tree_bytes_rewritten_compressed_or_applied_now": 0,
+        "bankable_net_bytes_freed_now": 0,
+        "net_bytes_freed_after_required_costs_bytes": None,
+        "process_positive_gross_upper_bound_before_required_costs_bytes": process[
+            "gross_bytes_before_required_costs"
+        ],
+        "owner_gated_scientific_or_release_gross_upper_bound_before_required_costs_bytes": (
+            science["gross_bytes_before_required_costs"]
+        ),
+        "combined_gross_is_not_a_batch": True,
+        "required_costs_unpriced": [
+            {"item": item, "bytes": None, "why_required": why}
+            for item, why in COMPRESSION_REQUIRED_COSTS
+        ],
+        "byte_conservative_rule": (
+            "unknown required costs are never estimated and gross savings are never banked; "
+            "exact current relief is zero because nothing is applied"
+        ),
+        "exact_json_admission_boundary": {
+            "admitted_payloads": ("UTF-8 strict JSON/JSONL without repeated keys or NaN/Infinity"),
+            "invalid_files": len(invalid),
+            "invalid_plain_bytes": sum(x.get("plain_bytes", 0) for x in invalid),
+            "invalid_gross_bytes_before_required_costs": 0,
+            "invalid_bankable_net_bytes_freed_now": 0,
+            "nonstandard_json_number_files": nonfinite,
+            "known_nonfinite_result_exception_files": sorted(
+                x["path"] for x in invalid if x.get("known_nonfinite_result_exception")
+            ),
+            "frozen_or_sealed_files_excluded_before_admission": scan.get(
+                "frozen_or_sealed_files_excluded", 0
+            ),
+            "owner_gated_invalid_files": sorted(x["path"] for x in invalid if x.get("owner_gated")),
+            "nonfinite_result_files_are_untouched": True,
+            "generic_byte_compression_of_invalid_files": ("unpriced_not_exact_json_compression"),
+            "exact_json_refusal_is_integrity_defect": False,
+            "artifact_form_gate_decides_underlying_integrity": True,
+        },
+        "owner_path_apply_boundary": {
+            "owner_gated_scientific_or_release_files_priced_in_memory": science["files"],
+            "owner_paths_rewritten_compressed_or_applied": 0,
+            "owner_paths_rewritten_compressed_or_applied_bytes": 0,
+            "process_rows_rewritten_compressed_or_applied": 0,
+            "rule": (
+                "scanning prices bytes in memory only; this packet never rewrites "
+                "owner paths into compressed or applied representations"
+            ),
+        },
+    }
+
+
 def compression_packet(root: Path = ROOT, plan=None, scan=None) -> dict:
     """The owner's exact byte-cap compression/externalization packet. Nothing is chosen."""
     plan = build(root) if plan is None else plan
@@ -415,7 +511,7 @@ def compression_packet(root: Path = ROOT, plan=None, scan=None) -> dict:
             }
         )
     return {
-        "schema": "lacuna-bytecap-compression-owner-packet/2",
+        "schema": "lacuna-bytecap-compression-owner-packet/3",
         "decision": "D319",
         "chosen": None,
         "dependency_order": OPTION_DEPENDENCIES,
@@ -444,6 +540,7 @@ def compression_packet(root: Path = ROOT, plan=None, scan=None) -> dict:
                 "and validation costs are unpriced until the owner entry names an exact "
                 "batch; gross savings are an upper bound, never bankable headroom"
             ),
+            "net_cost_boundary": compression_cost_boundary(scan, process, science),
         },
         "externalization_and_removal_accounting": candidates,
         "cap_move_accounting": plan["limit_options"],
@@ -496,6 +593,10 @@ def compression_packet(root: Path = ROOT, plan=None, scan=None) -> dict:
             "fixedpoint migrations are exact; scientific/release rows are separately owner-gated",
             "an external reference is an index only and never counts as in-tree evidence",
             "frozen and sealed Study 5 evidence is excluded from compression candidates",
+            "exact JSON admission excludes nonstandard NaN/Infinity; those result bytes are "
+            "untouched and contribute zero gross or bankable compression savings",
+            "owner-gated scientific/release rows are priced in memory only and are never "
+            "rewritten into compressed or applied representations by this packet",
             "no scientific evidence is deleted by compression; removal remains a separate "
             "owner choice",
         ],
@@ -1046,6 +1147,32 @@ def owner_packet_findings(packet):
     x(not isinstance(pre, dict) or any(k not in pre for k in need_pre), "precondition shape")
     comp_pricing = packet["pricing"]["exact_byte_compression"]
     x(comp_pricing.get("bankable_net_bytes_freed_now") != 0, "compression gross banked")
+    boundary = comp_pricing.get("net_cost_boundary", {})
+    x(
+        boundary.get("tree_bytes_changed_by_scan_or_packet") != 0
+        or boundary.get("tree_files_rewritten_compressed_or_applied_now") != 0
+        or boundary.get("tree_bytes_rewritten_compressed_or_applied_now") != 0,
+        "compression apply boundary",
+    )
+    x(
+        boundary.get("bankable_net_bytes_freed_now") != 0
+        or boundary.get("net_bytes_freed_after_required_costs_bytes") is not None,
+        "compression net boundary",
+    )
+    admission = boundary.get("exact_json_admission_boundary", {})
+    x(
+        admission.get("invalid_gross_bytes_before_required_costs") != 0
+        or admission.get("invalid_bankable_net_bytes_freed_now") != 0
+        or admission.get("exact_json_refusal_is_integrity_defect") is not False
+        or admission.get("artifact_form_gate_decides_underlying_integrity") is not True,
+        "compression invalid boundary",
+    )
+    owner_boundary = boundary.get("owner_path_apply_boundary", {})
+    x(
+        owner_boundary.get("owner_paths_rewritten_compressed_or_applied") != 0
+        or owner_boundary.get("owner_paths_rewritten_compressed_or_applied_bytes") != 0,
+        "compression owner path apply",
+    )
     classes = comp_pricing.get("class_totals")
     x(not isinstance(classes, dict), "compression classes missing")
     x(
