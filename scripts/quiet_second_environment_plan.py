@@ -64,6 +64,8 @@ OPTIONAL = {"$ALT_PYTHON", "$ALT_DOCKER_HOST"}
 SCOPED = os.environ.get("QSE_SCOPED") == "1"
 SCOPED_STAGES = {"position"}
 EXPORTED = set()
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT / "scripts"))
 
 
 def utc() -> str:
@@ -93,6 +95,49 @@ def substitute(text: str) -> tuple[str, list[str]]:
         else:
             missing.append(key)
     return text, missing
+
+
+def order_probe():
+    import release_evidence as release_evidence_module
+
+    s = release_evidence_module.stage(ROOT)
+    return {
+        "stage": s["stage"],
+        "dirty": len(s["dirty"]),
+        "is_holder": s["status"]["is_holder"],
+        "records_ok": s["status"]["ok"],
+    }
+
+
+def order_lawful(required, purpose):
+    probe = order_probe()
+    lawful = probe.get("stage") == required
+    row = {"purpose": purpose, "required_stage": required, "actual_stage": probe.get("stage")}
+    journal(
+        "precondition_checked",
+        **row,
+        dirty_paths=probe.get("dirty"),
+        is_holder=probe.get("is_holder"),
+        records_ok=probe.get("records_ok"),
+        lawful=lawful,
+    )
+    if not lawful:
+        journal("precondition_refused", **row, effect="the gated command was not started")
+    return lawful
+
+
+def order_gate(required, purpose, effect):
+    try:
+        return order_lawful(required, purpose)
+    except Exception as e:
+        journal(
+            "precondition_probe_failed",
+            purpose=purpose,
+            error=str(e),
+            effect=effect,
+            exit_status=2,
+        )
+        return None
 
 
 def stage_command(stage: dict) -> tuple[list[str], dict[str, str], list[str], list[str]]:
@@ -206,6 +251,7 @@ def run() -> int:
         heavy_evidence_claimed=False,
     )
     final = 0
+    order_checked = False
     for number, stage in enumerate(EXECUTION["stages"], 1):
         sid = str(stage.get("id"))
         if SCOPED and sid not in SCOPED_STAGES:
@@ -220,6 +266,14 @@ def run() -> int:
                 heavy_evidence_started=False,
             )
             break
+        if not SCOPED and sid != "position" and not order_checked:
+            order_checked = True
+            lawful = order_gate(
+                "runs", "heavy-evidence-stages", "no heavy evidence command was started"
+            )
+            if lawful is not True:
+                final = 2
+                break
         argv, extra_env, missing, files = stage_command(stage)
         optional_missing = sorted(OPTIONAL & set(missing))
         if optional_missing:
@@ -267,13 +321,25 @@ def run() -> int:
             break
     if SCOPED and final == 0:
         handoff = EXECUTION.get("exact_repro_handoff") or {}
+        exact_lawful = order_gate(
+            "final", "exact-repro-preparation", "the preparation command was not started"
+        )
+        if exact_lawful is None:
+            final = 2
         argv = []
         missing = []
         for token in handoff.get("prepare") or []:
             text, miss = substitute(str(token))
             missing.extend(miss)
             argv.append(text)
-        if missing:
+        if exact_lawful is not True:
+            if exact_lawful is False:
+                journal(
+                    "exact_prepare_not_started",
+                    reason="release-order precondition",
+                    commands_sh_executed=False,
+                )
+        elif missing:
             journal("exact_prepare_unavailable", missing=sorted(set(missing)))
         elif not argv:
             journal("exact_prepare_unavailable", missing=["prepare command"])
@@ -477,6 +543,7 @@ def emission(
         "serialization": plan["execution"]["serialization"],
         "durable_logs": plan["execution"]["durable_logs"],
         "exact_repro_handoff": plan["execution"]["exact_repro_handoff"],
+        "preconditions": plan["execution"]["preconditions"],
         "scoped_execution": plan["execution"].get("scoped"),
     }
 
@@ -558,6 +625,23 @@ def execution_problems(plan: dict) -> list[str]:
         bad.append("exact repro-fresh handoff is not executable")
     if "H2 does not exist" not in str(handoff.get("not_in_runner")):
         bad.append("the manual release-order checkpoint is hidden")
+    pre = exe.get("preconditions") if isinstance(exe.get("preconditions"), dict) else {}
+    if pre != {
+        "sharpened_by": "D348",
+        "probe": "read-only release_evidence.stage; writes nothing and starts nothing",
+        "heavy_stages": {
+            "required_stage": "runs",
+            "before": "first stage after position",
+            "refusal": "precondition_refused; no heavy evidence command starts",
+            "exit": 2,
+        },
+        "exact_prepare": {
+            "required_stage": "final",
+            "mode": "scoped",
+            "refusal": "exact_prepare_not_started; preparation and commands.sh do not start",
+        },
+    }:
+        bad.append("release-order preconditions are not the emitted machine gate")
     checkpoint = (
         exe.get("manual_checkpoint") if isinstance(exe.get("manual_checkpoint"), dict) else {}
     )
