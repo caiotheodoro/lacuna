@@ -20,6 +20,7 @@ Passed and skipped are raw environment-dependent counts, never compared bare. `t
 | 46920403750 | `a729ad9` | `hillclimb/w9-integrated-lacuna` | 2026-12-02T15:54:54Z | success | 177, 592, 392, 536 | 163.42, 576.36, 376.53, 522.59 | 1608.5 | 614 | 2503 | 20 | 0 | 2523 |
 | 46983970661 | `7675755` | `hillclimb/w10-integrated-lacuna` | 2026-12-02T22:20:33Z | success | 407, 197, 841, 204 | 394.52, 184.31, 828.84, 188.83 | 1570.5 | 862 | 2689 | 20 | 0 | 2709 |
 | 47625707075 | `b7008e9` | `hillclimb/w18-integrated-lacuna` | 2026-12-06T08:01:20Z | failure | 593, 636, 225, 420 | 576.66, 624.39, 215.36, 406.51 | 1777.9 | 667 | 3572 | 20 | 7 | 3599 |
+| 48047282207 | `03569a1` | `hillclimb/w25-integrated-lacuna` | 2026-12-08T11:11:27Z | failure | 315, 545, 655, 717 | 293.16, 534.23, 642.09, 704.8 | 2127.3 | 751 | 3686 | 20 | 3 | 3709 |
 
 ## Run 46630516146
 
@@ -258,3 +259,21 @@ Failed:
 - `tests/test_profile_one_share_decision.py::test_the_committed_page_is_what_the_records_and_the_tree_give`
 - `tests/test_release_manifest.py::test_the_committed_manifest_is_the_tips`
 - `tests/test_release_manifest.py::test_the_committed_manifest_names_a_commit_of_this_history_and_is_the_file_head_holds`
+
+## Run 48047282207
+
+Commit `03569a138926a5bdea03c482fab5155d7c853562`, `push` to `hillclimb/w25-integrated-lacuna`, attempt 1, conclusion failure; read 2026-12-08T11:32:35Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | success | 315 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `846 passed, 2 skipped, 2861 deselected in 293.16s (0:04:53)` |
+| tests (share 1) | failure | 545 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `3 failed, 1131 passed, 7 skipped, 2568 deselected, 5 warnings in 534.23s (0:08:54)` |
+| tests (share 2) | success | 655 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `877 passed, 4 skipped, 2828 deselected in 642.09s (0:10:42)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 305 s` |
+| tests (share 3) | success | 717 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `832 passed, 7 skipped, 2870 deselected, 1 warning in 704.80s (0:11:44)` |
+| validate | failure | 30 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `TEST SHARES: FAIL (4 found)` |
+
+Failed:
+
+- `tests/test_release_drift.py::test_a_committed_record_says_what_its_stored_states_give[drift_5ab91b2_at_7e63ea4.json]`
+- `tests/test_release_drift.py::test_a_record_whose_findings_or_states_were_edited_is_refused[drift_5ab91b2_at_7e63ea4.json]`
+- `tests/test_release_drift.py::test_the_runbook_of_the_committed_records_is_written_at_their_holder_and_nowhere_else`
