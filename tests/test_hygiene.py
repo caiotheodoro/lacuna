@@ -106,9 +106,7 @@ def repo(tmp_path: Path) -> Path:
     return tmp_path
 
 
-# ---------------------------------------------------------------------------
 # keys
-# ---------------------------------------------------------------------------
 
 
 def test_every_shape_has_a_planted_key_and_the_scanner_finds_each():
@@ -303,9 +301,7 @@ def test_the_command_scans_a_folder_that_is_not_a_checkout(tmp_path, capsys):
     assert "Bearer token" in err and "._logs.jsonl" in err and PLANTED["Bearer token"] not in err
 
 
-# ---------------------------------------------------------------------------
 # sidecars
-# ---------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize(
@@ -411,9 +407,7 @@ def test_a_sidecar_beside_the_source_reaches_neither_the_wheel_nor_the_sdist(tmp
     assert [n for n in names if hygiene.junk_part(n)] == []
 
 
-# ---------------------------------------------------------------------------
 # artifacts
-# ---------------------------------------------------------------------------
 
 GOOD = b'{"a": 1, "b": [1.5, null]}\n'
 
@@ -453,9 +447,7 @@ def test_the_non_finite_allowance_is_exact():
         assert (ROOT / rel).is_file(), rel
 
 
-# ---------------------------------------------------------------------------
 # frozen files
-# ---------------------------------------------------------------------------
 
 
 def _manifest() -> dict:
@@ -521,9 +513,7 @@ def test_a_changed_missing_or_added_frozen_file_is_a_finding(tmp_path):
     assert hygiene.frozen_findings(tmp_path, more, manifest) == []
 
 
-# ---------------------------------------------------------------------------
 # slim release
-# ---------------------------------------------------------------------------
 
 
 def test_what_a_slim_release_may_not_hold_is_a_finding(tmp_path):
@@ -557,9 +547,7 @@ def test_the_sdist_and_the_wheel_are_configured_to_hold_only_the_package():
     assert targets["sdist"]["only-include"] == ["src/lacuna", "docs/GUIDE.md"]
 
 
-# ---------------------------------------------------------------------------
 # this tree
-# ---------------------------------------------------------------------------
 
 
 @pytest.mark.skipif(shutil.which("git") is None, reason="no git on this machine")
@@ -858,6 +846,14 @@ def test_bytecap_owner_packet_is_neutral_exact_and_guarded(monkeypatch):
     assert comp["status"] == "priced_only_no_apply_machinery"
     assert comp["apply_machinery_exists"] is False and comp["unmet_preconditions"]
     assert packet["cross_option_dependency_order"][-1] == "integration_last"
+    clarity = packet["candidate_scope_clarity"]
+    assert clarity["no_candidate_is_frozen_or_sealed"] is True
+    assert "owner-removable evidence" in clarity["meaning"]
+    rows = packet["pricing"]["externalization_and_removal_accounting"]
+    scope = {x["id"]: x["consequence"] for x in rows}
+    assert scope["floor-report"] == "recomputable; not frozen/sealed"
+    assert scope["robustness-json"] == "recomputable; not frozen/sealed"
+    assert scope["repro-fixtures-json"].startswith("mixed:")
     broken = copy.deepcopy(packet)
     broken["families"]["exact_byte_compression"]["unmet_preconditions"] = []
     assert "compression preconditions" in ts.owner_packet_findings(broken)
