@@ -778,17 +778,31 @@ def test_tree_cap_subset_menu_exactness_and_dominance():
 def test_bytecap_compression_packet_is_neutral_and_exact(tmp_path, monkeypatch):
     import tree_size_owner_execution as ts
 
-    target = tmp_path / "tests/fixtures/repro/x.json"
+    target = tmp_path / "tests/fixtures/ci/x.json"
     target.parent.mkdir(parents=True)
     raw = (json.dumps({"a": "x" * 2000}, indent=1) + "\n").encode()
     target.write_bytes(raw)
-    row = ts.compression_file_row(tmp_path, "tests/fixtures/repro/x.json")
+    row = ts.compression_file_row(tmp_path, "tests/fixtures/ci/x.json")
     assert row["payload_preserved"] == "byte_for_byte"
     assert row["class"] == "process_evidence"
     assert ts.compression_class("tests/fixtures/paper/bibliography.json") == "process_evidence"
+    assert ts.compression_class("artifacts/dataset_tests/profile.json") == "process_evidence"
     assert ts.compression_class("artifacts/floor/report.json") == (
         "owner_gated_scientific_or_release_evidence"
     )
+    assert ts.compression_class("tests/fixtures/repro/x.json") == (
+        "owner_gated_scientific_or_release_evidence"
+    )
+    assert ts.compression_class("tests/fixtures/repro/study5_dependence2_repeat.json") == (
+        "owner_gated_scientific_or_release_evidence"
+    )
+    mislabeled = row | {
+        "path": "tests/fixtures/repro/x.json",
+        "class": "process_evidence",
+    }
+    assert list(ts.compression_class_totals([mislabeled])) == [
+        "owner_gated_scientific_or_release_evidence"
+    ]
     assert row["plain_bytes"] == len(raw)
     assert row["compressed_envelope_bytes"] < len(raw)
     assert row["net_bytes_freed_before_registration"] == (
@@ -854,6 +868,7 @@ def test_bytecap_compression_packet_is_neutral_and_exact(tmp_path, monkeypatch):
     assert pre["owner_entry"]["status"] == "absent"
     assert "representation-ambiguous" in pre["fixedpoint_migration"]["reason"]
     assert "never counts as in-tree evidence" in " ".join(packet["boundaries"])
+    assert "repro rows are never pooled into process-only" in " ".join(packet["boundaries"])
     compression_option = next(
         x for x in packet["owner_options"] if x["name"] == ts.COMPRESSION_PROCESS_CHOICE
     )

@@ -13,7 +13,9 @@ import json
 import os
 import shutil
 import sys
+from contextlib import contextmanager
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
@@ -1035,17 +1037,38 @@ def test_the_dataset_ships_loss_sim_byte_for_byte(clean):
     assert (clean / "scripts" / "loss_sim.py").read_bytes() == LOSS_SIM_REPO.read_bytes()
 
 
-def test_loss_sim_reproduces_the_card_snippet_draw(copy):
-    sys.path.insert(0, str(copy / "scripts"))
+@contextmanager
+def loss_sim_imported_from(root: Path):
+    """Import the shipped script without inheriting or leaking `loss_sim` module state."""
+    path = str(root / "scripts")
+    absent = object()
+    prior = sys.modules.get("loss_sim", absent)
+    sys.path.insert(0, path)
+    sys.modules.pop("loss_sim", None)
     try:
         import loss_sim
 
+        yield loss_sim
+    finally:
+        try:
+            sys.path.remove(path)
+        finally:
+            if prior is absent:
+                sys.modules.pop("loss_sim", None)
+            else:
+                sys.modules["loss_sim"] = prior
+
+
+def test_loss_sim_reproduces_the_card_snippet_draw(copy, monkeypatch):
+    prior = ModuleType("loss_sim")
+    monkeypatch.setitem(sys.modules, "loss_sim", prior)
+    with loss_sim_imported_from(copy) as loss_sim:
+        assert loss_sim is not prior
+        assert Path(loss_sim.__file__) == copy / "scripts" / "loss_sim.py"
         out = loss_sim.thin(
             loss_sim.load("confirm", copy), {0: 0.5, 1: 0.5}, env_view="financial", seed=4242
         )
-    finally:
-        sys.path.remove(str(copy / "scripts"))
-        sys.modules.pop("loss_sim", None)
+    assert sys.modules["loss_sim"] is prior
     assert f"true N {out['n_true']}  unseen by all {out['unseen']}  " in build.run_snippet(copy)
 
 
