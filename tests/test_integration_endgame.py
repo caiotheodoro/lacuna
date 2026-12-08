@@ -452,19 +452,26 @@ def blocker_body() -> dict:
     return body
 
 
-def test_wave24_blocker_binds_the_serial_gate_candidate_and_static_wiring():
+def test_wave26_blocker_binds_current_integrated_head_and_static_wiring():
     body = blocker_body()
-    assert body["schema"] == "lacuna-endgame-serial-validation-blocker/2"
-    assert body["decision"] == "D341"
-    assert body["candidate"]["commit"] == "44a0483bd3d96afe0ebeb309ac8c1a65e71ffbc0"
-    assert body["candidate"]["verifier_reported_serial_gate"] == "unrun_at_candidate"
+    assert body["schema"] == "lacuna-endgame-serial-validation-blocker/3"
+    assert body["decision"] == "D347"
+    assert body["candidate"]["branch"] == "hillclimb/w25-integrated-lacuna"
+    assert body["candidate"]["commit"] == "eea302eff5d5e03198cf3dbce2fc64dd1811bedf"
+    assert body["candidate"]["verifier_reported_serial_gate"] == "unrun_at_current_integrated_head"
+    assert body["candidate"]["verifier_reported_lawful_holder_evidence_sequence"] == "absent"
     gate = body["serial_gate"]
     assert gate["command"] == ie.SERIAL_GATE
     assert gate["required_before"] == "pre-holder-prediction"
-    assert gate["green_evidence_at_candidate"] is False and gate["red_at_candidate"] is False
-    assert "non-HEAVY worker lane when written" in gate["red_at_candidate_scope"]
+    assert gate["run_at_candidate_by_this_lane"] is False
+    assert gate["green_evidence_at_candidate"] is False
+    assert gate["red_evidence_at_candidate"] is False
+    assert "not a pass claim" in gate["red_at_candidate_scope"]
     assert gate["hosted_or_parallel_shares_substitute"] is False
     wiring = body["wiring_probe"]
+    assert wiring["commit"] == body["candidate"]["commit"]
+    assert wiring["package_branch"] == body["lane"]
+    assert wiring["package_base"] == "44a0483bd3d96afe0ebeb309ac8c1a65e71ffbc0"
     assert wiring["package_schema"] == ie.SCHEMA and wiring["phases"] == len(ie.PHASES)
     assert wiring["ordinary_broad_validation_command"] == ie.SERIAL_GATE
     assert wiring["ordinary_before_pre_holder"] is True
@@ -472,7 +479,7 @@ def test_wave24_blocker_binds_the_serial_gate_candidate_and_static_wiring():
     assert wiring["commands_sh_syntax_exit"] == 0 and wiring["phase_execution_started"] is False
 
 
-def test_wave24_blocker_is_nonexecution_negative_provenance_never_release_evidence():
+def test_wave26_blocker_is_nonexecution_negative_provenance_never_release_evidence():
     body = blocker_body()
     assert set(body["executed"]) == {
         "serial_gate",
@@ -497,29 +504,51 @@ def test_wave24_blocker_is_nonexecution_negative_provenance_never_release_eviden
         "release_ready",
     }
     assert not any(body["evidence_claims"].values())
-    assert body["exact_blocker"]["kind"] == "serial_gate_green_evidence_absent_at_candidate"
+    assert body["exact_blocker"]["kind"] == (
+        "serial_gate_green_evidence_absent_at_current_integrated_head"
+    )
     assert "not a red run" in body["exact_blocker"]["detail"]
     scope = body["worker_scope"]
     assert scope["lane_begins_heavy_allowed"] is False
     assert scope["broad_serial_pytest_permitted_in_worker_phase"] is False
     assert scope["serial_gate_started"] is False
     recon = body["integration_reconciliation"]
-    assert recon["serial_retake_commit"] == "764e53d6dc05f06cb3a4739fe26a0375fc1be00c"
-    assert recon["candidate_red_negative_provenance"] is True
-    assert recon["candidate_red_summary"] == (
+    assert recon["current_integrated_head_serial_gate"] == "unrun_at_current_integrated_head"
+    assert recon["current_integrated_head_green_evidence"] is False
+    assert recon["hosted_strict_shares_are_endpoint_validation_only"] is True
+    assert recon["hosted_or_parallel_shares_substitute"] is False
+    assert recon["edit_and_revert"] == "not excluded"
+    assert "release publication remains blocked" in recon["holder_or_release_implication"]
+    prior = recon["prior_reconciliation"]
+    assert prior["serial_retake_commit"] == "764e53d6dc05f06cb3a4739fe26a0375fc1be00c"
+    assert prior["candidate_red_negative_provenance"] is True
+    assert prior["candidate_red_summary"] == (
         "1 failed, 3679 passed, 20 skipped, 8 warnings in 3856.70s (1:04:16)"
     )
-    assert recon["inner_failure"] == (
+    assert prior["outer_failure"] == (
+        "tests/test_mutations_in_validate.py::test_every_dataset_mutation_test_runs_once_and_passes_in_shares"
+    )
+    assert prior["inner_failure"] == (
         "tests/test_dataset_mutations.py::test_raw_runs_on_disk_change_nothing"
     )
-    assert recon["isolation_repair_commit"] == "93099040aed979406486b66dfee1ff1da254835f"
-    assert recon["final_integrated_head_serial_gate"] == "unrun_when_reconciled"
-    assert recon["final_integrated_head_green_evidence"] is False
-    assert recon["edit_and_revert"] == "not excluded"
+    assert prior["isolation_repair_commit"] == "93099040aed979406486b66dfee1ff1da254835f"
+    assert prior["final_integrated_head_serial_gate"] == "unrun_when_reconciled"
+    assert prior["final_integrated_head_green_evidence"] is False
+    renewal = body["renewal_of_prior_blocker"]
+    assert renewal["prior_schema"] == "lacuna-endgame-serial-validation-blocker/2"
+    assert renewal["prior_decision"] == "D341"
+    assert renewal["prior_candidate_commit"] == "44a0483bd3d96afe0ebeb309ac8c1a65e71ffbc0"
+    assert renewal["current_candidate_is_prior_candidate"] is False
+    assert renewal["current_candidate_is_package_source"] is True
+    assert "one compressed fixture rewritten in place" in renewal["byte_conservative_form"]
     logs = body["durable_worker_logs"]
-    assert {x["path"] for x in logs} >= {"package/package.json", "package/commands.sh"}
+    assert {x["path"] for x in logs} >= {
+        "package/package.json",
+        "package/commands.sh",
+        "verifier-report.sha256",
+    }
     assert all(len(x["sha256"]) == 64 and x["sha256"].islower() for x in logs)
-    entry = (ROOT / "docs" / "DECISIONS.md").read_text().split("**D341.", 1)[-1]
+    entry = (ROOT / "docs" / "DECISIONS.md").read_text().split("**D347.", 1)[-1]
     assert "endgame_serial_validation_blocker.json" in entry
     assert "No serial broad pytest run" in entry
     assert "Release publication remains blocked" in entry
