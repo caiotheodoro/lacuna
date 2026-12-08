@@ -156,8 +156,11 @@ def _w21_blocker() -> dict:
     return json.loads(egp.decode_compressed(text, str(path)))
 
 
-def test_the_w21_blocker_is_the_holder_precondition_refusal_and_never_evidence():
+def test_blocker_and_wave24_renewal_are_refusals_and_never_evidence():
     body = _w21_blocker()
+    r = body["renewals"][0]
+    assert r["measured_commit"] == "44a0483bd3d96afe0ebeb309ac8c1a65e71ffbc0"
+    assert not any(r["evidence_claims"].values())
     assert body["schema"] == "lacuna-exact-reprofresh-blocker/1"
     assert body["decision"] == "D324"
     assert body["measured_commit"] == "b56ba1dc36a76bb648afb9e2d5acbeb39bbb2e55"
