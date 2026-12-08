@@ -153,6 +153,18 @@ def test_the_gate_refuses_each_planted_key_and_does_not_print_it(repo):
 
 
 @needs_git_and_make
+def test_the_gate_decodes_a_compressed_payload_before_calling_it_private(repo):
+    raw = (json.dumps({"k": PLANTED["sk- key"]}, separators=(",", ":")) + "\n").encode()
+    (repo / "packed.json").write_text(
+        egp.dumps_compressed_exact(raw, egp.JSON_BYTES_SCHEMA, "packed.json")
+    )
+    r = _gate(repo)
+    assert r.returncode != 0
+    assert "compressed payload privacy scan" in r.stderr
+    assert PLANTED["sk- key"] not in r.stdout + r.stderr
+
+
+@needs_git_and_make
 @pytest.mark.parametrize("where", ["untracked", "tracked", "a name with a space", "nested/dir"])
 def test_the_gate_refuses_a_key_wherever_the_file_is(repo, where):
     path = repo / ("nested/dir/k.txt" if "/" in where else f"{where}.txt")
@@ -817,7 +829,7 @@ def test_bytecap_compression_packet_is_neutral_and_exact(tmp_path, monkeypatch):
     }
     monkeypatch.setattr(ts, "compression_scan", lambda root=ts.ROOT: scan)
     packet = ts.compression_packet()
-    assert packet["schema"] == "lacuna-bytecap-compression-owner-packet/3"
+    assert packet["schema"] == "lacuna-bytecap-compression-owner-packet/4"
     assert packet["chosen"] is None
     assert all(option["chosen"] is False for option in packet["owner_options"])
     compression = packet["exact_byte_compression"]
@@ -869,6 +881,13 @@ def test_bytecap_compression_packet_is_neutral_and_exact(tmp_path, monkeypatch):
     assert "representation-ambiguous" in pre["fixedpoint_migration"]["reason"]
     assert "never counts as in-tree evidence" in " ".join(packet["boundaries"])
     assert "repro rows are never pooled into process-only" in " ".join(packet["boundaries"])
+    repair = compression["separate_process_representation_repair"]
+    assert repair["schema"] == "lacuna-process-representation-repair-summary/1"
+    assert repair["choice"] == ts.PROCESS_REPAIR_CHOICE
+    assert repair["paths"] == list(ts.PROCESS_REPAIR_PATHS)
+    assert repair["not_the_owner_compression_choice"] is True
+    assert repair["owner_path_chosen_adopted_or_applied"] is False
+    assert repair["scientific_or_release_rows_touched"] == 0
     compression_option = next(
         x for x in packet["owner_options"] if x["name"] == ts.COMPRESSION_PROCESS_CHOICE
     )
@@ -959,6 +978,10 @@ def test_bytecap_owner_packet_is_neutral_exact_and_guarded(monkeypatch):
     assert comp["owner_entry"]["required_choice"] == ts.COMPRESSION_PROCESS_CHOICE
     assert "stored envelope hash changes" in " ".join(comp["consequences"])
     assert packet["cross_option_dependency_order"][-1] == "integration_last"
+    repair = packet["lawful_process_representation_relief"]
+    assert repair["choice"] == ts.PROCESS_REPAIR_CHOICE
+    assert repair["owner_path_chosen_adopted_or_applied"] is False
+    assert repair["scientific_or_release_rows_touched"] == 0
     priced_scope = packet["frozen_scientific_exclusions"]["priced_candidate_scope"]
     assert all(priced_scope[x] for x in ("floor-report", "robustness-json", "repro-fixtures-json"))
     assert "never permission" in packet["frozen_scientific_exclusions"]["candidate_scope_rule"]

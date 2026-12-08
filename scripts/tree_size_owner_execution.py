@@ -232,6 +232,44 @@ COMPRESSION_PROCESS_PATHS = {
 COMPRESSION_PROCESS_CHOICE = "compress_process_positive_exact_byte_rows"
 COMPRESSION_SCIENCE_CHOICE = "compress_owner_gated_scientific_or_release_rows"
 
+# D352's dataset-profile batch is a process-record representation repair, not the
+# owner compression option above. Every guard below is scoped to these four paths;
+# scientific, release, reproduction, frozen and sealed evidence is outside them.
+PROCESS_REPAIR_DECISION = 352
+PROCESS_REPAIR_CHOICE = "dataset_profile_process_exact_byte_representation_repair"
+PROCESS_REPAIR_PATHS = (
+    "artifacts/dataset_tests/profile_eight_shares.json",
+    "artifacts/dataset_tests/profile_one_share.json",
+    "artifacts/dataset_tests/profile.json",
+    "artifacts/dataset_tests/repeat.json",
+)
+PROCESS_REPAIR_WRITER_PINS = {
+    "scripts/dataset_tests_profile.py": (
+        "egp.dumps_compressed_exact",
+        "def record_json(body: dict)",
+    ),
+    "scripts/dataset_tests_profile_repeat.py": (
+        "egp.dumps_compressed_exact",
+        "egp.read_json_representation",
+    ),
+}
+PROCESS_REPAIR_READER_PINS = {
+    "scripts/evidence_growth_policy.py": (
+        "def load_json_representation",
+        "def read_json_payload",
+    ),
+    "scripts/dataset_tests_profile.py": ("egp.read_json_representation",),
+    "scripts/dataset_tests_profile_repeat.py": ("egp.read_json_payload",),
+    "scripts/dataset_tests_profile_staleness.py": ("egp.read_json_representation",),
+    "scripts/dataset_tests_profile_doc.py": ("egp.read_json_representation",),
+    "scripts/dataset_records_freshness.py": ("egp.read_json_representation",),
+    "scripts/dataset_profile_renewal.py": ("egp.read_json_representation",),
+    "scripts/profile_one_share_decision.py": ("egp.read_json_payload",),
+    "scripts/profile_one_share_execution.py": ("egp.read_json_representation",),
+    "scripts/evidence_order.py": ("egp.read_json_representation",),
+    "scripts/release_evidence.py": ("egp.load_json_representation",),
+}
+
 
 def compression_class(rel: str) -> str:
     # Reproduction fixtures are validation/scientific evidence even when they are
@@ -412,6 +450,302 @@ def compression_preconditions(root: Path, batch: dict) -> dict:
     }
 
 
+def process_repair_rows(root: Path = ROOT) -> list[dict]:
+    """D352's exact process batch as positive plain rows; any other state refuses."""
+    fz = frozen(root)
+    rows_out = []
+    for rel in PROCESS_REPAIR_PATHS:
+        path = root / rel
+        if not path.is_file():
+            raise Refused(f"{rel}: process-repair target is absent")
+        if compression_class(rel) != "process_evidence":
+            raise Refused(f"{rel}: is not process evidence")
+        if rel in fz or rel.startswith(COMPRESSION_NEVER):
+            raise Refused(f"{rel}: frozen or sealed evidence is never in this batch")
+        data = path.read_bytes()
+        if egp.compressed_envelopes_in_text(data.decode("utf-8")):
+            raise Refused(f"{rel}: already compressed; the write phase is not idempotent")
+        row = compression_file_row(root, rel)
+        if row["net_bytes_freed_before_registration"] <= 0:
+            raise Refused(f"{rel}: exact compression is not byte-positive")
+        rows_out.append(row)
+    return rows_out
+
+
+def source_pin_missing(root: Path, pins: dict[str, tuple[str, ...]]) -> dict[str, list[str]]:
+    """Exact source needles absent from a required writer/reader migration."""
+    missing = {}
+    for rel, needles in pins.items():
+        try:
+            text = (root / rel).read_text()
+        except OSError:
+            missing[rel] = ["<file absent>"]
+            continue
+        absent = [needle for needle in needles if needle not in text]
+        if absent:
+            missing[rel] = absent
+    return missing
+
+
+def process_repair_entry(root: Path, terms: list[str]) -> dict:
+    """The lane-entry authorization for a process repair; never owner authorization."""
+    try:
+        body = entry(root, PROCESS_REPAIR_DECISION)
+    except Refused as e:
+        return {"status": "absent", "decision": PROCESS_REPAIR_DECISION, "missing": [str(e)]}
+    required = [
+        PROCESS_REPAIR_CHOICE,
+        SELF,
+        *PROCESS_REPAIR_PATHS,
+        *terms,
+        "not an owner decision",
+        "no owner path is chosen, adopted or applied",
+    ]
+    missing = [x for x in required if x not in body]
+    return {
+        "status": "absent" if missing else "present",
+        "decision": PROCESS_REPAIR_DECISION,
+        "missing": missing,
+        "owner_authorization": False,
+        "owner_authorization_required": False,
+    }
+
+
+def process_repair_preconditions(root: Path, batch: dict) -> dict:
+    """Prewrite controls for the dataset-profile process representation repair."""
+    terms = [batch["preimage_plan_sha256"], batch["postimage_plan_sha256"]]
+    writer_missing = source_pin_missing(root, PROCESS_REPAIR_WRITER_PINS)
+    reader_missing = source_pin_missing(root, PROCESS_REPAIR_READER_PINS)
+    return {
+        "schema": "lacuna-process-representation-repair-preconditions/1",
+        "choice": PROCESS_REPAIR_CHOICE,
+        "paths": list(PROCESS_REPAIR_PATHS),
+        "preimage_plan_sha256": terms[0],
+        "postimage_plan_sha256": terms[1],
+        "scope": {
+            "status": "exact_process_evidence_only",
+            "scientific_or_release_evidence": 0,
+            "reproduction_fixtures": 0,
+            "frozen_or_sealed": 0,
+            "owner_gated_rows": 0,
+        },
+        "writer_migration": {
+            "status": "met" if not writer_missing else "unmet",
+            "missing": writer_missing,
+        },
+        "reader_migration": {
+            "status": "met" if not reader_missing else "unmet",
+            "missing": reader_missing,
+        },
+        "fixedpoint_registration": {
+            "status": "owed_after_write_exact_commit",
+            "required_after_write": "POST_WRITE_COMPACTIONS names the exact commit chain",
+        },
+        "decision_entry": process_repair_entry(root, terms),
+        "owner_boundary": {
+            "not_an_owner_decision": True,
+            "owner_path_chosen_adopted_or_applied": False,
+            "owner_compression_apply machinery": "not built here",
+            "scientific_evidence_deleted": False,
+            "external_evidence_created": False,
+        },
+    }
+
+
+def process_repair_batch(root: Path = ROOT) -> tuple[list[dict], dict, dict]:
+    rows_out = process_repair_rows(root)
+    batch = compression_batch(rows_out)
+    return rows_out, batch, process_repair_preconditions(root, batch)
+
+
+def process_repair_targets_unmodified(root: Path) -> bool:
+    """True when the four evidence targets are byte-for-byte HEAD in index and worktree."""
+    got = subprocess.run(
+        ["git", "diff", "--quiet", "HEAD", "--", *PROCESS_REPAIR_PATHS],
+        cwd=root,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    return got.returncode == 0
+
+
+def write_process_repair(root: Path = ROOT, decision: int | None = None) -> dict:
+    """Write D352's exact compressed representations. No byte leaves the tree."""
+    if decision != PROCESS_REPAIR_DECISION:
+        raise Refused(f"the process repair needs --decision {PROCESS_REPAIR_DECISION}")
+    rows_out, batch, pre = process_repair_batch(root)
+    missing = {}
+    for key in ("writer_migration", "reader_migration"):
+        if pre[key]["status"] != "met":
+            missing[key] = pre[key]["missing"]
+    if pre["decision_entry"]["status"] != "present":
+        missing["decision_entry"] = pre["decision_entry"]["missing"]
+    if missing:
+        raise Refused(
+            "process-repair preconditions are unmet: " + json.dumps(missing, sort_keys=True)
+        )
+    if not process_repair_targets_unmodified(root):
+        raise Refused("a process-repair target already differs from HEAD")
+    before = sum(row["plain_bytes"] for row in rows_out)
+    written = []
+    try:
+        for row in rows_out:
+            rel = row["path"]
+            data = (root / rel).read_bytes()
+            if sha256(data) != row["payload_sha256"]:
+                raise Refused(f"{rel}: changed while the batch was priced")
+            envelope = egp.dumps_compressed_exact(data, row["schema"], rel).encode()
+            if sha256(envelope) != row["envelope_sha256"]:
+                raise Refused(f"{rel}: compressed encoding is not the priced postimage")
+            (root / rel).write_bytes(envelope)
+            written.append(rel)
+            if egp.decode_compressed(envelope.decode(), rel) != data:
+                raise Refused(f"{rel}: written envelope does not decode to its preimage")
+    except Exception:
+        git(root, "restore", "--source=HEAD", "--staged", "--worktree", "--", *written)
+        raise
+    after = sum((root / rel).stat().st_size for rel in written)
+    return {
+        "schema": "lacuna-process-representation-repair-write/1",
+        "choice": PROCESS_REPAIR_CHOICE,
+        "decision": decision,
+        "files": written,
+        "plain_bytes_before": before,
+        "stored_bytes_after": after,
+        "stored_bytes_below_payload_bytes": before - after,
+        "preimage_plan_sha256": batch["preimage_plan_sha256"],
+        "postimage_plan_sha256": batch["postimage_plan_sha256"],
+        "payloads_deleted_or_summarized": False,
+        "owner_path_chosen_adopted_or_applied": False,
+    }
+
+
+def process_repair_registration(root: Path = ROOT) -> dict:
+    specs = {rel: egp.POST_WRITE_COMPACTIONS.get(rel, {}) for rel in PROCESS_REPAIR_PATHS}
+    missing = sorted(
+        rel
+        for rel, spec in specs.items()
+        if spec.get("kind") != "exact_byte_compression"
+        or spec.get("compaction_decision") != f"D{PROCESS_REPAIR_DECISION}"
+    )
+    return {"missing_or_wrong": missing, "specs": specs}
+
+
+def process_repair_state(root: Path = ROOT) -> dict:
+    """Final-state audit of D352's process repair; findings empty means exact."""
+    findings, rows_out = [], []
+    registration = process_repair_registration(root)
+    for rel in PROCESS_REPAIR_PATHS:
+        path = root / rel
+        row = {"path": rel}
+        if not path.is_file():
+            findings.append(f"{rel}: absent")
+            rows_out.append(row | {"status": "absent"})
+            continue
+        data = path.read_bytes()
+        try:
+            payload, kind = egp.json_representation_payload(data, rel)
+            if kind != "compressed-envelope":
+                findings.append(f"{rel}: is not a compressed exact representation")
+                row["status"] = "plain"
+            else:
+                envelope = json.loads(data.decode("utf-8"))
+                if envelope.get("schema") != egp.JSON_BYTES_SCHEMA:
+                    findings.append(f"{rel}: compressed schema is not exact JSON bytes")
+                row |= {
+                    "status": "compressed_exact",
+                    "payload_bytes": len(payload),
+                    "payload_sha256": sha256(payload),
+                    "stored_bytes": len(data),
+                    "stored_sha256": sha256(data),
+                    "stored_bytes_below_payload_bytes": len(payload) - len(data),
+                }
+        except (UnicodeDecodeError, ValueError, egp.PolicyError) as e:
+            findings.append(f"{rel}: cannot be decoded exactly: {e}")
+            row["status"] = "invalid"
+        rows_out.append(row)
+    for rel in registration["missing_or_wrong"]:
+        findings.append(f"{rel}: exact D352 compaction registration is absent or wrong")
+    specs = {
+        rel: spec
+        for rel, spec in registration["specs"].items()
+        if rel not in registration["missing_or_wrong"]
+    }
+    provenance, provenance_problems = egp.representation_provenance(root, specs)
+    findings += provenance_problems
+    writer_missing = source_pin_missing(root, PROCESS_REPAIR_WRITER_PINS)
+    reader_missing = source_pin_missing(root, PROCESS_REPAIR_READER_PINS)
+    findings += [f"writer migration missing {rel}: {x}" for rel, x in writer_missing.items()]
+    findings += [f"reader migration missing {rel}: {x}" for rel, x in reader_missing.items()]
+    return {
+        "schema": "lacuna-process-representation-repair-state/1",
+        "choice": PROCESS_REPAIR_CHOICE,
+        "decision": f"D{PROCESS_REPAIR_DECISION}",
+        "rows": rows_out,
+        "files_compressed_exact": sum(row.get("status") == "compressed_exact" for row in rows_out),
+        "stored_bytes_below_payload_bytes": sum(
+            row.get("stored_bytes_below_payload_bytes", 0) for row in rows_out
+        ),
+        "registration": registration,
+        "representation_provenance": provenance,
+        "writer_migration_missing": writer_missing,
+        "reader_migration_missing": reader_missing,
+        "owner_path_chosen_adopted_or_applied": False,
+        "scientific_or_release_rows_touched": 0,
+        "findings": findings,
+    }
+
+
+def process_repair_summary(root: Path, scan: dict) -> dict:
+    """The byte ownership of the process repair beside, never inside, owner compression."""
+    positive = {row["path"]: row for row in scan.get("rows", [])}
+    unwritten = [positive[rel] for rel in PROCESS_REPAIR_PATHS if rel in positive]
+    state_rows = []
+    stored_below = 0
+    compressed = 0
+    for rel in PROCESS_REPAIR_PATHS:
+        path = root / rel
+        if not path.is_file():
+            continue
+        data = path.read_bytes()
+        try:
+            payload, kind = egp.json_representation_payload(data, rel)
+        except (UnicodeDecodeError, egp.PolicyError):
+            continue
+        compressed_now = kind == "compressed-envelope"
+        compressed += compressed_now
+        stored_below += max(0, len(payload) - len(data)) if compressed_now else 0
+        state_rows.append(
+            {
+                "path": rel,
+                "representation": kind,
+                "payload_bytes": len(payload),
+                "stored_bytes": len(data),
+            }
+        )
+    batch = compression_batch(unwritten) if unwritten else None
+    return {
+        "schema": "lacuna-process-representation-repair-summary/1",
+        "choice": PROCESS_REPAIR_CHOICE,
+        "decision": f"D{PROCESS_REPAIR_DECISION}",
+        "paths": list(PROCESS_REPAIR_PATHS),
+        "rows": state_rows,
+        "files_compressed_exact_now": compressed,
+        "unwritten_positive_files_in_scan": len(unwritten),
+        "unwritten_gross_bytes_before_required_costs": (
+            batch["gross_bytes_before_required_costs"] if batch else 0
+        ),
+        "unwritten_preimage_plan_sha256": batch["preimage_plan_sha256"] if batch else None,
+        "unwritten_postimage_plan_sha256": batch["postimage_plan_sha256"] if batch else None,
+        "stored_bytes_below_payload_bytes_now": stored_below,
+        "owner_compression_choice": COMPRESSION_PROCESS_CHOICE,
+        "not_the_owner_compression_choice": True,
+        "owner_path_chosen_adopted_or_applied": False,
+        "scientific_or_release_rows_touched": 0,
+        "remaining_process_rows_are_not_in_batch": True,
+    }
+
+
 COMPRESSION_REQUIRED_COSTS = (
     ("owner_decision_log_bytes", "the owner entry must name this exact batch and both digests"),
     ("migration_registration_bytes", "the batch preimage/postimage migration must be registered"),
@@ -512,7 +846,7 @@ def compression_packet(root: Path = ROOT, plan=None, scan=None) -> dict:
             }
         )
     return {
-        "schema": "lacuna-bytecap-compression-owner-packet/3",
+        "schema": "lacuna-bytecap-compression-owner-packet/4",
         "decision": "D319",
         "chosen": None,
         "dependency_order": OPTION_DEPENDENCIES,
@@ -526,6 +860,7 @@ def compression_packet(root: Path = ROOT, plan=None, scan=None) -> dict:
             "process_batch": process,
             "owner_gated_scientific_or_release_batch": science,
             "preconditions": preconditions,
+            "separate_process_representation_repair": process_repair_summary(root, scan),
             "gross_bytes_before_required_costs": freed,
             "bankable_net_bytes_freed_now": 0,
             "net_bytes_freed_after_required_costs_bytes": None,
@@ -1043,7 +1378,7 @@ def owner_packet(root=ROOT):
         ),
     }
     return {
-        "schema": "lacuna-bytecap-owner-governance/1",
+        "schema": "lacuna-bytecap-owner-governance/2",
         "chosen": None,
         "applied": False,
         "owner_question": "leave the cap unchanged or personally authorize exactly one priced path",
@@ -1062,6 +1397,9 @@ def owner_packet(root=ROOT):
         "integration_guard": guard,
         "families": families,
         "pricing": pricing,
+        "lawful_process_representation_relief": pricing["exact_byte_compression"][
+            "separate_process_representation_repair"
+        ],
         "candidate_scope_boundary": (
             "floor/robustness/repro-fixture families are priced owner candidates, not "
             "permanently sealed non-candidates; they are scientific/validation evidence, "
@@ -1110,7 +1448,7 @@ def owner_packet_findings(packet):
         if condition and code not in bad:
             bad.append(code)
 
-    x(packet["schema"] != "lacuna-bytecap-owner-governance/1", "schema")
+    x(packet["schema"] != "lacuna-bytecap-owner-governance/2", "schema")
     x(
         not packet["candidate_scope_clarity"]["no_candidate_is_frozen_or_sealed"],
         "candidate frozen/sealed intersection",
@@ -1149,6 +1487,13 @@ def owner_packet_findings(packet):
     x(not isinstance(pre, dict) or any(k not in pre for k in need_pre), "precondition shape")
     comp_pricing = packet["pricing"]["exact_byte_compression"]
     x(comp_pricing.get("bankable_net_bytes_freed_now") != 0, "compression gross banked")
+    repair = packet.get("lawful_process_representation_relief", {})
+    x(
+        repair.get("not_the_owner_compression_choice") is not True
+        or repair.get("owner_path_chosen_adopted_or_applied") is not False
+        or repair.get("scientific_or_release_rows_touched") != 0,
+        "process repair boundary",
+    )
     boundary = comp_pricing.get("net_cost_boundary", {})
     x(
         boundary.get("tree_bytes_changed_by_scan_or_packet") != 0
@@ -1537,6 +1882,9 @@ def main(argv=None):
         "integration-check",
         "owner-packet",
         "compression-packet",
+        "process-repair-plan",
+        "process-repair-write",
+        "process-repair-check",
     ):
         p.add_argument("--" + flag, action="store_true")
     p.add_argument("--audit-movement", metavar="BASE")
@@ -1564,6 +1912,21 @@ def main(argv=None):
             print(json.dumps(packet, indent=1, sort_keys=True))
         elif a.compression_packet:
             print(json.dumps(compression_packet(ROOT), indent=1, sort_keys=True))
+        elif a.process_repair_plan:
+            rows_out, batch, pre = process_repair_batch(ROOT)
+            print(
+                json.dumps(
+                    {"batch": batch, "rows": rows_out, "preconditions": pre},
+                    indent=1,
+                    sort_keys=True,
+                )
+            )
+        elif a.process_repair_write:
+            print(json.dumps(write_process_repair(ROOT, a.decision), indent=1, sort_keys=True))
+        elif a.process_repair_check:
+            state = process_repair_state(ROOT)
+            print(json.dumps(state, indent=1, sort_keys=True))
+            return 1 if state["findings"] else 0
         elif a.audit_movement:
             report = audit_movement(ROOT, a.audit_movement)
             print(json.dumps(report, indent=1, sort_keys=True))

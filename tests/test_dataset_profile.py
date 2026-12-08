@@ -52,12 +52,13 @@ def _load(name: str):
 
 profile = _load("dataset_tests_profile")
 doc = _load("dataset_tests_profile_doc")
+egp = _load("evidence_growth_policy")
 
 
 @pytest.fixture(scope="module")
 def body() -> dict:
     assert RECORD.is_file(), f"{REL} is not in the tree: run `make dataset-tests-profile`"
-    return json.loads(RECORD.read_text())
+    return egp.read_json_representation(RECORD)
 
 
 def _git(*args: str) -> subprocess.CompletedProcess | None:
@@ -372,7 +373,9 @@ def test_a_home_directorys_name_is_left_out_of_every_string_and_no_row_is_lost()
 def test_the_committed_record_passes_the_trees_check_of_private_paths(body):
     hygiene = _load("hygiene")
     assert REL not in hygiene.HOME_PATHS_KNOWN, "the record needs no allowance, and has none"
-    assert hygiene.key_findings(RECORD.read_text(), REL) == []
+    text = RECORD.read_text()
+    assert hygiene.key_findings(text, REL) == []
+    assert hygiene.compressed_privacy_findings(text, REL) == []
     for name, run in body["runs"].items():
         assert run["test_ids"]["renamed"] == profile.renamed_ids(run), name
         assert f"{run['test_ids']['renamed']} in `runs.{name}`" in doc.block(body)

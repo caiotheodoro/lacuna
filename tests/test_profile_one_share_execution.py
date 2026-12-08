@@ -23,7 +23,6 @@ from __future__ import annotations
 
 import ast
 import importlib.util
-import json
 import shutil
 import subprocess
 import sys
@@ -50,6 +49,7 @@ def _load(name: str):
 profile = _load("dataset_tests_profile")
 dec = _load("profile_one_share_decision")
 ex = _load("profile_one_share_execution")
+egp = _load("evidence_growth_policy")
 
 NEEDED = (*ex.GONE, ex.BUILDER, ex.VALIDATOR, ex.MAKEFILE)
 
@@ -105,7 +105,7 @@ def test_the_process_records_are_compressed_lossless_and_still_scanned(body):
 
 def test_no_verdict_seconds_or_commit_of_the_profile_is_stored(body):
     text = ex.canonical_text(body) + ex.page(body)
-    on_file = json.loads((ROOT / dec.ON_FILE).read_text())
+    on_file = egp.read_json_representation(ROOT / dec.ON_FILE)
     assert str(on_file["commit"]) not in text
     for run in on_file["runs"].values():
         if run:

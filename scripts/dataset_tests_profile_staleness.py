@@ -68,6 +68,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import dataset_tests_profile as profile  # noqa: E402
+import evidence_growth_policy as egp  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = profile.OUT
@@ -368,7 +369,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.rev is not None and _known(args.rev) is None:
         print(f"profile: {args.rev} is not a commit this copy holds: nothing can be said of it")
         return 2
-    body, name = json.loads(args.record.read_text()), _named(args.record)
+    body, name = egp.read_json_representation(args.record), _named(args.record)
     if args.branches is not None:
         got = forecast(body, branches(args.branches), name)
         print(json.dumps(got, indent=1) if args.json else "\n".join(forecast_said(got)))

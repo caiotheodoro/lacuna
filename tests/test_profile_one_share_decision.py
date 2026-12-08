@@ -122,9 +122,9 @@ def test_every_choice_is_on_the_page_and_none_is_taken(facts):
 
 
 def test_what_is_said_of_the_two_records_is_what_the_comparison_says(facts):
-    one = json.loads((ROOT / dec.ONE_SHARE).read_text())
-    paired = json.loads((ROOT / dec.PAIRED).read_text())
-    on_file = json.loads((ROOT / dec.ON_FILE).read_text())
+    one = egp.read_json_representation(ROOT / dec.ONE_SHARE)
+    paired = egp.read_json_representation(ROOT / dec.PAIRED)
+    on_file = egp.read_json_representation(ROOT / dec.ON_FILE)
     pair, cur = facts["one_share_and_paired"], facts["one_share_and_on_file"]
     assert pair["refusals"] == repeat.refusals(paired, one)
     assert pair["same_hashed_inputs"] == (one["inputs"] == paired["inputs"])
@@ -145,14 +145,14 @@ def test_the_figures_of_the_page_are_the_records(facts):
         ("paired", dec.PAIRED),
         ("on_file", dec.ON_FILE),
     ):
-        body = json.loads((ROOT / rel).read_text())
+        body = egp.read_json_representation(ROOT / rel)
         about = facts["records"][key]
         assert about["commit"] == body["commit"] and f"`{body['commit']}`" in text
         for name in dec.KINDS:
             run = body["runs"][name]
             assert about["runs"][name]["cpu_s"] == run["cpu_s"]
             assert f"{run['cpu_s']} processor s, {run['wall_s']} wall s" in text
-    dealt = json.loads((ROOT / dec.REPEAT).read_text())["dealt_again"]
+    dealt = egp.read_json_representation(ROOT / dec.REPEAT)["dealt_again"]
     if facts["one_share_and_paired"]["comparison_is_what_the_two_give"]:
         for name in dec.KINDS:
             got = facts["one_share_and_paired"]["one_share_over_dealt"][name]
@@ -230,7 +230,7 @@ def test_the_profiler_is_started_in_one_share_with_the_longer_limit(tree, monkey
     [(None, 0), (None, 1), ("in_one_share", 1), ("in_eight", 0), ("other_files", 0)],
 )
 def test_nothing_is_placed_unless_the_new_record_is_one(tree, monkeypatch, writes, returncode):
-    on_file = json.loads((tree / dec.ON_FILE).read_text())
+    on_file = egp.read_json_representation(tree / dec.ON_FILE)
     body = None
     if writes == "in_one_share":
         body = _in_one_share(on_file)
@@ -249,7 +249,7 @@ def test_nothing_is_placed_unless_the_new_record_is_one(tree, monkeypatch, write
 
 
 def test_a_record_that_contradicts_itself_is_not_placed(tree):
-    on_file = json.loads((tree / dec.ON_FILE).read_text())
+    on_file = egp.read_json_representation(tree / dec.ON_FILE)
     body = _in_one_share(on_file)  # its shares are one and its rows are of several
     assert dec.accept(body, on_file) and dec.accept(body, on_file)[0].startswith("the new record")
     before = _bytes(tree)
@@ -261,7 +261,7 @@ def test_what_a_refresh_places_is_the_record_on_file_the_new_one_and_their_compa
     tree, monkeypatch, capsys
 ):
     on_file_bytes = (tree / dec.ON_FILE).read_bytes()
-    new = _in_one_share(json.loads(on_file_bytes))
+    new = _in_one_share(egp.load_json_representation(on_file_bytes.decode(), dec.ON_FILE))
     monkeypatch.setattr(profile, "record_problems", lambda body: [])
     run = _profiler(new)
     got = dec.refresh([], True, root=tree, run=run, refused=[], scratch=tree / "s")
@@ -280,7 +280,7 @@ def test_what_a_refresh_places_is_the_record_on_file_the_new_one_and_their_compa
         str(tree / dec.REPEAT),
     ]
     assert repeat.main(check) == 0
-    body = json.loads((tree / dec.REPEAT).read_text())
+    body = egp.read_json_representation(tree / dec.REPEAT)
     assert body["first"]["commit"] == body["second"]["commit"] == new["commit"]
     assert body["same_hashed_inputs"] is True
     out = capsys.readouterr().out

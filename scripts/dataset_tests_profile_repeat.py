@@ -63,6 +63,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import dataset_tests_profile as profile  # noqa: E402
 import dataset_tests_profile_doc as doc  # noqa: E402
+import evidence_growth_policy as egp  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 FIRST = ROOT / "artifacts" / "dataset_tests" / "profile_eight_shares.json"
@@ -85,7 +86,7 @@ def _about(path: Path, body: dict) -> dict:
     memo = body["runs"]["memo"]
     return {
         "path": _named(path),
-        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "sha256": hashlib.sha256(egp.read_json_payload(path)[0]).hexdigest(),
         "commit": body.get("commit"),
         "written_utc": body.get("written_utc"),
         "shards": memo.get("shards"),
@@ -239,7 +240,9 @@ def comparison(first: dict, second: dict, first_path: Path = FIRST, second_path:
 
 
 def text(body: dict) -> str:
-    return json.dumps(body, indent=1) + "\n"
+    """The comparison's exact compressed representation; its payload is canonical JSON."""
+    raw = (json.dumps(body, indent=1) + "\n").encode()
+    return egp.dumps_compressed_exact(raw, egp.JSON_BYTES_SCHEMA, "dataset-test repeat")
 
 
 def said(body: dict) -> list[str]:
@@ -282,8 +285,8 @@ def main(argv: list[str] | None = None) -> int:
             return 1
     try:
         body = comparison(
-            json.loads(args.first.read_text()),
-            json.loads(args.second.read_text()),
+            egp.read_json_representation(args.first),
+            egp.read_json_representation(args.second),
             args.first,
             args.second,
         )

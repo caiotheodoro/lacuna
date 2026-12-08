@@ -522,7 +522,44 @@ def main(argv: list[str] | None = None) -> int:
     how = ap.add_mutually_exclusive_group()
     how.add_argument("--root", type=Path, help="scan this folder for keys and sidecars only")
     how.add_argument("--write-frozen", action="store_true", help="rewrite the frozen manifest")
+    how.add_argument(
+        "--privacy-compressed",
+        action="store_true",
+        help=(
+            "scan compressed payloads in the caller's checkout for privacy opacity; "
+            "no output on clean"
+        ),
+    )
     a = ap.parse_args(argv)
+    if a.privacy_compressed:
+        root = Path.cwd()
+        try:
+            files = git_files(root, "-co", "--exclude-standard")
+        except (OSError, subprocess.SubprocessError) as e:
+            print(f"privacy-gate: git cannot list the files ({e})", file=sys.stderr)
+            return 2
+        if not files:
+            print("privacy-gate: no files to scan, which is never a pass", file=sys.stderr)
+            return 2
+        found = []
+        for rel in files:
+            path = root / rel
+            if path.is_symlink() or not path.is_file():
+                continue
+            found += compressed_privacy_findings(
+                path.read_bytes().decode("utf-8", errors="replace"), rel
+            )
+        for line in found[:40]:
+            print(f"  {line}", file=sys.stderr)
+        if len(found) > 40:
+            print(f"  +{len(found) - 40} more", file=sys.stderr)
+        if found:
+            print(
+                "privacy-gate: compressed payload privacy scan found opacity or private material",
+                file=sys.stderr,
+            )
+            return 1
+        return 0
     if a.write_frozen:
         print(f"{FROZEN_MANIFEST.relative_to(ROOT)}: {len(write_frozen()['sha256'])} files")
         return 0

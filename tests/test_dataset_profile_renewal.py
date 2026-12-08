@@ -54,22 +54,25 @@ def test_the_design_carries_its_negative_controls_and_no_overclaim():
     assert model["controls"]["order_model_puts_r4_after_r3"] is True
 
 
-def test_the_writer_representation_is_compact_and_preserves_the_json_value():
+def test_the_writer_representation_is_exact_compressed_and_preserves_the_json_value():
     body = {"b": [1, 2], "a": {"x": "ü"}}
     text = profiler.record_json(body)
-    assert text == json.dumps(body, separators=(",", ":")) + "\n"
-    assert json.loads(text) == body
-    assert ": " not in text and "  " not in text
+    payload = (json.dumps(body, separators=(",", ":")) + "\n").encode()
+    assert text != payload.decode()
+    assert egp.decode_compressed(text, "test writer") == payload
+    assert json.loads(payload) == body
 
 
-def test_provenance_reads_legacy_and_compact_writer_records_apart(tmp_path):
+def test_provenance_reads_legacy_and_exact_compressed_writer_records_apart(tmp_path):
     writer = tmp_path / "scripts" / "dataset_tests_profile.py"
     writer.parent.mkdir()
-    writer.write_text("compact writer\n")
+    writer.write_text("exact compressed writer\n")
     digest = hashlib.sha256(writer.read_bytes()).hexdigest()
     body = {"inputs": {"scripts/dataset_tests_profile.py": digest}, "x": 1}
     data, form = egp.dataset_profile_writer_bytes(body, tmp_path)
-    assert (data, form) == (egp.compact_json_bytes(body), "compact_writer_from_D298")
+    compact = egp.compact_json_bytes(body)
+    packed = egp.dumps_compressed_exact(compact, egp.JSON_BYTES_SCHEMA, "test").encode()
+    assert (data, form) == (packed, "exact_compressed_writer_from_D352")
     old = {"inputs": {"scripts/dataset_tests_profile.py": "0" * 64}, "x": 1}
     data, form = egp.dataset_profile_writer_bytes(old, tmp_path)
     assert (data, form) == (egp.writer_indent1_bytes(old), "legacy_indent1_writer")

@@ -79,11 +79,11 @@ BY_HAND_AFTER_A_REFRESH = (
 
 
 def _read(rel: str, root: Path = ROOT) -> dict:
-    return json.loads((root / rel).read_text())
+    return egp.read_json_representation(root / rel)
 
 
 def _sha(rel: str, root: Path = ROOT) -> str:
-    return hashlib.sha256((root / rel).read_bytes()).hexdigest()
+    return hashlib.sha256(egp.read_json_payload(root / rel)[0]).hexdigest()
 
 
 def _git(*args: str, root: Path = ROOT) -> list[str] | None:
@@ -172,7 +172,7 @@ def facts(root: Path = ROOT) -> dict:
     dealt = None
     if not refused_with_paired:
         got = repeat.comparison(paired, one, root / PAIRED, root / ONE_SHARE)
-        comparison_is_the_records = (root / REPEAT).read_text() == repeat.text(got)
+        comparison_is_the_records = egp.read_json_representation(root / REPEAT) == got
         dealt = {k: got["dealt_again"][k]["one_share_over_dealt"] for k in KINDS}
     moved = _moved(on_file, one)
     one_tests, now_tests = _tests(one), _tests(on_file)
@@ -530,7 +530,10 @@ def place(new_path: Path, root: Path = ROOT) -> dict:
     two records, then the comparison from them as they are on disk, as its own script
     would write it."""
     on_file_bytes, new_bytes = (root / ON_FILE).read_bytes(), new_path.read_bytes()
-    refused = repeat.refusals(json.loads(on_file_bytes), json.loads(new_bytes))
+    refused = repeat.refusals(
+        egp.load_json_representation(on_file_bytes.decode(), ON_FILE),
+        egp.load_json_representation(new_bytes.decode(), str(new_path)),
+    )
     if refused:
         raise ValueError("; ".join(refused))
     (root / PAIRED).write_bytes(on_file_bytes)
@@ -601,7 +604,7 @@ def refresh(
     if profile.input_hashes() != before:
         print("one-share: a hashed file moved while the tests ran; nothing was written")
         return 1
-    problems = accept(json.loads(out.read_text()), _read(ON_FILE, root))
+    problems = accept(egp.read_json_representation(out), _read(ON_FILE, root))
     if problems:
         for line in problems:
             print(f"one-share: the new record is not placed: {line}")

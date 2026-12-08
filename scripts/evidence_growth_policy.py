@@ -500,6 +500,35 @@ def load_compressed_json(text: str, where: str = "compressed JSON") -> object:
     return json.loads(decode_compressed(text, where))
 
 
+def load_json_representation(text: str, where: str = "JSON record") -> object:
+    """The value of a plain JSON object record or of its compressed envelope.
+
+    Compression is representation, never the record's value. This helper is deliberately
+    small: it accepts exactly the two stored forms and performs no repair of either.
+    """
+    if top_level_compressed_envelope(text) is not None:
+        return load_compressed_json(text, where)
+    return json.loads(text)
+
+
+def json_representation_payload(data: bytes, where: str = "JSON record") -> tuple[bytes, str]:
+    """The record payload bytes behind a plain or compressed representation."""
+    text = data.decode("utf-8")
+    if top_level_compressed_envelope(text) is not None:
+        return decode_compressed(text, where), "compressed-envelope"
+    return data, "plain-bytes"
+
+
+def read_json_representation(path: Path) -> object:
+    """The JSON value of `path`, whether stored plain or compressed."""
+    return load_json_representation(path.read_text(), str(path))
+
+
+def read_json_payload(path: Path) -> tuple[bytes, str]:
+    """The payload bytes and storage kind of `path`, whether plain or compressed."""
+    return json_representation_payload(path.read_bytes(), str(path))
+
+
 def _path_key(key: str) -> str:
     if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key):
         return "." + key
@@ -1110,9 +1139,10 @@ def dataset_profile_writer_bytes(obj: object, root: Path = ROOT) -> tuple[bytes,
     """The byte form the writer named by a dataset-profile record would use.
 
     Records made before D298 were written with one-space indentation and some were
-    compacted afterwards. From D298 the writer itself emits compact JSON. A record that
-    binds the current writer's hash in `inputs` is therefore read against compact bytes;
-    any other record is read against the legacy form. This is representation provenance,
+    compacted afterwards. From D298 the writer emitted compact JSON; from D352 it emits
+    exact compressed bytes of that compact payload. A record that binds the current
+    writer's hash in `inputs` is therefore read against the exact compressed form; any
+    other record is read against the legacy form. This is representation provenance,
     never a judgement of the measurement in the object.
     """
     legacy = writer_indent1_bytes(obj)
@@ -1123,7 +1153,11 @@ def dataset_profile_writer_bytes(obj: object, root: Path = ROOT) -> tuple[bytes,
     except OSError:
         return legacy, "legacy_indent1_writer_unread"
     if isinstance(inputs, dict) and inputs.get(writer) == current:
-        return compact_json_bytes(obj), "compact_writer_from_D298"
+        raw = compact_json_bytes(obj)
+        return (
+            dumps_compressed_exact(raw, JSON_BYTES_SCHEMA, "dataset-profile writer").encode(),
+            "exact_compressed_writer_from_D352",
+        )
     return legacy, "legacy_indent1_writer"
 
 

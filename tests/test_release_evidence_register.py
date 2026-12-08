@@ -46,7 +46,8 @@ STAND_IN = """import json, sys
 from pathlib import Path
 sys.path.insert(0, @SCRIPTS@)
 import owner_decision_packets as odp
-body = json.loads(Path("artifacts/dataset_tests/profile.json").read_text())
+import evidence_growth_policy as egp
+body = egp.read_json_representation(Path("artifacts/dataset_tests/profile.json"))
 scan = ",".join(odp.Tree(Path(".")).holders("src/a.py"))
 text = f"the profile on file is of {body.get('commit')}; holders {scan}\\n"
 page = Path("docs/PROFILE-ONE-SHARE-DECISION.md")

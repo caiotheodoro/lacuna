@@ -20,7 +20,6 @@ from __future__ import annotations
 import copy
 import hashlib
 import importlib.util
-import json
 import sys
 from pathlib import Path
 
@@ -45,17 +44,18 @@ def _load(name: str):
 profile = _load("dataset_tests_profile")
 stale = _load("dataset_tests_profile_staleness")
 repeat = _load("dataset_tests_profile_repeat")
+egp = _load("evidence_growth_policy")
 
 
 @pytest.fixture(scope="module")
 def first() -> dict:
-    return json.loads(repeat.FIRST.read_text())
+    return egp.read_json_representation(repeat.FIRST)
 
 
 @pytest.fixture(scope="module")
 def second() -> dict:
     assert repeat.SECOND.is_file(), "the one-share record is not on file"
-    return json.loads(repeat.SECOND.read_text())
+    return egp.read_json_representation(repeat.SECOND)
 
 
 @pytest.fixture
@@ -138,7 +138,7 @@ def test_the_committed_comparison_is_what_the_two_committed_records_give(first, 
     body = repeat.comparison(first, second)
     assert repeat.OUT.read_text() == repeat.text(body), "make dataset-tests-profile-repeat"
     for which, path in (("first", repeat.FIRST), ("second", repeat.SECOND)):
-        assert body[which]["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+        assert body[which]["sha256"] == hashlib.sha256(egp.read_json_payload(path)[0]).hexdigest()
         assert body[which]["path"] == str(path.relative_to(ROOT))
     assert repeat.main(["--check"]) == 0
 
@@ -147,7 +147,8 @@ def test_the_second_record_agrees_with_itself_and_was_made_in_one_share(second):
     assert profile.record_problems(second) == []
     assert second["environment"]["LACUNA_DATASET_TESTS_SHARDS"] == "1"
     assert {run["shards"] for run in second["runs"].values()} == {1}
-    assert not profile.HOME_PATH.search(repeat.SECOND.read_text())
+    payload = egp.read_json_payload(repeat.SECOND)[0].decode()
+    assert not profile.HOME_PATH.search(payload)
 
 
 def test_the_second_record_is_current_for_the_commit_it_names(second):
@@ -166,7 +167,7 @@ def test_check_fails_on_a_comparison_that_is_not_the_records(first, second, tmp_
     assert repeat.main(["--check", "--out", str(out)]) == 1
     assert repeat.main(["--out", str(out)]) == 0
     assert repeat.main(["--check", "--out", str(out)]) == 0
-    body = json.loads(out.read_text())
+    body = egp.read_json_representation(out)
     body["runs"]["memo"]["cpu_s_second_over_first"] = 0.0
     out.write_text(repeat.text(body))
     assert repeat.main(["--check", "--out", str(out)]) == 1

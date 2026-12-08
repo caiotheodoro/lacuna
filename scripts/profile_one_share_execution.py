@@ -977,13 +977,14 @@ import json, sys
 from pathlib import Path
 sys.path.insert(0, "scripts")
 import build_dataset, dataset_tests_profile as p
+import evidence_growth_policy as egp
 path = Path("artifacts/dataset_tests/profile.json")
-body = json.loads(path.read_text())
+body = egp.read_json_representation(path)
 commit = build_dataset.git_commit()
 assert not commit.endswith("-dirty") and commit != "unknown", commit
 body["commit"] = body["commit_at_start"] = commit
 body["inputs"] = p.input_hashes()
-path.write_text(json.dumps(body, indent=1) + "\n")
+path.write_text(p.record_json(body))
 """
 
 _STAND_IN_REFRESH = r"""
@@ -991,7 +992,8 @@ import copy, json, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, "scripts")
 import build_dataset, profile_one_share_decision as dec
-body = json.loads(Path(dec.ON_FILE).read_text())
+import evidence_growth_policy as egp
+body = egp.read_json_representation(Path(dec.ON_FILE))
 def stand_in(argv, cwd, env, check):
     out = copy.deepcopy(body)
     out["commit"] = out["commit_at_start"] = build_dataset.git_commit()
@@ -999,7 +1001,7 @@ def stand_in(argv, cwd, env, check):
         run["shards"] = 1
         run["per_shard"] = [{**run["per_shard"][0], "tests": run["collected"]}]
         run["quiet"] = dec.profile.quietness(run, out["quiet_rule"]["max_wall_over_cpu"])
-    Path(argv[argv.index("--out") + 1]).write_text(json.dumps(out, indent=1) + "\n")
+    Path(argv[argv.index("--out") + 1]).write_text(dec.profile.record_json(out))
     return subprocess.CompletedProcess(argv, 0)
 raise SystemExit(dec.refresh([], True, run=stand_in))
 """

@@ -184,6 +184,7 @@ privacy-gate: ## Fail if a key-shaped string is in a tracked or untracked non-ig
 	hits="$$(git ls-files -z -co --exclude-standard | xargs -0 grep -aHnE '$(KEY_SHAPES)' -- 2>/dev/null | cut -d: -f1,2)"; \
 	if [ -n "$$hits" ]; then echo "$$hits"; \
 	  echo "privacy-gate: secret-looking string found (file:line above; the value is not printed)" >&2; exit 1; fi; \
+	python3 "$(dir $(abspath $(lastword $(MAKEFILE_LIST))))scripts/hygiene.py" --privacy-compressed || exit 1; \
 	echo "privacy-gate: clean"
 
 hygiene: ## Keys, macOS sidecars, artifact form, the frozen files' hashes and the slim-release rules, as one report. `make test` runs the same checks.

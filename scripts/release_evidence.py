@@ -40,6 +40,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import evidence_growth_policy as egp  # noqa: E402
 import post_holder_record as phr  # noqa: E402
 import release_holder as rh  # noqa: E402
 import release_manifest as rm  # noqa: E402
@@ -656,7 +657,9 @@ def records_at(repo: Path, ref: str, kind: str) -> dict[str, dict]:
     for path in sorted(p for p in names.split("\0") if p):
         if fnmatchcase(path, pattern) and path.count("/") == pattern.count("/"):
             try:
-                out[path] = json.loads(_git(repo, "show", f"{ref}:{path}"))
+                out[path] = egp.load_json_representation(
+                    _git(repo, "show", f"{ref}:{path}"), f"{ref}:{path}"
+                )
             except json.JSONDecodeError:
                 out[path] = {}
     return out

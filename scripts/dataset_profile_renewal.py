@@ -67,9 +67,9 @@ def controls(root: Path = ROOT) -> dict:
     growth = _text(root, "scripts/evidence_growth_policy.py")
     tree_owner = _text(root, "scripts/tree_size_owner_execution.py")
     return {
-        "writer_emits_compact_json": (
+        "writer_emits_exact_compressed_json": (
             "def record_json(body: dict)" in writer
-            and 'json.dumps(body, separators=(",", ":"))' in writer
+            and "egp.dumps_compressed_exact" in writer
             and "args.out.write_text(record_json(body))" in writer
         ),
         "prediction_uses_writer_representation": "profiler.record_json(body)" in order,
@@ -80,7 +80,8 @@ def controls(root: Path = ROOT) -> dict:
             "visible_tree_bytes(repo)" in order and "MAX_TREE_BYTES" in order
         ),
         "provenance_distinguishes_writer_from_postwrite_compaction": (
-            "dataset_profile_writer_bytes" in growth and "compact_writer_from_D298" in growth
+            "dataset_profile_writer_bytes" in growth
+            and "exact_compressed_writer_from_D352" in growth
         ),
         "external_substitution_is_not_in_tree_evidence": (
             '"counts_as_in_tree_evidence": False' in tree_owner
@@ -141,12 +142,14 @@ def build(root: Path = ROOT) -> dict:
                 "generated registration deltas",
                 "whether the visible tree fits the limit",
             ],
-            "smallest_in_tree_enabler": "writer-original compact JSON, not post-write compaction",
+            "smallest_in_tree_enabler": (
+                "writer-original exact compressed JSON, not post-write compaction"
+            ),
             "live_pricing_command": f"python {SELF} --report",
         },
         "alternatives": [
             {
-                "name": "in-tree-compact-writer",
+                "name": "in-tree-exact-compressed-writer",
                 "chosen_for_the_writer_representation": True,
                 "can_close_the_evidence_order_regression": (
                     "yes, only if a real run passes and the evidence commit fits"
@@ -293,10 +296,10 @@ The size of a future record is unknown until that record exists.
 7. Make the second holder. Only then ask `release-evidence status` and the evidence-order
    walk again.
 
-The writer now emits compact JSON directly. That is representation only: the measured
-object is unchanged, while the post-write compaction needed for the older record is not
-repeated as writer-byte provenance. `make evidence-order-predict` uses the same writer
-representation for its made-up placement.
+The writer now emits exact compressed JSON directly. That is representation only: the
+measured object is unchanged, the compact payload decodes byte for byte, and the post-write
+compactions needed for older records are not repeated as writer-byte provenance.
+`make evidence-order-predict` uses the same writer representation for its made-up placement.
 
 ## Alternatives and boundaries
 
@@ -325,7 +328,7 @@ def live_report(root: Path = ROOT) -> list[str]:
     ]
     path = root / PROFILE
     if path.is_file():
-        obj = json.loads(path.read_text())
+        obj = egp.read_json_representation(path)
         compact = len(egp.compact_json_bytes(obj))
         legacy = len(egp.writer_indent1_bytes(obj))
         lines.append(

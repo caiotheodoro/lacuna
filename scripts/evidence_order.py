@@ -34,6 +34,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import evidence_growth_policy as egp  # noqa: E402
 import hygiene  # noqa: E402
 import release_evidence as rel  # noqa: E402
 import release_holder as rh  # noqa: E402
@@ -576,7 +577,7 @@ def made_up_profile(tree: Path, commit: str) -> dict[str, str]:
     """The timing on file, renamed to the commit and to the files of the tree."""
     import dataset_tests_profile as profiler
 
-    body = json.loads((tree / PROFILE).read_text())
+    body = egp.read_json_representation(tree / PROFILE)
     named = len(str(body.get("commit") or "")) or 7
     body["commit"] = body["commit_at_start"] = commit[:named]
     body["inputs"] = {

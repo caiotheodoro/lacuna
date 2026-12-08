@@ -28,6 +28,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
+import dataset_tests_profile as profiler  # noqa: E402
+import evidence_growth_policy as egp  # noqa: E402
 import release_evidence as ev  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location(
@@ -55,11 +57,11 @@ class _Placed(type(Path())):
 
 def made_up_profile() -> bytes:
     """The timing on file, with the hash of each input as this tree has it."""
-    body = json.loads((ROOT / PROFILE).read_text())
+    body = egp.read_json_representation(ROOT / PROFILE)
     body["inputs"] = {
         rel: hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() for rel in body["inputs"]
     }
-    return (json.dumps(body, indent=1) + "\n").encode()
+    return profiler.record_json(body).encode()
 
 
 def packets_with(placed: dict[str, bytes]) -> dict:
@@ -117,7 +119,7 @@ def test_a_timing_of_this_tree_moves_no_generated_file_a_commit_of_records_canno
     assert all(ev.path_class(rel) == "registration" for rel in moved), moved
     stale = sorted(
         rel
-        for rel, then in json.loads((ROOT / PROFILE).read_text())["inputs"].items()
+        for rel, then in egp.read_json_representation(ROOT / PROFILE)["inputs"].items()
         if hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() != then
     )
     edited = {rel for (_, _, rel) in _holders(as_committed)}

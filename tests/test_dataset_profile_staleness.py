@@ -42,6 +42,7 @@ def _load(name: str):
 
 profile = _load("dataset_tests_profile")
 stale = _load("dataset_tests_profile_staleness")
+egp = _load("evidence_growth_policy")
 
 TEST_FILE = "tests/test_dataset_mutations.py"
 PROFILER = "scripts/dataset_tests_profile.py"
@@ -50,7 +51,7 @@ PROFILER = "scripts/dataset_tests_profile.py"
 @pytest.fixture(scope="module")
 def body() -> dict:
     assert stale.RECORD.is_file(), "run `make dataset-tests-profile`"
-    return json.loads(stale.RECORD.read_text())
+    return egp.read_json_representation(stale.RECORD)
 
 
 def _past(**changed) -> dict:
