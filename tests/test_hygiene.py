@@ -1,13 +1,9 @@
-"""The hygiene checks, held to planted faults, and the tree held to the checks.
+"""Hygiene checks held to planted faults, and this tree held to them.
 
-`make privacy-gate` is a grep in the Makefile; `scripts/hygiene.py` has the same shapes
-and the checks a grep cannot make (sidecars, artifact form, the frozen files' hashes, what
-a slim release may hold). A gate that has never been seen to fail is not known to work, so
-each one is run here on a fault it must refuse: the Makefile's recipe itself, in a scratch
-repository, on a planted key of every shape and in the three ways it used to pass with a
-key present (a tracked file deleted from the work tree, a name with a space, no git).
-
-Every planted key is built from fragments, so this file does not trip the gate it tests.
+`make privacy-gate` is a Makefile grep; `scripts/hygiene.py` adds the checks grep cannot
+make. Gates are exercised on planted faults: key shapes, a tracked file missing from the
+work tree, a name with a space and no git. Planted keys are fragments so this file does
+not trip the gate it tests.
 """
 
 from __future__ import annotations
@@ -752,6 +748,7 @@ def test_tree_cap_integration_gate_is_exact_and_matches_this_tree():
         assert report["owed_growth_bytes"] > report["headroom_bytes"]
         assert ts.main(["--integration-check"]) == 3
     assert "never" in report["owner_gate"] and "owner" in report["owner_gate"]
+    assert report["owner_packet"].endswith("--owner-packet")
     move = report["smallest_sufficient_cap_move_bytes"]
     assert move is not None and move >= (report["tree_bytes"] + report["owed_growth_bytes"])
     first = report["sufficient_without_cap_move"][0]
@@ -833,6 +830,37 @@ def test_bytecap_compression_packet_is_neutral_and_exact(tmp_path, monkeypatch):
     assert compression_option["scientific_evidence_deleted"] is False
     assert compression_option["external_evidence_created"] is False
     assert packet["dependency_order"]["cross_option"][-1] == "integration_last"
+
+
+def test_bytecap_owner_packet_is_neutral_exact_and_guarded(monkeypatch):
+    import copy
+
+    import tree_size_owner_execution as ts
+
+    scan = {
+        "schema": "lacuna-exact-byte-compression-scan/1",
+        "rows_are_disjoint": True,
+        "rows": [],
+        "net_bytes_freed_before_registration": 0,
+    }
+    monkeypatch.setattr(ts, "compression_scan", lambda root=ts.ROOT: scan)
+    packet = ts.owner_packet()
+    assert ts.owner_packet_findings(packet) == []
+    assert (packet["chosen"], packet["applied"]) == (None, False)
+    assert "not read or adopted" in packet["not_a_resolution"]
+    assert set(packet["families"]) == {
+        "exact_byte_compression",
+        "removal_with_tombstones",
+        "external_substitution_with_expiry",
+        "cap_move",
+    }
+    comp = packet["families"]["exact_byte_compression"]
+    assert comp["status"] == "priced_only_no_apply_machinery"
+    assert comp["apply_machinery_exists"] is False and comp["unmet_preconditions"]
+    assert packet["cross_option_dependency_order"][-1] == "integration_last"
+    broken = copy.deepcopy(packet)
+    broken["families"]["exact_byte_compression"]["unmet_preconditions"] = []
+    assert "compression preconditions" in ts.owner_packet_findings(broken)
 
 
 def test_tree_cap_guard_prices_undeclared_pending(tmp_path, monkeypatch):

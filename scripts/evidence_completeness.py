@@ -1,91 +1,16 @@
 #!/usr/bin/env python3
-"""What the records of runs at a release holder are complete for, and what they are not.
+"""What holder-run records are complete for, and what they are not.
 
   uv run python scripts/evidence_completeness.py [--ref REF] [--json] [--require a,b,..]
-  uv run python scripts/evidence_completeness.py --doc      # rewrite the generated block of
-                                                            # docs/EVIDENCE-COMPLETENESS.md
-  uv run python scripts/evidence_completeness.py --check    # fail if that block is not the
-                                                            # one this script writes
+  uv run python scripts/evidence_completeness.py --doc|--check
 
-Reads git and the records in the commit. Runs no clone, no rig, no test; writes nothing
-but the block of the document with `--doc`; no network. D216.
-
-`scripts/release_evidence.py status` (D202) answers one question with yes or no: is the
-ref a holder, and has each of the three kinds a record that holds and passed. Yes was
-read as more than it says. At the first tip the order was walked on, the three records
-were `evidence-only`, each of one attempt, with no word in them on which machine, and
-the report of the clone had not been asked for its `dataset` step. This script says each
-of those apart, from the records, as CLAIMS: a name, true or false, and the reason.
-
-  held                 what `status` asks: every kind has a record that holds and passed.
-  exact                the strongest such record of every kind is `exact` or
-                       `same-content`: the run saw every file of the ref's content.
-                       Never true of the records in the tree of the last holder: a
-                       record is committed after the commit it names, so the commit of
-                       evidence lies between the two (D202). It can be true of a record
-                       kept outside the tree, and the claim is here to say that it is
-                       not what the tree holds. A record in the tree that reads as of
-                       the whole content is not a stronger record: no run of a commit
-                       can have written a file of that commit, and a record that names
-                       its commit by a few characters can be made to read so. It is
-                       named, and the claim is false (D230;
-                       scripts/evidence_out_of_tree.py reads a report kept outside).
-  clone-dataset-step   a report of a clone that holds and passed ran `dataset`.
-  clone-dataset-exact  such a report also holds what the step printed and built (D253),
-                       every check of the publisher's dry run in it passed, its card
-                       names the commit the report names, and the dataset the clone
-                       built is, file for file and by hash without the card, the one the
-                       holder's manifest names. `clone-dataset-step` says that the
-                       commands ended with status 0 in a clone; this says what they
-                       ended on and that it is the release's dataset. DATASET_EXACT.
-  dataset-dry-run      the holder's own rehearsal (artifacts/release/rehearsal.json) holds
-                       a dry run of the publisher that would upload, of the commit the
-                       ref releases. It is what stands in for the step above, and it is
-                       not the same thing: see DATASET_NOT_SHOWN.
-  hosted-at-holder     a hosted run of the validate workflow, concluded `success`, of a
-                       commit with the ref's content (the holder or a holder beside it).
-                       The one record here that is of another machine by what it is.
-  repeated             every kind has two records in its strongest class. One attempt
-                       says that the run can pass; two say that it does again.
-  repeated-agree       two or more reports of a clone in the strongest class are of one
-                       commit, were asked for the same steps, are not copies of one
-                       another, and hold the same results (scripts/repro_repeat.py,
-                       D253). `repeated` counts; this reads. Where they agree or
-                       differ, the reason given ends on what the reports say of the
-                       load (D267), which makes the claim neither more nor less true:
-                       two runs that agree under load agree, and read as under load.
-                       Of the report of a clone
-                       alone: the other two kinds have comparisons of their own
-                       (`make rig-inputs-equal`, `make dataset-tests-profile-repeat`).
-  load-disclosed       every report of a clone in the strongest class holds the load
-                       averages the machine gave before its first step (D253). A report
-                       made before D253 holds none, and is read as having said nothing
-                       of the load, never as quiet.
-  quiet-start          every such report was quiet at the start by its own rule
-                       (scripts/fresh_clone_repro.py, QUIET_START_LOAD_PER_CPU). False
-                       says that the seconds are of a busy machine and that a time
-                       limit may have decided an outcome; it takes nothing from a step
-                       that passed. What the one who started the run said the machine
-                       was doing besides is printed as said, and makes nothing true.
-
-What `evidence-only` leaves unseen is listed for each kind in two parts, because they
-are not the same risk: records and documents (a run that does not read them cannot be
-changed by them, except the tests that hold a document to a record), and code: the
-test files that had to change to register a record. A test changed after the run was
-not run by it, whatever the record says of `make test`. `unseen_code` names them; a
-hosted run with the ref's content is the run that did see them, and is said beside.
-
-The machine. A record holds a system and an architecture and no host name, on purpose
-(no private data in the tree). So the tree cannot show that two local records are of
-two machines, or of one. `environments` lists what the records do hold; the claim that
-all three local kinds ran on one machine is the log entry's, not the records'.
-
-A ref on top of a holder that adds observations alone (D201) is read at the holder
-under it: an observation is outside the content the holder releases, and the records
-are compared with that content. The observations themselves are read from the ref.
-
-Exit 0 if every claim named by `--require` is true (default: `held`), 1 if not, 2 if
-the question cannot be asked (a name that is no claim, a ref git does not have).
+Reads git and committed records; runs no clone, rig or test; writes only the generated
+document block; no network. D216. `docs/EVIDENCE-COMPLETENESS.md` is the detailed
+account. `release_evidence.py status` says only that records hold and passed; CLAIMS
+separates exactness, dataset evidence, hosted validation, repetition, agreement, load
+and quiet start. Evidence-only leaves registration and changed tests unseen; host
+identity is omitted; apparent in-tree exactness is not exact evidence. Exit 0 required
+claims true, 1 false, 2 unanswerable.
 """
 
 from __future__ import annotations

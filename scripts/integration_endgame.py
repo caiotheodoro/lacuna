@@ -6,14 +6,7 @@
   uv run python scripts/integration_endgame.py check OUT
   uv run python scripts/integration_endgame.py check-cap
 
-The package is preparation, not evidence: it writes `package.json`, an executable
-`commands.sh`, and nothing in the working copy. The shell is phase-wise because the
-evidence order has a manual registration half. Its pre-holder predictions and holder
-sweeps are stored files with exact verdict gates, each phase is logged, and
-`rollback-c|h1|evidence|h2` preserves the abandoned line outside the tree before a
-local reset. Rollback refuses whenever the remote tip is not absent, the target, or
-behind it. The package pushes only the branch named at preparation, never a tag or
-notes ref, and has no publish, pull-request or arXiv step. D304, D314 and D315.
+Preparation, not evidence: `package.json` and executable `commands.sh` are written outside the working copy. The phase-wise shell has exact prediction/holder gates, a journal, and conservative rollback that preserves abandoned lines outside the tree. It pushes only the named branch; never a tag, notes ref, publish step, pull request or arXiv action. D304, D314 and D315.
 """
 
 from __future__ import annotations
