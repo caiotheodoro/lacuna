@@ -179,6 +179,40 @@ def test_blocker_and_wave24_renewal_are_refusals_and_never_evidence():
     assert all(len(x["sha256"]) == 64 and x["sha256"].islower() for x in rows)
 
 
+def test_wave26_renewal_is_a_measured_refusal_and_never_evidence():
+    body = _w21_blocker()
+    assert len(body["renewals"]) == 2
+    r = body["renewals"][1]
+    assert r["schema"] == "lacuna-exact-reprofresh-blocker-renewal/1" and r["wave"] == "w26"
+    assert r["measured_commit"] == "eea302eff5d5e03198cf3dbce2fc64dd1811bedf"
+    assert r["lane"] == "exactreprofresh-postholder-conditional"
+    detail = "eea302eff5d5 is not the current final holder at HEAD"
+    assert r["exact_blocker"]["kind"] == "current_final_holder_absent"
+    assert r["exact_blocker"]["detail"] == detail and r["preparation"]["refusals"] == [detail]
+    prep, run, scan = r["preparation"], r["scoped_repro_run"], r["out_of_tree_scan"]
+    assert prep["exit_code"] == 1 and prep["dry_run"] and not prep["ran_reproduction"]
+    assert prep["outside_layout_entries_afterward"] == 0 and not prep["commands_sh_written"]
+    assert run["exit_code"] == 2 and not run["clone_started"]
+    assert run["ledger_absent_before_and_after"] and not run["refusals_file_created"]
+    assert run["stdout_equals_w21_holder_refusal"] is True
+    assert scan["exit_code"] == 1 and scan["files"] == 0 and scan["refused"] == 0
+    assert scan["claims"] == {
+        "clone-dataset-exact": False,
+        "exact-out-of-tree:repro-fresh": False,
+        "no-impossible-record": True,
+    }
+    pos = r["position"]
+    assert pos["head_is_holder"] is False and pos["status_exit_code"] == 1
+    assert pos["plan_exit_code"] == 0 and pos["plan_arrow"] == "C, the last commit of work"
+    assert pos["counting"] == {"dataset-profile": 0, "repro-fresh": 0}
+    assert pos["missing"] == ["repro-fresh", "dataset-profile"]
+    assert not any(r["evidence_claims"].values())
+    assert r["interpretation"].startswith("a renewed measured precondition refusal")
+    rows = r["durable_worker_logs"]
+    assert rows and all(x["path"].startswith(".git/w26-exact-reprofresh/") for x in rows)
+    assert all(len(x["sha256"]) == 64 and x["sha256"].islower() for x in rows)
+
+
 def test_the_w21_blocker_decision_discloses_no_heavy_run():
     text = (ROOT / "docs" / "DECISIONS.md").read_text()
     start = text.index("**D324.")
