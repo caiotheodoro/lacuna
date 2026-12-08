@@ -140,6 +140,23 @@ def order_gate(required, purpose, effect):
         return None
 
 
+def release_kind(argv: list[str]) -> str | None:
+    """The kind of a release-evidence run command, or None for another stage."""
+    at = next(
+        (i for i, x in enumerate(argv) if x.endswith("scripts/release_evidence.py")),
+        None,
+    )
+    if at is not None and len(argv) > at + 2 and argv[at + 1] == "run":
+        return argv[at + 2]
+    return None
+
+
+def kind_problems(kind: str) -> list[str]:
+    import release_evidence as release_evidence_module
+
+    return release_evidence_module.run_problems(ROOT, kind)
+
+
 def stage_command(stage: dict) -> tuple[list[str], dict[str, str], list[str], list[str]]:
     missing: list[str] = []
     argv = []
@@ -288,6 +305,31 @@ def run() -> int:
             journal("stage_refused", stage=sid, missing=missing, exit_status=2)
             final = 2
             break
+        kind = release_kind(argv)
+        if kind:
+            try:
+                problems = kind_problems(kind)
+            except Exception as e:
+                journal(
+                    "stage_precondition_probe_failed",
+                    stage=sid,
+                    kind=kind,
+                    error=str(e),
+                    exit_status=2,
+                )
+                final = 2
+                break
+            if problems:
+                journal(
+                    "stage_precondition_refused",
+                    stage=sid,
+                    kind=kind,
+                    problems=problems,
+                    effect="the stage command was not started",
+                    exit_status=2,
+                )
+                final = 2
+                break
         log = LOGS / f"{number:02d}-{sid}.log"
         env = dict(os.environ)
         env["UV_CACHE_DIR"] = str(OUT / "uv-cache")
@@ -634,6 +676,13 @@ def execution_problems(plan: dict) -> list[str]:
             "before": "first stage after position",
             "refusal": "precondition_refused; no heavy evidence command starts",
             "exit": 2,
+        },
+        "release_runs": {
+            "probe": "read-only release_evidence.run_problems before each run stage",
+            "refusal": "stage_precondition_refused; the stage command is not started",
+            "exit": 2,
+            "dataset-profile": "requires a passed repro-fresh attempt in this holder note",
+            "sharpened_by": "D352",
         },
         "exact_prepare": {
             "required_stage": "final",

@@ -36,6 +36,8 @@ def test_the_curated_plan_checks_and_makes_no_evidence_claim():
     assert execution["exact_repro_handoff"]["execute"] == ["sh", "$QSE_OUT/exact/commands.sh"]
     pre = execution["preconditions"]
     assert pre["heavy_stages"]["required_stage"] == "runs"
+    assert pre["release_runs"]["exit"] == 2
+    assert "passed repro-fresh" in pre["release_runs"]["dataset-profile"]
     assert pre["exact_prepare"]["required_stage"] == "final"
     assert "writes nothing" in pre["probe"]
 
@@ -271,6 +273,51 @@ def test_scoped_runner_stops_before_heavy_stages_and_never_executes_exact_comman
     assert ended["event"] == "runner_exited"
     assert ended["exit_status"] == 0 and ended["mode"] == "scoped"
     assert ended["heavy_evidence_claimed"] is False
+
+
+def test_release_run_preflight_refuses_dataset_before_repro_fresh(tmp_path, monkeypatch):
+    out = tmp_path / "heavy"
+    qsp.emit(out, ROOT)
+    mod = _load_runner(out / "heavy_runner.py")
+    fake_dir = tmp_path / "scripts"
+    fake_dir.mkdir()
+    fake = fake_dir / "release_evidence.py"
+    fake.write_text("import os,pathlib;pathlib.Path(os.environ['MARKER']).write_text('x')\n")
+
+    def stage(sid, kind, marker):
+        return {
+            "id": sid,
+            "command_template": [sys.executable, str(fake), "run", kind],
+            "env": {"MARKER": str(marker)},
+        }
+
+    repro, dataset = tmp_path / "repro-ran", tmp_path / "dataset-ran"
+    execution = dict(mod.EXECUTION)
+    execution["stages"] = [
+        stage("repro-primary", "repro-fresh", repro),
+        stage("dataset-primary", "dataset-profile", dataset),
+    ]
+    monkeypatch.setattr(mod, "EXECUTION", execution)
+    monkeypatch.setattr(mod, "SCOPED", False)
+    monkeypatch.setattr(
+        mod,
+        "order_probe",
+        lambda: {"stage": "runs", "dirty": 0, "is_holder": True, "records_ok": False},
+    )
+    calls = []
+
+    def problems(kind):
+        calls.append(kind)
+        return ["repro-fresh missing"] if kind == "dataset-profile" else []
+
+    monkeypatch.setattr(mod, "kind_problems", problems)
+    assert mod.run() == 2
+    assert repro.read_text() == "x" and not dataset.exists()
+    assert calls == ["repro-fresh", "dataset-profile"]
+    journal = [json.loads(x) for x in mod.JOURNAL.read_text().splitlines()]
+    refused = next(x for x in journal if x["event"] == "stage_precondition_refused")
+    assert refused["kind"] == "dataset-profile"
+    assert refused["problems"] == ["repro-fresh missing"]
 
 
 def test_full_runner_checks_the_order_before_starting_heavy_evidence(tmp_path, monkeypatch):

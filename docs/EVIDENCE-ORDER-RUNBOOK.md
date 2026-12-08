@@ -82,7 +82,10 @@ alternate-Docker repetitions, collection with repeats, and the out-of-tree readi
 It stops after the first nonzero exit, refusal, export failure or signal. After the
 position stage it reads the release order without writing; unless HEAD is exactly at
 the H1 `runs` stage, it journals `precondition_refused` and exits 2 before any heavy
-evidence command is started. Stage output
+evidence command is started. Before each release-evidence run it reads
+`release_evidence.run_problems` without writing; a problem journals
+`stage_precondition_refused` and exits 2 before that command, so dataset-profile is not
+started before a passed repro-fresh attempt in the same holder note. Stage output
 is under `$QSE_OUT/logs/`; orchestration events are append-only JSON lines in
 `$QSE_OUT/journal.jsonl`; ended attempt records, failed attempts included, are copied
 with hash checks under `$QSE_OUT/exports/`. Give `--alt-python` or
