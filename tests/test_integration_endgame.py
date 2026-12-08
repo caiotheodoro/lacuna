@@ -461,7 +461,7 @@ def test_wave24_blocker_binds_the_serial_gate_candidate_and_static_wiring():
     gate = body["serial_gate"]
     assert gate["command"] == ie.SERIAL_GATE
     assert gate["required_before"] == "pre-holder-prediction"
-    assert gate["green_at_candidate"] is False and gate["red_at_candidate"] is False
+    assert gate["green_evidence_at_candidate"] is False and gate["red_at_candidate"] is False
     assert gate["hosted_or_parallel_shares_substitute"] is False
     wiring = body["wiring_probe"]
     assert wiring["package_schema"] == ie.SCHEMA and wiring["phases"] == len(ie.PHASES)
@@ -496,7 +496,7 @@ def test_wave24_blocker_is_nonexecution_negative_provenance_never_release_eviden
         "release_ready",
     }
     assert not any(body["evidence_claims"].values())
-    assert body["exact_blocker"]["kind"] == "serial_gate_not_green_at_candidate"
+    assert body["exact_blocker"]["kind"] == "serial_gate_green_evidence_absent_at_candidate"
     assert "not a red run" in body["exact_blocker"]["detail"]
     scope = body["worker_scope"]
     assert scope["lane_begins_heavy_allowed"] is False
