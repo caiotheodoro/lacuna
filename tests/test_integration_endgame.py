@@ -452,21 +452,35 @@ def blocker_body() -> dict:
     return body
 
 
-def test_wave24_blocker_binds_the_serial_gate_candidate_and_static_wiring():
+def test_wave26_blocker_binds_current_head_positive_scope_and_static_wiring():
     body = blocker_body()
-    assert body["schema"] == "lacuna-endgame-serial-validation-blocker/2"
-    assert body["decision"] == "D341"
-    assert body["corrected_by_decision"] == "D350"
-    assert "no validation evidence is created" in body["correction"]
-    assert body["candidate"]["commit"] == "44a0483bd3d96afe0ebeb309ac8c1a65e71ffbc0"
-    assert body["candidate"]["verifier_reported_serial_gate"] == "unrun_at_candidate"
+    assert body["schema"] == "lacuna-endgame-serial-validation-blocker/3"
+    assert body["decision"] == "D352"
+    cand = body["candidate"]
+    assert cand["branch"] == "hillclimb/w26-integrated-lacuna"
+    assert cand["commit"] == "60595eb804421df30e65e070de9f3e912b98670b"
+    assert cand["remote_tip_output"] == cand["commit"] + "\trefs/heads/" + cand["branch"]
+    assert cand["verifier_report_sha256"] == (
+        "246a7a50a28e41d52394039f5beed9c2baf0d9c174c2ae67c59828efcd636f4d"
+    )
+    assert cand["verifier_reported_serial_gate"] == "unrun_at_final_wave26_integrated_head"
+    assert cand["verifier_reported_lawful_holder_evidence_sequence"] == "absent"
+    assert cand["verifier_reported_hosted_validation"] == (
+        "green_strict_endpoint_shares_not_the_literal_serial_gate"
+    )
     gate = body["serial_gate"]
     assert gate["command"] == ie.SERIAL_GATE
     assert gate["required_before"] == "pre-holder-prediction"
-    assert gate["green_evidence_at_candidate"] is False and gate["red_at_candidate"] is False
-    assert "non-HEAVY worker lane when written" in gate["red_at_candidate_scope"]
+    assert gate["run_at_candidate_by_this_lane"] is False
+    assert gate["green_evidence_at_candidate"] is False
+    assert gate["red_evidence_at_candidate"] is False
+    assert gate["current_content_predicate_satisfied"] is False
+    assert "not a pass claim" in gate["red_at_candidate_scope"]
     assert gate["hosted_or_parallel_shares_substitute"] is False
     wiring = body["wiring_probe"]
+    assert wiring["commit"] == cand["commit"]
+    assert wiring["package_base"] == "eea302eff5d5e03198cf3dbce2fc64dd1811bedf"
+    assert wiring["package_branch"] == body["lane"]
     assert wiring["package_schema"] == ie.SCHEMA and wiring["phases"] == len(ie.PHASES)
     assert wiring["ordinary_broad_validation_command"] == ie.SERIAL_GATE
     assert wiring["ordinary_before_pre_holder"] is True
@@ -474,7 +488,7 @@ def test_wave24_blocker_binds_the_serial_gate_candidate_and_static_wiring():
     assert wiring["commands_sh_syntax_exit"] == 0 and wiring["phase_execution_started"] is False
 
 
-def test_wave24_blocker_is_nonexecution_negative_provenance_never_release_evidence():
+def test_wave26_blocker_is_nonexecution_negative_provenance_never_release_evidence():
     body = blocker_body()
     assert set(body["executed"]) == {
         "serial_gate",
@@ -501,39 +515,52 @@ def test_wave24_blocker_is_nonexecution_negative_provenance_never_release_eviden
     assert not any(body["evidence_claims"].values())
     assert "positive release-evidence claims only" in body["evidence_claims_scope"]
     assert "not validation evidence" in body["evidence_claims_scope"]
-    assert body["exact_blocker"]["kind"] == "serial_gate_green_evidence_absent_at_candidate"
-    assert "not a red run" in body["exact_blocker"]["detail"]
+    assert body["exact_blocker"]["kind"] == (
+        "serial_gate_green_evidence_absent_at_current_integrated_head"
+    )
+    detail = body["exact_blocker"]["detail"]
+    assert "positive wave-25 serial pass is scoped to an older tree" in detail
+    assert "not a red run" in detail
     scope = body["worker_scope"]
     assert scope["lane_begins_heavy_allowed"] is False
     assert scope["broad_serial_pytest_permitted_in_worker_phase"] is False
     assert scope["serial_gate_started"] is False
     recon = body["integration_reconciliation"]
-    assert recon["serial_retake_commit"] == "764e53d6dc05f06cb3a4739fe26a0375fc1be00c"
-    assert recon["serial_retake_raw_log_sha256"] == (
-        "025903932907552f45392930249487900ea414679bbdbd1fc4aa5dba124a160e"
+    assert recon["current_integrated_head_serial_gate"] == "unrun_at_current_integrated_head"
+    assert recon["current_integrated_head_green_evidence"] is False
+    assert recon["hosted_strict_shares_are_endpoint_validation_only"] is True
+    assert recon["hosted_or_parallel_shares_substitute"] is False
+    positive = recon["wave25_positive_serial_provenance"]
+    assert positive["commit"] == "a24dccf5c52bdc5f4017d2b72138c550597d3226"
+    assert hashlib.sha256(egp.canonical(positive).encode()).hexdigest() == (
+        "1c4622d53667826ecb91fa41a6e03fba75752dc36f4a120f338007493eb61135"
     )
-    assert recon["serial_retake_pytest_output_sha256"] == (
-        "4e080c77f73870c70e23e1f572f1e263d2fda7e2b447257d24042223a073ebea"
+    assert "wave-25 tree only" in positive["scope"]
+    assert "not validation of the changed wave-26 tree" in positive["scope"]
+    assert "not continuous integrity evidence" in positive["custody"]
+    prior = recon["prior_reconciliation"]
+    assert prior["candidate_red_negative_provenance"] is True
+    assert hashlib.sha256(egp.canonical(prior).encode()).hexdigest() == (
+        "b502ec443cde4306eba7258d919d95dfed105338e5a4bc83bda89c0617de3205"
     )
-    assert recon["serial_retake_tracked_files_changed"] == 0
-    assert recon["serial_retake_tree_empty"] is True
-    assert "worker-local .git residue" in recon["serial_retake_custody"]
-    assert "not continuous integrity evidence" in recon["serial_retake_custody"]
-    assert recon["candidate_red_negative_provenance"] is True
-    assert recon["candidate_red_summary"] == (
-        "1 failed, 3679 passed, 20 skipped, 8 warnings in 3856.70s (1:04:16)"
-    )
-    assert recon["inner_failure"] == (
-        "tests/test_dataset_mutations.py::test_raw_runs_on_disk_change_nothing"
-    )
-    assert recon["isolation_repair_commit"] == "93099040aed979406486b66dfee1ff1da254835f"
-    assert recon["final_integrated_head_serial_gate"] == "unrun_when_reconciled"
-    assert recon["final_integrated_head_green_evidence"] is False
     assert recon["edit_and_revert"] == "not excluded"
+    renewal = body["renewal_of_prior_blocker"]
+    assert renewal["prior_schema"] == "lacuna-endgame-serial-validation-blocker/2"
+    assert renewal["prior_decision"] == "D341"
+    assert renewal["prior_corrected_by_decision"] == "D350"
+    assert renewal["prior_candidate_commit"] == "44a0483bd3d96afe0ebeb309ac8c1a65e71ffbc0"
+    assert renewal["current_candidate_is_prior_candidate"] is False
+    assert renewal["current_candidate_is_package_source"] is True
+    assert renewal["wave25_positive_serial_provenance_incorporated"] is True
+    assert "one compressed fixture rewritten in place" in renewal["byte_conservative_form"]
     logs = body["durable_worker_logs"]
-    assert {x["path"] for x in logs} >= {"package/package.json", "package/commands.sh"}
+    assert {x["path"] for x in logs} >= {
+        "package/package.json",
+        "package/commands.sh",
+        "verifier-report.sha256",
+    }
     assert all(len(x["sha256"]) == 64 and x["sha256"].islower() for x in logs)
-    entry = (ROOT / "docs" / "DECISIONS.md").read_text().split("**D341.", 1)[-1]
+    entry = (ROOT / "docs" / "DECISIONS.md").read_text().split("**D352.", 1)[-1]
     assert "endgame_serial_validation_blocker.json" in entry
     assert "No serial broad pytest run" in entry
     assert "Release publication remains blocked" in entry
