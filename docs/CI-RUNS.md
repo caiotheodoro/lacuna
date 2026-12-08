@@ -21,6 +21,8 @@ Passed and skipped are raw environment-dependent counts, never compared bare. `t
 | 46983970661 | `7675755` | `hillclimb/w10-integrated-lacuna` | 2026-12-02T22:20:33Z | success | 407, 197, 841, 204 | 394.52, 184.31, 828.84, 188.83 | 1570.5 | 862 | 2689 | 20 | 0 | 2709 |
 | 47625707075 | `b7008e9` | `hillclimb/w18-integrated-lacuna` | 2026-12-06T08:01:20Z | failure | 593, 636, 225, 420 | 576.66, 624.39, 215.36, 406.51 | 1777.9 | 667 | 3572 | 20 | 7 | 3599 |
 | 48047282207 | `03569a1` | `hillclimb/w25-integrated-lacuna` | 2026-12-08T11:11:27Z | failure | 315, 545, 655, 717 | 293.16, 534.23, 642.09, 704.8 | 2127.3 | 751 | 3686 | 20 | 3 | 3709 |
+| 48137265479 | `25115b7` | `hillclimb/w27/lacuna-bytecap-capacitycrisis-ownerrelief-endgame` | 2026-12-08T19:02:11Z | failure | 402, 771, 422, 706 | 388.64, 756.27, 404.97, 692.55 | 2192.4 | 800 | 3692 | 20 | 4 | 3716 |
+| 48165257658 | `4a1ffb3` | `hillclimb/w27-integrated-lacuna` | 2026-12-08T21:26:44Z | failure | 412, 521, 405, 533 | 395.45, 503.28, 391.43, 520.83 | 1765.8 | 563 | 3700 | 20 | 2 | 3722 |
 
 ## Run 46630516146
 
@@ -277,3 +279,39 @@ Failed:
 - `tests/test_release_drift.py::test_a_committed_record_says_what_its_stored_states_give[drift_5ab91b2_at_7e63ea4.json]`
 - `tests/test_release_drift.py::test_a_record_whose_findings_or_states_were_edited_is_refused[drift_5ab91b2_at_7e63ea4.json]`
 - `tests/test_release_drift.py::test_the_runbook_of_the_committed_records_is_written_at_their_holder_and_nowhere_else`
+
+## Run 48137265479
+
+Commit `25115b7cad0171fe2eb89eaaf2e749fd9be9f59d`, `push` to `hillclimb/w27/lacuna-bytecap-capacitycrisis-ownerrelief-endgame`, attempt 1, conclusion failure; read 2026-12-08T22:35:39Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | success | 402 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `846 passed, 2 skipped, 2868 deselected in 388.64s (0:06:28)` |
+| tests (share 1) | failure | 771 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `2 failed, 1135 passed, 7 skipped, 2572 deselected, 5 warnings in 756.27s (0:12:36)` |
+| tests (share 2) | success | 422 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `881 passed, 4 skipped, 2831 deselected, 2 warnings in 404.97s (0:06:44)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 192 s` |
+| tests (share 3) | failure | 706 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `2 failed, 830 passed, 7 skipped, 2877 deselected, 1 warning in 692.55s (0:11:32)` |
+| validate | failure | 26 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `TEST SHARES: FAIL (6 found)` |
+
+Failed:
+
+- `tests/test_ci_hermetic.py::test_validate_in_shares_stays_offline_and_differs_from_validate_in_the_test_step_alone`
+- `tests/test_ci_hermetic.py::test_validate_target_stays_offline`
+- `tests/test_decisions_cited.py::test_wave16_reference_audit_is_current_and_clean`
+- `tests/test_study6_decisions.py::test_the_committed_matrix_is_what_the_committed_inputs_give`
+
+## Run 48165257658
+
+Commit `4a1ffb3d3ca1b158bd1463ec60780e858b773e6e`, `push` to `hillclimb/w27-integrated-lacuna`, attempt 1, conclusion failure; read 2026-12-08T22:35:30Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | success | 412 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `849 passed, 2 skipped, 2871 deselected in 395.45s (0:06:35)` |
+| tests (share 1) | failure | 521 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `2 failed, 1135 passed, 7 skipped, 2578 deselected, 5 warnings in 503.28s (0:08:23)` |
+| tests (share 2) | success | 405 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `884 passed, 4 skipped, 2834 deselected, 2 warnings in 391.43s (0:06:31)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 189 s` |
+| tests (share 3) | success | 533 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `832 passed, 7 skipped, 2883 deselected, 1 warning in 520.83s (0:08:40)` |
+| validate | failure | 27 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `TEST SHARES: FAIL (3 found)` |
+
+Failed:
+
+- `tests/test_ci_hermetic.py::test_validate_in_shares_stays_offline_and_differs_from_validate_in_the_test_step_alone`
+- `tests/test_ci_hermetic.py::test_validate_target_stays_offline`

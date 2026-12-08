@@ -47,10 +47,25 @@ SHARES_CHECK = re.compile(
 TREE_CAP_CHECK = re.compile(
     r"^uv run python scripts/tree_size_owner_execution\.py --integration-check$"
 )
+# The one script the privacy gate runs, in the one form it may take (D352): the compressed-
+# payload scan, which reads the checkout with the standard library alone.
+PRIVACY_COMPRESSED = re.compile(
+    r'python3 "' + re.escape(str(ROOT)) + r'/scripts/hygiene\.py" --privacy-compressed \|\| exit 1;'
+)
 ALLOWED_IN_SHARES = re.compile(
     r"^(\S*/)?make (lint|test-shares-check|tree-cap-integration-check|privacy-gate)$"
     r"|^uv run ruff\b|^files="
 )
+
+
+def _probe(command: str) -> str:
+    """What FORBIDDEN is read against: the privacy gate less its grep pattern and its one scan."""
+    if not command.startswith("files="):
+        return command
+    # The privacy gate names token prefixes in its grep pattern; those are patterns, not uses.
+    probe, scans = PRIVACY_COMPRESSED.subn("", command.split("xargs grep", 1)[0])
+    assert scans == 1, f"the privacy gate does not run its one reviewed scan once: {command}"
+    return probe
 
 
 def _expanded_validate(*target: str) -> list[str]:
@@ -104,9 +119,9 @@ def test_validate_target_stays_offline():
         if c in cap:
             continue
         assert ALLOWED.search(c), f"validate runs something not reviewed here: {c}"
-        # The privacy gate names token prefixes in its grep pattern; those are patterns, not uses.
-        probe = c.split("xargs grep", 1)[0] if c.startswith("files=") else c
-        assert not FORBIDDEN.search(probe), f"validate would reach out, build or run a script: {c}"
+        assert not FORBIDDEN.search(_probe(c)), (
+            f"validate would reach out, build or run a script: {c}"
+        )
 
 
 def test_validate_in_shares_stays_offline_and_differs_from_validate_in_the_test_step_alone():
@@ -125,8 +140,7 @@ def test_validate_in_shares_stays_offline_and_differs_from_validate_in_the_test_
         if c in check or c in cap:
             continue
         assert ALLOWED_IN_SHARES.search(c), f"validate-shares runs something not reviewed here: {c}"
-        probe = c.split("xargs grep", 1)[0] if c.startswith("files=") else c
-        assert not FORBIDDEN.search(probe), f"validate-shares would reach out or build: {c}"
+        assert not FORBIDDEN.search(_probe(c)), f"validate-shares would reach out or build: {c}"
 
 
 def test_one_share_is_the_test_step_with_the_split_and_nothing_narrowed():
@@ -240,3 +254,13 @@ def test_the_tests_that_build_a_distribution_are_behind_the_dist_check_switch():
     assert 'os.environ.get("LACUNA_DIST_CHECK") != "1"' in text
     uses = re.findall(r"(?m)^(@building\n)?def (test_\w+)\((?=[^)]*\b(?:built|venv)\b)", text)
     assert uses and all(mark for mark, _ in uses), uses
+
+
+def test_the_privacy_gates_one_script_needs_no_installed_package():
+    r = subprocess.run(
+        ["python3", "-S", "-E", str(ROOT / "scripts" / "hygiene.py"), "--help"],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert r.returncode == 0 and "--privacy-compressed" in r.stdout, r.stderr
