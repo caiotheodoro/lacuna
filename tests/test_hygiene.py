@@ -795,7 +795,7 @@ def test_bytecap_compression_packet_is_neutral_and_exact(tmp_path, monkeypatch):
         row["plain_bytes"] - row["compressed_envelope_bytes"]
     )
     scan = {
-        "schema": "lacuna-exact-byte-compression-scan/1",
+        "schema": "lacuna-exact-byte-compression-scan/2",
         "rows_are_disjoint": True,
         "rows": [row],
         "net_bytes_freed_before_registration": row["net_bytes_freed_before_registration"],
@@ -803,7 +803,7 @@ def test_bytecap_compression_packet_is_neutral_and_exact(tmp_path, monkeypatch):
     }
     monkeypatch.setattr(ts, "compression_scan", lambda root=ts.ROOT: scan)
     packet = ts.compression_packet()
-    assert packet["schema"] == "lacuna-bytecap-compression-owner-packet/2"
+    assert packet["schema"] == "lacuna-bytecap-compression-owner-packet/3"
     assert packet["chosen"] is None
     assert all(option["chosen"] is False for option in packet["owner_options"])
     compression = packet["exact_byte_compression"]
@@ -821,6 +821,33 @@ def test_bytecap_compression_packet_is_neutral_and_exact(tmp_path, monkeypatch):
         "headroom_upper_bound_after_process_compression_before_required_costs_bytes"
     ] == (packet["tree"]["headroom_bytes"] + freed)
     assert compression["registration_cost_bytes"] is None
+    boundary = compression["net_cost_boundary"]
+    assert boundary["schema"] == "lacuna-compression-net-cost-boundary/1"
+    assert boundary["tree_bytes_changed_by_scan_or_packet"] == 0
+    assert boundary["tree_files_rewritten_compressed_or_applied_now"] == 0
+    assert boundary["tree_bytes_rewritten_compressed_or_applied_now"] == 0
+    assert boundary["bankable_net_bytes_freed_now"] == 0
+    assert boundary["net_bytes_freed_after_required_costs_bytes"] is None
+    assert boundary["process_positive_gross_upper_bound_before_required_costs_bytes"] == freed
+    assert {x["item"] for x in boundary["required_costs_unpriced"]} == {
+        "owner_decision_log_bytes",
+        "migration_registration_bytes",
+        "reader_migration_bytes",
+        "writer_migration_bytes",
+        "fixedpoint_migration_bytes",
+        "validation_bytes",
+    }
+    assert all(x["bytes"] is None for x in boundary["required_costs_unpriced"])
+    admission = boundary["exact_json_admission_boundary"]
+    assert admission["invalid_gross_bytes_before_required_costs"] == 0
+    assert admission["invalid_bankable_net_bytes_freed_now"] == 0
+    assert admission["exact_json_refusal_is_integrity_defect"] is False
+    assert admission["artifact_form_gate_decides_underlying_integrity"] is True
+    owner_boundary = boundary["owner_path_apply_boundary"]
+    assert owner_boundary["owner_paths_rewritten_compressed_or_applied"] == 0
+    assert owner_boundary["owner_paths_rewritten_compressed_or_applied_bytes"] == 0
+    assert "never rewrites" in owner_boundary["rule"]
+    assert "compressed or applied representations" in owner_boundary["rule"]
     pre = compression["preconditions"]
     assert pre["preimage_plan"]["status"] == "exact_in_memory_unregistered"
     assert pre["fixedpoint_migration"]["status"] == "unmet_not_rehearsed"
@@ -842,13 +869,55 @@ def test_bytecap_compression_packet_is_neutral_and_exact(tmp_path, monkeypatch):
     assert packet["dependency_order"]["cross_option"][-1] == "integration_last"
 
 
+def test_bytecap_compression_scan_nonfinite_boundary_is_exact_and_zero(tmp_path, monkeypatch):
+    import tree_size_owner_execution as ts
+
+    rel = "artifacts/robustness/study4-adversary-s4-qwen-bypass.json"
+    target = tmp_path / rel
+    target.parent.mkdir(parents=True)
+    raw = ('{"a": NaN, "padding": "' + "x" * 500 + '"}\n').encode()
+    target.write_bytes(raw)
+    monkeypatch.setattr(ts, "rows", lambda root: [{"path": rel, "bytes": len(raw)}])
+    monkeypatch.setattr(ts, "frozen", lambda root: set())
+    scan = ts.compression_scan(tmp_path)
+    assert scan["schema"] == "lacuna-exact-byte-compression-scan/2"
+    assert scan["positive_files"] == 0 and scan["rows"] == []
+    assert scan["plain_bytes"] == scan["compressed_envelope_bytes"] == 0
+    assert scan["net_bytes_freed_before_registration"] == 0
+    assert scan["invalid_files_plain_bytes"] == len(raw)
+    assert scan["invalid_files_gross_bytes_before_required_costs"] == 0
+    assert scan["invalid_files_bankable_net_bytes_freed_now"] == 0
+    (invalid,) = scan["invalid_files"]
+    assert invalid["path"] == rel
+    assert invalid["plain_bytes"] == len(raw)
+    assert invalid["nonstandard_json_number"] == "NaN"
+    assert invalid["exact_json_admission"] == "refused"
+    assert invalid["class"] == "owner_gated_scientific_or_release_evidence"
+    assert invalid["owner_gated"] is True
+    assert invalid["known_nonfinite_result_exception"] is True
+    assert invalid["gross_bytes_before_required_costs"] == 0
+    assert invalid["bankable_net_bytes_freed_now"] == 0
+    assert invalid["tree_bytes_changed"] == 0
+    empty = ts.compression_batch([])
+    boundary = ts.compression_cost_boundary(scan, empty, empty)
+    admission = boundary["exact_json_admission_boundary"]
+    assert admission["invalid_files"] == 1
+    assert admission["invalid_plain_bytes"] == len(raw)
+    assert admission["nonstandard_json_number_files"] == [rel]
+    assert admission["known_nonfinite_result_exception_files"] == [rel]
+    assert admission["frozen_or_sealed_files_excluded_before_admission"] == 0
+    assert admission["owner_gated_invalid_files"] == [rel]
+    assert admission["invalid_gross_bytes_before_required_costs"] == 0
+    assert admission["invalid_bankable_net_bytes_freed_now"] == 0
+
+
 def test_bytecap_owner_packet_is_neutral_exact_and_guarded(monkeypatch):
     import copy
 
     import tree_size_owner_execution as ts
 
     scan = {
-        "schema": "lacuna-exact-byte-compression-scan/1",
+        "schema": "lacuna-exact-byte-compression-scan/2",
         "rows_are_disjoint": True,
         "rows": [],
         "net_bytes_freed_before_registration": 0,
@@ -898,6 +967,26 @@ def test_bytecap_owner_packet_is_neutral_exact_and_guarded(monkeypatch):
     broken = copy.deepcopy(packet)
     broken["pricing"]["exact_byte_compression"]["bankable_net_bytes_freed_now"] = 1
     assert "compression gross banked" in ts.owner_packet_findings(broken)
+    broken = copy.deepcopy(packet)
+    compression_boundary = broken["pricing"]["exact_byte_compression"]["net_cost_boundary"]
+    compression_boundary["tree_bytes_changed_by_scan_or_packet"] = 1
+    assert "compression apply boundary" in ts.owner_packet_findings(broken)
+    broken = copy.deepcopy(packet)
+    compression_boundary = broken["pricing"]["exact_byte_compression"]["net_cost_boundary"]
+    compression_boundary["net_bytes_freed_after_required_costs_bytes"] = 1
+    assert "compression net boundary" in ts.owner_packet_findings(broken)
+    broken = copy.deepcopy(packet)
+    compression_boundary = broken["pricing"]["exact_byte_compression"]["net_cost_boundary"]
+    compression_boundary["exact_json_admission_boundary"][
+        "exact_json_refusal_is_integrity_defect"
+    ] = True
+    assert "compression invalid boundary" in ts.owner_packet_findings(broken)
+    broken = copy.deepcopy(packet)
+    compression_boundary = broken["pricing"]["exact_byte_compression"]["net_cost_boundary"]
+    compression_boundary["owner_path_apply_boundary"][
+        "owner_paths_rewritten_compressed_or_applied"
+    ] = 1
+    assert "compression owner path apply" in ts.owner_packet_findings(broken)
     broken = copy.deepcopy(packet)
     broken["pricing"]["exact_byte_compression"]["gross_bytes_before_required_costs"] = 1
     assert "compression classes overlap" in ts.owner_packet_findings(broken)
