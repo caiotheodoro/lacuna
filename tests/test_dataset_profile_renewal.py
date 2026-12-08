@@ -83,6 +83,7 @@ def test_the_live_report_prices_only_the_old_value_and_states_the_debt_as_live()
 def test_the_renewal_blocker_recomputes_and_preserves_the_negative_outcome():
     model = json.loads((ROOT / renewal.BLOCKER).read_text())
     assert renewal.check_blocker() == []
+    assert model["decision"] == "D338"
     assert model["heavy"]["executed"] is False
     assert model["heavy"]["serial_execution_attempted"] is False
     assert all(x is False for x in model["controls"].values())
@@ -92,6 +93,7 @@ def test_the_renewal_blocker_recomputes_and_preserves_the_negative_outcome():
     assert profile["inputs_moved"] == [
         "scripts/build_dataset.py",
         "scripts/dataset_tests_profile.py",
+        "scripts/publish_dataset.py",
         "scripts/pytest_shard.py",
         "scripts/validate_dataset.py",
     ]
