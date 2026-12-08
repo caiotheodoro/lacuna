@@ -106,9 +106,7 @@ def repo_head(root: Path) -> str | None:
 
 
 def repo_dirty(root: Path, exclude: tuple[Path, ...] = ()) -> bool | None:
-    """Whether the git tree at `root` is dirty, ignoring only the report files being
-    checked. None means git cannot say. The reports are evidence outputs; everything else,
-    tracked or untracked, makes a strict comparison tree dirty."""
+    """Dirty state, ignoring only evidence reports; None means git cannot say."""
 
     status_args = ["status", "--porcelain"]
     exclusions = []
@@ -138,11 +136,9 @@ def commit_binding_problems(
     strict: bool = False,
     exclude: tuple[Path, ...] = (),
 ) -> tuple[list[str], dict]:
-    """Why the reports' commit bindings (D322/D331) are not of the tree at `root`, and
-    what they say. Legacy unbound reports are never a refusal; bound to one other commit
-    is a refusal, because equal test names can hide differing test bodies across commits.
-    Strict evidence must have a clean git HEAD here to be compared with; otherwise a dirty
-    comparison tree, rather than the commit's tree, can be what collection reads."""
+    """Commit-binding refusals and facts. Legacy unbound reports never refuse; one
+    other commit does because equal names can hide changed bodies. Strict checking needs
+    a clean HEAD/tree here, or collection may read uncommitted content."""
     bound = sorted(
         {
             rep["commit"]["head"]
@@ -168,12 +164,12 @@ def commit_binding_problems(
         "tree_dirty": dirty,
         "strict": strict,
         "transient_edit_revert": "not excluded",
+        "external_monitor": "none claimed",
     }
 
 
 def exit_codes(reports: list[dict | None]) -> list[int]:
-    """Each share's pytest exit status as its report has it; anything but a whole number
-    there (a share stopped before its session ended has none) counts as a failure."""
+    """Reported pytest exits; a missing or nonintegral one counts as failure."""
     codes = []
     for rep in reports:
         code = (rep or {}).get("exitstatus")

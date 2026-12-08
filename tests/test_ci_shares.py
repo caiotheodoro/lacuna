@@ -35,8 +35,6 @@ def _load(name: str):
 shares = _load("test_shares")
 shard = _load("pytest_shard")
 
-# Eleven tests in six files of 3, 1, 2, 1, 3 and 1: in four shares, by file, share 0 has
-# IDS[0:3] and IDS[7:10], share 1 has IDS[3] and IDS[10], share 2 IDS[4:6], share 3 IDS[6].
 IDS = [f"tests/t{f}.py::test_{i}" for f, n in enumerate([3, 1, 2, 1, 3, 1]) for i in range(n)]
 GATE = (IDS[4],)
 
@@ -69,7 +67,7 @@ def _write(folder: Path, reports: list[dict | None]) -> Path:
     return folder
 
 
-# --- the split by file -------------------------------------------------------------
+# the split by file
 
 
 def test_the_split_by_file_is_a_partition_that_keeps_every_file_whole():
@@ -78,8 +76,7 @@ def test_the_split_by_file_is_a_partition_that_keeps_every_file_whole():
     assert shard.share_by_file(IDS, 1, 4) == [IDS[3], IDS[10]]
     assert shard.share_by_file(IDS, 2, 4) == IDS[4:6]
     assert shard.share_by_file(IDS, 3, 4) == [IDS[6]]
-    # A file pytest comes back to after another (it does not, but nothing here assumes so)
-    # is still one file, in the share of its first test.
+    # A repeated file stays in the share of its first test.
     mixed = [IDS[0], IDS[3], IDS[1], IDS[4], IDS[2]]
     for ids in (IDS, mixed):
         for count in range(1, 9):
@@ -94,7 +91,7 @@ def test_the_split_by_file_is_a_partition_that_keeps_every_file_whole():
     assert shard.SPLITS == {"position": shard.share, "file": shard.share_by_file}
 
 
-# --- what the check refuses, on made-up reports ----------------------------------
+# what the check refuses
 
 
 @pytest.mark.parametrize("count", [1, 2, 4, 6])
@@ -254,7 +251,7 @@ def test_shares_that_are_not_the_whole_run_green_are_refused(tmp_path, spoil):
     assert problems and found["problems"] == problems
 
 
-# --- the commit binding (D322) ---------------------------------------------------
+# the commit binding (D322)
 
 OTHER = "0" * 40
 
@@ -320,6 +317,7 @@ def test_version_three_strict_reports_pass_only_clean_at_the_same_head(tmp_path,
     problems, found = shares.check(folder, 4, IDS, GATE)
     assert problems == [] and found["commit"]["strict"] is True
     assert found["commit"]["transient_edit_revert"] == "not excluded"
+    assert found["commit"]["external_monitor"] == "none claimed"
 
     def problems_of(mutate) -> list[str]:
         reps = _reports(IDS, 4)
@@ -458,8 +456,6 @@ def test_the_plugin_binds_a_git_tree_and_leaves_a_plain_folder_unbound(project, 
 def test_what_is_in_the_folder_must_be_the_shares_and_nothing_else(tmp_path):
     folder = _write(tmp_path / "r", _reports(IDS, 4))
     assert shares.check(folder, 4, IDS, GATE)[0] == []
-    # Fewer shares claimed than reports sent, a report that is not JSON, a stray file,
-    # no folder, an empty one, and no collection.
     assert any("share-3.json is not" in p for p in shares.check(folder, 3, IDS, GATE)[0])
     (folder / "share-04.json").write_text("{}")
     assert any("share-04.json is not" in p for p in shares.check(folder, 4, IDS, GATE)[0])
@@ -488,11 +484,9 @@ def test_exit_codes_read_nothing_absent_as_zero():
     assert shares.exit_codes([{"exitstatus": False}, {"exitstatus": None}]) == [1, 1]
 
 
-# --- end to end, on a project made here ------------------------------------------
+# end to end
 
 SEVEN = "\n".join(f"def test_{c}():\n    assert True\n" for c in "abcdefg")
-# Three more files, so that a share of up to four has a file of its own: of the four,
-# in pytest's order, test_more_0, test_more_1, test_more_2, test_small.
 MORE = "def test_x():\n    assert True\n\n\ndef test_y():\n    assert True\n"
 
 
@@ -537,7 +531,6 @@ def test_real_shares_of_a_small_green_file_pass(project):
     assert why == "" and collected == more + small
     problems, found = shares.check(folder, 3, collected, (collected[0],))
     assert problems == []
-    # Share 0 has the first file and the fourth, whole; the others one file each.
     assert [row["tests"] for row in found["per_share"]] == [9, 2, 2]
     assert [row["exit"] for row in found["per_share"]] == [0, 0, 0]
     ran = json.loads((folder / "share-0.json").read_text())["results"]
@@ -633,7 +626,7 @@ def test_main_exits_1_on_an_empty_folder_and_2_on_a_count_out_of_range(
     assert shares.main(["--check", str(folder), "--shares", "4"]) == 1
 
 
-# --- the tests that must pass are tests of this tree -------------------------------
+# tests that must pass
 
 
 def test_the_tests_that_must_pass_exist_and_are_the_ones_that_run_other_tests():
@@ -665,7 +658,7 @@ def test_the_check_is_the_publishers_and_starts_no_test():
         assert word not in text.replace('-m", "pytest', ""), word
 
 
-# --- the workflow -----------------------------------------------------------------
+# the workflow
 
 
 def _makefile_value(name: str) -> str:

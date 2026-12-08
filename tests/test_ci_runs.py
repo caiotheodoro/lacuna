@@ -46,7 +46,7 @@ def no_network(monkeypatch):
     monkeypatch.setattr(cr.urllib.request, "urlopen", refuse)
 
 
-# ---------------------------------------------------------------- the tree as it is
+# the tree as it is
 
 
 def test_the_tree_passes_the_check():
@@ -120,7 +120,7 @@ def test_record_routing_is_structural_not_substring():
     assert cr.load_record_text(compressed, "probe")["schema"] == "lacuna-ci-run/1"
 
 
-# ---------------------------------------------------------------- a record that is wrong
+# a record that is wrong
 
 
 def _wall(rec):
@@ -201,10 +201,26 @@ def _artifact_time(rec):
     rec["shares"][0]["artifact"]["created"] = "2000-01-01T00:00:00Z"
 
 
+def _artifact_name(rec):
+    rec["shares"][0]["artifact"]["name"] = "test-share-1"
+
+
+def _artifact_digest(rec):
+    rec["shares"][0]["artifact"]["digest"] = rec["shares"][0]["artifact"]["digest"].upper()
+
+
+def _artifact_bytes(rec):
+    rec["shares"][0]["artifact"]["bytes"] = 0
+
+
+def _artifact_id(rec):
+    rec["shares"][1]["artifact"]["id"] = rec["shares"][0]["artifact"]["id"]
+
+
 WRONG = [
     _wall, _total, _line, _pytest_s, _failed_test, _failed_job, _closing, _no_closing,
     _share_gone, _collection, _outcomes, _commit, _other_run, _exit, _what, _gate_line, _schema,
-    _artifact_time,
+    _artifact_time, _artifact_name, _artifact_digest, _artifact_bytes, _artifact_id,
 ]  # fmt: skip
 
 
@@ -222,7 +238,7 @@ def test_a_red_run_called_a_success_is_refused(records):
     assert cr.record_problems(RED, rec)
 
 
-# ---------------------------------------------------------------- reading the host's files
+# reading the host's files
 
 
 def test_a_log_is_read_for_its_lines():
@@ -272,6 +288,16 @@ def test_the_closing_line_may_carry_skip_causes():
         "TEST SHARES: PASS (10 passed, 2 skipped, all 12 collected, each run once, "
         "in 4 shares; commit 278115895304 strict-endpoint-clean)"
     )
+
+
+def test_artifact_report_composition_is_exact():
+    assert cr.artifact_report_match("test-share-2", "share-2.json", 2)
+    for row in [
+        ("test-share-1", "share-2.json", 2),
+        ("test-share-2", "share-1.json", 2),
+        ("test-share-2", "share-2.json", 1),
+    ]:
+        assert not cr.artifact_report_match(*row)
 
 
 def test_a_report_is_reduced_to_counts_sums_and_names():
@@ -329,7 +355,7 @@ def test_the_token_goes_to_the_api_and_not_where_it_redirects(monkeypatch):
     ]
 
 
-# ---------------------------------------------------------------- the prose
+# the prose
 
 
 def test_the_runs_a_line_cites_are_found():
