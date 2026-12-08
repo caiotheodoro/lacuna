@@ -152,10 +152,17 @@ def scan_text(path, text, final):
     rows = []
     for m in CITED.finditer(text):
         key, why = topic_for(text, m.start(), m.end())
-        owner_review_index = '"decisions_owner_review"' in text[max(0, m.start() - 240) : m.start()]
-        if owner_review_index and m.group(0) in final.values():
-            # This object maps decision numbers to owner-review state; it does not use a
-            # number as the subject of a topic-sensitive renumbering claim.
+        before = text[max(0, m.start() - 240) : m.start()]
+        owner_review_index = '"decisions_owner_review"' in before
+        ballot_gap = (
+            path == "docs/OWNER-DECISION-PACKETS.md"
+            and "Entries after" in before
+            and "outside this ballot:" in before
+        )
+        ballot_index = '"after_ledger_owner_line_entries_without_packets"' in before
+        if (owner_review_index or ballot_gap or ballot_index) and m.group(0) in final.values():
+            # These surfaces list current decision numbers as numbers; they do not use one
+            # as the subject of a topic-sensitive renumbering claim.
             state = "ok"
         elif key is None:
             state = why

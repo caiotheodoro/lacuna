@@ -500,9 +500,10 @@ def test_a_later_entry_with_a_line_for_the_owner_and_no_packet_is_named(on_file)
         after + 1: "**D0. two.**\n- **Why.** For the owner. In a sentence, not a line.\n",
         after + 2: "**D0. three.**\n- **The owner's part.** To say.\n",
         after + 3: "**D0. four.**\n- **For the owner.** It has a packet.\n",
+        after + 4: "**D0. five.**\n- **Not decided.** What the owner alone chooses.\n",
     }
     packets = [{"decision": after + 3}]
-    assert odp.later_with_a_line_for_the_owner(log, packets) == [after, after + 2]
+    assert odp.later_with_a_line_for_the_owner(log, packets) == [after, after + 2, after + 4]
     assert odp.later_with_a_line_for_the_owner(log, [{"decision": n} for n in log]) == []
 
     here = odp.entries((ROOT / odp.LOG).read_text())

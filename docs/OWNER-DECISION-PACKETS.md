@@ -8,7 +8,7 @@ Read in order. `=>` introduces exact option tokens in order (`leave` first). Fla
 
 Adoption is the owner's alone: personally choose exactly one token, write or dictate a new decision entry, and supply the attestation shape (`schema` exactly `lacuna-owner-attestation/1`, `packet_id`, `option`, `owner`, `statement`, `decision_entry`, `record_sha256`, `date_utc`, `rollback_read=true`, `signature=null`; optional `notes`). `--validate-attestation FILE` checks shape only; shape validity proves neither identity, review nor intent. Rollback text is authoritative, never automatic or rehearsed. No command adopts, applies or signs. Stop before edits without that owner action.
 
-Coverage: D247 counts/still-open list exact; extra packet decisions D207,D216,D229,D230,D236. Entries after D248 with owner lines are outside this ballot: D251,D252,D256,D257,D258,D259,D266,D267,D268,D270,D271. `make owner-decision-status` names later citations.
+Coverage: D247 counts/still-open list exact; extra packet decisions D207,D216,D229,D230,D236. Entries after D248 with owner lines are outside this ballot: D251,D252,D256,D257,D258,D259,D266,D267,D268,D270,D271,D278,D279,D286. `make owner-decision-status` names later citations.
 
 ## Ballot
 

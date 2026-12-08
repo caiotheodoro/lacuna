@@ -95,6 +95,12 @@ def test_reference_audit_detects_stale_repairs_and_preserves_the_tail():
     assert (fixed, moved) == ("before red-holder " + new + " after\nkept\n", 1)
     plain = dra.scan_text("x.md", "plain " + old, final)
     assert plain[0][-1] == "unclassified"
+    ballot = dra.scan_text(
+        "docs/OWNER-DECISION-PACKETS.md",
+        "Entries after D248 outside this ballot: " + old,
+        {"growth": old},
+    )
+    assert ballot[0][-1] == "ok"
 
 
 def test_compressed_payload_references_are_scanned_and_never_auto_repaired():
