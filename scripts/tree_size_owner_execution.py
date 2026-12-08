@@ -221,6 +221,7 @@ COMPRESSION_PROCESS_PREFIXES = (
     "tests/fixtures/ci/",
     "tests/fixtures/release/",
     "tests/fixtures/dataset_upload/",
+    "tests/fixtures/paper/",
     "artifacts/dataset_tests/",
 )
 COMPRESSION_PROCESS_PATHS = {

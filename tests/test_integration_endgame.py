@@ -462,6 +462,7 @@ def test_wave24_blocker_binds_the_serial_gate_candidate_and_static_wiring():
     assert gate["command"] == ie.SERIAL_GATE
     assert gate["required_before"] == "pre-holder-prediction"
     assert gate["green_evidence_at_candidate"] is False and gate["red_at_candidate"] is False
+    assert "non-HEAVY worker lane when written" in gate["red_at_candidate_scope"]
     assert gate["hosted_or_parallel_shares_substitute"] is False
     wiring = body["wiring_probe"]
     assert wiring["package_schema"] == ie.SCHEMA and wiring["phases"] == len(ie.PHASES)
@@ -502,6 +503,19 @@ def test_wave24_blocker_is_nonexecution_negative_provenance_never_release_eviden
     assert scope["lane_begins_heavy_allowed"] is False
     assert scope["broad_serial_pytest_permitted_in_worker_phase"] is False
     assert scope["serial_gate_started"] is False
+    recon = body["integration_reconciliation"]
+    assert recon["serial_retake_commit"] == "764e53d6dc05f06cb3a4739fe26a0375fc1be00c"
+    assert recon["candidate_red_negative_provenance"] is True
+    assert recon["candidate_red_summary"] == (
+        "1 failed, 3679 passed, 20 skipped, 8 warnings in 3856.70s (1:04:16)"
+    )
+    assert recon["inner_failure"] == (
+        "tests/test_dataset_mutations.py::test_raw_runs_on_disk_change_nothing"
+    )
+    assert recon["isolation_repair_commit"] == "93099040aed979406486b66dfee1ff1da254835f"
+    assert recon["final_integrated_head_serial_gate"] == "unrun_when_reconciled"
+    assert recon["final_integrated_head_green_evidence"] is False
+    assert recon["edit_and_revert"] == "not excluded"
     logs = body["durable_worker_logs"]
     assert {x["path"] for x in logs} >= {"package/package.json", "package/commands.sh"}
     assert all(len(x["sha256"]) == 64 and x["sha256"].islower() for x in logs)

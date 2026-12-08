@@ -785,6 +785,7 @@ def test_bytecap_compression_packet_is_neutral_and_exact(tmp_path, monkeypatch):
     row = ts.compression_file_row(tmp_path, "tests/fixtures/repro/x.json")
     assert row["payload_preserved"] == "byte_for_byte"
     assert row["class"] == "process_evidence"
+    assert ts.compression_class("tests/fixtures/paper/bibliography.json") == "process_evidence"
     assert ts.compression_class("artifacts/floor/report.json") == (
         "owner_gated_scientific_or_release_evidence"
     )
