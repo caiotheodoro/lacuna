@@ -89,6 +89,14 @@ def controls(root: Path = ROOT) -> dict:
         "dataset_profile_is_the_evidence_record": (
             rel.KINDS["dataset-profile"]["tree_path"] == PROFILE
         ),
+        "runner_requires_h1_for_dataset_profile": (
+            rel.KINDS["dataset-profile"]["at_holder"] is True
+        ),
+        "runner_requires_passed_r3_before_r4": (
+            rel.RUN_AFTER.get("dataset-profile") == ("repro-fresh",)
+            and "finish R1-R3 before the timing" in _text(root, "scripts/release_evidence.py")
+        ),
+        "order_model_puts_r4_after_r3": eo.STEPS["profile"]["needs"] == ("holder-1", "clone"),
     }
 
 
@@ -111,8 +119,10 @@ def build(root: Path = ROOT) -> dict:
             "required_qualifiers": list(REQUIRED),
         },
         "renewal_path": [
-            "finish this commit of work and make the first holder in D202's order",
-            "run `make release-evidence-run KIND=dataset-profile` at that holder",
+            "finish this commit of work and make the first holder in D202's order (R1)",
+            "run R2 there: verify the holder and `make validate`; continue only when all exit 0",
+            "run `make release-evidence-run KIND=repro-fresh` as R3 and let an attempt end passed",
+            "run `make release-evidence-run KIND=dataset-profile` as R4 at that holder",
             "collect only a passing record, register generated files, write the log entry, "
             "and commit evidence alone",
             "let `evidence_order.py closure` and hygiene decide the visible byte budget "
@@ -271,14 +281,16 @@ The size of a future record is unknown until that record exists.
 
 ## Smallest in-tree path
 
-1. Finish this commit of work and make the first holder in D202's order.
-2. Run `make release-evidence-run KIND=dataset-profile` there.
-3. Collect only a passing record, register generated files, write the log entry, and
+1. Finish this commit of work and make the first holder in D202's order (R1).
+2. Run R2 there: verify the holder and `make validate`; continue only when all exit 0.
+3. Run `make release-evidence-run KIND=repro-fresh` as R3 and let an attempt end passed.
+4. Run `make release-evidence-run KIND=dataset-profile` as R4 at that holder.
+5. Collect only a passing record, register generated files, write the log entry, and
    commit the evidence alone.
-4. Before that commit, `scripts/evidence_order.py closure` prices the visible tree. The
+6. Before that commit, `scripts/evidence_order.py closure` prices the visible tree. The
    replacement rule is exact: `{PROFILE}` already exists, so growth is the new record's
    bytes minus the old record's bytes plus registration deltas, not the whole record.
-5. Make the second holder. Only then ask `release-evidence status` and the evidence-order
+7. Make the second holder. Only then ask `release-evidence status` and the evidence-order
    walk again.
 
 The writer now emits compact JSON directly. That is representation only: the measured

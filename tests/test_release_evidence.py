@@ -528,7 +528,9 @@ def test_the_clone_is_reproduced_at_a_holder_and_nowhere_else(repo):
     said, wrote = [], []
     assert ev.run(repo, "repro-fresh", runner=_runner(repo, wrote), say=said.append) == 2
     assert wrote == [] and "HEAD is not a holder" in said[0]
-    # The rig and the profile read no holder test and run at either commit.
+    # R4 is a timing of H1 too. The rig reads no holder test and runs at either commit.
+    assert ev.run(repo, "dataset-profile", runner=_runner(repo, wrote), say=said.append) == 2
+    assert wrote == [] and "HEAD is not a holder" in said[-1]
     assert ev.run(repo, "rig-smoke", runner=_runner(repo, wrote), say=said.append) == 0
 
 
@@ -626,11 +628,31 @@ def test_a_holder_made_again_keeps_the_note_since_the_files_are_the_same(at_hold
     assert len(wrote) == 1 and "not run again" in said[-1]
 
 
-def test_a_dry_run_prints_the_command_and_leaves_no_note(at_holder):
-    repo, said = at_holder["repo"], []
+def test_the_profile_is_refused_until_the_clone_has_passed_at_the_holder(at_holder):
+    repo, said, wrote = at_holder["repo"], [], []
+    profile = _runner(repo, wrote)
+    assert ev.run(repo, "dataset-profile", runner=profile, say=said.append) == 2
+    assert wrote == [] and "finish R1-R3 before the timing" in said[-1]
+    assert (
+        ev.run(repo, "repro-fresh", runner=_runner(repo, wrote, "failed", 1), say=said.append) == 1
+    )
+    before = len(wrote)
+    assert ev.run(repo, "dataset-profile", runner=profile, say=said.append) == 2
+    assert len(wrote) == before and "finish R1-R3 before the timing" in said[-1]
+    assert (
+        ev.run(repo, "repro-fresh", again=True, runner=_runner(repo, wrote), say=said.append) == 0
+    )
+    assert ev.run(repo, "dataset-profile", runner=profile, say=said.append) == 0
+
+
+def test_a_dry_run_prints_the_command_and_does_not_change_the_note(at_holder):
+    repo, said, wrote = at_holder["repo"], [], []
+    assert ev.run(repo, "repro-fresh", runner=_runner(repo, wrote), say=said.append) == 0
+    before = ev.ledger_path(repo).read_text()
     assert ev.run(repo, "dataset-profile", dry_run=True, say=said.append) == 0
     assert "scripts/dataset_tests_profile.py --out" in said[-1]
-    assert not ev.ledger_path(repo).exists()
+    assert ev.ledger_path(repo).read_text() == before
+    assert "dataset-profile" not in json.loads(before)["kinds"]
 
 
 # Collect and commit ----------------------------------------------------------------------

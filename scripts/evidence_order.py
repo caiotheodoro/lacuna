@@ -71,7 +71,7 @@ STEPS: dict[str, dict] = {
     "clone": {"needs": ("holder-1",), "writes": "git-dir", "kind": "repro-fresh", "rows": ("R3",)},
     "repeat": {"needs": ("clone",), "writes": "git-dir", "kind": "repro-fresh", "rows": ()},
     "profile": {
-        "needs": ("holder-1",),
+        "needs": ("holder-1", "clone"),
         "writes": "git-dir",
         "kind": "dataset-profile",
         "rows": ("R4",),
