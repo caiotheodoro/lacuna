@@ -291,6 +291,7 @@ POST_REVISION_NOT_SHIPPED = {
 }
 NOT_SHIPPED = {
     "stakes.json",
+    "study8/power.json",
     *POST_REVISION_NOT_SHIPPED,
     # Records about the release and a draft, added at the wave-2 integration (D134, D136, D138).
     "paper_versions.json",
