@@ -494,6 +494,10 @@ NOT_SHIPPED = {
         "design arithmetic for a study that is not registered and has no run, not a result; "
         "in the code repository"
     ),
+    "verify/study5-runs-archive.json": (
+        "the pin for the branch archive of study 5's raw run folders: a record about "
+        "publication, not a result; in the code repository"
+    ),
     **_POST_REVISION,
     "paper_versions.json": (
         "git blob ids of the paper's build sources at each paper tag (D134): a record about "
