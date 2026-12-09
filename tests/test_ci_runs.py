@@ -59,6 +59,24 @@ def test_every_record_agrees_with_itself(records):
         assert cr.record_problems(run_id, record) == []
 
 
+def test_the_two_accepted_wave27_lane_reds_are_recorded(records):
+    wanted = {
+        48136871932: (
+            "hillclimb/w27/lacuna-ownerreview-adoption-governance-byteminimal",
+            "3f09061dbd21ec85af3be9476818ab42550cd7b2",
+        ),
+        48145663629: (
+            "hillclimb/w27/lacuna-HEAVY_ALLOWED-w26integrated-serial-ordinarygate",
+            "fc2777c8bad6b184a8ca1a4b8752853116bec1ec",
+        ),
+    }
+    for run_id, (branch, commit) in wanted.items():
+        rec = records[run_id]
+        assert rec["run"]["conclusion"] == "failure"
+        assert (rec["run"]["branch"], rec["run"]["commit"]) == (branch, commit)
+        assert rec["totals"]["failed"] > 0
+
+
 def test_a_green_run_is_recorded_whole(records):
     rec = records[GREEN]
     t = rec["totals"]
@@ -159,6 +177,10 @@ def _no_closing(rec):
     del next(j for j in rec["jobs"] if j["name"] == "validate")["lines"]
 
 
+def _second_validate(rec):
+    rec["jobs"].append(copy.deepcopy(next(j for j in rec["jobs"] if j["name"] == "validate")))
+
+
 def _share_gone(rec):
     rec["shares"].pop()
     rec["totals"] = cr.totals(rec)
@@ -197,6 +219,18 @@ def _schema(rec):
     rec["schema"] = "lacuna-ci-run/0"
 
 
+def _extra_key(rec):
+    rec["note"] = "not in the schema"
+
+
+def _repository(rec):
+    rec["repository"] = "someone-else/lacuna"
+
+
+def _workflow(rec):
+    rec["workflow"] = "validate.yml"
+
+
 def _artifact_time(rec):
     rec["shares"][0]["artifact"]["created"] = "2000-01-01T00:00:00Z"
 
@@ -219,7 +253,8 @@ def _artifact_id(rec):
 
 WRONG = [
     _wall, _total, _line, _pytest_s, _failed_test, _failed_job, _closing, _no_closing,
-    _share_gone, _collection, _outcomes, _commit, _other_run, _exit, _what, _gate_line, _schema,
+    _second_validate, _share_gone, _collection, _outcomes, _commit, _other_run, _exit, _what,
+    _gate_line, _schema, _extra_key, _repository, _workflow,
     _artifact_time, _artifact_name, _artifact_digest, _artifact_bytes, _artifact_id,
 ]  # fmt: skip
 
@@ -236,6 +271,23 @@ def test_a_red_run_called_a_success_is_refused(records):
     assert rec["run"]["conclusion"] == "failure" and rec["totals"]["failed"] > 0
     rec["run"]["conclusion"] = "success"
     assert cr.record_problems(RED, rec)
+
+
+def test_a_validate_record_without_checkable_closing_composition_is_refused(records):
+    rec = copy.deepcopy(records[RED])
+    validate = next(j for j in rec["jobs"] if j["name"] == "validate")
+    del validate["lines"]["test_shares"]
+    assert any("no closing test-shares line" in x for x in cr.record_problems(RED, rec))
+
+    rec = copy.deepcopy(records[RED])
+    validate = next(j for j in rec["jobs"] if j["name"] == "validate")
+    validate["lines"]["test_shares"] = "TEST SHARES: FAIL (0 found)"
+    assert any("neither the pass nor the fail form" in x for x in cr.record_problems(RED, rec))
+
+    rec = copy.deepcopy(records[RED])
+    validate = next(j for j in rec["jobs"] if j["name"] == "validate")
+    validate["log"] = "not read: HTTP 410"
+    assert any("log was not read" in x for x in cr.record_problems(RED, rec))
 
 
 # reading the host's files

@@ -480,6 +480,14 @@ def test_the_wave_eighteen_range_is_on_record_with_the_verifiers_counts():
     assert (row["files"], row["lines_added"], row["lines_removed"]) == (52, 2619, 1797)
 
 
+def test_the_wave_twenty_seven_range_is_on_record_with_the_verifiers_counts():
+    row = {x["name"]: x for x in _history_of_the_record()}["w27-integrated"]
+    assert row["base"] == "60595eb804421df30e65e070de9f3e912b98670b"
+    assert row["tip"] == "4471c537f36437fa9a1c8659d79f95faeebaa47c"
+    assert (row["commits"], row["non_merge"], row["merges"], row["first_parent"]) == (22, 13, 9, 12)
+    assert (row["files"], row["lines_added"], row["lines_removed"]) == (58, 1596, 13750)
+
+
 def test_the_thirteenth_waves_typed_count_is_the_second_holders_and_fails_at_the_tip():
     """The figure the report typed is one less than the tip's count. Git gives that
     figure one commit earlier on the first-parent line, at the second holder; a block of
