@@ -490,6 +490,10 @@ NOT_SHIPPED = {
         "derived stakes arithmetic for the public documentation, post hoc and not a study "
         "result; in the code repository"
     ),
+    "study8/power.json": (
+        "design arithmetic for a study that is not registered and has no run, not a result; "
+        "in the code repository"
+    ),
     **_POST_REVISION,
     "paper_versions.json": (
         "git blob ids of the paper's build sources at each paper tag (D134): a record about "
