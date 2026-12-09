@@ -252,14 +252,14 @@ PHASES: tuple[dict, ...] = (
     },
     {
         "id": "integration-counts-block",
-        "acts": "After O, generate the machine integration-counts block for the handover report.",
+        "acts": "After O, generate the machine integration-counts and recorded-red-run block for the handover report.",
         "commands": ("make integration-counts BASE=<base> > integration-counts.block",),
         "needs_state": "observation",
         "writes_state": "counts-block",
     },
     {
         "id": "integration-report-check",
-        "acts": "After the generated block is pasted, hold the handover report to it and to the red-run account.",
+        "acts": "Atomically place the generated block in the handover report, then hold the report to it and to the red-run account.",
         "commands": ("REPORT=<path> sh commands.sh integration-report-check",),
         "needs_state": "counts-block",
         "manual_input": "REPORT",
@@ -1001,8 +1001,9 @@ phase_integration_report_check() {{
   test -n "${{REPORT:-}}" || {{ echo "endgame: REPORT=<integration report path> is needed" >&2; exit 2; }}
   test -f "$REPORT" || {{ echo "endgame: no such report: $REPORT" >&2; exit 2; }}
   make integration-counts BASE="$BASE" > "$PKG/integration-counts.now"
-  cmp -s "$PKG/integration-counts.block" "$PKG/integration-counts.now" || {{ echo "endgame: the counts moved after the block was pasted" >&2; exit 1; }}
+  cmp -s "$PKG/integration-counts.block" "$PKG/integration-counts.now" || {{ echo "endgame: the counts moved after the block was written" >&2; exit 1; }}
   cat "$PKG/integration-counts.block"
+  make integration-counts-place BASE="$BASE" REPORT="$REPORT"
   make integration-counts-check BASE="$BASE" REPORT="$REPORT"
   grep -F {q(RED_RUN)} "$REPORT" >/dev/null
   grep -F {q(RED_COMMIT)} "$REPORT" >/dev/null

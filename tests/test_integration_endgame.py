@@ -155,6 +155,7 @@ def test_commands_shell_parses_and_has_no_force_tag_release_or_notes_send(tmp_pa
         'make post-holder-record RUN="$RUN"',
         'make post-holder-note RUN="$RUN"',
         'make post-holder-notes-export RUN="$RUN" OUT="$out"',
+        'make integration-counts-place BASE="$BASE" REPORT="$REPORT"',
         'make integration-counts-check BASE="$BASE" REPORT="$REPORT"',
     ):
         assert needle in text

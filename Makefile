@@ -632,7 +632,7 @@ ci-runs-live: ## Read every recorded run from GitHub again (GITHUB_TOKEN) and fa
 decision-reference-audit: ## Compare the committed repo-wide audit of wave-16 renumbered-decision references (D290). Regenerate with `uv run python scripts/decision_reference_audit.py --write`; `--apply` repairs stale mutable references. Reads git; no network.
 	uv run python scripts/decision_reference_audit.py --check
 
-integration-counts: ## Print git's generated integration-count block for TIP (default HEAD) over BASE=<ref>, including typed red-holder ancestry (D263) and whether one is inside the counted range (D283). Run after the last commit. Exit 2 for a shallow or non-ancestral count.
+integration-counts: ## Print git's generated integration-count block for TIP (default HEAD) over BASE=<ref>, including typed red-holder ancestry (D263), whether one is inside the counted range (D283), and every recorded failed hosted validate run in that range. Run after the last commit. Exit 2 for a shallow or non-ancestral count.
 	@test -n "$(BASE)" || { echo "integration-counts: BASE=<ref> is needed" >&2; exit 2; }
 	@uv run python scripts/integration_counts.py --base $(BASE) --tip $(or $(TIP),HEAD) $(INTEGRATION_COUNTS_ARGS)
 
@@ -641,7 +641,7 @@ integration-counts-place: ## Atomically insert or replace REPORT=<file>'s genera
 	@test -n "$(REPORT)" || { echo "integration-counts-place: REPORT=<file> is needed" >&2; exit 2; }
 	@uv run python scripts/integration_counts.py --base $(BASE) --tip $(or $(TIP),HEAD) --place "$(REPORT)"
 
-integration-counts-check: ## Hold REPORT=<file>, in the tree or out, to git for BASE and TIP: exit 1 if it has no block, if its block is not byte for byte what git gives now (a block made before the last commit names another tip), if a count typed outside the block in a form read is not git's, or if holder wording hides red ancestry or moves its validate_failed outcome to the final holder (D283). Other mentions of commits are printed and not judged.
+integration-counts-check: ## Hold REPORT=<file>, in the tree or out, to git for BASE and TIP: exit 1 if it has no block, if its block is not byte for byte what git gives now (a block made before the last commit names another tip), if a count typed outside the block in a form read is not git's, if holder wording hides red ancestry or moves its validate_failed outcome to the final holder (D283), or if wording denies a recorded in-range hosted red run. Other mentions of commits are printed and not judged.
 	@test -n "$(BASE)" || { echo "integration-counts-check: BASE=<ref> is needed" >&2; exit 2; }
 	@test -n "$(REPORT)" || { echo "integration-counts-check: REPORT=<file> is needed" >&2; exit 2; }
 	@uv run python scripts/integration_counts.py --base $(BASE) --tip $(or $(TIP),HEAD) --check "$(REPORT)"
