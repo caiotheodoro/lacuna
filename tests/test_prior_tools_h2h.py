@@ -46,6 +46,102 @@ def test_input_hashes_are_recorded():
     assert all(len(v) == 64 and v == v.lower() for v in hashes.values())
 
 
+def test_estimation_input_csv_exact_truth_limited_shape_and_order():
+    rows = h2h.extract_committed_tables()
+    payload = h2h.estimation_input_csv(rows)
+    assert payload == h2h.estimation_input_csv(rows)
+    assert b"\r" not in payload
+    lines = payload.decode("ascii").splitlines()
+    assert lines[0] == "study,run,table_index,c0,c1,c2,c3,c4,c5,c6,c7"
+    assert len(lines) == 481
+    assert lines[1] == ("study5,s5-s1-000,0,0," + ",".join(str(v) for v in rows[0]["table"][1:]))
+    for line, row in zip(lines[1:], rows, strict=True):
+        fields = line.split(",")
+        assert len(fields) == 11
+        assert fields[:3] == [row["study"], row["run"], str(row["table_index"])]
+        assert [int(v) for v in fields[3:]] == row["table"]
+        assert fields[3] == "0"
+    forbidden = {
+        "truth",
+        "union_count",
+        "ll_sa_hom",
+        "estimate",
+        "interval",
+        "score",
+        "coverage",
+        "seed",
+        "target",
+    }
+    assert forbidden.isdisjoint(lines[0].split(","))
+    assert all(int(v) >= 0 for line in lines[1:] for v in line.split(",")[3:])
+    assert payload.endswith(b"\n") and not payload.endswith(b"\n\n")
+
+
+def test_write_estimation_input_repeated_bytes_hash_and_stdout(tmp_path):
+    rows = h2h.extract_committed_tables()
+    first = tmp_path / "one.csv"
+    second = tmp_path / "two.csv"
+    digest_one, count_one = h2h.write_estimation_input(first, rows)
+    digest_two, count_two = h2h.write_estimation_input(second, rows)
+    assert count_one == count_two == 480
+    assert digest_one == digest_two
+    assert first.read_bytes() == second.read_bytes() == h2h.estimation_input_csv(rows)
+    assert digest_one == __import__("hashlib").sha256(first.read_bytes()).hexdigest()
+    assert len(digest_one) == 64
+
+    cli_output = tmp_path / "cli.csv"
+    proc = subprocess.run(
+        [sys.executable, "scripts/prior_tools_h2h.py", "--write-estimation-input", str(cli_output)],
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+    )
+    assert proc.returncode == 0
+    assert json.loads(proc.stdout) == {
+        "path": str(tmp_path / "cli.csv"),
+        "rows": 480,
+        "sha256": digest_one,
+    }
+    assert not (ROOT / "artifacts" / "robustness" / "prior-tools-h2h.json").exists()
+
+
+def test_write_estimation_input_refuses_conflicts_and_unwritable_targets(tmp_path):
+    rows = h2h.extract_committed_tables()
+    existing = tmp_path / "existing.csv"
+    existing.write_bytes(b"already here")
+    with pytest.raises(FileExistsError):
+        h2h.write_estimation_input(existing, rows)
+    assert existing.read_bytes() == b"already here"
+    with pytest.raises(FileNotFoundError):
+        h2h.write_estimation_input(tmp_path / "missing-parent" / "input.csv", rows)
+    assert not (tmp_path / "missing-parent").exists()
+
+    proc = subprocess.run(
+        [sys.executable, "scripts/prior_tools_h2h.py", "--write-estimation-input", str(existing)],
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+    )
+    assert proc.returncode == 1
+    assert "cannot write truth-limited estimation input" in proc.stderr
+    assert existing.read_bytes() == b"already here"
+
+
+def test_estimation_input_rejects_fields_requiring_csv_quoting():
+    row = {
+        "study": "toy,study",
+        "run": "r0",
+        "table_index": 0,
+        "table": [0, 1, 2, 3, 4, 5, 6, 7],
+    }
+    with pytest.raises(ValueError, match="plain comma-free ASCII"):
+        h2h.estimation_input_csv([row])
+    row["study"] = "toy"
+    row["run"] = "café"
+    with pytest.raises(ValueError, match="ASCII"):
+        h2h.estimation_input_csv([row])
+
+
 def toy_rows():
     rows = []
     tools = {}
