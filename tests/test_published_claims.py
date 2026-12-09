@@ -159,6 +159,43 @@ def test_a_study_is_named_by_its_number_and_any_other_5_is_a_figure():
     assert found == ["5"]
 
 
+def _region_numbers(path: Path, start: str, end: str) -> tuple[str, dict[int, str]]:
+    """The squashed region and positions of every figure needing a mapped source."""
+    text = path.read_text()
+    body = claims_lib.squash(text.split(start, 1)[-1].split(end, 1)[0])
+    return body, {
+        m.start(): m.group()
+        for m in re.finditer(r"\d+\.\d+|\d+", _mask(body))
+        if m.group() not in EXEMPT
+    }
+
+
+def test_every_readme_stakes_number_is_mapped_to_an_artifact_value():
+    body, numbers = _region_numbers(
+        README,
+        "## Who uses the count, and what a wrong count costs",
+        "## Status",
+    )
+    claims = json.loads(claims_lib.MAP.read_text())["readme_stakes"]
+    problems = claims_lib.unmapped_and_failing(body, numbers, claims)
+    assert not problems, "README stakes numbers not backed by their mapped artifact cell:\n" + (
+        "\n".join(problems)
+    )
+
+
+def test_every_guide_stakes_number_is_mapped_to_an_artifact_value():
+    body, numbers = _region_numbers(
+        ROOT / "docs" / "GUIDE.md",
+        "## Who uses the count, and what a wrong count costs",
+        "## What it answers",
+    )
+    claims = json.loads(claims_lib.MAP.read_text())["guide_stakes"]
+    problems = claims_lib.unmapped_and_failing(body, numbers, claims)
+    assert not problems, "GUIDE stakes numbers not backed by their mapped artifact cell:\n" + (
+        "\n".join(problems)
+    )
+
+
 # --- study 5 ----------------------------------------------------------------
 # The block is built from the verdict and the analysis artifacts and nothing else
 # (docs/PREREG-STUDY5.md; D92, corrected by D93).

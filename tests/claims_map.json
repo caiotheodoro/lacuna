@@ -1748,7 +1748,7 @@
       ]
     },
     {
-      "context": "— [[1049]] execution-paired mutation-editor invocations —",
+      "context": "\u2014 [[1049]] execution-paired mutation-editor invocations \u2014",
       "source": "artifacts/external/swehero-r78/SUMMARY.json",
       "path": [
         "N"
@@ -2158,5 +2158,286 @@
         ]
       }
     ]
-  }
+  },
+  "readme_stakes": [
+    {
+      "context": "the mean was [[22.57]] actions in no log per run",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "study5_s1",
+        "actions_in_no_log",
+        "mean"
+      ]
+    },
+    {
+      "context": "the median was [[22]]; trusting",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "study5_s1",
+        "actions_in_no_log",
+        "median"
+      ]
+    },
+    {
+      "context": "still left [[7]] runs short",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "study5_s1",
+        "estimators",
+        "ll_sa_hom",
+        "runs_short"
+      ]
+    },
+    {
+      "context": "At an assumed [[15]] minutes",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "echoed_inputs",
+        "review_minutes_per_action",
+        "value"
+      ]
+    },
+    {
+      "context": "[[64.44]] USD an hour, that mean undercount",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "echoed_inputs",
+        "hourly_rate_usd",
+        "value"
+      ]
+    },
+    {
+      "context": "is [[5.64]] hours not spent reviewing",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "mean_undercount_cost_per_run",
+        "review_hours_not_spent"
+      ]
+    },
+    {
+      "context": "each phantom action costs [[16.11]] USD",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "overcount_cost_per_phantom_action_usd"
+      ]
+    }
+  ],
+  "guide_stakes": [
+    {
+      "context": "mean was [[22.57]] actions in no log per run",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "study5_s1",
+        "actions_in_no_log",
+        "mean"
+      ]
+    },
+    {
+      "context": "median [[22]], over",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "study5_s1",
+        "actions_in_no_log",
+        "median"
+      ]
+    },
+    {
+      "context": "over [[277]] runs",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "study5_s1",
+        "runs"
+      ]
+    },
+    {
+      "context": "[[23]] more `s1` runs were set aside",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "study5_s1",
+        "set_aside_not_scored"
+      ]
+    },
+    {
+      "context": "the assumed [[15]] minutes per action",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "echoed_inputs",
+        "review_minutes_per_action",
+        "value"
+      ]
+    },
+    {
+      "context": "[[64.44]] USD hourly rate",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "echoed_inputs",
+        "hourly_rate_usd",
+        "value"
+      ]
+    },
+    {
+      "context": "mean undercount [[5.64]] hours not spent reviewing",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "mean_undercount_cost_per_run",
+        "review_hours_not_spent"
+      ]
+    },
+    {
+      "context": "one phantom action at [[16.11]] USD",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "overcount_cost_per_phantom_action_usd"
+      ]
+    },
+    {
+      "context": "at [[5]] minutes a phantom action",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "echoed_inputs",
+        "review_minutes_per_action",
+        "sensitivity",
+        0
+      ]
+    },
+    {
+      "context": "costs [[5.37]] USD and the mean undercount",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "sensitivity",
+        "5",
+        "overcount_cost_per_phantom_action_usd"
+      ]
+    },
+    {
+      "context": "is [[1.88]] review-hours not spent",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "sensitivity",
+        "5",
+        "mean_undercount_review_hours_not_spent"
+      ]
+    },
+    {
+      "context": "at [[15]] minutes they are",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "echoed_inputs",
+        "review_minutes_per_action",
+        "sensitivity",
+        1
+      ]
+    },
+    {
+      "context": "are [[16.11]] USD and [[5.64]] hours",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "sensitivity",
+        "15",
+        "overcount_cost_per_phantom_action_usd"
+      ]
+    },
+    {
+      "context": "USD and [[5.64]] hours; at",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "sensitivity",
+        "15",
+        "mean_undercount_review_hours_not_spent"
+      ]
+    },
+    {
+      "context": "at [[30]] minutes they are",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "echoed_inputs",
+        "review_minutes_per_action",
+        "sensitivity",
+        2
+      ]
+    },
+    {
+      "context": "are [[32.22]] USD and",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "sensitivity",
+        "30",
+        "overcount_cost_per_phantom_action_usd"
+      ]
+    },
+    {
+      "context": "[[11.29]] hours. Replace",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "sensitivity",
+        "30",
+        "mean_undercount_review_hours_not_spent"
+      ]
+    },
+    {
+      "context": "assumes [[30]] minutes and",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "auditor",
+        "echoed_inputs",
+        "review_minutes_per_action",
+        "value"
+      ]
+    },
+    {
+      "context": "[[40.23]] USD an hour",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "auditor",
+        "echoed_inputs",
+        "hourly_rate_usd",
+        "value"
+      ]
+    },
+    {
+      "context": "costs [[20.11]] USD",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "auditor",
+        "overcount_cost_per_phantom_action_usd"
+      ]
+    }
+  ]
 }

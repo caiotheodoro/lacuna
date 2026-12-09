@@ -7,7 +7,7 @@ export COPYFILE_DISABLE := 1
 # What privacy-gate greps for. scripts/hygiene.py holds the same shapes, and
 # tests/test_hygiene.py holds both to one planted corpus.
 KEY_SHAPES := (sk-[A-Za-z0-9]{20,}|sk-(ant|proj|or-v1|svcacct|admin)-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{20,}|A[KS]IA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abposr]-[A-Za-z0-9-]{10,}|gsk_[A-Za-z0-9]{40,}|xai-[A-Za-z0-9]{40,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)
-.PHONY: help install lint test sim sim-smoke privacy-gate hygiene validate repro-headline repro-fresh card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check floor floor-check paper-versions outage-floor outage-floor-check study6s-report study6s-report-check study6s-verify study7s-verify study7s-report study7s-report-check pypi-diff pypi-diff-check
+.PHONY: stakes stakes-check help install lint test sim sim-smoke privacy-gate hygiene validate repro-headline repro-fresh card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check floor floor-check paper-versions outage-floor outage-floor-check study6s-report study6s-report-check study6s-verify study7s-verify study7s-report study7s-report-check pypi-diff pypi-diff-check
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -92,6 +92,12 @@ paper-check: ## Fail on any unsourced number, pending section or missing-artifac
 dataset: ## Build dataset/ and dry-run the HF publish, which runs the tests and validator itself. Uploads nothing.
 	uv run --group dataset python scripts/build_dataset.py
 	uv run --group dataset python scripts/publish_dataset.py --dry-run
+
+stakes: ## Rewrite artifacts/stakes.json: money moved by actions no log kept (registered held-out replay) and the cost of study 5's count errors for each user in scripts/stakes_profiles.toml. No network.
+	uv run python scripts/stakes.py
+
+stakes-check: ## Fail if artifacts/stakes.json is not what scripts/stakes.py writes.
+	uv run python scripts/stakes.py --check
 
 repro-headline: ## Rerun the registered held-out replay and H1-H4 into a temp dir; fail if H1-H4, fin_mid or an estimator with no W1:W2 term differ, or a solver-sensitive cell at fin_mid_rho100 leaves its declared envelope (D121; --strict fails on any difference). No key, no network.
 	uv run python scripts/repro_headline.py
