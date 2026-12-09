@@ -279,6 +279,30 @@ POST_WRITE_COMPACTIONS = {
         "commit": "3e8fbb8049ae0e59c924ed9773411066180c1468",
         "kind": "exact_byte_compression",
     },
+    "tests/fixtures/release/evidence_order_predict_854f2f6.json": {
+        "writer": "scripts/evidence_order.py",
+        "compaction_decision": "D359",
+        "commit": "4a21f1ccafdf5ef1cf27e91fb86338b98f231229",
+        "kind": "exact_byte_compression",
+    },
+    "tests/fixtures/release/holder_chain_2e8523e.json": {
+        "writer": "scripts/release_movement.py",
+        "compaction_decision": "D359",
+        "commit": "4a21f1ccafdf5ef1cf27e91fb86338b98f231229",
+        "kind": "exact_byte_compression",
+    },
+    "tests/fixtures/release/holder_chain_7e63ea4.json": {
+        "writer": "scripts/release_movement.py",
+        "compaction_decision": "D359",
+        "commit": "4a21f1ccafdf5ef1cf27e91fb86338b98f231229",
+        "kind": "exact_byte_compression",
+    },
+    "tests/fixtures/release/prevalidate_predict_fae7dfb.json": {
+        "writer": "scripts/release_holder_prevalidate.py",
+        "compaction_decision": "D359",
+        "commit": "4a21f1ccafdf5ef1cf27e91fb86338b98f231229",
+        "kind": "exact_byte_compression",
+    },
 }
 EVIDENCE_PREFIXES = (
     "artifacts/",

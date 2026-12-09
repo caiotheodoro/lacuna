@@ -329,14 +329,49 @@ def compression_invalid_row(rel: str, data: bytes, error: egp.PolicyError) -> di
     }
 
 
+def compressed_class_totals(rows: list[dict]) -> dict:
+    """Stored/payload accounting of already compressed rows by recomputed class."""
+    out = {}
+    for row in rows:
+        kind = compression_class(row["path"])
+        x = out.setdefault(
+            kind,
+            {"files": 0, "payload_bytes": 0, "stored_bytes": 0, "bytes_not_spent": 0},
+        )
+        x["files"] += 1
+        x["payload_bytes"] += row["payload_bytes"]
+        x["stored_bytes"] += row["stored_bytes"]
+        x["bytes_not_spent"] += row["stored_bytes_below_payload_bytes"]
+    return dict(sorted(out.items()))
+
+
+def compressed_decision_totals(rows: list[dict]) -> dict:
+    """Already compressed representation savings by registered compaction decision."""
+    out = {}
+    for row in rows:
+        key = row.get("compaction_decision") or "unregistered"
+        x = out.setdefault(
+            key,
+            {"files": 0, "payload_bytes": 0, "stored_bytes": 0, "bytes_not_spent": 0},
+        )
+        x["files"] += 1
+        x["payload_bytes"] += row["payload_bytes"]
+        x["stored_bytes"] += row["stored_bytes"]
+        x["bytes_not_spent"] += row["stored_bytes_below_payload_bytes"]
+    return dict(sorted(out.items()))
+
+
 def compression_scan(root: Path = ROOT) -> dict:
     """All disjoint positive exact-byte compression opportunities in tracked evidence.
 
-    Frozen/sealed Study 5 paths are never candidates; already compressed files are counted,
-    not compressed again; rows are disjoint so byte totals add exactly; nothing is written.
+    Frozen/sealed Study 5 paths are never candidates; valid top-level compressed files
+    are accounted exactly, not compressed again; rows are disjoint so byte totals add
+    exactly; nested/repeated envelopes are exclusions, never compression relief; nothing
+    is written.
     """
     fz = frozen(root)
-    rows_out, invalid, already, excluded, not_positive = [], [], 0, 0, 0
+    rows_out, invalid, already_rows, already_invalid = [], [], [], []
+    excluded, not_positive, nested_excluded = 0, 0, 0
     considered = 0
     for row in rows(root):
         rel = row["path"]
@@ -348,11 +383,41 @@ def compression_scan(root: Path = ROOT) -> dict:
             continue
         data = (root / rel).read_bytes()
         try:
-            compressed_rows = egp.compressed_envelopes_in_text(data.decode("utf-8"))
+            text = data.decode("utf-8")
+            compressed_rows = egp.compressed_envelopes_in_text(text)
+            top_level = (
+                compressed_rows[0]["object"]
+                if len(compressed_rows) == 1
+                and compressed_rows[0]["document"] == 1
+                and compressed_rows[0]["location"] == "$"
+                else None
+            )
         except UnicodeDecodeError:
-            compressed_rows = []
+            compressed_rows, top_level = [], None
+        if top_level is not None:
+            try:
+                payload, _ = egp.json_representation_payload(data, rel)
+            except egp.PolicyError as e:
+                already_invalid.append({"path": rel, "reason": str(e), "tree_bytes_changed": 0})
+            else:
+                spec = egp.POST_WRITE_COMPACTIONS.get(rel, {})
+                already_rows.append(
+                    {
+                        "path": rel,
+                        "class": compression_class(rel),
+                        "schema": top_level.get("schema"),
+                        "payload_bytes": len(payload),
+                        "payload_sha256": sha256(payload),
+                        "stored_bytes": len(data),
+                        "stored_bytes_below_payload_bytes": len(payload) - len(data),
+                        "compaction_decision": spec.get("compaction_decision"),
+                        "writer": spec.get("writer"),
+                        "tree_bytes_changed": 0,
+                    }
+                )
+            continue
         if compressed_rows:
-            already += 1
+            nested_excluded += 1
             continue
         considered += 1
         try:
@@ -368,12 +433,22 @@ def compression_scan(root: Path = ROOT) -> dict:
     packed = sum(x["compressed_envelope_bytes"] for x in rows_out)
     invalid_plain = sum(x["plain_bytes"] for x in invalid)
     overlap = sorted({x["path"] for x in rows_out} & {x["path"] for x in invalid})
+    already_payload = sum(x["payload_bytes"] for x in already_rows)
+    already_stored = sum(x["stored_bytes"] for x in already_rows)
     return {
-        "schema": "lacuna-exact-byte-compression-scan/2",
+        "schema": "lacuna-exact-byte-compression-scan/3",
         "files_scanned": considered,
         "positive_files": len(rows_out),
         "not_positive_files": not_positive,
-        "already_compressed_files": already,
+        "already_compressed_files": len(already_rows),
+        "already_compressed_rows": already_rows,
+        "already_compressed_payload_bytes": already_payload,
+        "already_compressed_stored_bytes": already_stored,
+        "already_compressed_bytes_not_spent": already_payload - already_stored,
+        "already_compressed_class_totals": compressed_class_totals(already_rows),
+        "already_compressed_decision_totals": compressed_decision_totals(already_rows),
+        "already_compressed_invalid_files": already_invalid,
+        "nested_or_repeated_envelope_files_excluded": nested_excluded,
         "frozen_or_sealed_files_excluded": excluded,
         "invalid_files": invalid,
         "invalid_files_plain_bytes": invalid_plain,
@@ -386,7 +461,7 @@ def compression_scan(root: Path = ROOT) -> dict:
         "compressed_envelope_bytes": packed,
         "net_bytes_freed_before_registration": stored - packed,
         "rows_are_disjoint": True,
-        "payload_preservation": "every row round-trips to the exact input bytes",
+        "payload_preservation": "every positive row round-trips to the exact input bytes",
     }
 
 
@@ -938,6 +1013,18 @@ def compression_packet(root: Path = ROOT, plan=None, scan=None) -> dict:
             "metadata_bytes_added": 0,
             "content_bytes_removed": 0,
             "class_totals": compression_class_totals(rows),
+            "already_compressed_representation_accounting": {
+                "files": scan.get("already_compressed_files", 0),
+                "payload_bytes": scan.get("already_compressed_payload_bytes", 0),
+                "stored_bytes": scan.get("already_compressed_stored_bytes", 0),
+                "bytes_not_spent": scan.get("already_compressed_bytes_not_spent", 0),
+                "class_totals": scan.get("already_compressed_class_totals", {}),
+                "decision_totals": scan.get("already_compressed_decision_totals", {}),
+                "byte_rule": (
+                    "these savings are already inside current tree bytes; they are never "
+                    "added to positive-row or owner compression relief"
+                ),
+            },
             "process_batch": process,
             "owner_gated_scientific_or_release_batch": science,
             "preconditions": preconditions,
@@ -1611,6 +1698,13 @@ def owner_packet_findings(packet):
     )
     comp_pricing = packet["pricing"]["exact_byte_compression"]
     x(comp_pricing.get("bankable_net_bytes_freed_now") != 0, "compression gross banked")
+    already = comp_pricing.get("already_compressed_representation_accounting", {})
+    x(
+        already.get("payload_bytes", 0) - already.get("stored_bytes", 0)
+        != already.get("bytes_not_spent", 0)
+        or "already inside current tree bytes" not in already.get("byte_rule", ""),
+        "compressed representation accounting",
+    )
     repair = packet.get("lawful_process_representation_relief", {})
     x(
         repair.get("not_the_owner_compression_choice") is not True

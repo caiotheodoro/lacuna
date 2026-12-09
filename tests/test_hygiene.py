@@ -825,7 +825,7 @@ def test_bytecap_compression_packet_is_neutral_and_exact(tmp_path, monkeypatch):
         row["plain_bytes"] - row["compressed_envelope_bytes"]
     )
     scan = {
-        "schema": "lacuna-exact-byte-compression-scan/2",
+        "schema": "lacuna-exact-byte-compression-scan/3",
         "rows_are_disjoint": True,
         "rows": [row],
         "invalid_files": [],
@@ -944,10 +944,23 @@ def test_bytecap_compression_scan_nonfinite_boundary_is_exact_and_zero(tmp_path,
     target.parent.mkdir(parents=True)
     raw = ('{"a": NaN, "padding": "' + "x" * 500 + '"}\n').encode()
     target.write_bytes(raw)
-    monkeypatch.setattr(ts, "rows", lambda root: [{"path": rel, "bytes": len(raw)}])
+    packed_rel = "tests/fixtures/ci/packed.json"
+    plain = (json.dumps({"a": "x" * 500}, indent=1) + "\n").encode()
+    packed = egp.dumps_compressed_exact(plain, egp.JSON_BYTES_SCHEMA, packed_rel).encode()
+    packed_target = tmp_path / packed_rel
+    packed_target.parent.mkdir(parents=True)
+    packed_target.write_bytes(packed)
+    monkeypatch.setattr(
+        ts,
+        "rows",
+        lambda root: [
+            {"path": rel, "bytes": len(raw)},
+            {"path": packed_rel, "bytes": len(packed)},
+        ],
+    )
     monkeypatch.setattr(ts, "frozen", lambda root: set())
     scan = ts.compression_scan(tmp_path)
-    assert scan["schema"] == "lacuna-exact-byte-compression-scan/2"
+    assert scan["schema"] == "lacuna-exact-byte-compression-scan/3"
     assert scan["positive_files"] == 0 and scan["rows"] == []
     assert scan["plain_bytes"] == scan["compressed_envelope_bytes"] == 0
     assert scan["net_bytes_freed_before_registration"] == 0
@@ -955,6 +968,15 @@ def test_bytecap_compression_scan_nonfinite_boundary_is_exact_and_zero(tmp_path,
     assert scan["invalid_files_gross_bytes_before_required_costs"] == 0
     assert scan["invalid_files_bankable_net_bytes_freed_now"] == 0
     assert scan["positive_and_invalid_rows_disjoint"] is True
+    assert scan["already_compressed_files"] == 1
+    assert scan["already_compressed_payload_bytes"] == len(plain)
+    assert scan["already_compressed_stored_bytes"] == len(packed)
+    assert scan["already_compressed_bytes_not_spent"] == len(plain) - len(packed)
+    already = scan["already_compressed_class_totals"]["process_evidence"]
+    assert already["files"] == 1 and already["bytes_not_spent"] > 0
+    assert scan["already_compressed_decision_totals"]["unregistered"]["files"] == 1
+    assert scan["already_compressed_invalid_files"] == []
+    assert scan["nested_or_repeated_envelope_files_excluded"] == 0
     totals = scan["invalid_class_totals"]["owner_gated_scientific_or_release_evidence"]
     assert totals["files"] == 1 and totals["plain_bytes"] == len(raw)
     assert totals["gross_bytes_before_required_costs"] == 0
@@ -991,7 +1013,7 @@ def test_bytecap_owner_packet_is_neutral_exact_and_guarded(monkeypatch):
     import tree_size_owner_execution as ts
 
     scan = {
-        "schema": "lacuna-exact-byte-compression-scan/2",
+        "schema": "lacuna-exact-byte-compression-scan/3",
         "rows_are_disjoint": True,
         "rows": [],
         "invalid_files": [],
@@ -1065,6 +1087,11 @@ def test_bytecap_owner_packet_is_neutral_exact_and_guarded(monkeypatch):
     broken = copy.deepcopy(packet)
     broken["pricing"]["exact_byte_compression"]["bankable_net_bytes_freed_now"] = 1
     assert "compression gross banked" in ts.owner_packet_findings(broken)
+    broken = copy.deepcopy(packet)
+    broken["pricing"]["exact_byte_compression"]["already_compressed_representation_accounting"][
+        "bytes_not_spent"
+    ] += 1
+    assert "compressed representation accounting" in ts.owner_packet_findings(broken)
     broken = copy.deepcopy(packet)
     compression_boundary = broken["pricing"]["exact_byte_compression"]["net_cost_boundary"]
     compression_boundary["tree_bytes_changed_by_scan_or_packet"] = 1

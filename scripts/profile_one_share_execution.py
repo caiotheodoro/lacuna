@@ -275,7 +275,7 @@ def _text_for_scan(rel: str, root: Path) -> str | None:
         text = (root / rel).read_text()
     except (UnicodeDecodeError, OSError):
         return None
-    if egp.COMPRESSED_SCHEMA not in text:
+    if not any(schema in text for schema in egp.COMPRESSED_SCHEMAS):
         return text
     try:
         return egp.decode_compressed(text, rel).decode()

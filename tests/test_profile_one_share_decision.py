@@ -170,7 +170,7 @@ def test_the_files_that_name_the_record_are_found_and_the_page_is_not_counted(fa
     for rel, hashed in names.items():
         assert hashed == (rel in profile.INPUTS)
         text = (ROOT / rel).read_text()
-        if egp.COMPRESSED_SCHEMA in text and rel.endswith(".json"):
+        if any(schema in text for schema in egp.COMPRESSED_SCHEMAS) and rel.endswith(".json"):
             text = egp.decode_compressed(text, rel).decode()
         assert dec.NEEDLE in text
     assert facts["hashed_files_that_name_it"] == sorted(r for r, h in names.items() if h)

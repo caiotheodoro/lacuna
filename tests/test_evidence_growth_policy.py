@@ -651,6 +651,27 @@ def test_the_tree_audit_accounts_for_every_byte_and_makes_no_choice():
     drift_chain = provenance["tests/fixtures/release/drift_5ab91b2_at_7e63ea4.json"]
     assert drift_chain["json_value_relation"] == "same_bytes_exactly"
     assert drift_chain["compaction_decision"] == "D341"
+    release_paths = [
+        "tests/fixtures/release/evidence_order_predict_854f2f6.json",
+        "tests/fixtures/release/holder_chain_2e8523e.json",
+        "tests/fixtures/release/holder_chain_7e63ea4.json",
+        "tests/fixtures/release/prevalidate_predict_fae7dfb.json",
+    ]
+    release_rows = []
+    for rel in release_paths:
+        data = (ROOT / rel).read_bytes()
+        payload, kind = egp.json_representation_payload(data, rel)
+        assert kind == "compressed-envelope"
+        release_rows.append((rel, payload, data))
+        assert provenance[rel]["compaction_decision"] == "D359"
+    pre = [[rel, len(payload), egp.sha256(payload)] for rel, payload, _ in release_rows]
+    post = [[rel, len(data), egp.sha256(data)] for rel, _, data in release_rows]
+    assert egp.sha256(egp.canonical(pre).encode()) == (
+        "66d35e4b6fe3f54e8b95f74f1e79d16cc5b2a3459282f88809cffec1332b2d91"
+    )
+    assert egp.sha256(egp.canonical(post).encode()) == (
+        "08017c97f685caea3566f76b4d4d9b51bf0c9857790e17b191f1177451ab55eb"
+    )
     biblio_chain = provenance["tests/fixtures/paper/bibliography.json"]
     assert biblio_chain["byte_provenance"] == (
         "exact_byte_compression_after_write_not_writer_bytes"
