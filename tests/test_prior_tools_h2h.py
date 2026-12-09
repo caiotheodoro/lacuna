@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import json
 import math
 import subprocess
@@ -7,6 +8,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -52,6 +54,7 @@ def toy_rows():
         row = {
             "study": "toy",
             "run": f"r{i}",
+            "planned": 5,
             "truth": truth,
             "ll_sa_hom": s6.interval_row(truth, truth - 1, truth + 1, truth),
         }
@@ -80,6 +83,22 @@ def test_paired_bootstrap_is_deterministic_and_above_zero_on_toy_rows():
     assert one["reading"] == "ll_sa_hom better"
 
 
+def test_exact_linear_quantile_is_the_numpy_linear_convention_on_finite_values():
+    values = [1.0, 2.0, 4.0, 8.0]
+    for q in (0.025, 0.25, 0.5, 0.975):
+        assert h2h.extended_linear_quantile(values, q) == float(np.percentile(values, q * 100))
+    assert h2h.extended_linear_quantile(values, 0.25) == 1.75
+    assert h2h.extended_linear_quantile(values, 0.5) == 3.0
+    assert h2h.extended_linear_quantile(values, 0.975) == 7.699999999999999
+
+
+def test_exact_linear_quantile_pins_extended_real_endpoints():
+    assert h2h.extended_linear_quantile([1.0, math.inf], 0.5) == math.inf
+    assert h2h.extended_linear_quantile([-math.inf, 1.0], 0.5) == -math.inf
+    assert math.isnan(h2h.extended_linear_quantile([-math.inf, math.inf], 0.5))
+    assert h2h.extended_linear_quantile([math.inf, math.inf], 0.975) == math.inf
+
+
 def test_infinite_tool_difference_is_not_capped():
     rows, tools = toy_rows()
     tools["toy:r0"] = h2h.unbounded_row(10, "synthetic tool error")
@@ -90,6 +109,32 @@ def test_infinite_tool_difference_is_not_capped():
     assert boot["mean"] == "inf"
 
 
+def test_paired_bootstrap_interval_is_pinned_on_a_finite_fixture():
+    boot = h2h.paired_bootstrap([1.0, 2.0, 4.0, 8.0], draws=100, seed=3)
+    assert boot["mean"] == 3.75
+    assert boot["ci95"] == [1.3687500000000001, 6.262499999999999]
+    assert boot["reading"] == "ll_sa_hom better"
+
+
+def test_mixed_infinite_signs_fail_closed_as_undefined():
+    boot = h2h.paired_bootstrap([math.inf, -math.inf], draws=20)
+    assert boot["mean"] == "undefined"
+    assert boot["ci95"] == ["undefined", "undefined"]
+    assert boot["reading"] == "undefined"
+
+
+def test_coverage_uses_planned_and_analysed_denominators_with_explicit_names():
+    rows, tools = toy_rows()
+    coverage = h2h.coverage_summary(rows, tools)
+    assert coverage["planned"] == 5
+    assert coverage["analysed"] == 4
+    assert coverage["not_analysed"] == 1
+    assert coverage["covered"] == 4
+    assert coverage["itt_coverage"] == 0.8
+    assert coverage["analysed_coverage"] == 1.0
+    assert coverage["unbounded_share_analysed"] == 0.0
+
+
 def test_every_tool_row_names_its_version_and_arguments_in_manifest():
     manifest = h2h.argument_manifest()
     assert manifest["versions"]["MultipleSystemsEstimation"] == "1.3.2"
@@ -98,6 +143,7 @@ def test_every_tool_row_names_its_version_and_arguments_in_manifest():
         "seed": 20261209,
         "draws": 10000,
         "resampling_unit": "run",
+        "quantile": "exact linear percentile interpolation",
     }
     assert manifest["snapshot_url"] is None
 
@@ -116,21 +162,113 @@ def test_dockerfile_generation_is_text_only_and_pins_versions():
 def test_existence_recomputation_lacuna_side_on_committed_tables():
     rows = h2h.extract_committed_tables()[:3]
     recomputed = []
-    models = s6.loglinear.model_space(3) if hasattr(s6, "loglinear") else []
+    models = s6.loglinear.model_space(3)
     assert models
     for row in rows:
         recomputed.append(
             [existence.mle_exists(np.asarray(row["table"]), model) for model in models]
         )
+        assert h2h.table_existence(row["table"]) == {
+            h2h.model_name(model): existence.mle_exists(np.asarray(row["table"]), model)
+            for model in models
+        }
     assert len(recomputed) == 3
     assert all(len(r) == len(models) for r in recomputed)
     assert all(type(v) is bool for r in recomputed for v in r)
 
 
+@pytest.fixture(scope="module")
+def valid_synthetic_artifact():
+    """An in-memory synthetic fixture; it is never written as the real artifact."""
+    tables = []
+    for row in h2h.extract_committed_tables():
+        tools = {}
+        for j, tool in enumerate(h2h.TOOLS):
+            truth = int(row["truth"])
+            width = 2 + j
+            tools[tool] = s6.interval_row(truth, truth - width, truth + width, truth)
+        table_row = dict(row)
+        table_row["tools"] = tools
+        table_row["existence"] = {
+            "mse": {
+                model: 0 if exists else 1
+                for model, exists in h2h.table_existence(row["table"]).items()
+            }
+        }
+        tables.append(table_row)
+    return {
+        "post_hoc": True,
+        "commit": "1" * 40,
+        "image_digest": "sha256:" + "0" * 64,
+        "package_versions": dict(h2h.VERSIONS),
+        "tool_arguments": copy.deepcopy(h2h.TOOL_ARGUMENTS),
+        "input_sha256": h2h.input_hashes(),
+        "tables": tables,
+        "readings": h2h.expected_readings(tables),
+        "existence_agreement": h2h.existence_agreement_rows(tables),
+    }
+
+
 def test_artifact_schema_rejects_placeholder_or_incomplete_data():
     errors = h2h.validate_artifact_schema({"post_hoc": True, "tables": []})
-    assert "missing commit" in errors
-    assert "missing image_digest" in errors
+    assert "missing artifact.commit" in errors
+    assert "missing artifact.image_digest" in errors
+    assert "artifact.tables must be a nonempty list" in errors
+
+
+def test_schema_rejects_type_and_cross_field_errors(valid_synthetic_artifact):
+    bad = copy.deepcopy(valid_synthetic_artifact)
+    bad["tables"][0]["table"][0] = 1
+    bad["tables"][0]["tools"]["mse"]["covers"] = False
+    bad["tables"][0]["existence"]["mse"]["[1,2,3]"] = "yes"
+    bad["readings"]["mse"]["sign_summary"]["sign_p"] = 2.0
+    errors = h2h.validate_artifact_schema(bad)
+    assert any("table[0] must be zero" in e for e in errors)
+    assert any("covers contradicts" in e for e in errors)
+    assert any("existence.mse.[1,2,3] must be an integer in 0..3" in e for e in errors)
+    assert any("sign_p must be in [0, 1]" in e for e in errors)
+
+
+def test_mse_status_two_is_existence_positive_and_the_rank_bit_is_retained(
+    valid_synthetic_artifact,
+):
+    row = copy.deepcopy(valid_synthetic_artifact["tables"][0])
+    model = h2h.model_labels()[0]
+    row["existence"]["mse"][model] = 2
+    first = h2h.existence_agreement_rows([row])[0]
+    assert first["mse_status"] == 2
+    assert first["mse_exists"] is True
+
+
+def test_verify_accepts_a_completely_recomputable_synthetic_artifact(valid_synthetic_artifact):
+    assert h2h.verify_artifact(valid_synthetic_artifact) == []
+
+
+def test_verify_recomputes_and_rejects_a_changed_summary(valid_synthetic_artifact):
+    bad = copy.deepcopy(valid_synthetic_artifact)
+    bad["readings"]["mse"]["sign_summary"]["ll_sa_hom_wins"] -= 1
+    bad["readings"]["mse"]["sign_summary"]["ties"] += 1
+    errors = h2h.verify_artifact(bad)
+    assert any("artifact.readings.mse.sign_summary.ll_sa_hom_wins" in e for e in errors)
+
+
+def test_verify_recomputes_existence_agreement(valid_synthetic_artifact):
+    bad = copy.deepcopy(valid_synthetic_artifact)
+    first = bad["existence_agreement"][0]
+    first["lacuna_exists"] = not first["lacuna_exists"]
+    first["agree"] = first["lacuna_exists"] == first["mse_exists"]
+    errors = h2h.verify_artifact(bad)
+    assert any("artifact.existence_agreement[0].lacuna_exists" in e for e in errors)
+
+
+def test_check_verifies_a_synthetic_file_without_touching_the_real_artifact(
+    tmp_path, monkeypatch, valid_synthetic_artifact
+):
+    fixture = tmp_path / "synthetic-prior-tools-h2h.json"
+    fixture.write_text(json.dumps(valid_synthetic_artifact))
+    monkeypatch.setattr(h2h, "ARTIFACT", fixture)
+    assert h2h.check_artifact() == 0
+    assert not (ROOT / "artifacts" / "robustness" / "prior-tools-h2h.json").exists()
 
 
 def test_check_refuses_when_real_artifact_is_absent():
