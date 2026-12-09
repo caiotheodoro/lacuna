@@ -1,0 +1,8 @@
+{
+  "release": "v1.0.0rc1",
+  "asset": "lacuna-study5-raw-runs.tar.gz",
+  "sha256": "eadea62e8607a3491ff3be1f0a39ff9995a2671957fe1167d5de38384c2bb05a",
+  "analysis_commit": "b38ab6dc3473923b17538d7ec60034ad4ce6a513",
+  "registered_lock_sha256": "d35c651f2eba17cd42697b158f78d990ea8e856a1af8edee19a53113e58ef336",
+  "source": "docs/DECISIONS.md D100; artifacts/study5/confirm.json summarised_at"
+}

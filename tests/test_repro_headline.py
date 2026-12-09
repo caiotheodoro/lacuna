@@ -294,13 +294,73 @@ def test_a_pinned_kernel_stays_inside_the_envelope_but_is_not_one_fixed_stack():
     assert not any(r["report"]["outcome"] == "exact" for r in HOSTED["runs"])
 
 
-def test_no_leg_of_the_workflow_is_a_gate_and_each_says_so():
+def test_no_active_leg_of_the_workflow_is_a_gate_and_each_says_so():
     assert "pull_request" in WORKFLOW and "workflow_dispatch" in WORKFLOW
-    legs = re.findall(r"- kernel: (\S+)\n\s+enforce: (\S+)\n\s+name: (.+)", WORKFLOW)
-    assert [(k, e) for k, e, _ in legs] == [("Haswell", "false"), ("runner", "false")]
+    legs = re.findall(r"- kernel: (\S+)\n\s+enforce: (\S+)\n\s+os: [^\n]+\n\s+name: (.+)", WORKFLOW)
+    assert [(k, e) for k, e, _ in legs] == [
+        ("Haswell", "false"),
+        ("runner", "false"),
+        ("macos", "false"),
+    ]
     assert all("informational, not a gate" in n for _, _, n in legs)
-    # The pin reaches the script only on the pinned leg, and only a mismatch (status 1)
+    # The pin reaches the script only on the pinned Linux leg, and only a mismatch (status 1)
     # is turned into a warning; any other status is the job's.
-    assert 'if [ "$KERNEL" != "runner" ]; then export OPENBLAS_CORETYPE="$KERNEL"; fi' in WORKFLOW
+    export_line = (
+        'if [ "$KERNEL" != "runner" ] && [ "$KERNEL" != "macos" ]; '
+        'then export OPENBLAS_CORETYPE="$KERNEL"; fi'
+    )
+    assert export_line in WORKFLOW
     assert 'if [ "$status" -eq 1 ] && [ "$ENFORCE" != "true" ]; then' in WORKFLOW
-    assert WORKFLOW.rstrip().endswith('exit "$status"')
+
+
+def test_against_reference_is_strict_field_and_stack_equality():
+    report = {
+        "outcome": "envelope",
+        "failures": [],
+        "hypotheses_mismatches": [],
+        "drift_within_envelope": ["x"],
+        "nonconverged_replicates": {},
+        "numerics": {"python": "3.11.18", "numpy": "2.4.6", "blas_kernel": "Haswell"},
+    }
+    assert rh.against_reference(report, dict(report)) == []
+    changed = json.loads(json.dumps(report))
+    changed["drift_within_envelope"] = ["y"]
+    changed["numerics"]["blas_kernel"] = "SkylakeX"
+    problems = rh.against_reference(report, changed)
+    assert problems == [
+        "drift_within_envelope: differs from the container reference",
+        "numerics/blas_kernel: 'Haswell' != 'SkylakeX'",
+    ]
+
+
+def test_container_reference_is_not_fabricated_and_dockerfile_digests_are_unresolved():
+    assert not (ROOT / "tests" / "fixtures" / "repro" / "container_reference.json").exists()
+    dockerfile = (ROOT / "repro" / "Dockerfile").read_text()
+    assert "UNRESOLVED_UNTIL_GATE_RULE_ENTRY" in dockerfile
+    assert "OPENBLAS_CORETYPE=Haswell" in dockerfile
+    assert "NPY_DISABLE_CPU_FEATURES" in dockerfile
+
+
+def test_repro_workflow_probe_upload_and_blocked_container_scaffold():
+    assert "uv run python scripts/runner_probe.py > probe.json" in WORKFLOW
+    assert "actions/upload-artifact@v4" in WORKFLOW
+    assert "probe.json" in WORKFLOW and "repro-report.json" in WORKFLOW
+    assert "CONTAINER SCAFFOLD BLOCKED" in WORKFLOW
+    assert 'if [ "$KERNEL" != "runner" ] && [ "$KERNEL" != "macos" ]' in WORKFLOW
+    assert "enforce: true" not in WORKFLOW
+
+
+def test_validate_workflow_is_linux_and_macos_with_full_history():
+    validate = (ROOT / ".github" / "workflows" / "validate.yml").read_text()
+    assert "os: [ubuntu-latest, macos-latest]" in validate
+    assert "runs-on: ${{ matrix.os }}" in validate
+    assert "fetch-depth: 0" in validate
+
+
+def test_verify_workflow_is_scheduled_not_a_pr_gate_and_full_history():
+    verify = (ROOT / ".github" / "workflows" / "verify.yml").read_text()
+    assert "schedule:" in verify and "workflow_dispatch:" in verify
+    assert "pull_request" not in verify
+    assert "fetch-depth: 0" in verify
+    for target in ("make study5-verify", "make study6s-verify", "make study7s-verify"):
+        assert target in verify

@@ -528,8 +528,9 @@ def test_every_study5_artifact_is_placed_and_six_ship():
     # 48 until D112 added the later post hoc artifact and the machine's power log; 50 until
     # D118 added the post hoc artifact after that; 51 until D126 added the sensitivity checks;
     # 52 until D129 added the placebo's; 53 until D133 added the one on separate outages;
-    # 54 until D141 added the floors that know the rig.
-    assert len(study5) == 55
+    # 54 until D141 added the floors that know the rig; 55 until the study5 archive
+    # verification pin was added as publication metadata.
+    assert len(study5) == 56
     assert {n for n in study5 if n in build.SHIPPED_RESULTS} == set(S5_SHIPPED)
     assert all(
         n in build.NOT_SHIPPED and build.NOT_SHIPPED[n].strip()

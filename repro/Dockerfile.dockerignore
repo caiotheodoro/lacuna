@@ -1,0 +1,75 @@
+# The repro image's own build context. Docker uses this file only for
+# `docker build -f repro/Dockerfile`; the rig image keeps the root .dockerignore.
+# Every re-inclusion below is exact, apart from parent directories that are
+# immediately narrowed again. Byte-code caches stay out so the same source gives
+# the same image id.
+*
+
+# Project metadata needed by `uv sync` and the project build.
+!pyproject.toml
+!uv.lock
+!README.md
+
+# The package modules the replay and probe import. This is deliberately not all
+# of src/: agents, the rig, the CLI, packaging fixtures and unrelated estimators
+# are not inputs to the repro image.
+!src
+src/*
+!src/lacuna
+src/lacuna/*
+!src/lacuna/__init__.py
+!src/lacuna/_count_validation.py
+!src/lacuna/envs
+src/lacuna/envs/*
+!src/lacuna/envs/__init__.py
+!src/lacuna/envs/base.py
+!src/lacuna/envs/infra.py
+!src/lacuna/envs/infra_tasks.py
+!src/lacuna/envs/infra_tools.py
+!src/lacuna/envs/kernel.py
+!src/lacuna/envs/tasks.py
+!src/lacuna/envs/tools.py
+!src/lacuna/estimators
+src/lacuna/estimators/*
+!src/lacuna/estimators/__init__.py
+!src/lacuna/estimators/baselines.py
+!src/lacuna/estimators/bounds.py
+!src/lacuna/estimators/diagnostics.py
+!src/lacuna/estimators/existence.py
+!src/lacuna/estimators/latent_class.py
+!src/lacuna/estimators/loglinear.py
+!src/lacuna/estimators/stratified.py
+!src/lacuna/histories.py
+!src/lacuna/linkage.py
+!src/lacuna/numerics.py
+!src/lacuna/public.py
+!src/lacuna/thinning.py
+!src/lacuna/uncertainty.py
+!src/lacuna/witnesses.py
+
+# The four programs the repro image runs. No other script enters the context.
+!scripts
+scripts/*
+!scripts/repro_headline.py
+!scripts/runner_probe.py
+!scripts/test_hypotheses.py
+!scripts/thin_episodes.py
+
+# The replay input and the two committed comparison inputs. Confirm's receipt
+# and summary, every other episode run, and every other artifact stay out.
+!artifacts
+artifacts/*
+!artifacts/episodes
+artifacts/episodes/*
+!artifacts/episodes/confirm
+artifacts/episodes/confirm/*
+!artifacts/episodes/confirm/episodes.jsonl
+!artifacts/thinning
+artifacts/thinning/*
+!artifacts/thinning/confirm.json
+!artifacts/hypotheses.json
+
+**/__pycache__
+**/*.pyc
+**/.DS_Store
+**/._*
