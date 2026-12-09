@@ -1,23 +1,8 @@
 # The rig image is built from the repo root and copies only what it runs.
 # Byte-code caches are left out so the same source gives the same image id.
-# The repro image also needs the locked project metadata, repro scripts and the
-# two committed repro inputs; everything else stays out of the build context.
 *
 !src
 !rig/requirements.txt
-!pyproject.toml
-!uv.lock
-!README.md
-!scripts
-!scripts/**
-!artifacts
-!artifacts/thinning
-!artifacts/thinning/confirm.json
-!artifacts/hypotheses.json
-!tests
-!tests/fixtures
-!tests/fixtures/repro
-!tests/fixtures/repro/container_reference.json
 **/__pycache__
 **/*.pyc
 **/.DS_Store

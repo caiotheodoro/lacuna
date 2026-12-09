@@ -79,7 +79,7 @@ def unpack(archive: Path, to: Path) -> Path:
     """Unpack a `.tar.gz` with tarfile's data filter and find the s5 root."""
     with tarfile.open(archive, "r:gz") as tar:
         tar.extractall(to, filter="data")
-    roots = {p.parent for p in to.rglob("s5-s0-000") if p.is_dir()}
+    roots = {p.parent for p in to.rglob("s5-*") if p.is_dir()}
     if len(roots) != 1:
         raise SystemExit(f"expected one folder holding s5-*, found {len(roots)}")
     return roots.pop()

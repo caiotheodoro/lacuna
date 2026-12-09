@@ -1,4 +1,5 @@
 # One numerical stack for `make repro-headline`. Not the rig: rig/ is frozen.
+# Docker reads repro/Dockerfile.dockerignore for this build; the root file stays the rig's.
 # WAVE-1 PREPARATION ONLY: these digest placeholders are deliberately unresolved.
 # They must be replaced only by the pre-outcome gate-rule decision entry before
 # the first counted hosted container job; no digest was fetched or fabricated.

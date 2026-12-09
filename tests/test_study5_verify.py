@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import sys
 import tarfile
 from pathlib import Path
@@ -61,6 +62,51 @@ def test_seal_check_reports_a_changed_file(tmp_path):
     problems = v.seal_problems(unpacked, seal)
     assert len(problems) == 1
     assert "not the sealed" in problems[0]
+
+
+def test_seal_check_reports_a_missing_run_folder(tmp_path):
+    archive, _root, seal = make_toy_archive(tmp_path)
+    unpacked = v.unpack(archive, tmp_path / "unpacked")
+    shutil.rmtree(unpacked / "s5-s0-000")
+    assert v.seal_problems(unpacked, seal) == ["s5-s0-000: missing"]
+
+
+def test_a_missing_sealed_folder_fails_the_verify_entrypoint(tmp_path, capsys, monkeypatch):
+    root = tmp_path / "payload" / "runs"
+    present = root / "s5-s0-001"
+    present.mkdir(parents=True)
+    (present / "a.txt").write_text("present")
+    archive = tmp_path / "missing-folder.tar.gz"
+    with tarfile.open(archive, "w:gz") as tar:
+        tar.add(root.parent, arcname="payload")
+    seal = {"runs": {"s5-s0-000": "0" * 64}, "planned_and_not_made": []}
+    seal_path = tmp_path / "seal.json"
+    seal_path.write_text(json.dumps(seal))
+    pin = dict(v.load_pin())
+    pin["sha256"] = v.sha256_file(archive)
+    monkeypatch.setattr(v, "load_pin", lambda: pin)
+    monkeypatch.setattr(v, "SEAL", seal_path)
+
+    status = v.main(["--archive", str(archive), "--hashes-only", "--work", str(tmp_path / "work")])
+    report = json.loads(capsys.readouterr().out)
+    assert status == 1
+    assert report["archive"]["is_the_pinned_one"] is True
+    assert "s5-s0-000: missing" in report["seal"]["problems"]
+    assert report["ok"] is False
+    assert "rederived" not in report
+
+
+def test_a_wrong_archive_sha256_is_refused_before_unpack_or_rederive(tmp_path, capsys):
+    archive, _root, _seal = make_toy_archive(tmp_path)
+    work = tmp_path / "verify-work"
+    status = v.main(["--archive", str(archive), "--hashes-only", "--work", str(work)])
+    report = json.loads(capsys.readouterr().out)
+    assert status == 1
+    assert report["archive"]["is_the_pinned_one"] is False
+    assert report["ok"] is False
+    assert "seal" not in report
+    assert "rederived" not in report
+    assert not (work / "unpacked").exists()
 
 
 def test_compare_ignores_only_summarised_at_and_note():

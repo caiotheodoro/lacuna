@@ -17,7 +17,9 @@ Blocked before the real entry:
 
 - hosted probe jobs and their CPU models;
 - pinned public base-image/uv digests;
-- the first counted `container_reference.json` produced by the hosted job;
+- the first counted `container_reference.json` produced by the hosted job, with
+  its exact path added to `repro/Dockerfile.dockerignore` in the same change (no
+  test tree enters the repro context before then, and no reference is fabricated);
 - 20 counted jobs across at least two CPU models;
 - appending real `hosted_runs.json` rows;
 - `enforce: true` and the owner branch-protection setting.

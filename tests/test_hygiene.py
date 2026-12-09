@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -277,11 +278,138 @@ def test_a_sidecar_forced_past_the_ignore_file_is_refused(repo):
     }
 
 
+def _docker_pattern_matches(pattern: str, path: str) -> bool:
+    """The subset of Docker's rooted ignore patterns used in this repository."""
+    pattern = pattern.strip("/")
+    out = ""
+    i = 0
+    while i < len(pattern):
+        if pattern.startswith("**/", i):
+            out += "(?:.*/)?"
+            i += 3
+        elif pattern.startswith("**", i):
+            out += ".*"
+            i += 2
+        elif pattern[i] == "*":
+            out += "[^/]*"
+            i += 1
+        elif pattern[i] == "?":
+            out += "[^/]"
+            i += 1
+        else:
+            out += re.escape(pattern[i])
+            i += 1
+    return re.fullmatch(out, path) is not None
+
+
+def _docker_context_includes(path: str, ignore_text: str) -> bool:
+    """Whether Docker's ignore rules include `path`, with parent exclusion honoured."""
+    rules = []
+    for raw in ignore_text.splitlines():
+        line = raw.strip()
+        if line and not line.startswith("#"):
+            negated = line.startswith("!")
+            rules.append((line[1:] if negated else line, negated))
+    included = False
+    parts = path.split("/")
+    for end in range(1, len(parts) + 1):
+        current = "/".join(parts[:end])
+        decision = None
+        for pattern, negated in rules:
+            if _docker_pattern_matches(pattern, current):
+                decision = negated
+        if decision is not None:
+            included = decision
+        if not included:
+            return False
+    return included
+
+
+REPRO_CONTEXT = {
+    "README.md",
+    "artifacts/episodes/confirm/episodes.jsonl",
+    "artifacts/hypotheses.json",
+    "artifacts/thinning/confirm.json",
+    "pyproject.toml",
+    "scripts/repro_headline.py",
+    "scripts/runner_probe.py",
+    "scripts/test_hypotheses.py",
+    "scripts/thin_episodes.py",
+    "src/lacuna/__init__.py",
+    "src/lacuna/_count_validation.py",
+    "src/lacuna/envs/__init__.py",
+    "src/lacuna/envs/base.py",
+    "src/lacuna/envs/infra.py",
+    "src/lacuna/envs/infra_tasks.py",
+    "src/lacuna/envs/infra_tools.py",
+    "src/lacuna/envs/kernel.py",
+    "src/lacuna/envs/tasks.py",
+    "src/lacuna/envs/tools.py",
+    "src/lacuna/estimators/__init__.py",
+    "src/lacuna/estimators/baselines.py",
+    "src/lacuna/estimators/bounds.py",
+    "src/lacuna/estimators/diagnostics.py",
+    "src/lacuna/estimators/existence.py",
+    "src/lacuna/estimators/latent_class.py",
+    "src/lacuna/estimators/loglinear.py",
+    "src/lacuna/estimators/stratified.py",
+    "src/lacuna/histories.py",
+    "src/lacuna/linkage.py",
+    "src/lacuna/numerics.py",
+    "src/lacuna/public.py",
+    "src/lacuna/thinning.py",
+    "src/lacuna/uncertainty.py",
+    "src/lacuna/witnesses.py",
+    "uv.lock",
+}
+
+
 def test_the_ignore_files_and_the_makefile_keep_sidecars_out():
     assert hygiene.ignore_findings(ROOT) == []
     # .dockerignore re-includes src/, so the exclusion has to come after it.
     lines = (ROOT / ".dockerignore").read_text().splitlines()
     assert lines.index("**/._*") > lines.index("!src")
+
+
+def test_the_root_context_is_the_rigs_and_the_repro_context_is_exact():
+    root_rules = [
+        line
+        for line in (ROOT / ".dockerignore").read_text().splitlines()
+        if line and not line.startswith("#")
+    ]
+    assert root_rules == [
+        "*",
+        "!src",
+        "!rig/requirements.txt",
+        "**/__pycache__",
+        "**/*.pyc",
+        "**/.DS_Store",
+        "**/._*",
+    ]
+
+    repro_ignore = (ROOT / "repro" / "Dockerfile.dockerignore").read_text()
+    repro_rules = [
+        line.strip()
+        for line in repro_ignore.splitlines()
+        if line.strip() and not line.startswith("#")
+    ]
+    assert "!scripts/**" not in repro_rules
+    assert "!artifacts/**" not in repro_rules
+    assert "!tests" not in repro_rules and "!tests/**" not in repro_rules
+    assert "tests/fixtures/repro/container_reference.json" not in repro_rules
+    tracked = hygiene.git_files(ROOT)
+    included = {p for p in tracked if _docker_context_includes(p, repro_ignore)}
+    assert included == REPRO_CONTEXT
+    for path in (
+        "artifacts/episodes/confirm/receipt.json",
+        "artifacts/episodes/confirm/summary.json",
+        "artifacts/thinning/confirm-mnar.json",
+        "scripts/study5_verify.py",
+        "src/lacuna/cli.py",
+        "src/lacuna/estimators/sa_hom.py",
+        "tests/fixtures/repro/container_reference.json",
+    ):
+        assert not _docker_context_includes(path, repro_ignore)
 
 
 def test_a_tree_without_the_ignore_lines_is_a_finding(tmp_path):
