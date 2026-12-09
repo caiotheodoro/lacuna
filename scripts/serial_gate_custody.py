@@ -7,6 +7,12 @@ measured commit; `reowing` decides whether the current checkout is exactly cover
 rule is deliberately strict: HEAD must be the measured commit itself. Even a tree-empty
 later commit re-owes the gate. This is endpoint provenance only, never continuous
 monitoring, holder validation or release evidence.
+
+`receipt` prints the one-line pointer a tree may carry for a package kept outside it;
+`receipt-check` matches a pointer to a presented package. A pointer is hashes and the
+measured commit only: it is not in-tree evidence, it counts for nothing while the package
+is not presented, and a tracked pointer can only name a strict ancestor, so the tree that
+carries it re-owes the gate.
 """
 
 from __future__ import annotations
@@ -45,6 +51,23 @@ CLAIMS = {
     "hosted_or_parallel_shares_substitute": False,
     "edit_and_revert": "not excluded",
 }
+RECEIPT_SCHEMA = "lacuna-serial-gate-custody-receipt/1"
+RECEIPT_CHECK_SCHEMA = "lacuna-serial-gate-custody-receipt-check/1"
+RECEIPT_KEYS = {
+    "schema",
+    "measured_commit",
+    "exit",
+    "endpoint_clean",
+    "provenance_kind",
+    "custody_sha256",
+    "serial_log_sha256",
+    "serial_log_bytes",
+    "in_tree_evidence",
+}
+RECEIPT_BOUNDARY = (
+    "pointer to custody kept outside the tracked tree; not in-tree evidence; "
+    "counts for nothing unless the package is presented and matches; " + BOUNDARY
+)
 PROVENANCE_KINDS = (
     "runner_observed_endpoint",
     "retrospective_residue_package",
@@ -495,6 +518,147 @@ def reowing_report(repo: Path, out: Path) -> dict:
     }
 
 
+def receipt_shape_problems(receipt: object) -> list[str]:
+    """Exact pointer-shape problems, without reading a package or git."""
+    if not isinstance(receipt, dict) or set(receipt) != RECEIPT_KEYS:
+        return ["receipt is not exactly the serial-gate custody receipt keys"]
+    bad = []
+    if receipt["schema"] != RECEIPT_SCHEMA:
+        bad.append("receipt schema is missing or altered")
+    if not _hex40(receipt["measured_commit"]):
+        bad.append("receipt measured_commit is not a full lowercase git hash")
+    if type(receipt["exit"]) is not int or not 0 <= receipt["exit"] <= 255:
+        bad.append("receipt exit is not an integer in 0..255")
+    if type(receipt["endpoint_clean"]) is not bool:
+        bad.append("receipt endpoint_clean is not a boolean")
+    if receipt["provenance_kind"] not in PROVENANCE_KINDS:
+        bad.append("receipt provenance kind is unknown")
+    for key in ("custody_sha256", "serial_log_sha256"):
+        if not isinstance(receipt[key], str) or not HEX64.fullmatch(receipt[key]):
+            bad.append(f"receipt {key} is malformed")
+    if type(receipt["serial_log_bytes"]) is not int or receipt["serial_log_bytes"] < 0:
+        bad.append("receipt serial_log_bytes is not a nonnegative integer")
+    if receipt["in_tree_evidence"] is not False:
+        bad.append("receipt claims to be in-tree evidence")
+    return bad
+
+
+def encode_receipt(receipt: dict) -> str:
+    """The one canonical byte form: sorted keys, no spaces, one LF."""
+    return json.dumps(receipt, sort_keys=True, separators=(",", ":")) + "\n"
+
+
+def _receipt_of(meta: dict, custody_bytes: bytes) -> dict:
+    subject = meta["subject"]
+    log = meta["payloads"]["serial_log"]
+    return {
+        "schema": RECEIPT_SCHEMA,
+        "measured_commit": subject["measured_commit"],
+        "exit": meta["outcome"]["exit"],
+        "endpoint_clean": bool(
+            subject["clean_before"]
+            and subject["clean_after"]
+            and subject["tracked_files_changed"] == 0
+        ),
+        "provenance_kind": meta["provenance"]["kind"],
+        "custody_sha256": _sha256(custody_bytes),
+        "serial_log_sha256": log["sha256"],
+        "serial_log_bytes": log["bytes"],
+        "in_tree_evidence": False,
+    }
+
+
+def make_receipt(repo: Path, out: Path) -> dict:
+    """Derive the pointer from a package that verifies; nothing is taken from an operator."""
+    meta, problems = check_package(repo, out)
+    if meta is None or problems:
+        raise CustodyError("no receipt for an unsound package: " + "; ".join(problems))
+    return _receipt_of(meta, (out.resolve() / "custody.json").read_bytes())
+
+
+def _read_receipt(path: Path) -> tuple[dict | None, list[str]]:
+    def pairs(items):
+        keys = [k for k, _ in items]
+        if len(keys) != len(set(keys)):
+            raise ValueError("duplicate key")
+        return dict(items)
+
+    if path.is_symlink() or not path.is_file():
+        return None, ["receipt is missing or not a regular file"]
+    data = path.read_bytes()
+    try:
+        receipt = json.loads(data.decode("utf-8"), object_pairs_hook=pairs)
+    except (UnicodeDecodeError, ValueError) as e:
+        return None, [f"receipt cannot be read: {e}"]
+    bad = receipt_shape_problems(receipt)
+    if not bad and data != encode_receipt(receipt).encode():
+        bad.append("receipt is not in its one canonical byte form")
+    return receipt, bad
+
+
+def receipt_check_report(repo: Path, receipt_path: Path, package: Path | None = None) -> dict:
+    """Match a pointer to a presented package; without one the pointer counts for nothing."""
+    repo = repo.resolve()
+    receipt_path = receipt_path.absolute()
+    receipt, problems = _read_receipt(receipt_path)
+    head = _git(repo, "rev-parse", "HEAD")
+    tracked = False
+    if _inside(receipt_path, repo):
+        rel = receipt_path.relative_to(repo).as_posix()
+        tracked = bool(_git(repo, "ls-files", "--", rel))
+    reowing = None
+    if receipt is not None and not problems:
+        commit = receipt["measured_commit"]
+        try:
+            _git(repo, "show", "-s", "--format=%T", commit)
+        except CustodyError as e:
+            problems.append(f"measured commit cannot be read in this clone: {e}")
+        else:
+            if tracked:
+                ancestor = subprocess.run(
+                    ["git", "-C", str(repo), "merge-base", "--is-ancestor", commit, head],
+                    capture_output=True,
+                    check=False,
+                ).returncode
+                if commit == head or ancestor != 0:
+                    problems.append(
+                        "a tracked receipt must name a strict ancestor of HEAD: "
+                        "no commit can hold a receipt of itself"
+                    )
+        if package is not None:
+            if _inside(package.resolve(), repo) and not _inside(
+                package.resolve(), (repo / ".git").resolve()
+            ):
+                problems.append("the presented package is inside the tracked working copy")
+            meta, package_problems = check_package(repo, package)
+            problems.extend("package: " + p for p in package_problems)
+            if meta is not None and not package_problems:
+                derived = _receipt_of(meta, (package.resolve() / "custody.json").read_bytes())
+                for key in sorted(RECEIPT_KEYS):
+                    if derived[key] != receipt[key]:
+                        problems.append(f"receipt {key} does not match the presented package")
+                report = reowing_report(repo, package)
+                reowing = {"status": report["status"], "reasons": report["reasons"]}
+    if problems:
+        status = "refused"
+    elif package is None:
+        status = "pointer_only_package_not_presented"
+    else:
+        status = "matches_presented_package"
+    return {
+        "schema": RECEIPT_CHECK_SCHEMA,
+        "status": status,
+        "problems": problems,
+        "receipt": receipt if not problems else None,
+        "receipt_tracked": tracked,
+        "package_presented": package is not None,
+        "counts_as_in_tree_evidence": False,
+        "head_reowing": reowing,
+        "rule": REOWING_RULE,
+        "boundary": RECEIPT_BOUNDARY,
+    }
+
+
 def _name_path(text: str) -> tuple[str, Path]:
     if "=" not in text:
         raise argparse.ArgumentTypeError("use NAME=PATH")
@@ -538,8 +702,31 @@ def main(argv: list[str] | None = None) -> int:
         sp.add_argument("--repo", type=Path, default=ROOT)
         if name == "reowing":
             sp.add_argument("--json", action="store_true")
+    rc = sub.add_parser("receipt", help="print the pointer of a package that verifies")
+    rc.add_argument("out", type=Path)
+    rc.add_argument("--repo", type=Path, default=ROOT)
+    ck = sub.add_parser("receipt-check", help="match a pointer to a presented package")
+    ck.add_argument("receipt", type=Path)
+    ck.add_argument("--package", type=Path)
+    ck.add_argument("--repo", type=Path, default=ROOT)
+    ck.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
     try:
+        if args.what == "receipt":
+            print(encode_receipt(make_receipt(args.repo, args.out)), end="")
+            return 0
+        if args.what == "receipt-check":
+            report = receipt_check_report(args.repo, args.receipt, args.package)
+            if args.json:
+                print(json.dumps(report, indent=1))
+            else:
+                for problem in report["problems"]:
+                    print(problem)
+                print(f"serial-gate custody receipt: {report['status']}")
+                if report["head_reowing"]:
+                    print(f"HEAD: {report['head_reowing']['status']}")
+                print(f"boundary: {RECEIPT_BOUNDARY}")
+            return 0 if report["status"] == "matches_presented_package" else 1
         if args.what == "pack":
             meta = pack_package(
                 args.repo,
