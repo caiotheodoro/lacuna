@@ -829,6 +829,17 @@ def dirty(repo: Path) -> list[str]:
     return sorted(e[3:] for e in out.split("\0") if e)
 
 
+def read_note_body(path: Path) -> tuple[dict | None, str | None]:
+    """The note as a JSON object, or why it is malformed. Nothing is repaired."""
+    try:
+        body = json.loads(path.read_text())
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return None, "not JSON"
+    if not isinstance(body, dict):
+        return None, "not a JSON object"
+    return body, None
+
+
 class Ledger:
     """What was run at one tree, attempt by attempt, kept beside the clone's git files."""
 
@@ -840,17 +851,25 @@ class Ledger:
         head, path = rh.head_of(repo), ledger_path(repo)
         digest = tree_digest(repo, head)
         if path.exists():
-            body = json.loads(path.read_text())
-            if body.get("schema") == SCHEMA and body.get("content_sha256") == digest:
+            body, malformed = read_note_body(path)
+            if (
+                malformed is None
+                and body.get("schema") == SCHEMA
+                and body.get("content_sha256") == digest
+            ):
                 return cls(repo, body)
             if not new:
+                if malformed is not None:
+                    raise EvidenceError(
+                        f"the note of the runs is {malformed}: nothing of it is used. "
+                        "--new moves it aside and starts one."
+                    )
                 raise EvidenceError(
                     f"the note of the runs is of {str(body.get('commit'))[:12]}, whose files are "
                     f"not HEAD's: nothing of it is used. --new moves it aside and starts one."
                 )
-            aside = path.with_name(
-                f"{path.name}.{str(body.get('content_sha256'))[:12]}.{int(time.time())}"
-            )
+            tag = "unreadable" if malformed is not None else str(body.get("content_sha256"))[:12]
+            aside = path.with_name(f"{path.name}.{tag}.{int(time.time())}")
             path.rename(aside)
             print(f"evidence: the note of another tree is now {aside.name}")
         body = {
@@ -915,11 +934,12 @@ def attempt_line(kind: str, a: dict) -> str:
 def _note_of_this_tree(repo: Path) -> dict | None:
     """The note of the runs if it is of HEAD's files; never made, never changed."""
     path = ledger_path(repo)
-    try:
-        body = json.loads(path.read_text()) if path.exists() else None
-    except json.JSONDecodeError:
+    if not path.exists():
         return None
-    if not body or body.get("schema") != SCHEMA or body.get("content_sha256") != tree_digest(repo):
+    body, malformed = read_note_body(path)
+    if malformed is not None:
+        return None
+    if body.get("schema") != SCHEMA or body.get("content_sha256") != tree_digest(repo):
         return None
     return body
 
@@ -939,10 +959,9 @@ def note_lines(repo: Path) -> list[str]:
     path = ledger_path(repo)
     if not path.exists():
         return []
-    try:
-        body = json.loads(path.read_text())
-    except json.JSONDecodeError:
-        return [f"evidence: the note of the runs ({path.name}) is not JSON and is not read"]
+    body, malformed = read_note_body(path)
+    if malformed is not None:
+        return [f"evidence: the note of the runs ({path.name}) is {malformed} and is not read"]
     if body.get("schema") != SCHEMA or body.get("content_sha256") != tree_digest(repo):
         return [
             f"evidence: the note of the runs is of {str(body.get('commit'))[:12]}, whose files "
@@ -1032,8 +1051,9 @@ def command(
     raise EvidenceError(f"{kind} is not a kind this script runs")
 
 
-def run_problems(repo: Path, kind: str) -> list[str]:
-    """Why a run is not started."""
+def run_problems(repo: Path, kind: str, new: bool = False) -> list[str]:
+    """Why a run is not started. Unless `new` will move it aside, a note of another
+    tree is stale operational residue and a refusal, never input to the run."""
     found = []
     if kind not in RUNNABLE:
         return [f"{kind} is not one of {', '.join(RUNNABLE)}"]
@@ -1045,6 +1065,22 @@ def run_problems(repo: Path, kind: str) -> list[str]:
             f"the working copy has {len(paths)} changes ({', '.join(paths[:5])}): a record names a "
             "commit, and the runs write nothing into the tree"
         )
+    if not new and ledger_path(repo).exists():
+        note, malformed = read_note_body(ledger_path(repo))
+        if malformed is not None:
+            found.append(
+                f"the note of the runs is {malformed}: nothing of it is used. "
+                "--new moves it aside and starts one."
+            )
+        else:
+            current = note.get("schema") == SCHEMA and note.get("content_sha256") == tree_digest(
+                repo
+            )
+            if not current:
+                found.append(
+                    f"the note of the runs is of {str(note.get('commit'))[:12]}, whose files are "
+                    "not HEAD's: nothing of it is used. --new moves it aside and starts one."
+                )
     holders = rh.holders_of(repo)
     if KINDS[kind]["at_holder"] and not holders:
         found.append(
@@ -1077,7 +1113,7 @@ def run(
     refusals: Path | None = None,
     load: Callable[[], dict] = load_now,
 ) -> int:
-    problems = run_problems(repo, kind)
+    problems = run_problems(repo, kind, new=new)
     if with_dataset and kind != "repro-fresh":
         problems.append("--with-dataset is a step of the clone: it goes with repro-fresh alone")
     if disclose_none and disclose:

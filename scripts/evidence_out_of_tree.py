@@ -839,8 +839,8 @@ def exact_shell(
     return f"""#!/bin/sh
 set -eu
 jline() {{
-  printf '{{"schema":"%s","utc":"%s","commit":"%s","event":"%s","exit":%s}}\\n' \\
-    "{EXACT_JOURNAL_SCHEMA}" "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "{sha}" "$1" "$2" \\
+  printf '{{"schema":"%s","utc":"%s","commit":"%s","event":"%s","exit":%s,"detail":"%s"}}\\n' \\
+    "{EXACT_JOURNAL_SCHEMA}" "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "{sha}" "$1" "$2" "${{3-}}" \\
     >> {q([str(layout["journal"])])}
 }}
 trap 'jline shell.interrupted 129; exit 129' HUP
@@ -849,29 +849,32 @@ trap 'jline shell.interrupted 143; exit 143' TERM
 cd {q([str(repo)])}
 jline shell.started null
 if [ -n "$(git status --porcelain)" ]; then
-  jline refusal.dirty-source 2
+  jline refusal.dirty-source 2 dirty-source-working-copy
   echo 'exact: the source working copy is not clean; nothing is started' >&2; exit 2
 fi
 if [ "$(git rev-parse HEAD)" != "{sha}" ]; then
-  jline refusal.not-current-holder 2
+  jline refusal.not-current-holder 2 head-moved-after-preparation
   echo 'exact: HEAD moved after preparation; this package is of another holder' >&2; exit 2
 fi
 if [ -e {q([str(layout["report"])])} ]; then
-  jline refusal.report-exists 2
+  jline refusal.report-exists 2 report-already-exists
   echo 'exact: report.json exists: the run is ended or the layout is not fresh' >&2; exit 2
 fi
 if [ -e {q([str(layout["receipt"])])} ]; then
-  jline refusal.receipt-exists 2
+  jline refusal.receipt-exists 2 receipt-already-exists
   echo 'exact: receipt.json exists before the run; refusing to overwrite it' >&2; exit 2
 fi
 resume=
-if [ -e {q([str(layout["partial"])])} ]; then resume=--resume; fi
+if [ -e {q([str(layout["partial"])])} ]; then
+  resume=--resume
+  jline resume.partial null child-checks-same-commit-steps-lanes-and-clean-clones
+fi
 if [ -z "$resume" ] && [ -n "$(ls -A {q([str(layout["clones"])])} 2>/dev/null)" ]; then
-  jline refusal.clones-not-empty 2
+  jline refusal.clones-not-empty 2 clones-not-empty-without-partial
   echo 'exact: clones/ is not empty and no partial report names a run to resume' >&2; exit 2
 fi
 if [ -z "$resume" ] && [ -n "$(ls -A {q([str(layout["logs"])])} 2>/dev/null)" ]; then
-  jline refusal.logs-not-empty 2
+  jline refusal.logs-not-empty 2 logs-not-empty-without-partial
   echo 'exact: logs/ is not empty and no partial report names a run to resume' >&2; exit 2
 fi
 phase() {{
@@ -955,6 +958,14 @@ def prepare_exact(
                 "schema": EXACT_JOURNAL_SCHEMA,
                 "durable": "append-only JSON Lines outside the git tree; every orchestration "
                 "start, exit, interruption trap and shell refusal is written before the next step",
+                "detail": "every row has a detail field; shell refusals use fixed machine words",
+            },
+            "resume_contract": {
+                "partial_report": "commands.sh adds --resume and journals resume.partial first",
+                "child_checks": "same commit, steps, lanes and clean clones; ended steps "
+                "are not retried",
+                "stale_residue": "clones or logs without a partial report are refused, "
+                "never evidence",
             },
             "refusal_conditions": [
                 "not the current final holder at HEAD",

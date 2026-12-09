@@ -52,12 +52,17 @@ def test_prepare_writes_exact_commands_layout_budget_and_no_heavy_artifact(order
     pkg = r["integration_package"]
     assert pkg["entrypoint"] == str(outside / "commands.sh")
     assert pkg["journal"]["schema"] == oot.EXACT_JOURNAL_SCHEMA
+    assert "fixed machine words" in pkg["journal"]["detail"]
+    assert pkg["resume_contract"]["stale_residue"].endswith("never evidence")
+    assert "ended steps are not retried" in pkg["resume_contract"]["child_checks"]
     assert "non-empty clones or logs without a partial report" in pkg["refusal_conditions"]
     assert "journal.jsonl" in r["artifact_policy"]["always_keep"]
     shell = (outside / "commands.sh").read_text()
     subprocess.run(["sh", "-n", str(outside / "commands.sh")], check=True)
     assert "resume=--resume" in shell and "git status --porcelain" in shell
     assert "receipt.json exists before the run" in shell
+    assert '"detail":"%s"' in shell and "jline resume.partial null" in shell
+    assert "child-checks-same-commit-steps-lanes-and-clean-clones" in shell
     assert oot.EXACT_JOURNAL_SCHEMA in shell and 'jline "$name.exited"' in shell
     assert "phase repro " in shell and "phase receipt " in shell and "phase verify " in shell
     assert "trap 'jline shell.interrupted 130; exit 130' INT" in shell
@@ -85,6 +90,7 @@ def test_shell_refusal_is_journaled_before_heavy_work(order, tmp_path):
     rows = _journal(outside)
     assert [x["event"] for x in rows] == ["shell.started", "refusal.report-exists"]
     assert [x["exit"] for x in rows] == [None, 2]
+    assert rows[1]["detail"] == "report-already-exists"
     assert {x["schema"] for x in rows} == {oot.EXACT_JOURNAL_SCHEMA}
     assert {x["commit"] for x in rows} == {order["H2"]}
     assert not (outside / "receipt.json").exists()
@@ -101,6 +107,7 @@ def test_shell_refuses_after_the_prepared_holder_is_no_longer_head(order, tmp_pa
     assert done.returncode == 2 and "HEAD moved" in done.stderr
     rows = _journal(outside)
     assert [x["event"] for x in rows] == ["shell.started", "refusal.not-current-holder"]
+    assert rows[1]["detail"] == "head-moved-after-preparation"
     assert sorted(p.name for p in (outside / "clones").iterdir()) == []
 
 
@@ -181,7 +188,7 @@ def test_blocker_and_wave24_renewal_are_refusals_and_never_evidence():
 
 def test_wave26_renewal_is_a_measured_refusal_and_never_evidence():
     body = _w21_blocker()
-    assert len(body["renewals"]) == 3
+    assert len(body["renewals"]) == 4
     r = body["renewals"][1]
     assert r["schema"] == "lacuna-exact-reprofresh-blocker-renewal/1" and r["wave"] == "w26"
     assert r["measured_commit"] == "eea302eff5d5e03198cf3dbce2fc64dd1811bedf"
@@ -215,7 +222,7 @@ def test_wave26_renewal_is_a_measured_refusal_and_never_evidence():
 
 def test_wave27_renewal_is_a_measured_refusal_and_never_evidence():
     body = _w21_blocker()
-    assert len(body["renewals"]) == 3
+    assert len(body["renewals"]) == 4
     r = body["renewals"][2]
     assert r["schema"] == "lacuna-exact-reprofresh-blocker-renewal/1" and r["wave"] == "w27"
     assert r["measured_commit"] == "60595eb804421df30e65e070de9f3e912b98670b"
@@ -245,6 +252,53 @@ def test_wave27_renewal_is_a_measured_refusal_and_never_evidence():
     assert "wave-26 integrated state" in r["interpretation"]
     rows = r["durable_worker_logs"]
     assert rows and all(x["path"].startswith(".git/w27-exact-reprofresh/") for x in rows)
+    assert all(len(x["sha256"]) == 64 and x["sha256"].islower() for x in rows)
+
+
+def test_wave28_renewal_is_a_refusal_contract_and_never_evidence():
+    body = _w21_blocker()
+    assert len(body["renewals"]) == 4
+    r = body["renewals"][3]
+    assert r["schema"] == "lacuna-exact-reprofresh-blocker-renewal/1" and r["wave"] == "w28"
+    assert r["measured_commit"] == "4471c537f36437fa9a1c8659d79f95faeebaa47c"
+    assert r["lane"] == "postholder-evidence-refusal-renewal-byteminimal"
+    detail = "4471c537f364 is not the current final holder at HEAD"
+    assert r["exact_blocker"] == {"kind": "current_final_holder_absent", "detail": detail}
+    assert r["preparation"]["exit_code"] == 1 and r["preparation"]["refusals"] == [detail]
+    assert r["preparation"]["dry_run"] and not r["preparation"]["ran_reproduction"]
+    runs = r["scoped_release_evidence_runs"]
+    assert runs["repro-fresh"]["exit_code"] == runs["dataset-profile"]["exit_code"] == 2
+    assert not runs["repro-fresh"]["started"] and not runs["dataset-profile"]["started"]
+    scan = r["out_of_tree_scan"]
+    assert scan["exit_code"] == 1 and scan["files"] == 0 and scan["refused"] == 0
+    assert scan["claims"] == {
+        "clone-dataset-exact": False,
+        "exact-out-of-tree:repro-fresh": False,
+        "no-impossible-record": True,
+    }
+    assert scan["derived_absence"] == {
+        "repeat": False,
+        "quiet-second-environment": False,
+        "dataset-profile-exact": False,
+    }
+    freshness = r["input_freshness_contract"]
+    assert freshness["ledger_of_another_tree_is_refused_unless_new_moves_it_aside"] is True
+    assert freshness["malformed_ledger_is_refused_and_not_repaired"] is True
+    assert freshness["wrong_shape_or_encoding_ledger_is_refused_not_read"] is True
+    assert freshness["quiet_runner_refuses_stale_ledger_export"] is True
+    assert freshness["stale_residue_counts_as_evidence"] is False
+    resume = r["resume_contract"]
+    assert resume["exact_shell_journals_resume_partial_before_the_child"] is True
+    assert resume["resume_detail"] == "child-checks-same-commit-steps-lanes-and-clean-clones"
+    assert resume["clones_or_logs_without_partial_are_refused_not_resumed"] is True
+    refusal = r["machine_readable_refusal_contract"]
+    assert refusal["exact_journal_rows_carry_detail_field"] is True
+    assert "head-moved-after-preparation" in refusal["exact_refusal_details"]
+    assert refusal["quiet_runner_stage_refusal_carries_problems_array"] is True
+    assert not any(r["evidence_claims"].values())
+    assert "not repro-fresh, dataset-profile, repeat, quiet" in r["interpretation"]
+    rows = r["durable_worker_logs"]
+    assert rows and all(x["path"].startswith(".git/w28-postholder/clean/") for x in rows)
     assert all(len(x["sha256"]) == 64 and x["sha256"].islower() for x in rows)
 
 
