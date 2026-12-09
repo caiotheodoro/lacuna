@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import evidence_growth_policy as egp  # noqa: E402
 import integration_endgame as ie  # noqa: E402
+import serial_gate_custody as sgc  # noqa: E402
 
 
 def fake_package() -> dict:
@@ -309,6 +310,9 @@ def test_commands_shell_has_exact_prediction_gates_logging_and_rollback(tmp_path
         "rollback-evidence) phase_rollback evidence ;;",
         "rollback-h2) phase_rollback h2 ;;",
         'log_base="$PKG/logs/$phase_name-$(date -u +%Y%m%dT%H%M%SZ)"',
+        'uv run python scripts/serial_gate_custody.py pack "$PKG/serial-gate-custody"',
+        '--provenance-kind runner_observed_endpoint',
+        'measured_tree=$(git rev-parse \'HEAD^{tree}\')',
         "trap endgame_exit EXIT",
     ):
         assert needle in text

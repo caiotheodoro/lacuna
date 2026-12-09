@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import hygiene  # noqa: E402
+import serial_gate_custody  # noqa: E402
 
 SCHEMA = "lacuna-integration-endgame/3"
 DECISION = "D304, D314, D315, D323, D352"
@@ -646,7 +647,7 @@ def custody_meta_sound(row):
     )
 
 
-def custody_check(out):
+def custody_check(out, repo: Path | None = None):
     (pkg, problems), rows, seen = read_package(out), [], set()
     bad = problems.append
     if pkg.get("endpoint_custody") != CUSTODY_META:
@@ -700,6 +701,10 @@ def custody_check(out):
             bad("unindexed custody bytes: " + ", ".join(sorted(extra)))
     elif logs.exists() and any(logs.iterdir()):
         bad("durable logs exist without a custody manifest")
+    serial = out / "serial-gate-custody"
+    if serial.exists() or (out / "done-ordinary-broad-validation").exists():
+        _meta, serial_problems = serial_gate_custody.check_package(repo or ROOT, serial)
+        problems.extend("serial-gate custody: " + p for p in serial_problems)
     return rows, problems
 
 
@@ -1046,18 +1051,38 @@ if [ "${{ENDGAME_LOGGED:-0}}" != 1 ]; then
     phase_log="$log_base-$log_n.log"
   done
   head_before=$(git rev-parse HEAD)
+  started_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)
   set +e
   ENDGAME_LOGGED=1 sh "$PKG/commands.sh" "$@" > "$phase_log.tmp" 2>&1
   rc=$?
   set -e
   mv "$phase_log.tmp" "$phase_log"
   head_after=$(git rev-parse HEAD)
+  ended_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)
   clean_after=false
   test -z "$(git status --porcelain)" && clean_after=true
   rel_log=${{phase_log#$PKG/}}
   printf '{{"schema":"%s","phase":"%s","log":"%s","exit":%s,"head_before":"%s","head_after":"%s","clean_after":%s,"boundary":"%s"}}\n' \
     {custody_schema} "$phase_name" "$rel_log" "$rc" "$head_before" "$head_after" "$clean_after" {custody_boundary} > "$phase_log.meta"
   (cd "$PKG" && sha256sum "$rel_log" "$rel_log.meta") >> "$PKG/logs/SHA256SUMS"
+  if [ "$phase_name" = ordinary-broad-validation ] && [ "$rc" -eq 0 ]; then
+    measured_tree=$(git rev-parse 'HEAD^{{tree}}')
+    clean_after_arg=
+    test "$clean_after" = true && clean_after_arg=--clean-after
+    uv run python scripts/serial_gate_custody.py pack "$PKG/serial-gate-custody" \
+      --log "$phase_log" \
+      --measured-commit "$head_after" \
+      --measured-tree "$measured_tree" \
+      --head-before "$head_before" \
+      --head-after "$head_after" \
+      --exit-code "$rc" \
+      --tracked-files-changed 0 \
+      --clean-before \
+      $clean_after_arg \
+      --started-utc "$started_utc" \
+      --ended-utc "$ended_utc" \
+      --provenance-kind runner_observed_endpoint
+  fi
   cat "$phase_log"
   exit "$rc"
 fi
