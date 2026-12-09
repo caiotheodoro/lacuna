@@ -490,8 +490,9 @@ def blocker_body() -> dict:
 
 def test_wave26_blocker_binds_input_serial_correction_and_static_wiring():
     body = blocker_body()
-    assert body["schema"] == "lacuna-endgame-serial-validation-blocker/4"
+    assert body["schema"] == "lacuna-endgame-serial-validation-blocker/5"
     assert body["decision"] == "D356"
+    assert body["correction_decision"] == "D359"
     candidate = body["candidate"]
     assert candidate["commit"] == "60595eb804421df30e65e070de9f3e912b98670b"
     assert candidate["tree"] == "ca0adfc8fe7f03b2514e00c29e65690a00623313"
@@ -514,8 +515,15 @@ def test_wave26_blocker_binds_input_serial_correction_and_static_wiring():
     assert "endpoint provenance only" in gate["red_at_candidate_scope"]
     assert gate["run_at_candidate_by_this_lane"] is False
     assert gate["run_at_candidate_by_integrated_serial_lane"] is True
-    assert gate["final_wave27_tree_serial_gate"] == "unrun_when_integrated"
-    assert gate["final_wave27_tree_green_evidence"] is False
+    assert gate["final_wave27_tree_serial_gate"] == (
+        "passed_at_4471c53_by_independent_verifier_after_integration"
+    )
+    assert gate["final_wave27_tree_green_evidence"] is True
+    assert (
+        "4471c537f36437fa9a1c8659d79f95faeebaa47c" in gate["final_wave27_tree_green_evidence_scope"]
+    )
+    assert gate["successor_tree_serial_gate"] == "reowed_by_any_commit_after_4471c53"
+    assert gate["successor_tree_green_evidence_at_correction"] is False
     assert gate["hosted_or_parallel_shares_substitute"] is False
     wiring = body["wiring_probe"]
     assert wiring["commit"] == candidate["commit"]
@@ -556,13 +564,14 @@ def test_wave26_blocker_is_nonexecution_provenance_never_release_evidence():
     assert not any(
         v for k, v in body["evidence_claims"].items() if k != "ordinary_head_serial_passed"
     )
-    assert "endpoint provenance at the wave-26 input tree" in body["evidence_claims_scope"]
-    assert "not validation evidence" in body["evidence_claims_scope"]
+    assert "wave-26 input tree" in body["evidence_claims_scope"]
+    assert "4471c537f36437fa9a1c8659d79f95faeebaa47c" in body["evidence_claims_scope"]
+    assert "neither is release evidence" in body["evidence_claims_scope"]
     assert body["exact_blocker"]["kind"] == (
-        "serial_gate_green_evidence_absent_at_wave27_integrated_tree"
+        "serial_gate_green_evidence_absent_at_successor_tree_after_4471c53"
     )
     assert "wave-26 input-tree serial debt is closed" in body["exact_blocker"]["detail"]
-    assert "final wave-27 tree" in body["exact_blocker"]["detail"]
+    assert "every further commit re-owes" in body["exact_blocker"]["detail"]
     scope = body["worker_scope"]
     assert scope["lane_begins_heavy_allowed"] is False
     assert scope["broad_serial_pytest_permitted_in_worker_phase"] is False
@@ -573,8 +582,16 @@ def test_wave26_blocker_is_nonexecution_provenance_never_release_evidence():
     assert recon["input_tree_differs_from_positive_serial_tree"] is True
     assert recon["input_tree_differs_from_wave26_positive_serial_tree"] is False
     assert recon["input_serial_debt_closed_as_endpoint_provenance"] is True
-    assert recon["final_wave27_integrated_tree_serial_gate"] == "unrun_when_integrated"
-    assert recon["final_wave27_integrated_tree_green_evidence"] is False
+    assert recon["final_wave27_integrated_tree_serial_gate"] == (
+        "passed_at_4471c53_by_independent_verifier_after_integration"
+    )
+    assert recon["final_wave27_integrated_tree_green_evidence"] is True
+    assert (
+        "not successor-tree validation"
+        in recon["final_wave27_integrated_tree_green_evidence_scope"]
+    )
+    assert recon["successor_tree_serial_gate"] == "reowed_by_any_commit_after_4471c53"
+    assert recon["successor_tree_green_evidence_at_correction"] is False
     assert recon["hosted_or_parallel_shares_substitute"] is False
     assert recon["hosted_strict_shares_are_endpoint_validation_only"] is True
     assert recon["edit_and_revert"] == "not excluded"
@@ -616,6 +633,47 @@ def test_wave26_blocker_is_nonexecution_provenance_never_release_evidence():
     assert "compressed fixture" in entry
     assert "superseded before integration" in entry
     assert "Release publication remains blocked" in entry
+
+
+def test_wave27_verifier_serial_correction_is_exact_endpoint_and_never_release():
+    body = blocker_body()
+    correction = body["wave27_final_tree_serial_validation"]
+    assert correction["schema"] == "lacuna-wave27-final-tree-serial-validation/1"
+    assert correction["corrects_decision"] == "D357"
+    assert correction["corrected_by_decision"] == "D359"
+    assert correction["verifier_report"] == "hillclimb-notes/w27-reports/lacuna-verifier.md"
+    assert correction["verifier_report_sha256"] == (
+        "e6098222580cd5aa5e0b61f243e0347dbfa485cf4bc40659a901845112769c7b"
+    )
+    assert correction["commit"] == "4471c537f36437fa9a1c8659d79f95faeebaa47c"
+    assert correction["tree"] == "19dc8b0bc86c08823df0d9a7336a3512af99c40a"
+    assert correction["command"] == ie.SERIAL_GATE
+    assert correction["exit_code"] == 0
+    assert correction["pytest_summary"] == "3703 passed, 20 skipped, 8 warnings in 2931.78 s"
+    assert correction["dataset_mutation_summary"] == (
+        "499 passed, 0 skipped, all 499 collected, 1 share, 675 s"
+    )
+    assert correction["log_sha256"] == (
+        "7f0a9c5edf3af15ec71d95d270a42ff1cec17c896a7023d071d1d0557e94233e"
+    )
+    assert correction["head_clean_before_and_after"] is True
+    assert "4471c537f36437fa9a1c8659d79f95faeebaa47c" in correction["validation_scope"]
+    assert "19dc8b0bc86c08823df0d9a7336a3512af99c40a" in correction["validation_scope"]
+    for key in (
+        "holder_validation",
+        "release_evidence",
+        "release_ready",
+        "continuous_integrity_evidence",
+    ):
+        assert correction[key] is False
+    assert correction["edit_and_revert"] == "not excluded"
+    assert "outside the tracked tree" in correction["provenance_custody"]
+    assert "including the commit carrying this correction" in correction["successor_tree_scope"]
+    assert "not holder validation, release evidence, or release readiness" in body["interpretation"]
+    entry = (ROOT / "docs" / "DECISIONS.md").read_text().split("**D359.", 1)[1]
+    assert "Correction, not rewritten history" in entry
+    assert "successor trees re-owe" in entry
+    assert "release publication remains blocked" in entry
 
 
 def test_wave25_positive_serial_provenance_is_tree_empty_and_commit_bound():
