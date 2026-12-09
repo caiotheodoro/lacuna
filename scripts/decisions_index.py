@@ -98,6 +98,16 @@ def git_introduced_date(number: int) -> str | None:
     """Return first commit date introducing D<number>, or None in shallow/no git."""
     needle = f"**D{number}."
     try:
+        shallow = subprocess.run(
+            ["git", "rev-parse", "--is-shallow-repository"],
+            cwd=ROOT,
+            check=False,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+        )
+        if shallow.returncode != 0 or shallow.stdout.strip() == "true":
+            return None
         proc = subprocess.run(
             ["git", "log", "--reverse", "--format=%cs", "-S", needle, "--", "docs/DECISIONS.md"],
             cwd=ROOT,

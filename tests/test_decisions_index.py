@@ -56,3 +56,27 @@ def test_cached_dates_match_git_when_history_is_available():
     if probe is None:
         pytest.skip("shallow clone or unavailable git history")
     assert cache["121"]["date"] == probe
+
+
+def test_git_introduced_date_is_absent_in_a_shallow_clone(tmp_path):
+    clone = tmp_path / "clone"
+    subprocess.run(
+        ["git", "clone", "--depth", "1", f"file://{ROOT}", str(clone)],
+        check=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    (clone / "scripts" / "decisions_index.py").write_text(
+        (ROOT / "scripts" / "decisions_index.py").read_text()
+    )
+
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "shallow_decisions_index", clone / "scripts" / "decisions_index.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    assert module.git_introduced_date(121) is None
