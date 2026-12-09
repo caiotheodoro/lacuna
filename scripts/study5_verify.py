@@ -21,6 +21,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from clean_sidecars import is_sidecar
+from hygiene import HOME_PATH, KEY_SHAPES, junk_part
 from study6s_verify import TOLERANCE, differences, sha256_file
 
 from lacuna.rig.manifest import tree_hash
@@ -100,6 +102,93 @@ def seal_problems(runs: Path, seal: dict[str, Any]) -> list[str]:
     if seal.get("planned_and_not_made"):
         out.append("seal lists planned-and-not-made runs")
     return out
+
+
+EXAMPLES = 5
+
+POST_HOC_STATEMENT = (
+    "This diagnostic is post hoc. It is a measurement of a disposable copy of the "
+    "unpacked archive, never a verification of the original archive tree: the strict "
+    "seal over every extracted file is unchanged, and this diagnostic does not make "
+    "verify.yml green, does not authorize archive replacement or reseal, and does not "
+    "teach the hash to look away."
+)
+
+
+def contaminant_inventory(root: Path) -> dict[str, Any]:
+    """Inventory operator/machine residue in an unpacked tree, using existing rules.
+
+    Certified AppleDouble sidecars are exactly what `clean_sidecars.is_sidecar`
+    certifies; other `._*` files fail some part of that test and are reported with the
+    reason, never removed. `__MACOSX`, `.DS_Store` and other residue come from
+    `hygiene.junk_part`. Home-path and key-shaped counts use `hygiene`'s constants;
+    values are never echoed.
+    """
+    certified: list[str] = []
+    uncertified: dict[str, str] = {}
+    residue: list[str] = []
+    home_paths = 0
+    keys: dict[str, int] = {}
+    files = sorted(p for p in root.rglob("*") if p.is_file() or p.is_symlink())
+    for path in files:
+        rel = path.relative_to(root).as_posix()
+        if path.name.startswith("._"):
+            why = is_sidecar(path)
+            if why is None:
+                certified.append(rel)
+            else:
+                uncertified[rel] = why
+        elif junk_part(rel) is not None:
+            residue.append(rel)
+        if path.is_symlink() or not path.is_file():
+            continue
+        text = path.read_bytes().decode("utf-8", errors="replace")
+        home_paths += len(HOME_PATH.findall(text))
+        for label, rx in KEY_SHAPES.items():
+            hits = len(rx.findall(text))
+            if hits:
+                keys[label] = keys.get(label, 0) + hits
+    return {
+        "files_scanned": len(files),
+        "certified_appledouble_sidecars": {
+            "count": len(certified),
+            "examples": certified[:EXAMPLES],
+        },
+        "uncertified_dot_underscore": {
+            "count": len(uncertified),
+            "examples": [
+                {"path": rel, "why": uncertified[rel]} for rel in sorted(uncertified)[:EXAMPLES]
+            ],
+        },
+        "other_residue": {"count": len(residue), "examples": residue[:EXAMPLES]},
+        "home_path_count": home_paths,
+        "key_shaped_counts": keys,
+    }
+
+
+def cleaned_payload_copy_diagnostic(
+    unpacked: Path, runs: Path, seal: dict[str, Any]
+) -> dict[str, Any]:
+    """Delete certified AppleDouble sidecars from the disposable copy, then reseal it.
+
+    The strict hash over the original extracted tree has already been computed before
+    this runs. Only files `clean_sidecars.is_sidecar` certifies are removed; nothing
+    else is touched, and the archive bytes are never copied, resealed or replaced.
+    """
+    removed: list[str] = []
+    for path in sorted(p for p in unpacked.rglob("._*") if not p.is_dir() or p.is_symlink()):
+        if is_sidecar(path) is None:
+            removed.append(path.relative_to(unpacked).as_posix())
+            path.unlink()
+    problems = seal_problems(runs, seal)
+    return {
+        "post_hoc": True,
+        "statement": POST_HOC_STATEMENT,
+        "certified_sidecars_removed": len(removed),
+        "removed_examples": removed[:EXAMPLES],
+        "seal_problems_after_cleaning": problems,
+        "payload_mismatches_remain": bool(problems),
+    }
 
 
 def strip(value: dict[str, Any]) -> dict[str, Any]:
@@ -218,10 +307,18 @@ def main(argv: list[str] | None = None) -> int:
         }
         ok = digest == pin["sha256"]
         if ok:
-            runs = unpack(archive, work / "unpacked")
+            unpacked = work / "unpacked"
+            runs = unpack(archive, unpacked)
             problems = seal_problems(runs, seal)
             report["seal"] = {"run_folders": len(seal["runs"]), "problems": problems}
             ok = not problems
+            # Strict semantics end above: the seal over every extracted file is the
+            # verdict and `ok` is never revisited. What follows is a post hoc forensic
+            # inventory of the disposable copy; it changes no verdict.
+            report["contaminants"] = contaminant_inventory(unpacked)
+            report["post_hoc_cleaned_payload_copy_diagnostic"] = cleaned_payload_copy_diagnostic(
+                unpacked, runs, seal
+            )
         if ok and not args.hashes_only:
             try:
                 report["rederived"] = rederive(runs, work / "out", pin)
