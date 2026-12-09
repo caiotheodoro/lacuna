@@ -84,6 +84,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import evidence_growth_policy as egp  # noqa: E402
 import release_bundle as rb  # noqa: E402
 import release_holder as rh  # noqa: E402
 import release_manifest as rm  # noqa: E402
@@ -705,17 +706,18 @@ def chain(repo: Path = ROOT, through: str = "HEAD") -> dict:
 
 def chain_check(path: Path, repo: Path = ROOT) -> list[str]:
     try:
-        rec = json.loads(path.read_text())
+        payload, _ = egp.read_json_payload(path)
+        rec = json.loads(payload)
         if rec.get("schema") != SCHEMA:
             return [f"schema is {rec.get('schema')!r}, not {SCHEMA!r}"]
         if ancestry(repo, rec["through"], rh.head_of(repo)) in ("absent", "shallow"):
             return []  # said by main: this clone does not hold the history
         fresh = chain(repo, rec["through"])
-    except (OSError, ValueError, KeyError, rb.BundleError, rh.HolderError) as e:
+    except (OSError, ValueError, KeyError, rb.BundleError, rh.HolderError, egp.PolicyError) as e:
         return [f"{path.name}: {type(e).__name__}: {e}"]
     why = [f"`{k}` is not what the history gives" for k in fresh if rec.get(k) != fresh[k]]
-    if path.read_bytes() != rm.manifest_bytes(rec):
-        why.append("the file is not in the form artifacts are written in")
+    if payload != rm.manifest_bytes(rec):
+        why.append("the payload is not in the form artifacts are written in")
     return why
 
 
@@ -732,7 +734,7 @@ def main(argv: list[str] | None = None) -> int:
         if a.command == "chain":
             if a.check:
                 why = chain_check(a.check)
-                through = json.loads(a.check.read_text()).get("through", "")
+                through = egp.read_json_representation(a.check).get("through", "")
                 if not why and ancestry(ROOT, through, rh.head_of(ROOT)) in ("absent", "shallow"):
                     print(f"{a.check.name}: {through[:12]} is not in this clone: not checked")
                     return 0
@@ -741,7 +743,9 @@ def main(argv: list[str] | None = None) -> int:
             rec = chain(ROOT, a.through)
             if a.out:
                 a.out.parent.mkdir(parents=True, exist_ok=True)
-                a.out.write_bytes(rm.manifest_bytes(rec))
+                raw = rm.manifest_bytes(rec)
+                packed = egp.dumps_compressed_exact(raw, egp.JSON_BYTES_SCHEMA, str(a.out))
+                a.out.write_bytes(packed.encode())
             for r in rec["holders"]:
                 moved = [n for n, c in (r["components"] or {}).items() if c["moved"] == "content"]
                 print(

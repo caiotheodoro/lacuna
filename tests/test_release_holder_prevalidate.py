@@ -42,6 +42,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
 
+import evidence_growth_policy as egp  # noqa: E402
 import release_holder as rh  # noqa: E402
 import release_holder_prevalidate as pv  # noqa: E402
 import release_manifest as rm  # noqa: E402
@@ -813,14 +814,14 @@ def test_a_record_on_file_holds_hashes_and_where_and_never_a_value():
     # None is on file on the branch that wrote this (D246 says which runs ended); one
     # written later with --out to tests/fixtures/release/ is held to this and the next.
     for path in RECORDS:
-        record = json.loads(path.read_text())
+        record = egp.read_json_representation(path)
         assert record["schema"] == pv.SCHEMA and record["question"] in ("predict", "sweep")
         assert not pv.RUN_TIME.search(json.dumps(record)), path.name
 
 
 @pytest.mark.parametrize("path", RECORDS, ids=lambda p: p.name)
 def test_the_part_of_a_record_on_file_that_git_gives_is_what_git_gives(path: Path):
-    commit = json.loads(path.read_text())["commit"]
+    commit = egp.read_json_representation(path)["commit"]
     if not _has(commit):
         pytest.skip(f"this clone does not hold {commit[:12]}")
     assert pv.check(path) == []

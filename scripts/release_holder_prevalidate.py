@@ -99,6 +99,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import evidence_growth_policy as egp  # noqa: E402
 import release_bundle as rb  # noqa: E402
 import release_holder as rh  # noqa: E402
 import release_manifest as rm  # noqa: E402
@@ -706,7 +707,10 @@ STATIC_KEYS = ("superseded", "carriers")
 
 def check(path: Path, repo: Path = ROOT) -> list[str]:
     """Make the part of a record that git alone gives again; say where it differs."""
-    record = json.loads(path.read_text())
+    try:
+        record = egp.read_json_representation(path)
+    except (OSError, ValueError, egp.PolicyError) as e:
+        return [f"{path}: not read: {e}"]
     if record.get("schema") != SCHEMA:
         return [f"{path}: schema is {record.get('schema')!r}, not {SCHEMA!r}"]
     commit = record["commit"]
@@ -834,7 +838,8 @@ def main(argv: list[str] | None = None) -> int:
     text = json.dumps(report, indent=1, sort_keys=True) + "\n"
     if a.out:
         a.out.parent.mkdir(parents=True, exist_ok=True)
-        a.out.write_text(text)
+        packed = egp.dumps_compressed_exact(text.encode(), egp.JSON_BYTES_SCHEMA, str(a.out))
+        a.out.write_bytes(packed.encode())
     if a.json:
         print(text, end="")
     else:

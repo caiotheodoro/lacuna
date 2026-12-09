@@ -665,6 +665,7 @@ def test_the_tree_size_owner_package_is_neutral_and_exact(tmp_path, monkeypatch)
     assert ts.self_test() == [
         "limit edit is exact",
         "an owner-unread entry is refused",
+        "an exact grant applies and a withdrawal revokes it",
         "expiry and external metadata costs are positive and ordered",
     ]
     rollback = ts.rollback_command(ts.ROOT, "floor-report")
@@ -674,8 +675,9 @@ def test_the_tree_size_owner_package_is_neutral_and_exact(tmp_path, monkeypatch)
     assert "artifacts/evidence-tombstones/" in rollback
     (tmp_path / "docs").mkdir()
     (tmp_path / "docs/DECISIONS.md").write_text(
-        "**D999. x.** The owner decided external:floor-report through "
-        "scripts/tree_size_owner_execution.py; owner rehearsal; urn:x:{sha256}; later.\n"
+        "**D999. x.**\n"
+        + ts.owner_grant_text("external:floor-report", "owner", ("urn:x:{sha256}", "later"))
+        + "\n"
     )
     for external, expiry in ((False, None), (True, None), (True, "later")):
         obj, data, _, _ = ts.one_metadata(
@@ -821,7 +823,7 @@ def test_bytecap_compression_packet_is_neutral_and_exact(tmp_path, monkeypatch):
         row["plain_bytes"] - row["compressed_envelope_bytes"]
     )
     scan = {
-        "schema": "lacuna-exact-byte-compression-scan/2",
+        "schema": "lacuna-exact-byte-compression-scan/3",
         "rows_are_disjoint": True,
         "rows": [row],
         "invalid_files": [],
@@ -940,10 +942,23 @@ def test_bytecap_compression_scan_nonfinite_boundary_is_exact_and_zero(tmp_path,
     target.parent.mkdir(parents=True)
     raw = ('{"a": NaN, "padding": "' + "x" * 500 + '"}\n').encode()
     target.write_bytes(raw)
-    monkeypatch.setattr(ts, "rows", lambda root: [{"path": rel, "bytes": len(raw)}])
+    packed_rel = "tests/fixtures/ci/packed.json"
+    plain = (json.dumps({"a": "x" * 500}, indent=1) + "\n").encode()
+    packed = egp.dumps_compressed_exact(plain, egp.JSON_BYTES_SCHEMA, packed_rel).encode()
+    packed_target = tmp_path / packed_rel
+    packed_target.parent.mkdir(parents=True)
+    packed_target.write_bytes(packed)
+    monkeypatch.setattr(
+        ts,
+        "rows",
+        lambda root: [
+            {"path": rel, "bytes": len(raw)},
+            {"path": packed_rel, "bytes": len(packed)},
+        ],
+    )
     monkeypatch.setattr(ts, "frozen", lambda root: set())
     scan = ts.compression_scan(tmp_path)
-    assert scan["schema"] == "lacuna-exact-byte-compression-scan/2"
+    assert scan["schema"] == "lacuna-exact-byte-compression-scan/3"
     assert scan["positive_files"] == 0 and scan["rows"] == []
     assert scan["plain_bytes"] == scan["compressed_envelope_bytes"] == 0
     assert scan["net_bytes_freed_before_registration"] == 0
@@ -951,6 +966,15 @@ def test_bytecap_compression_scan_nonfinite_boundary_is_exact_and_zero(tmp_path,
     assert scan["invalid_files_gross_bytes_before_required_costs"] == 0
     assert scan["invalid_files_bankable_net_bytes_freed_now"] == 0
     assert scan["positive_and_invalid_rows_disjoint"] is True
+    assert scan["already_compressed_files"] == 1
+    assert scan["already_compressed_payload_bytes"] == len(plain)
+    assert scan["already_compressed_stored_bytes"] == len(packed)
+    assert scan["already_compressed_bytes_not_spent"] == len(plain) - len(packed)
+    already = scan["already_compressed_class_totals"]["process_evidence"]
+    assert already["files"] == 1 and already["bytes_not_spent"] > 0
+    assert scan["already_compressed_decision_totals"]["unregistered"]["files"] == 1
+    assert scan["already_compressed_invalid_files"] == []
+    assert scan["nested_or_repeated_envelope_files_excluded"] == 0
     totals = scan["invalid_class_totals"]["owner_gated_scientific_or_release_evidence"]
     assert totals["files"] == 1 and totals["plain_bytes"] == len(raw)
     assert totals["gross_bytes_before_required_costs"] == 0
@@ -987,7 +1011,7 @@ def test_bytecap_owner_packet_is_neutral_exact_and_guarded(monkeypatch):
     import tree_size_owner_execution as ts
 
     scan = {
-        "schema": "lacuna-exact-byte-compression-scan/2",
+        "schema": "lacuna-exact-byte-compression-scan/3",
         "rows_are_disjoint": True,
         "rows": [],
         "invalid_files": [],
@@ -1062,6 +1086,11 @@ def test_bytecap_owner_packet_is_neutral_exact_and_guarded(monkeypatch):
     broken["pricing"]["exact_byte_compression"]["bankable_net_bytes_freed_now"] = 1
     assert "compression gross banked" in ts.owner_packet_findings(broken)
     broken = copy.deepcopy(packet)
+    broken["pricing"]["exact_byte_compression"]["already_compressed_representation_accounting"][
+        "bytes_not_spent"
+    ] += 1
+    assert "compressed representation accounting" in ts.owner_packet_findings(broken)
+    broken = copy.deepcopy(packet)
     compression_boundary = broken["pricing"]["exact_byte_compression"]["net_cost_boundary"]
     compression_boundary["tree_bytes_changed_by_scan_or_packet"] = 1
     assert "compression apply boundary" in ts.owner_packet_findings(broken)
@@ -1117,38 +1146,35 @@ def test_tree_cap_guard_prices_undeclared_pending(tmp_path, monkeypatch):
     assert ts.main(["--integration-check"]) == 4
 
 
-def test_owner_authorization_reads_only_owner_decided_entries(tmp_path):
+def test_owner_authorization_reads_only_active_exact_machine_grants(tmp_path):
     import tree_size_owner_execution as ts
 
     log = tmp_path / "docs/DECISIONS.md"
     log.parent.mkdir()
+    grant = ts.owner_grant_text("65000000", "owner")
     log.write_text(
-        "**D5. x.** The owner decided 65000000 through "
-        "scripts/tree_size_owner_execution.py; the owner has not read it.\n\n"
+        "**D5. x.** the owner has not read it.\n" + grant + "\n\n"
         "**D7. y.** The owner decided 65000000.\n\n"
-        "**D9. z.** The owner decided 65000000 through "
-        "scripts/tree_size_owner_execution.py.\n"
+        "**D9. z.**\n" + grant + "\n"
     )
     assert ts.owner_authorization(tmp_path, "65000000") == 9
     assert ts.owner_authorization(tmp_path, "68000000") is None
-    log.write_text("**D5. x.** the owner has not read it; 65000000.\n")
+    with log.open("a") as f:
+        f.write("\n**D10. x.**\nowner-apply-withdrawal: D9\n")
     assert ts.owner_authorization(tmp_path, "65000000") is None
     terms = ["a" * 64, "b" * 64]
-    batch = {
-        "preimage_plan_sha256": terms[0],
-        "postimage_plan_sha256": terms[1],
-    }
+    batch = {"preimage_plan_sha256": terms[0], "postimage_plan_sha256": terms[1]}
     log.write_text(
-        f"**D6. x.** The owner decided {ts.COMPRESSION_PROCESS_CHOICE} through {ts.SELF}; "
-        f"{terms[0]} {terms[1]}.\n"
+        "**D6. x.**\n" + ts.owner_grant_text(ts.COMPRESSION_PROCESS_CHOICE, "owner", terms) + "\n"
     )
     pre = ts.compression_preconditions(tmp_path, batch)
-    assert pre["owner_entry"]["status"] == "present"
+    assert pre["owner_entry"]["status"] == "present_active_exact_machine_grant"
     assert pre["apply_gate"]["apply_permitted_now"] is False
     assert pre["apply_gate"]["owner_entry_necessary_not_sufficient"] is True
     log.write_text(
-        f"**D6. x.** The owner decided {ts.COMPRESSION_PROCESS_CHOICE} through {ts.SELF}; "
-        f"{terms[0]}.\n"
+        "**D6. x.**\n"
+        + ts.owner_grant_text(ts.COMPRESSION_PROCESS_CHOICE, "owner", terms[:1])
+        + "\n"
     )
     assert ts.compression_preconditions(tmp_path, batch)["owner_entry"]["status"] == "absent"
 
@@ -1179,7 +1205,7 @@ def test_cap_movement_audit_detects_ownerless_and_authorized_moves(tmp_path):
     assert move["kind"] == "cap_move"
     assert (move["from_bytes"], move["to_bytes"]) == (64_000_000, 65_000_000)
     (tmp_path / "docs/DECISIONS.md").write_text(
-        "**D9. x.** The owner decided 65000000 through scripts/tree_size_owner_execution.py.\n"
+        "**D9. x.**\n" + ts.owner_grant_text("65000000", "owner") + "\n"
     )
     authorized = ts.audit_movement(tmp_path, base)
     assert authorized["verdict"] == "owner_authorized"

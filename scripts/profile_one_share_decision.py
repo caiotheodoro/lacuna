@@ -146,11 +146,12 @@ def naming(root: Path = ROOT) -> list[dict] | None:
     if found is None:
         return None
     names = set(found)
-    packed = _git(
-        "grep", "-l", "--untracked", "-I", "-F", egp.COMPRESSED_SCHEMA, "--", ".", root=root
-    )
-    if packed is None:
-        return None
+    packed = set()
+    for schema in sorted(egp.COMPRESSED_SCHEMAS):
+        hits = _git("grep", "-l", "--untracked", "-I", "-F", schema, "--", ".", root=root)
+        if hits is None:
+            return None
+        packed.update(hits)
     for rel in packed:
         try:
             payload = egp.decode_compressed((root / rel).read_text(), rel).decode()

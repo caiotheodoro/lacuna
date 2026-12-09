@@ -329,14 +329,49 @@ def compression_invalid_row(rel: str, data: bytes, error: egp.PolicyError) -> di
     }
 
 
+def compressed_class_totals(rows: list[dict]) -> dict:
+    """Stored/payload accounting of already compressed rows by recomputed class."""
+    out = {}
+    for row in rows:
+        kind = compression_class(row["path"])
+        x = out.setdefault(
+            kind,
+            {"files": 0, "payload_bytes": 0, "stored_bytes": 0, "bytes_not_spent": 0},
+        )
+        x["files"] += 1
+        x["payload_bytes"] += row["payload_bytes"]
+        x["stored_bytes"] += row["stored_bytes"]
+        x["bytes_not_spent"] += row["stored_bytes_below_payload_bytes"]
+    return dict(sorted(out.items()))
+
+
+def compressed_decision_totals(rows: list[dict]) -> dict:
+    """Already compressed representation savings by registered compaction decision."""
+    out = {}
+    for row in rows:
+        key = row.get("compaction_decision") or "unregistered"
+        x = out.setdefault(
+            key,
+            {"files": 0, "payload_bytes": 0, "stored_bytes": 0, "bytes_not_spent": 0},
+        )
+        x["files"] += 1
+        x["payload_bytes"] += row["payload_bytes"]
+        x["stored_bytes"] += row["stored_bytes"]
+        x["bytes_not_spent"] += row["stored_bytes_below_payload_bytes"]
+    return dict(sorted(out.items()))
+
+
 def compression_scan(root: Path = ROOT) -> dict:
     """All disjoint positive exact-byte compression opportunities in tracked evidence.
 
-    Frozen/sealed Study 5 paths are never candidates; already compressed files are counted,
-    not compressed again; rows are disjoint so byte totals add exactly; nothing is written.
+    Frozen/sealed Study 5 paths are never candidates; valid top-level compressed files
+    are accounted exactly, not compressed again; rows are disjoint so byte totals add
+    exactly; nested/repeated envelopes are exclusions, never compression relief; nothing
+    is written.
     """
     fz = frozen(root)
-    rows_out, invalid, already, excluded, not_positive = [], [], 0, 0, 0
+    rows_out, invalid, already_rows, already_invalid = [], [], [], []
+    excluded, not_positive, nested_excluded = 0, 0, 0
     considered = 0
     for row in rows(root):
         rel = row["path"]
@@ -348,11 +383,41 @@ def compression_scan(root: Path = ROOT) -> dict:
             continue
         data = (root / rel).read_bytes()
         try:
-            compressed_rows = egp.compressed_envelopes_in_text(data.decode("utf-8"))
+            text = data.decode("utf-8")
+            compressed_rows = egp.compressed_envelopes_in_text(text)
+            top_level = (
+                compressed_rows[0]["object"]
+                if len(compressed_rows) == 1
+                and compressed_rows[0]["document"] == 1
+                and compressed_rows[0]["location"] == "$"
+                else None
+            )
         except UnicodeDecodeError:
-            compressed_rows = []
+            compressed_rows, top_level = [], None
+        if top_level is not None:
+            try:
+                payload, _ = egp.json_representation_payload(data, rel)
+            except egp.PolicyError as e:
+                already_invalid.append({"path": rel, "reason": str(e), "tree_bytes_changed": 0})
+            else:
+                spec = egp.POST_WRITE_COMPACTIONS.get(rel, {})
+                already_rows.append(
+                    {
+                        "path": rel,
+                        "class": compression_class(rel),
+                        "schema": top_level.get("schema"),
+                        "payload_bytes": len(payload),
+                        "payload_sha256": sha256(payload),
+                        "stored_bytes": len(data),
+                        "stored_bytes_below_payload_bytes": len(payload) - len(data),
+                        "compaction_decision": spec.get("compaction_decision"),
+                        "writer": spec.get("writer"),
+                        "tree_bytes_changed": 0,
+                    }
+                )
+            continue
         if compressed_rows:
-            already += 1
+            nested_excluded += 1
             continue
         considered += 1
         try:
@@ -368,12 +433,22 @@ def compression_scan(root: Path = ROOT) -> dict:
     packed = sum(x["compressed_envelope_bytes"] for x in rows_out)
     invalid_plain = sum(x["plain_bytes"] for x in invalid)
     overlap = sorted({x["path"] for x in rows_out} & {x["path"] for x in invalid})
+    already_payload = sum(x["payload_bytes"] for x in already_rows)
+    already_stored = sum(x["stored_bytes"] for x in already_rows)
     return {
-        "schema": "lacuna-exact-byte-compression-scan/2",
+        "schema": "lacuna-exact-byte-compression-scan/3",
         "files_scanned": considered,
         "positive_files": len(rows_out),
         "not_positive_files": not_positive,
-        "already_compressed_files": already,
+        "already_compressed_files": len(already_rows),
+        "already_compressed_rows": already_rows,
+        "already_compressed_payload_bytes": already_payload,
+        "already_compressed_stored_bytes": already_stored,
+        "already_compressed_bytes_not_spent": already_payload - already_stored,
+        "already_compressed_class_totals": compressed_class_totals(already_rows),
+        "already_compressed_decision_totals": compressed_decision_totals(already_rows),
+        "already_compressed_invalid_files": already_invalid,
+        "nested_or_repeated_envelope_files_excluded": nested_excluded,
         "frozen_or_sealed_files_excluded": excluded,
         "invalid_files": invalid,
         "invalid_files_plain_bytes": invalid_plain,
@@ -386,7 +461,7 @@ def compression_scan(root: Path = ROOT) -> dict:
         "compressed_envelope_bytes": packed,
         "net_bytes_freed_before_registration": stored - packed,
         "rows_are_disjoint": True,
-        "payload_preservation": "every row round-trips to the exact input bytes",
+        "payload_preservation": "every positive row round-trips to the exact input bytes",
     }
 
 
@@ -483,10 +558,13 @@ def compression_preconditions(root: Path, batch: dict) -> dict:
             "identical, so existing pins are representation-ambiguous until audited",
         },
         "owner_entry": {
-            "status": "absent" if auth is None else "present",
+            "status": "absent" if auth is None else "present_active_exact_machine_grant",
             "authorizing_decision": auth,
             "required_choice": COMPRESSION_PROCESS_CHOICE,
             "required_terms": terms,
+            "required_machine_grant": owner_grant_text(COMPRESSION_PROCESS_CHOICE, terms=terms),
+            "prose_mentions_count": False,
+            "withdrawal_form": "owner-apply-withdrawal: D<N>",
         },
         "apply_register_validate": {
             "status": "blocked_no_apply_machinery",
@@ -935,6 +1013,18 @@ def compression_packet(root: Path = ROOT, plan=None, scan=None) -> dict:
             "metadata_bytes_added": 0,
             "content_bytes_removed": 0,
             "class_totals": compression_class_totals(rows),
+            "already_compressed_representation_accounting": {
+                "files": scan.get("already_compressed_files", 0),
+                "payload_bytes": scan.get("already_compressed_payload_bytes", 0),
+                "stored_bytes": scan.get("already_compressed_stored_bytes", 0),
+                "bytes_not_spent": scan.get("already_compressed_bytes_not_spent", 0),
+                "class_totals": scan.get("already_compressed_class_totals", {}),
+                "decision_totals": scan.get("already_compressed_decision_totals", {}),
+                "byte_rule": (
+                    "these savings are already inside current tree bytes; they are never "
+                    "added to positive-row or owner compression relief"
+                ),
+            },
             "process_batch": process,
             "owner_gated_scientific_or_release_batch": science,
             "preconditions": preconditions,
@@ -1608,6 +1698,13 @@ def owner_packet_findings(packet):
     )
     comp_pricing = packet["pricing"]["exact_byte_compression"]
     x(comp_pricing.get("bankable_net_bytes_freed_now") != 0, "compression gross banked")
+    already = comp_pricing.get("already_compressed_representation_accounting", {})
+    x(
+        already.get("payload_bytes", 0) - already.get("stored_bytes", 0)
+        != already.get("bytes_not_spent", 0)
+        or "already inside current tree bytes" not in already.get("byte_rule", ""),
+        "compressed representation accounting",
+    )
     repair = packet.get("lawful_process_representation_relief", {})
     x(
         repair.get("not_the_owner_compression_choice") is not True
@@ -1691,19 +1788,24 @@ def owner_packet_findings(packet):
     return sorted(bad)
 
 
+def owner_grant_text(choice, owner="OWNER", terms=()):
+    """The only machine grant an apply accepts; prose mentions never count."""
+    return (
+        f"owner-apply-authorization: {choice} through {SELF} by {owner}; "
+        f"terms={','.join(terms) or '-'}"
+    )
+
+
+def owner_apply_grants(root):
+    """Active exact machine grants in the decision log; withdrawals are already applied."""
+    return egp.owner_apply_grants((root / LOG).read_text())
+
+
 def owner_authorization(root, choice, terms=()):
-    """The decision number of an owner-decided entry naming the exact choice, or None."""
-    for hit in re.finditer(
-        r"(?ms)^\*\*D([1-9][0-9]*)\. .*?(?=^\*\*D[1-9][0-9]*\. |\Z)", (root / LOG).read_text()
-    ):
-        body = hit.group(0)
-        if "owner has not read it" in body:
-            continue
-        low = body.lower()
-        if "owner decided" not in low and "owner decides" not in low:
-            continue
-        if all(x in body for x in [choice, SELF, *terms]):
-            return int(hit.group(1))
+    """The decision number of an active exact machine grant for this choice, or None."""
+    for number, grant in owner_apply_grants(root).items():
+        if grant[0] == choice and grant[1] == SELF and grant[3] == tuple(terms):
+            return number
     return None
 
 
@@ -1797,13 +1899,12 @@ def entry(root, n):
 def authorize(root, decision, owner, choice, yes, terms=()):
     if decision is None or not owner or not yes:
         raise Refused("apply needs --decision N, --owner NAME and --yes")
-    body = entry(root, decision)
-    if "owner has not read it" in body:
-        raise Refused("the entry says the owner has not read it")
-    if "owner decided" not in body.lower() and "owner decides" not in body.lower():
-        raise Refused("the entry does not say the owner decided")
-    if any(x not in body for x in [choice, SELF, owner, *terms]):
-        raise Refused("the entry does not name the choice, script, owner and exact terms")
+    grant = owner_apply_grants(root).get(decision)
+    if grant != (choice, SELF, owner, tuple(terms)):
+        raise Refused(
+            "the decision is not an active exact owner-apply grant for the choice, "
+            "script, owner and ordered terms"
+        )
 
 
 def candidate(root, cid):
@@ -1913,12 +2014,11 @@ def rehearse(root=ROOT):
             shutil.copy2(root / rel, c / rel)
         locator = "urn:rehearsal:{sha256}"
         expiry = "the rehearsal expiry decision says"
-        with (c / LOG).open("a") as f:
-            f.write(
-                "\n**D999. Rehearsal only.** The owner decided remove:floor-report, "
-                f"external:floor-report and 65000000 through {SELF}; owner rehearsal; "
-                f"{locator}; {expiry}.\n"
-            )
+        grants = {
+            "remove": owner_grant_text("remove:floor-report", "rehearsal"),
+            "external": owner_grant_text("external:floor-report", "rehearsal", (locator, expiry)),
+            "limit": owner_grant_text("65000000", "rehearsal"),
+        }
 
         def run(*args):
             subprocess.run(list(args), cwd=c, check=True, stdout=subprocess.DEVNULL)
@@ -1936,17 +2036,28 @@ def rehearse(root=ROOT):
                 msg,
             )
 
-        run("git", "add", SELF, EVIDENCE, LOG)
-        commit("rehearsal authorization")
+        def grant(kind):
+            # One placeholder number carries one active grant: each stage's entry is
+            # written before that stage, and the later entry replaces the earlier grant.
+            with (c / LOG).open("a") as f:
+                f.write(f"\n**D{PREVIEW_DECISION}. Rehearsal only.**\n{grants[kind]}\n")
+            run("git", "add", LOG)
+            commit("rehearsal authorization: " + kind)
+
+        run("git", "add", SELF, EVIDENCE)
+        commit("rehearsal package")
         steps = []
         payload = "artifacts/floor/report.json"
         for kind in ("remove", "external"):
+            grant(kind)
             before = (c / payload).read_bytes()
             for post in (False, True):
                 if kind == "remove":
-                    apply_remove(c, "floor-report", 999, "rehearsal", True)
+                    apply_remove(c, "floor-report", PREVIEW_DECISION, "rehearsal", True)
                 else:
-                    apply_external(c, "floor-report", 999, "rehearsal", True, locator, expiry)
+                    apply_external(
+                        c, "floor-report", PREVIEW_DECISION, "rehearsal", True, locator, expiry
+                    )
                 stone = c / egp.tombstone_name(payload)
                 assert not (c / payload).exists() and stone.exists()
                 stone_rel = str(stone.relative_to(c))
@@ -1965,9 +2076,10 @@ def rehearse(root=ROOT):
                 steps.append(
                     f"{kind} {'post-commit revert' if post else 'pre-commit restore'} held"
                 )
+        grant("limit")
         before = (c / HYGIENE).read_bytes()
         for post in (False, True):
-            apply_limit(c, 65_000_000, 999, "rehearsal", True)
+            apply_limit(c, 65_000_000, PREVIEW_DECISION, "rehearsal", True)
             assert (c / HYGIENE).read_bytes() != before
             if post:
                 run("git", "add", HYGIENE)
@@ -1994,13 +2106,24 @@ def self_test():
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
         (root / LOG).parent.mkdir()
-        (root / LOG).write_text("**D1. x.** the owner has not read it.\n")
+        grant = owner_grant_text("x", "owner")
+        (root / LOG).write_text("**D1. x.** the owner has not read it.\n" + grant + "\n")
         try:
             authorize(root, 1, "owner", "x", True)
         except Refused:
             pass
         else:
             raise AssertionError("an owner-unread entry authorized apply")
+        (root / LOG).write_text("**D1. x.**\n" + grant + "\n")
+        authorize(root, 1, "owner", "x", True)
+        with (root / LOG).open("a") as f:
+            f.write("\n**D2. x.**\nowner-apply-withdrawal: D1\n")
+        try:
+            authorize(root, 1, "owner", "x", True)
+        except Refused:
+            pass
+        else:
+            raise AssertionError("a withdrawn grant authorized apply")
     payload = b"x"
     noexp = external_obj("a", payload, "urn:x", 999, None)
     exp = external_obj("a", payload, "urn:x", 999, "later")
@@ -2011,6 +2134,7 @@ def self_test():
     return [
         "limit edit is exact",
         "an owner-unread entry is refused",
+        "an exact grant applies and a withdrawal revokes it",
         "expiry and external metadata costs are positive and ordered",
     ]
 
