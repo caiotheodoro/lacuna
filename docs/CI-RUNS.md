@@ -26,6 +26,19 @@ Passed and skipped are raw environment-dependent counts, never compared bare. `t
 | 48145663629 | `fc2777c` | `hillclimb/w27/lacuna-HEAVY_ALLOWED-w26integrated-serial-ordinarygate` | 2026-12-08T19:44:45Z | failure | 329, 796, 644, 538 | 315.53, 780.72, 632.44, 524.73 | 2207.2 | 824 | 3690 | 20 | 4 | 3714 |
 | 48165257658 | `4a1ffb3` | `hillclimb/w27-integrated-lacuna` | 2026-12-08T21:26:44Z | failure | 412, 521, 405, 533 | 395.45, 503.28, 391.43, 520.83 | 1765.8 | 563 | 3700 | 20 | 2 | 3722 |
 | 48178743788 | `da882ee` | `hillclimb/w27-integrated-lacuna` | 2026-12-08T22:39:42Z | failure | 402, 445, 491, 406 | 389.8, 433.24, 480.29, 393.78 | 1660.3 | 518 | 3702 | 20 | 1 | 3723 |
+| 48224203117 | `d76cf12` | `hillclimb/w28/lacuna-endpoint-editrevert-exclusion-boundary` | 2026-12-09T03:52:50Z | failure | 319, 600, 390, 552 | 306.5, 588.4, 377.14, 536.76 | 1768.0 | 641 | 3704 | 20 | 2 | 3726 |
+| 48232667058 | `f716515` | `hillclimb/w28/lacuna-bytecap-compression-governance-endgame` | 2026-12-09T05:00:14Z | failure | 401, 831, 358, 424 | 385.85, 819.25, 346.58, 412.52 | 1923.8 | 851 | 3702 | 20 | 1 | 3723 |
+| 48232680245 | `3ae5524` | `hillclimb/w28/lacuna-postholder-evidence-refusal-renewal-byteminimal` | 2026-12-09T05:00:20Z | failure | 259, 435, 609, 437 | 245.82, 422.42, 593.78, 421.65 | 1633.9 | 624 | 3708 | 20 | 0 | 3728 |
+| 48232682784 | `9286c38` | `hillclimb/w28/lacuna-serialprovenance-portability-custody` | 2026-12-09T05:00:21Z | failure | 576, 633, 632, 440 | 563.48, 617.49, 619.74, 423.92 | 2179.1 | 652 | 3706 | 20 | 3 | 3729 |
+| 48235255381 | `a8ad7d3` | `hillclimb/w28-integrated-lacuna` | 2026-12-09T05:20:24Z | failure | 329, 446, 480, 736 | 315.69, 432.88, 465.54, 723.34 | 1895.8 | 767 | 3707 | 20 | 1 | 3728 |
+| 48235727578 | `40626ae` | `hillclimb/w28-integrated-lacuna` | 2026-12-09T05:24:06Z | failure | 433, 313, 496, 490 | 420.25, 300.32, 480.33, 472.5 | 1636.0 | 526 | 3726 | 20 | 1 | 3747 |
+| 48236452566 | `0d9db43` | `hillclimb/w28-integrated-lacuna` | 2026-12-09T05:29:56Z | failure | 585, 353, 726, 736 | 568.63, 338.37, 708.06, 719.81 | 2284.9 | 763 | 3733 | 20 | 1 | 3754 |
+| 48236880248 | `76e8f74` | `hillclimb/w28-integrated-lacuna` | 2026-12-09T05:33:09Z | failure | 411, 420, 714, 583 | 395.39, 405.11, 700.05, 571.29 | 2026.5 | 744 | 3736 | 20 | 1 | 3757 |
+| 48237291000 | `427d1d5` | `hillclimb/w28-integrated-lacuna` | 2026-12-09T05:36:24Z | failure | 426, 423, 508, 394 | 410.74, 408.01, 491.96, 382.69 | 1656.7 | 542 | 3741 | 20 | 1 | 3762 |
+| 48238380978 | `3e99845` | `hillclimb/w28-integrated-lacuna` | 2026-12-09T05:45:01Z | failure | 596, 562, 500, 762 | 580.48, 546.6, 484.64, 749.59 | 2309.1 | 797 | 3739 | 20 | 3 | 3762 |
+| 48238692216 | `c471f2f` | `hillclimb/w28-integrated-lacuna` | 2026-12-09T05:47:26Z | failure | 278, 495, 458, 616 | 265.79, 480.62, 442.92, 603.01 | 1752.2 | 657 | 3745 | 20 | 3 | 3768 |
+| 48238874613 | `81e4892` | `hillclimb/w28-integrated-lacuna` | 2026-12-09T05:48:54Z | failure | 247, 711, 392, 952 | 226.95, 693.53, 380.15, 935.46 | 2186.4 | 981 | 3746 | 20 | 2 | 3768 |
+| 48239001097 | `53bbada` | `hillclimb/w28-integrated-lacuna` | 2026-12-09T05:49:56Z | failure | 317, 528, 382, 605 | 301.45, 516.78, 368.67, 585.06 | 1724.3 | 631 | 3746 | 20 | 2 | 3768 |
 
 ## Run 46630516146
 
@@ -369,3 +382,216 @@ Commit `da882eed6db244ed0f15e60d36c5203bf1122aee`, `push` to `hillclimb/w27-inte
 Failed:
 
 - `tests/test_decisions_cited.py::test_wave16_reference_audit_is_current_and_clean`
+
+## Run 48224203117
+
+Commit `d76cf129992edb29c5f425e0ef086bccf4f6bd84`, `push` to `hillclimb/w28/lacuna-endpoint-editrevert-exclusion-boundary`, attempt 1, conclusion failure; read 2026-12-09T05:59:33Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | failure | 319 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1 failed, 848 passed, 2 skipped, 2875 deselected in 306.50s (0:05:06)` |
+| tests (share 1) | success | 600 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1139 passed, 7 skipped, 2580 deselected, 5 warnings in 588.40s (0:09:48)` |
+| tests (share 2) | success | 390 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `884 passed, 4 skipped, 2838 deselected, 2 warnings in 377.14s (0:06:17)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 185 s` |
+| tests (share 3) | failure | 552 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1 failed, 833 passed, 7 skipped, 2885 deselected, 1 warning in 536.76s (0:08:56)` |
+| validate | failure | 37 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `TEST SHARES: FAIL (4 found)` |
+
+Failed:
+
+- `tests/test_script_cli.py::test_every_script_has_a_cli`
+- `tests/test_decisions_cited.py::test_wave16_reference_audit_is_current_and_clean`
+
+## Run 48232667058
+
+Commit `f716515283262d375447335662bb510b99a53017`, `push` to `hillclimb/w28/lacuna-bytecap-compression-governance-endgame`, attempt 1, conclusion failure; read 2026-12-09T05:59:41Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | success | 401 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `849 passed, 2 skipped, 2872 deselected in 385.85s (0:06:25)` |
+| tests (share 1) | success | 831 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1138 passed, 7 skipped, 2578 deselected, 7 warnings in 819.25s (0:13:39)` |
+| tests (share 2) | success | 358 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `884 passed, 4 skipped, 2835 deselected, 2 warnings in 346.58s (0:05:46)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 165 s` |
+| tests (share 3) | failure | 424 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1 failed, 831 passed, 7 skipped, 2884 deselected, 1 warning in 412.52s (0:06:52)` |
+| validate | failure | 15 | ubuntu-26.04 20261129.15.1 | 3.11.18 |  |
+
+Failed:
+
+- `tests/test_decisions_cited.py::test_no_file_cites_a_decision_the_log_does_not_hold`
+
+## Run 48232680245
+
+Commit `3ae5524888e3dc49fe669fd0ba74e73e83c2aeb3`, `push` to `hillclimb/w28/lacuna-postholder-evidence-refusal-renewal-byteminimal`, attempt 1, conclusion failure; read 2026-12-09T05:59:49Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | success | 259 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `849 passed, 2 skipped, 2877 deselected in 245.82s (0:04:05)` |
+| tests (share 1) | success | 435 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1138 passed, 7 skipped, 2583 deselected, 5 warnings in 422.42s (0:07:02)` |
+| tests (share 2) | success | 609 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `889 passed, 4 skipped, 2835 deselected in 593.78s (0:09:53)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 278 s` |
+| tests (share 3) | success | 437 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `832 passed, 7 skipped, 2889 deselected, 1 warning in 421.65s (0:07:01)` |
+| validate | failure | 12 | ubuntu-26.04 20261129.15.1 | 3.11.18 |  |
+
+## Run 48232682784
+
+Commit `9286c38f081073a2683aa2001fda864c323046a6`, `push` to `hillclimb/w28/lacuna-serialprovenance-portability-custody`, attempt 1, conclusion failure; read 2026-12-09T05:59:59Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | failure | 576 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1 failed, 865 passed, 3 skipped, 2860 deselected, 1 warning in 563.48s (0:09:23)` |
+| tests (share 1) | success | 633 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1104 passed, 7 skipped, 2618 deselected, 6 warnings in 617.49s (0:10:17)` |
+| tests (share 2) | failure | 632 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1 failed, 903 passed, 2825 deselected, 2 warnings in 619.74s (0:10:19)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 229 s` |
+| tests (share 3) | failure | 440 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1 failed, 834 passed, 10 skipped, 2884 deselected, 1 warning in 423.92s (0:07:03)` |
+| validate | failure | 15 | ubuntu-26.04 20261129.15.1 | 3.11.18 |  |
+
+Failed:
+
+- `tests/test_evidence_placement.py::test_the_overlay_reads_this_tree_when_nothing_is_placed`
+- `tests/test_owner_decision_packets.py::test_the_record_and_the_page_are_what_this_tree_gives`
+- `tests/test_decisions_cited.py::test_wave16_reference_audit_is_current_and_clean`
+
+## Run 48235255381
+
+Commit `a8ad7d385942c72b4a851a6a19de8bda5bdea3c0`, `push` to `hillclimb/w28-integrated-lacuna`, attempt 1, conclusion failure; read 2026-12-09T06:00:08Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | success | 329 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `850 passed, 2 skipped, 2876 deselected in 315.69s (0:05:15)` |
+| tests (share 1) | success | 446 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1138 passed, 7 skipped, 2583 deselected, 5 warnings in 432.88s (0:07:12)` |
+| tests (share 2) | success | 480 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `884 passed, 4 skipped, 2840 deselected, 2 warnings in 465.54s (0:07:45)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 218 s` |
+| tests (share 3) | failure | 736 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1 failed, 835 passed, 7 skipped, 2885 deselected, 1 warning in 723.34s (0:12:03)` |
+| validate | failure | 28 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `TEST SHARES: FAIL (2 found)` |
+
+Failed:
+
+- `tests/test_framing_surfaces.py::test_no_row_of_a_table_is_cut_off_from_its_header`
+
+## Run 48235727578
+
+Commit `40626ae87b6e4ae23b338526138486d13f4a19a9`, `push` to `hillclimb/w28-integrated-lacuna`, attempt 1, conclusion failure; read 2026-12-09T06:00:16Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | failure | 433 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1 failed, 937 passed, 9 skipped, 2800 deselected, 1 warning in 420.25s (0:07:00)` |
+| tests (share 1) | success | 313 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `913 passed, 5 skipped, 2829 deselected, 2 warnings in 300.32s (0:05:00)` |
+| tests (share 2) | success | 496 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1061 passed, 2 skipped, 2684 deselected, 3 warnings in 480.33s (0:08:00)` |
+| tests (share 3) | success | 490 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `815 passed, 4 skipped, 2928 deselected, 2 warnings in 472.50s (0:07:52)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 192 s` |
+| validate | failure | 27 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `TEST SHARES: FAIL (2 found)` |
+
+Failed:
+
+- `tests/test_framing_surfaces.py::test_no_row_of_a_table_is_cut_off_from_its_header`
+
+## Run 48236452566
+
+Commit `0d9db43a22b1386f3b29ced889747f30e56c879e`, `push` to `hillclimb/w28-integrated-lacuna`, attempt 1, conclusion failure; read 2026-12-09T06:00:26Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | failure | 585 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1 failed, 938 passed, 9 skipped, 2806 deselected, 1 warning in 568.63s (0:09:28)` |
+| tests (share 1) | success | 353 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `913 passed, 5 skipped, 2836 deselected, 2 warnings in 338.37s (0:05:38)` |
+| tests (share 2) | success | 726 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1067 passed, 2 skipped, 2685 deselected, 3 warnings in 708.06s (0:11:48)` |
+| tests (share 3) | success | 736 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `815 passed, 4 skipped, 2935 deselected, 2 warnings in 719.81s (0:11:59)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 312 s` |
+| validate | failure | 24 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `TEST SHARES: FAIL (2 found)` |
+
+Failed:
+
+- `tests/test_framing_surfaces.py::test_no_row_of_a_table_is_cut_off_from_its_header`
+
+## Run 48236880248
+
+Commit `76e8f7473b20993c537e685118757b867a12b47b`, `push` to `hillclimb/w28-integrated-lacuna`, attempt 1, conclusion failure; read 2026-12-09T06:00:35Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | failure | 411 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1 failed, 938 passed, 9 skipped, 2809 deselected, 1 warning in 395.39s (0:06:35)` |
+| tests (share 1) | success | 420 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `914 passed, 5 skipped, 2838 deselected, 2 warnings in 405.11s (0:06:45)` |
+| tests (share 2) | success | 714 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1067 passed, 2 skipped, 2688 deselected, 6 warnings in 700.05s (0:11:40)` |
+| tests (share 3) | success | 583 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `817 passed, 4 skipped, 2936 deselected, 2 warnings in 571.29s (0:09:31)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 234 s` |
+| validate | failure | 26 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `TEST SHARES: FAIL (2 found)` |
+
+Failed:
+
+- `tests/test_framing_surfaces.py::test_no_row_of_a_table_is_cut_off_from_its_header`
+
+## Run 48237291000
+
+Commit `427d1d530304ed8e61e3318c3a6f2f2984b32d97`, `push` to `hillclimb/w28-integrated-lacuna`, attempt 1, conclusion failure; read 2026-12-09T06:00:44Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | failure | 426 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1 failed, 938 passed, 9 skipped, 2814 deselected, 1 warning in 410.74s (0:06:50)` |
+| tests (share 1) | success | 423 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `914 passed, 5 skipped, 2843 deselected, 2 warnings in 408.01s (0:06:48)` |
+| tests (share 2) | success | 508 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1067 passed, 2 skipped, 2693 deselected, 3 warnings in 491.96s (0:08:11)` |
+| tests (share 3) | success | 394 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `822 passed, 4 skipped, 2936 deselected, 2 warnings in 382.69s (0:06:22)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 156 s` |
+| validate | failure | 31 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `TEST SHARES: FAIL (2 found)` |
+
+Failed:
+
+- `tests/test_framing_surfaces.py::test_no_row_of_a_table_is_cut_off_from_its_header`
+
+## Run 48238380978
+
+Commit `3e99845f9563d0e14e5346cbc1a1e198844e5aa8`, `push` to `hillclimb/w28-integrated-lacuna`, attempt 1, conclusion failure; read 2026-12-09T06:00:53Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | failure | 596 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1 failed, 938 passed, 9 skipped, 2814 deselected, 1 warning in 580.48s (0:09:40)` |
+| tests (share 1) | success | 562 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `914 passed, 5 skipped, 2843 deselected, 1 warning in 546.60s (0:09:06)` |
+| tests (share 2) | failure | 500 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `2 failed, 1065 passed, 2 skipped, 2693 deselected, 3 warnings in 484.64s (0:08:04)` |
+| tests (share 3) | success | 762 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `822 passed, 4 skipped, 2936 deselected in 749.59s (0:12:29)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 300 s` |
+| validate | failure | 31 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `TEST SHARES: FAIL (5 found)` |
+
+Failed:
+
+- `tests/test_framing_surfaces.py::test_no_row_of_a_table_is_cut_off_from_its_header`
+- `tests/test_ci_runs.py::test_the_lines_that_cite_runs_today_are_held_and_pass`
+- `tests/test_ci_runs.py::test_the_tree_passes_the_check`
+
+## Run 48238692216
+
+Commit `c471f2f1ae34c93745947049314d5963f890684b`, `push` to `hillclimb/w28-integrated-lacuna`, attempt 1, conclusion failure; read 2026-12-09T06:01:02Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | failure | 278 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1 failed, 941 passed, 12 skipped, 2814 deselected, 1 warning in 265.79s (0:04:25)` |
+| tests (share 1) | success | 495 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `931 passed, 6 skipped, 2831 deselected, 3 warnings in 480.62s (0:08:00)` |
+| tests (share 2) | failure | 458 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `2 failed, 1031 passed, 2 skipped, 2733 deselected, 5 warnings in 442.92s (0:07:22)` |
+| tests (share 3) | success | 616 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `842 passed, 2926 deselected, 2 warnings in 603.01s (0:10:03)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 209 s` |
+| validate | failure | 36 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `TEST SHARES: FAIL (5 found)` |
+
+Failed:
+
+- `tests/test_framing_surfaces.py::test_no_row_of_a_table_is_cut_off_from_its_header`
+- `tests/test_ci_runs.py::test_the_lines_that_cite_runs_today_are_held_and_pass`
+- `tests/test_ci_runs.py::test_the_tree_passes_the_check`
+
+## Run 48238874613
+
+Commit `81e48921d0901d0a1d8757818e283fdc33e1b435`, `push` to `hillclimb/w28-integrated-lacuna`, attempt 1, conclusion failure; read 2026-12-09T06:05:40Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | success | 247 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `942 passed, 12 skipped, 2814 deselected, 1 warning in 226.95s (0:03:46)` |
+| tests (share 1) | success | 711 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `931 passed, 6 skipped, 2831 deselected, 2 warnings in 693.53s (0:11:33)` |
+| tests (share 2) | failure | 392 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `2 failed, 1031 passed, 2 skipped, 2733 deselected, 2 warnings in 380.15s (0:06:20)` |
+| tests (share 3) | success | 952 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `842 passed, 2926 deselected, 1 warning in 935.46s (0:15:35)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 294 s` |
+| validate | failure | 26 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `TEST SHARES: FAIL (3 found)` |
+
+Failed:
+
+- `tests/test_ci_runs.py::test_the_lines_that_cite_runs_today_are_held_and_pass`
+- `tests/test_ci_runs.py::test_the_tree_passes_the_check`
+
+## Run 48239001097
+
+Commit `53bbada2f2630753f6389f27609abefed472910a`, `push` to `hillclimb/w28-integrated-lacuna`, attempt 1, conclusion failure; read 2026-12-09T06:05:49Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | success | 317 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `942 passed, 12 skipped, 2814 deselected, 1 warning in 301.45s (0:05:01)` |
+| tests (share 1) | success | 528 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `931 passed, 6 skipped, 2831 deselected, 3 warnings in 516.78s (0:08:36)` |
+| tests (share 2) | failure | 382 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `2 failed, 1031 passed, 2 skipped, 2733 deselected, 2 warnings in 368.67s (0:06:08)` |
+| tests (share 3) | success | 605 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `842 passed, 2926 deselected, 2 warnings in 585.06s (0:09:45)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 193 s` |
+| validate | failure | 23 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `TEST SHARES: FAIL (3 found)` |
+
+Failed:
+
+- `tests/test_ci_runs.py::test_the_lines_that_cite_runs_today_are_held_and_pass`
+- `tests/test_ci_runs.py::test_the_tree_passes_the_check`
