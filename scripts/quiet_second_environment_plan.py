@@ -656,6 +656,7 @@ NOT_PROBED = (
     "disk budget of the scratch directory",
     "network reach for packages and the TeX bundle",
     "whether an alternate's recorded environment digest will differ",
+    "whether a named alternate Python is one pyproject's requires-python admits",
     "load after the reading: a quiet reading now is not a quiet start of a later run",
     "pre-holder prediction, holder build and holder validation (the integration endgame's)",
 )
