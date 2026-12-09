@@ -3,10 +3,13 @@
 This file collects statements that `docs/DECISIONS.md` itself withdraws,
 corrects or overrules. It is conservative: ambiguous candidates are omitted
 rather than treated as retractions. The log remains the source of truth.
+Exact wording is checked against the dated entries that withdraw the words and
+against every decision entry named as a source; line wrapping is ignored, case
+and punctuation are not.
 
 | Withdrawing entry | Said in | Withdrawn or corrected words, verbatim | Replacement or correction |
 |---|---|---|---|
-| D34 | D33 | `if reply.get("reasoning_content")`, which drops an empty string | The empty-string mechanism is not established; empty strings passed back have been accepted, and the trigger remains open. |
+| D34 | D33 | `if reply.get("reasoning_content"):`, which drops an empty string | The empty-string mechanism is not established; empty strings passed back have been accepted, and the trigger remains open. |
 | D35 | D33 | Predicted before the supplement ran: no verdict changes. | H1 fails on the post-hoc 24-episode pool; the registered 21-episode verdict remains byte-identical. |
 | D44 | paper before D44 | matching did not move coverage here | That was true only at seed 4242; coverage differences are linkage bias under signature matching. |
 | D44 | paper before D44 | refusal is diagnostic | `strat_bic` also refuses in all replicates of a benign configuration where `ll_bic` is right. |
