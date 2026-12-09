@@ -310,6 +310,12 @@ def test_commands_shell_has_exact_prediction_gates_logging_and_rollback(tmp_path
         "rollback-evidence) phase_rollback evidence ;;",
         "rollback-h2) phase_rollback h2 ;;",
         'log_base="$PKG/logs/$phase_name-$(date -u +%Y%m%dT%H%M%SZ)"',
+        'uv run python scripts/serial_gate_custody.py pack "$PKG/serial-gate-custody"',
+        "--provenance-kind runner_observed_endpoint",
+        'test -z "$(git status --porcelain)" && clean_before=true',
+        '--tracked-files-changed "$tracked_changed"',
+        "$clean_before_arg",
+        "measured_tree=$(git rev-parse 'HEAD^{tree}')",
         "trap endgame_exit EXIT",
     ):
         assert needle in text
