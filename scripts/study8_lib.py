@@ -25,16 +25,23 @@ def add_rows(record: dict) -> dict:
     return s7.add_rows(s6.add_table_estimators(record))
 
 
-def _finite_or_inf(value: float) -> float:
-    return float(value)
+def paired_delta(primary_score: float, floor_score: float) -> float:
+    """Floor minus primary interval score under the issue-16 ordering.
+
+    An unbounded primary is ``-inf`` even when the floor is unbounded too. The
+    ordering matters for ``placebo_width``: that floor borrows the primary's
+    width, so an unbounded primary makes both interval scores infinite. Treating
+    the pair as a tie would erase exactly the failure the rule is meant to expose.
+    """
+    if math.isinf(primary_score):
+        return -math.inf
+    if math.isinf(floor_score):
+        return math.inf
+    return floor_score - primary_score
 
 
 def deltas(by_index: Mapping[int, dict], planned: int, floor: str) -> np.ndarray:
-    """Floor minus primary interval score, with planned-but-not-analysed runs as zero.
-
-    An unbounded primary interval makes the comparison ``-inf`` exactly as the
-    draft protocol requires. Infinite floor intervals give ``+inf``.
-    """
+    """Floor minus primary interval score, with planned-but-not-analysed runs as zero."""
     if floor not in FLOORS:
         raise KeyError(floor)
     d = np.zeros(planned, dtype=float)
@@ -43,24 +50,54 @@ def deltas(by_index: Mapping[int, dict], planned: int, floor: str) -> np.ndarray
             raise IndexError(f"run index {i} outside planned denominator {planned}")
         primary = s6.interval_score(record["estimates"][PRIMARY], record["actions"])
         other = s6.interval_score(record["estimates"][floor], record["actions"])
-        if math.isinf(primary) and math.isinf(other):
-            value = 0.0
-        elif math.isinf(primary):
-            value = -math.inf
-        elif math.isinf(other):
-            value = math.inf
-        else:
-            value = other - primary
-        d[i] = value
+        d[i] = paired_delta(primary, other)
     return d
 
 
-def _mean_with_infinity(values: np.ndarray) -> float:
-    if np.any(values == math.inf):
-        return math.inf
-    if np.any(values == -math.inf):
+def _sum_with_infinity(values: np.ndarray) -> float:
+    # Negative infinity is reported first: an unbounded primary must not be
+    # hidden by an infinite floor score elsewhere in the paired vector.
+    arr = np.asarray(values, dtype=float)
+    if np.any(arr == -math.inf):
         return -math.inf
-    return float(values.mean())
+    if np.any(arr == math.inf):
+        return math.inf
+    return float(arr.sum())
+
+
+def _mean_with_infinity(values: np.ndarray) -> float:
+    arr = np.asarray(values, dtype=float)
+    if np.any(arr == -math.inf):
+        return -math.inf
+    if np.any(arr == math.inf):
+        return math.inf
+    return float(arr.mean())
+
+
+def _quantile_with_infinity(values: np.ndarray, q: float) -> float:
+    """Linear quantile extended conservatively to infinite values.
+
+    NumPy's interpolation produces NaN when the two order statistics around the
+    quantile are both the same infinity (``inf - inf``). The analysis instead
+    treats any interpolation touching ``-inf`` as ``-inf`` and otherwise any
+    interpolation touching ``+inf`` as ``+inf``. Finite-only input is delegated
+    to NumPy unchanged.
+    """
+    arr = np.asarray(values, dtype=float)
+    if np.all(np.isfinite(arr)):
+        return float(np.quantile(arr, q))
+    ordered = np.sort(arr)
+    position = (len(ordered) - 1) * q
+    low = int(math.floor(position))
+    high = int(math.ceil(position))
+    if low == high:
+        return float(ordered[low])
+    a, b = ordered[low], ordered[high]
+    if a == -math.inf or b == -math.inf:
+        return -math.inf
+    if a == math.inf or b == math.inf:
+        return math.inf
+    return float(a + (b - a) * (position - low))
 
 
 def paired(
@@ -71,7 +108,7 @@ def paired(
     if arr.size == 0:
         raise ValueError("empty difference vector")
     blocks = [arr[i : i + block] for i in range(0, len(arr), block)]
-    sums = np.array([b.sum() for b in blocks], dtype=float)
+    sums = np.array([_sum_with_infinity(b) for b in blocks], dtype=float)
     sizes = np.array([len(b) for b in blocks], dtype=float)
     rng = np.random.default_rng(seed)
     pick = rng.integers(0, len(blocks), size=(draws, len(blocks)))
@@ -79,15 +116,15 @@ def paired(
     picked_sizes = sizes[pick]
     stats = np.empty(draws, dtype=float)
     for j in range(draws):
-        if np.any(picked_sums[j] == math.inf):
-            stats[j] = math.inf
-        elif np.any(picked_sums[j] == -math.inf):
+        if np.any(picked_sums[j] == -math.inf):
             stats[j] = -math.inf
+        elif np.any(picked_sums[j] == math.inf):
+            stats[j] = math.inf
         else:
             stats[j] = picked_sums[j].sum() / picked_sizes[j].sum()
     mean = _mean_with_infinity(arr)
-    lo = float(np.quantile(stats, 0.025))
-    hi = float(np.quantile(stats, 0.975))
+    lo = _quantile_with_infinity(stats, 0.025)
+    hi = _quantile_with_infinity(stats, 0.975)
     return {
         "mean": mean,
         "lo": lo,

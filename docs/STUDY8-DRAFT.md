@@ -20,9 +20,15 @@ tag, deposit or verdict exists.
   rounding the maximum up to a multiple of 24 gives N(`r1`) = 600.
 - The Wilson lower end first reaches 0.90 at 555 covered of 600.
 - Other committed-floor sample sizes are far below the placebo requirement.
-- The wave-1 simulation is reduced precision and explicitly not registered:
-  500 outer replicates and 1,000 bootstrap draws. Before any freeze the same
-  code must be rerun at 2,000 outer replicates and 10,000 bootstrap draws.
+- The simulation uses the issue's required local precision: 2,000 outer
+  replicates and 10,000 bootstrap draws. It resamples aligned per-row
+  differences for all five floors, preserves the within-row pairing, zeroes
+  every floor difference for a simulated set-aside run, and applies the
+  fixed-seed block bootstrap used by the analysis.
+- The N-rising rule is implemented: if power at the formula N is below 0.80,
+  the candidate increases by the lane multiple of 24 until the first simulated
+  power of at least 0.80, which is written as `n_80`. On the committed inputs
+  the power at 600 already exceeds 0.80, so `n_80` and N(`r1`) remain 600.
 
 ## Dependencies that must land before freezing
 

@@ -37,8 +37,8 @@
   "kind": "study8_power",
   "lanes_multiple": 24,
   "n_r0": 60,
+  "n_r1": 600,
   "n_r1_formula": 600,
-  "n_r1_wave1": 600,
   "other_floors_7s": {
     "rule_add": {
       "analysed_only": {
@@ -158,19 +158,84 @@
     "value": 0.1
   },
   "simulation": {
-    "bootstrap_draws": 1000,
-    "mean_lower": 2.9215,
+    "bootstrap_draws": 10000,
+    "bootstrap_seed": 20261209,
+    "evaluations": [
+      {
+        "bootstrap_draws": 10000,
+        "bootstrap_seed": 20261209,
+        "n": 600,
+        "outer_replicates": 2000,
+        "power_all_floors": 0.961,
+        "power_by_floor": {
+          "placebo_width": {
+            "mean_lower": 2.8976,
+            "power": 0.961
+          },
+          "rule_add": {
+            "mean_lower": 13.442,
+            "power": 1.0
+          },
+          "rule_ratio": {
+            "mean_lower": 21.2892,
+            "power": 1.0
+          },
+          "seq_gap_tail": {
+            "mean_lower": 573.6955,
+            "power": 1.0
+          },
+          "union_count": {
+            "mean_lower": 742.0874,
+            "power": 1.0
+          }
+        },
+        "power_placebo_only": 0.961,
+        "zero_share_mean": 0.09993
+      }
+    ],
+    "floors": [
+      "union_count",
+      "seq_gap_tail",
+      "rule_add",
+      "rule_ratio",
+      "placebo_width"
+    ],
+    "mean_lower": 2.8976,
     "n": 600,
-    "power_placebo_only": 0.96,
-    "registered_precision_required_before_freeze": {
-      "bootstrap_draws": 10000,
-      "reps": 2000
+    "n_80": 600,
+    "power": 0.961,
+    "power_at_n_80": 0.961,
+    "power_by_floor": {
+      "placebo_width": {
+        "mean_lower": 2.8976,
+        "power": 0.961
+      },
+      "rule_add": {
+        "mean_lower": 13.442,
+        "power": 1.0
+      },
+      "rule_ratio": {
+        "mean_lower": 21.2892,
+        "power": 1.0
+      },
+      "seq_gap_tail": {
+        "mean_lower": 573.6955,
+        "power": 1.0
+      },
+      "union_count": {
+        "mean_lower": 742.0874,
+        "power": 1.0
+      }
     },
-    "reps": 500,
+    "power_placebo_only": 0.961,
+    "reps": 2000,
+    "rose_above_formula_n": false,
+    "search_rule": "first power_all_floors >= 0.80, scanning upward in steps of LANES_MULTIPLE=24 at the same required precision",
     "seed": 20261209,
     "set_aside": 0.1,
-    "status": "wave1_reduced_precision_not_registered",
-    "zero_share_mean": 0.09975
+    "status": "required_precision_preoutcome_sensitivity_check",
+    "target_power": 0.8,
+    "zero_share_mean": 0.09993
   },
   "status": "pre-outcome design arithmetic; no study-8 run exists",
   "z_two_sided_5_power_80": 2.801585
