@@ -1,0 +1,15 @@
+{
+  "normalised": "48e9eb8f25edf505adbbc467c69f5c51484f3be7ff66476d625259f5da1a3a85",
+  "registered_sha256": "dc0e705708470f4c3dfd43f7893c5fdcc80edb062190f4aae7db8b9a2e2d6bf4",
+  "registrations": {
+    "study6s": {
+      "prereg_commit": "cdf8f129789a57062293d278f69d54ccdf1fa175",
+      "uv_lock_sha256": "dc0e705708470f4c3dfd43f7893c5fdcc80edb062190f4aae7db8b9a2e2d6bf4"
+    },
+    "study7s": {
+      "prereg_commit": "0f16e9112f2c1665c64f620100721260513d4180",
+      "uv_lock_sha256": "dc0e705708470f4c3dfd43f7893c5fdcc80edb062190f4aae7db8b9a2e2d6bf4"
+    }
+  },
+  "status": "offline prototype only; registered exact-lock checks are unchanged"
+}

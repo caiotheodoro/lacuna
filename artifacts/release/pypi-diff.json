@@ -7,6 +7,7 @@
  "latest_on_pypi": "1.0.0",
  "only_in_tree": [
   "lacuna/_count_validation.py",
+  "lacuna/envs/organism_l2a.py",
   "lacuna/estimators/existence.py",
   "lacuna/estimators/fit_check.py",
   "lacuna/fixtures/v1/three-witness-tables.json",
