@@ -290,6 +290,37 @@ EVIDENCE_PREFIXES = (
 )
 _SHA = re.compile(r"^[0-9a-f]{64}$")
 _ENTRY = re.compile(r"(?ms)^\*\*D{n}\. .*?(?=^\*\*D[1-9][0-9]*\. |\Z)")
+ENTRY_RE = re.compile(_ENTRY.pattern.replace("{n}", "([1-9][0-9]*)"))
+OWNER_GRANT_RE = re.compile(
+    r"(?m)^owner-apply-authorization: (?P<choice>\S+) through (?P<script>\S+) "
+    r"by (?P<owner>\S+); terms=(?P<terms>\S+)[ \t]*$"
+)
+OWNER_WITHDRAW_RE = re.compile(r"(?m)^owner-apply-withdrawal: D(?P<decision>[1-9][0-9]*)[ \t]*$")
+OWNER_UNREAD_MARKS = ("owner has not read it", "ai-written", "written by an ai")
+
+
+def owner_apply_grants(log: str) -> dict[int, tuple[str, str, str, tuple[str, ...]]]:
+    """Active exact machine grants in decision order; later exact withdrawals remove them."""
+    active = {}
+    for hit in ENTRY_RE.finditer(log):
+        number, body = int(hit.group(1)), hit.group(0)
+        lowered = body.lower()
+        if any(mark in lowered for mark in OWNER_UNREAD_MARKS):
+            continue
+        events = []
+        for m in OWNER_GRANT_RE.finditer(body):
+            terms = () if m["terms"] == "-" else tuple(m["terms"].split(","))
+            events.append(
+                (m.start(), "grant", (m["choice"], m["script"], m["owner"], terms))
+            )
+        for m in OWNER_WITHDRAW_RE.finditer(body):
+            events.append((m.start(), "withdrawal", int(m["decision"])))
+        for _, kind, value in sorted(events):
+            if kind == "grant":
+                active[number] = value
+            else:
+                active.pop(value, None)
+    return active
 
 
 class PolicyError(Exception):
@@ -700,6 +731,8 @@ def decision_problem(root: Path, number: object) -> str | None:
     lowered = body.lower()
     if "owner has not read it" in lowered:
         return f"D{number} says the owner has not read it"
+    if number in owner_apply_grants(log):
+        return None
     if "owner decided" not in lowered and "owner decides" not in lowered:
         return f"D{number} does not say the owner decided"
     return None

@@ -665,6 +665,7 @@ def test_the_tree_size_owner_package_is_neutral_and_exact(tmp_path, monkeypatch)
     assert ts.self_test() == [
         "limit edit is exact",
         "an owner-unread entry is refused",
+        "an exact grant applies and a withdrawal revokes it",
         "expiry and external metadata costs are positive and ordered",
     ]
     rollback = ts.rollback_command(ts.ROOT, "floor-report")
@@ -674,8 +675,11 @@ def test_the_tree_size_owner_package_is_neutral_and_exact(tmp_path, monkeypatch)
     assert "artifacts/evidence-tombstones/" in rollback
     (tmp_path / "docs").mkdir()
     (tmp_path / "docs/DECISIONS.md").write_text(
-        "**D999. x.** The owner decided external:floor-report through "
-        "scripts/tree_size_owner_execution.py; owner rehearsal; urn:x:{sha256}; later.\n"
+        "**D999. x.**\n"
+        + ts.owner_grant_text(
+            "external:floor-report", "owner", ("urn:x:{sha256}", "later")
+        )
+        + "\n"
     )
     for external, expiry in ((False, None), (True, None), (True, "later")):
         obj, data, _, _ = ts.one_metadata(
@@ -1117,38 +1121,37 @@ def test_tree_cap_guard_prices_undeclared_pending(tmp_path, monkeypatch):
     assert ts.main(["--integration-check"]) == 4
 
 
-def test_owner_authorization_reads_only_owner_decided_entries(tmp_path):
+def test_owner_authorization_reads_only_active_exact_machine_grants(tmp_path):
     import tree_size_owner_execution as ts
 
     log = tmp_path / "docs/DECISIONS.md"
     log.parent.mkdir()
+    grant = ts.owner_grant_text("65000000", "owner")
     log.write_text(
-        "**D5. x.** The owner decided 65000000 through "
-        "scripts/tree_size_owner_execution.py; the owner has not read it.\n\n"
+        "**D5. x.** the owner has not read it.\n" + grant + "\n\n"
         "**D7. y.** The owner decided 65000000.\n\n"
-        "**D9. z.** The owner decided 65000000 through "
-        "scripts/tree_size_owner_execution.py.\n"
+        "**D9. z.**\n" + grant + "\n"
     )
     assert ts.owner_authorization(tmp_path, "65000000") == 9
     assert ts.owner_authorization(tmp_path, "68000000") is None
-    log.write_text("**D5. x.** the owner has not read it; 65000000.\n")
+    with log.open("a") as f:
+        f.write("\n**D10. x.**\nowner-apply-withdrawal: D9\n")
     assert ts.owner_authorization(tmp_path, "65000000") is None
     terms = ["a" * 64, "b" * 64]
-    batch = {
-        "preimage_plan_sha256": terms[0],
-        "postimage_plan_sha256": terms[1],
-    }
+    batch = {"preimage_plan_sha256": terms[0], "postimage_plan_sha256": terms[1]}
     log.write_text(
-        f"**D6. x.** The owner decided {ts.COMPRESSION_PROCESS_CHOICE} through {ts.SELF}; "
-        f"{terms[0]} {terms[1]}.\n"
+        "**D6. x.**\n"
+        + ts.owner_grant_text(ts.COMPRESSION_PROCESS_CHOICE, "owner", terms)
+        + "\n"
     )
     pre = ts.compression_preconditions(tmp_path, batch)
-    assert pre["owner_entry"]["status"] == "present"
+    assert pre["owner_entry"]["status"] == "present_active_exact_machine_grant"
     assert pre["apply_gate"]["apply_permitted_now"] is False
     assert pre["apply_gate"]["owner_entry_necessary_not_sufficient"] is True
     log.write_text(
-        f"**D6. x.** The owner decided {ts.COMPRESSION_PROCESS_CHOICE} through {ts.SELF}; "
-        f"{terms[0]}.\n"
+        "**D6. x.**\n"
+        + ts.owner_grant_text(ts.COMPRESSION_PROCESS_CHOICE, "owner", terms[:1])
+        + "\n"
     )
     assert ts.compression_preconditions(tmp_path, batch)["owner_entry"]["status"] == "absent"
 
@@ -1179,7 +1182,7 @@ def test_cap_movement_audit_detects_ownerless_and_authorized_moves(tmp_path):
     assert move["kind"] == "cap_move"
     assert (move["from_bytes"], move["to_bytes"]) == (64_000_000, 65_000_000)
     (tmp_path / "docs/DECISIONS.md").write_text(
-        "**D9. x.** The owner decided 65000000 through scripts/tree_size_owner_execution.py.\n"
+        "**D9. x.**\n" + ts.owner_grant_text("65000000", "owner") + "\n"
     )
     authorized = ts.audit_movement(tmp_path, base)
     assert authorized["verdict"] == "owner_authorized"

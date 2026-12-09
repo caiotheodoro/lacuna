@@ -483,10 +483,13 @@ def compression_preconditions(root: Path, batch: dict) -> dict:
             "identical, so existing pins are representation-ambiguous until audited",
         },
         "owner_entry": {
-            "status": "absent" if auth is None else "present",
+            "status": "absent" if auth is None else "present_active_exact_machine_grant",
             "authorizing_decision": auth,
             "required_choice": COMPRESSION_PROCESS_CHOICE,
             "required_terms": terms,
+            "required_machine_grant": owner_grant_text(COMPRESSION_PROCESS_CHOICE, terms=terms),
+            "prose_mentions_count": False,
+            "withdrawal_form": "owner-apply-withdrawal: D<N>",
         },
         "apply_register_validate": {
             "status": "blocked_no_apply_machinery",
@@ -1691,19 +1694,24 @@ def owner_packet_findings(packet):
     return sorted(bad)
 
 
+def owner_grant_text(choice, owner="OWNER", terms=()):
+    """The only machine grant an apply accepts; prose mentions never count."""
+    return (
+        f"owner-apply-authorization: {choice} through {SELF} by {owner}; "
+        f"terms={','.join(terms) or '-'}"
+    )
+
+
+def owner_apply_grants(root):
+    """Active exact machine grants in the decision log; withdrawals are already applied."""
+    return egp.owner_apply_grants((root / LOG).read_text())
+
+
 def owner_authorization(root, choice, terms=()):
-    """The decision number of an owner-decided entry naming the exact choice, or None."""
-    for hit in re.finditer(
-        r"(?ms)^\*\*D([1-9][0-9]*)\. .*?(?=^\*\*D[1-9][0-9]*\. |\Z)", (root / LOG).read_text()
-    ):
-        body = hit.group(0)
-        if "owner has not read it" in body:
-            continue
-        low = body.lower()
-        if "owner decided" not in low and "owner decides" not in low:
-            continue
-        if all(x in body for x in [choice, SELF, *terms]):
-            return int(hit.group(1))
+    """The decision number of an active exact machine grant for this choice, or None."""
+    for number, grant in owner_apply_grants(root).items():
+        if grant[0] == choice and grant[1] == SELF and grant[3] == tuple(terms):
+            return number
     return None
 
 
@@ -1797,13 +1805,12 @@ def entry(root, n):
 def authorize(root, decision, owner, choice, yes, terms=()):
     if decision is None or not owner or not yes:
         raise Refused("apply needs --decision N, --owner NAME and --yes")
-    body = entry(root, decision)
-    if "owner has not read it" in body:
-        raise Refused("the entry says the owner has not read it")
-    if "owner decided" not in body.lower() and "owner decides" not in body.lower():
-        raise Refused("the entry does not say the owner decided")
-    if any(x not in body for x in [choice, SELF, owner, *terms]):
-        raise Refused("the entry does not name the choice, script, owner and exact terms")
+    grant = owner_apply_grants(root).get(decision)
+    if grant != (choice, SELF, owner, tuple(terms)):
+        raise Refused(
+            "the decision is not an active exact owner-apply grant for the choice, "
+            "script, owner and ordered terms"
+        )
 
 
 def candidate(root, cid):
@@ -1915,9 +1922,13 @@ def rehearse(root=ROOT):
         expiry = "the rehearsal expiry decision says"
         with (c / LOG).open("a") as f:
             f.write(
-                "\n**D999. Rehearsal only.** The owner decided remove:floor-report, "
-                f"external:floor-report and 65000000 through {SELF}; owner rehearsal; "
-                f"{locator}; {expiry}.\n"
+                "\n**D997. Rehearsal only.**\n"
+                + owner_grant_text("remove:floor-report", "rehearsal")
+                + "\n\n**D998. Rehearsal only.**\n"
+                + owner_grant_text("external:floor-report", "rehearsal", (locator, expiry))
+                + "\n\n**D999. Rehearsal only.**\n"
+                + owner_grant_text("65000000", "rehearsal")
+                + "\n"
             )
 
         def run(*args):
@@ -1944,9 +1955,9 @@ def rehearse(root=ROOT):
             before = (c / payload).read_bytes()
             for post in (False, True):
                 if kind == "remove":
-                    apply_remove(c, "floor-report", 999, "rehearsal", True)
+                    apply_remove(c, "floor-report", 997, "rehearsal", True)
                 else:
-                    apply_external(c, "floor-report", 999, "rehearsal", True, locator, expiry)
+                    apply_external(c, "floor-report", 998, "rehearsal", True, locator, expiry)
                 stone = c / egp.tombstone_name(payload)
                 assert not (c / payload).exists() and stone.exists()
                 stone_rel = str(stone.relative_to(c))
@@ -1994,13 +2005,24 @@ def self_test():
     with tempfile.TemporaryDirectory() as td:
         root = Path(td)
         (root / LOG).parent.mkdir()
-        (root / LOG).write_text("**D1. x.** the owner has not read it.\n")
+        grant = owner_grant_text("x", "owner")
+        (root / LOG).write_text("**D1. x.** the owner has not read it.\n" + grant + "\n")
         try:
             authorize(root, 1, "owner", "x", True)
         except Refused:
             pass
         else:
             raise AssertionError("an owner-unread entry authorized apply")
+        (root / LOG).write_text("**D1. x.**\n" + grant + "\n")
+        authorize(root, 1, "owner", "x", True)
+        with (root / LOG).open("a") as f:
+            f.write("\n**D2. x.**\nowner-apply-withdrawal: D1\n")
+        try:
+            authorize(root, 1, "owner", "x", True)
+        except Refused:
+            pass
+        else:
+            raise AssertionError("a withdrawn grant authorized apply")
     payload = b"x"
     noexp = external_obj("a", payload, "urn:x", 999, None)
     exp = external_obj("a", payload, "urn:x", 999, "later")
@@ -2011,6 +2033,7 @@ def self_test():
     return [
         "limit edit is exact",
         "an owner-unread entry is refused",
+        "an exact grant applies and a withdrawal revokes it",
         "expiry and external metadata costs are positive and ordered",
     ]
 

@@ -474,7 +474,7 @@ def test_the_made_up_timing_of_this_tree_is_a_record_that_does_not_contradict_it
 
 @pytest.mark.parametrize("path", RECORDS, ids=lambda p: p.name)
 def test_a_prediction_on_file_agrees_with_itself_and_with_its_commit(path, tmp_path):
-    body = json.loads(path.read_text())
+    body = egp.read_json_representation(path)
     known = subprocess.run(
         ["git", "-C", str(ROOT), "cat-file", "-e", f"{body['commit']}^{{commit}}"],
         capture_output=True,

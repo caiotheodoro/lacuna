@@ -26,6 +26,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import evidence_growth_policy as egp  # noqa: E402
 import release_bundle as rb  # noqa: E402
 import release_holder as rh  # noqa: E402
 import release_manifest as rm  # noqa: E402
@@ -556,8 +557,8 @@ def test_in_this_checkout_the_records_and_the_commit_agree():
 
 
 def test_the_chain_on_record_is_what_the_history_gives():
-    rec = json.loads(CHAIN.read_text())
-    assert rec["schema"] == mv.SCHEMA and CHAIN.read_bytes() == rm.manifest_bytes(rec)
+    rec = egp.read_json_representation(CHAIN)
+    assert rec["schema"] == mv.SCHEMA and egp.read_json_payload(CHAIN)[0] == rm.manifest_bytes(rec)
     assert rec["through"].startswith(CHAIN.stem.rsplit("_", 1)[1])
     assert rec["holders"] and rec["holders"][-1]["holder"] == rec["through"]
     assert rec["holders_with_problems"] == sum(1 for r in rec["holders"] if r["problems"])
@@ -572,8 +573,10 @@ def test_the_later_chain_keeps_the_earlier_one_and_is_what_the_history_gives():
     """D211: the record that ends at `7e63ea4` does not hold the holder made after it. The
     later record is the earlier one, row for row, and then the holders since; it is held
     to the history like the earlier, and to naming no holder with a problem."""
-    early, late = json.loads(CHAIN.read_text()), json.loads(CHAIN_LATER.read_text())
-    assert late["schema"] == mv.SCHEMA and CHAIN_LATER.read_bytes() == rm.manifest_bytes(late)
+    early = egp.read_json_representation(CHAIN)
+    late = egp.read_json_representation(CHAIN_LATER)
+    payload = egp.read_json_payload(CHAIN_LATER)[0]
+    assert late["schema"] == mv.SCHEMA and payload == rm.manifest_bytes(late)
     assert late["through"].startswith(CHAIN_LATER.stem.rsplit("_", 1)[1])
     n = len(early["holders"])
     assert late["holders"][:n] == early["holders"] and len(late["holders"]) > n

@@ -890,8 +890,8 @@ def check(path: Path, repo: Path = ROOT) -> list[str]:
     """What is wrong with a record of `predict` on file. Runs no test: the outcomes are
     of one run on one machine. The part the commit alone gives is made again."""
     try:
-        body = json.loads(path.read_text())
-    except (OSError, json.JSONDecodeError) as e:
+        body = egp.read_json_representation(path)
+    except (OSError, json.JSONDecodeError, egp.PolicyError) as e:
         return [f"{path.name}: not read: {e}"]
     if body.get("schema") != SCHEMA or body.get("question") != "predict":
         return [f"{path.name}: not a record of `predict` of {SCHEMA}"]
@@ -1052,7 +1052,9 @@ def main(argv: list[str] | None = None) -> int:
             depth = None if args.depth == "all" else int(args.depth)
             r = predict(ROOT, args.ref, depth=depth, only=tuple(args.only))
             if args.out:
-                args.out.write_text(json.dumps(r, indent=2) + "\n")
+                raw = (json.dumps(r, indent=2) + "\n").encode()
+                packed = egp.dumps_compressed_exact(raw, egp.JSON_BYTES_SCHEMA, str(args.out))
+                args.out.write_bytes(packed.encode())
             print(json.dumps(r, indent=2) if args.json else "\n".join(predict_lines(r)))
             return exit_code(r)
         if args.question == "closure":
