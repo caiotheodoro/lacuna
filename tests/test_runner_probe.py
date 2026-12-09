@@ -75,7 +75,7 @@ def test_cpu_on_macos_reports_no_model_when_sysctl_fails(monkeypatch):
 
 
 def test_main_emits_the_reported_json_shape(capsys):
-    assert rp.main() == 0
+    assert rp.main([]) == 0
     out = json.loads(capsys.readouterr().out)
     assert set(out) == {"cpu", "env", "numpy_runtime", "toolchain"}
     assert set(out["cpu"]) >= {"machine", "system", "cpus"}
