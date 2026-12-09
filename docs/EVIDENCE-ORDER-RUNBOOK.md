@@ -142,7 +142,7 @@ its own record exists and is read by the existing rules.
   `make integration-counts-place BASE=<the base> REPORT=<the report>` writes the
   generated block into the report atomically and checks the file, then
   `make integration-counts-check BASE=<the base> REPORT=<the report>` is run before
-  handoff (D263, D307, D359). The block carries the recorded failed hosted validate runs in
+  handoff (D263, D307, D361). The block carries the recorded failed hosted validate runs in
   the counted range, each scoped to its own run and commit; a count made before O is one
   short at O.
 
