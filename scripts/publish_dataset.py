@@ -36,6 +36,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from build_dataset import git_commit  # noqa: E402
+from endpoint_boundary import (  # noqa: E402
+    STRICT_COMMIT_KEYS,
+    STRICT_REPORT_KEYS,
+    STRICT_RESULT_KEYS,
+    STRICT_SHARD_KEYS,
+    loads_without_duplicate_keys,
+)
 from validate_dataset import DATASET, check_privacy, report, validate  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -170,10 +177,13 @@ def version_problems(reports: list[dict | None]) -> list[str]:
 
 
 def strict_commit_problems(reports: list[dict | None]) -> list[str]:
-    """Why reports do not meet the version-3 strict commit contract (D331). The contract
-    is deliberately not retroactive: versions 1 and 2 may remain unbound or dirty when
-    strict evidence was not requested, but a strict folder contains only version-3
-    reports, each bound to one commit and clean at both session ends."""
+    """Why reports do not meet the version-3 strict endpoint contract (D331, D359).
+    The contract is deliberately not retroactive: versions 1 and 2 may remain unbound or
+    dirty when strict evidence was not requested, but a strict folder contains only
+    version-3 reports, each bound to one commit and clean at both session ends. Every
+    object of the strict report has an exact key set: there is nowhere for a monitor claim,
+    continuous-integrity claim or edit-and-revert exclusion to hide inside evidence this
+    checker accepts."""
 
     problems = []
     count = len(reports)
@@ -186,12 +196,44 @@ def strict_commit_problems(reports: list[dict | None]) -> list[str]:
                 f"share {i}/{count}: strict commit evidence needs report version 3, got {version!r}"
             )
             continue
+        if set(rep) != STRICT_REPORT_KEYS:
+            missing = sorted(STRICT_REPORT_KEYS - set(rep))
+            extra = sorted(set(rep) - STRICT_REPORT_KEYS)
+            problems.append(
+                f"share {i}/{count}: strict endpoint report keys differ "
+                f"(missing {missing}, extra {extra})"
+            )
+        shard = rep.get("shard")
+        if isinstance(shard, dict) and set(shard) != STRICT_SHARD_KEYS:
+            missing = sorted(STRICT_SHARD_KEYS - set(shard))
+            extra = sorted(set(shard) - STRICT_SHARD_KEYS)
+            problems.append(
+                f"share {i}/{count}: strict endpoint shard keys differ "
+                f"(missing {missing}, extra {extra})"
+            )
+        results = rep.get("results")
+        if isinstance(results, dict):
+            bad_rows = sum(
+                not isinstance(row, dict) or set(row) != STRICT_RESULT_KEYS
+                for row in results.values()
+            )
+            if bad_rows:
+                problems.append(
+                    f"share {i}/{count}: {bad_rows} strict endpoint result rows have bad keys"
+                )
         if "commit" not in rep:
             problems.append(f"share {i}/{count}: strict commit evidence has no commit binding")
             continue
         commit = rep.get("commit")
         if not isinstance(commit, dict):
             continue  # shard_problems already names the malformed binding.
+        if set(commit) != STRICT_COMMIT_KEYS:
+            missing = sorted(STRICT_COMMIT_KEYS - set(commit))
+            extra = sorted(set(commit) - STRICT_COMMIT_KEYS)
+            problems.append(
+                f"share {i}/{count}: strict endpoint commit keys differ "
+                f"(missing {missing}, extra {extra})"
+            )
         head = commit.get("head")
         if not isinstance(head, str) or not _COMMIT.fullmatch(head):
             problems.append(
@@ -338,7 +380,7 @@ def _wait(procs: list[subprocess.Popen], deadline: float) -> bool:
 
 def _read(path: Path) -> dict | None:
     try:
-        return json.loads(path.read_text())
+        return loads_without_duplicate_keys(path.read_text())
     except (OSError, ValueError):
         return None
 

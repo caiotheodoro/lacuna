@@ -23,6 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import evidence_growth_policy as egp  # noqa: E402
+from endpoint_boundary import loads_without_duplicate_keys  # noqa: E402
 
 FOLDER = ROOT / "tests" / "fixtures" / "ci"
 RECORDS = FOLDER / "runs"
@@ -148,7 +149,7 @@ def artifact_report_match(artifact_name: str, member: str, index: int) -> bool:
 
 def reduce_report(raw: bytes) -> dict:
     """A share's report (scripts/pytest_shard.py) as counts, sums and names."""
-    body = json.loads(raw)
+    body = loads_without_duplicate_keys(raw)
     results = body.get("results") or {}
     by_outcome: dict[str, list[str]] = {}
     for nodeid, row in results.items():

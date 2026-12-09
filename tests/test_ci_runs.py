@@ -320,6 +320,9 @@ def test_a_report_is_reduced_to_counts_sums_and_names():
     assert (got["passed"], got["skipped"], got["failed"]) == (0, ["b::w"], ["b::z"])
     assert (got["wall_s_in_tests"], got["cpu_s_in_tests"]) == (1.5, 0.5)
     assert got["report_bytes"] == len(raw) and "mutation_gate" not in got
+    duplicated = raw.replace(b'"finished": true', b'"finished": true, "finished": true', 1)
+    with pytest.raises(ValueError, match="duplicate JSON object key 'finished'"):
+        cr.reduce_report(duplicated)
 
 
 def test_the_token_goes_to_the_api_and_not_where_it_redirects(monkeypatch):

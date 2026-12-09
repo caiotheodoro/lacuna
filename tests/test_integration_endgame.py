@@ -451,7 +451,13 @@ def test_endpoint_custody_manifest_is_portable_and_refuses_tampering(tmp_path):
     meta = Path(str(log) + ".meta")
     body = json.loads(meta.read_bytes())
     assert body["schema"] == ie.CUSTODY_SCHEMA and body["exit"] == 2
+    assert body["schema"] == "lacuna-endpoint-custody-index/2"
     assert body["boundary"] == ie.CUSTODY_BOUNDARY
+    assert body["evidence"] == ie.CUSTODY_EVIDENCE
+    assert body["evidence"]["evidence_ceiling"] == "endpoint_only"
+    assert body["evidence"]["transient_edit_revert"] == "not excluded"
+    assert body["evidence"]["external_monitor"] == "none claimed"
+    assert body["evidence"]["establishes_continuous_integrity"] is False
     assert len(list(logs.iterdir())) == 3
     assert len(manifest.read_text().splitlines()) == 2
     rows, problems = ie.custody_check(out)
@@ -466,8 +472,19 @@ def test_endpoint_custody_manifest_is_portable_and_refuses_tampering(tmp_path):
     moved_log.write_bytes(original + b"x")
     assert any("do not match" in x for x in ie.custody_check(moved)[1])
 
+    duplicated = tmp_path / "duplicated-keys"
+    shutil.copytree(out, duplicated)
+    duplicated_meta = duplicated / "logs" / meta.name
+    key = b'"schema":"lacuna-endpoint-custody-index/2",'
+    duplicated_meta.write_bytes(duplicated_meta.read_bytes().replace(key, key + key[:-1] + b",", 1))
+    assert any("duplicate JSON object key 'schema'" in x for x in ie.custody_check(duplicated)[1])
+
     altered = dict(body, boundary="continuous monitoring")
     assert not ie.custody_meta_sound(altered)
+    upgraded = dict(body, evidence=dict(body["evidence"], transient_edit_revert="excluded"))
+    assert not ie.custody_meta_sound(upgraded)
+    monitored = dict(body, evidence=dict(body["evidence"], external_monitor="independent"))
+    assert not ie.custody_meta_sound(monitored)
     secret = b"sk-" + b"x" * 24 + b"\n"
     log.write_bytes(secret)
     old = hashlib.sha256(original).hexdigest()

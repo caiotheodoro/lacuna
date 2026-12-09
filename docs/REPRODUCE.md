@@ -235,8 +235,11 @@ collects the folder again and fails unless the reports the shares uploaded are e
 share of that collection, each test run once by its own share, none failed, the test
 that runs the mutation tests passed and was not skipped, every report is bound to the
 same commit as the checkout, clean when each share starts and finishes, and the checking
-checkout itself is clean. That is endpoint evidence only: edit-and-revert inside a
-share is invisible. Run recording and record checks cross-check artifact composition
+checkout itself is clean. Every fixed-schema object of a strict report has an exact key
+set and duplicate JSON object keys are ambiguous: an added monitor, continuous-integrity
+or edit-and-revert-exclusion field is a refusal, not ignored. That is endpoint evidence
+only: edit-and-revert inside a share is invisible. Run recording and record checks
+cross-check artifact composition
 and timing (D340/D344): `test-share-I`, inner `share-I.json` and report shard agree;
 artifact ids are distinct; digests and sizes are host-shaped; creation is within the
 job and pytest's seconds fit.
