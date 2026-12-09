@@ -10,7 +10,7 @@ Adoption is the owner's alone: personally choose exactly one token, write or dic
 
 Coverage: D247 counts/still-open list exact; extra packet decisions D207,D216,D229,D230,D236. Entries after D248 with owner lines are outside this ballot: D251,D252,D256,D257,D258,D259,D266,D267,D268,D270,D271,D278,D279,D286. `make owner-decision-status` names later citations.
 
-Post-ledger process entries are outside the ballot; `--review-census` classifies them. D352-D358: all explicitly owner-unread. Unread marks are entry text, not owner confirmation.
+Post-ledger process entries are outside the ballot; `--review-census` classifies them. D352-D369: all explicitly owner-unread. Unread marks are entry text, not owner confirmation.
 
 ## Ballot
 

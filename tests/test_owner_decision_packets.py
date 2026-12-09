@@ -230,7 +230,7 @@ def test_the_page_is_a_compact_ballot_naming_every_packet_in_dependency_order(on
     assert sorted(order) == sorted(p["id"] for p in on_file["packets"])
     assert len(page.encode()) <= odp.COMPACT_PAGE_BYTE_CAP
     assert odp.ATTESTATION_VERSION in page
-    assert "D352-D358: all explicitly owner-unread" in page
+    assert "D352-D369: all explicitly owner-unread" in page
     rows = [line for line in page.splitlines() if re.match(r"^[0-9]+\. D[0-9]", line)]
     assert len(rows) == len(on_file["packets"])
     by_id = {p["id"]: p for p in on_file["packets"]}
@@ -431,6 +431,11 @@ def test_review_census_covers_d352_to_d358_and_byte_costs_without_adoption(recor
     assert [r["decision"] for r in wave27] == [f"D{n}" for n in range(352, 359)]
     assert post["d352_through_d358_all_explicitly_owner_unread"] is True
     assert all(r["surface"] == "process_or_integration_entry" for r in wave27)
+    wave28 = post["wave28_process_entries_d359_through_d369"]
+    assert [r["decision"] for r in wave28] == [f"D{n}" for n in range(359, 370)]
+    assert post["d359_through_d369_all_explicitly_owner_unread"] is True
+    assert all(r["surface"] == "process_or_integration_entry" for r in wave28)
+    assert not any(r["packeted_choice"] or r["has_a_line_for_the_owner"] for r in wave28)
     costs = census["byte_cost_accounting"]
     assert costs["headroom_bytes"] == costs["limit_bytes"] - costs["tracked_tree_bytes"]
     assert costs["compression_precondition_order"] == list(odp.tse.COMPRESSION_PRECONDITION_ORDER)

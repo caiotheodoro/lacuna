@@ -42,6 +42,7 @@ LEDGER = 247  # the entry whose last line but one lists the open choices
 LEAVE = "leave"
 COMPACT_PAGE_BYTE_CAP = 10_000
 W27_PROCESS_DECISIONS = tuple(range(352, 359))
+W28_PROCESS_DECISIONS = tuple(range(359, 370))
 # The byte-cap script owns the registered process-repair path list. Using it here keeps
 # removal accounting in one place instead of making this review surface a second copy.
 PROCESS_REPRESENTATION_PATHS = tse.PROCESS_REPAIR_PATHS
@@ -535,6 +536,7 @@ def owner_review_census(record: dict, root: Path = ROOT) -> dict:
     log = entries((root / LOG).read_text())
     rows = post_ledger_review_rows(log, record["packets"])
     wave27 = [r for r in rows if int(r["decision"][1:]) in W27_PROCESS_DECISIONS]
+    wave28 = [r for r in rows if int(r["decision"][1:]) in W28_PROCESS_DECISIONS]
     matrix_rows = [row for p in record["packets"] for row in consequence_matrix(p)["rows"]]
     non_leave = [r for r in matrix_rows if r["option"] != LEAVE]
     distinct_files = sorted(
@@ -585,6 +587,10 @@ def owner_review_census(record: dict, root: Path = ROOT) -> dict:
             "d352_through_d358_all_explicitly_owner_unread": len(wave27)
             == len(W27_PROCESS_DECISIONS)
             and all(r["owner_review"]["status"] == "explicitly_owner_unread" for r in wave27),
+            "wave28_process_entries_d359_through_d369": wave28,
+            "d359_through_d369_all_explicitly_owner_unread": len(wave28)
+            == len(W28_PROCESS_DECISIONS)
+            and all(r["owner_review"]["status"] == "explicitly_owner_unread" for r in wave28),
             "process_entries_are_not_owner_choices_by_this_scan": True,
         },
         "byte_cost_accounting": byte_cost_accounting(root),
@@ -2544,10 +2550,11 @@ def page(record: dict, root: Path = ROOT) -> str:
     review = record["governance"]["owner_review"]
     log = entries((root / LOG).read_text())
     post_rows = post_ledger_review_rows(log, record["packets"])
-    wave27 = [r for r in post_rows if int(r["decision"][1:]) in W27_PROCESS_DECISIONS]
+    process = W27_PROCESS_DECISIONS + W28_PROCESS_DECISIONS
+    wave27 = [r for r in post_rows if int(r["decision"][1:]) in process]
     wave27_state = (
         "all explicitly owner-unread"
-        if len(wave27) == len(W27_PROCESS_DECISIONS)
+        if len(wave27) == len(process)
         and all(r["owner_review"]["status"] == "explicitly_owner_unread" for r in wave27)
         else "mixed or absent: see the census"
     )
@@ -2591,7 +2598,8 @@ def page(record: dict, root: Path = ROOT) -> str:
         _coverage_line(led),
         "",
         "Post-ledger process entries are outside the ballot; `--review-census` classifies "
-        f"them. D352-D358: {wave27_state}. Unread marks are entry text, not owner confirmation.",
+        f"them. D{process[0]}-D{process[-1]}: {wave27_state}. Unread marks are entry text, "
+        "not owner confirmation.",
         "",
         "## Ballot",
         "",
