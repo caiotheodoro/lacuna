@@ -75,6 +75,11 @@ uv run python scripts/quiet_second_environment_plan.py --emit "$QSE_OUT"
 python3 "$QSE_OUT/heavy_runner.py"
 ```
 
+Before emitting, `uv run python scripts/quiet_second_environment_plan.py --preconditions`
+(optionally `--alt-python`, `--alt-docker-host`, `--serial-custody DIR`) prints, and starts
+nothing, the exact codes that stand before each stage on this tree and host (D370). It
+shows no claim; a quiet reading there is not a quiet start.
+
 Emission writes `emitted-plan.json` and `heavy_runner.py` and runs nothing. The runner
 executes the curated stages in artifact order, one at a time: position, primary
 repro-fresh with the dataset step, rig, dataset profile, the alternate-Python and

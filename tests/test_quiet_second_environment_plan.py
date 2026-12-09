@@ -374,3 +374,95 @@ def test_full_runner_checks_the_order_before_starting_heavy_evidence(tmp_path, m
     assert refused["purpose"] == "heavy-evidence-stages"
     assert refused["required_stage"] == "runs" and refused["actual_stage"] == "content"
     assert not any(x["event"] == "stage_started" for x in journal)
+
+
+def _facts(**over):
+    host = {
+        "load": {"quiet": True},
+        "interpreter": {"uv_python": "3.11"},
+        "tools": {"tectonic": "t", "pdftotext": "p", "docker": "d"},
+        "alternates": {"python": "Python 3.12", "docker_host": "d2"},
+    }
+    facts = {
+        "order": {"stage": "runs", "dirty": 0, "is_holder": True},
+        "run_problems": {k: [] for k in qsp.KINDS},
+        "ended_attempts": {},
+        "serial_custody": {"status": "covered_endpoint_only", "reasons": []},
+        "host": host,
+    }
+    return facts | over
+
+
+def test_preconditions_name_exactly_what_is_missing_and_never_show_a_claim():
+    plan = qsp.load()
+    ready = qsp.classify(plan, _facts(ended_attempts={k: True for k in qsp.KINDS}))
+    codes = {s["id"]: s["codes"] for s in ready["stages"]}
+    # The reading is not a heavy stage: it waits for the exports and blocks no start.
+    assert codes.pop("read") == ["awaits-exports-of-earlier-stages"] and not any(codes.values())
+    assert ready["heavy_startable"] is True and ready["upstream"] == []
+    assert ready["ran_evidence"] is False and ready["evidence_claimed"] is False
+    assert ready["claims"]["quiet-start"] == {"shown": False, "missing": []}
+    assert all(c["shown"] is False for c in ready["claims"].values())
+
+    host = _facts()["host"] | {
+        "load": {"quiet": None},
+        "interpreter": {"uv_python": None},
+        "tools": {"tectonic": None, "pdftotext": "p", "docker": None},
+        "alternates": {"python": None, "docker_host": None},
+    }
+    bare = qsp.classify(
+        plan,
+        _facts(
+            order={"stage": "content", "dirty": 0, "is_holder": False},
+            run_problems={"repro-fresh": ["HEAD is not a holder"]},
+            serial_custody=None,
+            host=host,
+        ),
+    )
+    codes = {s["id"]: s["codes"] for s in bare["stages"]}
+    assert codes["position"] == []
+    assert codes["repro-primary"] == [
+        "not-at-first-holder",
+        "release-run-refused:repro-fresh",
+        "tool-unavailable:tectonic",
+        "quiet-gate-would-refuse-at-this-reading",
+    ]
+    assert "tool-unavailable:docker" in codes["rig-primary"]
+    assert "alternate-python-unavailable" in codes["dataset-alt-python"]
+    assert "alternate-docker-environment-unavailable" in codes["rig-alt-docker"]
+    assert bare["heavy_startable"] is False
+    assert bare["upstream"] == ["serial-gate-custody-not-supplied", "interpreter-unpinned"]
+    quiet = bare["claims"]["quiet-start"]["missing"]
+    assert "no-ended-passed-attempt:repro-fresh" in quiet
+    assert "no-ended-passed-attempt:rig-smoke" not in quiet
+    assert "no-ended-passed-attempt:rig-smoke" in bare["claims"]["repeated"]["missing"]
+
+    moved = _facts(
+        order={"stage": "final", "dirty": 2, "is_holder": True},
+        serial_custody={"status": "reowed", "reasons": ["head_moved"]},
+    )
+    late = qsp.classify(plan, moved)
+    assert late["upstream"] == ["serial-gate-reowed:head_moved"]
+    assert late["stages"][1]["codes"] == ["dirty-worktree", "order-stage-final-not-runs"]
+
+
+def test_the_preconditions_cli_is_read_only_and_starts_nothing():
+    def state():
+        return subprocess.run(
+            ["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True
+        ).stdout
+
+    before = state()
+    run = subprocess.run(
+        [sys.executable, "scripts/quiet_second_environment_plan.py", "--preconditions"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    got = json.loads(run.stdout)
+    assert run.returncode in (0, 1) and state() == before
+    assert (run.returncode == 0) == (got["heavy_startable"] and not got["upstream"])
+    assert got["schema"] == qsp.PRECONDITIONS_SCHEMA
+    assert got["ran_evidence"] is False and got["evidence_claimed"] is False
+    assert not any(c["shown"] for c in got["claims"].values())
+    assert got["stages"][0] == {"id": "position", "heavy": False, "startable": True, "codes": []}
