@@ -1,0 +1,37 @@
+name: verify
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+          enable-cache: true
+
+      - name: Install
+        run: make install
+
+      # Network-dependent archival verification. This workflow is scheduled and
+      # manual only; it is not a pull-request gate.
+      - name: Verify study 5
+        run: make study5-verify
+
+      - name: Verify study 6S
+        run: make study6s-verify
+
+      - name: Verify study 7S
+        run: make study7s-verify

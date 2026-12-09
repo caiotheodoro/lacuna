@@ -29,18 +29,32 @@ permissions:
 jobs:
   repro-headline:
     name: ${{ matrix.name }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
+          # CONTAINER SCAFFOLD BLOCKED: repro/Dockerfile intentionally carries
+          # unresolved digest placeholders until the pre-outcome gate-rule entry
+          # fixes real pinned digests. Do not activate a container leg before then.
+          # Future first row, with no comment on the enforce line:
+          # - kernel: container
+          #   enforce: false
+          #   os: ubuntu-latest
+          #   name: repro-headline, pinned container (candidate)
           - kernel: Haswell
             enforce: false
+            os: ubuntu-latest
             name: repro-headline, pinned kernel Haswell (informational, not a gate)
           - kernel: runner
             enforce: false
+            os: ubuntu-latest
             name: repro-headline, runner's kernel (informational, not a gate)
+          - kernel: macos
+            enforce: false
+            os: macos-latest
+            name: repro-headline, macOS native (informational, not a gate)
     steps:
       - uses: actions/checkout@v4
 
@@ -54,13 +68,18 @@ jobs:
 
       # No key, no network. The script's own status: 0 exact or inside the envelope,
       # 1 a mismatch. The status and the report go to the summary whatever they are.
+      - name: Probe the runner
+        shell: bash
+        run: uv run python scripts/runner_probe.py > probe.json
+
       - name: Reproduce the headline
         shell: bash
         env:
           KERNEL: ${{ matrix.kernel }}
           ENFORCE: ${{ matrix.enforce }}
         run: |
-          if [ "$KERNEL" != "runner" ]; then export OPENBLAS_CORETYPE="$KERNEL"; fi
+          if [ "$KERNEL" != "runner" ] && [ "$KERNEL" != "macos" ]; then export OPENBLAS_CORETYPE="$KERNEL"; fi
+          if [ "$KERNEL" = "macos" ]; then unset OPENBLAS_CORETYPE; fi
           set +e
           uv run python scripts/repro_headline.py --report repro-report.json 2>&1 | tee repro.log
           status=${PIPESTATUS[0]}
@@ -80,3 +99,14 @@ jobs:
             exit 0
           fi
           exit "$status"
+
+      - name: Upload probe and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: repro-${{ matrix.kernel }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            probe.json
+            repro-report.json
+            repro.log
+          if-no-files-found: ignore

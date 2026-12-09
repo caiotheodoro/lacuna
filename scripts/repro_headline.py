@@ -81,6 +81,31 @@ WIDTH_REL = 0.05
 # working: `ll_independence` sits five of `ll_bic`'s RMSEs away in bias.
 ERROR_RMSE = 1.0
 _PATH = re.compile(r"^/configs/(.+)/(oracle|signature)/estimators/([^/]+)/([^/]+)$")
+REFERENCE_KEYS = (
+    "outcome",
+    "failures",
+    "hypotheses_mismatches",
+    "drift_within_envelope",
+    "nonconverged_replicates",
+)
+STACK_KEYS = ("python", "numpy", "blas_kernel")
+
+
+def against_reference(report: dict, ref: dict) -> list[str]:
+    """Every difference from the container reference; empty only on the same stack."""
+    out = [
+        f"{key}: differs from the container reference"
+        for key in REFERENCE_KEYS
+        if report.get(key) != ref.get(key)
+    ]
+    numerics = report.get("numerics", {})
+    ref_numerics = ref.get("numerics", {})
+    out += [
+        f"numerics/{key}: {numerics.get(key)!r} != {ref_numerics.get(key)!r}"
+        for key in STACK_KEYS
+        if numerics.get(key) != ref_numerics.get(key)
+    ]
+    return out
 
 
 def diff_numbers(new, old, path: str = "") -> list[str]:
@@ -222,6 +247,11 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         help="also write the comparison as JSON here (outcome, numerics, every differing cell)",
     )
+    ap.add_argument(
+        "--reference",
+        type=Path,
+        help="a container reference report; equality is stricter than the envelope",
+    )
     args = ap.parse_args(argv)
 
     old = json.loads(THIN.read_text())
@@ -289,31 +319,37 @@ def main(argv: list[str] | None = None) -> int:
         print(f"repro-headline: {len(bad)} mismatches", file=sys.stderr)
         for m in bad[:60]:
             print("  ", m, file=sys.stderr)
+    report = {
+        "outcome": outcome,
+        "exit_status": status,
+        "strict": args.strict,
+        "numerics": numerics,
+        "nonconverged_replicates": refused,
+        "hypotheses_mismatches": hyp_bad,
+        "failures": failures,
+        "drift_within_envelope": sorted(drift),
+        "envelope": {
+            "config": CFG,
+            "estimators": sorted(SENSITIVE_ESTIMATORS),
+            "max_moved_share": MAX_MOVED_SHARE,
+            "width_rel": WIDTH_REL,
+            "error_rmse": ERROR_RMSE,
+        },
+    }
+    if args.reference:
+        problems = against_reference(report, json.loads(args.reference.read_text()))
+        report["reference_problems"] = problems
+        if problems:
+            print("repro-headline: differences from the container reference:", file=sys.stderr)
+            for problem in problems:
+                print("  " + problem, file=sys.stderr)
+            status = 1
+            outcome = "failed"
+            report["outcome"] = outcome
+            report["exit_status"] = status
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
-        args.report.write_text(
-            json.dumps(
-                {
-                    "outcome": outcome,
-                    "exit_status": status,
-                    "strict": args.strict,
-                    "numerics": numerics,
-                    "nonconverged_replicates": refused,
-                    "hypotheses_mismatches": hyp_bad,
-                    "failures": failures,
-                    "drift_within_envelope": sorted(drift),
-                    "envelope": {
-                        "config": CFG,
-                        "estimators": sorted(SENSITIVE_ESTIMATORS),
-                        "max_moved_share": MAX_MOVED_SHARE,
-                        "width_rel": WIDTH_REL,
-                        "error_rmse": ERROR_RMSE,
-                    },
-                },
-                indent=2,
-            )
-            + "\n"
-        )
+        args.report.write_text(json.dumps(report, indent=2) + "\n")
 
     rel = f"{THIN.relative_to(ROOT)} and {HYPOTHESES.relative_to(ROOT)}"
     if outcome == "exact":

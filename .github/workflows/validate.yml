@@ -9,12 +9,18 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     # The suite takes 10 to 20 minutes on a hosted runner; at a limit of 20 the run of
     # hillclimb/w2-integrated-lacuna and the first run of D142's branch were cancelled.
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: astral-sh/setup-uv@v6
         with:
