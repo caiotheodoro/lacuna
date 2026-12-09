@@ -66,7 +66,7 @@ def test_study5_counts_match_the_sealed_rows():
     assert STAKES["study5_s1"]["set_aside_not_scored"] == 23
 
 
-def test_negative_ratio_sentence_is_the_one_the_registered_rule_requires():
+def test_negative_ratio_sentence_has_the_required_negative_reading():
     assert all(
         row["ratio_to_average_action"]["reading"] == "does not hold"
         for row in STAKES["thinning"].values()
