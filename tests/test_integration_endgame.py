@@ -491,7 +491,7 @@ def blocker_body() -> dict:
 def test_wave26_blocker_binds_input_serial_correction_and_static_wiring():
     body = blocker_body()
     assert body["schema"] == "lacuna-endgame-serial-validation-blocker/5"
-    assert body["decision"] == "D359"
+    assert body["decision"] == "D364"
     candidate = body["candidate"]
     assert candidate["commit"] == "60595eb804421df30e65e070de9f3e912b98670b"
     assert candidate["tree"] == "ca0adfc8fe7f03b2514e00c29e65690a00623313"
