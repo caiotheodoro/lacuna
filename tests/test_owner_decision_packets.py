@@ -106,6 +106,8 @@ def test_nothing_is_adopted_and_the_script_cannot_adopt(on_file):
         "--list",
         "--operator-packet",
         "--packet",
+        "--review-census",
+        "--review-packet",
         "--status",
         "--status-json",
         "--validate-attestation",
@@ -228,6 +230,7 @@ def test_the_page_is_a_compact_ballot_naming_every_packet_in_dependency_order(on
     assert sorted(order) == sorted(p["id"] for p in on_file["packets"])
     assert len(page.encode()) <= odp.COMPACT_PAGE_BYTE_CAP
     assert odp.ATTESTATION_VERSION in page
+    assert "D352-D358: all explicitly owner-unread" in page
     rows = [line for line in page.splitlines() if re.match(r"^[0-9]+\. D[0-9]", line)]
     assert len(rows) == len(on_file["packets"])
     by_id = {p["id"]: p for p in on_file["packets"]}
@@ -374,7 +377,92 @@ def test_operator_packet_is_exact_read_only_and_carries_the_stopping_rule(record
     assert "No command of this script applies an option." in text
     assert "A shape-valid attestation alone is not authorization." in text
     assert "owner authorization required: yes" in text
+    assert "Derived consequence matrix and byte-cost accounting" in text
+    assert "Null cost is unknown, not zero" in text
+    assert "Ordered adoption preconditions" in text
+    assert "baseline is" in text and "never a sufficient gate" in text
+    assert f"--review-packet {p['id']}" in text and "--review-census" in text
+    commands = odp.OPERATOR_PACKET_RULES["read_only_commands"]
+    assert any("--review-packet PACKET_ID" in c for c in commands)
+    assert any("--review-census" in c for c in commands)
     assert "--adopt" not in text and "--apply" not in text and "--sign" not in text
+
+
+def test_review_packet_deepens_consequences_and_preconditions_without_choice(record):
+    p = next(p for p in record["packets"] if p["id"] == "D241.1")
+    review = odp.review_packet(p)
+    assert review["schema"] == "lacuna-owner-review-packet/1"
+    assert review["adopted"] is None and review["chosen_applied_or_signed"] is False
+    matrix = review["consequence_matrix"]
+    assert matrix["schema"] == "lacuna-owner-option-consequence-matrix/1"
+    assert matrix["adopts_or_ranks_nothing"] is True
+    rows = {r["option"]: r for r in matrix["rows"]}
+    nonleave = rows["require_the_gate"]
+    option = next(o for o in p["options"] if o["name"] == "require_the_gate")
+    assert nonleave["byte_cost"]["current_input_bytes_total"] == sum(option["edit_bytes"].values())
+    assert nonleave["byte_cost"]["regenerated_output_bytes"] is None
+    assert nonleave["byte_cost"]["null_means_unpriced_not_zero"] is True
+    gates = review["adoption_preconditions_by_option"]
+    assert set(gates) == {o["name"] for o in p["options"]}
+    pre = gates["require_the_gate"]
+    assert pre["schema"] == "lacuna-owner-adoption-preconditions/1"
+    assert pre["chosen_or_permitted_by_this_output"] is False
+    ordered = pre["ordered_preconditions"]
+    assert [r["order"] for r in ordered] == list(range(1, len(ordered) + 1))
+    assert ordered[0]["status"] == "machine_satisfied"
+    assert any(r["status"] == "owner_required_unverified" for r in ordered)
+    leave_statuses = {r["status"] for r in gates["leave"]["ordered_preconditions"]}
+    assert "not_applicable_leave_makes_no_edit" in leave_statuses
+    frozen = next(p for p in record["packets"] if p["id"] == "D207.1")
+    frozen_gate = odp.adoption_preconditions(frozen, frozen["options"][1])
+    hit = next(
+        r for r in frozen_gate["ordered_preconditions"] if "frozen-file edits" in r["precondition"]
+    )
+    assert hit["status"] == "owner_alone_required"
+
+
+def test_review_census_covers_d352_to_d358_and_byte_costs_without_adoption(record):
+    census = odp.owner_review_census(record)
+    assert census["schema"] == "lacuna-owner-review-census/1"
+    assert census["no_path_chosen_adopted_applied_or_signed"] is True
+    assert census["packets"]["total"] == len(record["packets"])
+    post = census["post_ledger_entries"]
+    wave27 = post["wave27_process_entries_d352_through_d358"]
+    assert [r["decision"] for r in wave27] == [f"D{n}" for n in range(352, 359)]
+    assert post["d352_through_d358_all_explicitly_owner_unread"] is True
+    assert all(r["surface"] == "process_or_integration_entry" for r in wave27)
+    costs = census["byte_cost_accounting"]
+    assert costs["headroom_bytes"] == costs["limit_bytes"] - costs["tracked_tree_bytes"]
+    assert costs["compression_precondition_order"] == list(odp.tse.COMPRESSION_PRECONDITION_ORDER)
+    process = costs["d352_process_representation"]
+    assert len(process["rows"]) == len(odp.PROCESS_REPRESENTATION_PATHS)
+    for row in process["rows"]:
+        assert row["present"] is True
+        assert row["storage"] == "compressed-envelope"
+        assert row["payload_hash_validated_by_reader"] is True
+        assert row["payload_minus_stored_bytes"] == (
+            row["payload_bytes"] - row["stored_envelope_or_plain_bytes"]
+        )
+    totals = process["totals"]
+    assert totals["payload_minus_stored_bytes"] == (
+        totals["payload_bytes"] - totals["stored_envelope_or_plain_bytes"]
+    )
+    assert process["bankable_net_bytes_freed_now"] == 0
+    assert process["owner_compression_path_chosen_adopted_or_applied"] is False
+    surfaces = census["adoption_precondition_surfaces"]
+    assert surfaces["owner_entry_necessary_not_sufficient"] is True
+    stages = surfaces["exact_byte_compression_ordered_gate"]
+    assert [row["stage"] for row in stages] == list(odp.tse.COMPRESSION_PRECONDITION_ORDER)
+    assert stages[-1]["stage"] == "apply_register_validate"
+
+
+def test_process_representation_accounting_marks_absence_instead_of_requiring_the_files(tmp_path):
+    accounting = odp.process_representation_accounting(tmp_path)
+    assert len(accounting["rows"]) == len(odp.PROCESS_REPRESENTATION_PATHS)
+    assert all(row["present"] is False for row in accounting["rows"])
+    assert accounting["totals"]["present_files"] == 0
+    assert accounting["totals"]["absent_files"] == len(odp.PROCESS_REPRESENTATION_PATHS)
+    assert accounting["totals"]["totals_cover_present_rows_only"] is True
 
 
 # ----------------------------------------------------------------- the scan, on a toy
