@@ -663,7 +663,7 @@ def test_the_tree_audit_accounts_for_every_byte_and_makes_no_choice():
         payload, kind = egp.json_representation_payload(data, rel)
         assert kind == "compressed-envelope"
         release_rows.append((rel, payload, data))
-        assert provenance[rel]["compaction_decision"] == "D359"
+        assert provenance[rel]["compaction_decision"] == "D367"
     pre = [[rel, len(payload), egp.sha256(payload)] for rel, payload, _ in release_rows]
     post = [[rel, len(data), egp.sha256(data)] for rel, _, data in release_rows]
     assert egp.sha256(egp.canonical(pre).encode()) == (
