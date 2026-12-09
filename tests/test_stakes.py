@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 import tomllib
@@ -74,3 +75,29 @@ def test_negative_ratio_sentence_is_the_one_the_registered_rule_requires():
         row["unseen_refund_amount_per_replicate"]["mean"] == 0.0
         for row in STAKES["thinning"].values()
     )
+
+
+def _section(path: Path, end: str) -> str:
+    text = path.read_text()
+    return text.split("## Who uses the count, and what a wrong count costs", 1)[1].split(end, 1)[0]
+
+
+def test_money_prose_implements_the_reading_the_artifact_rows_give():
+    rows = STAKES["thinning"].values()
+    negative = all(row["ratio_to_average_action"]["reading"] == "does not hold" for row in rows)
+    positive = all(row["ratio_to_average_action"]["reading"] == "holds" for row in rows)
+    assert negative or positive, "mixed rows need row-specific prose"
+    sections = (
+        _section(ROOT / "README.md", "## Status").lower(),
+        _section(ROOT / "docs" / "GUIDE.md", "## What it answers").lower(),
+    )
+    for prose in sections:
+        assert "dimensionless" in prose and "ratio" in prose
+        if negative:
+            assert "measured unseen refund money was zero" in prose
+            assert re.search(r"missed action.{0,160}average action", prose, re.DOTALL)
+            assert re.search(r"pric(?:ed|es).{0,160}average action", prose, re.DOTALL)
+            assert "about what an average action moves" in prose
+        else:
+            assert "measured unseen refund money was zero" not in prose
+            assert "carried more refund money than the average action" in prose

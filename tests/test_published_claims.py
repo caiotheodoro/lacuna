@@ -159,41 +159,90 @@ def test_a_study_is_named_by_its_number_and_any_other_5_is_a_figure():
     assert found == ["5"]
 
 
-def _region_numbers(path: Path, start: str, end: str) -> tuple[str, dict[int, str]]:
-    """The squashed region and positions of every figure needing a mapped source."""
+def _region_numbers(path: Path, start: str, end: str) -> tuple[str, dict[int, str], dict[int, str]]:
+    """The squashed region, every scanned figure, and the figures requiring a claim."""
     text = path.read_text()
     body = claims_lib.squash(text.split(start, 1)[-1].split(end, 1)[0])
-    return body, {
-        m.start(): m.group()
-        for m in re.finditer(r"\d+\.\d+|\d+", _mask(body))
-        if m.group() not in EXEMPT
-    }
+    scanned = {m.start(): m.group() for m in re.finditer(r"\d+\.\d+|\d+", _mask(body))}
+    required = {pos: n for pos, n in scanned.items() if n not in EXEMPT}
+    return body, scanned, required
 
 
 def test_every_readme_stakes_number_is_mapped_to_an_artifact_value():
-    body, numbers = _region_numbers(
+    body, scanned, required = _region_numbers(
         README,
         "## Who uses the count, and what a wrong count costs",
         "## Status",
     )
     claims = json.loads(claims_lib.MAP.read_text())["readme_stakes"]
-    problems = claims_lib.unmapped_and_failing(body, numbers, claims)
+    problems = claims_lib.unmapped_and_failing(body, scanned, claims, required)
     assert not problems, "README stakes numbers not backed by their mapped artifact cell:\n" + (
         "\n".join(problems)
     )
 
 
 def test_every_guide_stakes_number_is_mapped_to_an_artifact_value():
-    body, numbers = _region_numbers(
+    body, scanned, required = _region_numbers(
         ROOT / "docs" / "GUIDE.md",
         "## Who uses the count, and what a wrong count costs",
         "## What it answers",
     )
     claims = json.loads(claims_lib.MAP.read_text())["guide_stakes"]
-    problems = claims_lib.unmapped_and_failing(body, numbers, claims)
+    problems = claims_lib.unmapped_and_failing(body, scanned, claims, required)
     assert not problems, "GUIDE stakes numbers not backed by their mapped artifact cell:\n" + (
         "\n".join(problems)
     )
+
+
+def test_scanner_exempt_stakes_zeros_have_exact_claims_across_every_replay_row():
+    rows = {
+        "fin_mid/oracle",
+        "fin_mid/signature",
+        "fin_mid_rho100/oracle",
+        "fin_mid_rho100/signature",
+    }
+    map_ = json.loads(claims_lib.MAP.read_text())
+    for section in ("readme_stakes", "guide_stakes"):
+        claims = map_[section]
+        for leaf in (
+            "unseen_refund_amount_per_replicate",
+            "refund_amount_per_unseen_action",
+            "ratio_to_average_action",
+        ):
+            for stat in ("mean", "q2_5", "q97_5"):
+                matches = [
+                    claim
+                    for claim in claims
+                    if any(path[-2:] == [leaf, stat] for path in claim.get("paths", []))
+                ]
+                assert matches, f"{section}: no exact claim for {leaf}.{stat}"
+                for claim in matches:
+                    assert {path[1] for path in claim["paths"]} == rows
+        average = [
+            claim
+            for claim in claims
+            if any(
+                path[-1] == "refund_amount_per_action_overall" for path in claim.get("paths", [])
+            )
+        ]
+        assert average and all({path[1] for path in claim["paths"]} == rows for claim in average)
+
+
+def test_a_scanner_exempt_zero_claim_is_checked_against_every_cell_it_names():
+    body, scanned, required = _region_numbers(
+        README,
+        "## Who uses the count, and what a wrong count costs",
+        "## Status",
+    )
+    claims = copy.deepcopy(json.loads(claims_lib.MAP.read_text())["readme_stakes"])
+    claim = next(
+        c
+        for c in claims
+        if any(path[-2:] == ["ratio_to_average_action", "mean"] for path in c.get("paths", []))
+    )
+    claim["paths"][0] = ["thinning", "fin_mid/oracle", "refund_amount_per_action_overall"]
+    problems = claims_lib.unmapped_and_failing(body, scanned, claims, required)
+    assert any("34.2617" in p and "not 0" in p for p in problems), problems
 
 
 # --- study 5 ----------------------------------------------------------------

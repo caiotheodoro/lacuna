@@ -74,6 +74,24 @@ def rounded(value: float, quoted: str) -> str:
     return str(Decimal(repr(float(value))).quantize(step, rounding=ROUND_HALF_UP))
 
 
+def resolve_all(claim: dict) -> list[tuple[list, float]]:
+    """Every artifact cell a claim binds to, as `(path, value)` pairs.
+
+    Most claims bind one cell through `path`. A sentence that makes one
+    measurement over every replay row may instead name `paths`; every one must
+    round to the quoted figure, so a universal sentence cannot be supported by
+    a single convenient row.
+    """
+    if "paths" not in claim:
+        return [(claim["path"], resolve(claim))]
+    assert "path" not in claim, "name either path or paths, not both"
+    assert claim.get("transform") is None, "paths do not compose with transforms"
+    src = ROOT / claim["source"]
+    assert src.exists(), f"{claim['source']} does not exist"
+    data = json.loads(src.read_text())
+    return [(path, _dig(data, path, claim["source"])) for path in claim["paths"]]
+
+
 def check(claim: dict, quoted: str) -> str | None:
     """None if the claim holds, else why not."""
     if claim.get("constant"):
@@ -82,22 +100,33 @@ def check(claim: dict, quoted: str) -> str | None:
             return f"{quoted} is not stated in {claim['source']}"
         return None
     try:
-        value = resolve(claim)
+        values = resolve_all(claim)
     except AssertionError as e:
         return str(e)
-    got = rounded(value, quoted)
-    if got != quoted:
-        return f"{claim['source']} {claim['path']} = {value}, which reads {got}, not {quoted}"
+    for path, value in values:
+        got = rounded(value, quoted)
+        if got != quoted:
+            return f"{claim['source']} {path} = {value}, which reads {got}, not {quoted}"
     return None
 
 
-def unmapped_and_failing(body: str, numbers: dict[int, str], claims: list[dict]) -> list[str]:
+def unmapped_and_failing(
+    body: str,
+    numbers: dict[int, str],
+    claims: list[dict],
+    required: dict[int, str] | None = None,
+) -> list[str]:
     """Problems found comparing the numbers in `body` with the claims.
 
-    `numbers` maps start position to the number text for every figure that
-    needs a source. Each must have a claim, each claim must find its number,
-    and each must round to it.
+    `numbers` maps start position to the number text for every figure the
+    scanner sees. `required` is the subset that must have a claim; when it is
+    omitted every scanned figure is required. Keeping the two apart lets a
+    measured zero (or another scanner-exempt figure) carry an explicit claim:
+    the exemption decides whether an unclaimed figure is a defect, never
+    whether a claimed one is checked.
     """
+    if required is None:
+        required = numbers
     problems: list[str] = []
     claimed: dict[int, dict] = {}
     for claim in claims:
@@ -114,7 +143,7 @@ def unmapped_and_failing(body: str, numbers: dict[int, str], claims: list[dict])
         why = check(claim, quoted)
         if why:
             problems.append(f"{claim['context']!r}: {why}")
-    for pos, n in sorted(numbers.items()):
+    for pos, n in sorted(required.items()):
         if pos not in claimed:
             problems.append(
                 f"{n} at ...{body[max(0, pos - 40) : pos + len(n) + 20]!r} has no claim"
