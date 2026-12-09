@@ -8,6 +8,7 @@ a non-executing guard, not a hidden pilot path.
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -15,6 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> int:
+    argparse.ArgumentParser(
+        description="Study-8 runner scaffold; refuses unregistered execution."
+    ).parse_args()
     missing = []
     for rel in (
         "docs/PREREG-STUDY8.md",

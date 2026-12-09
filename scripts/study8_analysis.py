@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -10,6 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main() -> int:
+    argparse.ArgumentParser(
+        description="Study-8 analysis scaffold; refuses without registered runs."
+    ).parse_args()
     missing = [
         rel
         for rel in ("artifacts/study8/registered.json", "artifacts/study8/runs-sha256.json")
