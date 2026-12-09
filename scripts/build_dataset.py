@@ -486,6 +486,10 @@ _STUDY6S = ("pilots.json", "registered.json", "runs-sha256.json", "records.json"
 # and `runs-archive.json` is a publication record, so both are placed separately below.
 _STUDY7S = ("registered.json", "runs-sha256.json", "records.json", "confirm.json")
 NOT_SHIPPED = {
+    "stakes.json": (
+        "derived stakes arithmetic for the public documentation, post hoc and not a study "
+        "result; in the code repository"
+    ),
     **_POST_REVISION,
     "paper_versions.json": (
         "git blob ids of the paper's build sources at each paper tag (D134): a record about "
