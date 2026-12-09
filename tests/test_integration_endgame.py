@@ -490,8 +490,8 @@ def blocker_body() -> dict:
 
 def test_wave26_blocker_binds_input_serial_correction_and_static_wiring():
     body = blocker_body()
-    assert body["schema"] == "lacuna-endgame-serial-validation-blocker/4"
-    assert body["decision"] == "D356"
+    assert body["schema"] == "lacuna-endgame-serial-validation-blocker/5"
+    assert body["decision"] == "D359"
     candidate = body["candidate"]
     assert candidate["commit"] == "60595eb804421df30e65e070de9f3e912b98670b"
     assert candidate["tree"] == "ca0adfc8fe7f03b2514e00c29e65690a00623313"
@@ -516,7 +516,25 @@ def test_wave26_blocker_binds_input_serial_correction_and_static_wiring():
     assert gate["run_at_candidate_by_integrated_serial_lane"] is True
     assert gate["final_wave27_tree_serial_gate"] == "unrun_when_integrated"
     assert gate["final_wave27_tree_green_evidence"] is False
+    assert "in-tree or integration-owned" in gate["final_wave27_tree_green_evidence_scope"]
+    assert gate["wave27_verifier_independent_pass"].startswith("external_endpoint_pass_at_4471c53")
     assert gate["hosted_or_parallel_shares_substitute"] is False
+    correction = body["wave27_verifier_correction"]
+    assert correction["schema"] == "lacuna-wave27-verifier-serial-correction/1"
+    assert correction["integration_tip"] == "4471c537f36437fa9a1c8659d79f95faeebaa47c"
+    assert correction["report_sha256"] == (
+        "e6098222580cd5aa5e0b61f243e0347dbfa485cf4bc40659a901845112769c7b"
+    )
+    assert correction["serial_gate"] == "independent_rerun_reported_exit_zero"
+    assert correction["evidence_location"] == "outside the repository"
+    assert correction["transient_edit_revert"] == "not excluded"
+    assert correction["owner_adoption"] is False and correction["release_ready"] is False
+    assert body["corrected_by_lane"] == (
+        "hillclimb/w28/lacuna-adversarial-w27-ready-capacity-release-audit"
+    )
+    assert "schema-/5" in body["renewal_of_prior_blocker"]["current_schema_correction"]
+    assert "external endpoint evidence" in body["interpretation"]
+    assert "every later corrected tree still owes" in body["interpretation"]
     wiring = body["wiring_probe"]
     assert wiring["commit"] == candidate["commit"]
     assert wiring["package_schema"] == ie.SCHEMA and wiring["phases"] == len(ie.PHASES)
@@ -558,16 +576,20 @@ def test_wave26_blocker_is_nonexecution_provenance_never_release_evidence():
     )
     assert "endpoint provenance at the wave-26 input tree" in body["evidence_claims_scope"]
     assert "not validation evidence" in body["evidence_claims_scope"]
+    assert "wave27_verifier_correction" in body["evidence_claims_scope"]
+    assert "not evidence of a later tree" in body["evidence_claims_scope"]
     assert body["exact_blocker"]["kind"] == (
-        "serial_gate_green_evidence_absent_at_wave27_integrated_tree"
+        "serial_gate_green_evidence_not_current_for_tree_under_evaluation"
     )
     assert "wave-26 input-tree serial debt is closed" in body["exact_blocker"]["detail"]
-    assert "final wave-27 tree" in body["exact_blocker"]["detail"]
+    assert "independently reran the serial gate green" in body["exact_blocker"]["detail"]
+    assert "later corrected tree" in body["exact_blocker"]["detail"]
     scope = body["worker_scope"]
     assert scope["lane_begins_heavy_allowed"] is False
     assert scope["broad_serial_pytest_permitted_in_worker_phase"] is False
     assert scope["serial_gate_started"] is False
     recon = body["integration_reconciliation"]
+    assert recon["schema"] == "lacuna-endgame-serial-validation-blocker-reconciliation/4"
     assert recon["input_head_serial_gate"] == "passed_after_wave26_verifier_by_wave27_worker"
     assert recon["input_head_green_evidence"] is True
     assert recon["input_tree_differs_from_positive_serial_tree"] is True
@@ -575,6 +597,10 @@ def test_wave26_blocker_is_nonexecution_provenance_never_release_evidence():
     assert recon["input_serial_debt_closed_as_endpoint_provenance"] is True
     assert recon["final_wave27_integrated_tree_serial_gate"] == "unrun_when_integrated"
     assert recon["final_wave27_integrated_tree_green_evidence"] is False
+    assert recon["wave27_verifier_serial_pass"] == "independent_external_endpoint_pass_at_4471c53"
+    assert (
+        "external endpoint evidence" in recon["final_wave27_integrated_tree_green_evidence_scope"]
+    )
     assert recon["hosted_or_parallel_shares_substitute"] is False
     assert recon["hosted_strict_shares_are_endpoint_validation_only"] is True
     assert recon["edit_and_revert"] == "not excluded"

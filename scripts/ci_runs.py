@@ -33,6 +33,17 @@ LOG = ROOT / "docs" / "DECISIONS.md"
 REPOSITORY = "caiotheodoro/lacuna"
 API = "https://api.github.com"
 SCHEMA = "lacuna-ci-run/1"
+RECORD_KEYS = {
+    "schema",
+    "what",
+    "read_at",
+    "repository",
+    "workflow",
+    "run",
+    "jobs",
+    "shares",
+    "totals",
+}
 # The first entry of the decision log held to the third rule. Earlier entries are as
 # written; those of them that cite a run are held to the first two rules like any line.
 FIRST_HELD = 178
@@ -69,7 +80,9 @@ _CLOSING = re.compile(
     r"(?: (?:strict-endpoint-clean|strict-clean|legacy))?)?"
     r"(?:; skip causes: (?:none|package \d+, other \d+, unknown \d+))?\)$"
 )
+_FAIL_CLOSING = re.compile(r"^TEST SHARES: FAIL \(([1-9][0-9]*) found\)$")
 _SHARE_JOB = re.compile(r"^tests \(share (\d+)\)$")
+_VALIDATE_WORKFLOW = ".github/workflows/validate.yml"
 
 
 # reading the host
@@ -375,6 +388,18 @@ def record_problems(run_id: int, record: dict) -> list[str]:
 
     if record.get("schema") != SCHEMA:
         return [f"run {run_id}: schema {record.get('schema')!r}, not {SCHEMA!r}"]
+    if set(record) != RECORD_KEYS:
+        bad(
+            "record keys are not exactly the schema's: "
+            f"missing {sorted(RECORD_KEYS - set(record))}, "
+            f"extra {sorted(set(record) - RECORD_KEYS)}"
+        )
+    if record.get("repository") != REPOSITORY:
+        bad(f"repository {record.get('repository')!r}, not {REPOSITORY!r}")
+    if not isinstance(record.get("workflow"), str) or not record["workflow"].startswith(
+        ".github/workflows/"
+    ):
+        bad(f"workflow {record.get('workflow')!r} is not a workflow path of the repository")
     run, jobs, shares = record.get("run") or {}, record.get("jobs") or [], record.get("shares")
     shares = shares or []
     if run.get("id") != run_id:
@@ -484,10 +509,21 @@ def record_problems(run_id: int, record: dict) -> list[str]:
             bad("the shares are not 0 to K-1, each once")
         if sum(s["tests"] for s in shares) != shares[0]["collected"]:
             bad("the shares' tests are not as many as the collection")
-    closing = [
-        (j.get("lines") or {}).get("test_shares") for j in jobs if j.get("name") == "validate"
-    ]
-    line = closing[0] if closing else None
+    validate_jobs = [j for j in jobs if j.get("name") == "validate"]
+    line = None
+    if record.get("workflow") == _VALIDATE_WORKFLOW:
+        if len(validate_jobs) != 1:
+            bad(f"a validate-workflow record has {len(validate_jobs)} validate jobs")
+        elif validate_jobs[0].get("log") == "read":
+            line = (validate_jobs[0].get("lines") or {}).get("test_shares")
+            if line is None:
+                bad("the validate job's log was read and holds no closing test-shares line")
+            elif not (_CLOSING.match(line) or _FAIL_CLOSING.match(line)):
+                bad("the closing test-shares line is neither the pass nor the fail form")
+        else:
+            bad("the validate job's log was not read, so its closing line cannot be checked")
+    elif validate_jobs:
+        line = (validate_jobs[0].get("lines") or {}).get("test_shares")
     if line and _CLOSING.match(line):
         said = tuple(int(n) for n in _CLOSING.match(line).groups())
         t = record.get("totals") or {}
