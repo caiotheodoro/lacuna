@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Orchestrate the integration endgame without executing it here (D359).
+"""Orchestrate the integration endgame without executing it here (D362).
 
 This script prepares an outside-tree sequence envelope around the schema-/3 endgame
 package, then runs at most one named phase when integration invokes it. It refuses every
@@ -41,7 +41,7 @@ SCHEMA = "lacuna-endgame-sequence/1"
 JOURNAL_SCHEMA = "lacuna-endgame-sequence-journal/1"
 SERIAL_SCHEMA = "lacuna-final-head-serial-precondition/1"
 CUSTODY_SCHEMA = "lacuna-endgame-sequence-custody/1"
-DECISION = "D359"
+DECISION = "D362"
 SEQUENCE_DIR = "sequence"
 PLAN_NAME = "sequence-plan.json"
 JOURNAL_NAME = "journal.jsonl"

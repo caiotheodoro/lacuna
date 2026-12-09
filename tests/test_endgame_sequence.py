@@ -58,7 +58,7 @@ def test_prepare_writes_a_fresh_lawful_envelope_and_check_passes_without_executi
     assert commit == _git(repo, "rev-parse", "HEAD")
     plan = json.loads((out / es.PLAN_NAME).read_text())
     assert plan["schema"] == es.SCHEMA
-    assert plan["decision"] == "D359"
+    assert plan["decision"] == "D362"
     assert plan["source"]["commit"] == commit
     assert plan["source"]["tree"] == _git(repo, "rev-parse", "HEAD^{tree}")
     assert plan["phase_order"] == [p["id"] for p in ie.PHASES]
