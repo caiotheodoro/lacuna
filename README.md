@@ -420,19 +420,20 @@ each source it read.
   [`caiotheodoro/lacuna-capture-histories`](https://huggingface.co/datasets/caiotheodoro/lacuna-capture-histories),
   built by `scripts/build_dataset.py`. It withholds the episode transcripts.
 - The paper is deposited on Zenodo under `CC BY 4.0`. The latest deposited version is
-  `paper-v2.1`, [10.5281/zenodo.24484013](https://doi.org/10.5281/zenodo.24484013)
+  `paper-v2.2`, [10.5281/zenodo.24693360](https://doi.org/10.5281/zenodo.24693360)
+  (D162). It supersedes `paper-v2.1`,
+  [10.5281/zenodo.24484013](https://doi.org/10.5281/zenodo.24484013)
   (D110, D116, D117); earlier versions are separate records under the all-versions DOI
   [10.5281/zenodo.24453637](https://doi.org/10.5281/zenodo.24453637). The text in this
   tree is `paper-v2.3-draft` (D118 to D134). It is not deposited and no DOI names it:
   `CITATION.cff` and `.zenodo.json` describe it as prepared for a deposit and give the
-  all-versions DOI, which resolves to `paper-v2.1` until that deposit is made. The tag
+  all-versions DOI, which resolves to `paper-v2.2` until that deposit is made. The tag
   `paper-v2.2` is on the public repository (D124 corrects D121, which says it was not
-  pushed). It marks an earlier text, which is not deposited either, and it is not
-  moved: the paper's source changed after it (D128, D129), so this tree carries a
-  draft label and no tag (D134). `scripts/paper_versions.py` writes the sources each
-  paper tag names into `artifacts/paper_versions.json`, and
-  `tests/test_paper_versions.py` fails when a tree is labelled with the name of a tag
-  whose sources it does not have.
+  pushed). It marks the deposited earlier text and is not moved: the paper's source
+  changed after it (D128, D129), so this tree carries a draft label and no tag (D134).
+  `scripts/paper_versions.py` writes the sources each paper tag names into
+  `artifacts/paper_versions.json`, and `tests/test_paper_versions.py` fails when a
+  tree is labelled with the name of a tag whose sources it does not have.
 - Code and data are `Apache-2.0` (`LICENSE`, `NOTICE`). The `transcript` fields in
   `artifacts/episodes/*/episodes.jsonl` hold the reasoning text of the DeepSeek and qwen
   models the live runs used (served through OpenCode Go), which that license does not cover;
@@ -457,10 +458,10 @@ Each row was read from a public registry by `scripts/check_availability.py` into
 
 | What | Where | State at the lookup |
 |---|---|---|
-| Paper, `paper-v2.1` | Zenodo, [10.5281/zenodo.24484013](https://doi.org/10.5281/zenodo.24484013) | deposited; the latest version under the all-versions DOI |
-| Paper, `paper-v2.2` | tag `paper-v2.2` | on the public repository; not deposited; no DOI; an earlier text than this tree's |
+| Paper, `paper-v2.1` | Zenodo, [10.5281/zenodo.24484013](https://doi.org/10.5281/zenodo.24484013) | deposited; superseded by `paper-v2.2` |
+| Paper, `paper-v2.2` | Zenodo, [10.5281/zenodo.24693360](https://doi.org/10.5281/zenodo.24693360); tag `paper-v2.2` | deposited; the latest version under the all-versions DOI; the tag is on the public repository; an earlier text than this tree's |
 | Paper, `paper-v2.3-draft` (this tree) | `paper/lacuna-v1.tex`; no tag | not deposited; no DOI; the PDF is built by `make paper` and is not committed |
-| Paper on arXiv | | no identifier is recorded in this tree, and a search of arXiv by the title returned no record |
+| Paper on arXiv | [arXiv:2611.41784](https://arxiv.org/abs/2611.41784) | public; the record names the `paper-v2.2` text; `paper-v2.3-draft` has no arXiv version of its own |
 | Package `lacuna-mse` | [PyPI](https://pypi.org/project/lacuna-mse/) | one release, the same version number as `pyproject.toml` but older code than this tree; not a current release of this tree |
 | Dataset | [Hugging Face](https://huggingface.co/datasets/caiotheodoro/lacuna-capture-histories) | public, not gated, tagged `v1.0.0`; last changed before D118, so what D118 to D124 added is in this repository only |
 | Registrations | tags `prereg-bypass`, `prereg-study4`, `prereg-study5` | on the public repository |

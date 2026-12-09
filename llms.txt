@@ -1,21 +1,21 @@
 # lacuna
 
-> Capture-recapture over several incomplete logs of an AI agent, to estimate how many actions no log recorded, and six conditions under which that estimate can be relied on. Five pre-registered studies. Not peer reviewed.
+> Capture-recapture over several incomplete logs of an AI agent, to estimate how many actions no log recorded, and six conditions under which that estimate can be relied on. Five pre-registered studies of model-driven episodes and one live rig, then two further registered studies of scripted sessions on that rig (6S and 7S), registered and run by an AI assistant and not read by the owner. Not peer reviewed.
 
-This file is an index. It states no result: every number is in an artifact under `artifacts/`, and `README.md` quotes them through `tests/claims_map.json`. Quote a number from the artifact it names, not from this file or from memory.
+This file is an index. It states no measured number: every number is in an artifact under `artifacts/`, and `README.md` quotes them through `tests/claims_map.json`. It does state qualitative results where omitting them would invert the evidence, such as study 7S's failed replication. Quote a number from the artifact it names, not from this file or from memory.
 
 ## What exists, and where
 
 The lookups behind these lines are in `artifacts/availability.json`, written by `scripts/check_availability.py`; `tests/test_availability.py` holds this file to it.
 
 - Paper in this tree: `paper-v2.3-draft`, source `paper/lacuna-v1.tex`. It is a draft label and not the name of a tag. It is not deposited and no DOI names it. The PDF is not committed; `make paper` builds it.
-- `paper-v2.2` is a tag on the public repository and an earlier text than this tree's: `artifacts/paper_versions.json` holds the sources each tag names, and `tests/test_paper_versions.py` holds this tree's label to it. It is not deposited either.
-- Latest deposited paper: `paper-v2.1`, DOI 10.5281/zenodo.24484013 (Zenodo, CC BY 4.0).
+- `paper-v2.2` is a tag on the public repository and an earlier text than this tree's: `artifacts/paper_versions.json` holds the sources each tag names, and `tests/test_paper_versions.py` holds this tree's label to it. It is deposited as DOI 10.5281/zenodo.24693360.
+- Latest deposited paper: `paper-v2.2`, DOI 10.5281/zenodo.24693360 (Zenodo, CC BY 4.0). `paper-v2.1`, DOI 10.5281/zenodo.24484013, is the version it supersedes.
 - All versions of the paper: DOI 10.5281/zenodo.24453637, which resolves to the latest deposited version.
-- arXiv: no identifier is recorded in this tree.
+- arXiv: [arXiv:2611.41784](https://arxiv.org/abs/2611.41784), whose record names the `paper-v2.2` text. `paper-v2.3-draft` has no arXiv version of its own.
 - Code: https://github.com/caiotheodoro/lacuna (Apache-2.0). Package `lacuna-mse` on PyPI; the command and the import package are `lacuna`. The one PyPI wheel has the same version number as this tree but is older code; no current release of this tree is claimed.
 - Dataset: https://huggingface.co/datasets/caiotheodoro/lacuna-capture-histories (capture histories, ledgers and results; episode transcripts withheld).
-- To cite: `CITATION.cff`. Cite the all-versions DOI, or the DOI of `paper-v2.1` for the deposited text. Do not give `paper-v2.2` or `paper-v2.3-draft` a DOI.
+- To cite: `CITATION.cff`. Cite the all-versions DOI, or the DOI of `paper-v2.2` for the latest deposited text. Do not give `paper-v2.3-draft` a DOI.
 
 ## Read first
 
@@ -33,11 +33,15 @@ The lookups behind these lines are in `artifacts/availability.json`, written by 
 - [docs/PREREG-BYPASS.md](docs/PREREG-BYPASS.md): actions that bypass the gateway.
 - [docs/PREREG-STUDY4.md](docs/PREREG-STUDY4.md): a second model and a live adversary.
 - [docs/PREREG-STUDY5.md](docs/PREREG-STUDY5.md): several originators and real log loss (the rig).
+- [docs/PREREG-STUDY6S.md](docs/PREREG-STUDY6S.md): scripted sessions on the rig, no two runs sharing a session, registered and run by an AI assistant. It is not the owner's study 6, which is not run.
+- [docs/PREREG-STUDY7S.md](docs/PREREG-STUDY7S.md): the replication of study 6S's pass and a test of the fit check, the gate and two estimator-free rules; scripted sessions, same provenance.
 
 ## Findings
 
 - [docs/CONFIRMATORY.md](docs/CONFIRMATORY.md): the registered confirmatory analysis and what `make repro-headline` reproduces exactly and within a declared envelope.
 - [docs/TRANSFER.md](docs/TRANSFER.md), [docs/RIG-FINDINGS.md](docs/RIG-FINDINGS.md), [docs/SIM-FINDINGS.md](docs/SIM-FINDINGS.md), [docs/ENV-FINDINGS.md](docs/ENV-FINDINGS.md), [docs/MNAR-ROBUSTNESS.md](docs/MNAR-ROBUSTNESS.md).
+- [docs/STUDY6S.md](docs/STUDY6S.md): the primary and second scripted conditions pass and the broken-assumption condition fails as predicted, but three registered comparators have the better interval score on the primary, and the control reading is not held.
+- [docs/STUDY7S.md](docs/STUDY7S.md): study 6S's primary pass does not replicate under intention to treat; two rules that use no estimator are not separated from it on coverage there; the fit check tells the conditions apart and does not find the misses, and the gate does not repair the broken condition.
 
 ## How to read the results
 
@@ -45,10 +49,13 @@ The lookups behind these lines are in `artifacts/availability.json`, written by 
 - Outside study 5 all log loss is simulated on complete logs. Study 5 is one rig.
 - A figure marked post hoc has no registered criterion and is a description, not a test.
 - Coverage is not placement. Study 5's registered criterion counts runs whose interval holds the true count, and a post hoc placebo of the same width with no estimate in it (`artifacts/robustness/study5-posthoc5.json`) also reaches the bar. Do not quote study 5's coverage as evidence that the interval is well placed, and quote the placebo beside it.
-- The agents were benign; one weak adversary prompt was run.
+- The agents were benign; one weak adversary prompt was run. The sessions of studies 6S and 7S are scripted, not a model's, so their passes and failures say nothing about a model's behaviour.
+- A failed replication is a result. Study 6S's primary pass did not replicate in study 7S under intention to treat, and there what the estimator adds over a rule that uses no estimator is width, not coverage. Do not cite study 6S's pass without study 7S's failure, and do not cite either as evidence about a model's sessions.
+- The comparator evidence cuts against the estimator too: in study 6S three registered comparators have the better interval score where the primary passed, and a line that knows the rig's outage covered more of the broken condition's runs than any estimator in study 7S.
 
 ## Rerun
 
 - `make install && make validate`: lint, tests and privacy gate; no key, no network after install.
 - `make repro-headline`: the registered replay and H1-H4.
 - `make paper && make paper-check`: needs `tectonic` and `pdftotext`.
+- `make study6s-verify`, `make study7s-verify`: fetch the scripted studies' raw runs and re-derive their artifacts; network, no key.
