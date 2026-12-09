@@ -8,6 +8,7 @@ have that hole.
 
 from __future__ import annotations
 
+import argparse
 import contextlib
 import io
 import json
@@ -71,6 +72,9 @@ def probe() -> dict:
 
 
 def main() -> int:
+    argparse.ArgumentParser(
+        description="Print CPU, thread, numpy, and toolchain provenance."
+    ).parse_args()
     print(json.dumps(probe(), indent=1, sort_keys=True))
     return 0
 
