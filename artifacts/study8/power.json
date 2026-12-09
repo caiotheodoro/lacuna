@@ -1,0 +1,242 @@
+{
+  "coverage_clause": {
+    "planned": 600,
+    "power_using_committed_itt_rates": {
+      "study5": {
+        "covered": 269,
+        "expected_covered": 538.0,
+        "planned": 300,
+        "power_at_threshold": 0.010933,
+        "rate": 0.896667
+      },
+      "study6s": {
+        "covered": 144,
+        "expected_covered": 576.0,
+        "planned": 150,
+        "power_at_threshold": 0.999972,
+        "rate": 0.96
+      },
+      "study7s": {
+        "covered": 51,
+        "expected_covered": 510.0,
+        "planned": 60,
+        "power_at_threshold": 0.0,
+        "rate": 0.85
+      }
+    },
+    "wilson_lower_at_threshold": 0.901115,
+    "wilson_lower_one_below": 0.899249,
+    "wilson_lower_threshold_covered": 555
+  },
+  "input_sha256": {
+    "study5": "5c0b19b85143a4979556d062a8219c903cd248cec2113d4498ef5b7c67a7fdb5",
+    "study6s": "1d939f8b1de87edf1d9c3a8ae2d015c446916b738e2dfef3c03f032a0ffbe75b",
+    "study7s": "f43f363ec6a26f4f97b6c63e3518080050e629981ae777937e475d0c88db8c66",
+    "study7s_confirm": "97088636665bd569fbab2f7372a33a2eb9afcffa76b6c2ce95e7fe667c2a85df"
+  },
+  "kind": "study8_power",
+  "lanes_multiple": 24,
+  "n_r0": 60,
+  "n_r1": 600,
+  "n_r1_formula": 600,
+  "other_floors_7s": {
+    "rule_add": {
+      "analysed_only": {
+        "mean": 26.388889,
+        "negative": 10,
+        "positive": 44,
+        "runs": 54,
+        "sd": 84.317105,
+        "zero": 0
+      },
+      "n_itt": {
+        "delta_adjusted": 23.75,
+        "n": 90,
+        "n_real": 89.906,
+        "sd_adjusted": 80.381033
+      }
+    },
+    "rule_ratio": {
+      "analysed_only": {
+        "mean": 34.996296,
+        "negative": 9,
+        "positive": 45,
+        "runs": 54,
+        "sd": 84.190068,
+        "zero": 0
+      },
+      "n_itt": {
+        "delta_adjusted": 31.496667,
+        "n": 52,
+        "n_real": 51.343,
+        "sd_adjusted": 80.556796
+      }
+    },
+    "seq_gap_tail": {
+      "analysed_only": {
+        "mean": 501.947259,
+        "negative": 10,
+        "positive": 44,
+        "runs": 54,
+        "sd": 603.097636,
+        "zero": 0
+      },
+      "n_itt": {
+        "delta_adjusted": 451.752533,
+        "n": 14,
+        "n_real": 13.462,
+        "sd_adjusted": 591.63306
+      }
+    },
+    "union_count": {
+      "analysed_only": {
+        "mean": 863.796296,
+        "negative": 0,
+        "positive": 54,
+        "runs": 54,
+        "sd": 578.124534,
+        "zero": 0
+      },
+      "n_itt": {
+        "delta_adjusted": 777.416667,
+        "n": 5,
+        "n_real": 4.779,
+        "sd_adjusted": 606.595535
+      }
+    }
+  },
+  "placebo_inputs": {
+    "study5": {
+      "mean": 5.776173,
+      "negative": 1,
+      "positive": 12,
+      "runs": 277,
+      "sd": 47.562245,
+      "zero": 264
+    },
+    "study6s": {
+      "mean": 8.590604,
+      "negative": 0,
+      "positive": 10,
+      "runs": 149,
+      "sd": 41.214996,
+      "zero": 139
+    },
+    "study7s": {
+      "mean": 7.407407,
+      "negative": 2,
+      "positive": 3,
+      "runs": 54,
+      "sd": 43.314784,
+      "zero": 49
+    }
+  },
+  "placebo_need": {
+    "study5": {
+      "delta_adjusted": 5.198556,
+      "n": 593,
+      "n_real": 592.174,
+      "sd_adjusted": 45.154769
+    },
+    "study6s": {
+      "delta_adjusted": 7.731544,
+      "n": 202,
+      "n_real": 201.609,
+      "sd_adjusted": 39.18482
+    },
+    "study7s": {
+      "delta_adjusted": 6.666667,
+      "n": 300,
+      "n_real": 299.07,
+      "sd_adjusted": 41.152056
+    }
+  },
+  "post_hoc_inputs": true,
+  "seed": 20261209,
+  "set_aside_rate": {
+    "source": "artifacts/study7s/confirm.json conditions.q1 planned/analysed",
+    "value": 0.1
+  },
+  "simulation": {
+    "bootstrap_draws": 10000,
+    "bootstrap_seed": 20261209,
+    "evaluations": [
+      {
+        "bootstrap_draws": 10000,
+        "bootstrap_seed": 20261209,
+        "n": 600,
+        "outer_replicates": 2000,
+        "power_all_floors": 0.961,
+        "power_by_floor": {
+          "placebo_width": {
+            "mean_lower": 2.8976,
+            "power": 0.961
+          },
+          "rule_add": {
+            "mean_lower": 13.442,
+            "power": 1.0
+          },
+          "rule_ratio": {
+            "mean_lower": 21.2892,
+            "power": 1.0
+          },
+          "seq_gap_tail": {
+            "mean_lower": 573.6955,
+            "power": 1.0
+          },
+          "union_count": {
+            "mean_lower": 742.0874,
+            "power": 1.0
+          }
+        },
+        "power_placebo_only": 0.961,
+        "zero_share_mean": 0.09993
+      }
+    ],
+    "floors": [
+      "union_count",
+      "seq_gap_tail",
+      "rule_add",
+      "rule_ratio",
+      "placebo_width"
+    ],
+    "mean_lower": 2.8976,
+    "n": 600,
+    "n_80": 600,
+    "power": 0.961,
+    "power_at_n_80": 0.961,
+    "power_by_floor": {
+      "placebo_width": {
+        "mean_lower": 2.8976,
+        "power": 0.961
+      },
+      "rule_add": {
+        "mean_lower": 13.442,
+        "power": 1.0
+      },
+      "rule_ratio": {
+        "mean_lower": 21.2892,
+        "power": 1.0
+      },
+      "seq_gap_tail": {
+        "mean_lower": 573.6955,
+        "power": 1.0
+      },
+      "union_count": {
+        "mean_lower": 742.0874,
+        "power": 1.0
+      }
+    },
+    "power_placebo_only": 0.961,
+    "reps": 2000,
+    "rose_above_formula_n": false,
+    "search_rule": "first power_all_floors >= 0.80, scanning upward in steps of LANES_MULTIPLE=24 at the same required precision",
+    "seed": 20261209,
+    "set_aside": 0.1,
+    "status": "required_precision_preoutcome_sensitivity_check",
+    "target_power": 0.8,
+    "zero_share_mean": 0.09993
+  },
+  "status": "pre-outcome design arithmetic; no study-8 run exists",
+  "z_two_sided_5_power_80": 2.801585
+}
