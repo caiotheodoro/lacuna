@@ -514,14 +514,21 @@ def record_problems(run_id: int, record: dict) -> list[str]:
     if record.get("workflow") == _VALIDATE_WORKFLOW:
         if len(validate_jobs) != 1:
             bad(f"a validate-workflow record has {len(validate_jobs)} validate jobs")
-        elif validate_jobs[0].get("log") == "read":
-            line = (validate_jobs[0].get("lines") or {}).get("test_shares")
-            if line is None:
-                bad("the validate job's log was read and holds no closing test-shares line")
-            elif not (_CLOSING.match(line) or _FAIL_CLOSING.match(line)):
-                bad("the closing test-shares line is neither the pass nor the fail form")
         else:
-            bad("the validate job's log was not read, so its closing line cannot be checked")
+            # A validate job that failed before its share check (lint, the byte cap) has no
+            # closing line, and a record of that red is still a record: only a job called a
+            # success over shares must show the line it passed on.
+            job = validate_jobs[0]
+            passed_over_shares = job.get("conclusion") == "success" and bool(shares)
+            if job.get("log") == "read":
+                line = (job.get("lines") or {}).get("test_shares")
+                if line is None:
+                    if passed_over_shares:
+                        bad("the validate job's log was read and holds no closing test-shares line")
+                elif not (_CLOSING.match(line) or _FAIL_CLOSING.match(line)):
+                    bad("the closing test-shares line is neither the pass nor the fail form")
+            elif passed_over_shares:
+                bad("the validate job's log was not read, so its closing line cannot be checked")
     elif validate_jobs:
         line = (validate_jobs[0].get("lines") or {}).get("test_shares")
     if line and _CLOSING.match(line):

@@ -274,20 +274,25 @@ def test_a_red_run_called_a_success_is_refused(records):
 
 
 def test_a_validate_record_without_checkable_closing_composition_is_refused(records):
-    rec = copy.deepcopy(records[RED])
-    validate = next(j for j in rec["jobs"] if j["name"] == "validate")
-    del validate["lines"]["test_shares"]
-    assert any("no closing test-shares line" in x for x in cr.record_problems(RED, rec))
+    """A job called a success over shares must show the line it passed on. A job that
+    failed before its share check has no such line, and the record of that red is kept:
+    refusing it would make a lint-stage red unrecordable (run 48232680245 is one)."""
+    for mutate, want in (
+        (lambda v: v["lines"].pop("test_shares"), "no closing test-shares line"),
+        (lambda v: v.__setitem__("log", "not read: HTTP 410"), "log was not read"),
+    ):
+        rec = copy.deepcopy(records[GREEN])
+        mutate(next(j for j in rec["jobs"] if j["name"] == "validate"))
+        assert any(want in x for x in cr.record_problems(GREEN, rec))
+
+        rec = copy.deepcopy(records[RED])
+        mutate(next(j for j in rec["jobs"] if j["name"] == "validate"))
+        assert not any(want in x for x in cr.record_problems(RED, rec))
 
     rec = copy.deepcopy(records[RED])
     validate = next(j for j in rec["jobs"] if j["name"] == "validate")
     validate["lines"]["test_shares"] = "TEST SHARES: FAIL (0 found)"
     assert any("neither the pass nor the fail form" in x for x in cr.record_problems(RED, rec))
-
-    rec = copy.deepcopy(records[RED])
-    validate = next(j for j in rec["jobs"] if j["name"] == "validate")
-    validate["log"] = "not read: HTTP 410"
-    assert any("log was not read" in x for x in cr.record_problems(RED, rec))
 
 
 # reading the host's files
