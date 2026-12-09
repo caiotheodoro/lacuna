@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -83,6 +84,34 @@ def test_wave16_reference_audit_is_current_and_clean():
         ("scripts/evidence_out_of_tree.py", d("285"), "exact"),
         ("docs/EVIDENCE-OUT-OF-TREE.md", d("285"), "exact"),
     } <= rows
+
+
+def test_reference_audit_follower_moves_with_references_not_with_file_counts(tmp_path):
+    """D376: a tracked file that cites nothing leaves the follower current; a stale one does not."""
+
+    def git(*a):
+        subprocess.run(["git", "-C", str(tmp_path), *a], check=True, capture_output=True)
+
+    (tmp_path / "docs").mkdir()
+    (tmp_path / dra.LOG).write_text(LOG.read_text())
+    git("init", "-q")
+    git("add", "-A")
+    seen = {}
+    before = dra.scan(tmp_path, seen)
+    assert "scanned_files" not in before and "encoded_files" not in before
+    (tmp_path / "record.json").write_text("{}\n")
+    (tmp_path / "packed.json").write_text(egp.dumps_compressed({"note": "nothing cited"}))
+    git("add", "-A")
+    more = {}
+    assert dra.stored(dra.scan(tmp_path, more)) == dra.stored(before)
+    assert more == {
+        "scanned_files": seen["scanned_files"] + 1,
+        "encoded_files": seen["encoded_files"] + 1,
+    }
+    (tmp_path / "stale.md").write_text("red-holder " + "D" + "279\n")
+    git("add", "-A")
+    after = dra.scan(tmp_path)
+    assert after["bad"] == before["bad"] + 1 and dra.stored(after) != dra.stored(before)
 
 
 def test_reference_audit_detects_stale_repairs_and_preserves_the_tail():

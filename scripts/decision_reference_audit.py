@@ -187,7 +187,9 @@ def scan_encoded_text(path, text, final):
     return rows, []
 
 
-def scan(root=ROOT):
+def scan(root=ROOT, coverage=None):
+    """The audit. File counts go to `coverage` only (D376): a stored count went stale
+    with every tracked file added, a reference or not."""
     final, rows, files, encoded = finals(root), [], 0, 0
     encoded_errors, encoded_references = [], 0
     for rel in tracked(root):
@@ -217,14 +219,14 @@ def scan(root=ROOT):
         files += 1
         rows += scan_text(rel, text, final)
     findings = [r for r in rows if r[-1] != "ok"]
+    if coverage is not None:
+        coverage.update(scanned_files=files, encoded_files=encoded)
     return {
-        "schema": "lacuna-decision-reference-audit/2",
+        "schema": "lacuna-decision-reference-audit/3",
         "decision": "D290",
         "extension": "D299",
         "source": "D288",
         "window": [FIRST, LAST],
-        "scanned_files": files,
-        "encoded_files": encoded,
         "encoded_payload_references": encoded_references,
         "encoded_errors": encoded_errors,
         "references": len(rows),
@@ -280,7 +282,8 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.apply:
         print("repaired: " + (", ".join(apply(ROOT)) or "nothing"))
-    report = scan(ROOT)
+    seen = {}
+    report = scan(ROOT, seen)
     failure = report["bad"] != 0
     if args.write:
         (ROOT / OUT).write_text(stored(report))
@@ -293,7 +296,10 @@ def main(argv=None):
             print(f"{OUT}: not what the scan writes", file=sys.stderr)
             failure = True
     if not failure:
-        print(f"decision-references: clean ({report['references']} references)")
+        print(
+            f"decision-references: clean ({report['references']} references; "
+            f"{seen['scanned_files']} plain and {seen['encoded_files']} encoded files read)"
+        )
     return 1 if failure else 0
 
 

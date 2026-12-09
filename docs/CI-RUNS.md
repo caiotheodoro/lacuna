@@ -39,6 +39,9 @@ Passed and skipped are raw environment-dependent counts, never compared bare. `t
 | 48238692216 | `c471f2f` | `hillclimb/w28-integrated-lacuna` | 2026-12-09T05:47:26Z | failure | 278, 495, 458, 616 | 265.79, 480.62, 442.92, 603.01 | 1752.2 | 657 | 3745 | 20 | 3 | 3768 |
 | 48238874613 | `81e4892` | `hillclimb/w28-integrated-lacuna` | 2026-12-09T05:48:54Z | failure | 247, 711, 392, 952 | 226.95, 693.53, 380.15, 935.46 | 2186.4 | 981 | 3746 | 20 | 2 | 3768 |
 | 48239001097 | `53bbada` | `hillclimb/w28-integrated-lacuna` | 2026-12-09T05:49:56Z | failure | 317, 528, 382, 605 | 301.45, 516.78, 368.67, 585.06 | 1724.3 | 631 | 3746 | 20 | 2 | 3768 |
+| 48294444571 | `b03d0d9` | `hillclimb/w29/lacuna-quiet-secondenv-evidence-preconditions` | 2026-12-09T11:44:28Z | failure | 324, 465, 332, 957 | 312.15, 449.2, 317.86, 939.97 | 1971.6 | 1050 | 3749 | 20 | 1 | 3770 |
+| 48294450403 | `b7a55d5` | `hillclimb/w29/lacuna-byteheadroom-295kb-governance` | 2026-12-09T11:44:30Z | failure | 569, 309, 651, 594 | 554.18, 292.91, 637.06, 580.72 | 2016.8 | 772 | 3759 | 20 | 1 | 3780 |
+| 48294686896 | `2c66b28` | `hillclimb/w29/lacuna-quiet-secondenv-evidence-preconditions` | 2026-12-09T11:45:52Z | failure | 274, 730, 290, 600 | 260.94, 715.8, 278.46, 578.36 | 1792.7 | 870 | 3749 | 20 | 1 | 3770 |
 
 ## Run 46630516146
 
@@ -595,3 +598,51 @@ Failed:
 
 - `tests/test_ci_runs.py::test_the_lines_that_cite_runs_today_are_held_and_pass`
 - `tests/test_ci_runs.py::test_the_tree_passes_the_check`
+
+## Run 48294444571
+
+Commit `b03d0d912a8342cdd83d5b3af56b3d6c0e03503f`, `push` to `hillclimb/w29/lacuna-quiet-secondenv-evidence-preconditions`, attempt 1, conclusion failure; read 2026-12-09T12:26:01Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | success | 324 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `942 passed, 12 skipped, 2816 deselected, 1 warning in 312.15s (0:05:12)` |
+| tests (share 1) | failure | 465 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1 failed, 930 passed, 6 skipped, 2833 deselected, 3 warnings in 449.20s (0:07:29)` |
+| tests (share 2) | success | 332 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1033 passed, 2 skipped, 2735 deselected, 2 warnings in 317.86s (0:05:17)` |
+| tests (share 3) | success | 957 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `844 passed, 2926 deselected, 1 warning in 939.97s (0:15:39)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 293 s` |
+| validate | failure | 26 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `TEST SHARES: FAIL (2 found)` |
+
+Failed:
+
+- `tests/test_ci_hermetic.py::test_no_test_shells_out_to_tectonic_or_docker`
+
+## Run 48294450403
+
+Commit `b7a55d50c077b9ab4e4a8d57c8be67ba15a5be70`, `push` to `hillclimb/w29/lacuna-byteheadroom-295kb-governance`, attempt 1, conclusion failure; read 2026-12-09T12:26:11Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | failure | 569 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1 failed, 950 passed, 2829 deselected, 2 warnings in 554.18s (0:09:14)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 196 s` |
+| tests (share 1) | success | 309 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `854 passed, 12 skipped, 2914 deselected, 3 warnings in 292.91s (0:04:52)` |
+| tests (share 2) | success | 651 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `983 passed, 6 skipped, 2791 deselected, 1 warning in 637.06s (0:10:37)` |
+| tests (share 3) | success | 594 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `972 passed, 2 skipped, 2806 deselected, 5 warnings in 580.72s (0:09:40)` |
+| validate | failure | 20 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `TEST SHARES: FAIL (2 found)` |
+
+Failed:
+
+- `tests/test_decisions_cited.py::test_wave16_reference_audit_is_current_and_clean`
+
+## Run 48294686896
+
+Commit `2c66b2837fcb2125c9ed4b6b6eafb6872b46217d`, `push` to `hillclimb/w29/lacuna-quiet-secondenv-evidence-preconditions`, attempt 1, conclusion failure; read 2026-12-09T12:26:20Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | success | 274 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `942 passed, 12 skipped, 2816 deselected, 1 warning in 260.94s (0:04:20)` |
+| tests (share 1) | failure | 730 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1 failed, 930 passed, 6 skipped, 2833 deselected, 2 warnings in 715.80s (0:11:55)` |
+| tests (share 2) | success | 290 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1033 passed, 2 skipped, 2735 deselected, 2 warnings in 278.46s (0:04:38)` |
+| tests (share 3) | success | 600 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `844 passed, 2926 deselected, 2 warnings in 578.36s (0:09:38)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 186 s` |
+| validate | failure | 26 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `TEST SHARES: FAIL (2 found)` |
+
+Failed:
+
+- `tests/test_ci_hermetic.py::test_no_test_shells_out_to_tectonic_or_docker`
