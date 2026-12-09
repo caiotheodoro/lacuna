@@ -177,7 +177,7 @@ def version_problems(reports: list[dict | None]) -> list[str]:
 
 
 def strict_commit_problems(reports: list[dict | None]) -> list[str]:
-    """Why reports do not meet the version-3 strict endpoint contract (D331, D359).
+    """Why reports do not meet the version-3 strict endpoint contract (D331, D365).
     The contract is deliberately not retroactive: versions 1 and 2 may remain unbound or
     dirty when strict evidence was not requested, but a strict folder contains only
     version-3 reports, each bound to one commit and clean at both session ends. Every
