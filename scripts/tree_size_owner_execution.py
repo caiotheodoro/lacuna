@@ -2013,7 +2013,7 @@ def rehearse(root=ROOT):
             (c / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(root / rel, c / rel)
         locator = "urn:rehearsal:{sha256}"
-        expiry = "the rehearsal expiry decision says"
+        expiry = "the-rehearsal-expiry-decision-says"
         grants = {
             "remove": owner_grant_text("remove:floor-report", "rehearsal"),
             "external": owner_grant_text("external:floor-report", "rehearsal", (locator, expiry)),
@@ -2041,11 +2041,9 @@ def rehearse(root=ROOT):
             # written before that stage, and the later entry replaces the earlier grant.
             with (c / LOG).open("a") as f:
                 f.write(f"\n**D{PREVIEW_DECISION}. Rehearsal only.**\n{grants[kind]}\n")
-            run("git", "add", LOG)
+            run("git", "add", SELF, EVIDENCE, LOG)
             commit("rehearsal authorization: " + kind)
 
-        run("git", "add", SELF, EVIDENCE)
-        commit("rehearsal package")
         steps = []
         payload = "artifacts/floor/report.json"
         for kind in ("remove", "external"):
