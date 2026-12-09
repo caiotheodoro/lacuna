@@ -6,6 +6,16 @@ the command and the import package are `lacuna`. The one wheel currently on PyPI
 1.0.0 but is older code than this repository (`docs/RELEASE.md`, D151); no 1.0.1 release is
 claimed here.
 
+## Who uses the count, and what a wrong count costs
+
+Two people act on the count. The first is the engineer this guide is for: someone with logs from an agent system who must sign the logs off as complete or open a review of what is missing. The second is an internal auditor relying on logs that a logging duty assumes are complete.
+
+An undercount leaves real actions unreviewed. Its study 5 mean was 22.57 actions in no log per run, median 22, over 277 runs; 23 more `s1` runs were set aside and not scored. Under the engineer profile, the assumed 15 minutes per action and 64.44 USD hourly rate make the mean undercount 5.64 hours not spent reviewing. An overcount sends review time after actions that never happened: the same inputs price one phantom action at 16.11 USD.
+
+The money result is a negative one and is stated as one. In the registered back-office replay, measured unseen refund money was zero: the mean unseen refund amount per replicate was 0 in the env's synthetic currency (95% interval 0 to 0), and the mean refund amount per unseen action was 0 in that currency (95% interval 0 to 0). The refund amount per average action was 34.2617 in the same synthetic currency. The ratio of refund money per unseen action to refund money per average action is dimensionless; it was 0, with its 95% interval 0 to 0. The negative reading is therefore the honest one: the hidden actions carried no more refund money than average, so a missed action is priced at the average action — about what an average action moves. Study 5's count errors come from `backoffice_churn` on the rig; the money-per-action measurement comes from the back-office replay. That cross-environment transfer is labelled in `artifacts/stakes.json`.
+
+Sensitivity for the engineer profile: at 5 minutes a phantom action costs 5.37 USD and the mean undercount is 1.88 review-hours not spent; at 15 minutes they are 16.11 USD and 5.64 hours; at 30 minutes they are 32.22 USD and 11.29 hours. Replace the minutes or wage with your own values: cost per phantom action is the minutes converted to hours times the hourly wage, and hours not spent is the undercount times the minutes converted to hours. The auditor profile instead assumes 30 minutes and 40.23 USD an hour, so one phantom action costs 20.11 USD.
+
 ## What it answers
 
 You give it two or more logs that record the same actions, and a map file that says how to read each

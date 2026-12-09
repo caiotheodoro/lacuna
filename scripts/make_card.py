@@ -530,6 +530,28 @@ def main(argv: list[str] | None = None) -> None:
                 for k in ("ll_bic", "strat_bic")
             }
 
+    stakes_path = ART / "stakes.json"
+    if stakes_path.exists():
+        stakes = json.loads(stakes_path.read_text())
+        card["stakes"] = {
+            "source": "artifacts/stakes.json",
+            "currency": stakes["currency"],
+            "study5_actions_in_no_log": stakes["study5_s1"]["actions_in_no_log"],
+            "ll_sa_hom_runs_short": stakes["study5_s1"]["estimators"]["ll_sa_hom"]["runs_short"],
+            "users": {
+                name: {
+                    "review_minutes_per_action": row["echoed_inputs"]["review_minutes_per_action"],
+                    "hourly_rate_usd": row["echoed_inputs"]["hourly_rate_usd"],
+                    "overcount_cost_per_phantom_action_usd": row[
+                        "overcount_cost_per_phantom_action_usd"
+                    ],
+                    "mean_undercount_cost_per_run": row["mean_undercount_cost_per_run"],
+                    "sensitivity": row["sensitivity"],
+                }
+                for name, row in stakes["users"].items()
+            },
+        }
+
     # Post-hoc robustness (D44): precision by linkage, MNAR dose, false gaps.
     rob = ART / "robustness"
     if (rob / "precision.json").exists():

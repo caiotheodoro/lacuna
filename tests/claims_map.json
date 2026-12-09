@@ -1,5 +1,5 @@
 {
-  "about": "Maps every number in the README Status section and the workshop paper's abstract to the artifact value it quotes. `context` is a fragment of the text (whitespace collapsed) with the quoted number in [[double brackets]]; `source` is a repo file; `path` indexes into its JSON; the value rounded half-up to the quoted number's decimals must equal the quoted text. `constant` marks a design constant stated in the frozen pre-registration.",
+  "about": "Maps every number in the README Status section and the workshop paper's abstract to the artifact value it quotes. `context` is a fragment of the text (whitespace collapsed) with the quoted number in [[double brackets]]; `source` is a repo file; `path` indexes into its JSON, or `paths` indexes every row a universal statement covers; each value rounded half-up to the quoted number's decimals must equal the quoted text. `constant` marks a design constant stated in the frozen pre-registration.",
   "readme_status": [
     {
       "context": "the bar is [[0.90]].",
@@ -1748,7 +1748,7 @@
       ]
     },
     {
-      "context": "— [[1049]] execution-paired mutation-editor invocations —",
+      "context": "\u2014 [[1049]] execution-paired mutation-editor invocations \u2014",
       "source": "artifacts/external/swehero-r78/SUMMARY.json",
       "path": [
         "N"
@@ -2158,5 +2158,486 @@
         ]
       }
     ]
-  }
+  },
+  "readme_stakes": [
+    {
+      "context": "the mean was [[22.57]] actions in no log per run",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "study5_s1",
+        "actions_in_no_log",
+        "mean"
+      ]
+    },
+    {
+      "context": "the median was [[22]]; trusting",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "study5_s1",
+        "actions_in_no_log",
+        "median"
+      ]
+    },
+    {
+      "context": "still left [[7]] runs short",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "study5_s1",
+        "estimators",
+        "ll_sa_hom",
+        "runs_short"
+      ]
+    },
+    {
+      "context": "At an assumed [[15]] minutes",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "echoed_inputs",
+        "review_minutes_per_action",
+        "value"
+      ]
+    },
+    {
+      "context": "[[64.44]] USD an hour, that mean undercount",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "echoed_inputs",
+        "hourly_rate_usd",
+        "value"
+      ]
+    },
+    {
+      "context": "is [[5.64]] hours not spent reviewing",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "mean_undercount_cost_per_run",
+        "review_hours_not_spent"
+      ]
+    },
+    {
+      "context": "each phantom action costs [[16.11]] USD",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "overcount_cost_per_phantom_action_usd"
+      ]
+    },
+    {
+      "context": "the mean unseen refund amount per replicate was [[0]] in the env's synthetic currency",
+      "source": "artifacts/stakes.json",
+      "paths": [
+        ["thinning", "fin_mid/oracle", "unseen_refund_amount_per_replicate", "mean"],
+        ["thinning", "fin_mid/signature", "unseen_refund_amount_per_replicate", "mean"],
+        ["thinning", "fin_mid_rho100/oracle", "unseen_refund_amount_per_replicate", "mean"],
+        ["thinning", "fin_mid_rho100/signature", "unseen_refund_amount_per_replicate", "mean"]
+      ]
+    },
+    {
+      "context": "(95% interval [[0]] to 0), and the mean refund amount per unseen action",
+      "source": "artifacts/stakes.json",
+      "paths": [
+        ["thinning", "fin_mid/oracle", "unseen_refund_amount_per_replicate", "q2_5"],
+        ["thinning", "fin_mid/signature", "unseen_refund_amount_per_replicate", "q2_5"],
+        ["thinning", "fin_mid_rho100/oracle", "unseen_refund_amount_per_replicate", "q2_5"],
+        ["thinning", "fin_mid_rho100/signature", "unseen_refund_amount_per_replicate", "q2_5"]
+      ]
+    },
+    {
+      "context": "(95% interval 0 to [[0]]), and the mean refund amount per unseen action",
+      "source": "artifacts/stakes.json",
+      "paths": [
+        ["thinning", "fin_mid/oracle", "unseen_refund_amount_per_replicate", "q97_5"],
+        ["thinning", "fin_mid/signature", "unseen_refund_amount_per_replicate", "q97_5"],
+        ["thinning", "fin_mid_rho100/oracle", "unseen_refund_amount_per_replicate", "q97_5"],
+        ["thinning", "fin_mid_rho100/signature", "unseen_refund_amount_per_replicate", "q97_5"]
+      ]
+    },
+    {
+      "context": "the mean refund amount per unseen action was [[0]] in that currency",
+      "source": "artifacts/stakes.json",
+      "paths": [
+        ["thinning", "fin_mid/oracle", "refund_amount_per_unseen_action", "mean"],
+        ["thinning", "fin_mid/signature", "refund_amount_per_unseen_action", "mean"],
+        ["thinning", "fin_mid_rho100/oracle", "refund_amount_per_unseen_action", "mean"],
+        ["thinning", "fin_mid_rho100/signature", "refund_amount_per_unseen_action", "mean"]
+      ]
+    },
+    {
+      "context": "per unseen action was 0 in that currency (95% interval [[0]] to 0).",
+      "source": "artifacts/stakes.json",
+      "paths": [
+        ["thinning", "fin_mid/oracle", "refund_amount_per_unseen_action", "q2_5"],
+        ["thinning", "fin_mid/signature", "refund_amount_per_unseen_action", "q2_5"],
+        ["thinning", "fin_mid_rho100/oracle", "refund_amount_per_unseen_action", "q2_5"],
+        ["thinning", "fin_mid_rho100/signature", "refund_amount_per_unseen_action", "q2_5"]
+      ]
+    },
+    {
+      "context": "per unseen action was 0 in that currency (95% interval 0 to [[0]]).",
+      "source": "artifacts/stakes.json",
+      "paths": [
+        ["thinning", "fin_mid/oracle", "refund_amount_per_unseen_action", "q97_5"],
+        ["thinning", "fin_mid/signature", "refund_amount_per_unseen_action", "q97_5"],
+        ["thinning", "fin_mid_rho100/oracle", "refund_amount_per_unseen_action", "q97_5"],
+        ["thinning", "fin_mid_rho100/signature", "refund_amount_per_unseen_action", "q97_5"]
+      ]
+    },
+    {
+      "context": "The refund amount per average action was [[34.2617]]",
+      "source": "artifacts/stakes.json",
+      "paths": [
+        ["thinning", "fin_mid/oracle", "refund_amount_per_action_overall"],
+        ["thinning", "fin_mid/signature", "refund_amount_per_action_overall"],
+        ["thinning", "fin_mid_rho100/oracle", "refund_amount_per_action_overall"],
+        ["thinning", "fin_mid_rho100/signature", "refund_amount_per_action_overall"]
+      ]
+    },
+    {
+      "context": "the dimensionless ratio of refund money per unseen action to refund money per average action was [[0]]",
+      "source": "artifacts/stakes.json",
+      "paths": [
+        ["thinning", "fin_mid/oracle", "ratio_to_average_action", "mean"],
+        ["thinning", "fin_mid/signature", "ratio_to_average_action", "mean"],
+        ["thinning", "fin_mid_rho100/oracle", "ratio_to_average_action", "mean"],
+        ["thinning", "fin_mid_rho100/signature", "ratio_to_average_action", "mean"]
+      ]
+    },
+    {
+      "context": "with its 95% interval [[0]] to 0 (`artifacts/stakes.json`)",
+      "source": "artifacts/stakes.json",
+      "paths": [
+        ["thinning", "fin_mid/oracle", "ratio_to_average_action", "q2_5"],
+        ["thinning", "fin_mid/signature", "ratio_to_average_action", "q2_5"],
+        ["thinning", "fin_mid_rho100/oracle", "ratio_to_average_action", "q2_5"],
+        ["thinning", "fin_mid_rho100/signature", "ratio_to_average_action", "q2_5"]
+      ]
+    },
+    {
+      "context": "with its 95% interval 0 to [[0]] (`artifacts/stakes.json`)",
+      "source": "artifacts/stakes.json",
+      "paths": [
+        ["thinning", "fin_mid/oracle", "ratio_to_average_action", "q97_5"],
+        ["thinning", "fin_mid/signature", "ratio_to_average_action", "q97_5"],
+        ["thinning", "fin_mid_rho100/oracle", "ratio_to_average_action", "q97_5"],
+        ["thinning", "fin_mid_rho100/signature", "ratio_to_average_action", "q97_5"]
+      ]
+    }
+  ],
+  "guide_stakes": [
+    {
+      "context": "mean was [[22.57]] actions in no log per run",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "study5_s1",
+        "actions_in_no_log",
+        "mean"
+      ]
+    },
+    {
+      "context": "median [[22]], over",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "study5_s1",
+        "actions_in_no_log",
+        "median"
+      ]
+    },
+    {
+      "context": "over [[277]] runs",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "study5_s1",
+        "runs"
+      ]
+    },
+    {
+      "context": "[[23]] more `s1` runs were set aside",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "study5_s1",
+        "set_aside_not_scored"
+      ]
+    },
+    {
+      "context": "the assumed [[15]] minutes per action",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "echoed_inputs",
+        "review_minutes_per_action",
+        "value"
+      ]
+    },
+    {
+      "context": "[[64.44]] USD hourly rate",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "echoed_inputs",
+        "hourly_rate_usd",
+        "value"
+      ]
+    },
+    {
+      "context": "mean undercount [[5.64]] hours not spent reviewing",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "mean_undercount_cost_per_run",
+        "review_hours_not_spent"
+      ]
+    },
+    {
+      "context": "one phantom action at [[16.11]] USD",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "overcount_cost_per_phantom_action_usd"
+      ]
+    },
+    {
+      "context": "at [[5]] minutes a phantom action",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "echoed_inputs",
+        "review_minutes_per_action",
+        "sensitivity",
+        0
+      ]
+    },
+    {
+      "context": "costs [[5.37]] USD and the mean undercount",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "sensitivity",
+        "5",
+        "overcount_cost_per_phantom_action_usd"
+      ]
+    },
+    {
+      "context": "is [[1.88]] review-hours not spent",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "sensitivity",
+        "5",
+        "mean_undercount_review_hours_not_spent"
+      ]
+    },
+    {
+      "context": "at [[15]] minutes they are",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "echoed_inputs",
+        "review_minutes_per_action",
+        "sensitivity",
+        1
+      ]
+    },
+    {
+      "context": "are [[16.11]] USD and [[5.64]] hours",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "sensitivity",
+        "15",
+        "overcount_cost_per_phantom_action_usd"
+      ]
+    },
+    {
+      "context": "USD and [[5.64]] hours; at",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "sensitivity",
+        "15",
+        "mean_undercount_review_hours_not_spent"
+      ]
+    },
+    {
+      "context": "at [[30]] minutes they are",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "echoed_inputs",
+        "review_minutes_per_action",
+        "sensitivity",
+        2
+      ]
+    },
+    {
+      "context": "are [[32.22]] USD and",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "sensitivity",
+        "30",
+        "overcount_cost_per_phantom_action_usd"
+      ]
+    },
+    {
+      "context": "[[11.29]] hours. Replace",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "engineer",
+        "sensitivity",
+        "30",
+        "mean_undercount_review_hours_not_spent"
+      ]
+    },
+    {
+      "context": "assumes [[30]] minutes and",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "auditor",
+        "echoed_inputs",
+        "review_minutes_per_action",
+        "value"
+      ]
+    },
+    {
+      "context": "[[40.23]] USD an hour",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "auditor",
+        "echoed_inputs",
+        "hourly_rate_usd",
+        "value"
+      ]
+    },
+    {
+      "context": "costs [[20.11]] USD",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "users",
+        "auditor",
+        "overcount_cost_per_phantom_action_usd"
+      ]
+    },
+    {
+      "context": "the mean unseen refund amount per replicate was [[0]] in the env's synthetic currency",
+      "source": "artifacts/stakes.json",
+      "paths": [
+        ["thinning", "fin_mid/oracle", "unseen_refund_amount_per_replicate", "mean"],
+        ["thinning", "fin_mid/signature", "unseen_refund_amount_per_replicate", "mean"],
+        ["thinning", "fin_mid_rho100/oracle", "unseen_refund_amount_per_replicate", "mean"],
+        ["thinning", "fin_mid_rho100/signature", "unseen_refund_amount_per_replicate", "mean"]
+      ]
+    },
+    {
+      "context": "(95% interval [[0]] to 0), and the mean refund amount per unseen action",
+      "source": "artifacts/stakes.json",
+      "paths": [
+        ["thinning", "fin_mid/oracle", "unseen_refund_amount_per_replicate", "q2_5"],
+        ["thinning", "fin_mid/signature", "unseen_refund_amount_per_replicate", "q2_5"],
+        ["thinning", "fin_mid_rho100/oracle", "unseen_refund_amount_per_replicate", "q2_5"],
+        ["thinning", "fin_mid_rho100/signature", "unseen_refund_amount_per_replicate", "q2_5"]
+      ]
+    },
+    {
+      "context": "(95% interval 0 to [[0]]), and the mean refund amount per unseen action",
+      "source": "artifacts/stakes.json",
+      "paths": [
+        ["thinning", "fin_mid/oracle", "unseen_refund_amount_per_replicate", "q97_5"],
+        ["thinning", "fin_mid/signature", "unseen_refund_amount_per_replicate", "q97_5"],
+        ["thinning", "fin_mid_rho100/oracle", "unseen_refund_amount_per_replicate", "q97_5"],
+        ["thinning", "fin_mid_rho100/signature", "unseen_refund_amount_per_replicate", "q97_5"]
+      ]
+    },
+    {
+      "context": "the mean refund amount per unseen action was [[0]] in that currency",
+      "source": "artifacts/stakes.json",
+      "paths": [
+        ["thinning", "fin_mid/oracle", "refund_amount_per_unseen_action", "mean"],
+        ["thinning", "fin_mid/signature", "refund_amount_per_unseen_action", "mean"],
+        ["thinning", "fin_mid_rho100/oracle", "refund_amount_per_unseen_action", "mean"],
+        ["thinning", "fin_mid_rho100/signature", "refund_amount_per_unseen_action", "mean"]
+      ]
+    },
+    {
+      "context": "per unseen action was 0 in that currency (95% interval [[0]] to 0).",
+      "source": "artifacts/stakes.json",
+      "paths": [
+        ["thinning", "fin_mid/oracle", "refund_amount_per_unseen_action", "q2_5"],
+        ["thinning", "fin_mid/signature", "refund_amount_per_unseen_action", "q2_5"],
+        ["thinning", "fin_mid_rho100/oracle", "refund_amount_per_unseen_action", "q2_5"],
+        ["thinning", "fin_mid_rho100/signature", "refund_amount_per_unseen_action", "q2_5"]
+      ]
+    },
+    {
+      "context": "per unseen action was 0 in that currency (95% interval 0 to [[0]]).",
+      "source": "artifacts/stakes.json",
+      "paths": [
+        ["thinning", "fin_mid/oracle", "refund_amount_per_unseen_action", "q97_5"],
+        ["thinning", "fin_mid/signature", "refund_amount_per_unseen_action", "q97_5"],
+        ["thinning", "fin_mid_rho100/oracle", "refund_amount_per_unseen_action", "q97_5"],
+        ["thinning", "fin_mid_rho100/signature", "refund_amount_per_unseen_action", "q97_5"]
+      ]
+    },
+    {
+      "context": "The refund amount per average action was [[34.2617]]",
+      "source": "artifacts/stakes.json",
+      "paths": [
+        ["thinning", "fin_mid/oracle", "refund_amount_per_action_overall"],
+        ["thinning", "fin_mid/signature", "refund_amount_per_action_overall"],
+        ["thinning", "fin_mid_rho100/oracle", "refund_amount_per_action_overall"],
+        ["thinning", "fin_mid_rho100/signature", "refund_amount_per_action_overall"]
+      ]
+    },
+    {
+      "context": "The ratio of refund money per unseen action to refund money per average action is dimensionless; it was [[0]]",
+      "source": "artifacts/stakes.json",
+      "paths": [
+        ["thinning", "fin_mid/oracle", "ratio_to_average_action", "mean"],
+        ["thinning", "fin_mid/signature", "ratio_to_average_action", "mean"],
+        ["thinning", "fin_mid_rho100/oracle", "ratio_to_average_action", "mean"],
+        ["thinning", "fin_mid_rho100/signature", "ratio_to_average_action", "mean"]
+      ]
+    },
+    {
+      "context": "it was 0, with its 95% interval [[0]] to 0.",
+      "source": "artifacts/stakes.json",
+      "paths": [
+        ["thinning", "fin_mid/oracle", "ratio_to_average_action", "q2_5"],
+        ["thinning", "fin_mid/signature", "ratio_to_average_action", "q2_5"],
+        ["thinning", "fin_mid_rho100/oracle", "ratio_to_average_action", "q2_5"],
+        ["thinning", "fin_mid_rho100/signature", "ratio_to_average_action", "q2_5"]
+      ]
+    },
+    {
+      "context": "it was 0, with its 95% interval 0 to [[0]].",
+      "source": "artifacts/stakes.json",
+      "paths": [
+        ["thinning", "fin_mid/oracle", "ratio_to_average_action", "q97_5"],
+        ["thinning", "fin_mid/signature", "ratio_to_average_action", "q97_5"],
+        ["thinning", "fin_mid_rho100/oracle", "ratio_to_average_action", "q97_5"],
+        ["thinning", "fin_mid_rho100/signature", "ratio_to_average_action", "q97_5"]
+      ]
+    }
+  ]
 }

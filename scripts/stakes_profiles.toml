@@ -1,0 +1,18 @@
+# Who acts on the count, and what each kind of error costs them.
+# Values with assumed = true are assumptions, not measurements.
+
+[users.engineer]
+who = "An engineer with logs from an agent system who must say how many actions no log recorded (docs/GUIDE.md)"
+acts_by = "signing the logs off as complete, or opening a review of the actions the count says are missing"
+undercount = "actions nobody reviews, and the refund money they moved (artifacts/stakes.json)"
+overcount = "review hours spent on actions that never happened"
+review_minutes_per_action = { value = 15, assumed = true, sensitivity = [5, 15, 30] }
+hourly_rate_usd = { value = 64.44, assumed = true, source = "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm", accessed = "2026-12-09", note = "2025 median pay, Quick Facts: software developers, QA analysts and testers" }
+
+[users.auditor]
+who = "An internal auditor relying on logs that a logging duty assumes are complete (docs/PLAN.md)"
+acts_by = "accepting the logs as the record of what the agent did"
+undercount = "money moved by actions outside the record the audit relies on"
+overcount = "review hours spent on phantom actions"
+review_minutes_per_action = { value = 30, assumed = true, sensitivity = [15, 30, 60] }
+hourly_rate_usd = { value = 40.23, assumed = true, source = "https://www.bls.gov/ooh/business-and-financial/accountants-and-auditors.htm", accessed = "2026-12-09", note = "2025 median pay" }
