@@ -199,6 +199,19 @@ telemetry pipeline, in one rig, at those outage lengths. What goes with the row:
     quiet and 7 of those where it fired. The gate does not repair the condition, and a
     quiet check is not reassurance. A line that uses knowledge of the rig's outage
     covered 31 of the same planned runs, more than any estimator.
+- An external fixed-frame measurement on material this repository did not generate,
+  post hoc (`docs/EXTERNAL-SWEHERO.md`, D163; artifacts in
+  `artifacts/external/swehero-r78/`). Other agents froze a design, then measured the
+  pinned `ll_sa_hom` of this tree on 96 externally generated SWE-Hero/OpenHands
+  trajectories — 1049 execution-paired mutation-editor invocations — under 512
+  controlled-loss replicates, and a separately written validator independently
+  recomputed everything to exact agreement. Both the estimator's interval and a
+  width-matched union-anchored placebo that estimates nothing cover the fixed count in
+  all 512 replicates: discordance 0, exact sign test 1/1 (p = 1.0), and the
+  path-overlap witness captures 0 invocations, so both intervals are unbounded
+  throughout. The controlled verdict is negative or inconclusive — not positive
+  evidence, not estimator superiority, and nothing about natural telemetry loss,
+  populations, benchmark outcomes, production, or causal truth.
 
 </details>
 

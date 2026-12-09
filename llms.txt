@@ -42,6 +42,7 @@ The lookups behind these lines are in `artifacts/availability.json`, written by 
 - [docs/TRANSFER.md](docs/TRANSFER.md), [docs/RIG-FINDINGS.md](docs/RIG-FINDINGS.md), [docs/SIM-FINDINGS.md](docs/SIM-FINDINGS.md), [docs/ENV-FINDINGS.md](docs/ENV-FINDINGS.md), [docs/MNAR-ROBUSTNESS.md](docs/MNAR-ROBUSTNESS.md).
 - [docs/STUDY6S.md](docs/STUDY6S.md): the primary and second scripted conditions pass and the broken-assumption condition fails as predicted, but three registered comparators have the better interval score on the primary, and the control reading is not held.
 - [docs/STUDY7S.md](docs/STUDY7S.md): study 6S's primary pass does not replicate under intention to treat; two rules that use no estimator are not separated from it on coverage there; the fit check tells the conditions apart and does not find the misses, and the gate does not repair the broken condition.
+- [docs/EXTERNAL-SWEHERO.md](docs/EXTERNAL-SWEHERO.md): an independently audited external fixed-frame controlled-loss measurement of the pinned estimator on externally generated coding trajectories, post hoc to every registration. Its controlled verdict is negative or inconclusive — both the estimator and a width-matched placebo that estimates nothing cover throughout, with no discordance to test — so it is not positive evidence and not estimator superiority, and it carries no natural-loss, population, benchmark, production or causal claim. The byte-identical evidence package is `artifacts/external/swehero-r78/`; the row-bearing upstream asset is deliberately absent from it.
 
 ## How to read the results
 
@@ -52,6 +53,7 @@ The lookups behind these lines are in `artifacts/availability.json`, written by 
 - The agents were benign; one weak adversary prompt was run. The sessions of studies 6S and 7S are scripted, not a model's, so their passes and failures say nothing about a model's behaviour.
 - A failed replication is a result. Study 6S's primary pass did not replicate in study 7S under intention to treat, and there what the estimator adds over a rule that uses no estimator is width, not coverage. Do not cite study 6S's pass without study 7S's failure, and do not cite either as evidence about a model's sessions.
 - The comparator evidence cuts against the estimator too: in study 6S three registered comparators have the better interval score where the primary passed, and a line that knows the rig's outage covered more of the broken condition's runs than any estimator in study 7S.
+- The external measurement is bounded the same way: its negative-or-inconclusive controlled verdict does not separate the estimator from its width and does not refute it either. Do not cite it as evidence that the estimator's placement works, and do not cite it as evidence about natural telemetry loss.
 
 ## Rerun
 

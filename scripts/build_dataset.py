@@ -528,6 +528,25 @@ NOT_SHIPPED = {
         "the measured difference between the PyPI wheel and this tree under one version "
         "number (D151): a record about the release, not a result; in the code repository"
     ),
+    **{
+        f"external/swehero-r78/{name}": (
+            "the independently audited external fixed-frame controlled-loss measurement of "
+            "pinned `ll_sa_hom` on SWE-Hero/OpenHands trajectories (D163), post hoc to every "
+            "registration and not a result of this repository's studies: byte-identical frozen "
+            "evidence whose lane paths the privacy gate counts under HOME_PATHS_KNOWN, and "
+            "exclusion of foreign measurement material from the dataset; in the code repository"
+        )
+        for name in (
+            "ACQUISITION.json",
+            "FRAME.json",
+            "REPLICATES.jsonl",
+            "SUMMARY.json",
+            "VALIDATION.json",
+            "validation-report.md",
+            "validation-audit.md",
+            "MANIFEST.json",
+        )
+    },
     "sim_ll_bic_extended.json": (
         "simulated coverage of the opt-in estimator `ll_bic_extended` on the tables of "
         "`sim_coverage.json`, post hoc (D147), written after the dataset revision; in the "

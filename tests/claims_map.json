@@ -1739,6 +1739,46 @@
         "outage_line",
         "covered"
       ]
+    },
+    {
+      "context": "tree on [[96]] externally generated SWE-Hero/OpenHands",
+      "source": "artifacts/external/swehero-r78/SUMMARY.json",
+      "path": [
+        "rows_eligible"
+      ]
+    },
+    {
+      "context": "— [[1049]] execution-paired mutation-editor invocations —",
+      "source": "artifacts/external/swehero-r78/SUMMARY.json",
+      "path": [
+        "N"
+      ]
+    },
+    {
+      "context": "under [[512]] controlled-loss replicates",
+      "source": "MEASUREMENT_CARD.json",
+      "path": [
+        "external_swehero_r78",
+        "replicates"
+      ]
+    },
+    {
+      "context": "in all [[512]] replicates: discordance",
+      "source": "artifacts/external/swehero-r78/VALIDATION.json",
+      "path": [
+        "independent_recomputation",
+        "endpoint",
+        "estimator_coverage_count"
+      ]
+    },
+    {
+      "context": "(p = [[1.0]])",
+      "source": "artifacts/external/swehero-r78/VALIDATION.json",
+      "path": [
+        "independent_recomputation",
+        "endpoint",
+        "p_value"
+      ]
     }
   ],
   "paper_abstract": {

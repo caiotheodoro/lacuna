@@ -12,7 +12,7 @@ that recipe on planted keys and runs every check here, so `make validate` covers
 What this adds to the grep:
 
 - keys: the shapes the grep has, plus a path under a home directory, which the grep
-  cannot allow by file. The one known file is listed in `HOME_PATHS_KNOWN` with its count.
+  cannot allow by file. The known files are listed in `HOME_PATHS_KNOWN` with exact counts.
 - sidecars: no `._*`, `.DS_Store` or other Finder or Explorer residue among the files git
   sees, none that begins with the AppleDouble magic number, and the ignore files name them.
   `scripts/clean_sidecars.py` removes them from a copy of the raw runs; this refuses them.
@@ -74,7 +74,17 @@ HOME_PATH = re.compile(r"/(?:Users|home)/[A-Za-z0-9._-]+/")
 # Sealed, so it cannot be edited: two run records hold the folder the run was made in,
 # with the owner's public handle in it (docs/DECISIONS.md, the deposit of the raw runs).
 # The count is exact: a third path in that file is a finding.
-HOME_PATHS_KNOWN = {"artifacts/study5/confirm.json": 2}
+HOME_PATHS_KNOWN = {
+    "artifacts/study5/confirm.json": 2,
+    # Byte-identical frozen external evidence (D163): the producer and validator wrote the
+    # measurement lane's absolute paths into these artifacts and reports, and the bytes
+    # cannot be edited without breaking the SHA-256 proof in tests/test_external_swehero.py.
+    # The counts are exact: one more or fewer path in any of these files is a finding.
+    "artifacts/external/swehero-r78/SUMMARY.json": 1,
+    "artifacts/external/swehero-r78/VALIDATION.json": 2,
+    "artifacts/external/swehero-r78/validation-report.md": 2,
+    "artifacts/external/swehero-r78/validation-audit.md": 5,
+}
 
 
 def key_findings(text: str, where: str) -> list[str]:
