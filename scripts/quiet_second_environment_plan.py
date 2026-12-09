@@ -202,8 +202,24 @@ def export_records() -> list[dict]:
     ledger_hash = hashlib.sha256(raw).hexdigest()
     try:
         ledger = json.loads(raw)
-    except json.JSONDecodeError as e:
+    except (json.JSONDecodeError, UnicodeDecodeError) as e:
         raise RuntimeError(f"the release-evidence ledger is not JSON: {e}") from e
+    try:
+        import release_evidence as release_evidence_module
+
+        current = (
+            ledger.get("schema") == release_evidence_module.SCHEMA
+            and ledger.get("content_sha256") == release_evidence_module.tree_digest(ROOT)
+        )
+    except Exception:
+        current = False
+    if not current:
+        journal(
+            "export_refused",
+            reason="ledger is not of the current tree",
+            effect="stale residue is not exported or treated as evidence",
+        )
+        return []
     rows = []
     kinds = ledger.get("kinds") or {}
     for kind, part in sorted(kinds.items()):

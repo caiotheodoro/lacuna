@@ -611,13 +611,40 @@ def test_the_note_of_another_tree_is_not_used_and_not_written_over(at_holder):
     assert ev.run(repo, "rig-smoke", runner=_runner(repo, wrote), say=lambda _: None) == 0
     old = ev.ledger_path(repo).read_text()
     w = _commit(repo, {"README.md": "more work\n"})
-    with pytest.raises(ev.EvidenceError, match="whose files are not HEAD's"):
-        ev.run(repo, "rig-smoke", runner=_runner(repo, wrote), say=lambda _: None)
+    problems = ev.run_problems(repo, "rig-smoke")
+    assert any("whose files are not HEAD's" in x for x in problems)
+    assert ev.run_problems(repo, "rig-smoke", new=True) == []
+    said = []
+    assert ev.run(repo, "rig-smoke", runner=_runner(repo, wrote), say=said.append) == 2
+    assert any("whose files are not HEAD's" in x for x in said)
     assert ev.ledger_path(repo).read_text() == old and len(wrote) == 1
     assert ev.run(repo, "rig-smoke", new=True, runner=_runner(repo, wrote), say=lambda _: None) == 0
     aside = [p for p in ev.git_dir(repo).glob(ev.LEDGER_NAME + ".*") if p.suffix != ".tmp"]
     assert len(aside) == 1 and aside[0].read_text() == old
     assert json.loads(ev.ledger_path(repo).read_text())["commit"] == w
+
+
+def test_a_malformed_note_is_a_preflight_refusal_and_never_input(at_holder):
+    repo, wrote = at_holder["repo"], []
+    ev.ledger_path(repo).write_text("not json\n")
+    problems = ev.run_problems(repo, "rig-smoke")
+    assert any("not JSON" in x and "nothing of it is used" in x for x in problems)
+    assert ev.run_problems(repo, "rig-smoke", new=True) == []
+    assert ev.run(repo, "rig-smoke", new=True, runner=_runner(repo, wrote), say=lambda _: None) == 0
+    moved = [p for p in ev.git_dir(repo).glob(ev.LEDGER_NAME + ".unreadable.*")]
+    assert len(moved) == 1 and moved[0].read_text() == "not json\n"
+
+
+@pytest.mark.parametrize(
+    ("raw", "want"), [(b"[]\n", "not a JSON object"), (b"\xff", "not JSON")]
+)
+def test_a_note_of_the_wrong_shape_or_encoding_is_refused_not_read(at_holder, raw, want):
+    repo = at_holder["repo"]
+    ev.ledger_path(repo).write_bytes(raw)
+    problems = ev.run_problems(repo, "rig-smoke")
+    assert any(want in x and "nothing of it is used" in x for x in problems)
+    assert any(want in x and "not read" in x for x in ev.note_lines(repo))
+    assert ev.ledger_path(repo).read_bytes() == raw
 
 
 def test_a_holder_made_again_keeps_the_note_since_the_files_are_the_same(at_holder):

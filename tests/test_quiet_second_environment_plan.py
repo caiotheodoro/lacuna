@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import evidence_out_of_tree as oot  # noqa: E402
 import quiet_second_environment_plan as qsp  # noqa: E402
+import release_evidence as ev  # noqa: E402
 
 
 def test_the_curated_plan_checks_and_makes_no_evidence_claim():
@@ -175,7 +176,15 @@ def test_the_emitted_runner_exports_ended_attempts_with_ledger_hashes(tmp_path, 
         records.append(src)
     attempts.append({"state": "running", "n": 3, "file": str(records[0])})
     ledger = tmp_path / "lacuna-release-evidence.progress.json"
-    ledger.write_text(json.dumps({"kinds": {"repro-fresh": {"attempts": attempts}}}))
+    ledger.write_text(
+        json.dumps(
+            {
+                "schema": ev.SCHEMA,
+                "content_sha256": ev.tree_digest(ROOT),
+                "kinds": {"repro-fresh": {"attempts": attempts}},
+            }
+        )
+    )
     monkeypatch.setattr(mod, "LEDGER", ledger)
     monkeypatch.setattr(mod, "EXPORTS", tmp_path / "exports")
     monkeypatch.setattr(mod, "INDEX", tmp_path / "exports" / "index.jsonl")
@@ -190,6 +199,24 @@ def test_the_emitted_runner_exports_ended_attempts_with_ledger_hashes(tmp_path, 
     assert [x["schema"] for x in journal] == [qsp.RUNNER_JOURNAL_SCHEMA] * 2
     assert {x["event"] for x in journal} == {"export_copied"}
     assert [x["attempt"] for x in index] == [1, 2]
+
+
+def test_the_emitted_runner_refuses_to_export_a_stale_ledger(tmp_path, monkeypatch):
+    out = tmp_path / "heavy"
+    qsp.emit(out, ROOT)
+    mod = _load_runner(out / "heavy_runner.py")
+    ledger = tmp_path / "lacuna-release-evidence.progress.json"
+    ledger.write_text(json.dumps({"schema": ev.SCHEMA, "content_sha256": "0" * 64, "kinds": {}}))
+    monkeypatch.setattr(mod, "LEDGER", ledger)
+    monkeypatch.setattr(mod, "EXPORTS", tmp_path / "exports")
+    monkeypatch.setattr(mod, "INDEX", tmp_path / "exports" / "index.jsonl")
+    monkeypatch.setattr(mod, "JOURNAL", tmp_path / "journal.jsonl")
+    assert mod.export_records() == []
+    rows = [json.loads(x) for x in mod.JOURNAL.read_text().splitlines()]
+    assert rows[0]["event"] == "export_refused"
+    assert rows[0]["reason"] == "ledger is not of the current tree"
+    assert "stale residue" in rows[0]["effect"]
+    assert not (tmp_path / "exports").exists()
 
 
 def test_the_runner_inserts_read_files_before_options_and_marks_missing_alternates(
