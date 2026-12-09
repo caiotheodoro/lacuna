@@ -1,0 +1,59 @@
+{
+  "about": "Evidence package for the independently audited external fixed-frame controlled-loss measurement of lacuna's pinned ll_sa_hom estimator on SWE-Hero/OpenHands trajectories (round78, design-v2). Every file except this manifest was copied byte-for-byte from the measurement lane; the hashes below are proved by tests/test_external_swehero.py. asset.parquet (the pinned upstream shard) is deliberately NOT in this package: it is row-bearing and is never republished. No producer or validator source is included. This measurement is post hoc relative to every lacuna registration (docs/DECISIONS.md).",
+  "copied_byte_for_byte": {
+    "ACQUISITION.json": {
+      "bytes": 1656,
+      "sha256": "77f0e130234bab7c3cb184a8b068ad4ff4d5ed0f8918fbd8044ccbe6cdd64497"
+    },
+    "FRAME.json": {
+      "bytes": 968,
+      "sha256": "a3e62fbf77a719d374497c5017d304520d2e76e26fe7da7067f30661258b8289"
+    },
+    "REPLICATES.jsonl": {
+      "bytes": 312210,
+      "sha256": "a2f7e329c2dd2f3185d0c04b61648ecdc3048beb2df33482354227b0ffedd277"
+    },
+    "SUMMARY.json": {
+      "bytes": 2572,
+      "sha256": "b6dbff718ae0be9f415e450fac604371fd1497586747618922e86d9b7109a52e"
+    },
+    "VALIDATION.json": {
+      "bytes": 7113,
+      "sha256": "cb0287ac4cf866d4da7843a800f35d83b071a928e4dfb8f755cc8c7a6e2eb5d5"
+    },
+    "validation-report.md": {
+      "bytes": 4834,
+      "sha256": "91d5111d897c7523b890ef94ea790da671f41496f30a99f5e7ae89ce1ebd44f7"
+    },
+    "validation-audit.md": {
+      "bytes": 13450,
+      "sha256": "96aec0c67f63c568804ff9a56b8d776a3f18bfc5e248e96703d66195b0377516"
+    }
+  },
+  "deliberately_absent": {
+    "asset.parquet": {
+      "bytes": 140913929,
+      "reason": "row-bearing pinned upstream shard; public and byte-identical at its pinned URL, never republished here",
+      "sha256": "936b195ed11b2b9be2e60cf9cb274dfc2f31d07745cbd6144658da988ce295a9"
+    },
+    "producer_and_validator_source": "not copied; the measurement lane retains them and this repository's convention is artifacts, not foreign harness code"
+  },
+  "frozen_design": {
+    "bytes": 23723,
+    "note": "the frozen specification the artifacts were produced under; lives in the measurement campaign tree, referenced here by hash only",
+    "path_in_campaign_tree": "quality940/round78/simple-redesign/lacuna/design-v2.md",
+    "sha256": "1951209a794666e63bde8e1a0da3cc98ad63b590793e0eae021e95b82ba59969"
+  },
+  "interpretation_cap": "fixed-frame controlled-loss placement measurement only; the controlled verdict is NEGATIVE_OR_INCONCLUSIVE, which is not positive evidence, not estimator superiority, and not natural-loss, population, benchmark, production, or causal validation",
+  "object_under_test": {
+    "estimator": "ll_sa_hom",
+    "lacuna_commit": "933c27d5a4e0816c56ff614405c540da68c6c037"
+  },
+  "upstream_asset": {
+    "dataset": "nvidia/SWE-Hero-openhands-trajectories",
+    "license": "CC-BY-4.0",
+    "path": "data/train-00013-of-00014.parquet",
+    "revision": "150bc119e52c647216fce285fd801f16b6fd745b",
+    "url": "https://huggingface.co/datasets/nvidia/SWE-Hero-openhands-trajectories/resolve/150bc119e52c647216fce285fd801f16b6fd745b/data/train-00013-of-00014.parquet"
+  }
+}

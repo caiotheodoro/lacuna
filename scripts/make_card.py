@@ -1229,6 +1229,58 @@ def main(argv: list[str] | None = None) -> None:
             },
         }
 
+    # External fixed-frame controlled-loss measurement on SWE-Hero/OpenHands
+    # trajectories (post hoc to every registration; docs/EXTERNAL-SWEHERO.md and
+    # the dated entry in docs/DECISIONS.md). Every field is read from the copied
+    # frozen artifacts, never typed here: the byte-identical evidence package is
+    # hash-proved by tests/test_external_swehero.py.
+    ext = ART / "external" / "swehero-r78"
+    if (ext / "SUMMARY.json").exists() and (ext / "VALIDATION.json").exists():
+        s = json.loads((ext / "SUMMARY.json").read_text())
+        val = json.loads((ext / "VALIDATION.json").read_text())
+        ep = val["independent_recomputation"]["endpoint"]
+        card["external_swehero_r78"] = {
+            "source": (
+                "artifacts/external/swehero-r78/SUMMARY.json, "
+                "artifacts/external/swehero-r78/VALIDATION.json"
+            ),
+            "post_hoc": True,
+            "registered": False,
+            "object_under_test": s["implementation_environment"]["object_under_test"],
+            "lacuna_commit_of_object": s["implementation_environment"]["lacuna_commit"],
+            "terminal_status": s["terminal_status"],
+            "independent_recomputation_verdict": val["independent_recomputation_verdict"],
+            "validation_mismatch_count": val["mismatch_count"],
+            "N": s["N"],
+            "rows_examined": s["rows_examined"],
+            "rows_eligible": s["rows_eligible"],
+            "w3_capture_count": s["w3_capture_count"],
+            "estimator_coverage_count": ep["estimator_coverage_count"],
+            "comparator_coverage_count": ep["comparator_coverage_count"],
+            "replicates": sum(
+                1 for x in (ext / "REPLICATES.jsonl").read_text().splitlines() if x.strip()
+            ),
+            "discordant_count": ep["d"],
+            "discordant_estimator_covers": ep["w"],
+            "discordant_comparator_covers": ep["l"],
+            "p_numerator": ep["p_numerator"],
+            "p_denominator": ep["p_denominator"],
+            "p_value": ep["p_value"],
+            "primary_result": s["primary_result"],
+            "positive_evidence": s["positive_evidence"],
+            "union_count_coverage_count": ep["union_count_coverage_count"],
+            "trust_trace_coverage_count": ep["trust_trace_coverage_count"],
+            "union_bound_coverage_count": ep["union_bound_coverage_count"],
+            "interpretation_cap": s["claim_cap"],
+            "reading": (
+                "Not positive evidence and not estimator superiority: both intervals cover "
+                "in every replicate, there is no discordance to test, and W3 capture is "
+                "zero, so the estimator is in its unbounded regime throughout and the "
+                "width-matched placebo is unbounded with it. No natural-loss, population, "
+                "benchmark, production, or causal claim."
+            ),
+        }
+
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(card, indent=2, sort_keys=True) + "\n")
     print(f"wrote {args.out} ({len(json.dumps(card))} bytes)")

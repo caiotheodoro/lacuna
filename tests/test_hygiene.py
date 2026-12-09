@@ -206,11 +206,14 @@ def test_a_home_path_is_a_finding_except_the_known_count_in_the_sealed_file():
     path = "/" + "Users" + "/someone/lacuna/artifacts"
     assert hygiene.key_findings(f"cwd: {path}\n", "artifacts/x.json")
     assert hygiene.key_findings(f"cwd: /{'home'}/someone/x\n", "docs/x.md")
-    (sealed, known), *rest = hygiene.HOME_PATHS_KNOWN.items()
-    assert not rest and sealed.startswith("artifacts/study5/")
-    assert hygiene.key_findings(f"{path}\n" * known, sealed) == []
-    assert hygiene.key_findings(f"{path}\n" * (known + 1), sealed)
-    assert hygiene.key_findings("", sealed), "a stale allowance is a finding too"
+    assert hygiene.HOME_PATHS_KNOWN
+    for sealed, known in hygiene.HOME_PATHS_KNOWN.items():
+        # Sealed or hash-proved evidence bytes that cannot be edited (D163 for the
+        # external package); the allowance is an exact count per file, never a pattern.
+        assert sealed.startswith("artifacts/")
+        assert hygiene.key_findings(f"{path}\n" * known, sealed) == []
+        assert hygiene.key_findings(f"{path}\n" * (known + 1), sealed)
+        assert hygiene.key_findings("", sealed), "a stale allowance is a finding too"
 
 
 def test_the_command_scans_a_folder_that_is_not_a_checkout(tmp_path, capsys):
