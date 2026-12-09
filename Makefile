@@ -32,7 +32,7 @@ test-share: ## One share of `make test`, SHARE=I with I from 0 to SHARES-1: ever
 	@mkdir -p '$(SHARE_REPORTS)' && rm -f '$(SHARE_REPORTS)/share-$(SHARE).json'
 	PYTHONPATH='$(CURDIR)/src:$(CURDIR)/scripts' uv run pytest -q -p pytest_shard --shard $(SHARE)/$(SHARES) --shard-by file --shard-report '$(SHARE_REPORTS)/share-$(SHARE).json'
 
-test-shares-check: ## Fail unless the reports in $(SHARE_REPORTS) are SHARES shares of the collection of tests/ as it is now, every test run once by its own share, none failed, every share finished, the mutation gate passed and was not skipped, and every report is version-3 strict commit evidence bound to this HEAD and clean at both session ends. Runs no test. Historical version-1/2 reports remain readable by running scripts/test_shares.py directly without --strict-commit-binding.
+test-shares-check: ## Fail unless the reports in $(SHARE_REPORTS) are SHARES shares of the collection of tests/ as it is now, every test run once by its own share, none failed, every share finished, the mutation gate passed and was not skipped, and every report is version-3 exact-schema strict endpoint evidence bound to this HEAD and clean at both session ends. Runs no test. Historical version-1/2 reports remain readable by running scripts/test_shares.py directly without --strict-commit-binding.
 	uv run python scripts/test_shares.py --check $(SHARE_REPORTS) --shares $(SHARES) --strict-commit-binding
 
 sim: ## Full simulator coverage sweep, one process, nothing kept if it is stopped; about an hour of processor time where a whole run was measured (tests/fixtures/repro/sim_rerun_checkpointed.json). Writes artifacts/sim_coverage.json. `make sim-resume` is the same sweep, resumable.

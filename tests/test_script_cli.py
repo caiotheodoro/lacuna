@@ -55,7 +55,11 @@ def _help(name: str) -> subprocess.CompletedProcess:
 # sim_gate_exact_cell.py and sim_gate_exact_gate.py (D206) are imported by
 # sim_gate_owner_package.py, which is their entry point and has the CLI; they have no
 # entry point of their own and write nothing, and the package's record pins both by hash.
+# endpoint_boundary.py (D365) holds the endpoint-only evidence constants and the
+# duplicate-key JSON reader that test_shares.py, publish_dataset.py, ci_runs.py and
+# integration_endgame.py import; it has no entry point and writes nothing.
 LIBRARIES = {
+    "endpoint_boundary.py",
     "loss_sim.py",
     "study5_lib.py",
     "pytest_shard.py",

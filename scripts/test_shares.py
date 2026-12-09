@@ -18,6 +18,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import optional_features  # noqa: E402
+from endpoint_boundary import (  # noqa: E402
+    DuplicateKeyError,
+    endpoint_evidence,
+    loads_without_duplicate_keys,
+)
 from publish_dataset import SHARDS_MAX, shard_problems, strict_commit_reports  # noqa: E402
 from pytest_shard import share_by_file  # noqa: E402
 
@@ -41,7 +46,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument(
         "--strict-commit-binding",
         action="store_true",
-        help="require version-3 reports clean at both ends and a clean comparison tree",
+        help="require exact-schema version-3 endpoint reports, clean ends and comparison tree",
     )
     return p.parse_args(argv)
 
@@ -73,7 +78,10 @@ def read_reports(folder: Path, count: int) -> tuple[list[dict | None], list[str]
     reports: list[dict | None] = []
     for i in range(count):
         try:
-            body = json.loads((folder / f"share-{i}.json").read_text())
+            body = loads_without_duplicate_keys((folder / f"share-{i}.json").read_text())
+        except DuplicateKeyError as exc:
+            problems.append(f"share {i}/{count}: {exc}")
+            body = None
         except (OSError, ValueError):
             body = None
         reports.append(body if isinstance(body, dict) else None)
@@ -158,13 +166,15 @@ def commit_binding_problems(
         problems.append("strict commit evidence cannot be checked against a dirty or unknown tree")
     if here is not None and len(bound) == 1 and bound[0] != here:
         problems.append(f"the shares are of commit {bound[0][:12]}, this tree is at {here[:12]}")
+    boundary = endpoint_evidence()
     return problems, {
         "bound": bound,
         "tree": here,
         "tree_dirty": dirty,
         "strict": strict,
-        "transient_edit_revert": "not excluded",
-        "external_monitor": "none claimed",
+        "transient_edit_revert": boundary["transient_edit_revert"],
+        "external_monitor": boundary["external_monitor"],
+        "endpoint_boundary": boundary,
     }
 
 

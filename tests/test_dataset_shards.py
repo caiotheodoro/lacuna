@@ -50,7 +50,9 @@ def _reports(collected: list[str], count: int, outcome: str = "passed") -> list[
             "finished": True,
             "collected": list(collected),
             "selected": collected[i::count],
-            "results": {n: {"outcome": outcome, "cpu_s": 0.0} for n in collected[i::count]},
+            "results": {
+                n: {"outcome": outcome, "cpu_s": 0.0, "wall_s": 0.0} for n in collected[i::count]
+            },
         }
         for i in range(count)
     ]
@@ -228,6 +230,8 @@ def test_version_three_commit_binding_is_strict_and_legacy_versions_are_not_rewr
         reps = _reports(IDS, 3)
         for rep in reps:
             rep["version"] = 3
+            rep["by"] = "position"
+            rep["exitstatus"] = 0
             rep["commit"] = {
                 "head": head,
                 "dirty": dirty,
@@ -255,6 +259,12 @@ def test_version_three_commit_binding_is_strict_and_legacy_versions_are_not_rewr
     newer = _reports(IDS, 3)
     newer[0]["version"] = 4
     assert any("not supported" in p for p in problems(newer))
+
+
+def test_report_json_with_a_duplicate_key_is_ambiguous_and_unread(tmp_path):
+    path = tmp_path / "share.json"
+    path.write_text('{"finished": true, "finished": true}')
+    assert publish._read(path) is None
 
 
 def test_the_number_of_shares_is_a_whole_number_in_range_or_a_refusal(monkeypatch):

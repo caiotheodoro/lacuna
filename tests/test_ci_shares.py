@@ -318,6 +318,15 @@ def test_version_three_strict_reports_pass_only_clean_at_the_same_head(tmp_path,
     assert problems == [] and found["commit"]["strict"] is True
     assert found["commit"]["transient_edit_revert"] == "not excluded"
     assert found["commit"]["external_monitor"] == "none claimed"
+    boundary = found["commit"]["endpoint_boundary"]
+    assert boundary == shares.endpoint_evidence()
+    assert boundary["schema"] == "lacuna-endpoint-evidence-boundary/1"
+    assert boundary["evidence_ceiling"] == "endpoint_only"
+    assert boundary["transient_edit_revert"] == "not excluded"
+    assert boundary["external_monitor"] == "none claimed"
+    assert boundary["establishes_continuous_integrity"] is False
+    assert boundary["establishes_holder_validation"] is False
+    assert boundary["establishes_release_evidence"] is False
 
     def problems_of(mutate) -> list[str]:
         reps = _reports(IDS, 4)
@@ -348,6 +357,19 @@ def test_version_three_strict_reports_pass_only_clean_at_the_same_head(tmp_path,
 
     assert any("no commit binding" in p for p in problems_of(no_commit))
 
+    def monitor_claim(reps):
+        reps[0]["commit"]["external_monitor"] = "present"
+        reps[1]["transient_edit_revert"] = "excluded"
+
+    key_problems = problems_of(monitor_claim)
+    assert sum("strict endpoint commit keys differ" in p for p in key_problems) == 1
+    assert sum("strict endpoint report keys differ" in p for p in key_problems) == 1
+
+    def missing_end_key(reps):
+        del reps[3]["commit"]["end_dirty"]
+
+    assert any("missing ['end_dirty']" in p for p in problems_of(missing_end_key))
+
     def mixed_legacy(reps):
         reps[2]["version"] = 2
         reps[2]["commit"] = {"head": here, "dirty": False}
@@ -357,6 +379,32 @@ def test_version_three_strict_reports_pass_only_clean_at_the_same_head(tmp_path,
     reps = _reports(IDS, 4)
     _strict_bind(reps, here, dirty=True)
     assert shares.check(_write(tmp_path / "legacy-caller", reps), 4, IDS, GATE)[0]
+
+
+def test_a_nested_monitor_field_is_a_strict_refusal_not_ignored_metadata(tmp_path, monkeypatch):
+    monkeypatch.setattr(shares, "repo_dirty", lambda root, exclude=(): False)
+    reports = _reports(IDS, 4)
+    _strict_bind(reports, shares.repo_head(ROOT))
+    for rep in reports:
+        rep["shard"]["external_monitor"] = "present"
+        first = next(iter(rep["results"]))
+        rep["results"][first]["transient_edit_revert"] = "excluded"
+    problems, _ = shares.check(_write(tmp_path / "strict", reports), 4, IDS, GATE)
+    assert any("strict endpoint shard keys differ" in p for p in problems)
+    assert any("strict endpoint result rows have bad keys" in p for p in problems)
+
+
+def test_duplicate_report_keys_are_refused_as_ambiguous(tmp_path, monkeypatch):
+    monkeypatch.setattr(shares, "repo_dirty", lambda root, exclude=(): False)
+    reports = _reports(IDS, 4)
+    _strict_bind(reports, shares.repo_head(ROOT))
+    folder = _write(tmp_path / "strict", reports)
+    text = json.dumps(reports[0])
+    assert text.count('"finished": true') == 1
+    duplicated = text.replace('"finished": true', '"finished": true, "finished": true', 1)
+    (folder / "share-0.json").write_text(duplicated)
+    problems = shares.check(folder, 4, IDS, GATE)[0]
+    assert any("duplicate JSON object key 'finished'" in p for p in problems)
 
 
 def test_explicit_strict_mode_does_not_reinterpret_historical_reports(tmp_path):
