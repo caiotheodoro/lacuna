@@ -198,3 +198,128 @@ def test_git_links_and_strict_endpoint_fields_are_verified(tmp_path):
         out.mkdir()
         (out / "x").write_text("x")
         pack_at(repo, out, log, commit, tree)
+
+
+def _receipt_file(tmp_path: Path, repo: Path, out: Path, name: str = "receipt.json") -> Path:
+    path = tmp_path / name
+    path.write_text(sgc.encode_receipt(sgc.make_receipt(repo, out)))
+    return path
+
+
+def test_receipt_is_a_small_derived_pointer_and_never_in_tree_evidence(tmp_path, capsys):
+    repo, commit, tree = toy_repo(tmp_path)
+    out = tmp_path / "custody"
+    log = write_log(tmp_path)
+    pack_at(repo, out, log, commit, tree)
+    assert sgc.main(["receipt", str(out), "--repo", str(repo)]) == 0
+    text = capsys.readouterr().out
+    receipt = json.loads(text)
+    assert text == sgc.encode_receipt(receipt) and len(text) < 512
+    assert set(receipt) == sgc.RECEIPT_KEYS
+    assert receipt["in_tree_evidence"] is False
+    assert receipt["measured_commit"] == commit
+    assert receipt["serial_log_bytes"] == log.stat().st_size
+    assert "passed" not in text
+
+    path = _receipt_file(tmp_path, repo, out)
+    alone = sgc.receipt_check_report(repo, path)
+    assert alone["status"] == "pointer_only_package_not_presented"
+    assert alone["counts_as_in_tree_evidence"] is False and alone["head_reowing"] is None
+    assert sgc.main(["receipt-check", str(path), "--repo", str(repo)]) == 1
+
+    both = sgc.receipt_check_report(repo, path, out)
+    assert both["status"] == "matches_presented_package"
+    assert both["counts_as_in_tree_evidence"] is False
+    assert both["head_reowing"] == {"status": "covered_endpoint_only", "reasons": []}
+    assert sgc.main(["receipt-check", str(path), "--package", str(out), "--repo", str(repo)]) == 0
+
+    red = tmp_path / "red"
+    pack_at(repo, red, write_log(tmp_path, "1 failed\n"), commit, tree, exit_code=1)
+    other = sgc.receipt_check_report(repo, path, red)
+    assert other["status"] == "refused" and other["receipt"] is None
+    assert any("exit does not match" in p for p in other["problems"])
+    assert any("custody_sha256 does not match" in p for p in other["problems"])
+
+    broken = tmp_path / "broken"
+    shutil.copytree(out, broken)
+    (broken / "payloads" / "serial-gate.log").write_text("x")
+    assert sgc.receipt_check_report(repo, path, broken)["status"] == "refused"
+    with pytest.raises(sgc.CustodyError, match="unsound package"):
+        sgc.make_receipt(repo, broken)
+
+
+@pytest.mark.parametrize(
+    "mutate, needle",
+    [
+        (lambda r: r.update(in_tree_evidence=True), "in-tree evidence"),
+        (lambda r: r.update(summary="1 passed"), "exactly"),
+        (lambda r: r.pop("endpoint_clean"), "exactly"),
+        (lambda r: r.update(measured_commit=r["measured_commit"][:12]), "full lowercase"),
+        (lambda r: r.update(exit=True), "exit"),
+        (lambda r: r.update(custody_sha256="0" * 63), "malformed"),
+        (lambda r: r.update(schema="lacuna-serial-gate-custody/1"), "schema"),
+    ],
+)
+def test_receipt_shape_is_exact(tmp_path, mutate, needle):
+    repo, commit, tree = toy_repo(tmp_path)
+    out = tmp_path / "custody"
+    pack_at(repo, out, write_log(tmp_path), commit, tree)
+    receipt = sgc.make_receipt(repo, out)
+    assert sgc.receipt_shape_problems(receipt) == []
+    mutate(receipt)
+    assert any(needle in p for p in sgc.receipt_shape_problems(receipt))
+
+
+def test_receipt_bytes_are_canonical_and_duplicate_keys_are_refused(tmp_path):
+    repo, commit, tree = toy_repo(tmp_path)
+    out = tmp_path / "custody"
+    pack_at(repo, out, write_log(tmp_path), commit, tree)
+    receipt = sgc.make_receipt(repo, out)
+    loose = tmp_path / "loose.json"
+    loose.write_text(json.dumps(receipt, indent=1))
+    report = sgc.receipt_check_report(repo, loose, out)
+    assert report["status"] == "refused"
+    assert any("canonical" in p for p in report["problems"])
+    twice = tmp_path / "twice.json"
+    twice.write_text(sgc.encode_receipt(receipt).replace("{", '{"exit":1,', 1))
+    assert any("duplicate" in p for p in sgc.receipt_check_report(repo, twice)["problems"])
+    assert sgc.receipt_check_report(repo, tmp_path / "absent.json")["status"] == "refused"
+
+
+def test_tracked_receipt_names_a_strict_ancestor_and_its_tree_reowes(tmp_path):
+    repo, commit, tree = toy_repo(tmp_path)
+    out = tmp_path / "custody"
+    pack_at(repo, out, write_log(tmp_path), commit, tree)
+    inside = repo / "receipt.json"
+    inside.write_text(sgc.encode_receipt(sgc.make_receipt(repo, out)))
+
+    untracked = sgc.receipt_check_report(repo, inside, out)
+    assert untracked["receipt_tracked"] is False
+    assert untracked["status"] == "matches_presented_package"
+    assert untracked["head_reowing"]["reasons"] == ["worktree_not_endpoint_clean"]
+
+    _git(repo, "add", "receipt.json")
+    staged = sgc.receipt_check_report(repo, inside, out)
+    assert staged["receipt_tracked"] is True and staged["status"] == "refused"
+    assert any("strict ancestor" in p for p in staged["problems"])
+
+    _git(repo, "commit", "-q", "-m", "carry the pointer")
+    carried = sgc.receipt_check_report(repo, inside, out)
+    assert carried["status"] == "matches_presented_package"
+    assert carried["head_reowing"]["status"] == "reowed"
+    assert {"head_moved", "tree_moved"} <= set(carried["head_reowing"]["reasons"])
+    assert sgc.receipt_check_report(repo, inside)["status"] == "pointer_only_package_not_presented"
+
+    _git(repo, "checkout", "-q", "--orphan", "elsewhere")
+    _git(repo, "commit", "-q", "-m", "unrelated")
+    stray = sgc.receipt_check_report(repo, inside)
+    assert stray["status"] == "refused"
+    assert any("strict ancestor" in p for p in stray["problems"])
+
+    in_tree_package = repo / "custody"
+    shutil.copytree(out, in_tree_package)
+    outside = _receipt_file(tmp_path, repo, out, "outside.json")
+    assert any(
+        "inside the tracked working copy" in p
+        for p in sgc.receipt_check_report(repo, outside, in_tree_package)["problems"]
+    )
