@@ -21,6 +21,8 @@ ARTIFACT = ROOT / "artifacts" / "availability.json"
 ZENODO_DOI = re.compile(r"10\.5281/zenodo\.\d+")
 TAG = re.compile(r"`((?:paper-v|prereg-)[\w.-]+|v\d+\.\d+\.\d+\w*)`")
 NOT_DEPOSITED = re.compile(r"(?i)\bnot(?: yet)? deposited\b")
+ARXIV_CLAIM = re.compile(r"(?i)(?:arxiv[:.]\s*|arxiv\.org/abs/)(\d{4}\.\d{4,5})(?:v\d+)?")
+ARXIV_ABSENT = re.compile(r"(?i)no identifier is recorded|returned no record")
 # The documents that tell a reader where things are. .zenodo.json is the metadata of a
 # deposit to be made and is read apart.
 PROSE = ("README.md", "CITATION.cff", "llms.txt")
@@ -36,6 +38,23 @@ def _lookup() -> dict:
 
 def _meta() -> dict:
     return json.loads((ROOT / ".zenodo.json").read_text())
+
+
+def _arxiv_ids(lookup: dict) -> set[str]:
+    """The arXiv records the lookup found, without their version suffixes."""
+    return {re.sub(r"v\d+$", "", r) for r in lookup["arxiv"].get("records", [])}
+
+
+def _arxiv_claims(text: str) -> set[str]:
+    return set(ARXIV_CLAIM.findall(text))
+
+
+def _arxiv_absent_lines(text: str) -> list[str]:
+    return [
+        line.strip()
+        for line in text.splitlines()
+        if "arxiv" in line.lower() and ARXIV_ABSENT.search(line)
+    ]
 
 
 def _records(lookup: dict) -> dict[str, dict]:
@@ -114,11 +133,26 @@ def availability_problems(
     if version not in deposited and cff.get("doi") != concept:
         problems.append(f"CITATION.cff gives doi {cff.get('doi')} to a version not deposited")
 
-    if lookup["arxiv"].get("records") == [] and any(
-        re.search(r"(?i)arxiv[:.]\s*\d{4}\.\d{4,5}|arxiv\.org/abs/", docs[n])
-        for n in ("CITATION.cff", "llms.txt")
-    ):
-        problems.append("a document gives the paper an arXiv identifier; the search found none")
+    found_arxiv = _arxiv_ids(lookup)
+    claimed_arxiv = {name: _arxiv_claims(text) for name, text in docs.items()}
+    if not found_arxiv:
+        for name, ids in claimed_arxiv.items():
+            if ids:
+                problems.append(
+                    f"{name} gives the paper arXiv identifiers {sorted(ids)}; the search found none"
+                )
+    else:
+        for name, text in docs.items():
+            if not found_arxiv & claimed_arxiv[name]:
+                problems.append(
+                    f"{name} does not name the arXiv record(s) the search found: "
+                    f"{sorted(found_arxiv)}"
+                )
+            absent = _arxiv_absent_lines(text)
+            if absent:
+                problems.append(
+                    f"{name} says no arXiv record exists although one was found: {absent}"
+                )
 
     releases = next(iter(lookup["pypi"].values())).get("releases", [])
     if package_version not in releases:
@@ -184,7 +218,12 @@ def test_llms_txt_links_only_files_that_exist_and_states_no_measurement():
     gone = sorted({p for p in ticked if not (ROOT / p).exists()})
     assert not gone, f"llms.txt names files that are not there: {gone}"
     # A decimal outside a DOI, a version or a code span would be a transcribed number.
-    bare = re.sub(r"`[^`]*`|10\.5281/zenodo\.\d+|\(CC BY 4\.0\)|Apache-2\.0|CC BY 4\.0", "", text)
+    bare = re.sub(
+        r"`[^`]*`|10\.5281/zenodo\.\d+|arXiv:\d{4}\.\d{4,5}(?:v\d+)?"
+        r"|arxiv\.org/abs/\d{4}\.\d{4,5}(?:v\d+)?|\(CC BY 4\.0\)|Apache-2\.0|CC BY 4\.0",
+        "",
+        text,
+    )
     assert not re.findall(r"\d+\.\d+", bare), re.findall(r"\d+\.\d+", bare)
 
 
@@ -282,6 +321,19 @@ def test_a_draft_label_is_no_tag_and_a_release_label_is_held_to_the_remote():
 
 
 def test_an_arxiv_identifier_the_search_did_not_find_is_reported():
+    lookup = _lookup()
+    lookup["arxiv"]["records"] = []
+    assert "the search found none" in _problems(lookup=lookup)
+
+
+def test_a_stale_no_arxiv_claim_and_a_missing_identifier_are_reported():
+    lookup = _lookup()
+    if not _arxiv_ids(lookup):
+        pytest.skip("the lookup found no arXiv record")
     docs = _docs()
-    docs["llms.txt"] += "\n- arXiv:2611.01234\n"
-    assert "arXiv identifier" in _problems(docs)
+    docs["README.md"] += "\nPaper on arXiv: no identifier is recorded in this tree.\n"
+    assert "says no arXiv record exists" in _problems(docs, lookup=lookup)
+    docs = _docs()
+    for arxiv_id in _arxiv_ids(lookup):
+        docs["llms.txt"] = docs["llms.txt"].replace(arxiv_id, "9999.99999")
+    assert "llms.txt does not name the arXiv record" in _problems(docs, lookup=lookup)
