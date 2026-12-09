@@ -374,3 +374,98 @@ def test_full_runner_checks_the_order_before_starting_heavy_evidence(tmp_path, m
     assert refused["purpose"] == "heavy-evidence-stages"
     assert refused["required_stage"] == "runs" and refused["actual_stage"] == "content"
     assert not any(x["event"] == "stage_started" for x in journal)
+
+
+TOOLS = [t for needed in qsp.STAGE_NEEDS.values() for t in needed]
+REPRO_TOOL, RIG_TOOL = qsp.STAGE_NEEDS["repro"][0], qsp.STAGE_NEEDS["rig"][0]
+
+
+def _facts(**over):
+    host = {
+        "load": {"quiet": True},
+        "interpreter": {"uv_python": "3.11"},
+        "tools": dict.fromkeys(TOOLS, "v"),
+        "alternates": {"python": "Python 3.12", "docker_host": "d2"},
+    }
+    facts = {
+        "order": {"stage": "runs", "dirty": 0, "is_holder": True},
+        "run_problems": {k: [] for k in qsp.KINDS},
+        "ended_attempts": {},
+        "serial_custody": {"status": "covered_endpoint_only", "reasons": []},
+        "host": host,
+    }
+    return facts | over
+
+
+def test_preconditions_name_exactly_what_is_missing_and_never_show_a_claim():
+    plan = qsp.load()
+    ready = qsp.classify(plan, _facts(ended_attempts={k: True for k in qsp.KINDS}))
+    codes = {s["id"]: s["codes"] for s in ready["stages"]}
+    # The reading is not a heavy stage: it waits for the exports and blocks no start.
+    assert codes.pop("read") == ["awaits-exports-of-earlier-stages"] and not any(codes.values())
+    assert ready["heavy_startable"] is True and ready["upstream"] == []
+    assert ready["ran_evidence"] is False and ready["evidence_claimed"] is False
+    assert ready["claims"]["quiet-start"] == {"shown": False, "missing": []}
+    assert all(c["shown"] is False for c in ready["claims"].values())
+
+    host = _facts()["host"] | {
+        "load": {"quiet": None},
+        "interpreter": {"uv_python": None},
+        "tools": dict.fromkeys(TOOLS, "v") | {REPRO_TOOL: None, RIG_TOOL: None},
+        "alternates": {"python": None, "docker_host": None},
+    }
+    bare = qsp.classify(
+        plan,
+        _facts(
+            order={"stage": "content", "dirty": 0, "is_holder": False},
+            run_problems={"repro-fresh": ["HEAD is not a holder"]},
+            serial_custody=None,
+            host=host,
+        ),
+    )
+    codes = {s["id"]: s["codes"] for s in bare["stages"]}
+    assert codes["position"] == []
+    assert codes["repro-primary"] == [
+        "not-at-first-holder",
+        "release-run-refused:repro-fresh",
+        f"tool-unavailable:{REPRO_TOOL}",
+        "quiet-gate-would-refuse-at-this-reading",
+    ]
+    assert f"tool-unavailable:{RIG_TOOL}" in codes["rig-primary"]
+    assert "alternate-python-unavailable" in codes["dataset-alt-python"]
+    rig_alt = next(c for sid, c in codes.items() if sid.startswith("rig-alt"))
+    assert [c for c in rig_alt if c.startswith("alternate-")] and len(rig_alt) == 4
+    assert bare["heavy_startable"] is False
+    assert bare["upstream"] == ["serial-gate-custody-not-supplied", "interpreter-unpinned"]
+    quiet = bare["claims"]["quiet-start"]["missing"]
+    assert "no-ended-passed-attempt:repro-fresh" in quiet
+    assert "no-ended-passed-attempt:rig-smoke" not in quiet
+    assert "no-ended-passed-attempt:rig-smoke" in bare["claims"]["repeated"]["missing"]
+
+    moved = _facts(
+        order={"stage": "final", "dirty": 2, "is_holder": True},
+        serial_custody={"status": "reowed", "reasons": ["head_moved"]},
+    )
+    late = qsp.classify(plan, moved)
+    assert late["upstream"] == ["serial-gate-reowed:head_moved"]
+    assert late["stages"][1]["codes"] == ["dirty-worktree", "order-stage-final-not-runs"]
+
+
+def test_the_preconditions_cli_is_read_only_and_starts_nothing(monkeypatch, capsys):
+    def state():
+        return subprocess.run(
+            ["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True
+        ).stdout
+
+    asked = []
+    monkeypatch.setattr(qsp, "_line", lambda argv, env=None: asked.append(argv[0]))
+    before = state()
+    rc = qsp.main(["--preconditions"])
+    got = json.loads(capsys.readouterr().out)
+    assert rc == 1 and state() == before  # no tool answered, so heavy stages cannot start
+    assert sorted(asked) == sorted(TOOLS)  # only version questions; none reaches a tool here
+    assert got["schema"] == qsp.PRECONDITIONS_SCHEMA
+    assert got["ran_evidence"] is False and got["evidence_claimed"] is False
+    assert not any(c["shown"] for c in got["claims"].values())
+    assert got["stages"][0] == {"id": "position", "heavy": False, "startable": True, "codes": []}
+    assert f"tool-unavailable:{REPRO_TOOL}" in got["stages"][1]["codes"]

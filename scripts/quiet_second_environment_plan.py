@@ -2,7 +2,8 @@
 """Validate/read the quiet-start and second-environment evidence plan (D296).
 
 `--check` validates the compressed curated artifact. `--interpret ROWS.json` reads normalized
-strongest-class rows. Nothing is started; unknown quietness is not quiet, copies are not
+strongest-class rows. `--preconditions` prints what is missing before each stage (D375).
+Nothing is started; unknown quietness is not quiet, copies are not
 attempts, and differing recorded environment fields are not a claim of two machines.
 """
 
@@ -638,6 +639,163 @@ def emit(
     }
 
 
+PRECONDITIONS_SCHEMA = "lacuna-quiet-second-environment-preconditions/1"
+PRECONDITIONS_DECISION = "D375"
+STAGE_NEEDS = {
+    "repro": ("tectonic", "pdftotext"),
+    "rig": ("docker",),
+}
+CLAIM_STAGES = {
+    "quiet-start": ("repro-primary",),
+    "repeated": ("repro-primary", "rig-primary", "dataset-primary")
+    + ("repro-alt-python", "dataset-alt-python", "rig-alt-docker"),
+    "second-environment": ("repro-primary", "rig-primary", "dataset-primary")
+    + ("repro-alt-python", "dataset-alt-python", "rig-alt-docker", "collect", "read"),
+}
+NOT_PROBED = (
+    "disk budget of the scratch directory",
+    "network reach for packages and the TeX bundle",
+    "whether an alternate's recorded environment digest will differ",
+    "whether a named alternate Python is one pyproject's requires-python admits",
+    "load after the reading: a quiet reading now is not a quiet start of a later run",
+    "pre-holder prediction, holder build and holder validation (the integration endgame's)",
+)
+
+
+def classify(plan: dict, facts: dict) -> dict:
+    """Pure reading of probed facts: which stage could start, and the exact codes why not.
+
+    It shows no evidence: every claim is absent here whatever the facts, because no
+    report is read; `missing` names what stands between this state and a lawful run.
+    """
+    order = facts.get("order") or {}
+    host = facts.get("host") or {}
+    tools = host.get("tools") or {}
+    alternates = host.get("alternates") or {}
+    upstream = []
+    serial = facts.get("serial_custody")
+    if serial is None:
+        upstream.append("serial-gate-custody-not-supplied")
+    elif serial.get("status") != "covered_endpoint_only":
+        upstream += [f"serial-gate-reowed:{r}" for r in serial.get("reasons") or ["unknown"]]
+    if not (host.get("interpreter") or {}).get("uv_python"):
+        upstream.append("interpreter-unpinned")
+    stages = []
+    for stage in plan["stages"]:
+        sid, codes = str(stage.get("id")), []
+        argv = [str(t) for t in stage.get("command_template") or []]
+        if sid != "position":
+            if order.get("dirty"):
+                codes.append("dirty-worktree")
+            if order.get("stage") != "runs":
+                codes.append(
+                    "not-at-first-holder"
+                    if not order.get("is_holder")
+                    else f"order-stage-{order.get('stage')}-not-runs"
+                )
+            run = argv[4:5] == ["run"] and argv[3].endswith("release_evidence.py")
+            kind = argv[5] if run and len(argv) > 5 else None
+            if kind and (facts.get("run_problems") or {}).get(kind):
+                codes.append(f"release-run-refused:{kind}")
+            for family, needed in STAGE_NEEDS.items():
+                if sid.startswith(family):
+                    codes += [f"tool-unavailable:{t}" for t in needed if not tools.get(t)]
+            if sid.endswith("alt-python") and not alternates.get("python"):
+                codes.append("alternate-python-unavailable")
+            if sid.endswith("alt-docker") and not alternates.get("docker_host"):
+                codes.append("alternate-docker-environment-unavailable")
+            if "--require-quiet" in argv and (host.get("load") or {}).get("quiet") is not True:
+                codes.append("quiet-gate-would-refuse-at-this-reading")
+            if (stage.get("file_arguments") or {}).get("required"):
+                codes.append("awaits-exports-of-earlier-stages")
+        heavy = bool(stage.get("serial"))
+        stages.append({"id": sid, "heavy": heavy, "startable": not codes, "codes": codes})
+    by_id = {s["id"]: s["codes"] for s in stages}
+    attempts = facts.get("ended_attempts") or {}
+    claims = {}
+    for claim, needs in CLAIM_STAGES.items():
+        missing = sorted({c for sid in needs for c in by_id.get(sid, [])} | set(upstream))
+        read = KINDS[:1] if claim == "quiet-start" else KINDS
+        missing += [f"no-ended-passed-attempt:{k}" for k in read if not attempts.get(k)]
+        claims[claim] = {"shown": False, "missing": missing}
+    return {
+        "schema": PRECONDITIONS_SCHEMA,
+        "decision": PRECONDITIONS_DECISION,
+        "ran_evidence": False,
+        "evidence_claimed": False,
+        "upstream": upstream,
+        "stages": stages,
+        "heavy_startable": all(s["startable"] for s in stages if s["heavy"]),
+        "claims": claims,
+        "not_probed": list(NOT_PROBED),
+        "facts": facts,
+    }
+
+
+def _line(argv: list[str], env: dict | None = None) -> str | None:
+    try:
+        r = subprocess.run(argv, capture_output=True, text=True, timeout=30, env=env)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    text = (r.stdout or r.stderr).strip().splitlines()
+    return text[0].strip() if r.returncode == 0 and text else None
+
+
+def probe(
+    root: Path = ROOT,
+    alt_python: str | None = None,
+    alt_docker_host: str | None = None,
+    serial_custody: Path | None = None,
+) -> dict:
+    """Read-only facts of this tree and host. Starts no run and writes nothing."""
+    import os
+
+    import release_evidence as ev
+
+    here = ev.stage(root)
+    serial = None
+    if serial_custody is not None:
+        import serial_gate_custody as sgc
+
+        r = sgc.reowing_report(root, serial_custody)
+        serial = {"status": r["status"], "reasons": r["reasons"], "measurement": r["measurement"]}
+    docker_env = dict(os.environ) | ({"DOCKER_HOST": alt_docker_host} if alt_docker_host else {})
+    server = ["docker", "version", "--format", "{{.Server.Version}}"]
+    return {
+        "commit": subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=root, check=True, capture_output=True, text=True
+        ).stdout.strip(),
+        "content_sha256": ev.tree_digest(root),
+        "order": {
+            "stage": here["stage"],
+            "dirty": len(here["dirty"]),
+            "is_holder": here["status"]["is_holder"],
+            "records_ok": here["status"]["ok"],
+        },
+        "run_problems": {k: ev.run_problems(root, k) for k in ev.RUNNABLE},
+        "ended_attempts": {
+            k: bool(v.get("passed")) for k, v in sorted(ev.ended_in_note(root).items())
+        },
+        "serial_custody": serial,
+        "host": {
+            "load": ev.load_now(),
+            "interpreter": {
+                "running": sys.version.split()[0],
+                "uv_python": os.environ.get("UV_PYTHON") or None,
+            },
+            "tools": {
+                "tectonic": _line(["tectonic", "--version"]),
+                "pdftotext": _line(["pdftotext", "-v"]),
+                "docker": _line(server),
+            },
+            "alternates": {
+                "python": _line([alt_python, "--version"]) if alt_python else None,
+                "docker_host": _line(server, docker_env) if alt_docker_host else None,
+            },
+        },
+    }
+
+
 def execution_problems(plan: dict) -> list[str]:
     """Why the execution serialization block is not the one the emitter honors."""
     exe = plan.get("execution") if isinstance(plan.get("execution"), dict) else {}
@@ -801,6 +959,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--interpret", type=Path, metavar="ROWS.json")
     ap.add_argument("--emit", type=Path, metavar="DIR", help="empty dir outside the clone")
+    ap.add_argument(
+        "--preconditions",
+        action="store_true",
+        help="read-only packet of what is missing before each stage; exit 0 if none",
+    )
+    ap.add_argument("--serial-custody", type=Path, metavar="DIR", help="serial-gate custody pack")
     ap.add_argument("--alt-python", help="concrete alternate Python for the emitted runner")
     ap.add_argument("--alt-docker-host", help="concrete alternate Docker endpoint for the runner")
     args = ap.parse_args(argv)
@@ -821,6 +985,18 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{OUT.relative_to(ROOT)}: {e}", file=sys.stderr)
         return 2
     bad = problems(plan)
+    if args.preconditions:
+        if bad:
+            print("quiet-second-environment-plan: the curated plan is not valid", file=sys.stderr)
+            return 2
+        try:
+            facts = probe(ROOT, args.alt_python, args.alt_docker_host, args.serial_custody)
+        except (OSError, ValueError, subprocess.CalledProcessError) as e:
+            print(f"quiet-second-environment-plan: not probed: {e}", file=sys.stderr)
+            return 2
+        packet = classify(plan, facts)
+        print(canon(packet), end="")
+        return 0 if packet["heavy_startable"] and not packet["upstream"] else 1
     if args.check:
         for line in bad:
             print(f"quiet-second-environment-plan: {line}", file=sys.stderr)
