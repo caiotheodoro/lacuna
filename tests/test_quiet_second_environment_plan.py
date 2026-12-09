@@ -376,11 +376,15 @@ def test_full_runner_checks_the_order_before_starting_heavy_evidence(tmp_path, m
     assert not any(x["event"] == "stage_started" for x in journal)
 
 
+TOOLS = [t for needed in qsp.STAGE_NEEDS.values() for t in needed]
+REPRO_TOOL, RIG_TOOL = qsp.STAGE_NEEDS["repro"][0], qsp.STAGE_NEEDS["rig"][0]
+
+
 def _facts(**over):
     host = {
         "load": {"quiet": True},
         "interpreter": {"uv_python": "3.11"},
-        "tools": {"tectonic": "t", "pdftotext": "p", "docker": "d"},
+        "tools": dict.fromkeys(TOOLS, "v"),
         "alternates": {"python": "Python 3.12", "docker_host": "d2"},
     }
     facts = {
@@ -407,7 +411,7 @@ def test_preconditions_name_exactly_what_is_missing_and_never_show_a_claim():
     host = _facts()["host"] | {
         "load": {"quiet": None},
         "interpreter": {"uv_python": None},
-        "tools": {"tectonic": None, "pdftotext": "p", "docker": None},
+        "tools": dict.fromkeys(TOOLS, "v") | {REPRO_TOOL: None, RIG_TOOL: None},
         "alternates": {"python": None, "docker_host": None},
     }
     bare = qsp.classify(
@@ -424,12 +428,13 @@ def test_preconditions_name_exactly_what_is_missing_and_never_show_a_claim():
     assert codes["repro-primary"] == [
         "not-at-first-holder",
         "release-run-refused:repro-fresh",
-        "tool-unavailable:tectonic",
+        f"tool-unavailable:{REPRO_TOOL}",
         "quiet-gate-would-refuse-at-this-reading",
     ]
-    assert "tool-unavailable:docker" in codes["rig-primary"]
+    assert f"tool-unavailable:{RIG_TOOL}" in codes["rig-primary"]
     assert "alternate-python-unavailable" in codes["dataset-alt-python"]
-    assert "alternate-docker-environment-unavailable" in codes["rig-alt-docker"]
+    rig_alt = next(c for sid, c in codes.items() if sid.startswith("rig-alt"))
+    assert [c for c in rig_alt if c.startswith("alternate-")] and len(rig_alt) == 4
     assert bare["heavy_startable"] is False
     assert bare["upstream"] == ["serial-gate-custody-not-supplied", "interpreter-unpinned"]
     quiet = bare["claims"]["quiet-start"]["missing"]
@@ -446,23 +451,21 @@ def test_preconditions_name_exactly_what_is_missing_and_never_show_a_claim():
     assert late["stages"][1]["codes"] == ["dirty-worktree", "order-stage-final-not-runs"]
 
 
-def test_the_preconditions_cli_is_read_only_and_starts_nothing():
+def test_the_preconditions_cli_is_read_only_and_starts_nothing(monkeypatch, capsys):
     def state():
         return subprocess.run(
             ["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True
         ).stdout
 
+    asked = []
+    monkeypatch.setattr(qsp, "_line", lambda argv, env=None: asked.append(argv[0]))
     before = state()
-    run = subprocess.run(
-        [sys.executable, "scripts/quiet_second_environment_plan.py", "--preconditions"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-    )
-    got = json.loads(run.stdout)
-    assert run.returncode in (0, 1) and state() == before
-    assert (run.returncode == 0) == (got["heavy_startable"] and not got["upstream"])
+    rc = qsp.main(["--preconditions"])
+    got = json.loads(capsys.readouterr().out)
+    assert rc == 1 and state() == before  # no tool answered, so heavy stages cannot start
+    assert sorted(asked) == sorted(TOOLS)  # only version questions; none reaches a tool here
     assert got["schema"] == qsp.PRECONDITIONS_SCHEMA
     assert got["ran_evidence"] is False and got["evidence_claimed"] is False
     assert not any(c["shown"] for c in got["claims"].values())
     assert got["stages"][0] == {"id": "position", "heavy": False, "startable": True, "codes": []}
+    assert f"tool-unavailable:{REPRO_TOOL}" in got["stages"][1]["codes"]
