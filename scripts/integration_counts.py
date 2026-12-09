@@ -86,6 +86,13 @@ _TIP_RED_CLAIM = re.compile(
     r"(?:validate_failed|failed validate|failed validation|validation failed)\b",
     re.I,
 )
+_HOSTED_GREEN_CLAIM = re.compile(
+    r"(?<!not )\b(?:all|every) (?:lane|integration|hosted|validate|ci|red)[^\n.]{0,80}"
+    r"\bruns?\b[^\n.]{0,80}\b(?:passed|green|successful)\b|"
+    r"\b(?:no|zero) (?:lane|integration|hosted|validate|ci|red)[^\n.]{0,80}"
+    r"\bruns?\b[^\n.]{0,80}\b(?:failed|failure|red)\b",
+    re.I,
+)
 
 
 class Refused(Exception):
@@ -166,8 +173,74 @@ def red_holder_rows(repo: Path, tip: str, ledger: dict | None = None) -> list[di
     return rows
 
 
+def _ci_runs_module():
+    try:
+        import ci_runs
+    except ModuleNotFoundError:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import ci_runs
+    return ci_runs
+
+
+def _commit_known(repo: Path, sha: str) -> bool:
+    r = subprocess.run(
+        ["git", "-C", str(repo), "cat-file", "-e", f"{sha}^{{commit}}"],
+        capture_output=True,
+    )
+    return r.returncode == 0
+
+
+def hosted_red_rows(repo: Path, base: str, tip: str) -> list[dict]:
+    """Failed hosted validate records whose commits are inside `base..tip`.
+
+    The records are read from HEAD's commit tree as current evidence annotation, not the
+    working copy and not a fresh host query: an untracked or uncommitted file is not
+    evidence yet. A run whose commit is unknown or outside the counted range is not the
+    integration's account. A malformed or internally inconsistent record refuses the count
+    rather than disappearing.
+    """
+    ci = _ci_runs_module()
+    rows = []
+    prefix = "tests/fixtures/ci/runs/"
+    listing = _git(repo, "ls-tree", "-r", "--name-only", "HEAD", "--", prefix).splitlines()
+    paths = sorted(
+        (p for p in listing if p.startswith(prefix) and p.endswith(".json")),
+        key=lambda p: int(Path(p).stem) if Path(p).stem.isdigit() else -1,
+    )
+    for rel in paths:
+        if Path(rel).parent.as_posix() != prefix[:-1] or not Path(rel).stem.isdigit():
+            raise Refused(f"a CI-run record is not named by its run id: {rel}")
+        run_id = int(Path(rel).stem)
+        try:
+            record = ci.load_record_text(_git(repo, "show", f"HEAD:{rel}"), rel)
+        except Exception as e:
+            raise Refused(f"CI-run record {rel} cannot be read: {e}") from e
+        problems = ci.record_problems(run_id, record)
+        if problems:
+            raise Refused(f"CI-run record {rel} does not agree with itself: {problems[0]}")
+        run = record["run"]
+        if record.get("workflow") != ".github/workflows/validate.yml":
+            continue
+        if run.get("conclusion") != "failure":
+            continue
+        sha = run["commit"]
+        if not _commit_known(repo, sha) or not _is_ancestor(repo, sha, tip):
+            continue
+        if _is_ancestor(repo, sha, base):
+            continue
+        rows.append(
+            {
+                "run": run_id,
+                "commit": sha,
+                "branch": run.get("branch") or "",
+                "conclusion": run.get("conclusion") or "",
+            }
+        )
+    return rows
+
+
 def counts(repo: Path, base: str, tip: str, ledger: dict | None = None) -> dict:
-    """Everything the block says, read from git."""
+    """Everything the block says, read from git and this tree's CI records."""
     if _git(repo, "rev-parse", "--is-shallow-repository").strip() != "false":
         raise Refused("the repository is shallow: a count would stop where the history was cut")
     b, t = _resolve(repo, base), _resolve(repo, tip)
@@ -216,6 +289,7 @@ def counts(repo: Path, base: str, tip: str, ledger: dict | None = None) -> dict:
     for row in red:
         row["in_counted_range"] = not _is_ancestor(repo, row["holder"], b)
     out["red_holder_ancestry"] = red
+    out["hosted_red_runs"] = hosted_red_rows(repo, b, t)
     source = RED_HOLDER_LEDGER if ledger is None else ledger
     out["red_holder_outcome_semantics"] = source["outcome_semantics"]
     assert out["commits"] == out["non_merge"] + out["merges"] == sum(authors.values())
@@ -242,6 +316,21 @@ def _red_line(rows: list[dict]) -> str:
     )
 
 
+def _hosted_red_line(rows: list[dict]) -> str:
+    if not rows:
+        return "- hosted red validate runs in counted range: none recorded"
+    bits = []
+    for row in rows:
+        bits.append(
+            f"{row['run']} commit={row['commit'][:12]} branch=`{row['branch']}` "
+            f"conclusion={row['conclusion']}"
+        )
+    return (
+        f"- hosted red validate runs in counted range: {len(rows)} recorded "
+        f"({'; '.join(bits)}; red is of the named run and commit alone, not a verdict on the tip)"
+    )
+
+
 def block(c: dict) -> str:
     att = c["attribution_commits"]
     lines = [
@@ -256,6 +345,7 @@ def block(c: dict) -> str:
         f"- committers: {_people(c['committers'])}",
         "- messages with an attribution line: "
         + (f"{len(att)} ({', '.join(a[:12] for a in att)})" if att else "none"),
+        _hosted_red_line(c.get("hosted_red_runs") or []),
         _red_line(c.get("red_holder_ancestry") or []),
         END,
     ]
@@ -337,6 +427,18 @@ def red_wording_problems(text: str, c: dict) -> list[str]:
     return list(dict.fromkeys(problems))
 
 
+def hosted_red_wording_problems(text: str, c: dict) -> list[str]:
+    """Report wording that denies the hosted red-run account the block carries."""
+    if not (c.get("hosted_red_runs") or []):
+        return []
+    if not _HOSTED_GREEN_CLAIM.search(text):
+        return []
+    return [
+        "hosted-run wording is broader than the records: a red validate run is in the "
+        "counted range; name that run instead of calling the lane or integration runs green"
+    ]
+
+
 def check_report(text: str, c: dict) -> tuple[list[str], list[str]]:
     """Problems that fail the report, and mentions that are printed and not judged."""
     problems: list[str] = []
@@ -383,6 +485,7 @@ def check_report(text: str, c: dict) -> tuple[list[str], list[str]]:
             line = outside[outside.rfind("\n", 0, m.start()) + 1 :].split("\n", 1)[0]
             notes.append(f"not judged: `{m.group(0)}` in `{line.strip()[:90]}`")
     problems += red_wording_problems(outside, c)
+    problems += hosted_red_wording_problems(outside, c)
     return problems, notes
 
 
@@ -409,6 +512,7 @@ def _kept(name: str, c: dict) -> dict:
     # fixed-range count record.
     out.pop("red_holder_ancestry", None)
     out.pop("red_holder_outcome_semantics", None)
+    out.pop("hosted_red_runs", None)
     return out
 
 

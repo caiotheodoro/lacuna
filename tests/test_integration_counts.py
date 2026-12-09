@@ -301,6 +301,103 @@ def test_place_is_atomic_and_refuses_a_report_it_cannot_truthfully_repair(toy, t
         assert r.returncode == 2 and report.read_text() == bad
 
 
+def _write_ci_record(
+    repo: Path,
+    run_id: int,
+    sha: str,
+    conclusion: str = "failure",
+    branch: str = "lane-test",
+) -> None:
+    """One minimal internally consistent validate-run record, in the records' shape."""
+    ci = ic._ci_runs_module()
+    job = {
+        "name": "validate",
+        "conclusion": conclusion,
+        "started": "2026-01-01T00:00:00Z",
+        "completed": "2026-01-01T00:00:10Z",
+        "wall_s": 10,
+        "steps": [],
+    }
+    record = {
+        "schema": ci.SCHEMA,
+        "what": ci.WHAT,
+        "read_at": "2026-01-01T00:00:11Z",
+        "repository": ci.REPOSITORY,
+        "workflow": ".github/workflows/validate.yml",
+        "run": {
+            "id": run_id,
+            "attempt": 1,
+            "event": "push",
+            "branch": branch,
+            "commit": sha,
+            "started": job["started"],
+            "conclusion": conclusion,
+        },
+        "jobs": [job],
+        "shares": [],
+    }
+    record["totals"] = ci.totals(record)
+    folder = repo / "tests" / "fixtures" / "ci" / "runs"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{run_id}.json").write_text(json.dumps(record, indent=1) + "\n")
+
+
+def _commit_ci_records(repo: Path) -> None:
+    git(repo, "add", "tests/fixtures/ci/runs")
+    git(repo, "commit", "-q", "-m", "record hosted validate runs")
+
+
+def test_in_range_hosted_red_run_records_are_written_into_the_block(toy):
+    repo, base = toy
+    lane_tip = git(repo, "rev-parse", "lane-a")
+    head = git(repo, "rev-parse", "HEAD")
+    _write_ci_record(repo, 101, lane_tip, branch="lane-a")
+    _write_ci_record(repo, 102, head, conclusion="success", branch="integrated")
+    _write_ci_record(repo, 103, base, branch="before-the-base")
+    _write_ci_record(repo, 104, "f" * 40, branch="never-in-this-history")
+    assert ic.counts(repo, base, "HEAD")["hosted_red_runs"] == []
+    _commit_ci_records(repo)
+    rows = ic.counts(repo, base, "HEAD")["hosted_red_runs"]
+    assert rows == [{"run": 101, "commit": lane_tip, "branch": "lane-a", "conclusion": "failure"}]
+    text = ic.block(ic.counts(repo, base, "HEAD"))
+    assert "hosted red validate runs in counted range: 1 recorded" in text
+    assert f"101 commit={lane_tip[:12]} branch=`lane-a` conclusion=failure" in text
+    assert "102 commit=" not in text and "103 commit=" not in text and "104 commit=" not in text
+
+
+def test_report_wording_cannot_deny_a_recorded_hosted_red_run(toy):
+    repo, base = toy
+    lane_tip = git(repo, "rev-parse", "lane-a")
+    _write_ci_record(repo, 101, lane_tip, branch="lane-a")
+    _commit_ci_records(repo)
+    c = ic.counts(repo, base, "HEAD")
+    good = ic.block(c) + "\nHosted run 101 failed at its lane commit; the final tree is repaired.\n"
+    assert ic.check_report(good, c)[0] == []
+    for sentence in (
+        "All lane hosted validate runs passed.",
+        "No integration hosted validate runs failed.",
+    ):
+        problems = ic.check_report(ic.block(c) + "\n" + sentence + "\n", c)[0]
+        assert any("hosted-run wording" in p for p in problems)
+
+
+def test_a_bad_ci_record_refuses_the_count_instead_of_disappearing(toy):
+    repo, base = toy
+    lane_tip = git(repo, "rev-parse", "lane-a")
+    _write_ci_record(repo, 101, lane_tip)
+    _commit_ci_records(repo)
+    path = repo / "tests" / "fixtures" / "ci" / "runs" / "101.json"
+    record = json.loads(path.read_text())
+    record["run"]["id"] = 102
+    path.write_text(json.dumps(record) + "\n")
+    # An uncommitted corruption is not evidence either way: the committed record is read.
+    assert ic.counts(repo, base, "HEAD")["hosted_red_runs"][0]["run"] == 101
+    git(repo, "add", "tests/fixtures/ci/runs/101.json")
+    git(repo, "commit", "-q", "-m", "corrupt the record")
+    with pytest.raises(ic.Refused, match="does not agree with itself"):
+        ic.counts(repo, base, "HEAD")
+
+
 def test_an_attribution_line_and_a_second_author_are_counted(toy):
     repo, base = toy
     env = {**_ENV, "GIT_AUTHOR_NAME": "Other", "GIT_AUTHOR_EMAIL": "other@example.invalid"}
@@ -437,6 +534,29 @@ def test_the_record_holds_no_count_of_a_moving_ref():
     commits by their full ids only."""
     for x in json.loads(RECORD.read_text())["ranges"]:
         assert ic._ID.fullmatch(x["base"]) and ic._ID.fullmatch(x["tip"])
+
+
+def test_the_wave27_lane_and_integration_reds_are_the_machine_hosted_account():
+    """The verifier's two unrecorded accepted-lane reds are in the same account as the
+    three reds D358 already named: five, neither hidden nor broadened into a tip verdict."""
+    if not (ROOT / ".git").exists():
+        pytest.skip("this copy of the tree is not a repository")
+    base = "60595eb804421df30e65e070de9f3e912b98670b"
+    tip = "4471c537f36437fa9a1c8659d79f95faeebaa47c"
+    try:
+        rows = ic.counts(ROOT, base, tip)["hosted_red_runs"]
+    except ic.Refused as e:
+        pytest.skip(f"this repository cannot read the wave-27 integration ancestry: {e}")
+    assert {row["run"]: row["commit"] for row in rows} == {
+        48136871932: "3f09061dbd21ec85af3be9476818ab42550cd7b2",
+        48137265479: "25115b7cad0171fe2eb89eaaf2e749fd9be9f59d",
+        48145663629: "fc2777c8bad6b184a8ca1a4b8752853116bec1ec",
+        48165257658: "4a1ffb3d3ca1b158bd1463ec60780e858b773e6e",
+        48178743788: "da882eed6db244ed0f15e60d36c5203bf1122aee",
+    }
+    text = ic.block(ic.counts(ROOT, base, tip))
+    assert "hosted red validate runs in counted range: 5 recorded" in text
+    assert "not a verdict on the tip" in text
 
 
 def test_red_holder_provenance_uses_the_renumbered_decision():

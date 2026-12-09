@@ -21,7 +21,9 @@ Passed and skipped are raw environment-dependent counts, never compared bare. `t
 | 46983970661 | `7675755` | `hillclimb/w10-integrated-lacuna` | 2026-12-02T22:20:33Z | success | 407, 197, 841, 204 | 394.52, 184.31, 828.84, 188.83 | 1570.5 | 862 | 2689 | 20 | 0 | 2709 |
 | 47625707075 | `b7008e9` | `hillclimb/w18-integrated-lacuna` | 2026-12-06T08:01:20Z | failure | 593, 636, 225, 420 | 576.66, 624.39, 215.36, 406.51 | 1777.9 | 667 | 3572 | 20 | 7 | 3599 |
 | 48047282207 | `03569a1` | `hillclimb/w25-integrated-lacuna` | 2026-12-08T11:11:27Z | failure | 315, 545, 655, 717 | 293.16, 534.23, 642.09, 704.8 | 2127.3 | 751 | 3686 | 20 | 3 | 3709 |
+| 48136871932 | `3f09061` | `hillclimb/w27/lacuna-ownerreview-adoption-governance-byteminimal` | 2026-12-08T19:00:14Z | failure | 322, 554, 656, 556 | 307.1, 541.09, 639.84, 539.76 | 1983.4 | 690 | 3694 | 20 | 1 | 3715 |
 | 48137265479 | `25115b7` | `hillclimb/w27/lacuna-bytecap-capacitycrisis-ownerrelief-endgame` | 2026-12-08T19:02:11Z | failure | 402, 771, 422, 706 | 388.64, 756.27, 404.97, 692.55 | 2192.4 | 800 | 3692 | 20 | 4 | 3716 |
+| 48145663629 | `fc2777c` | `hillclimb/w27/lacuna-HEAVY_ALLOWED-w26integrated-serial-ordinarygate` | 2026-12-08T19:44:45Z | failure | 329, 796, 644, 538 | 315.53, 780.72, 632.44, 524.73 | 2207.2 | 824 | 3690 | 20 | 4 | 3714 |
 | 48165257658 | `4a1ffb3` | `hillclimb/w27-integrated-lacuna` | 2026-12-08T21:26:44Z | failure | 412, 521, 405, 533 | 395.45, 503.28, 391.43, 520.83 | 1765.8 | 563 | 3700 | 20 | 2 | 3722 |
 | 48178743788 | `da882ee` | `hillclimb/w27-integrated-lacuna` | 2026-12-08T22:39:42Z | failure | 402, 445, 491, 406 | 389.8, 433.24, 480.29, 393.78 | 1660.3 | 518 | 3702 | 20 | 1 | 3723 |
 
@@ -281,6 +283,22 @@ Failed:
 - `tests/test_release_drift.py::test_a_record_whose_findings_or_states_were_edited_is_refused[drift_5ab91b2_at_7e63ea4.json]`
 - `tests/test_release_drift.py::test_the_runbook_of_the_committed_records_is_written_at_their_holder_and_nowhere_else`
 
+## Run 48136871932
+
+Commit `3f09061dbd21ec85af3be9476818ab42550cd7b2`, `push` to `hillclimb/w27/lacuna-ownerreview-adoption-governance-byteminimal`, attempt 1, conclusion failure; read 2026-12-09T03:27:09Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | success | 322 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `846 passed, 2 skipped, 2867 deselected in 307.10s (0:05:07)` |
+| tests (share 1) | success | 554 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1135 passed, 7 skipped, 2573 deselected, 5 warnings in 541.09s (0:09:01)` |
+| tests (share 2) | success | 656 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `882 passed, 4 skipped, 2829 deselected in 639.84s (0:10:39)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 300 s` |
+| tests (share 3) | failure | 556 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1 failed, 831 passed, 7 skipped, 2876 deselected, 1 warning in 539.76s (0:08:59)` |
+| validate | failure | 31 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `TEST SHARES: FAIL (2 found)` |
+
+Failed:
+
+- `tests/test_decisions_cited.py::test_wave16_reference_audit_is_current_and_clean`
+
 ## Run 48137265479
 
 Commit `25115b7cad0171fe2eb89eaaf2e749fd9be9f59d`, `push` to `hillclimb/w27/lacuna-bytecap-capacitycrisis-ownerrelief-endgame`, attempt 1, conclusion failure; read 2026-12-08T22:35:39Z.
@@ -299,6 +317,25 @@ Failed:
 - `tests/test_ci_hermetic.py::test_validate_target_stays_offline`
 - `tests/test_decisions_cited.py::test_wave16_reference_audit_is_current_and_clean`
 - `tests/test_study6_decisions.py::test_the_committed_matrix_is_what_the_committed_inputs_give`
+
+## Run 48145663629
+
+Commit `fc2777c8bad6b184a8ca1a4b8752853116bec1ec`, `push` to `hillclimb/w27/lacuna-HEAVY_ALLOWED-w26integrated-serial-ordinarygate`, attempt 1, conclusion failure; read 2026-12-09T03:27:18Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | failure | 329 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1 failed, 845 passed, 2 skipped, 2866 deselected in 315.53s (0:05:15)` |
+| tests (share 1) | failure | 796 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1 failed, 1134 passed, 7 skipped, 2572 deselected, 7 warnings in 780.72s (0:13:00)` |
+| tests (share 2) | success | 644 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `881 passed, 4 skipped, 2829 deselected in 632.44s (0:10:32)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 295 s` |
+| tests (share 3) | failure | 538 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `2 failed, 830 passed, 7 skipped, 2875 deselected, 1 warning in 524.73s (0:08:44)` |
+| validate | failure | 25 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `TEST SHARES: FAIL (7 found)` |
+
+Failed:
+
+- `tests/test_release_movement.py::test_in_this_checkout_the_records_and_the_commit_agree`
+- `tests/test_release_holder.py::test_in_this_checkout_the_commit_the_script_names_is_the_one_the_manifest_names`
+- `tests/test_release_manifest.py::test_the_committed_manifest_is_reconciled_with_the_tip`
+- `tests/test_release_manifest.py::test_the_committed_manifest_names_a_commit_of_this_history_and_is_the_file_head_holds`
 
 ## Run 48165257658
 

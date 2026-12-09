@@ -1145,10 +1145,13 @@ make integration-counts-record-check                                            
 
 The first command inserts the block after the report's first heading, or replaces the one
 generated block, writing atomically only if the whole resulting report passes; it rereads
-and checks the file. Run it after the last commit and before handoff. The tree keeps counts
-only for fixed commit ranges (`tests/fixtures/repro/integration_counts.json`); nothing
-counts to a moving branch name. Shallow and non-ancestral counts refuse with exit 2. The
-check reads three forms of typed count and prints other mentions as not judged.
+and checks the file. Run it after the last commit and before handoff. The block also names
+every failed validate run recorded under `tests/fixtures/ci/runs/` whose commit is inside
+the counted range; each red is of its own run and commit, not a verdict on the tip. A run
+never recorded cannot be inferred offline. The tree keeps counts only for fixed commit
+ranges (`tests/fixtures/repro/integration_counts.json`); nothing counts to a moving branch
+name. Shallow and non-ancestral counts refuse with exit 2. The check reads three forms of
+typed count and prints other mentions as not judged.
 
 ## What a clone cannot regenerate
 
