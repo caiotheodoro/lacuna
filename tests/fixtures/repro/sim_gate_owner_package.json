@@ -1,6 +1,6 @@
 {
  "about": "Written by scripts/sim_gate_owner_package.py (D206). An exact test for a missing cell that is 0/0, for any number of witnesses; the sweep's three- and four-witness tables under it; what refusing gives up against dropping; the owner's choices as commands. Post hoc. Adopts none: no estimator, artifact, table or frozen file is changed.",
- "commit": "735183ad5a67de45e8c2cbcba4540eff93f8e760",
+ "commit": "1b417f8e1635a8cf840945caaa4363d05f2f556f",
  "machine": {
   "system": "Linux",
   "machine": "x86_64",
@@ -14,12 +14,12 @@
  "pins": {
   "artifacts/sim_coverage.json": "17f94c74ab86d444b9ad6b8a128d3ccdf52de79c0466272448ad62b8ec83cc02",
   "src/lacuna/estimators/diagnostics.py": "ba4f01f9e75fc55c99ec77b3b6b426b85ce32ace912f9ccfdfe1f9d233ed534f",
-  "src/lacuna/estimators/loglinear.py": "c6087f530ba36f26b736d844085657ae32b22fd0e1452ed1cf827d8f5955cc29",
+  "src/lacuna/estimators/loglinear.py": "a475ad044cac216ae7c2184554547b9a5b36b886ccf7e802406d1769c808f3aa",
   "src/lacuna/estimators/latent_class.py": "7533aa273b0dabb143a491dda2ab49e65e8cbf632d1e7d5a2a5c74b62e896466",
   "src/lacuna/coverage.py": "8faf1ed6ea1889fdce013e45578f29389abcd99030c11e431ebbb242c563c60d",
   "scripts/sim_gate_exact_cell.py": "f1650d6276d5f992b4504cf44c2bead4f063825e24b575d75076c559034f9ef7",
   "scripts/sim_gate_exact_gate.py": "49bec591d39e211f991d561c771cfccea0357c4a0ddbc6f25b2518868b6182bf",
-  "tests/fixtures/repro/sim_gate_owner_choice.json": "42475fbbab379457fb92c86b991c8baaff85d53b248afd5af00bb5ce4c5ec786"
+  "tests/fixtures/repro/sim_gate_owner_choice.json": "a6d5466769f030578fc57eee20f1807ee5908be357f6f7d622f89b74ed56ec56"
  },
  "exact_test": {
   "patterns": 127,
