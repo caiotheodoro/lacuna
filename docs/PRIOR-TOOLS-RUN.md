@@ -240,8 +240,18 @@ measurement invocation starts there is no repair.
 
 ## 5. Exact command-manifest shape
 
-The execution lane owns `/home/ubuntu/research-measurements/lacuna-prior-tools-run/`
-and the serialization lock `/home/ubuntu/research-measurements/locks/lacuna-prior-tools.lock`.
+The execution lane owns a measurement root and serialization-lock root outside the
+tracked tree. Before using the command manifest, set them without embedding any
+machine-specific home path in this repository, for example:
+
+```sh
+export REPO_ROOT=/path/to/lacuna
+export MEASUREMENT_ROOT=/path/to/research-measurements/lacuna-prior-tools-run
+export LOCK_ROOT=/path/to/research-measurements/locks
+```
+
+The execution lane owns `$MEASUREMENT_ROOT/`
+and the serialization lock `$LOCK_ROOT/lacuna-prior-tools.lock`.
 No other lane may write there during execution.
 
 ### Infrastructure preflight
@@ -262,28 +272,28 @@ measurement.
 
 ```sh
 mkdir -p \
-  /home/ubuntu/research-measurements/lacuna-prior-tools-run/output \
-  /home/ubuntu/research-measurements/locks
-test ! -e /home/ubuntu/research-measurements/lacuna-prior-tools-run/stdout.txt
-test ! -e /home/ubuntu/research-measurements/lacuna-prior-tools-run/stderr.txt
-test ! -e /home/ubuntu/research-measurements/lacuna-prior-tools-run/exit-status.txt
+  $MEASUREMENT_ROOT/output \
+  $LOCK_ROOT
+test ! -e $MEASUREMENT_ROOT/stdout.txt
+test ! -e $MEASUREMENT_ROOT/stderr.txt
+test ! -e $MEASUREMENT_ROOT/exit-status.txt
 # The writer itself refuses overwrite:
-PYTHONPATH=/home/ubuntu/repos/lacuna/src \
-  python3 /home/ubuntu/repos/lacuna/scripts/prior_tools_h2h.py \
+PYTHONPATH=$REPO_ROOT/src \
+  python3 $REPO_ROOT/scripts/prior_tools_h2h.py \
   --write-estimation-input \
-  /home/ubuntu/research-measurements/lacuna-prior-tools-run/estimation.csv
-test ! -e /home/ubuntu/research-measurements/lacuna-prior-tools-run/output/raw-output.json
-test -z "$(find /home/ubuntu/research-measurements/lacuna-prior-tools-run/output -mindepth 1 -print -quit)"
+  $MEASUREMENT_ROOT/estimation.csv
+test ! -e $MEASUREMENT_ROOT/output/raw-output.json
+test -z "$(find $MEASUREMENT_ROOT/output -mindepth 1 -print -quit)"
 ```
 
 ### Build, before measurement freeze
 
 ```sh
-flock /home/ubuntu/research-measurements/locks/lacuna-prior-tools.lock \
+flock $LOCK_ROOT/lacuna-prior-tools.lock \
   docker build --platform=linux/amd64 \
-    --iidfile=/home/ubuntu/research-measurements/lacuna-prior-tools-run/image.id \
+    --iidfile=$MEASUREMENT_ROOT/image.id \
     -t lacuna-prior-tools:preoutcome \
-    /home/ubuntu/repos/lacuna/containers/prior-tools
+    $REPO_ROOT/containers/prior-tools
 ```
 
 The image build occurs before measurement freeze. The image id/config digest in
@@ -298,7 +308,7 @@ execution.
 
 ```sh
 set +e
-flock /home/ubuntu/research-measurements/locks/lacuna-prior-tools.lock \
+flock $LOCK_ROOT/lacuna-prior-tools.lock \
   docker run --rm --network=none --read-only \
     --cap-drop=ALL --security-opt=no-new-privileges \
     --cpus=2 --memory=4g \
@@ -310,15 +320,15 @@ flock /home/ubuntu/research-measurements/locks/lacuna-prior-tools.lock \
     --env RCPP_PARALLEL_NUM_THREADS=1 \
     --env VECLIB_MAXIMUM_THREADS=1 \
     --tmpfs /tmp:rw,noexec,nosuid,size=128m \
-    --mount type=bind,src=/home/ubuntu/research-measurements/lacuna-prior-tools-run/estimation.csv,dst=/input/estimation.csv,readonly \
-    --mount type=bind,src=/home/ubuntu/research-measurements/lacuna-prior-tools-run/output,dst=/output \
+    --mount type=bind,src=$MEASUREMENT_ROOT/estimation.csv,dst=/input/estimation.csv,readonly \
+    --mount type=bind,src=$MEASUREMENT_ROOT/output,dst=/output \
     <expanded-local-image-id> \
     /usr/bin/timeout --kill-after=30s 86400 \
     Rscript /opt/prior-tools/runner.R /input/estimation.csv /output \
-  > /home/ubuntu/research-measurements/lacuna-prior-tools-run/stdout.txt \
-  2> /home/ubuntu/research-measurements/lacuna-prior-tools-run/stderr.txt
+  > $MEASUREMENT_ROOT/stdout.txt \
+  2> $MEASUREMENT_ROOT/stderr.txt
 status=$?
-printf '%s\n' "$status" > /home/ubuntu/research-measurements/lacuna-prior-tools-run/exit-status.txt
+printf '%s\n' "$status" > $MEASUREMENT_ROOT/exit-status.txt
 exit "$status"
 ```
 
