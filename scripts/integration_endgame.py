@@ -1056,7 +1056,7 @@ phase_rollback() {{
   uv run python scripts/integration_endgame.py rollback "$PKG" "$1"
 }}
 
-if [ "${{ENDGAME_LOGGED:-0}}" != 1 ]; then
+if [ "${{1:-}}" != --endgame-logged ]; then
   mkdir -p "$PKG/logs"
   phase_name=$(printf '%s' "${{1:-usage}}" | tr -c 'A-Za-z0-9._-' '_')
   log_base="$PKG/logs/$phase_name-$(date -u +%Y%m%dT%H%M%SZ)"
@@ -1071,7 +1071,7 @@ if [ "${{ENDGAME_LOGGED:-0}}" != 1 ]; then
   test -z "$(git status --porcelain)" && clean_before=true
   started_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)
   set +e
-  ENDGAME_LOGGED=1 sh "$PKG/commands.sh" "$@" > "$phase_log.tmp" 2>&1
+  sh "$PKG/commands.sh" --endgame-logged "$@" > "$phase_log.tmp" 2>&1
   rc=$?
   set -e
   mv "$phase_log.tmp" "$phase_log"
@@ -1106,6 +1106,9 @@ if [ "${{ENDGAME_LOGGED:-0}}" != 1 ]; then
   fi
   cat "$phase_log"
   exit "$rc"
+fi
+if [ "${{1:-}}" = --endgame-logged ]; then
+  shift
 fi
 ENDGAME_PHASE=${{1:-}}
 

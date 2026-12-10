@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -453,7 +454,8 @@ def test_rollback_refuses_unpublished_guesswork_and_unrelated_work(tmp_path, mon
 
 def test_endpoint_custody_manifest_is_portable_and_refuses_tampering(tmp_path):
     repo, _c, _h1, out = _toy_repo(tmp_path)
-    run = subprocess.run(["sh", str(out / "commands.sh")], cwd=repo, capture_output=True)
+    env = dict(os.environ, ENDGAME_LOGGED="1")
+    run = subprocess.run(["sh", str(out / "commands.sh")], cwd=repo, capture_output=True, env=env)
     assert run.returncode == 2
     logs, manifest = out / "logs", out / "logs" / "SHA256SUMS"
     log = next(logs.glob("usage-*.log"))
