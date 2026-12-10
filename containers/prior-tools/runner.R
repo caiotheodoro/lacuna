@@ -13,6 +13,72 @@ fail <- function(message) {
   stop(message, call. = FALSE)
 }
 
+system_sha256sum_file <- function(path) {
+  if (!file.exists("/usr/bin/sha256sum")) {
+    fail("pinned-base /usr/bin/sha256sum is absent")
+  }
+  stdout_file <- tempfile()
+  stderr_file <- tempfile()
+  status <- tryCatch(
+    system2("/usr/bin/sha256sum", shQuote(path), stdout = stdout_file, stderr = stderr_file),
+    error = function(e) -1L
+  )
+  stdout_lines <- if (file.exists(stdout_file)) readLines(stdout_file, warn = FALSE) else character(0)
+  stderr_lines <- if (file.exists(stderr_file)) readLines(stderr_file, warn = FALSE) else character(0)
+  unlink(c(stdout_file, stderr_file), force = TRUE)
+  digest <- ""
+  if (length(stdout_lines) == 1L) {
+    match <- regmatches(stdout_lines, regexec("^([0-9a-f]{64})  .+$", stdout_lines))[[1L]]
+    if (length(match) == 2L) digest <- match[2L]
+  }
+  if (!identical(as.integer(status), 0L) || length(stderr_lines) != 0L ||
+      !grepl("^[0-9a-f]{64}$", digest)) {
+    fail("pinned-base sha256sum invocation failed or produced malformed output")
+  }
+  digest
+}
+
+sha256_bytes <- function(bytes) {
+  path <- tempfile()
+  con <- file(path, open = "wb")
+  writeBin(bytes, con)
+  close(con)
+  if (!identical(as.integer(file.info(path)$size), length(bytes))) {
+    unlink(path, force = TRUE)
+    fail("temporary byte-exact input hashing write was incomplete")
+  }
+  digest <- system_sha256sum_file(path)
+  unlink(path, force = TRUE)
+  digest
+}
+
+sha256_text_ascii <- function(text) {
+  path <- tempfile()
+  con <- file(path, open = "wb")
+  writeChar(text, con, eos = NULL, useBytes = TRUE)
+  close(con)
+  digest <- system_sha256sum_file(path)
+  unlink(path, force = TRUE)
+  digest
+}
+
+sha256sum_version <- function() {
+  stdout_file <- tempfile()
+  stderr_file <- tempfile()
+  status <- tryCatch(
+    system2("/usr/bin/sha256sum", "--version", stdout = stdout_file, stderr = stderr_file),
+    error = function(e) -1L
+  )
+  stdout_lines <- if (file.exists(stdout_file)) readLines(stdout_file, warn = FALSE) else character(0)
+  stderr_lines <- if (file.exists(stderr_file)) readLines(stderr_file, warn = FALSE) else character(0)
+  unlink(c(stdout_file, stderr_file), force = TRUE)
+  if (!identical(as.integer(status), 0L) || length(stdout_lines) < 1L || length(stderr_lines) != 0L ||
+      !grepl("^sha256sum \(GNU coreutils\) [0-9]", stdout_lines[1L])) {
+    fail("pinned-base sha256sum version capture failed or was malformed")
+  }
+  stdout_lines[1L]
+}
+
 scalar_finite <- function(x) {
   is.numeric(x) && length(x) == 1L && is.finite(x)
 }
@@ -75,7 +141,7 @@ parse_input <- function(path) {
   }
   input_size <- as.integer(info$size)
   input_raw <- readBin(path, what = "raw", n = input_size)
-  input_sha256 <- as.character(tools::sha256sum(bytes = input_raw))
+  input_sha256 <- sha256_bytes(input_raw)
   if (!identical(input_size, EXPECTED_INPUT_BYTES) ||
       !identical(length(input_raw), EXPECTED_INPUT_BYTES) ||
       !identical(input_sha256, EXPECTED_INPUT_SHA256)) {
@@ -149,6 +215,37 @@ capture_matrix <- function(counts) {
   zdat
 }
 
+expanded_capture_frame <- function(counts) {
+  cells <- which(counts > 0 & (0:7) != 0L) - 1L
+  columns <- lapply(c(1L, 2L, 4L), function(bit) {
+    values <- unlist(lapply(cells, function(cell) {
+      rep(if (bitwAnd(cell, bit) != 0L) "1" else "0", counts[cell + 1L])
+    }))
+    factor(values, levels = c("0", "1"))
+  })
+  frame <- data.frame(
+    w1 = columns[[1L]],
+    w2 = columns[[2L]],
+    w3 = columns[[3L]]
+  )
+  if (!identical(nrow(frame), as.integer(sum(counts)))) {
+    fail("expanded capture-frame row count does not equal the observed count")
+  }
+  frame
+}
+
+lcmcr_row_seed <- function(study, run, table_index) {
+  material <- sprintf("lcmcr|%s|%s|%d", study, run, as.integer(table_index))
+  digest <- sha256_text_ascii(material)
+  pieces <- substring(digest, c(1L, 3L, 5L, 7L), c(2L, 4L, 6L, 8L))
+  values <- strtoi(pieces, base = 16L)
+  if (any(is.na(values))) {
+    fail("LCMCR row-seed digest conversion failed")
+  }
+  unsigned <- values[1L] + values[2L] * 256 + values[3L] * 65536 + values[4L] * 16777216
+  as.integer(unsigned %% 2147483648)
+}
+
 bit_order_control <- function() {
   counts <- rep(0, 8)
   counts[2] <- 7
@@ -165,9 +262,13 @@ bit_order_control <- function() {
     byrow = TRUE
   )
   recovered <- apply(zdat[, 1:3, drop = FALSE], 1L, function(z) sum(as.integer(z) * c(1L, 2L, 4L)))
+  expanded <- expanded_capture_frame(counts)
+  expanded_rows <- apply(as.matrix(as.data.frame(lapply(expanded, as.character))), 1L, paste, collapse = "")
   isTRUE(all.equal(unname(zdat), expected, tolerance = 0)) &&
     identical(as.integer(recovered), c(1L, 2L, 4L)) &&
-    identical(colnames(zdat), c("w1", "w2", "w3", "count"))
+    identical(colnames(zdat), c("w1", "w2", "w3", "count")) &&
+    identical(unname(expanded_rows), c(rep("100", 7L), rep("010", 5L), rep("001", 3L))) &&
+    identical(nrow(expanded), 15L)
 }
 
 package_versions <- function() {
@@ -273,7 +374,7 @@ mse_call <- function(zdat) {
     zdat,
     nboot = 1000L,
     iseed = 1234L,
-    alpha = c(0.025, 0.1, 0.9, 0.975),
+    alpha = c(0.025, 0.975),
     maxorder = 2L,
     ntopmodels = NULL,
     return_details = TRUE,
@@ -291,7 +392,7 @@ mse_call <- function(zdat) {
       function_call = "estimate_population_bic",
       nboot = 1000L,
       iseed = 1234L,
-      alpha = c(0.025, 0.1, 0.9, 0.975),
+      alpha = c(0.025, 0.975),
       maxorder = 2L,
       ntopmodels = "NULL_all_available_three_list_models",
       fitted_model = as.character(result$fitted_model),
@@ -300,17 +401,17 @@ mse_call <- function(zdat) {
   )
 }
 
-lcmcr_call <- function(zdat, seed) {
+lcmcr_call <- function(captures, seed) {
   object <- LCMCR::lcmCR(
-    zdat,
-    tabular = TRUE,
+    captures,
+    tabular = FALSE,
     in_list_label = "1",
     not_in_list_label = "0",
     K = 5L,
     a_alpha = 0.25,
     b_alpha = 0.25,
     buffer_size = 10000L,
-    thinning = 100L,
+    thinning = 10L,
     seed = seed,
     verbose = FALSE
   )
@@ -325,25 +426,29 @@ lcmcr_call <- function(zdat, seed) {
   if (!is.numeric(draws) || length(draws) != 1000L || any(!is.finite(draws))) {
     stop("LCMCR posterior draw vector is malformed")
   }
-  endpoints <- as.numeric(stats::quantile(draws, probs = c(0.025, 0.975), names = FALSE, type = 7))
+  endpoints <- as.numeric(stats::quantile(draws, probs = c(0.025, 0.5, 0.975), names = FALSE, type = 7))
   list(
-    point = mean(draws),
+    point = endpoints[2L],
     lo = endpoints[1L],
-    hi = endpoints[2L],
+    hi = endpoints[3L],
     detail = list(
       function_call = "lcmCR+lcmCR_PostSampl",
+      input_representation = "expanded individual rows in lacuna table-index order, frequencies repeated",
+      tabular = FALSE,
       K = 5L,
       a_alpha = 0.25,
       b_alpha = 0.25,
       buffer_size = 10000L,
-      constructor_thinning = 100L,
+      constructor_thinning = 10L,
       burnin = 10000L,
       samples = 1000L,
       thinning = 100L,
       clear_buffer = TRUE,
       seed = seed,
-      point_rule = "posterior mean",
-      interval_rule = "equal-tailed posterior quantiles, R type 7"
+      seed_derivation = "low little-endian 31 bits of sha256('lcmcr|study|run|table_index')",
+      point_rule = "posterior median",
+      interval_rule = "equal-tailed posterior quantiles, R type 7",
+      stationarity = "no convergence validation; disclosed absence, never repaired post hoc"
     )
   )
 }
@@ -451,10 +556,15 @@ dga_call <- function(counts, graphs3) {
   if (!length(lo_index) || !length(hi_index)) {
     stop("dga truncated-grid quantile cannot be evaluated")
   }
+  median_index <- which(cdf >= 0.5)
+  if (!length(median_index)) {
+    stop("dga truncated-grid median cannot be evaluated")
+  }
   lo_index <- min(lo_index)
+  median_index <- min(median_index)
   hi_index <- min(hi_index)
   list(
-    point = sum(totals * missing_mass),
+    point = totals[median_index],
     lo = totals[lo_index],
     hi = totals[hi_index],
     detail = list(
@@ -465,10 +575,9 @@ dga_call <- function(counts, graphs3) {
       grid_max_missing = ymax,
       logprior = "rep(0, length(Nmissing))",
       graphs = "dga graphs3",
-      posterior_mass_at_grid_cap = missing_mass[length(missing_mass)],
-      lower_endpoint_at_grid_cap = lo_index == length(nmissing),
-      upper_endpoint_at_grid_cap = hi_index == length(nmissing),
-      point_rule = "posterior mean over the truncated grid",
+      cap_posterior_mass = missing_mass[length(missing_mass)],
+      cap_quantile = any(c(lo_index, median_index, hi_index) == length(nmissing)),
+      point_rule = "posterior median over the truncated grid",
       interval_rule = "discrete inverse-CDF equal-tailed 95% endpoints over the truncated grid"
     )
   )
@@ -516,8 +625,9 @@ smoke_controls <- function(graphs3) {
   if (!isTRUE(rcap$ok) || !isTRUE(rcap$value)) fail("Rcapture API-shape smoke control failed")
 
   lcm <- run_captured(function() {
+    captures <- expanded_capture_frame(counts)
     object <- LCMCR::lcmCR(
-      zdat, tabular = TRUE, in_list_label = "1", not_in_list_label = "0",
+      captures, tabular = FALSE, in_list_label = "1", not_in_list_label = "0",
       K = 2L, a_alpha = 0.25, b_alpha = 0.25, buffer_size = 100L,
       thinning = 1L, seed = 20261209L, verbose = FALSE
     )
@@ -568,6 +678,7 @@ main <- function() {
   versions <- package_versions()
   gsl <- gsl_control()
   threads <- thread_control()
+  sha256_version <- sha256sum_version()
   graphs3 <- load_graphs3()
   smoke_controls(graphs3)
   cat("prior-tools structural controls: pass\n")
@@ -577,10 +688,11 @@ main <- function() {
     row <- input$rows[[i]]
     counts <- row$counts
     zdat <- capture_matrix(counts)
-    seed <- 20261209L + row$row_number - 1L
+    captures <- expanded_capture_frame(counts)
+    seed <- lcmcr_row_seed(row$study, row$run, row$table_index)
 
     mse <- finalize_tool(run_captured(function() mse_call(zdat)))
-    lcmcr <- finalize_tool(run_captured(function() lcmcr_call(zdat, seed)))
+    lcmcr <- finalize_tool(run_captured(function() lcmcr_call(captures, seed)))
     rcapture <- finalize_tool(run_captured(function() rcapture_call(zdat)))
     dga <- finalize_tool(run_captured(function() dga_call(counts, graphs3)))
     existence <- existence_calls(zdat)
@@ -616,10 +728,16 @@ main <- function() {
       os_type = .Platform$OS.type,
       packages = versions,
       gsl = gsl,
-      numerical_thread_environment = threads
+      numerical_thread_environment = threads,
+      sha256sum = list(
+        path = "/usr/bin/sha256sum",
+        version = sha256_version,
+        input_bytes_mechanism = "byte-exact temporary file plus /usr/bin/sha256sum with exact exit/stdout/stderr validation"
+      )
     ),
     controls = list(
       input_digest = TRUE,
+      pinned_base_sha256sum = TRUE,
       input_rows = TRUE,
       structural_zero = TRUE,
       bit_order = TRUE,

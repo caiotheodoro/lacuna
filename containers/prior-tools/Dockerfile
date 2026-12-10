@@ -14,19 +14,34 @@ ENV DEBIAN_FRONTEND=noninteractive \
     RCPP_PARALLEL_NUM_THREADS=1 \
     HOME=/tmp
 
-# Ubuntu noble GSL is pinned by exact package version and the immutable
-# Ubuntu snapshot coordinate. If the coordinate, version, or archive contents
-# are unavailable, this build must fail before measurement rather than float.
+# Ubuntu noble GSL is pinned to immutable exact deb URLs and SHA-256 digests
+# at the frozen Ubuntu snapshot. The pinned base supplies curl/coreutils; their
+# versions are captured for provenance. Hash, download, install or version
+# failure stops the build before measurement rather than floating.
 RUN set -eux; \
-    /usr/bin/apt update --snapshot 20261023T000000Z; \
-    /usr/bin/apt install --snapshot 20261023T000000Z -y --no-install-recommends \
-      libgsl-dev=2.7.1+dfsg-6ubuntu2 \
-      libgsl27=2.7.1+dfsg-6ubuntu2 \
-      libgslcblas0=2.7.1+dfsg-6ubuntu2; \
+    install -d -m 0755 /opt/prior-tools /tmp/gsl-debs; \
+    /usr/bin/sha256sum --version | sed -n '1p' > /opt/prior-tools/sha256sum-version.txt; \
+    curl --version | sed -n '1p' > /opt/prior-tools/curl-version.txt; \
+    cd /tmp/gsl-debs; \
+    curl --fail --silent --show-error --location --proto '=https' --output libgslcblas0_2.7.1+dfsg-6ubuntu2_amd64.deb \
+      https://snapshot.ubuntu.com/ubuntu/20261023T000000Z/pool/universe/g/gsl/libgslcblas0_2.7.1+dfsg-6ubuntu2_amd64.deb; \
+    curl --fail --silent --show-error --location --proto '=https' --output libgsl27_2.7.1+dfsg-6ubuntu2_amd64.deb \
+      https://snapshot.ubuntu.com/ubuntu/20261023T000000Z/pool/universe/g/gsl/libgsl27_2.7.1+dfsg-6ubuntu2_amd64.deb; \
+    curl --fail --silent --show-error --location --proto '=https' --output libgsl-dev_2.7.1+dfsg-6ubuntu2_amd64.deb \
+      https://snapshot.ubuntu.com/ubuntu/20261023T000000Z/pool/universe/g/gsl/libgsl-dev_2.7.1+dfsg-6ubuntu2_amd64.deb; \
+    printf '%s  %s\n' \
+      '34ba0c31dd59224734a8cfba704ac381a11bcdb2ba91ff09888e8eda173617d4' 'libgslcblas0_2.7.1+dfsg-6ubuntu2_amd64.deb' \
+      'a633774cf0eb1e5cd9fa7671da18ce503ef4d31585d52e27c56de7effcdb321e' 'libgsl27_2.7.1+dfsg-6ubuntu2_amd64.deb' \
+      'a93350a23826d58dff49bcd6fdcbcd669c9571ff5d9b3f10ac0bdb337503d581' 'libgsl-dev_2.7.1+dfsg-6ubuntu2_amd64.deb' \
+      | /usr/bin/sha256sum --check --strict -; \
+    dpkg -i \
+      ./libgslcblas0_2.7.1+dfsg-6ubuntu2_amd64.deb \
+      ./libgsl27_2.7.1+dfsg-6ubuntu2_amd64.deb \
+      ./libgsl-dev_2.7.1+dfsg-6ubuntu2_amd64.deb; \
     test "$(dpkg-query -W libgsl-dev | cut -f2)" = '2.7.1+dfsg-6ubuntu2'; \
     test "$(dpkg-query -W libgsl27 | cut -f2)" = '2.7.1+dfsg-6ubuntu2'; \
     test "$(dpkg-query -W libgslcblas0 | cut -f2)" = '2.7.1+dfsg-6ubuntu2'; \
-    rm -rf /var/lib/apt/lists/*
+    rm -rf /tmp/gsl-debs /var/lib/apt/lists/*
 
 # R package lock. The Posit snapshot and both package-index hashes are frozen.
 # Each artifact is retrieved through the noble/R-4.4 binary content path,
@@ -45,11 +60,29 @@ bin_index_sha256 <- "02e61e3626ec33521b98b22280e4b5494cac0a7dd692fa5e7f33bf8c390
 user_agent <- "R/4.4.2 R (4.4.2 x86_64-pc-linux-gnu x86_64 linux-gnu)"
 options(HTTPUserAgent = user_agent, timeout = 120)
 
+system_sha256sum <- function(path) {
+  if (!file.exists("/usr/bin/sha256sum")) {
+    stop("pinned-base /usr/bin/sha256sum is absent", call. = FALSE)
+  }
+  stdout_file <- tempfile()
+  stderr_file <- tempfile()
+  status <- system2("/usr/bin/sha256sum", shQuote(path), stdout = stdout_file, stderr = stderr_file)
+  stdout_lines <- if (file.exists(stdout_file)) readLines(stdout_file, warn = FALSE) else character(0)
+  stderr_lines <- if (file.exists(stderr_file)) readLines(stderr_file, warn = FALSE) else character(0)
+  unlink(c(stdout_file, stderr_file), force = TRUE)
+  digest <- if (length(stdout_lines) == 1L) sub("  .*$", "", stdout_lines) else ""
+  if (!identical(as.integer(status), 0L) || length(stderr_lines) != 0L ||
+      !grepl("^[0-9a-f]{64}$", digest)) {
+    stop("pinned-base sha256sum invocation failed or produced malformed output", call. = FALSE)
+  }
+  digest
+}
+
 verify_index <- function(path, expected_bytes, expected_sha256) {
   dest <- tempfile(fileext = ".PACKAGES")
   download.file(paste0(snapshot, path), dest, mode = "wb", quiet = TRUE, method = "libcurl")
   actual_bytes <- file.info(dest)$size
-  actual_sha256 <- unname(tools::sha256sum(dest))
+  actual_sha256 <- system_sha256sum(dest)
   if (!identical(as.integer(actual_bytes), as.integer(expected_bytes)) ||
       !identical(actual_sha256, expected_sha256)) {
     stop("Posit package-index hash mismatch; build is killed before measurement", call. = FALSE)
@@ -169,6 +202,20 @@ package_lock <- list(
     `libgsl-dev` = "2.7.1+dfsg-6ubuntu2",
     libgsl27 = "2.7.1+dfsg-6ubuntu2",
     libgslcblas0 = "2.7.1+dfsg-6ubuntu2"
+  ),
+  apt_deb_urls = list(
+    `libgsl-dev` = "https://snapshot.ubuntu.com/ubuntu/20261023T000000Z/pool/universe/g/gsl/libgsl-dev_2.7.1+dfsg-6ubuntu2_amd64.deb",
+    libgsl27 = "https://snapshot.ubuntu.com/ubuntu/20261023T000000Z/pool/universe/g/gsl/libgsl27_2.7.1+dfsg-6ubuntu2_amd64.deb",
+    libgslcblas0 = "https://snapshot.ubuntu.com/ubuntu/20261023T000000Z/pool/universe/g/gsl/libgslcblas0_2.7.1+dfsg-6ubuntu2_amd64.deb"
+  ),
+  apt_deb_sha256 = list(
+    `libgsl-dev` = "a93350a23826d58dff49bcd6fdcbcd669c9571ff5d9b3f10ac0bdb337503d581",
+    libgsl27 = "a633774cf0eb1e5cd9fa7671da18ce503ef4d31585d52e27c56de7effcdb321e",
+    libgslcblas0 = "34ba0c31dd59224734a8cfba704ac381a11bcdb2ba91ff09888e8eda173617d4"
+  ),
+  system_tool_versions = list(
+    sha256sum = readLines("/opt/prior-tools/sha256sum-version.txt", n = 1L, warn = FALSE),
+    curl = readLines("/opt/prior-tools/curl-version.txt", n = 1L, warn = FALSE)
   ),
   r_packages = stats::setNames(lapply(seq_len(nrow(lock)), function(i) {
     list(
