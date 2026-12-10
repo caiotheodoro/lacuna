@@ -248,6 +248,21 @@ def test_every_tool_row_names_its_version_and_arguments_in_manifest():
         "bytes": h2h.ESTIMATION_INPUT_BYTES,
         "rows": h2h.ESTIMATION_INPUT_ROWS,
     }
+    assert manifest["apt_debs"] == h2h.APT_DEBS
+    assert manifest["ubuntu_snapshot"] == "20261023T000000Z"
+    assert set(manifest["environment_variables"]) == {
+        "OMP_NUM_THREADS",
+        "OPENBLAS_NUM_THREADS",
+        "MKL_NUM_THREADS",
+        "BLIS_NUM_THREADS",
+        "VECLIB_MAXIMUM_THREADS",
+        "NUMEXPR_NUM_THREADS",
+        "RCPP_PARALLEL_NUM_THREADS",
+    }
+    assert manifest["runtime_isolation"]["timeout"] == {
+        "mechanism": "in-container /usr/bin/timeout",
+        "kill_after": "30s",
+    }
     assert manifest["tool_arguments"]["mse"]["call_arguments"]["iseed"] == 1234
     assert "seed_base" not in manifest["tool_arguments"]["lcmcr"]
     assert manifest["tool_arguments"]["lcmcr"]["constructor_arguments"]["seed"] == "derived per row"
@@ -316,7 +331,10 @@ def test_command_manifest_is_the_frozen_two_stage_shape_and_never_executes():
     assert "--read-only" in argv
     assert "--cap-drop=ALL" in argv
     assert "--security-opt=no-new-privileges" in argv
-    assert argv[-4:] == [
+    assert argv[-7:] == [
+        "/usr/bin/timeout",
+        "--kill-after=30s",
+        "21600",
         "Rscript",
         "/opt/prior-tools/runner.R",
         "/input/estimation.csv",
@@ -327,17 +345,25 @@ def test_command_manifest_is_the_frozen_two_stage_shape_and_never_executes():
         h2h.command_manifest("not-an-image", 1)
 
 
-def test_dockerfile_generation_is_text_only_and_pins_corrected_assets():
+def test_dockerfile_access_is_text_only_and_matches_the_committed_runtime_recipe():
     text = h2h.dockerfile()
+    committed = (ROOT / "containers" / "prior-tools" / "Dockerfile").read_text()
+    assert text == committed
     assert h2h.BASE_IMAGE in text
     assert h2h.BASE_IMAGE_DIGEST in text
     assert "MultipleSystemsEstimation" in text
-    assert '"MultipleSystemsEstimation", "LCMCR", "Rcapture", "dga", "jsonlite"' in text
     assert "jsonlite" in text
-    assert "libgsl-dev=2.7.1+dfsg-6ubuntu2" in text
+    assert "snapshot.ubuntu.com/ubuntu/20261023T000000Z" in text
+    for package, evidence in h2h.APT_DEBS.items():
+        assert evidence["url"] in text
+        assert evidence["sha256"] in text
+        assert package in text
     assert "__linux__/noble/2026-10-23" in text
-    assert 'packageVersion("Rcapture")) == "1.4.4' in text
-    assert 'packageVersion("Rcapture")) == "1.4-4' not in text
+    assert "apt update --snapshot" not in text
+    assert "apt-get update" not in text
+    assert "tools::sha256sum" not in text
+    with pytest.raises(ValueError, match="byte-pinned"):
+        h2h.dockerfile(snapshot_url="https://example.invalid")
 
 
 def test_existence_recomputation_lacuna_side_on_committed_tables():
@@ -397,7 +423,7 @@ def synthetic_build():
 def synthetic_command():
     return {
         "manifest_sha256": "9" * 64,
-        "argv": h2h.command_manifest("sha256:" + "2" * 64, 1)["measurement"]["argv"],
+        "argv": h2h.command_manifest("sha256:" + "2" * 64, 21600)["measurement"]["argv"],
         "input_path": "/input/estimation.csv",
         "output_path": "/output",
         "network": "none",
@@ -432,6 +458,10 @@ def digest_object(char, byte_count, path):
     return {"sha256": char * 64, "bytes": byte_count, "path": path}
 
 
+def synthetic_existence_detail():
+    return {model: {"error": [], "warnings": []} for model in h2h.model_labels()}
+
+
 @pytest.fixture(scope="module")
 def valid_synthetic_artifact():
     """An in-memory synthetic fixture; it is never written as the real artifact."""
@@ -451,7 +481,9 @@ def valid_synthetic_artifact():
             "mse": {
                 model: 0 if exists else 1
                 for model, exists in h2h.table_existence(row["table"]).items()
-            }
+            },
+            "detail": synthetic_existence_detail(),
+            "semantics": h2h.EXISTENCE_SEMANTICS,
         }
         tables.append(table_row)
     rows = h2h.extract_committed_tables()
@@ -557,13 +589,15 @@ def raw_runner_row(committed_row, tool_mutations=None):
     truth = int(committed_row["truth"])
     tools = {}
     for tool in h2h.TOOLS:
+        detail = {"warnings": []}
+        if tool == "dga":
+            detail.update({"cap_posterior_mass": 0.0, "cap_quantile": False})
         tools[tool] = {
             "status": "ok",
             "point": truth,
             "lo": truth - 1,
             "hi": truth + 1,
-            "warnings": [],
-            "detail": {"cap_posterior_mass": 0.0, "cap_quantile": False},
+            "detail": detail,
         }
     for tool, mutation in (tool_mutations or {}).items():
         tools[tool] = mutation
@@ -571,20 +605,80 @@ def raw_runner_row(committed_row, tool_mutations=None):
         "study": committed_row["study"],
         "run": committed_row["run"],
         "table_index": committed_row["table_index"],
+        "observed_count": sum(committed_row["table"]),
         "tools": tools,
         "existence": {
             "mse": {
                 model: 0 if exists else 1
                 for model, exists in h2h.table_existence(committed_row["table"]).items()
-            }
+            },
+            "detail": synthetic_existence_detail(),
+            "semantics": h2h.EXISTENCE_SEMANTICS,
         },
+    }
+
+
+def synthetic_runner_environment():
+    packages = h2h.runner_package_evidence()
+    return {
+        "r_version": "R version 4.4.2 (2024-10-31)",
+        "platform": "x86_64-pc-linux-gnu",
+        "os_type": "unix",
+        "packages": {
+            "upstream_version": dict(packages["upstream_version"]),
+            "runtime_version": dict(packages["runtime_version"]),
+            "actual_runtime_version": dict(packages["runtime_version"]),
+        },
+        "gsl": {
+            "dpkg_query": [
+                f"libgsl-dev\t{h2h.APT_PACKAGE_VERSIONS['libgsl-dev']}",
+                f"libgsl27\t{h2h.APT_PACKAGE_VERSIONS['libgsl27']}",
+                f"libgslcblas0\t{h2h.APT_PACKAGE_VERSIONS['libgslcblas0']}",
+            ],
+            "parsed_versions": dict(h2h.APT_PACKAGE_VERSIONS),
+            "lcmcr_shared_object": "/usr/local/lib/R/site-library/LCMCR/libs/LCMCR.so",
+            "ldd_lcmcr": [
+                "\tlibgsl.so.27 => /lib/x86_64-linux-gnu/libgsl.so.27",
+                "\tlibgslcblas.so.0 => /lib/x86_64-linux-gnu/libgslcblas.so.0",
+            ],
+        },
+        "numerical_thread_environment": dict(h2h.FROZEN_ENVIRONMENT_VARIABLES),
+        "sha256sum": {
+            "path": "/usr/bin/sha256sum",
+            "version": "sha256sum (GNU coreutils) 9.4",
+            "input_bytes_mechanism": h2h.SHA256_INPUT_MECHANISM,
+        },
+    }
+
+
+def raw_runner_payload(raw_rows):
+    return {
+        "schema": "lacuna-prior-tools-raw-v1",
+        "input": {
+            "path": "/input/estimation.csv",
+            "sha256": h2h.ESTIMATION_INPUT_SHA256,
+            "bytes": h2h.ESTIMATION_INPUT_BYTES,
+            "rows": h2h.ESTIMATION_INPUT_ROWS,
+        },
+        "environment": synthetic_runner_environment(),
+        "controls": {
+            "input_digest": True,
+            "pinned_base_sha256sum": True,
+            "input_rows": True,
+            "structural_zero": True,
+            "bit_order": True,
+            "package_versions": True,
+            "gsl_linkage": True,
+            "api_shape_smoke": True,
+        },
+        "rows": raw_rows,
     }
 
 
 def test_assembler_converts_finite_rows_and_retains_warnings_without_repair():
     committed = h2h.extract_committed_tables()[:1]
     raw = raw_runner_row(committed[0])
-    raw["tools"]["mse"]["warnings"] = "not a list warning"
+    raw["tools"]["mse"]["detail"]["warnings"] = "not a list warning"
     raw["tools"]["mse"]["lo"] = committed[0]["truth"] - 1.0004
     raw["tools"]["mse"]["hi"] = committed[0]["truth"] + 1.0004
     tables = h2h.assemble_tables([raw], committed)
@@ -602,9 +696,21 @@ def test_assembler_turns_tool_error_and_nonfinite_output_into_unbounded_rows():
     raw = raw_runner_row(
         committed[0],
         {
-            "mse": {"status": "error", "error": "synthetic optimizer failure"},
-            "lcmcr": {"status": "ok", "point": 10, "lo": 1, "hi": float("inf")},
-            "rcapture": {"status": "ok", "point": 10, "lo": 9, "hi": 8},
+            "mse": {
+                "status": "error",
+                "point": None,
+                "lo": None,
+                "hi": None,
+                "detail": {"tool_error": "synthetic optimizer failure", "warnings": []},
+            },
+            "lcmcr": {
+                "status": "ok",
+                "point": 10,
+                "lo": 1,
+                "hi": float("inf"),
+                "detail": {"warnings": []},
+            },
+            "rcapture": {"status": "ok", "point": 10, "lo": 9, "hi": 8, "detail": {"warnings": []}},
         },
     )
     tables = h2h.assemble_tables([raw], committed)
@@ -613,6 +719,8 @@ def test_assembler_turns_tool_error_and_nonfinite_output_into_unbounded_rows():
     rcapture = tables[0]["tools"]["rcapture"]
     assert mse["bounded"] is False and mse["hi"] == "inf"
     assert mse["detail"]["error_category"] == "tool_error"
+    assert mse["detail"]["tool_error"] == "synthetic optimizer failure"
+    assert mse["detail"]["tool_detail"]["tool_error"] == "synthetic optimizer failure"
     assert lcmcr["bounded"] is False
     assert lcmcr["detail"]["error_category"] == "nonfinite_numeric_output"
     assert rcapture["bounded"] is False
@@ -729,7 +837,7 @@ def test_assemble_artifact_joins_raw_output_and_metadata_without_writing(monkeyp
         "input_hashes",
         lambda root=h2h.ROOT: {"study5": "1" * 64, "study6s": "2" * 64, "study7s": "3" * 64},
     )
-    raw = {"rows": [raw_runner_row(committed)]}
+    raw = raw_runner_payload([raw_runner_row(committed)])
     metadata = {
         "commit": "1" * 40,
         "environment": synthetic_environment(),
@@ -762,3 +870,126 @@ def test_schema_rejects_inconsistent_command_image_and_evidence_paths(valid_synt
     assert any("build.image_id must equal artifact.command.image_id" in e for e in errors)
     assert any("stdout.path must equal artifact.command.stdout_path" in e for e in errors)
     assert any("raw_output.path must be inside the frozen output mount" in e for e in errors)
+
+
+def test_cross_contract_exact_runner_shaped_payload_assembles_without_schema_rejection():
+    committed = h2h.extract_committed_tables()[:1]
+    payload = raw_runner_payload([raw_runner_row(committed[0])])
+    rows = h2h.validate_raw_runner_payload(payload)
+    tables = h2h.assemble_tables(rows, committed)
+    assert len(tables) == 1
+    assert set(payload) == {"schema", "input", "environment", "controls", "rows"}
+    assert set(payload["environment"]) == {
+        "r_version",
+        "platform",
+        "os_type",
+        "packages",
+        "gsl",
+        "numerical_thread_environment",
+        "sha256sum",
+    }
+    for tool in h2h.TOOLS:
+        assert tables[0]["tools"][tool]["bounded"] is True
+        assert tables[0]["tools"][tool]["detail"]["raw_status"] == "ok"
+    assert tables[0]["existence"]["semantics"] == h2h.EXISTENCE_SEMANTICS
+    assert set(tables[0]["existence"]["detail"]) == set(h2h.model_labels())
+
+
+def test_cross_contract_wrong_input_environment_or_control_evidence_rejects_before_scoring():
+    committed = h2h.extract_committed_tables()[:1]
+    good = raw_runner_payload([raw_runner_row(committed[0])])
+
+    wrong_input = copy.deepcopy(good)
+    wrong_input["input"]["sha256"] = "0" * 64
+    with pytest.raises(h2h.AssemblyError, match="input evidence has wrong sha256"):
+        h2h.validate_raw_runner_payload(wrong_input)
+    wrong_input = copy.deepcopy(good)
+    wrong_input["input"]["bytes"] += 1
+    with pytest.raises(h2h.AssemblyError, match="input evidence has wrong bytes"):
+        h2h.validate_raw_runner_payload(wrong_input)
+    wrong_input = copy.deepcopy(good)
+    wrong_input["input"]["rows"] += 1
+    with pytest.raises(h2h.AssemblyError, match="input evidence has wrong rows"):
+        h2h.validate_raw_runner_payload(wrong_input)
+
+    wrong_package = copy.deepcopy(good)
+    wrong_package["environment"]["packages"]["actual_runtime_version"]["dga"] = "2.0.1"
+    with pytest.raises(h2h.AssemblyError, match="actual package versions contradict"):
+        h2h.validate_raw_runner_payload(wrong_package)
+    wrong_gsl = copy.deepcopy(good)
+    wrong_gsl["environment"]["gsl"]["parsed_versions"]["libgsl27"] = "2.7"
+    with pytest.raises(h2h.AssemblyError, match="GSL package versions"):
+        h2h.validate_raw_runner_payload(wrong_gsl)
+    wrong_threads = copy.deepcopy(good)
+    wrong_threads["environment"]["numerical_thread_environment"]["OMP_NUM_THREADS"] = "2"
+    with pytest.raises(h2h.AssemblyError, match="numerical-thread environment"):
+        h2h.validate_raw_runner_payload(wrong_threads)
+    wrong_hash = copy.deepcopy(good)
+    wrong_hash["environment"]["sha256sum"]["path"] = "/usr/local/bin/sha256sum"
+    with pytest.raises(h2h.AssemblyError, match="wrong executable path"):
+        h2h.validate_raw_runner_payload(wrong_hash)
+
+    false_control = copy.deepcopy(good)
+    false_control["controls"]["bit_order"] = False
+    with pytest.raises(h2h.AssemblyError, match="absent or false"):
+        h2h.validate_raw_runner_payload(false_control)
+    omitted_control = copy.deepcopy(good)
+    del omitted_control["controls"]["api_shape_smoke"]
+    with pytest.raises(h2h.AssemblyError, match="wrong object keys"):
+        h2h.validate_raw_runner_payload(omitted_control)
+
+
+def test_cross_contract_metadata_contradicting_runner_environment_rejects():
+    committed = h2h.extract_committed_tables()[:1]
+    payload = raw_runner_payload([raw_runner_row(committed[0])])
+    h2h.validate_raw_runner_payload(payload)
+    metadata = {"environment": synthetic_environment()}
+    h2h.validate_runner_metadata_agreement(payload, metadata)
+    contradictory = copy.deepcopy(metadata)
+    contradictory["environment"]["environment_variables"]["OPENBLAS_NUM_THREADS"] = "4"
+    with pytest.raises(h2h.AssemblyError, match="thread environment contradicts"):
+        h2h.validate_runner_metadata_agreement(payload, contradictory)
+    contradictory = copy.deepcopy(metadata)
+    contradictory["environment"]["apt_package_versions"]["libgsl-dev"] = "2.7"
+    with pytest.raises(h2h.AssemblyError, match="GSL package versions contradict"):
+        h2h.validate_runner_metadata_agreement(payload, contradictory)
+
+
+def test_cross_contract_row_shape_observed_count_existence_and_dga_diagnostics_fail_closed():
+    committed = h2h.extract_committed_tables()[:1]
+    good = raw_runner_row(committed[0])
+    wrong_count = copy.deepcopy(good)
+    wrong_count["observed_count"] += 1
+    with pytest.raises(h2h.AssemblyError, match="wrong observed_count"):
+        h2h.assemble_tables([wrong_count], committed)
+
+    extra_key = copy.deepcopy(good)
+    extra_key["runner_note"] = "substitution surface"
+    with pytest.raises(h2h.AssemblyError, match="wrong object keys"):
+        h2h.assemble_tables([extra_key], committed)
+
+    bad_existence = copy.deepcopy(good)
+    bad_existence["existence"]["semantics"] = "an incompatible mapping"
+    with pytest.raises(h2h.AssemblyError, match="existence semantics"):
+        h2h.assemble_tables([bad_existence], committed)
+
+    cap_detail = {"cap_posterior_mass": 0.25, "cap_quantile": True}
+    capped = copy.deepcopy(good)
+    capped["tools"]["dga"]["detail"] = cap_detail
+    tables = h2h.assemble_tables([capped], committed)
+    dga = tables[0]["tools"]["dga"]
+    assert dga["bounded"] is True
+    assert dga["detail"]["cap_posterior_mass"] == 0.25
+    assert dga["detail"]["cap_quantile"] is True
+
+    missing_cap = copy.deepcopy(good)
+    missing_cap["tools"]["dga"]["detail"] = {}
+    tables = h2h.assemble_tables([missing_cap], committed)
+    assert tables[0]["tools"]["dga"]["bounded"] is False
+    assert tables[0]["tools"]["dga"]["detail"]["error_category"] == "malformed_numeric_output"
+
+    malformed_tool = copy.deepcopy(good)
+    malformed_tool["tools"]["mse"]["unexpected"] = True
+    tables = h2h.assemble_tables([malformed_tool], committed)
+    assert tables[0]["tools"]["mse"]["bounded"] is False
+    assert tables[0]["tools"]["mse"]["detail"]["error_category"] == "malformed_numeric_output"

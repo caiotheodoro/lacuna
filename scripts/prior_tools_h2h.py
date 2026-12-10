@@ -73,6 +73,22 @@ APT_PACKAGE_VERSIONS = {
     "libgsl27": "2.7.1+dfsg-6ubuntu2",
     "libgslcblas0": "2.7.1+dfsg-6ubuntu2",
 }
+UBUNTU_SNAPSHOT_ID = "20261023T000000Z"
+UBUNTU_GSL_POOL = f"https://snapshot.ubuntu.com/ubuntu/{UBUNTU_SNAPSHOT_ID}/pool/universe/g/gsl"
+APT_DEBS = {
+    "libgslcblas0": {
+        "url": f"{UBUNTU_GSL_POOL}/libgslcblas0_2.7.1+dfsg-6ubuntu2_amd64.deb",
+        "sha256": "34ba0c31dd59224734a8cfba704ac381a11bcdb2ba91ff09888e8eda173617d4",
+    },
+    "libgsl27": {
+        "url": f"{UBUNTU_GSL_POOL}/libgsl27_2.7.1+dfsg-6ubuntu2_amd64.deb",
+        "sha256": "a633774cf0eb1e5cd9fa7671da18ce503ef4d31585d52e27c56de7effcdb321e",
+    },
+    "libgsl-dev": {
+        "url": f"{UBUNTU_GSL_POOL}/libgsl-dev_2.7.1+dfsg-6ubuntu2_amd64.deb",
+        "sha256": "a93350a23826d58dff49bcd6fdcbcd669c9571ff5d9b3f10ac0bdb337503d581",
+    },
+}
 
 # CRAN upstream spelling. In particular, Rcapture's archive/version spelling is
 # 1.4-4 even though R's packageVersion() runtime string canonicalises it to 1.4.4.
@@ -110,9 +126,19 @@ FROZEN_ENVIRONMENT_VARIABLES = {
     "OMP_NUM_THREADS": "1",
     "OPENBLAS_NUM_THREADS": "1",
     "MKL_NUM_THREADS": "1",
+    "BLIS_NUM_THREADS": "1",
     "VECLIB_MAXIMUM_THREADS": "1",
     "NUMEXPR_NUM_THREADS": "1",
+    "RCPP_PARALLEL_NUM_THREADS": "1",
 }
+SHA256_INPUT_MECHANISM = (
+    "byte-exact temporary file plus /usr/bin/sha256sum with exact exit/stdout/stderr validation"
+)
+EXISTENCE_SEMANTICS = (
+    "status bit 1 is Fienberg-Rinaldo nonexistence; status bit 2 is rank/identifiability failure; "
+    "unseen history 000 omitted from zdat and reconstructed as zero by ingest_data"
+)
+TIMEOUT_KILL_AFTER = "30s"
 
 BIT_ORDER_CONTROLS = [
     {"table_index": 1, "history": [1, 0, 0], "dga_cell": "x100"},
@@ -131,10 +157,11 @@ TOOL_ARGUMENTS = {
         "function": "estimate_population_bic",
         "call_arguments": {
             "zdat": (
-                "four-column capture-history/count matrix with exactly seven rows in lacuna "
+                "four-column positive-frequency capture-history/count matrix in lacuna "
                 "table-index order 1..7: three binary list columns then frequency; bit 0 is "
-                "witness 1; zero-frequency nonzero histories are explicit rows and the 000 "
-                "history is omitted; column names are w1, w2, w3, frequency"
+                "witness 1; zero-frequency nonzero histories contribute no expanded row and "
+                "are reconstructed as zeros with the 000 history by package ingestion; "
+                "column names are w1, w2, w3, count"
             ),
             "nboot": 1000,
             "iseed": 1234,
@@ -151,13 +178,13 @@ TOOL_ARGUMENTS = {
             "data": "same zdat capture-history/count matrix",
             "model": "one hierarchical model name per identifiable pairwise model",
         },
-        "existence_semantics": (
+        "existence_semantics": EXISTENCE_SEMANTICS,
+        "existence_comparison_note": (
             "statuses 0 and 2 are existence-positive for MSE's boundary-adjusted "
             "extended fit and status 2 separately records rank deficiency; lacuna's bit "
             "is finite conditional-MLE existence with no boundary cells. The bits are "
             "related but not the same estimand, so disagreement is descriptive evidence "
-            "rather than automatic proof of a bug; the unseen 000 history is not an "
-            "observed capture-history row"
+            "rather than automatic proof of a bug"
         ),
     },
     "lcmcr": {
@@ -468,6 +495,265 @@ class AssemblyError(ValueError):
     """A structural raw-output failure that cannot become a valid table row."""
 
 
+def runner_package_evidence() -> dict[str, dict[str, str]]:
+    """Expected upstream and R-runtime spellings for the complete pinned closure."""
+    upstream = {
+        **VERSIONS,
+        **TRANSITIVE_PACKAGE_VERSIONS,
+        **BASE_ADJACENT_SNAPSHOT_VERSIONS,
+    }
+    runtime = {package: version.replace("-", ".") for package, version in upstream.items()}
+    return {"upstream_version": upstream, "runtime_version": runtime}
+
+
+def _assembly_exact_keys(value: Mapping[str, Any], keys: set[str], path: str) -> None:
+    actual = set(value)
+    missing = sorted(keys - actual)
+    extra = sorted(actual - keys)
+    if missing or extra:
+        pieces = []
+        if missing:
+            pieces.append("missing " + ",".join(missing))
+        if extra:
+            pieces.append("unexpected " + ",".join(extra))
+        raise AssemblyError(f"{path} has wrong object keys ({'; '.join(pieces)})")
+
+
+def _assembly_nonempty_string(value: Any, path: str) -> str:
+    if type(value) is not str or not value:
+        raise AssemblyError(f"{path} must be a nonempty string")
+    return value
+
+
+def _assembly_string_list(value: Any, path: str) -> list[str]:
+    if not isinstance(value, list) or not all(type(item) is str for item in value):
+        raise AssemblyError(f"{path} must be a list of strings")
+    return list(value)
+
+
+def validate_raw_runner_payload(raw_output: Any) -> list[Mapping[str, Any]]:
+    """Validate the runner's top-level input/environment/control evidence.
+
+    This is deliberately fail-closed before any score is computed. A correct rows
+    array is not enough: the isolated runner must also prove that it hashed the
+    frozen input with the pinned-base mechanism, loaded the exact package closure,
+    linked the exact GSL runtime, used the exact thread environment, and passed
+    every structural control.
+    """
+    if not isinstance(raw_output, Mapping):
+        raise AssemblyError("raw output payload must be an object")
+    _assembly_exact_keys(
+        raw_output, {"schema", "input", "environment", "controls", "rows"}, "raw output"
+    )
+    if raw_output.get("schema") != "lacuna-prior-tools-raw-v1":
+        raise AssemblyError("raw output schema is not lacuna-prior-tools-raw-v1")
+
+    raw_input = raw_output.get("input")
+    if not isinstance(raw_input, Mapping):
+        raise AssemblyError("raw output input evidence must be an object")
+    _assembly_exact_keys(raw_input, {"path", "sha256", "bytes", "rows"}, "raw output input")
+    expected_input = {
+        "path": "/input/estimation.csv",
+        "sha256": ESTIMATION_INPUT_SHA256,
+        "bytes": ESTIMATION_INPUT_BYTES,
+        "rows": ESTIMATION_INPUT_ROWS,
+    }
+    for key, wanted in expected_input.items():
+        if raw_input.get(key) != wanted:
+            raise AssemblyError(f"raw output input evidence has wrong {key}")
+
+    environment = raw_output.get("environment")
+    if not isinstance(environment, Mapping):
+        raise AssemblyError("raw output environment evidence must be an object")
+    _assembly_exact_keys(
+        environment,
+        {
+            "r_version",
+            "platform",
+            "os_type",
+            "packages",
+            "gsl",
+            "numerical_thread_environment",
+            "sha256sum",
+        },
+        "raw output environment",
+    )
+    r_version = environment.get("r_version")
+    if type(r_version) is not str or not r_version.startswith("R version 4.4.2"):
+        raise AssemblyError("raw output environment has wrong R version evidence")
+    if environment.get("platform") != "x86_64-pc-linux-gnu":
+        raise AssemblyError("raw output environment has wrong R platform evidence")
+    if environment.get("os_type") != "unix":
+        raise AssemblyError("raw output environment has wrong OS type evidence")
+
+    packages = environment.get("packages")
+    if not isinstance(packages, Mapping):
+        raise AssemblyError("raw output package evidence must be an object")
+    _assembly_exact_keys(
+        packages,
+        {"upstream_version", "runtime_version", "actual_runtime_version"},
+        "raw output packages",
+    )
+    expected_packages = runner_package_evidence()
+    upstream = packages.get("upstream_version")
+    runtime = packages.get("runtime_version")
+    actual = packages.get("actual_runtime_version")
+    if not all(isinstance(value, Mapping) for value in (upstream, runtime, actual)):
+        raise AssemblyError("raw output package-version evidence maps must be objects")
+    if upstream != expected_packages["upstream_version"]:
+        raise AssemblyError(
+            "raw output package upstream-version evidence does not match the frozen lock"
+        )
+    if runtime != expected_packages["runtime_version"]:
+        raise AssemblyError(
+            "raw output package runtime-version evidence does not match the frozen lock"
+        )
+    if actual != expected_packages["runtime_version"]:
+        raise AssemblyError("raw output actual package versions contradict the frozen runtime lock")
+
+    gsl = environment.get("gsl")
+    if not isinstance(gsl, Mapping):
+        raise AssemblyError("raw output GSL evidence must be an object")
+    _assembly_exact_keys(
+        gsl,
+        {"dpkg_query", "parsed_versions", "lcmcr_shared_object", "ldd_lcmcr"},
+        "raw output GSL evidence",
+    )
+    if gsl.get("parsed_versions") != APT_PACKAGE_VERSIONS:
+        raise AssemblyError("raw output GSL package versions do not match the exact noble pins")
+    dpkg_lines = _assembly_string_list(gsl.get("dpkg_query"), "raw output GSL dpkg_query")
+    if len(dpkg_lines) != 3:
+        raise AssemblyError("raw output GSL dpkg evidence must contain exactly three package lines")
+    for package, version in APT_PACKAGE_VERSIONS.items():
+        if not any(line.startswith(package) and line.endswith(version) for line in dpkg_lines):
+            raise AssemblyError(f"raw output GSL dpkg evidence lacks exact {package} {version}")
+    shared_object = environment.get("gsl", {}).get("lcmcr_shared_object")
+    if type(shared_object) is not str or not shared_object.endswith("LCMCR.so"):
+        raise AssemblyError("raw output LCMCR shared-object evidence is malformed")
+    linkage = _assembly_string_list(gsl.get("ldd_lcmcr"), "raw output GSL ldd_lcmcr")
+    linkage_text = "\n".join(linkage)
+    if "libgsl.so.27" not in linkage_text or "libgslcblas.so.0" not in linkage_text:
+        raise AssemblyError("raw output LCMCR linkage evidence lacks the pinned GSL libraries")
+
+    if environment.get("numerical_thread_environment") != FROZEN_ENVIRONMENT_VARIABLES:
+        raise AssemblyError(
+            "raw output numerical-thread environment does not match the frozen exact set"
+        )
+
+    sha256sum = environment.get("sha256sum")
+    if not isinstance(sha256sum, Mapping):
+        raise AssemblyError("raw output sha256sum evidence must be an object")
+    _assembly_exact_keys(
+        sha256sum,
+        {"path", "version", "input_bytes_mechanism"},
+        "raw output sha256sum evidence",
+    )
+    if sha256sum.get("path") != "/usr/bin/sha256sum":
+        raise AssemblyError("raw output sha256sum evidence has the wrong executable path")
+    version = sha256sum.get("version")
+    if type(version) is not str or not version.startswith("sha256sum (GNU coreutils) "):
+        raise AssemblyError("raw output sha256sum version evidence is absent or malformed")
+    if sha256sum.get("input_bytes_mechanism") != SHA256_INPUT_MECHANISM:
+        raise AssemblyError(
+            "raw output input-hash mechanism evidence does not match the frozen mechanism"
+        )
+
+    controls = raw_output.get("controls")
+    if not isinstance(controls, Mapping):
+        raise AssemblyError("raw output controls evidence must be an object")
+    control_keys = {
+        "input_digest",
+        "pinned_base_sha256sum",
+        "input_rows",
+        "structural_zero",
+        "bit_order",
+        "package_versions",
+        "gsl_linkage",
+        "api_shape_smoke",
+    }
+    _assembly_exact_keys(controls, control_keys, "raw output controls")
+    false_controls = sorted(key for key in control_keys if controls.get(key) is not True)
+    if false_controls:
+        raise AssemblyError(
+            "raw output structural controls absent or false: " + ",".join(false_controls)
+        )
+
+    rows = raw_output.get("rows")
+    if not isinstance(rows, list):
+        raise AssemblyError("raw output rows must be a list")
+    return rows
+
+
+def validate_runner_metadata_agreement(
+    raw_output: Mapping[str, Any], metadata: Mapping[str, Any]
+) -> None:
+    """Reject externally supplied environment metadata contradicted by runner evidence."""
+    environment = metadata.get("environment") if isinstance(metadata, Mapping) else None
+    if not isinstance(environment, Mapping):
+        raise AssemblyError("sealed metadata lacks an environment object")
+    raw_environment = raw_output["environment"]
+    if environment.get("r_version") != "4.4.2" or not str(raw_environment["r_version"]).startswith(
+        "R version " + str(environment.get("r_version"))
+    ):
+        raise AssemblyError("metadata R version contradicts runner environment evidence")
+    if (
+        environment.get("platform") != PLATFORM
+        or raw_environment.get("platform") != "x86_64-pc-linux-gnu"
+    ):
+        raise AssemblyError("metadata platform contradicts runner environment evidence")
+    if environment.get("environment_variables") != raw_environment.get(
+        "numerical_thread_environment"
+    ):
+        raise AssemblyError("metadata thread environment contradicts runner environment evidence")
+    if environment.get("apt_package_versions") != raw_environment.get("gsl", {}).get(
+        "parsed_versions"
+    ):
+        raise AssemblyError("metadata GSL package versions contradict runner environment evidence")
+    gsl = environment.get("gsl")
+    if not isinstance(gsl, Mapping) or gsl.get("linked") is not True:
+        raise AssemblyError("metadata GSL linkage evidence is absent or false")
+    linkage_text = "\n".join(raw_environment.get("gsl", {}).get("ldd_lcmcr", []))
+    if gsl.get("version") != "2.7.1" or "libgsl.so.27" not in linkage_text:
+        raise AssemblyError("metadata GSL version/linkage contradicts runner evidence")
+
+
+def validate_existence_payload(existence_raw: Any, path: str) -> dict[str, Any]:
+    """Validate and preserve the exact richer existence object emitted by runner.R."""
+    if not isinstance(existence_raw, Mapping):
+        raise AssemblyError(f"{path} has malformed existence output")
+    _assembly_exact_keys(existence_raw, {"mse", "detail", "semantics"}, f"{path} existence")
+    if existence_raw.get("semantics") != EXISTENCE_SEMANTICS:
+        raise AssemblyError(f"{path} existence semantics do not match the frozen mapping")
+    mse_existence = existence_raw.get("mse")
+    if not isinstance(mse_existence, Mapping) or set(mse_existence) != set(model_labels()):
+        raise AssemblyError(f"{path} omitted or added existence models")
+    if any(type(v) is not int or v not in (0, 1, 2, 3) for v in mse_existence.values()):
+        raise AssemblyError(f"{path} has a malformed existence status")
+    detail = existence_raw.get("detail")
+    if not isinstance(detail, Mapping) or set(detail) != set(model_labels()):
+        raise AssemblyError(f"{path} existence detail omitted or added models")
+    clean_detail: dict[str, Any] = {}
+    for model in model_labels():
+        item = detail.get(model)
+        if not isinstance(item, Mapping):
+            raise AssemblyError(f"{path} existence detail for {model} is malformed")
+        _assembly_exact_keys(item, {"error", "warnings"}, f"{path} existence detail {model}")
+        error = item.get("error")
+        if type(error) is not str and not (
+            isinstance(error, list) and all(type(part) is str for part in error)
+        ):
+            raise AssemblyError(f"{path} existence detail error for {model} is malformed")
+        warnings = _assembly_string_list(
+            item.get("warnings"), f"{path} existence detail warnings for {model}"
+        )
+        clean_detail[model] = {"error": error, "warnings": warnings}
+    return {
+        "mse": dict(mse_existence),
+        "detail": clean_detail,
+        "semantics": EXISTENCE_SEMANTICS,
+    }
+
+
 def _raw_key(value: Mapping[str, Any]) -> str:
     study = value.get("study")
     run = value.get("run")
@@ -509,13 +795,25 @@ def tool_interval_from_raw(raw: Any, truth: int, tool: str | None = None) -> dic
             "malformed_numeric_output",
             {"raw_type": type(raw).__name__},
         )
+    if set(raw) != {"status", "point", "lo", "hi", "detail"}:
+        return unbounded_row(
+            truth,
+            "tool record keys are not exactly status/point/lo/hi/detail",
+            "malformed_numeric_output",
+            {"raw_keys": sorted(str(key) for key in raw)},
+        )
     warnings = _warnings(raw.get("warnings"))
+    raw_detail = raw.get("detail")
+    if isinstance(raw_detail, Mapping) and not warnings and "warnings" in raw_detail:
+        warnings = _warnings(raw_detail.get("warnings"))
     detail: dict[str, Any] = {"warnings": warnings} if warnings else {}
-    if isinstance(raw.get("detail"), Mapping):
-        detail["tool_detail"] = _json_safe_detail(raw["detail"])
+    if isinstance(raw_detail, Mapping):
+        detail["tool_detail"] = _json_safe_detail(raw_detail)
     status = raw.get("status")
     if status != "ok":
         error = raw.get("error")
+        if error is None and isinstance(raw_detail, Mapping):
+            error = raw_detail.get("tool_error")
         return unbounded_row(
             truth,
             str(error if error is not None else f"runner status was {status!r}"),
@@ -588,6 +886,11 @@ def assemble_tables(
     for i, raw in enumerate(raw_rows):
         if not isinstance(raw, Mapping):
             raise AssemblyError(f"raw output row {i} is not an object")
+        _assembly_exact_keys(
+            raw,
+            {"study", "run", "table_index", "observed_count", "tools", "existence"},
+            f"raw output row {i}",
+        )
         key = _raw_key(raw)
         if key in by_key:
             raise AssemblyError(f"duplicate raw output row for {key}")
@@ -622,6 +925,8 @@ def assemble_tables(
         raw_table_index = raw.get("table_index")
         if type(raw_table_index) is not int or raw_table_index != int(row["table_index"]):
             raise AssemblyError(f"raw output row {key} has missing or wrong table_index")
+        if raw.get("observed_count") != sum(int(v) for v in row["table"]):
+            raise AssemblyError(f"raw output row {key} has missing or wrong observed_count")
         raw_tools = raw.get("tools")
         if not isinstance(raw_tools, Mapping):
             raise AssemblyError(f"raw output row {key} has no tools object")
@@ -640,16 +945,9 @@ def assemble_tables(
                 )
             else:
                 tools[tool] = tool_interval_from_raw(raw_tools[tool], truth, tool)
-        existence_raw = raw.get("existence")
-        if not isinstance(existence_raw, Mapping) or set(existence_raw) != {"mse"}:
-            raise AssemblyError(f"raw output row {key} has malformed existence output")
-        mse_existence = existence_raw["mse"]
-        if not isinstance(mse_existence, Mapping) or set(mse_existence) != set(model_labels()):
-            raise AssemblyError(f"raw output row {key} omitted or added existence models")
-        if any(type(v) is not int or v not in (0, 1, 2, 3) for v in mse_existence.values()):
-            raise AssemblyError(f"raw output row {key} has a malformed existence status")
+        existence_clean = validate_existence_payload(raw.get("existence"), f"raw output row {key}")
         table_row["tools"] = tools
-        table_row["existence"] = {"mse": dict(mse_existence)}
+        table_row["existence"] = existence_clean
         tables.append(table_row)
     return tables
 
@@ -681,7 +979,8 @@ def assemble_artifact(
     invents those values.
     """
     rows = extract_committed_tables(root)
-    raw_rows = raw_output.get("rows") if isinstance(raw_output, Mapping) else None
+    raw_rows = validate_raw_runner_payload(raw_output)
+    validate_runner_metadata_agreement(raw_output, metadata)
     tables = assemble_tables(raw_rows, rows)
     artifact: dict[str, Any] = {
         "post_hoc": True,
@@ -1322,8 +1621,11 @@ def _validate_table_row(value: Any, path: str, errors: list[str]) -> None:
     if not isinstance(exist, Mapping):
         errors.append(f"{path}.existence must be an object")
     else:
-        _exact_keys(exist, {"mse"}, f"{path}.existence", errors)
+        _exact_keys(exist, {"mse", "detail", "semantics"}, f"{path}.existence", errors)
+        if exist.get("semantics") != EXISTENCE_SEMANTICS:
+            errors.append(f"{path}.existence.semantics must exactly equal the frozen mapping")
         mse = exist.get("mse")
+        detail = exist.get("detail")
         if not isinstance(mse, Mapping):
             errors.append(f"{path}.existence.mse must be an object")
         else:
@@ -1331,6 +1633,27 @@ def _validate_table_row(value: Any, path: str, errors: list[str]) -> None:
             for model in model_labels():
                 if not _plain_int(mse.get(model)) or mse.get(model) not in (0, 1, 2, 3):
                     errors.append(f"{path}.existence.mse.{model} must be an integer in 0..3")
+        if not isinstance(detail, Mapping):
+            errors.append(f"{path}.existence.detail must be an object")
+        else:
+            _exact_keys(detail, set(model_labels()), f"{path}.existence.detail", errors)
+            for model in model_labels():
+                item = detail.get(model)
+                ipath = f"{path}.existence.detail.{model}"
+                if not isinstance(item, Mapping):
+                    errors.append(f"{ipath} must be an object")
+                    continue
+                _exact_keys(item, {"error", "warnings"}, ipath, errors)
+                error = item.get("error")
+                if type(error) is not str and not (
+                    isinstance(error, list) and all(type(part) is str for part in error)
+                ):
+                    errors.append(f"{ipath}.error must be a string or list of strings")
+                warnings = item.get("warnings")
+                if not isinstance(warnings, list) or not all(
+                    type(part) is str for part in warnings
+                ):
+                    errors.append(f"{ipath}.warnings must be a list of strings")
 
 
 def _validate_digest_object(value: Any, path: str, errors: list[str], allow_empty: bool) -> None:
@@ -1612,20 +1935,27 @@ def _validate_command(value: Any, errors: list[str]) -> None:
             errors.append(f"{path}.output_mount.empty_before_run must be true")
     if value.get("lock_path") != EXECUTION_LOCK_PATH:
         errors.append(f"{path}.lock_path must be the frozen serialization lock path")
-    if isinstance(argv, list) and len(argv) >= 4:
-        if argv[-4:] != [
+    if isinstance(argv, list) and len(argv) >= 7:
+        if argv[-7:] != [
+            "/usr/bin/timeout",
+            f"--kill-after={TIMEOUT_KILL_AFTER}",
+            str(value.get("timeout_seconds")),
             "Rscript",
             "/opt/prior-tools/runner.R",
             "/input/estimation.csv",
             "/output",
         ]:
-            errors.append(f"{path}.argv must end with the frozen runner invocation")
+            errors.append(
+                f"{path}.argv must end with the frozen in-container timeout runner invocation"
+            )
         elif (
             type(image_id) is str
             and image_id.startswith("sha256:")
             and _hex64(image_id.removeprefix("sha256:"))
+            and _plain_int(value.get("timeout_seconds"))
+            and value.get("timeout_seconds", 0) > 0
         ):
-            expected = command_manifest(image_id, 1)["measurement"]["argv"]
+            expected = command_manifest(image_id, value["timeout_seconds"])["measurement"]["argv"]
             if argv != expected:
                 errors.append(f"{path}.argv must exactly equal the frozen measurement command")
 
@@ -1895,33 +2225,16 @@ def verify_artifact(value: Mapping[str, Any], root: Path = ROOT) -> list[str]:
 
 
 def dockerfile(snapshot_url: str = SNAPSHOT_URL, base_image: str = BASE_IMAGE) -> str:
-    """Render the future R image text. Rendering is not pulling or execution.
+    """Return the byte-pinned runtime Dockerfile text; rendering is not pulling or execution.
 
-    The actual owned Dockerfile belongs to the protocol/runtime lane. This
-    renderer exists so tests can pin the corrected noble snapshot, base digest,
-    Rcapture runtime spelling, exact apt version strings and complete direct R
-    package set without touching Docker or CRAN.
+    The runtime lane owns the canonical file. The harness keeps this read-only
+    accessor so cross-contract tests compare the same bytes rather than a second,
+    diverging renderer. Non-default arguments are rejected because there is no
+    floating recipe to render.
     """
-    packages = ", ".join(f'"{name}"' for name in VERSIONS)
-    checks = "; ".join(
-        f'stopifnot(as.character(packageVersion("{name}")) == "{version}")'
-        for name, version in RUNTIME_PACKAGE_VERSIONS.items()
-    )
-    apt = " ".join(f"{name}={version}" for name, version in APT_PACKAGE_VERSIONS.items())
-    r_platform = 'paste(getRversion(), R.version["platform"], R.version["arch"], R.version["os"])'
-    user_agent = f'sprintf("R/%s R (%s)", getRversion(), {r_platform})'
-    install_command = (
-        f'RUN Rscript -e \'options(repos = c(CRAN = "{snapshot_url}"), '
-        f"HTTPUserAgent = {user_agent}); install.packages(c({packages}))'"
-    )
-    return f"""FROM {base_image}
-# Noble GSL versions are pinned here; immutable deb URLs/digests belong in the
-# runtime lane's byte-pinned Dockerfile before asset freeze.
-RUN apt-get update && apt-get install -y --no-install-recommends {apt} \
- && rm -rf /var/lib/apt/lists/*
-{install_command}
-RUN Rscript -e '{checks}'
-"""
+    if snapshot_url != SNAPSHOT_URL or base_image != BASE_IMAGE:
+        raise ValueError("the prior-tools Dockerfile is byte-pinned; no floating render arguments")
+    return (ROOT / "containers" / "prior-tools" / "Dockerfile").read_text()
 
 
 def runtime_isolation_requirements() -> dict[str, Any]:
@@ -1944,6 +2257,11 @@ def runtime_isolation_requirements() -> dict[str, Any]:
             "truth files",
             "estimator artifacts",
         ],
+        "timeout": {
+            "mechanism": "in-container /usr/bin/timeout",
+            "kill_after": TIMEOUT_KILL_AFTER,
+        },
+        "environment_variables": dict(FROZEN_ENVIRONMENT_VARIABLES),
         "attempts": 1,
     }
 
@@ -2000,6 +2318,9 @@ def command_manifest(image_id: str, timeout_seconds: int) -> dict[str, Any]:
         "--mount",
         f"type=bind,src={EXECUTION_OUTPUT_HOST_PATH},dst=/output",
         image_id,
+        "/usr/bin/timeout",
+        f"--kill-after={TIMEOUT_KILL_AFTER}",
+        str(timeout_seconds),
         "Rscript",
         "/opt/prior-tools/runner.R",
         "/input/estimation.csv",
@@ -2054,6 +2375,8 @@ def argument_manifest(snapshot_url: str | None = SNAPSHOT_URL) -> dict[str, Any]
         "transitive_package_versions": dict(TRANSITIVE_PACKAGE_VERSIONS),
         "base_adjacent_snapshot_versions": dict(BASE_ADJACENT_SNAPSHOT_VERSIONS),
         "apt_package_versions": dict(APT_PACKAGE_VERSIONS),
+        "ubuntu_snapshot": UBUNTU_SNAPSHOT_ID,
+        "apt_debs": json.loads(json.dumps(APT_DEBS)),
         "environment_variables": dict(FROZEN_ENVIRONMENT_VARIABLES),
         "estimation_input": estimation_input_metadata(rows),
         "input_validation": {
