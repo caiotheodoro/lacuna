@@ -457,6 +457,10 @@ each source it read.
   `artifacts/episodes/*/episodes.jsonl` hold the reasoning text of the DeepSeek and qwen
   models the live runs used (served through OpenCode Go), which that license does not cover;
   the provider's terms apply.
+- `src/lacuna/envs/tau2_retail/` is a port of τ²-bench's retail environment data at
+  release v2.0.0 (`src/lacuna/envs/tau2_retail/data/PROVENANCE.md`), vendored with its
+  MIT license in that directory; it is τ²'s environment driven by lacuna tickets, not a
+  τ² benchmark score.
 - Terms such as `ll_bic`, `fin_mid` and the linkages are defined in the dataset card's
   glossary.
 - The live runs cost $11.47 in all (summed from `artifacts/episodes/*/receipt.json` into

@@ -12,6 +12,7 @@ Every planted key is built from fragments, so this file does not trip the gate i
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -495,6 +496,16 @@ def test_the_non_finite_allowance_is_exact():
     assert any("take it off" in f for f in hygiene.artifact_findings(known, GOOD))
     for rel in hygiene.NONFINITE_KNOWN:
         assert (ROOT / rel).is_file(), rel
+
+
+def test_the_no_newline_allowance_is_exact_and_hash_pinned():
+    assert hygiene.NO_NEWLINE_PINNED == {"src/lacuna/envs/tau2_retail/data/db.json"}
+    (known, *_) = sorted(hygiene.NO_NEWLINE_PINNED)
+    assert hygiene.artifact_findings(known, b'{"a": 1}') == []
+    assert any("newline" in f for f in hygiene.artifact_findings("artifacts/x.json", b'{"a": 1}'))
+    data = ROOT / known
+    provenance = json.loads((data.parent / "provenance.json").read_text())
+    assert hashlib.sha256(data.read_bytes()).hexdigest() == provenance["files"]["db.json"]
 
 
 # ---------------------------------------------------------------------------
