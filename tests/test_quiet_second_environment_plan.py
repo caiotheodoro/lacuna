@@ -132,7 +132,7 @@ def test_emit_writes_an_executable_package_and_runs_nothing(tmp_path):
     assert emitted["scoped_execution"]["stages"] == ["position"]
     assert emitted["preconditions"]["heavy_stages"]["exit"] == 2
     assert body["variables"]["$QSE_OUT"] == str(out)
-    assert body["variables"]["$GITDIR"] == str((ROOT / ".git").resolve())
+    assert body["variables"]["$GITDIR"] == str(qsp.git_dir(ROOT))
     assert body["variables"]["$ALT_PYTHON"] == "3.11"
     assert body["unresolved_optional"] == ["$ALT_DOCKER_HOST"]
     py_compile.compile(str(out / "heavy_runner.py"), doraise=True)
