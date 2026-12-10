@@ -124,6 +124,25 @@ def test_average_survives_sparse_k4_tables(obs):
     assert est.hi - est.lo < 20
 
 
+def test_failed_irls_step_is_nonconvergent_without_a_runtime_warning():
+    x = np.array(
+        [
+            [1.0, 1.0, 0.0, 1.0, 1.0],
+            [1.0, 0.0, 0.0, 1.0, 0.0],
+            [1.0, 1.0, 1.0, 0.0, 0.0],
+        ]
+    )
+    y = np.array([67.0, 15.0, 62.0])
+    beta = np.array([-1919.59873194, 500.59373516, -1246.39899187, 530.36184562, -793.51572362])
+    import warnings
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        fit = ll._irls(x, y, np.zeros(3), beta, 20)
+    assert not fit.converged
+    assert np.all(np.isfinite(fit.mu))
+
+
 def test_average_weights_sum_to_one_and_interval_is_ordered():
     counts = np.array([0, 50, 30, 45, 20, 35, 15, 60])
     est = ll.averaged(counts)

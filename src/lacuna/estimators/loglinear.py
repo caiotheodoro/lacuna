@@ -132,21 +132,28 @@ def _irls(
         b = np.zeros(x.shape[1])
     else:
         b = beta
-        eta = x @ b + off
+        with np.errstate(over="ignore", invalid="ignore"):
+            eta = x @ b + off
         if not np.all(np.isfinite(eta)) or eta.max() > 700:
             return PoissonFit(b, np.full(len(y), np.nan), math.nan, False)
         mu = np.maximum(np.exp(eta), MU_FLOOR)
     dev_old = math.inf
     converged = False
     for _ in range(max_iter):
-        z = eta - off + (y - mu) / mu
-        xtw = x.T * mu
-        a, r = xtw @ x, xtw @ z
+        with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+            z = eta - off + (y - mu) / mu
+            xtw = x.T * mu
+            a, r = xtw @ x, xtw @ z
+        if not np.all(np.isfinite(a)) or not np.all(np.isfinite(r)):
+            break
         try:
             b_new = np.linalg.solve(a, r)
         except np.linalg.LinAlgError:
             b_new = np.linalg.lstsq(a, r, rcond=None)[0]
-        eta_new = x @ b_new + off
+        if not np.all(np.isfinite(b_new)):
+            break
+        with np.errstate(over="ignore", invalid="ignore"):
+            eta_new = x @ b_new + off
         if not np.all(np.isfinite(eta_new)) or eta_new.max() > 700:
             break
         b, eta = b_new, eta_new
