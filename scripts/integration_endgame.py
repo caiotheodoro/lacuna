@@ -108,7 +108,7 @@ PHASES: tuple[dict, ...] = (
             "make statistical-claim-audit-check",
             "make floor-census-fixtures-check",
             "make tree-cap-integration-check",
-            "uv run pytest " + " ".join(REPAIR_TESTS),
+            "uv run pytest -q " + " ".join(REPAIR_TESTS),
         ),
     },
     {
@@ -894,7 +894,7 @@ phase_repair_gates() {{
   make statistical-claim-audit-check
   make floor-census-fixtures-check
   make tree-cap-integration-check
-  uv run pytest {repair_pytest}
+  uv run pytest -q {repair_pytest}
 }}
 phase_ordinary_broad_validation() {{
   need_head "$C"; need_clean; cap; need_done repair-gates

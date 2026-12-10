@@ -89,6 +89,7 @@ def test_repair_gates_name_every_wave18_content_fixed_point():
     ):
         assert target in repair
     pytest_line = next(x for x in repair if x.startswith("uv run pytest "))
+    assert pytest_line.startswith("uv run pytest -q ")
     for path in ie.REPAIR_TESTS:
         assert path in pytest_line
     assert set(ie.REPAIR_TESTS) == {
@@ -304,6 +305,7 @@ def test_commands_shell_has_exact_prediction_gates_logging_and_rollback(tmp_path
         'make post-holder-record RUN="$RUN"\n  cap\n  write_state observation',
         "ordinary-broad-validation) phase_ordinary_broad_validation ;;",
         "LACUNA_DATASET_TESTS_SHARDS=1 uv run pytest -q",
+        "uv run pytest -q tests/test_decisions_cited.py",
         'write_done "$1"',
         "rollback-c) phase_rollback c ;;",
         "rollback-h1) phase_rollback h1 ;;",
