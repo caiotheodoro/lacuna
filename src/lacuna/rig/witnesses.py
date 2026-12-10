@@ -58,6 +58,20 @@ def key(o: Obs) -> Hashable:
     return (o.session, o.op, o.resource, o.value)
 
 
+def _witness_value(env: Env, op: str, value: str) -> str:
+    """The value a rig witness can reproduce for `op`.
+
+    `None` is the historic behavior (every value is kept). An env that opts in
+    names the ops whose values are call-reproducible; state-dependent values
+    are blanked consistently in every witness and in the truth key. This is a
+    plumbing signature rule only: the ledger itself still carries the money
+    value to the cent.
+    """
+    if env.witness_value_ops is not None and op not in env.witness_value_ops:
+        return ""
+    return value
+
+
 def _obs(witness: str, env: Env, plane: str, call: dict) -> Obs | None:
     """`call` is one tool call read from a log: tool, args, ok, session, trace_id, rpc_id.
 
@@ -74,7 +88,9 @@ def _obs(witness: str, env: Env, plane: str, call: dict) -> Obs | None:
     link = None
     if call["trace_id"] and call["rpc_id"] is not None:
         link = (call["trace_id"], call["rpc_id"])
-    return Obs(witness, *norm, stratum=plane, link_id=link, ts=call.get("ts"),
+    op, resource, value = norm
+    return Obs(witness, op, resource, _witness_value(env, op, value),
+               stratum=plane, link_id=link, ts=call.get("ts"),
                seq=call["rpc_id"], session=call["session"])  # fmt: skip
 
 
@@ -147,13 +163,13 @@ def access_calls(file_name: str, lines: list[dict]) -> list[dict]:
     return gateway_calls(lines) if file_name == "gateway.jsonl" else front_calls(lines)
 
 
-def env_obs(rows: list[dict]) -> list[Obs]:
+def env_obs(rows: list[dict], env: Env) -> list[Obs]:
     return [
         Obs(
             ENV,
             r["op"],
             r["resource"],
-            r["value"],
+            _witness_value(env, r["op"], r["value"]),
             stratum=(r["principal"] or "").removeprefix("plane-") or None,
             session=r["session"],
         )  # fmt: skip
@@ -192,7 +208,7 @@ def load(run_dir: Path, env: Env = BACKOFFICE) -> dict:
     # table attaches an env row to the earliest action that fits, so file order would
     # hand every tie to the witness read first.
     obs.sort(key=_call_order)
-    obs += env_obs(jsonl.read(_lines(run_dir / "witnesses" / "env.jsonl")))
+    obs += env_obs(jsonl.read(_lines(run_dir / "witnesses" / "env.jsonl")), env)
     no_session = Counter(
         plane
         for _, plane, c in tagged
@@ -264,7 +280,12 @@ def summarise(run_dir: Path, env: Env = BACKOFFICE) -> dict:
     planes = {}
     for plane, (names, table) in tables.items():
         truth = Counter(
-            (e["session"], e["op"], e["resource"], e["value"])
+            (
+                e["session"],
+                e["op"],
+                e["resource"],
+                _witness_value(env, e["op"], e["value"]),
+            )
             for e in d["ledger"]
             if e["principal"] == f"plane-{plane}"
         )

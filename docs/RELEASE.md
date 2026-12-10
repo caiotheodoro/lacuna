@@ -91,15 +91,15 @@ downloads the wheel; `make pypi-diff-check` and `tests/test_pypi_diff.py` hold t
 the tree without the network):
 
 - the wheel: `lacuna_mse-1.0.0-py3-none-any.whl`, SHA-256 `11ed13b3659046db12f3e425fded99b14a1a23cf7327dc2a4bfd39b87bf5f4c1`, not yanked when read;
-- package files that differ: `lacuna/__init__.py`, `lacuna/cli.py`, `lacuna/estimators/loglinear.py`;
-- package files only in this tree: `lacuna/_count_validation.py`, `lacuna/estimators/existence.py`, `lacuna/estimators/fit_check.py`, `lacuna/fixtures/v1/three-witness-tables.json`, `lacuna/floor.py`, `lacuna/numerics.py`, `lacuna/envs/organism_l2a.py`, `lacuna/public.py`, `lacuna/uncertainty.py`;
+- package files that differ: `lacuna/__init__.py`, `lacuna/cli.py`, `lacuna/envs/base.py`, `lacuna/envs/registry.py`, `lacuna/estimators/loglinear.py`, `lacuna/linkage.py`, `lacuna/rig/witnesses.py`, `lacuna/witnesses.py`;
+- package files only in this tree: `lacuna/_count_validation.py`, `lacuna/envs/organism_l2a.py`, `lacuna/envs/tau2_retail/__init__.py`, `lacuna/envs/tau2_retail/data/LICENSE`, `lacuna/envs/tau2_retail/data/PROVENANCE.md`, `lacuna/envs/tau2_retail/data/db.json`, `lacuna/envs/tau2_retail/data/exclusions.json`, `lacuna/envs/tau2_retail/data/policy.md`, `lacuna/envs/tau2_retail/data/provenance.json`, `lacuna/envs/tau2_retail/data/tasks.json`, `lacuna/envs/tau2_retail/env.py`, `lacuna/envs/tau2_retail/kernel.py`, `lacuna/envs/tau2_retail/tasks.py`, `lacuna/envs/tau2_retail/tools.py`, `lacuna/envs/tau2_retail/world.py`, `lacuna/estimators/existence.py`, `lacuna/estimators/fit_check.py`, `lacuna/fixtures/v1/three-witness-tables.json`, `lacuna/floor.py`, `lacuna/numerics.py`, `lacuna/public.py`, `lacuna/uncertainty.py`;
 - package files only in the wheel: none.
 
 What a user of the wheel does not have: `lacuna estimate` refusing a witness that read
 nothing and the exit status that goes with it (D142), `ll_bic` naming the models it could
 not fit (D142), `ll_bic_extended` (D145), the floor module, the fit check and `--version`
 (D150, D151), the small public API and versioned wheel fixture, the numerical-behaviour
-gate, and the bounded whole-cluster bootstrap helper (D154).
+gate, the bounded whole-cluster bootstrap helper (D154), and the τ² retail port with its vendored data and witness-value interface (D164).
 
 `lacuna --version` on this tree prints the number and a sentence that says it is not the
 PyPI wheel. The two distributions both carry metadata version 1.0.0, but they do not

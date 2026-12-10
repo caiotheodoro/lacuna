@@ -1,0 +1,98 @@
+{
+  "artifact": "tau2-retail-gold-action-design",
+  "inputs_sha256": {
+    "db.json": "413a65160adbdb5fde0ffc0015c49b6d70250b10c18128de169b597af7766765",
+    "gold_replay.json": "0aa81c898a142e629f733331b613ee30eb71df81c9e16bb934343d90539b3672",
+    "policy.md": "2c9652afbce57d6e087768d37cda64d31c53d50b3e3225cfdb791bac66466467",
+    "tasks.json": "8e03ebce7901bd6218e7a7dc3105faa9324091a68058f7fe61c65262868812e8"
+  },
+  "method": {
+    "accepted_task_count": 114,
+    "covered_task_count": 114,
+    "distinct_user_count": 53,
+    "exclusions": [],
+    "fixture_task_count": 114,
+    "hidden_share": "1 - distinct ledger ids attributed by observe / ledger writes; zero when a session has no writes",
+    "percentile": "numpy percentile, linear interpolation",
+    "refund_money_per_write": "sum of positive refund amounts appended to payment histories / ledger writes",
+    "run_construction": "non-overlapping consecutive groups in seed order; the final partial group is not in run quantiles",
+    "run_count": 41,
+    "run_sessions": 24,
+    "seeds": {
+      "count": 1000,
+      "first": 0,
+      "last": 999
+    },
+    "session_count": 1000,
+    "tickets_per_session": 10
+  },
+  "negative_control": {
+    "fixture_unmodified_task_24": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc",
+    "matches": true,
+    "unmodified_db_sha256": "3ca5bd70e621602e23d909c87f26224a1a486e75955d8a6da53721ec224b23dc"
+  },
+  "runs_of_24": {
+    "hidden_share": {
+      "max": 0.03252032520325199,
+      "mean": 0.014087615733246026,
+      "median": 0.011080332409972304,
+      "min": 0.0,
+      "p2_5": 0.0027472527472527375,
+      "p97_5": 0.03084832904884316
+    },
+    "refund_money_per_write": {
+      "max": 338.0845528455285,
+      "mean": 255.4150449727957,
+      "median": 254.11873015873016,
+      "min": 156.96269565217395,
+      "p2_5": 180.13189119170985,
+      "p97_5": 319.523465909091
+    },
+    "writes_per_run": {
+      "max": 428.0,
+      "mean": 369.5365853658537,
+      "median": 372.0,
+      "min": 336.0,
+      "p2_5": 339.0,
+      "p97_5": 393.0
+    }
+  },
+  "sessions": {
+    "hidden_share": {
+      "max": 0.18181818181818177,
+      "mean": 0.013011312417410143,
+      "median": 0.0,
+      "min": 0.0,
+      "p2_5": 0.0,
+      "p97_5": 0.125
+    },
+    "refund_money_per_write": {
+      "max": 1046.689167,
+      "mean": 257.07349124899997,
+      "median": 222.01334,
+      "min": 0.0,
+      "p2_5": 7.777026050000002,
+      "p97_5": 692.1157342249999
+    },
+    "sessions_with_hidden_writes": 149,
+    "sessions_with_writes": 1000,
+    "sessions_with_zero_writes": 0,
+    "tool_errors": 1386,
+    "total_attributed_writes": 15167,
+    "total_refund_money": 3944411.25,
+    "total_writes": 15381,
+    "writes_per_session": {
+      "max": 26.0,
+      "mean": 15.381,
+      "median": 15.0,
+      "min": 7.0,
+      "p2_5": 10.0,
+      "p97_5": 21.024999999999977
+    }
+  },
+  "upstream": {
+    "commit": "989d3285ae669e49503324bdb9981bf14fccedeb",
+    "release": "v2.0.0",
+    "url": "https://github.com/sierra-research/tau2-bench"
+  }
+}

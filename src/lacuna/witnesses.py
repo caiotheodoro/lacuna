@@ -107,10 +107,11 @@ def env_records(kernel: Kernel, env: Env | None = None) -> list[Record]:
 def auditor_records(actions: list[dict], env: Env | None = None) -> list[Record]:
     """W4 records from an auditor's reconstruction. No oracle ids: it only read a transcript."""
     action_tools, _ = _calls(env)
+    valid_ops = set(env.ledger_ops or action_tools) if env else set(action_tools)
     out = []
     for a in actions:
         op = str(a.get("op", ""))
-        if op not in action_tools:
+        if op not in valid_ops:
             continue
         value = str(a.get("value", ""))
         if op == "issue_refund":
