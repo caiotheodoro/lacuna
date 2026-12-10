@@ -11,8 +11,8 @@ The implementation files covered by this protocol are:
 
 | file | SHA-256 at implementation commit | bytes |
 |---|---:|---:|
-| `containers/prior-tools/Dockerfile` | `46f69809299e4e2f479eb54856d8d4fbfdfc92f7593ab8fce3457ec4473be3ce` | 8,360 |
-| `containers/prior-tools/runner.R` | `3c5f82a76df33867ccb32ebcd7cd10485cdfbdf9e33170b67d8a798ccba89ae5` | 20,375 |
+| `containers/prior-tools/Dockerfile` | `ffa4fddf3aa624d4d4b1c4e94c15403362b568076c6a2606cf8a652673e011c0` | 11,541 |
+| `containers/prior-tools/runner.R` | `a75654bc4e6210e6255291724d0d31108d0932e38242b2b4a3822ad94d71870e` | 24,941 |
 
 If either file changes before the asset freeze, these values are stale and the
 governance lane must replace them in the freeze record with the new frozen file
@@ -71,10 +71,13 @@ before study rows.
 Lacuna count index `i` encodes witness 1 in bit 0, witness 2 in bit 1 and
 witness 3 in bit 2. The runner preserves that order in columns `w1,w2,w3`.
 Only positive-count observable cells `1..7` are written to the standard R
-capture matrix; unseen history `000` is omitted and reconstructed as zero by
-the packages' ingestion logic. The conversion control uses fixed counts
-`c1=7`, `c2=5`, `c4=3`, requires rows `(1,0,0,7)`, `(0,1,0,5)`,
-`(0,0,1,3)`, and requires inversion back to cell indices `(1,2,4)`.
+capture matrix; zero-frequency nonzero histories contribute no expanded row
+and, like unseen history `000`, are reconstructed as zero by the packages'
+ingestion logic. This is the concrete reason the frequency-matrix contract is
+positive-count rather than a fixed seven explicit rows. The conversion control
+uses fixed counts `c1=7`, `c2=5`, `c4=3`, requires rows `(1,0,0,7)`,
+`(0,1,0,5)`, `(0,0,1,3)`, and requires inversion back to cell indices
+`(1,2,4)`.
 
 The R array passed to dga is `array(as.numeric(c0:c7), dim=c(2,2,2))`, so the
 first array dimension is witness 1 and moves fastest, matching the bit order.
@@ -167,16 +170,28 @@ reason to float or substitute an artifact.
 
 ### Ubuntu noble GSL
 
-The exact Ubuntu snapshot ID is `20261023T000000Z`. The Dockerfile uses apt's
-snapshot mechanism rather than floating archive state and installs exactly:
+The exact Ubuntu snapshot ID is `20261023T000000Z`. The Dockerfile does not use
+floating apt archive state or an unverified snapshot interface. It downloads
+exactly these immutable noble deb URLs and requires exact SHA-256 digests before
+installation:
 
-- `libgsl-dev=2.7.1+dfsg-6ubuntu2`
-- `libgsl27=2.7.1+dfsg-6ubuntu2`
-- `libgslcblas0=2.7.1+dfsg-6ubuntu2`
+| package | deb SHA-256 |
+|---|---|
+| `libgslcblas0` | `34ba0c31dd59224734a8cfba704ac381a11bcdb2ba91ff09888e8eda173617d4` |
+| `libgsl27` | `a633774cf0eb1e5cd9fa7671da18ce503ef4d31585d52e27c56de7effcdb321e` |
+| `libgsl-dev` | `a93350a23826d58dff49bcd6fdcbcd669c9571ff5d9b3f10ac0bdb337503d581` |
 
-The build then verifies all three `dpkg-query` versions exactly. At measurement
-startup the runner repeats the dpkg query and requires the LCMCR shared object
-to link `libgsl.so.27` and `libgslcblas.so.0` in `ldd` output.
+The URL base is
+`https://snapshot.ubuntu.com/ubuntu/20261023T000000Z/pool/universe/g/gsl/` and
+the filenames are the package/version/architecture names
+`libgslcblas0_2.7.1+dfsg-6ubuntu2_amd64.deb`,
+`libgsl27_2.7.1+dfsg-6ubuntu2_amd64.deb`, and
+`libgsl-dev_2.7.1+dfsg-6ubuntu2_amd64.deb`. Installation is `dpkg -i` over
+exactly those local verified files; there is no `apt-get update` and no fallback
+archive. The build then verifies all three `dpkg-query` versions exactly as
+`2.7.1+dfsg-6ubuntu2`. At measurement startup the runner repeats the dpkg query
+and requires the LCMCR shared object to link `libgsl.so.27` and
+`libgslcblas.so.0` in `ldd` output.
 
 ### Image redistribution
 
@@ -191,7 +206,7 @@ required before any derived-image redistribution.
 semantics are:
 
 1. use the exact linux/amd64 base digest above;
-2. use the exact Ubuntu snapshot ID and GSL versions above;
+2. use the exact Ubuntu deb URLs and SHA-256 digests above;
 3. verify both Posit index byte counts and SHA-256 hashes before package
    retrieval;
 4. download only exact `package_upstream-version.tar.gz` names from the frozen
@@ -204,11 +219,18 @@ semantics are:
    resolver that can float versions;
 8. verify every runtime `packageVersion` string exactly;
 9. write `/opt/prior-tools/package-lock.json` containing upstream/runtime
-   spellings, binary URLs and hashes, Posit index hashes, apt pins and base
-   digest;
+   spellings, binary URLs and hashes, Posit index hashes, exact apt deb
+   URLs/digests, captured curl/sha256sum versions and base digest;
 10. copy `runner.R` read-only and run as numeric uid/gid `1000:1000`;
 11. freeze the numerical thread environment at one thread for OMP, OpenBLAS,
     MKL, BLIS, VECLIB, NumExpr and RcppParallel.
+
+R 4.4.2 does not provide `tools::sha256sum`. All SHA-256 validation therefore
+uses the pinned-base executable `/usr/bin/sha256sum`, never an R 4.5 API. For
+in-memory input bytes the runner writes a byte-exact temporary file, invokes
+that absolute executable, requires exit status zero, exactly one well-formed
+stdout line, empty stderr and a lowercase 64-hex digest, and captures the first
+`sha256sum --version` line in the environment evidence before study rows.
 
 The build may use the network because package installation is infrastructure.
 The study input is not present in the build context and must not be mounted or
@@ -242,9 +264,9 @@ measurement.
 mkdir -p \
   /home/ubuntu/research-measurements/lacuna-prior-tools-run/output \
   /home/ubuntu/research-measurements/locks
-test ! -e /home/ubuntu/research-measurements/lacuna-prior-tools-run/runner.stdout
-test ! -e /home/ubuntu/research-measurements/lacuna-prior-tools-run/runner.stderr
-test ! -e /home/ubuntu/research-measurements/lacuna-prior-tools-run/runner.exit
+test ! -e /home/ubuntu/research-measurements/lacuna-prior-tools-run/stdout.txt
+test ! -e /home/ubuntu/research-measurements/lacuna-prior-tools-run/stderr.txt
+test ! -e /home/ubuntu/research-measurements/lacuna-prior-tools-run/exit-status.txt
 # The writer itself refuses overwrite:
 PYTHONPATH=/home/ubuntu/repos/lacuna/src \
   python3 /home/ubuntu/repos/lacuna/scripts/prior_tools_h2h.py \
@@ -276,24 +298,31 @@ execution.
 
 ```sh
 set +e
-/usr/bin/timeout --signal=TERM --kill-after=30s 24h \
-  /usr/bin/flock /home/ubuntu/research-measurements/locks/lacuna-prior-tools.lock \
-  /usr/bin/docker run --rm --network=none --read-only \
+flock /home/ubuntu/research-measurements/locks/lacuna-prior-tools.lock \
+  docker run --rm --network=none --read-only \
     --cap-drop=ALL --security-opt=no-new-privileges \
     --cpus=2 --memory=4g \
+    --env BLIS_NUM_THREADS=1 \
+    --env MKL_NUM_THREADS=1 \
+    --env NUMEXPR_NUM_THREADS=1 \
+    --env OMP_NUM_THREADS=1 \
+    --env OPENBLAS_NUM_THREADS=1 \
+    --env RCPP_PARALLEL_NUM_THREADS=1 \
+    --env VECLIB_MAXIMUM_THREADS=1 \
     --tmpfs /tmp:rw,noexec,nosuid,size=128m \
     --mount type=bind,src=/home/ubuntu/research-measurements/lacuna-prior-tools-run/estimation.csv,dst=/input/estimation.csv,readonly \
     --mount type=bind,src=/home/ubuntu/research-measurements/lacuna-prior-tools-run/output,dst=/output \
     <expanded-local-image-id> \
+    /usr/bin/timeout --kill-after=30s 86400 \
     Rscript /opt/prior-tools/runner.R /input/estimation.csv /output \
-  > /home/ubuntu/research-measurements/lacuna-prior-tools-run/runner.stdout \
-  2> /home/ubuntu/research-measurements/lacuna-prior-tools-run/runner.stderr
+  > /home/ubuntu/research-measurements/lacuna-prior-tools-run/stdout.txt \
+  2> /home/ubuntu/research-measurements/lacuna-prior-tools-run/stderr.txt
 status=$?
-printf '%s\n' "$status" > /home/ubuntu/research-measurements/lacuna-prior-tools-run/runner.exit
+printf '%s\n' "$status" > /home/ubuntu/research-measurements/lacuna-prior-tools-run/exit-status.txt
 exit "$status"
 ```
 
-The 24-hour bound, two CPUs, 4 GiB memory ceiling, tmpfs size and progress cadence
+The 86,400-second in-container `/usr/bin/timeout` bound (with a 30-second kill grace), two CPUs, 4 GiB memory ceiling, tmpfs size and progress cadence
 are operational controls, not scientific parameters, but once frozen they are
 part of the environment record. A timeout, nonzero exit status, missing output,
 partial output write or structural-control failure invalidates the measurement;
@@ -325,7 +354,8 @@ Before any study row is processed, the runner verifies:
 2. the fixed bit-order inversion control in section 2;
 3. every runtime package-version string in the package lock;
 4. exact dpkg GSL versions and LCMCR's dynamic GSL linkage;
-5. exact one-thread numerical environment variables;
+5. exact one-thread numerical environment variables and successful capture of the
+   pinned-base `sha256sum (GNU coreutils)` version line;
 6. availability of `dga`'s `graphs3` object;
 7. frozen API-shape smoke calls on fixed toy data. These calls are structural
    controls only. They use small non-measurement settings, assert type/shape
@@ -343,7 +373,7 @@ estimate_population_bic(
   zdat,
   nboot = 1000L,
   iseed = 1234L,
-  alpha = c(0.025, 0.1, 0.9, 0.975),
+  alpha = c(0.025, 0.975),
   maxorder = 2L,
   ntopmodels = NULL,
   return_details = TRUE,
@@ -364,20 +394,28 @@ detail, never invented.
 
 ### LCMCR
 
-For row number `i` in the frozen input order (1-based), the seed is exactly
-`20261209 + i - 1`. Constructor:
+The input is not the tabular frequency matrix. It is a data frame of expanded
+individual rows in lacuna table-index order `1..7`: every positive-count history
+contributes exactly its frequency repetitions, columns `w1,w2,w3` are two-level
+factors labelled `0`/`1`, and bit 0 remains witness 1. This representation and
+constructor thinning 10 are part of the frozen scientific contract.
+
+For each row, the seed is the nonnegative signed-R-integer-compatible 31-bit
+value formed from the low little-endian 31 bits of the first four bytes of
+`sha256("lcmcr|" + study + "|" + run + "|" + table_index)` with no trailing
+newline. Constructor:
 
 ```r
 lcmCR(
-  zdat,
-  tabular = TRUE,
+  captures,
+  tabular = FALSE,
   in_list_label = "1",
   not_in_list_label = "0",
   K = 5L,
   a_alpha = 0.25,
   b_alpha = 0.25,
   buffer_size = 10000L,
-  thinning = 100L,
+  thinning = 10L,
   seed = seed,
   verbose = FALSE
 )
@@ -397,11 +435,11 @@ lcmCR_PostSampl(
 ```
 
 The draw vector must have exactly 1,000 finite numeric values. The point is the
-posterior mean. The interval is the equal-tailed 95% posterior interval using R
-`quantile(..., type=7)`. No stationarity/convergence validation is performed by
-the package call; that limitation must be printed beside every descriptive
-surface. One frozen seed instantiation is reproducible but does not erase Monte
-Carlo error.
+posterior median. The interval is the equal-tailed 95% posterior interval using
+R `quantile(..., type=7)`. No stationarity/convergence validation is performed
+by the package call; that limitation must be printed beside every descriptive
+surface. One frozen sha256-derived seed instantiation is reproducible but does
+not erase Monte Carlo error.
 
 ### Rcapture
 
@@ -461,13 +499,14 @@ bma.cr(
 ```
 
 Model-averaged missing-count masses are column sums normalized over the
-truncated grid. The point is the posterior mean of total `N = n + Nmissing` on
-that truncated grid. Endpoints are discrete inverse-CDF equal-tailed 95%
-quantiles: the first grid total whose normalized cumulative mass is at least
-0.025 or 0.975. The posterior mass at the grid cap and whether either endpoint
-is at that cap are explicit diagnostics. A finite endpoint at the cap is not
-clamped silently or treated as proof about mass beyond the grid; it is a
-truncated-grid posterior summary with the cap diagnostic carried.
+truncated grid. The point is the posterior median of total `N = n + Nmissing`:
+the first grid total whose normalized cumulative mass is at least 0.5.
+Endpoints are the same discrete inverse-CDF rule at 0.025 and 0.975. The exact
+diagnostics are `cap_posterior_mass` (normalized mass at the upper grid
+endpoint) and boolean `cap_quantile` (true when any point/interval quantile
+selects that endpoint). A finite endpoint at the cap is not clamped silently or
+treated as proof about mass beyond the grid; it is a truncated-grid posterior
+summary with the cap diagnostic carried.
 
 ## 7. Error and warning semantics
 
@@ -496,7 +535,7 @@ capped to make it finite.
 
 - `input`: fixed path, SHA-256, byte count and row count;
 - `environment`: R version/platform, upstream/runtime/actual package-version
-  maps, GSL dpkg/linkage output and numerical-thread variables;
+  maps, GSL dpkg/linkage output, exact numerical-thread variables, and pinned-base `/usr/bin/sha256sum` path/version/mechanism evidence;
 - `controls`: the structural-control booleans;
 - `rows`: one object per input row with `study`, `run`, `table_index`,
   `observed_count`, `tools.{mse,lcmcr,rcapture,dga}`, and `existence.mse` raw
@@ -534,8 +573,8 @@ Posit noble snapshot 2026-10-23 with source-index SHA-256
 71a9c8ad2c82a57db6fe04aa37557e2fe2dbce99a78f050c2c01c0581236f86e and
 binary-index SHA-256
 02e61e3626ec33521b98b22280e4b5494cac0a7dd692fa5e7f33bf8c3903c696,
-the complete package lock in the protocol, Ubuntu snapshot 20261023T000000Z,
-and exact noble GSL versions 2.7.1+dfsg-6ubuntu2. Package installation and
+the complete package lock in the protocol, exact immutable Ubuntu noble GSL deb
+URLs and SHA-256 digests at snapshot 20261023T000000Z. Package installation and
 image construction are infrastructure, not measurement. The study input is not
 mounted or inspected during build. A hash/platform/package/GSL mismatch kills
 the lane; no snapshot, package, base image or argument may float. Reversal:

@@ -2,9 +2,13 @@ from __future__ import annotations
 
 import hashlib
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import prior_tools_h2h as h2h  # noqa: E402
+
 RUNNER = ROOT / "containers" / "prior-tools" / "runner.R"
 DOCKERFILE = ROOT / "containers" / "prior-tools" / "Dockerfile"
 PROTOCOL = ROOT / "docs" / "PRIOR-TOOLS-RUN.md"
@@ -12,8 +16,8 @@ PROTOCOL = ROOT / "docs" / "PRIOR-TOOLS-RUN.md"
 
 def test_implementation_file_hashes_match_the_protocol_byte_pins():
     expected = {
-        DOCKERFILE: "46f69809299e4e2f479eb54856d8d4fbfdfc92f7593ab8fce3457ec4473be3ce",
-        RUNNER: "3c5f82a76df33867ccb32ebcd7cd10485cdfbdf9e33170b67d8a798ccba89ae5",
+        DOCKERFILE: "ffa4fddf3aa624d4d4b1c4e94c15403362b568076c6a2606cf8a652673e011c0",
+        RUNNER: "a75654bc4e6210e6255291724d0d31108d0932e38242b2b4a3822ad94d71870e",
     }
     protocol = PROTOCOL.read_text()
     for path, digest in expected.items():
@@ -35,10 +39,18 @@ def test_dockerfile_pins_base_snapshot_indexes_packages_and_gsl():
     assert "71a9c8ad2c82a57db6fe04aa37557e2fe2dbce99a78f050c2c01c0581236f86e" in text
     assert "6075011L" in text
     assert "02e61e3626ec33521b98b22280e4b5494cac0a7dd692fa5e7f33bf8c3903c696" in text
-    assert "apt update --snapshot 20261023T000000Z" in text
-    assert "libgsl-dev=2.7.1+dfsg-6ubuntu2" in text
-    assert "libgsl27=2.7.1+dfsg-6ubuntu2" in text
-    assert "libgslcblas0=2.7.1+dfsg-6ubuntu2" in text
+    assert "apt update --snapshot" not in text
+    assert "apt-get update" not in text
+    assert "snapshot.ubuntu.com/ubuntu/20261023T000000Z/pool/universe/g/gsl/" in text
+    assert "libgsl-dev_2.7.1+dfsg-6ubuntu2_amd64.deb" in text
+    assert "libgsl27_2.7.1+dfsg-6ubuntu2_amd64.deb" in text
+    assert "libgslcblas0_2.7.1+dfsg-6ubuntu2_amd64.deb" in text
+    assert "a93350a23826d58dff49bcd6fdcbcd669c9571ff5d9b3f10ac0bdb337503d581" in text
+    assert "a633774cf0eb1e5cd9fa7671da18ce503ef4d31585d52e27c56de7effcdb321e" in text
+    assert "34ba0c31dd59224734a8cfba704ac381a11bcdb2ba91ff09888e8eda173617d4" in text
+    assert "/usr/bin/sha256sum --check --strict" in text
+    assert "dpkg -i" in text
+    assert "tools::sha256sum" not in text
     assert "lacuna-rcheck" not in text
 
     packages = {
@@ -84,7 +96,10 @@ def test_runner_freezes_input_controls_and_contains_no_network_or_join_surface()
     assert "EXPECTED_INPUT_BYTES <- 20727L" in text
     assert "EXPECTED_INPUT_ROWS <- 480L" in text
     assert 'EXPECTED_HEADER <- "study,run,table_index,c0,c1,c2,c3,c4,c5,c6,c7"' in text
-    assert "tools::sha256sum(bytes = input_raw)" in text
+    assert "input_sha256 <- sha256_bytes(input_raw)" in text
+    assert "system_sha256sum_file" in text
+    assert '"/usr/bin/sha256sum"' in text
+    assert "tools::sha256sum" not in text
     assert "bit_order_control" in text
     assert "package_versions" in text
     assert "gsl_control" in text
@@ -120,23 +135,32 @@ def test_runner_freezes_exact_tool_calls_and_unbounded_error_semantics():
     assert "iseed = 1234L" in text
     assert "maxorder = 2L" in text
     assert "ntopmodels = NULL" in text
-    assert "seed <- 20261209L + row$row_number - 1L" in text
+    assert "seed <- lcmcr_row_seed(row$study, row$run, row$table_index)" in text
+    assert 'material <- sprintf("lcmcr|%s|%s|%d"' in text
+    assert "unsigned %% 2147483648" in text
+    assert "captures <- expanded_capture_frame(counts)" in text
+    assert "tabular = FALSE" in text
+    assert "tabular = TRUE" not in text
     assert "K = 5L" in text
     assert "a_alpha = 0.25" in text
     assert "b_alpha = 0.25" in text
     assert "buffer_size = 10000L" in text
+    assert "constructor_thinning = 10L" in text
     assert "burnin = 10000L" in text
     assert "samples = 1000L" in text
     assert "thinning = 100L" in text
     assert "clear_buffer = TRUE" in text
-    assert "stats::quantile(draws, probs = c(0.025, 0.975), names = FALSE, type = 7)" in text
+    assert "stats::quantile(draws, probs = c(0.025, 0.5, 0.975), names = FALSE, type = 7)" in text
+    assert 'point_rule = "posterior median"' in text
     assert "closedpMS.t" in text
     assert "closedpCI.t" in text
     assert "fmaxSupCL = 3" in text
     assert "Nmissing = nmissing" in text
     assert "delta = 0.125" in text
     assert "logprior = rep(0, length(nmissing))" in text
-    assert "posterior_mass_at_grid_cap" in text
+    assert "cap_posterior_mass" in text
+    assert "cap_quantile" in text
+    assert "posterior_mass_at_grid_cap" not in text
     assert "malformed or nonfinite numeric tool output" in text
     assert "no clamping was applied" in text
     assert "tools = list(mse = mse, lcmcr = lcmcr, rcapture = rcapture, dga = dga)" in text
@@ -153,10 +177,35 @@ def test_runner_bit_order_and_existence_semantics_are_explicit():
     assert "bitwAnd(cell, 2L)" in text
     assert "bitwAnd(cell, 4L)" in text
     assert 'colnames(zdat) <- c("w1", "w2", "w3", "count")' in text
+    assert "expanded_capture_frame" in text
+    assert 'factor(values, levels = c("0", "1"))' in text
+    assert 'rep("100", 7L), rep("010", 5L), rep("001", 3L)' in text
     assert "identical(as.integer(recovered), c(1L, 2L, 4L))" in text
     assert "check_extended_MLE(zdat, model)" in text
     assert "status bit 1 is Fienberg-Rinaldo nonexistence" in text
     assert "unseen history 000 omitted" in text
+
+
+def test_runner_raw_output_shape_matches_the_harness_contract():
+    text = RUNNER.read_text()
+    for token in (
+        'schema = "lacuna-prior-tools-raw-v1"',
+        "input = list(",
+        "environment = list(",
+        "controls = list(",
+        "rows = rows",
+        'path = "/input/estimation.csv"',
+        "upstream_version = as.list(upstream)",
+        "runtime_version = as.list",
+        "actual_runtime_version = as.list",
+        "numerical_thread_environment = threads",
+        "pinned_base_sha256sum = TRUE",
+        "detail = existence$detail",
+        "semantics =",
+    ):
+        assert token in text
+    assert "sha256sum = list(" in text
+    assert 'input_bytes_mechanism = "byte-exact temporary file plus /usr/bin/sha256sum' in text
 
 
 def test_protocol_carries_isolated_command_manifest_and_interpretive_limits():
@@ -172,9 +221,15 @@ def test_protocol_carries_isolated_command_manifest_and_interpretive_limits():
     assert "dst=/input/estimation.csv,readonly" in text
     assert "dst=/output" in text
     assert "Rscript /opt/prior-tools/runner.R /input/estimation.csv /output" in text
-    assert "runner.stdout" in text
-    assert "runner.stderr" in text
-    assert "runner.exit" in text
+    assert "stdout.txt" in text
+    assert "stderr.txt" in text
+    assert "exit-status.txt" in text
+    assert "runner.stdout" not in text
+    assert "runner.stderr" not in text
+    assert "runner.exit" not in text
+    assert "/usr/bin/timeout --kill-after=30s 86400" in text
+    assert "--env RCPP_PARALLEL_NUM_THREADS=1" in text
+    assert "--env BLIS_NUM_THREADS=1" in text
     assert "Exactly one measurement container invocation" in text
     assert "nominal and dependence-ignoring" in text
     assert "not redistribution" not in text
@@ -197,3 +252,48 @@ def test_protocol_freeze_text_and_kill_criteria_are_present():
     assert re.search(
         r"sha256:df26749182af64d5263bf64149d51a427b476ed28c4e046997143be3f97fdd7c", text
     )
+
+
+def test_runner_scientific_contract_matches_harness_pins_textually():
+    text = RUNNER.read_text()
+    lcm = h2h.TOOL_ARGUMENTS["lcmcr"]
+    assert lcm["constructor_arguments"]["tabular"] is False
+    assert lcm["constructor_arguments"]["thinning"] == 10
+    assert lcm["point"] == "posterior total-N quantile at probability 0.5"
+    assert "tabular = FALSE" in text
+    assert "constructor_thinning = 10L" in text
+    assert 'point_rule = "posterior median"' in text
+    assert h2h.TOOL_ARGUMENTS["dga"]["point"].endswith("probability 0.5")
+    assert "point = totals[median_index]" in text
+    assert "cap_posterior_mass" in text
+    assert "cap_quantile" in text
+    assert set(h2h.FROZEN_ENVIRONMENT_VARIABLES) == {
+        "OMP_NUM_THREADS",
+        "OPENBLAS_NUM_THREADS",
+        "MKL_NUM_THREADS",
+        "BLIS_NUM_THREADS",
+        "VECLIB_MAXIMUM_THREADS",
+        "NUMEXPR_NUM_THREADS",
+        "RCPP_PARALLEL_NUM_THREADS",
+    }
+    for name in h2h.FROZEN_ENVIRONMENT_VARIABLES:
+        assert f'{name} = "1"' in text or f"{name}=1" in text
+
+
+def test_protocol_measurement_command_matches_the_harness_manifest_token_sequence():
+    image_id = "sha256:" + "7" * 64
+    argv = h2h.command_manifest(image_id, 86400)["measurement"]["argv"]
+    protocol = PROTOCOL.read_text()
+    section = protocol.split("### Exactly one measurement invocation", 1)[1]
+    section = section.split("The 86,400-second", 1)[0]
+    position = -1
+    for token in argv:
+        expected = "<expanded-local-image-id>" if token == image_id else token
+        position = section.find(expected, position + 1)
+        assert position != -1, f"missing or out-of-order command token {expected}"
+    measurement = h2h.command_manifest(image_id, 86400)["measurement"]
+    assert measurement["stdout_path"].endswith("/stdout.txt")
+    assert measurement["stderr_path"].endswith("/stderr.txt")
+    assert measurement["exit_status_path"].endswith("/exit-status.txt")
+    assert "/usr/bin/timeout" in argv
+    assert f"--kill-after={h2h.TIMEOUT_KILL_AFTER}" in argv
