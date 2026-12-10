@@ -1,0 +1,10 @@
+[project]
+name = "lacuna-tau2-fixture"
+version = "0"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "tau2 @ git+https://github.com/sierra-research/tau2-bench@989d3285ae669e49503324bdb9981bf14fccedeb",
+]
+
+[tool.uv]
+package = false
