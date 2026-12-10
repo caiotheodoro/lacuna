@@ -11,7 +11,7 @@ The implementation files covered by this protocol are:
 
 | file | SHA-256 at implementation commit | bytes |
 |---|---:|---:|
-| `containers/prior-tools/Dockerfile` | `ffa4fddf3aa624d4d4b1c4e94c15403362b568076c6a2606cf8a652673e011c0` | 11,541 |
+| `containers/prior-tools/Dockerfile` | `606811a5db3a0529b135e66f7be39a94147104d694fd8eae06f5304044901655` | 11,800 |
 | `containers/prior-tools/runner.R` | `9e2914371e8a234b136baf24a84ea5bf2ee376859565f1a725719131b332c7ed` | 24,914 |
 
 If either file changes before the asset freeze, these values are stale and the
@@ -220,7 +220,8 @@ semantics are:
 8. verify every runtime `packageVersion` string exactly;
 9. write `/opt/prior-tools/package-lock.json` containing upstream/runtime
    spellings, binary URLs and hashes, Posit index hashes, exact apt deb
-   URLs/digests, captured curl/sha256sum versions and base digest;
+   URLs/digests, the captured sha256sum version, R/libcurl download evidence
+   and base digest;
 10. copy `runner.R` read-only and run as numeric uid/gid `1000:1000`;
 11. freeze the numerical thread environment at one thread for OMP, OpenBLAS,
     MKL, BLIS, VECLIB, NumExpr and RcppParallel.
