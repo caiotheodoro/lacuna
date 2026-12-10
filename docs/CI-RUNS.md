@@ -42,6 +42,7 @@ Passed and skipped are raw environment-dependent counts, never compared bare. `t
 | 48294444571 | `b03d0d9` | `hillclimb/w29/lacuna-quiet-secondenv-evidence-preconditions` | 2026-12-09T11:44:28Z | failure | 324, 465, 332, 957 | 312.15, 449.2, 317.86, 939.97 | 1971.6 | 1050 | 3749 | 20 | 1 | 3770 |
 | 48294450403 | `b7a55d5` | `hillclimb/w29/lacuna-byteheadroom-295kb-governance` | 2026-12-09T11:44:30Z | failure | 569, 309, 651, 594 | 554.18, 292.91, 637.06, 580.72 | 2016.8 | 772 | 3759 | 20 | 1 | 3780 |
 | 48294686896 | `2c66b28` | `hillclimb/w29/lacuna-quiet-secondenv-evidence-preconditions` | 2026-12-09T11:45:52Z | failure | 274, 730, 290, 600 | 260.94, 715.8, 278.46, 578.36 | 1792.7 | 870 | 3749 | 20 | 1 | 3770 |
+| 48507210805 | `e475acf` | `hillclimb/w29-integrated-lacuna` | 2026-12-10T08:42:46Z | failure | 733, 359, 518, 476 | 720.64, 341.59, 502.16, 460.6 | 1976.2 | 785 | 3771 | 23 | 1 | 3795 |
 
 ## Run 46630516146
 
@@ -646,3 +647,19 @@ Commit `2c66b2837fcb2125c9ed4b6b6eafb6872b46217d`, `push` to `hillclimb/w29/lacu
 Failed:
 
 - `tests/test_ci_hermetic.py::test_no_test_shells_out_to_tectonic_or_docker`
+
+## Run 48507210805
+
+Commit `e475acfd1348a7fdf6fae5ca5f0630f41596e699`, `push` to `hillclimb/w29-integrated-lacuna`, attempt 1, conclusion failure; read 2026-12-10T09:17:23Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | failure | 733 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `1 failed, 960 passed, 3 skipped, 2831 deselected in 720.64s (0:12:00)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 239 s` |
+| tests (share 1) | success | 359 | ubuntu-26.04 20261207.23.1 | 3.11.18 | `854 passed, 12 skipped, 2929 deselected in 341.59s (0:05:41)` |
+| tests (share 2) | success | 518 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `985 passed, 6 skipped, 2804 deselected in 502.16s (0:08:22)` |
+| tests (share 3) | success | 476 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `972 passed, 2 skipped, 2821 deselected in 460.60s (0:07:40)` |
+| validate | failure | 49 | ubuntu-26.04 20261207.23.1 | 3.11.18 | `TEST SHARES: FAIL (2 found)` |
+
+Failed:
+
+- `tests/test_two_list_profile_peak_full_check.py::test_a_moved_file_is_named_and_fails_only_when_asked`
