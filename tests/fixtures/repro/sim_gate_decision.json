@@ -1,6 +1,6 @@
 {
  "about": "Written by scripts/sim_gate_decision.py. What each way of settling the indeterminate gate of lc_gated@trace+proxy+env (D165) would change: every scenario at the artifact's seed, the tolerance, moved digits, other seeds, kernels, and the tables that read the cells. No option is adopted. Not an artifact.",
- "commit": "83cc64f4adeeea621078193940eefb605266ec72",
+ "commit": "148b1ba4d9203d8d7a08de7ab54a49645034527c",
  "machine": {
   "system": "Linux",
   "machine": "x86_64",
@@ -15,7 +15,7 @@
  "pins": {
   "artifacts/sim_coverage.json": "17f94c74ab86d444b9ad6b8a128d3ccdf52de79c0466272448ad62b8ec83cc02",
   "src/lacuna/estimators/diagnostics.py": "ba4f01f9e75fc55c99ec77b3b6b426b85ce32ace912f9ccfdfe1f9d233ed534f",
-  "src/lacuna/estimators/loglinear.py": "c6087f530ba36f26b736d844085657ae32b22fd0e1452ed1cf827d8f5955cc29",
+  "src/lacuna/estimators/loglinear.py": "a475ad044cac216ae7c2184554547b9a5b36b886ccf7e802406d1769c808f3aa",
   "tests/fixtures/repro/sim_gate_indeterminate.json": "88a8584108ec682711fafda67710965a265a884c4acdef526937b3eb3c1a6a04"
  },
  "options": {

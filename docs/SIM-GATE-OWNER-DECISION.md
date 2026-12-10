@@ -1,8 +1,8 @@
 # The indeterminate gate: the owner's decision
 
-Written by `scripts/sim_gate_owner_decision.py` from `tests/fixtures/repro/sim_gate_decision.json` (sha256 `8bbb8de6d901`) and from nothing else; not edited by hand (`tests/test_sim_gate_owner_decision.py` builds it again). Post hoc. **No option is adopted**: `adopted` is `null` here and in the source record, and no estimator, artifact, table or frozen file is changed. The numbers of the source record are in `docs/SIM-GATE-DECISION.md`; this page orders them for a choice. The entry is in `docs/DECISIONS.md` under the title of this page.
+Written by `scripts/sim_gate_owner_decision.py` from `tests/fixtures/repro/sim_gate_decision.json` (sha256 `0c02875a02c4`) and from nothing else; not edited by hand (`tests/test_sim_gate_owner_decision.py` builds it again). Post hoc. **No option is adopted**: `adopted` is `null` here and in the source record, and no estimator, artifact, table or frozen file is changed. The numbers of the source record are in `docs/SIM-GATE-DECISION.md`; this page orders them for a choice. The entry is in `docs/DECISIONS.md` under the title of this page.
 
-Estimator `lc_gated@trace+proxy+env`. Source run: 500 replicates per scenario, seed 2026, other seeds 2027 to 2036, 20 moved-digit trials, 77 tables under the kernels default, Prescott, Core2, Nehalem, Sandybridge, Haswell, Zen; commit `83cc64f`, Linux x86_64.
+Estimator `lc_gated@trace+proxy+env`. Source run: 500 replicates per scenario, seed 2026, other seeds 2027 to 2036, 20 moved-digit trials, 77 tables under the kernels default, Prescott, Core2, Nehalem, Sandybridge, Haswell, Zen; commit `148b1ba`, Linux x86_64.
 
 ## The question
 

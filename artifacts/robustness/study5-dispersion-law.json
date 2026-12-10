@@ -5,8 +5,8 @@
   "artifacts/study5/pools/ds/sessions.json": "db47647f75ceab0c2d1c6bf38d18476bc64db5d11725185bb449d437020bf045",
   "artifacts/study5/pools/glm/sessions.json": "5da1bfb8d0d4ecac7bd80c4e248d308dc37252be9444a979179fc525d884695b",
   "artifacts/study5/pools/mix/sessions.json": "97dd4e9182338d43d920f43b295acfdfa13a24fa8f064e2d7d72bb6600d45948",
-  "artifacts/robustness/two-list-blocks-mnar.json": "dc7908e8f101f33f34a43708b3a1243b40f4291198cd19e2bf72805fb6256bd5",
-  "src/lacuna/estimators/loglinear.py": "c6087f530ba36f26b736d844085657ae32b22fd0e1452ed1cf827d8f5955cc29",
+  "artifacts/robustness/two-list-blocks-mnar.json": "e5dda8b97434cbb3814f579d40a23cdd5cfb93e3a8e8305d83ed875a55cc09e4",
+  "src/lacuna/estimators/loglinear.py": "a475ad044cac216ae7c2184554547b9a5b36b886ccf7e802406d1769c808f3aa",
   "src/lacuna/rig/sessions.py": "17a02e4cefb4661f3e64615fd20bed0c40a46fe66017bbfa5363bb665e872be3",
   "src/lacuna/envs/churn.py": "a5b089b1e6a0b2b6235bd8ed74f51a0a025d4622f4ec12f298ebc84bb5d398be",
   "src/lacuna/envs/kernel.py": "5a0fdf4c8fd30f46049f70fa2ba99f5a1112b92484e28304ef5767b374550c46"

@@ -2,7 +2,7 @@
 
 Written by `scripts/sim_gate_decision.py --report` from `tests/fixtures/repro/sim_gate_decision.json`; not edited by hand (`tests/test_sim_gate_decision.py` builds it again). Post hoc. No option is adopted: `adopted` is `null`. The entry is in `docs/DECISIONS.md` under the title of this page; D165 is what it follows.
 
-Estimator `lc_gated@trace+proxy+env`, 500 replicates per scenario, seed 2026 (the artifact's), commit `83cc64f`, Linux x86_64, Python 3.15.2, numpy 2.5.4.
+Estimator `lc_gated@trace+proxy+env`, 500 replicates per scenario, seed 2026 (the artifact's), commit `148b1ba`, Linux x86_64, Python 3.15.2, numpy 2.5.4.
 
 ## The options
 

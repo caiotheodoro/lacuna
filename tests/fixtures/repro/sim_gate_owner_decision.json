@@ -2,8 +2,8 @@
  "about": "Written by scripts/sim_gate_owner_decision.py from the record of scripts/sim_gate_decision.py and from nothing else. The owner's decision on the indeterminate gate of lc_gated@trace+proxy+env (D165, D175), laid out: criteria, the options they leave, what separates those, and the choices with their steps. No option is adopted. Not an artifact.",
  "source": {
   "path": "tests/fixtures/repro/sim_gate_decision.json",
-  "sha256": "8bbb8de6d9011c6302f95cf6fc9d029a97d8258d35a197b4fa6aef30c59a0bc5",
-  "commit": "83cc64f4adeeea621078193940eefb605266ec72",
+  "sha256": "0c02875a02c418371159766cd1ef72086999204308b7eb2a18ad6c6d1d0941ae",
+  "commit": "148b1ba4d9203d8d7a08de7ab54a49645034527c",
   "machine": {
    "system": "Linux",
    "machine": "x86_64",
