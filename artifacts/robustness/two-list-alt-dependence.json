@@ -8,14 +8,14 @@
   "src/lacuna/estimators/sa_hom.py": "4937f562ef62dad421b00a2b46e6931faf6ce511682e95bfb9d40f30b82b37d2",
   "src/lacuna/estimators/bounds.py": "38aaa36c0c0e72adcd446984599e8bd4bd9649a67b7392b61314f94a854057d2",
   "src/lacuna/estimators/baselines.py": "15d1a7c7c49afeffb03153b4fe3ac2c2352905d1a0e7403c36591a35aea7eb9d",
-  "src/lacuna/estimators/loglinear.py": "c6087f530ba36f26b736d844085657ae32b22fd0e1452ed1cf827d8f5955cc29",
+  "src/lacuna/estimators/loglinear.py": "a475ad044cac216ae7c2184554547b9a5b36b886ccf7e802406d1769c808f3aa",
   "src/lacuna/sim.py": "df2e6d93a3c9630dcf5f01b49538fbb5affa3ea3fd0873076f8b679d44dbea7e",
   "src/lacuna/floor.py": "efbb3351a5faa68fe780722e81073cf824020086c75aba53d12eed6f33fb5bb7",
   "scripts/two_list_exact_coverage.py": "8949d841e48b2a126c12205ebaab83c275e43984b5f4c1c399bb98eb1ab25c27",
   "scripts/two_list_dependence.py": "e9e69ed60e858e32562dfc6cf242b8a62ebe7bed2c7480c95f3ea6f58928b928",
-  "artifacts/robustness/two-list-exact-coverage.json": "dffc109c42a1480d643cf213f9b632bceed8aa6bf8f7dc9081476e6596207360",
+  "artifacts/robustness/two-list-exact-coverage.json": "a0a0b2b67735ae8b6c27a167bf6f3f151cbf829748d2a575b2311b2650a6cd7f",
   "scripts/two_list_alt_intervals.py": "702a580ccd8eb3311bdca3598505f81ffa6cb3cf4b26581d96cef1809aa5b6f8",
-  "artifacts/robustness/two-list-dependence.json": "868fbe5643a33723c8ab6d3b4023a33ac5c050e47cf17b118de4482e8fcd136d",
+  "artifacts/robustness/two-list-dependence.json": "7f8ee6aa1011c404f33dc680f90faf6732697c61c1f2b1bd6e53a72c343efb2c",
   "artifacts/robustness/two-list-alt-intervals.json": "56a73811fd33a189063e99c8181fbe9585170b6ec9df3f5894320fe2d9854fca"
  },
  "margins": {
