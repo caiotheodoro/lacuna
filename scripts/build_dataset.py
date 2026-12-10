@@ -494,6 +494,10 @@ NOT_SHIPPED = {
         "design arithmetic for a study that is not registered and has no run, not a result; "
         "in the code repository"
     ),
+    "tau2/design.json": (
+        "pre-freeze τ² retail design arithmetic for a study that is not registered and has "
+        "no run, not a result; in the code repository"
+    ),
     "verify/study5-runs-archive.json": (
         "the pin for the branch archive of study 5's raw run folders: a record about "
         "publication, not a result; in the code repository"

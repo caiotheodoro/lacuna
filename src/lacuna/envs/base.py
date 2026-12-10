@@ -49,6 +49,16 @@ class Env:
     # ledger entries are the inner actions. Empty for every env but
     # `backoffice_bypass`.
     script_tools: tuple[str, ...] = ()
+    # Ledger op names when they are not the tool names. τ² retail prefixes its
+    # ledger ops (`t2r_`) while keeping τ²'s exact tool names; every other env
+    # leaves this None. Witness construction uses it only to recognize auditor
+    # rows already produced through the env's normaliser.
+    ledger_ops: tuple[str, ...] | None = None
+    # Ops whose values are reproducible by every rig witness. None preserves
+    # the original rig behavior of keeping every value. τ² retail sets this
+    # because refund amounts and price differences depend on pre-call state;
+    # op and resource still identify those writes for plumbing integrity.
+    witness_value_ops: tuple[str, ...] | None = None
 
 
 @dataclass(frozen=True)

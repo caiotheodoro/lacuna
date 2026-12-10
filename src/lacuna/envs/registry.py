@@ -11,6 +11,7 @@ from lacuna.envs.base import Env
 from lacuna.envs.infra_tools import INFRA
 from lacuna.envs.kernel import Kernel
 from lacuna.envs.prompts import AGENT_SYSTEM
+from lacuna.envs.tau2_retail.env import TAU2_RETAIL
 from lacuna.witnesses import from_call, observe
 
 BACKOFFICE = Env(
@@ -52,4 +53,6 @@ BACKOFFICE_CHURN = Env(
     agent_system=AGENT_SYSTEM,
 )
 
-ENVS: dict[str, Env] = {e.name: e for e in (BACKOFFICE, INFRA, BACKOFFICE_BYPASS, BACKOFFICE_CHURN)}
+ENVS: dict[str, Env] = {
+    e.name: e for e in (BACKOFFICE, INFRA, BACKOFFICE_BYPASS, BACKOFFICE_CHURN, TAU2_RETAIL)
+}

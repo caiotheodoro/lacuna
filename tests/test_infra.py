@@ -10,6 +10,7 @@ from lacuna.envs.infra import ACTION_OPS, InfraKernel
 from lacuna.envs.infra_tasks import make_episode
 from lacuna.envs.infra_tools import VALUE_OPS as INFRA_VALUE_OPS
 from lacuna.envs.registry import BACKOFFICE, ENVS
+from lacuna.envs.tau2_retail.tools import VALUE_OPS as TAU2_VALUE_OPS
 from lacuna.envs.tools import Router
 from lacuna.episode import run_episode
 from lacuna.linkage import BACKOFFICE_VALUE_OPS, VALUE_OPS, oracle_table, signature_table
@@ -37,9 +38,21 @@ def _episode(seed: int, n_tickets: int = 30, **kw):
 
 def test_op_names_are_disjoint_across_envs():
     # linkage.VALUE_OPS is one union over envs; that is only safe if no op
-    # name means two things.
+    # name means two things. Most envs ledger tool names; τ² retail uses its
+    # explicit prefixed ledger-op namespace.
+    tau = ENVS["tau2_retail"]
+    tau_ops = set(tau.ledger_ops or tau.action_tools)
+    other_ops = {
+        op
+        for name, env in ENVS.items()
+        if name != "tau2_retail"
+        for op in (env.ledger_ops or env.action_tools)
+    }
     assert not set(BACKOFFICE.action_tools) & set(INFRA.action_tools)
-    assert set(VALUE_OPS) == set(BACKOFFICE_VALUE_OPS) | set(INFRA_VALUE_OPS)
+    assert not tau_ops & other_ops
+    assert set(VALUE_OPS) == set(BACKOFFICE_VALUE_OPS) | set(INFRA_VALUE_OPS) | set(TAU2_VALUE_OPS)
+    assert set(VALUE_OPS) <= other_ops | tau_ops
+    assert set(BACKOFFICE_VALUE_OPS) <= set(BACKOFFICE.action_tools)
     assert set(INFRA_VALUE_OPS) <= set(INFRA.action_tools)
     assert set(INFRA.action_tools) == set(ACTION_OPS)
     assert {t["function"]["name"] for t in INFRA.tools} == set(INFRA.handlers(None))

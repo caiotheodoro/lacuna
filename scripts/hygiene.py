@@ -17,7 +17,8 @@ What this adds to the grep:
   sees, none that begins with the AppleDouble magic number, and the ignore files name them.
   `scripts/clean_sidecars.py` removes them from a copy of the raw runs; this refuses them.
 - artifacts: each committed JSON and JSONL file is UTF-8, has LF line ends, ends with a
-  newline, parses, repeats no key, and holds no NaN or Infinity outside the files listed.
+  newline outside byte-pinned vendored files listed, parses, repeats no key, and holds
+  no NaN or Infinity outside the files listed.
 - frozen: the registrations, `rig/`, the two frozen study-5 scripts and the study-5
   artifacts have the SHA-256 recorded in `tests/fixtures/frozen-sha256.json`.
 - slim: the tracked tree holds no raw run, no archive, no file above `MAX_FILE_BYTES`,
@@ -171,6 +172,12 @@ NONFINITE_KNOWN = {
     "artifacts/robustness/study4-adversary-s4-qwen-bypass.json",
 }
 
+# Byte-pinned upstream data whose hash is part of its provenance. Normalizing its
+# final newline would make the vendored file no longer byte-for-byte upstream.
+NO_NEWLINE_PINNED = {
+    "src/lacuna/envs/tau2_retail/data/db.json",
+}
+
 
 def _loads(text: str) -> tuple[bool, bool]:
     """Parse one JSON value; (a key is repeated, a NaN or Infinity is present)."""
@@ -199,7 +206,7 @@ def artifact_findings(rel: str, data: bytes) -> list[str]:
         found.append(f"{rel}: starts with a byte-order mark")
     if "\r" in text:
         found.append(f"{rel}: has a carriage return (CRLF line ends differ by machine)")
-    if not text.endswith("\n"):
+    if not text.endswith("\n") and rel not in NO_NEWLINE_PINNED:
         found.append(f"{rel}: does not end with a newline")
     docs = text.splitlines() if rel.endswith(".jsonl") else [text]
     dup = nonfinite = False

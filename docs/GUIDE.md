@@ -163,6 +163,8 @@ Top-level keys:
 | `actions` | The operation names that count as actions. A record whose operation is not listed is counted as `not_an_action`. |
 | `env` | Optional. One of the study environments in `lacuna.envs.registry`, which turns a tool name and its arguments into an action. For your own logs, leave it out and use `op`, `resource` and `value`. |
 
+The registry also contains `tau2_retail`, a port of τ²-bench's retail environment and data (MIT, vendored); running it in lacuna is not a τ² benchmark score.
+
 Keys of a `[[witness]]` block:
 
 | key | meaning |
