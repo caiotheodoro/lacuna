@@ -2,7 +2,7 @@
 
 Written by `scripts/sim_gate_owner_choice.py` from `tests/fixtures/repro/sim_gate_owner_choice.json`; not edited by hand (`tests/test_sim_gate_owner_choice.py` builds it again). Post hoc. **No option is adopted**: `adopted` is `null` here and in both records this one reads, and no estimator, artifact, table or frozen file is changed. It follows `docs/SIM-GATE-OWNER-DECISION.md`, which left `refuse_tolerant` and `drop_tolerant`. The entry is in `docs/DECISIONS.md` under the title of this page.
 
-Estimator `lc_gated@trace+proxy+env`. 500 replicates per scenario, seed 2026; commit `062516b`, Linux x86_64, Python 3.15.2, numpy 2.5.4, one kernel.
+Estimator `lc_gated@trace+proxy+env`. 500 replicates per scenario, seed 2026; commit `bc4f907`, Linux x86_64, Python 3.15.2, numpy 2.5.4, one kernel.
 
 ## 1. The two options as functions
 

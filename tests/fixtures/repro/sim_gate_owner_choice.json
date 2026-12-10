@@ -1,6 +1,6 @@
 {
  "about": "Written by scripts/sim_gate_owner_choice.py. The two options D182 left for the gate that compares a 0/0 (D165), run as functions on the sweep's tables; two readings of the registered gate, computed; a test for four witnesses; what holds an lc_gated row. Post hoc. Nothing is adopted and no estimator, artifact or table is changed.",
- "commit": "062516bf7be43da8407a7f2ddf337b7e219d2829",
+ "commit": "bc4f907cb9e9c57eb4835b93fa3526b5c6e7a4e0",
  "machine": {
   "system": "Linux",
   "machine": "x86_64",
@@ -15,11 +15,11 @@
  "pins": {
   "artifacts/sim_coverage.json": "17f94c74ab86d444b9ad6b8a128d3ccdf52de79c0466272448ad62b8ec83cc02",
   "src/lacuna/estimators/diagnostics.py": "ba4f01f9e75fc55c99ec77b3b6b426b85ce32ace912f9ccfdfe1f9d233ed534f",
-  "src/lacuna/estimators/loglinear.py": "c6087f530ba36f26b736d844085657ae32b22fd0e1452ed1cf827d8f5955cc29",
+  "src/lacuna/estimators/loglinear.py": "a475ad044cac216ae7c2184554547b9a5b36b886ccf7e802406d1769c808f3aa",
   "src/lacuna/estimators/latent_class.py": "7533aa273b0dabb143a491dda2ab49e65e8cbf632d1e7d5a2a5c74b62e896466",
   "src/lacuna/coverage.py": "8faf1ed6ea1889fdce013e45578f29389abcd99030c11e431ebbb242c563c60d",
-  "tests/fixtures/repro/sim_gate_decision.json": "8bbb8de6d9011c6302f95cf6fc9d029a97d8258d35a197b4fa6aef30c59a0bc5",
-  "tests/fixtures/repro/sim_gate_owner_decision.json": "159a3b666848873f803a621a20ff39d0ff0ac64468eae9a9f894354272a4fd02"
+  "tests/fixtures/repro/sim_gate_decision.json": "0c02875a02c418371159766cd1ef72086999204308b7eb2a18ad6c6d1d0941ae",
+  "tests/fixtures/repro/sim_gate_owner_decision.json": "1346c75ccc4c9b64b8833ab658e61987cdce1bdd2ef13410607e48e50e5bf529"
  },
  "left_by_the_owner_decision_record": [
   "refuse_tolerant",
