@@ -42,7 +42,7 @@ def test_ll_sa_hom_rows_are_copied_not_recomputed():
 
 def test_input_hashes_are_recorded():
     hashes = h2h.input_hashes()
-    assert set(hashes) == {"study5", "study6s", "study7s"}
+    assert hashes == h2h.SOURCE_ARTIFACT_SHA256
     assert all(len(v) == 64 and v == v.lower() for v in hashes.values())
 
 
@@ -176,7 +176,7 @@ def test_paired_bootstrap_is_deterministic_and_above_zero_on_toy_rows():
     assert one == two
     assert one["mean"] == 4.0
     assert one["ci95"] == [4.0, 4.0]
-    assert one["reading"] == "ll_sa_hom better"
+    assert one["reading"] == "ll_sa_hom lower interval score"
 
 
 def test_exact_linear_quantile_is_the_numpy_linear_convention_on_finite_values():
@@ -209,7 +209,7 @@ def test_paired_bootstrap_interval_is_pinned_on_a_finite_fixture():
     boot = h2h.paired_bootstrap([1.0, 2.0, 4.0, 8.0], draws=100, seed=3)
     assert boot["mean"] == 3.75
     assert boot["ci95"] == [1.3687500000000001, 6.262499999999999]
-    assert boot["reading"] == "ll_sa_hom better"
+    assert boot["reading"] == "ll_sa_hom lower interval score"
 
 
 def test_mixed_infinite_signs_fail_closed_as_undefined():
@@ -234,25 +234,110 @@ def test_coverage_uses_planned_and_analysed_denominators_with_explicit_names():
 def test_every_tool_row_names_its_version_and_arguments_in_manifest():
     manifest = h2h.argument_manifest()
     assert manifest["versions"]["MultipleSystemsEstimation"] == "1.3.2"
-    assert manifest["tool_arguments"]["mse"]["iseed"] == 1234
+    assert manifest["versions"]["Rcapture"] == "1.4-4"
+    assert manifest["runtime_package_versions"]["Rcapture"] == "1.4.4"
+    assert manifest["versions"]["jsonlite"] == "2.0.0"
+    assert manifest["transitive_package_versions"]["RcppArmadillo"] == "15.6.2-1"
+    assert manifest["snapshot_url"] == h2h.SNAPSHOT_URL
+    assert "__linux__/noble/2026-10-23" in manifest["snapshot_url"]
+    assert manifest["snapshot_indexes"]["source"]["sha256"] == (
+        "71a9c8ad2c82a57db6fe04aa37557e2fe2dbce99a78f050c2c01c0581236f86e"
+    )
+    assert manifest["estimation_input"] == {
+        "sha256": h2h.ESTIMATION_INPUT_SHA256,
+        "bytes": h2h.ESTIMATION_INPUT_BYTES,
+        "rows": h2h.ESTIMATION_INPUT_ROWS,
+    }
+    assert manifest["tool_arguments"]["mse"]["call_arguments"]["iseed"] == 1234
+    assert "seed_base" not in manifest["tool_arguments"]["lcmcr"]
+    assert manifest["tool_arguments"]["lcmcr"]["constructor_arguments"]["seed"] == "derived per row"
+    assert manifest["tool_arguments"]["dga"]["call_arguments"]["Nmissing"].startswith(
+        "integers 1 through FMAX"
+    )
+    assert manifest["tool_arguments"]["rcapture"]["selection_arguments"]["maxorder"] == 2
+    assert manifest["input_validation"]["bit_order_controls"][0] == {
+        "table_index": 1,
+        "history": [1, 0, 0],
+        "dga_cell": "x100",
+    }
+    assert manifest["runner_static_requirements"] == {
+        "no_network_access": True,
+        "no_repository_paths": True,
+        "no_truth_score_or_estimator_join": True,
+        "no_retry_loop": True,
+        "abort_before_study_rows_on_control_failure": True,
+    }
+    assert manifest["runtime_isolation"]["network"] == "none"
+    assert manifest["runtime_isolation"]["attempts"] == 1
     assert manifest["paired_bootstrap"] == {
         "seed": 20261209,
         "draws": 10000,
         "resampling_unit": "run",
         "quantile": "exact linear percentile interpolation",
+        "interpretation": h2h.NOMINAL_INFERENCE_NOTE,
     }
-    assert manifest["snapshot_url"] is None
 
 
-def test_dockerfile_generation_is_text_only_and_pins_versions():
-    text = h2h.dockerfile(
-        "https://packagemanager.posit.co/cran/__linux__/jammy/2026-10-22",
-        "rocker/r-ver:4.4.2@sha256:" + "0" * 64,
-    )
+def test_estimation_input_digest_is_frozen_preparation_provenance():
+    rows = h2h.extract_committed_tables()
+    assert h2h.estimation_input_metadata(rows) == {
+        "sha256": "8b1f083ef0cc29e0518361d43380980b5e58348f75a624320cfcc30f20d7c096",
+        "bytes": 20727,
+        "rows": 480,
+    }
+
+
+def test_derived_seed_is_exact_deterministic_row_local_material():
+    rows = h2h.extract_committed_tables()
+    row = rows[0]
+    assert h2h.derived_seed("lcmcr", row) == h2h.derived_seed("lcmcr", row)
+    assert 0 <= h2h.derived_seed("lcmcr", row) < 2**31
+    assert h2h.derived_seed("lcmcr", row) != h2h.derived_seed("mse", row)
+    changed = dict(row, table_index=row["table_index"] + 1)
+    assert h2h.derived_seed("lcmcr", row) != h2h.derived_seed("lcmcr", changed)
+
+
+def test_command_manifest_is_the_frozen_two_stage_shape_and_never_executes():
+    image_id = "sha256:" + "2" * 64
+    manifest = h2h.command_manifest(image_id, 21600)
+    assert manifest["build"]["input_mounted"] is False
+    assert manifest["build"]["argv"][:3] == [
+        "flock",
+        h2h.EXECUTION_LOCK_PATH,
+        h2h.CONTAINER_ENGINE,
+    ]
+    measurement = manifest["measurement"]
+    assert measurement["attempts"] == 1
+    assert measurement["timeout_seconds"] == 21600
+    assert measurement["stdout_path"].endswith("/stdout.txt")
+    argv = measurement["argv"]
+    assert argv[:3] == ["flock", h2h.EXECUTION_LOCK_PATH, h2h.CONTAINER_ENGINE]
+    assert "--network=none" in argv
+    assert "--read-only" in argv
+    assert "--cap-drop=ALL" in argv
+    assert "--security-opt=no-new-privileges" in argv
+    assert argv[-4:] == [
+        "Rscript",
+        "/opt/prior-tools/runner.R",
+        "/input/estimation.csv",
+        "/output",
+    ]
+    assert image_id in argv
+    with pytest.raises(ValueError, match="image_id"):
+        h2h.command_manifest("not-an-image", 1)
+
+
+def test_dockerfile_generation_is_text_only_and_pins_corrected_assets():
+    text = h2h.dockerfile()
+    assert h2h.BASE_IMAGE in text
+    assert h2h.BASE_IMAGE_DIGEST in text
     assert "MultipleSystemsEstimation" in text
-    assert "libgsl-dev" in text
-    assert "2026-10-22" in text
-    assert "packageVersion" in text
+    assert '"MultipleSystemsEstimation", "LCMCR", "Rcapture", "dga", "jsonlite"' in text
+    assert "jsonlite" in text
+    assert "libgsl-dev=2.7.1+dfsg-6ubuntu2" in text
+    assert "__linux__/noble/2026-10-23" in text
+    assert 'packageVersion("Rcapture")) == "1.4.4' in text
+    assert 'packageVersion("Rcapture")) == "1.4-4' not in text
 
 
 def test_existence_recomputation_lacuna_side_on_committed_tables():
@@ -273,6 +358,80 @@ def test_existence_recomputation_lacuna_side_on_committed_tables():
     assert all(type(v) is bool for r in recomputed for v in r)
 
 
+def synthetic_environment():
+    return {
+        "platform": h2h.PLATFORM,
+        "r_version": "4.4.2",
+        "base_image": {
+            "reference": h2h.BASE_IMAGE_REFERENCE,
+            "digest": h2h.BASE_IMAGE_DIGEST,
+        },
+        "image_digest": "sha256:" + "2" * 64,
+        "snapshot": {
+            "url": h2h.SNAPSHOT_URL,
+            "indexes": copy.deepcopy(h2h.SNAPSHOT_INDEXES),
+        },
+        "package_installation_mode": h2h.PACKAGE_INSTALLATION_MODE,
+        "package_lock_sha256": "3" * 64,
+        "apt_lock_sha256": "4" * 64,
+        "apt_package_versions": dict(h2h.APT_PACKAGE_VERSIONS),
+        "base_adjacent_package_versions": dict(h2h.BASE_ADJACENT_SNAPSHOT_VERSIONS),
+        "gsl": {"version": "2.7.1", "linked": True},
+        "environment_variables": dict(h2h.FROZEN_ENVIRONMENT_VARIABLES),
+    }
+
+
+def synthetic_build():
+    return {
+        "dockerfile_sha256": "5" * 64,
+        "runner_sha256": "6" * 64,
+        "context_sha256": "7" * 64,
+        "command_sha256": "8" * 64,
+        "image_id": "sha256:" + "2" * 64,
+        "input_mounted": False,
+        "argv": h2h.command_manifest("sha256:" + "2" * 64, 1)["build"]["argv"],
+        "lock_path": h2h.EXECUTION_LOCK_PATH,
+    }
+
+
+def synthetic_command():
+    return {
+        "manifest_sha256": "9" * 64,
+        "argv": h2h.command_manifest("sha256:" + "2" * 64, 1)["measurement"]["argv"],
+        "input_path": "/input/estimation.csv",
+        "output_path": "/output",
+        "network": "none",
+        "read_only": True,
+        "cap_drop_all": True,
+        "no_new_privileges": True,
+        "cpus": 2,
+        "memory": "4g",
+        "attempts": 1,
+        "exit_status": 0,
+        "stdout_path": f"{h2h.MEASUREMENT_RUN_DIR}/stdout.txt",
+        "stderr_path": f"{h2h.MEASUREMENT_RUN_DIR}/stderr.txt",
+        "image_id": "sha256:" + "2" * 64,
+        "timeout_seconds": 21600,
+        "tmpfs": "/tmp:rw,noexec,nosuid,size=128m",
+        "input_mount": {
+            "src": h2h.EXECUTION_INPUT_HOST_PATH,
+            "dst": "/input/estimation.csv",
+            "readonly": True,
+        },
+        "output_mount": {
+            "src": h2h.EXECUTION_OUTPUT_HOST_PATH,
+            "dst": "/output",
+            "readonly": False,
+            "empty_before_run": True,
+        },
+        "lock_path": h2h.EXECUTION_LOCK_PATH,
+    }
+
+
+def digest_object(char, byte_count, path):
+    return {"sha256": char * 64, "bytes": byte_count, "path": path}
+
+
 @pytest.fixture(scope="module")
 def valid_synthetic_artifact():
     """An in-memory synthetic fixture; it is never written as the real artifact."""
@@ -283,6 +442,9 @@ def valid_synthetic_artifact():
             truth = int(row["truth"])
             width = 2 + j
             tools[tool] = s6.interval_row(truth, truth - width, truth + width, truth)
+            tools[tool]["detail"] = {"raw_status": "ok"}
+            if tool == "dga":
+                tools[tool]["detail"].update({"cap_posterior_mass": 0.0, "cap_quantile": False})
         table_row = dict(row)
         table_row["tools"] = tools
         table_row["existence"] = {
@@ -292,13 +454,23 @@ def valid_synthetic_artifact():
             }
         }
         tables.append(table_row)
+    rows = h2h.extract_committed_tables()
     return {
         "post_hoc": True,
+        "inference_status": h2h.INFERENCE_LABEL,
         "commit": "1" * 40,
-        "image_digest": "sha256:" + "0" * 64,
+        "environment": synthetic_environment(),
+        "build": synthetic_build(),
+        "command": synthetic_command(),
         "package_versions": dict(h2h.VERSIONS),
+        "runtime_package_versions": dict(h2h.RUNTIME_PACKAGE_VERSIONS),
+        "transitive_package_versions": dict(h2h.TRANSITIVE_PACKAGE_VERSIONS),
         "tool_arguments": copy.deepcopy(h2h.TOOL_ARGUMENTS),
         "input_sha256": h2h.input_hashes(),
+        "estimation_input": h2h.estimation_input_metadata(rows),
+        "raw_output": digest_object("a", 12345, f"{h2h.EXECUTION_OUTPUT_HOST_PATH}/raw.json"),
+        "stdout": digest_object("b", 100, f"{h2h.MEASUREMENT_RUN_DIR}/stdout.txt"),
+        "stderr": digest_object("c", 0, f"{h2h.MEASUREMENT_RUN_DIR}/stderr.txt"),
         "tables": tables,
         "readings": h2h.expected_readings(tables),
         "existence_agreement": h2h.existence_agreement_rows(tables),
@@ -308,7 +480,9 @@ def valid_synthetic_artifact():
 def test_artifact_schema_rejects_placeholder_or_incomplete_data():
     errors = h2h.validate_artifact_schema({"post_hoc": True, "tables": []})
     assert "missing artifact.commit" in errors
-    assert "missing artifact.image_digest" in errors
+    assert "missing artifact.environment" in errors
+    assert "missing artifact.command" in errors
+    assert "missing artifact.estimation_input" in errors
     assert "artifact.tables must be a nonempty list" in errors
 
 
@@ -317,12 +491,12 @@ def test_schema_rejects_type_and_cross_field_errors(valid_synthetic_artifact):
     bad["tables"][0]["table"][0] = 1
     bad["tables"][0]["tools"]["mse"]["covers"] = False
     bad["tables"][0]["existence"]["mse"]["[1,2,3]"] = "yes"
-    bad["readings"]["mse"]["sign_summary"]["sign_p"] = 2.0
+    bad["readings"]["mse"]["sign_summary"]["nominal_sign_p_dependence_ignoring"] = 2.0
     errors = h2h.validate_artifact_schema(bad)
     assert any("table[0] must be zero" in e for e in errors)
     assert any("covers contradicts" in e for e in errors)
     assert any("existence.mse.[1,2,3] must be an integer in 0..3" in e for e in errors)
-    assert any("sign_p must be in [0, 1]" in e for e in errors)
+    assert any("nominal_sign_p_dependence_ignoring must be in [0, 1]" in e for e in errors)
 
 
 def test_mse_status_two_is_existence_positive_and_the_rank_bit_is_retained(
@@ -377,3 +551,214 @@ def test_check_refuses_when_real_artifact_is_absent():
     assert proc.returncode == 2
     assert "no authorized external R run" in proc.stderr
     assert not (ROOT / "artifacts" / "robustness" / "prior-tools-h2h.json").exists()
+
+
+def raw_runner_row(committed_row, tool_mutations=None):
+    truth = int(committed_row["truth"])
+    tools = {}
+    for tool in h2h.TOOLS:
+        tools[tool] = {
+            "status": "ok",
+            "point": truth,
+            "lo": truth - 1,
+            "hi": truth + 1,
+            "warnings": [],
+            "detail": {"cap_posterior_mass": 0.0, "cap_quantile": False},
+        }
+    for tool, mutation in (tool_mutations or {}).items():
+        tools[tool] = mutation
+    return {
+        "study": committed_row["study"],
+        "run": committed_row["run"],
+        "table_index": committed_row["table_index"],
+        "tools": tools,
+        "existence": {
+            "mse": {
+                model: 0 if exists else 1
+                for model, exists in h2h.table_existence(committed_row["table"]).items()
+            }
+        },
+    }
+
+
+def test_assembler_converts_finite_rows_and_retains_warnings_without_repair():
+    committed = h2h.extract_committed_tables()[:1]
+    raw = raw_runner_row(committed[0])
+    raw["tools"]["mse"]["warnings"] = "not a list warning"
+    raw["tools"]["mse"]["lo"] = committed[0]["truth"] - 1.0004
+    raw["tools"]["mse"]["hi"] = committed[0]["truth"] + 1.0004
+    tables = h2h.assemble_tables([raw], committed)
+    assert len(tables) == 1
+    assert tables[0]["tools"]["mse"]["bounded"] is True
+    assert tables[0]["tools"]["mse"]["detail"]["raw_status"] == "ok"
+    assert tables[0]["tools"]["mse"]["detail"]["warnings"] == ["not a list warning"]
+    assert tables[0]["tools"]["mse"]["lo"] == committed[0]["truth"] - 1.0004
+    assert tables[0]["tools"]["mse"]["hi"] == committed[0]["truth"] + 1.0004
+    assert tables[0]["truth"] == committed[0]["truth"]
+
+
+def test_assembler_turns_tool_error_and_nonfinite_output_into_unbounded_rows():
+    committed = h2h.extract_committed_tables()[:1]
+    raw = raw_runner_row(
+        committed[0],
+        {
+            "mse": {"status": "error", "error": "synthetic optimizer failure"},
+            "lcmcr": {"status": "ok", "point": 10, "lo": 1, "hi": float("inf")},
+            "rcapture": {"status": "ok", "point": 10, "lo": 9, "hi": 8},
+        },
+    )
+    tables = h2h.assemble_tables([raw], committed)
+    mse = tables[0]["tools"]["mse"]
+    lcmcr = tables[0]["tools"]["lcmcr"]
+    rcapture = tables[0]["tools"]["rcapture"]
+    assert mse["bounded"] is False and mse["hi"] == "inf"
+    assert mse["detail"]["error_category"] == "tool_error"
+    assert lcmcr["bounded"] is False
+    assert lcmcr["detail"]["error_category"] == "nonfinite_numeric_output"
+    assert rcapture["bounded"] is False
+    assert rcapture["detail"]["error_category"] == "malformed_numeric_output"
+
+
+def test_assembler_missing_tool_is_unbounded_but_substitution_or_omission_fails_closed():
+    committed = h2h.extract_committed_tables()[:1]
+    raw = raw_runner_row(committed[0])
+    del raw["tools"]["lcmcr"]
+    tables = h2h.assemble_tables([raw], committed)
+    assert tables[0]["tools"]["lcmcr"]["detail"]["error_category"] == "raw_tool_missing"
+    assert tables[0]["tools"]["lcmcr"]["bounded"] is False
+
+    substituted = raw_runner_row(committed[0])
+    substituted["tools"]["substitute"] = substituted["tools"].pop("dga")
+    with pytest.raises(h2h.AssemblyError, match="substitutes or adds tools"):
+        h2h.assemble_tables([substituted], committed)
+    with pytest.raises(h2h.AssemblyError, match="omitted committed row"):
+        h2h.assemble_tables([], committed)
+    wrong_index = raw_runner_row(committed[0])
+    wrong_index["table_index"] += 1
+    with pytest.raises(h2h.AssemblyError, match="missing or wrong table_index"):
+        h2h.assemble_tables([wrong_index], committed)
+    extra = raw_runner_row(committed[0])
+    extra["run"] = "not-a-committed-run"
+    with pytest.raises(h2h.AssemblyError, match="adds or substitutes table rows"):
+        h2h.assemble_tables([extra], committed)
+    duplicate = raw_runner_row(committed[0])
+    with pytest.raises(h2h.AssemblyError, match="duplicate raw output row"):
+        h2h.assemble_tables([duplicate, duplicate], committed)
+    malformed_existence = raw_runner_row(committed[0])
+    malformed_existence["existence"]["mse"][h2h.model_labels()[0]] = 9
+    with pytest.raises(h2h.AssemblyError, match="malformed existence status"):
+        h2h.assemble_tables([malformed_existence], committed)
+
+
+def test_schema_rejects_wrong_input_environment_and_package_provenance(valid_synthetic_artifact):
+    bad = copy.deepcopy(valid_synthetic_artifact)
+    bad["estimation_input"]["sha256"] = "0" * 64
+    bad["environment"]["base_image"]["digest"] = "sha256:" + "0" * 64
+    bad["environment"]["snapshot"]["indexes"]["binary"]["sha256"] = "0" * 64
+    bad["environment"]["environment_variables"]["OMP_NUM_THREADS"] = "4"
+    bad["runtime_package_versions"]["Rcapture"] = "1.4-4"
+    bad["transitive_package_versions"]["Rcpp"] = "0.0.0"
+    bad["raw_output"]["sha256"] = "not-a-hash"
+    errors = h2h.validate_artifact_schema(bad)
+    assert any("estimation_input.sha256" in e for e in errors)
+    assert any("base_image.digest" in e for e in errors)
+    assert any("indexes.binary.sha256" in e for e in errors)
+    assert any("environment_variables" in e for e in errors)
+    assert any("runtime_package_versions" in e for e in errors)
+    assert any("transitive_package_versions" in e for e in errors)
+    assert any("raw_output.sha256" in e for e in errors)
+
+
+def test_schema_rejects_tool_omission_substitution_and_missing_failure_detail(
+    valid_synthetic_artifact,
+):
+    omitted = copy.deepcopy(valid_synthetic_artifact)
+    del omitted["tables"][0]["tools"]["dga"]
+    errors = h2h.validate_artifact_schema(omitted)
+    assert any("missing artifact.tables[0].tools.dga" in e for e in errors)
+
+    substituted = copy.deepcopy(valid_synthetic_artifact)
+    substituted["tables"][0]["tools"]["substitute"] = substituted["tables"][0]["tools"].pop("dga")
+    errors = h2h.validate_artifact_schema(substituted)
+    assert any("unexpected artifact.tables[0].tools.substitute" in e for e in errors)
+    assert any("missing artifact.tables[0].tools.dga" in e for e in errors)
+
+    missing_table = copy.deepcopy(valid_synthetic_artifact)
+    missing_table["tables"].pop()
+    errors = h2h.validate_artifact_schema(missing_table)
+    assert any("omission or extra-table substitution" in e for e in errors)
+
+    finite_bad = copy.deepcopy(valid_synthetic_artifact)
+    finite_bad["tables"][0]["tools"]["mse"]["detail"] = {}
+    errors = h2h.validate_artifact_schema(finite_bad)
+    assert any("detail.raw_status" in e for e in errors)
+
+    unbounded_bad = copy.deepcopy(valid_synthetic_artifact)
+    unbounded_bad["tables"][0]["tools"]["mse"] = h2h.unbounded_row(
+        int(unbounded_bad["tables"][0]["truth"]), "synthetic"
+    )
+    del unbounded_bad["tables"][0]["tools"]["mse"]["detail"]["error_category"]
+    errors = h2h.validate_artifact_schema(unbounded_bad)
+    assert any("detail.error_category" in e for e in errors)
+
+
+def test_file_digest_object_captures_sha256_bytes_and_recorded_path(tmp_path):
+    evidence = tmp_path / "evidence.bin"
+    evidence.write_bytes(b"abc")
+    assert h2h.file_digest_object(evidence, "/sealed/evidence.bin") == {
+        "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "bytes": 3,
+        "path": "/sealed/evidence.bin",
+    }
+
+
+def test_assemble_artifact_joins_raw_output_and_metadata_without_writing(monkeypatch, tmp_path):
+    committed = {
+        "study": "study5",
+        "run": "toy-run",
+        "table_index": 0,
+        "planned": 1,
+        "table": [0, 1, 1, 1, 1, 1, 1, 1],
+        "truth": 7,
+        "ll_sa_hom": s6.interval_row(7, 6, 8, 7),
+        "union_count": 7,
+    }
+    monkeypatch.setattr(h2h, "extract_committed_tables", lambda root=h2h.ROOT: [committed])
+    monkeypatch.setattr(
+        h2h,
+        "input_hashes",
+        lambda root=h2h.ROOT: {"study5": "1" * 64, "study6s": "2" * 64, "study7s": "3" * 64},
+    )
+    raw = {"rows": [raw_runner_row(committed)]}
+    metadata = {
+        "commit": "1" * 40,
+        "environment": synthetic_environment(),
+        "build": synthetic_build(),
+        "command": synthetic_command(),
+        "raw_output": digest_object("a", 10, "/sealed/raw.json"),
+        "stdout": digest_object("b", 1, "/sealed/stdout.txt"),
+        "stderr": digest_object("c", 0, "/sealed/stderr.txt"),
+    }
+    artifact = h2h.assemble_artifact(raw, metadata)
+    assert artifact["post_hoc"] is True
+    assert artifact["inference_status"] == h2h.INFERENCE_LABEL
+    assert artifact["raw_output"]["sha256"] == "a" * 64
+    assert artifact["stdout"]["bytes"] == 1
+    assert artifact["stderr"]["bytes"] == 0
+    assert artifact["environment"]["base_image"]["digest"] == h2h.BASE_IMAGE_DIGEST
+    assert artifact["transitive_package_versions"] == h2h.TRANSITIVE_PACKAGE_VERSIONS
+    assert len(artifact["tables"]) == 1
+    assert artifact["tables"][0]["tools"]["dga"]["detail"]["cap_posterior_mass"] == 0.0
+    assert not (tmp_path / "prior-tools-h2h.json").exists()
+    assert not (ROOT / "artifacts" / "robustness" / "prior-tools-h2h.json").exists()
+
+
+def test_schema_rejects_inconsistent_command_image_and_evidence_paths(valid_synthetic_artifact):
+    bad = copy.deepcopy(valid_synthetic_artifact)
+    bad["command"]["image_id"] = "sha256:" + "f" * 64
+    bad["stdout"]["path"] = "/wrong/stdout.txt"
+    bad["raw_output"]["path"] = "/wrong/raw.json"
+    errors = h2h.validate_artifact_schema(bad)
+    assert any("build.image_id must equal artifact.command.image_id" in e for e in errors)
+    assert any("stdout.path must equal artifact.command.stdout_path" in e for e in errors)
+    assert any("raw_output.path must be inside the frozen output mount" in e for e in errors)
