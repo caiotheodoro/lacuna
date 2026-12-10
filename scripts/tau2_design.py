@@ -148,7 +148,10 @@ def build() -> dict[str, Any]:
             "tickets_per_session": N_TICKETS,
             "run_sessions": RUN_SESSIONS,
             "run_count": len(run_rows),
-            "run_construction": "non-overlapping consecutive groups in seed order; the final partial group is not in run quantiles",
+            "run_construction": (
+                "non-overlapping consecutive groups in seed order; "
+                "the final partial group is not in run quantiles"
+            ),
             "accepted_task_count": len(load_retail_tasks()),
             "covered_task_count": len({tid for r in rows for tid in r["task_ids"]}),
             "distinct_user_count": len({user for r in rows for user in r["users"]}),
