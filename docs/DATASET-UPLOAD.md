@@ -13,7 +13,7 @@ commit of a holder is not a release under that rule.
 ## The build that would go up
 
 `artifacts/dataset_card/dry-run.json` holds it: 78 files, 8498658 bytes, digest
-`7d5d8653491b432de5a484485964bcc45582d580b0f38aee51b35b8aac014667` with the card's commit stamp fixed;
+`743f84038b2dea9e16f7c45c9712741bc210a73d976781e46183e68c6c13064f` with the card's commit stamp fixed;
 37 validator checks passed on it. The tree this page was written
 at builds it: true. Not run on it: the dataset tests
 (`make dataset` runs them) and any upload.
