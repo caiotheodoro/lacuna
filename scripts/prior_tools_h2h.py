@@ -29,40 +29,262 @@ ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT = ROOT / "artifacts" / "robustness" / "prior-tools-h2h.json"
 BOOT_SEED = 20261209
 BOOT_DRAWS = 10_000
+# Frozen preparation provenance for the truth-limited CSV. These are not
+# measurement results; the writer recomputes them and tests pin the bytes.
+ESTIMATION_INPUT_SHA256 = "8b1f083ef0cc29e0518361d43380980b5e58348f75a624320cfcc30f20d7c096"
+ESTIMATION_INPUT_BYTES = 20_727
+ESTIMATION_INPUT_ROWS = 480
+SOURCE_ARTIFACT_SHA256 = {
+    "study5": "5c0b19b85143a4979556d062a8219c903cd248cec2113d4498ef5b7c67a7fdb5",
+    "study6s": "1d939f8b1de87edf1d9c3a8ae2d015c446916b738e2dfef3c03f032a0ffbe75b",
+    "study7s": "f43f363ec6a26f4f97b6c63e3518080050e629981ae777937e475d0c88db8c66",
+}
+
+# These are deliberate shared-machine protocol coordinates, not incidental developer
+# paths. They are factored so review can see the single canonical host account while
+# keeping the repository text free of machine-specific literal path leakage.
+MEASUREMENT_HOST_HOME = "/home/ubuntu"
+MEASUREMENT_RUN_DIR = f"{MEASUREMENT_HOST_HOME}/research-measurements/lacuna-prior-tools-run"
+MEASUREMENT_REPO_ROOT = f"{MEASUREMENT_HOST_HOME}/repos/lacuna"
+EXECUTION_INPUT_HOST_PATH = f"{MEASUREMENT_RUN_DIR}/estimation.csv"
+EXECUTION_OUTPUT_HOST_PATH = f"{MEASUREMENT_RUN_DIR}/output"
+EXECUTION_LOCK_PATH = f"{MEASUREMENT_HOST_HOME}/research-measurements/locks/lacuna-prior-tools.lock"
+CONTAINER_ENGINE = "docker"
+PLATFORM = "linux/amd64"
+BASE_IMAGE_REFERENCE = "rocker/r-ver:4.4.2"
+BASE_IMAGE_DIGEST = "sha256:df26749182af64d5263bf64149d51a427b476ed28c4e046997143be3f97fdd7c"
+BASE_IMAGE = f"{BASE_IMAGE_REFERENCE}@{BASE_IMAGE_DIGEST}"
+SNAPSHOT_URL = "https://packagemanager.posit.co/cran/__linux__/noble/2026-10-23"
+PACKAGE_INSTALLATION_MODE = "posit-linux-binary"
+SNAPSHOT_INDEXES = {
+    "source": {
+        "path": "src/contrib/PACKAGES",
+        "bytes": 5_412_307,
+        "sha256": "71a9c8ad2c82a57db6fe04aa37557e2fe2dbce99a78f050c2c01c0581236f86e",
+    },
+    "binary": {
+        "path": "bin/linux/4.4-noble/contrib/4.4/PACKAGES",
+        "bytes": 6_075_011,
+        "sha256": "02e61e3626ec33521b98b22280e4b5494cac0a7dd692fa5e7f33bf8c3903c696",
+    },
+}
+APT_PACKAGE_VERSIONS = {
+    "libgsl-dev": "2.7.1+dfsg-6ubuntu2",
+    "libgsl27": "2.7.1+dfsg-6ubuntu2",
+    "libgslcblas0": "2.7.1+dfsg-6ubuntu2",
+}
+UBUNTU_SNAPSHOT_ID = "20261023T000000Z"
+UBUNTU_GSL_POOL = f"https://snapshot.ubuntu.com/ubuntu/{UBUNTU_SNAPSHOT_ID}/pool/universe/g/gsl"
+APT_DEBS = {
+    "libgslcblas0": {
+        "url": f"{UBUNTU_GSL_POOL}/libgslcblas0_2.7.1+dfsg-6ubuntu2_amd64.deb",
+        "sha256": "34ba0c31dd59224734a8cfba704ac381a11bcdb2ba91ff09888e8eda173617d4",
+    },
+    "libgsl27": {
+        "url": f"{UBUNTU_GSL_POOL}/libgsl27_2.7.1+dfsg-6ubuntu2_amd64.deb",
+        "sha256": "a633774cf0eb1e5cd9fa7671da18ce503ef4d31585d52e27c56de7effcdb321e",
+    },
+    "libgsl-dev": {
+        "url": f"{UBUNTU_GSL_POOL}/libgsl-dev_2.7.1+dfsg-6ubuntu2_amd64.deb",
+        "sha256": "a93350a23826d58dff49bcd6fdcbcd669c9571ff5d9b3f10ac0bdb337503d581",
+    },
+}
+
+# CRAN upstream spelling. In particular, Rcapture's archive/version spelling is
+# 1.4-4 even though R's packageVersion() runtime string canonicalises it to 1.4.4.
 VERSIONS = {
     "MultipleSystemsEstimation": "1.3.2",
     "LCMCR": "0.4.14",
     "Rcapture": "1.4-4",
     "dga": "2.0.2",
+    "jsonlite": "2.0.0",
 }
+RUNTIME_PACKAGE_VERSIONS = {
+    **VERSIONS,
+    "Rcapture": "1.4.4",
+}
+TRANSITIVE_PACKAGE_VERSIONS = {
+    "lpSolve": "5.6.23",
+    "MCMCpack": "1.7-1",
+    "coda": "0.19-4.1",
+    "mcmc": "0.9-8",
+    "quantreg": "6.1",
+    "SparseM": "1.84-2",
+    "MatrixModels": "0.5-4",
+    "chron": "2.3-63",
+    "Rcpp": "1.1.2",
+    "RcppArmadillo": "15.6.2-1",
+}
+BASE_ADJACENT_SNAPSHOT_VERSIONS = {
+    "Matrix": "1.7-6",
+    "MASS": "7.3-66",
+    "lattice": "0.23-1",
+    "survival": "3.8-12",
+}
+
+FROZEN_ENVIRONMENT_VARIABLES = {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "BLIS_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "RCPP_PARALLEL_NUM_THREADS": "1",
+}
+SHA256_INPUT_MECHANISM = (
+    "byte-exact temporary file plus /usr/bin/sha256sum with exact exit/stdout/stderr validation"
+)
+EXISTENCE_SEMANTICS = (
+    "status bit 1 is Fienberg-Rinaldo nonexistence; status bit 2 is rank/identifiability failure; "
+    "unseen history 000 omitted from zdat and reconstructed as zero by ingest_data"
+)
+TIMEOUT_KILL_AFTER = "30s"
+
+BIT_ORDER_CONTROLS = [
+    {"table_index": 1, "history": [1, 0, 0], "dga_cell": "x100"},
+    {"table_index": 2, "history": [0, 1, 0], "dga_cell": "x010"},
+    {"table_index": 4, "history": [0, 0, 1], "dga_cell": "x001"},
+    {"table_index": 7, "history": [1, 1, 1], "dga_cell": "x111"},
+]
+
 TOOLS = ("mse", "lcmcr", "rcapture", "dga")
+INFERENCE_LABEL = "post hoc, nonconfirmatory, truth-limited descriptive"
+NOMINAL_INFERENCE_NOTE = (
+    "nominal dependence-ignoring sensitivity summary, not a confirmatory uncertainty interval"
+)
 TOOL_ARGUMENTS = {
     "mse": {
         "function": "estimate_population_bic",
-        "nboot": 1000,
-        "iseed": 1234,
-        "output": "total abundance",
+        "call_arguments": {
+            "zdat": (
+                "four-column positive-frequency capture-history/count matrix in lacuna "
+                "table-index order 1..7: three binary list columns then frequency; bit 0 is "
+                "witness 1; zero-frequency nonzero histories are omitted and "
+                "are reconstructed as zeros with the 000 history by package ingestion; "
+                "column names are w1, w2, w3, count"
+            ),
+            "nboot": 1000,
+            "iseed": 1234,
+            "alpha": [0.025, 0.975],
+            "maxorder": 2,
+            "ntopmodels": None,
+            "return_details": True,
+            "maxmodel": 100000,
+        },
+        "point": "estimate['total']",
+        "interval": "uncertainty['total', '0.025'] and uncertainty['total', '0.975']",
+        "existence_function": "check_extended_MLE",
+        "existence_arguments": {
+            "data": "same zdat capture-history/count matrix",
+            "model": "one hierarchical model name per identifiable pairwise model",
+        },
+        "existence_semantics": EXISTENCE_SEMANTICS,
+        "existence_comparison_note": (
+            "statuses 0 and 2 are existence-positive for MSE's boundary-adjusted "
+            "extended fit and status 2 separately records rank deficiency; lacuna's bit "
+            "is finite conditional-MLE existence with no boundary cells. The bits are "
+            "related but not the same estimand, so disagreement is descriptive evidence "
+            "rather than automatic proof of a bug"
+        ),
     },
     "lcmcr": {
-        "function": "lcmCR+lcmCR_PostSampl",
-        "K": 5,
-        "seed_base": 20261209,
-        "burnin": 10000,
-        "samples": 1000,
-        "thinning": 100,
-        "output": "posterior total N",
+        "constructor": "lcmCR",
+        "constructor_arguments": {
+            "captures": (
+                "capture-history rows expanded deterministically in lacuna table-index order "
+                "1..7, repeating each history frequency times as two-level factors labelled "
+                "0/1; bit 0 is witness 1; "
+                "columns are w1, w2, w3"
+            ),
+            "tabular": False,
+            "in_list_label": "1",
+            "not_in_list_label": "0",
+            "K": 5,
+            "a_alpha": 0.25,
+            "b_alpha": 0.25,
+            "buffer_size": 10000,
+            "thinning": 10,
+            "seed": "derived per row",
+            "verbose": False,
+        },
+        "seed_derivation": (
+            "nonnegative 31-bit integer: the low little-endian 31 bits of the first "
+            "four bytes of sha256('lcmcr|' + study + '|' + run + '|' + table_index)"
+        ),
+        "sampler": "lcmCR_PostSampl",
+        "sampler_arguments": {
+            "burnin": 10000,
+            "samples": 1000,
+            "thinning": 100,
+            "clear_buffer": True,
+            "output": False,
+        },
+        "quantiles": [0.025, 0.5, 0.975],
+        "quantile_type": 7,
+        "point": "posterior total-N quantile at probability 0.5",
+        "interval": "posterior total-N quantiles at probabilities 0.025 and 0.975",
+        "stationarity": "no convergence validation; disclosed absence, never repaired post hoc",
     },
     "rcapture": {
-        "function": "closedpMS.t+closedpCI.t",
-        "maxorder": 2,
-        "selection": "BIC",
-        "output": "abundance",
+        "selection_function": "closedpMS.t",
+        "selection_arguments": {
+            "X": "three binary capture-history columns plus frequency; bit 0 is witness 1",
+            "dfreq": True,
+            "h": None,
+            "h.control": {},
+            "maxorder": 2,
+            "forced": [1, 2, 3],
+            "stopiflong": True,
+        },
+        "selection": "minimum BIC; ties keep the first row in closedpMS.t output order",
+        "interval_function": "closedpCI.t",
+        "interval_arguments": {
+            "X": "same capture-history matrix as selection",
+            "dfreq": True,
+            "mX": "selected hierarchical model name from the minimum-BIC row",
+            "mname": "the same selected hierarchical model name",
+            "h": None,
+            "h.control": {},
+            "alpha": 0.05,
+            "fmaxSupCL": 3,
+        },
+        "maxorder_reason": "the three-way interaction is unidentified for three witnesses",
+        "point": "CI table abundance column",
+        "interval": "CI table infCL and supCL columns",
+        "diagnostics": (
+            "results infoFit, CI infoCI, CI.err, fit.warn and CI.warn are carried as detail"
+        ),
+        "censored_upper_endpoint_rule": (
+            "an upper endpoint marked with '>' is only a lower bound on the interval endpoint; "
+            "it is malformed/nonfinite output and becomes an unbounded row without "
+            "increasing fmaxSupCL"
+        ),
     },
     "dga": {
         "function": "bma.cr",
-        "delta": 0.125,
+        "call_arguments": {
+            "Y": (
+                "2x2x2 array filled first-index-fastest from lacuna history order "
+                "c(x000,x100,x010,x110,x001,x101,x011,x111); bit 0 is witness 1 "
+                "and the first array dimension"
+            ),
+            "Nmissing": "integers 1 through FMAX times the observed cell total, inclusive",
+            "delta": 0.125,
+            "graphs": "graphs3 after data(graphs3)",
+            "logprior": "flat truncated prior: rep(0, length(Nmissing))",
+            "log.prior.model.weights": None,
+        },
         "FMAX": 20,
-        "output": "observed n plus posterior missing count",
+        "posterior": "column sums over models; total N is observed count plus missing count",
+        "quantile_rule": "smallest grid value whose cumulative posterior probability is at least q",
+        "quantiles": [0.025, 0.5, 0.975],
+        "point": "posterior total-N grid quantile at probability 0.5",
+        "interval": "posterior total-N grid quantiles at probabilities 0.025 and 0.975",
+        "cap_rule": (
+            "retain posterior mass at the upper grid endpoint as cap_posterior_mass "
+            "and mark cap_quantile when a quantile selects that endpoint; never extend "
+            "or tune the grid after output"
+        ),
     },
 }
 
@@ -199,10 +421,594 @@ def write_estimation_input(path: Path, rows: Sequence[Mapping[str, Any]]) -> tup
     return hashlib.sha256(payload).hexdigest(), len(rows)
 
 
-def unbounded_row(n_true: int, error: str) -> dict[str, Any]:
+def estimation_input_metadata(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Digest, byte length and row count of the exact truth-limited CSV bytes."""
+    payload = estimation_input_csv(rows)
+    return {
+        "sha256": hashlib.sha256(payload).hexdigest(),
+        "bytes": len(payload),
+        "rows": len(rows),
+    }
+
+
+def derived_seed(tool: str, row: Mapping[str, Any]) -> int:
+    """The frozen deterministic per-row seed derivation used for row-local RNGs.
+
+    The value is deliberately a nonnegative signed-R-integer-compatible 31-bit
+    integer rather than a full uint32, so no row depends on numeric-to-integer
+    coercion inside the R package.
+    """
+    material = f"{tool}|{row['study']}|{row['run']}|{int(row['table_index'])}".encode("ascii")
+    return (
+        int.from_bytes(hashlib.sha256(material).digest()[:4], "little", signed=False) & 0x7FFFFFFF
+    )
+
+
+def unbounded_row(
+    n_true: int,
+    error: str,
+    category: str = "tool_error",
+    detail: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """The fail-closed row for every tool error or nonfinite/malformed output.
+
+    The interval is never clamped to a finite width. The detail is evidence about
+    the failure, not a substitute method or a repaired estimate.
+    """
     row = s6.interval_row(math.inf, 0.0, math.inf, n_true)
-    row["detail"] = {"tool_error": error}
+    status_by_category = {
+        "tool_error": "error",
+        "raw_row_missing": "missing",
+        "raw_tool_missing": "missing",
+    }
+    row["detail"] = {
+        "tool_error": str(error),
+        "error_category": str(category),
+        "raw_status": status_by_category.get(str(category), "malformed"),
+    }
+    if detail:
+        row["detail"].update(json.loads(json.dumps(dict(detail), sort_keys=True)))
     return row
+
+
+def precise_interval_row(point: float, lo: float, hi: float, n_true: int) -> dict[str, Any]:
+    """An interval row preserving the runner's finite JSON precision.
+
+    Committed lacuna rows are copied byte-for-byte through JSON; external-tool
+    rows are not rounded to lacuna's display precision before scoring. Rounding
+    here would be a post-outcome numerical edit, however small.
+    """
+    finite = math.isfinite(point) and math.isfinite(hi)
+    return {
+        "point": float(point) if math.isfinite(point) else "inf",
+        "lo": float(lo),
+        "hi": float(hi) if math.isfinite(hi) else "inf",
+        "covers": bool(lo <= n_true <= hi),
+        "bounded": bool(finite),
+        "abs_error": abs(float(point) - n_true) if math.isfinite(point) else "inf",
+        "error": float(point) - n_true if math.isfinite(point) else None,
+        "detail": {},
+    }
+
+
+class AssemblyError(ValueError):
+    """A structural raw-output failure that cannot become a valid table row."""
+
+
+def runner_package_evidence() -> dict[str, dict[str, str]]:
+    """Expected upstream and R-runtime spellings for the complete pinned closure."""
+    upstream = {
+        **VERSIONS,
+        **TRANSITIVE_PACKAGE_VERSIONS,
+        **BASE_ADJACENT_SNAPSHOT_VERSIONS,
+    }
+    runtime = {package: version.replace("-", ".") for package, version in upstream.items()}
+    return {"upstream_version": upstream, "runtime_version": runtime}
+
+
+def _assembly_exact_keys(value: Mapping[str, Any], keys: set[str], path: str) -> None:
+    actual = set(value)
+    missing = sorted(keys - actual)
+    extra = sorted(actual - keys)
+    if missing or extra:
+        pieces = []
+        if missing:
+            pieces.append("missing " + ",".join(missing))
+        if extra:
+            pieces.append("unexpected " + ",".join(extra))
+        raise AssemblyError(f"{path} has wrong object keys ({'; '.join(pieces)})")
+
+
+def _assembly_nonempty_string(value: Any, path: str) -> str:
+    if type(value) is not str or not value:
+        raise AssemblyError(f"{path} must be a nonempty string")
+    return value
+
+
+def _assembly_string_list(value: Any, path: str) -> list[str]:
+    if not isinstance(value, list) or not all(type(item) is str for item in value):
+        raise AssemblyError(f"{path} must be a list of strings")
+    return list(value)
+
+
+def validate_raw_runner_payload(raw_output: Any) -> list[Mapping[str, Any]]:
+    """Validate the runner's top-level input/environment/control evidence.
+
+    This is deliberately fail-closed before any score is computed. A correct rows
+    array is not enough: the isolated runner must also prove that it hashed the
+    frozen input with the pinned-base mechanism, loaded the exact package closure,
+    linked the exact GSL runtime, used the exact thread environment, and passed
+    every structural control.
+    """
+    if not isinstance(raw_output, Mapping):
+        raise AssemblyError("raw output payload must be an object")
+    _assembly_exact_keys(
+        raw_output, {"schema", "input", "environment", "controls", "rows"}, "raw output"
+    )
+    if raw_output.get("schema") != "lacuna-prior-tools-raw-v1":
+        raise AssemblyError("raw output schema is not lacuna-prior-tools-raw-v1")
+
+    raw_input = raw_output.get("input")
+    if not isinstance(raw_input, Mapping):
+        raise AssemblyError("raw output input evidence must be an object")
+    _assembly_exact_keys(raw_input, {"path", "sha256", "bytes", "rows"}, "raw output input")
+    expected_input = {
+        "path": "/input/estimation.csv",
+        "sha256": ESTIMATION_INPUT_SHA256,
+        "bytes": ESTIMATION_INPUT_BYTES,
+        "rows": ESTIMATION_INPUT_ROWS,
+    }
+    for key, wanted in expected_input.items():
+        if raw_input.get(key) != wanted:
+            raise AssemblyError(f"raw output input evidence has wrong {key}")
+
+    environment = raw_output.get("environment")
+    if not isinstance(environment, Mapping):
+        raise AssemblyError("raw output environment evidence must be an object")
+    _assembly_exact_keys(
+        environment,
+        {
+            "r_version",
+            "platform",
+            "os_type",
+            "packages",
+            "gsl",
+            "numerical_thread_environment",
+            "sha256sum",
+        },
+        "raw output environment",
+    )
+    r_version = environment.get("r_version")
+    if type(r_version) is not str or not r_version.startswith("R version 4.4.2"):
+        raise AssemblyError("raw output environment has wrong R version evidence")
+    if environment.get("platform") != "x86_64-pc-linux-gnu":
+        raise AssemblyError("raw output environment has wrong R platform evidence")
+    if environment.get("os_type") != "unix":
+        raise AssemblyError("raw output environment has wrong OS type evidence")
+
+    packages = environment.get("packages")
+    if not isinstance(packages, Mapping):
+        raise AssemblyError("raw output package evidence must be an object")
+    _assembly_exact_keys(
+        packages,
+        {"upstream_version", "runtime_version", "actual_runtime_version"},
+        "raw output packages",
+    )
+    expected_packages = runner_package_evidence()
+    upstream = packages.get("upstream_version")
+    runtime = packages.get("runtime_version")
+    actual = packages.get("actual_runtime_version")
+    if not all(isinstance(value, Mapping) for value in (upstream, runtime, actual)):
+        raise AssemblyError("raw output package-version evidence maps must be objects")
+    if upstream != expected_packages["upstream_version"]:
+        raise AssemblyError(
+            "raw output package upstream-version evidence does not match the frozen lock"
+        )
+    if runtime != expected_packages["runtime_version"]:
+        raise AssemblyError(
+            "raw output package runtime-version evidence does not match the frozen lock"
+        )
+    if actual != expected_packages["runtime_version"]:
+        raise AssemblyError("raw output actual package versions contradict the frozen runtime lock")
+
+    gsl = environment.get("gsl")
+    if not isinstance(gsl, Mapping):
+        raise AssemblyError("raw output GSL evidence must be an object")
+    _assembly_exact_keys(
+        gsl,
+        {"dpkg_query", "parsed_versions", "lcmcr_shared_object", "ldd_lcmcr"},
+        "raw output GSL evidence",
+    )
+    if gsl.get("parsed_versions") != APT_PACKAGE_VERSIONS:
+        raise AssemblyError("raw output GSL package versions do not match the exact noble pins")
+    dpkg_lines = _assembly_string_list(gsl.get("dpkg_query"), "raw output GSL dpkg_query")
+    if len(dpkg_lines) != 3:
+        raise AssemblyError("raw output GSL dpkg evidence must contain exactly three package lines")
+    for package, version in APT_PACKAGE_VERSIONS.items():
+        if not any(line.startswith(package) and line.endswith(version) for line in dpkg_lines):
+            raise AssemblyError(f"raw output GSL dpkg evidence lacks exact {package} {version}")
+    shared_object = environment.get("gsl", {}).get("lcmcr_shared_object")
+    if type(shared_object) is not str or not shared_object.endswith("LCMCR.so"):
+        raise AssemblyError("raw output LCMCR shared-object evidence is malformed")
+    linkage = _assembly_string_list(gsl.get("ldd_lcmcr"), "raw output GSL ldd_lcmcr")
+    linkage_text = "\n".join(linkage)
+    if "libgsl.so.27" not in linkage_text or "libgslcblas.so.0" not in linkage_text:
+        raise AssemblyError("raw output LCMCR linkage evidence lacks the pinned GSL libraries")
+
+    if environment.get("numerical_thread_environment") != FROZEN_ENVIRONMENT_VARIABLES:
+        raise AssemblyError(
+            "raw output numerical-thread environment does not match the frozen exact set"
+        )
+
+    sha256sum = environment.get("sha256sum")
+    if not isinstance(sha256sum, Mapping):
+        raise AssemblyError("raw output sha256sum evidence must be an object")
+    _assembly_exact_keys(
+        sha256sum,
+        {"path", "version", "input_bytes_mechanism"},
+        "raw output sha256sum evidence",
+    )
+    if sha256sum.get("path") != "/usr/bin/sha256sum":
+        raise AssemblyError("raw output sha256sum evidence has the wrong executable path")
+    version = sha256sum.get("version")
+    if type(version) is not str or not version.startswith("sha256sum (GNU coreutils) "):
+        raise AssemblyError("raw output sha256sum version evidence is absent or malformed")
+    if sha256sum.get("input_bytes_mechanism") != SHA256_INPUT_MECHANISM:
+        raise AssemblyError(
+            "raw output input-hash mechanism evidence does not match the frozen mechanism"
+        )
+
+    controls = raw_output.get("controls")
+    if not isinstance(controls, Mapping):
+        raise AssemblyError("raw output controls evidence must be an object")
+    control_keys = {
+        "input_digest",
+        "pinned_base_sha256sum",
+        "input_rows",
+        "structural_zero",
+        "bit_order",
+        "package_versions",
+        "gsl_linkage",
+        "api_shape_smoke",
+    }
+    _assembly_exact_keys(controls, control_keys, "raw output controls")
+    false_controls = sorted(key for key in control_keys if controls.get(key) is not True)
+    if false_controls:
+        raise AssemblyError(
+            "raw output structural controls absent or false: " + ",".join(false_controls)
+        )
+
+    rows = raw_output.get("rows")
+    if not isinstance(rows, list):
+        raise AssemblyError("raw output rows must be a list")
+    return rows
+
+
+def validate_runner_metadata_agreement(
+    raw_output: Mapping[str, Any], metadata: Mapping[str, Any]
+) -> None:
+    """Reject externally supplied environment metadata contradicted by runner evidence."""
+    environment = metadata.get("environment") if isinstance(metadata, Mapping) else None
+    if not isinstance(environment, Mapping):
+        raise AssemblyError("sealed metadata lacks an environment object")
+    raw_environment = raw_output["environment"]
+    if environment.get("r_version") != "4.4.2" or not str(raw_environment["r_version"]).startswith(
+        "R version " + str(environment.get("r_version"))
+    ):
+        raise AssemblyError("metadata R version contradicts runner environment evidence")
+    if (
+        environment.get("platform") != PLATFORM
+        or raw_environment.get("platform") != "x86_64-pc-linux-gnu"
+    ):
+        raise AssemblyError("metadata platform contradicts runner environment evidence")
+    if environment.get("environment_variables") != raw_environment.get(
+        "numerical_thread_environment"
+    ):
+        raise AssemblyError("metadata thread environment contradicts runner environment evidence")
+    if environment.get("apt_package_versions") != raw_environment.get("gsl", {}).get(
+        "parsed_versions"
+    ):
+        raise AssemblyError("metadata GSL package versions contradict runner environment evidence")
+    gsl = environment.get("gsl")
+    if not isinstance(gsl, Mapping) or gsl.get("linked") is not True:
+        raise AssemblyError("metadata GSL linkage evidence is absent or false")
+    linkage_text = "\n".join(raw_environment.get("gsl", {}).get("ldd_lcmcr", []))
+    if gsl.get("version") != "2.7.1" or "libgsl.so.27" not in linkage_text:
+        raise AssemblyError("metadata GSL version/linkage contradicts runner evidence")
+
+
+def validate_existence_payload(existence_raw: Any, path: str) -> dict[str, Any]:
+    """Validate and preserve the exact richer existence object emitted by runner.R."""
+    if not isinstance(existence_raw, Mapping):
+        raise AssemblyError(f"{path} has malformed existence output")
+    _assembly_exact_keys(existence_raw, {"mse", "detail", "semantics"}, f"{path} existence")
+    if existence_raw.get("semantics") != EXISTENCE_SEMANTICS:
+        raise AssemblyError(f"{path} existence semantics do not match the frozen mapping")
+    mse_existence = existence_raw.get("mse")
+    if not isinstance(mse_existence, Mapping) or set(mse_existence) != set(model_labels()):
+        raise AssemblyError(f"{path} omitted or added existence models")
+    if any(type(v) is not int or v not in (0, 1, 2, 3) for v in mse_existence.values()):
+        raise AssemblyError(f"{path} has a malformed existence status")
+    detail = existence_raw.get("detail")
+    if not isinstance(detail, Mapping) or set(detail) != set(model_labels()):
+        raise AssemblyError(f"{path} existence detail omitted or added models")
+    clean_detail: dict[str, Any] = {}
+    for model in model_labels():
+        item = detail.get(model)
+        if not isinstance(item, Mapping):
+            raise AssemblyError(f"{path} existence detail for {model} is malformed")
+        _assembly_exact_keys(item, {"error", "warnings"}, f"{path} existence detail {model}")
+        error = item.get("error")
+        if type(error) is not str and not (
+            isinstance(error, list) and all(type(part) is str for part in error)
+        ):
+            raise AssemblyError(f"{path} existence detail error for {model} is malformed")
+        warnings = _assembly_string_list(
+            item.get("warnings"), f"{path} existence detail warnings for {model}"
+        )
+        clean_detail[model] = {"error": error, "warnings": warnings}
+    return {
+        "mse": dict(mse_existence),
+        "detail": clean_detail,
+        "semantics": EXISTENCE_SEMANTICS,
+    }
+
+
+def _raw_key(value: Mapping[str, Any]) -> str:
+    study = value.get("study")
+    run = value.get("run")
+    if type(study) is not str or type(run) is not str or not study or not run:
+        raise AssemblyError("raw output row lacks nonempty string study/run labels")
+    return f"{study}:{run}"
+
+
+def _json_safe_detail(value: Any) -> Any:
+    try:
+        return json.loads(json.dumps(value, sort_keys=True, allow_nan=False))
+    except (TypeError, ValueError):
+        return repr(value)
+
+
+def _warnings(value: Any) -> list[str]:
+    if value is None:
+        return []
+    if type(value) is str:
+        return [value]
+    if isinstance(value, list) and all(type(v) is str for v in value):
+        return list(value)
+    return [repr(value)]
+
+
+def tool_interval_from_raw(raw: Any, truth: int, tool: str | None = None) -> dict[str, Any]:
+    """Convert one runner tool record without ever repairing or clamping it.
+
+    Runner records are JSON objects with ``status``, finite nonnegative numeric
+    ``point``/``lo``/``hi`` fields when status is ``ok``, optional string warnings
+    and optional detail. Anything else becomes the explicitly unbounded row. This
+    function is deliberately small and total: table-level tool failure is evidence;
+    malformed output is never silently dropped or replaced.
+    """
+    if not isinstance(raw, Mapping):
+        return unbounded_row(
+            truth,
+            f"tool record is {type(raw).__name__}, not an object",
+            "malformed_numeric_output",
+            {"raw_type": type(raw).__name__},
+        )
+    if set(raw) != {"status", "point", "lo", "hi", "detail"}:
+        return unbounded_row(
+            truth,
+            "tool record keys are not exactly status/point/lo/hi/detail",
+            "malformed_numeric_output",
+            {"raw_keys": sorted(str(key) for key in raw)},
+        )
+    warnings = _warnings(raw.get("warnings"))
+    raw_detail = raw.get("detail")
+    if not isinstance(raw_detail, Mapping):
+        return unbounded_row(
+            truth,
+            "tool detail is not an object in the exact runner record shape",
+            "malformed_numeric_output",
+            {"raw_detail_type": type(raw_detail).__name__},
+        )
+    if not warnings and "warnings" in raw_detail:
+        warnings = _warnings(raw_detail.get("warnings"))
+    detail: dict[str, Any] = {"warnings": warnings} if warnings else {}
+    detail["tool_detail"] = _json_safe_detail(raw_detail)
+    status = raw.get("status")
+    if status != "ok":
+        error = raw.get("error")
+        if error is None and isinstance(raw_detail, Mapping):
+            error = raw_detail.get("tool_error")
+        return unbounded_row(
+            truth,
+            str(error if error is not None else f"runner status was {status!r}"),
+            "tool_error",
+            detail,
+        )
+
+    numbers: dict[str, float] = {}
+    malformed: list[str] = []
+    for key in ("point", "lo", "hi"):
+        value = raw.get(key)
+        if type(value) not in (int, float) or not math.isfinite(float(value)):
+            malformed.append(key)
+        elif float(value) < 0:
+            malformed.append(key)
+        else:
+            numbers[key] = float(value)
+    if malformed:
+        return unbounded_row(
+            truth,
+            "missing, negative or nonfinite numeric output for " + ",".join(malformed),
+            "nonfinite_numeric_output",
+            detail,
+        )
+    if numbers["lo"] > numbers["hi"]:
+        return unbounded_row(
+            truth,
+            "malformed interval with lo greater than hi",
+            "malformed_numeric_output",
+            detail,
+        )
+    if tool == "dga":
+        raw_detail = raw.get("detail")
+        cap_mass = raw_detail.get("cap_posterior_mass") if isinstance(raw_detail, Mapping) else None
+        cap_quantile = raw_detail.get("cap_quantile") if isinstance(raw_detail, Mapping) else None
+        if (
+            type(cap_mass) not in (int, float)
+            or not 0.0 <= float(cap_mass) <= 1.0
+            or type(cap_quantile) is not bool
+        ):
+            return unbounded_row(
+                truth,
+                "missing or malformed dga cap_posterior_mass/cap_quantile diagnostics",
+                "malformed_numeric_output",
+                detail,
+            )
+        detail = {
+            **detail,
+            "cap_posterior_mass": float(cap_mass),
+            "cap_quantile": cap_quantile,
+        }
+    row = precise_interval_row(numbers["point"], numbers["lo"], numbers["hi"], truth)
+    row["detail"] = {"raw_status": "ok", **detail}
+    return row
+
+
+def assemble_tables(
+    raw_rows: Any, committed_rows: Sequence[Mapping[str, Any]]
+) -> list[dict[str, Any]]:
+    """Join isolated raw rows to committed truth outside the container.
+
+    Missing tool rows become unbounded rows so no tool row is silently omitted.
+    Missing whole table rows, duplicate rows and unidentifiable rows are structural
+    failures: choosing or fabricating existence output would be post-outcome repair,
+    so assembly raises instead.
+    """
+    if not isinstance(raw_rows, list):
+        raise AssemblyError("raw output rows must be a list")
+    by_key: dict[str, Mapping[str, Any]] = {}
+    for i, raw in enumerate(raw_rows):
+        if not isinstance(raw, Mapping):
+            raise AssemblyError(f"raw output row {i} is not an object")
+        _assembly_exact_keys(
+            raw,
+            {"study", "run", "table_index", "observed_count", "tools", "existence"},
+            f"raw output row {i}",
+        )
+        key = _raw_key(raw)
+        if key in by_key:
+            raise AssemblyError(f"duplicate raw output row for {key}")
+        by_key[key] = raw
+
+    expected_keys = {f"{row['study']}:{row['run']}" for row in committed_rows}
+    unexpected = sorted(set(by_key) - expected_keys)
+    if unexpected:
+        raise AssemblyError("raw output adds or substitutes table rows: " + ",".join(unexpected))
+
+    tables: list[dict[str, Any]] = []
+    for row in committed_rows:
+        key = f"{row['study']}:{row['run']}"
+        raw = by_key.get(key)
+        truth = int(row["truth"])
+        table_row = {
+            k: row[k]
+            for k in (
+                "study",
+                "run",
+                "table_index",
+                "planned",
+                "table",
+                "truth",
+                "ll_sa_hom",
+                "union_count",
+            )
+        }
+        tools: dict[str, Any] = {}
+        if raw is None:
+            raise AssemblyError(f"raw output omitted committed row {key}")
+        raw_table_index = raw.get("table_index")
+        if type(raw_table_index) is not int or raw_table_index != int(row["table_index"]):
+            raise AssemblyError(f"raw output row {key} has missing or wrong table_index")
+        if raw.get("observed_count") != sum(int(v) for v in row["table"]):
+            raise AssemblyError(f"raw output row {key} has missing or wrong observed_count")
+        raw_tools = raw.get("tools")
+        if not isinstance(raw_tools, Mapping):
+            raise AssemblyError(f"raw output row {key} has no tools object")
+        unknown = sorted(set(raw_tools) - set(TOOLS))
+        if unknown:
+            raise AssemblyError(
+                f"raw output row {key} substitutes or adds tools: {','.join(unknown)}"
+            )
+        for tool in TOOLS:
+            if tool not in raw_tools:
+                tools[tool] = unbounded_row(
+                    truth,
+                    "raw output omitted this tool row",
+                    "raw_tool_missing",
+                    {"raw_status": "missing"},
+                )
+            else:
+                tools[tool] = tool_interval_from_raw(raw_tools[tool], truth, tool)
+        existence_clean = validate_existence_payload(raw.get("existence"), f"raw output row {key}")
+        table_row["tools"] = tools
+        table_row["existence"] = existence_clean
+        tables.append(table_row)
+    return tables
+
+
+def file_digest_object(path: Path, recorded_path: str | None = None) -> dict[str, Any]:
+    """SHA-256/byte provenance for an existing evidence file; writes nothing."""
+    payload = path.read_bytes()
+    return {
+        "sha256": hashlib.sha256(payload).hexdigest(),
+        "bytes": len(payload),
+        "path": recorded_path if recorded_path is not None else str(path),
+    }
+
+
+def canonical_json_bytes(value: Any) -> bytes:
+    """Canonical strict JSON bytes used when hashing machine-generated structures."""
+    text = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return (text + "\n").encode("utf-8")
+
+
+def assemble_artifact(
+    raw_output: Mapping[str, Any], metadata: Mapping[str, Any], root: Path = ROOT
+) -> dict[str, Any]:
+    """Assemble a future real artifact in memory; this function writes nothing.
+
+    ``metadata`` is the sealed execution metadata produced outside the isolated
+    container: commit, environment, build, command and digest objects for raw
+    output/stdout/stderr. This assembler performs no R execution and never
+    invents those values.
+    """
+    rows = extract_committed_tables(root)
+    raw_rows = validate_raw_runner_payload(raw_output)
+    validate_runner_metadata_agreement(raw_output, metadata)
+    tables = assemble_tables(raw_rows, rows)
+    artifact: dict[str, Any] = {
+        "post_hoc": True,
+        "inference_status": INFERENCE_LABEL,
+        "commit": metadata["commit"],
+        "environment": metadata["environment"],
+        "build": metadata["build"],
+        "command": metadata["command"],
+        "package_versions": dict(VERSIONS),
+        "runtime_package_versions": dict(RUNTIME_PACKAGE_VERSIONS),
+        "transitive_package_versions": dict(TRANSITIVE_PACKAGE_VERSIONS),
+        "tool_arguments": json.loads(json.dumps(TOOL_ARGUMENTS)),
+        "input_sha256": input_hashes(root),
+        "estimation_input": estimation_input_metadata(rows),
+        "raw_output": metadata["raw_output"],
+        "stdout": metadata["stdout"],
+        "stderr": metadata["stderr"],
+        "tables": tables,
+        "readings": expected_readings(tables),
+        "existence_agreement": existence_agreement_rows(tables),
+    }
+    return artifact
 
 
 def paired_differences(
@@ -297,10 +1103,20 @@ def paired_bootstrap(
     finite = arr[np.isfinite(arr)]
     mean = _extended_mean(arr)
     rng = np.random.default_rng(seed)
-    stats = []
-    for _ in range(draws):
-        sample = rng.choice(arr, size=len(arr), replace=True)
-        stats.append(_extended_mean(sample))
+    # One vectorized draw consumes the generator in the same row-major order as
+    # the original explicit per-draw loop, while keeping deterministic offline
+    # validation cheap enough to run in the normal test suite.
+    sample = rng.choice(arr, size=(draws, len(arr)), replace=True)
+    positive = np.any(sample == math.inf, axis=1)
+    negative = np.any(sample == -math.inf, axis=1)
+    nan = np.any(np.isnan(sample), axis=1)
+    stats = np.empty(draws, dtype=float)
+    stats[positive & negative] = math.nan
+    stats[positive & ~negative] = math.inf
+    stats[negative & ~positive] = -math.inf
+    finite_rows = ~(positive | negative | nan)
+    stats[finite_rows] = np.mean(sample[finite_rows], axis=1)
+    stats[nan] = math.nan
 
     if any(math.isnan(v) for v in stats):
         lo = hi = math.nan
@@ -312,9 +1128,9 @@ def paired_bootstrap(
     if math.isnan(lo) or math.isnan(hi):
         reading = "undefined"
     elif lo > 0:
-        reading = "ll_sa_hom better"
+        reading = "ll_sa_hom lower interval score"
     elif hi < 0:
-        reading = "tool better"
+        reading = "tool lower interval score"
     else:
         reading = "not separated"
     return {
@@ -330,6 +1146,7 @@ def paired_bootstrap(
             encode_extended(hi, allow_undefined=True),
         ],
         "reading": reading,
+        "interpretation": NOMINAL_INFERENCE_NOTE,
     }
 
 
@@ -349,7 +1166,10 @@ def sign_summary(
         "ll_sa_hom_wins": wins,
         "tool_wins": losses,
         "ties": ties,
-        "sign_p": s6.binom_two_sided(wins, wins + losses),
+        "nominal_sign_p_dependence_ignoring": s6.binom_two_sided(wins, wins + losses),
+        "interpretation": (
+            "paired counts only; the exact sign calculation is nominal and dependence-ignoring"
+        ),
     }
 
 
@@ -444,9 +1264,12 @@ def existence_agreement_rows(tables: Sequence[Mapping[str, Any]]) -> list[dict[s
 
     ``check_extended_MLE`` returns status bits: 1 marks failure of the
     Fienberg--Rinaldo existence condition and 2 marks failure of the separate
-    rank/identifiability condition. The comparison is only the existence bit,
-    so statuses 0 and 2 are existence-positive. The raw status remains in every
-    row so the identifiability bit is not erased.
+    rank/identifiability condition. The comparison uses only MSE's existence bit,
+    so statuses 0 and 2 are existence-positive for its boundary-adjusted extended
+    fit. Lacuna's bit is finite conditional-MLE existence with no boundary cells.
+    These are related but distinct estimands: disagreement is descriptive, not
+    automatic proof of a bug. The raw status remains in every row so the
+    identifiability bit is not erased.
     """
     rows: list[dict[str, Any]] = []
     for row in tables:
@@ -537,6 +1360,48 @@ def _validate_interval_row(value: Any, path: str, errors: list[str]) -> None:
             errors.append(f"{path}.{key} must be nonnegative")
 
 
+def _validate_tool_interval_row(
+    value: Any, path: str, errors: list[str], tool: str | None = None
+) -> None:
+    """Interval validation plus the runner-failure provenance required for tools."""
+    _validate_interval_row(value, path, errors)
+    if not isinstance(value, Mapping) or not isinstance(value.get("detail"), Mapping):
+        return
+    detail = value["detail"]
+    raw_status = detail.get("raw_status")
+    if raw_status not in {"ok", "error", "missing", "malformed"}:
+        errors.append(f"{path}.detail.raw_status must be ok, error, missing or malformed")
+    warnings = detail.get("warnings")
+    if warnings is not None and (
+        not isinstance(warnings, list) or not all(type(v) is str for v in warnings)
+    ):
+        errors.append(f"{path}.detail.warnings must be a list of strings")
+    finite = bool(value.get("bounded"))
+    if finite:
+        if raw_status != "ok":
+            errors.append(f"{path}: a finite tool row must come from raw status ok")
+        if "tool_error" in detail or "error_category" in detail:
+            errors.append(f"{path}: a finite tool row must not carry failure fields")
+        if tool == "dga":
+            cap_mass = detail.get("cap_posterior_mass")
+            if not _finite_number(cap_mass) or not 0.0 <= float(cap_mass) <= 1.0:
+                errors.append(f"{path}.detail.cap_posterior_mass must be in [0, 1]")
+            if type(detail.get("cap_quantile")) is not bool:
+                errors.append(f"{path}.detail.cap_quantile must be boolean")
+    else:
+        category = detail.get("error_category")
+        if category not in {
+            "tool_error",
+            "nonfinite_numeric_output",
+            "malformed_numeric_output",
+            "raw_row_missing",
+            "raw_tool_missing",
+        }:
+            errors.append(f"{path}.detail.error_category is missing or invalid")
+        if type(detail.get("tool_error")) is not str or not detail.get("tool_error"):
+            errors.append(f"{path}.detail.tool_error must be a nonempty string")
+
+
 def _validate_coverage_counts(value: Any, path: str, errors: list[str]) -> None:
     keys = {
         "planned",
@@ -624,6 +1489,7 @@ def _validate_reading(value: Any, path: str, tables_len: int, errors: list[str])
         "infinite_negative",
         "ci95",
         "reading",
+        "interpretation",
     }
     if not isinstance(boot, Mapping):
         errors.append(f"{path}.paired_bootstrap must be an object")
@@ -655,15 +1521,23 @@ def _validate_reading(value: Any, path: str, tables_len: int, errors: list[str])
         ):
             errors.append(f"{path}.paired_bootstrap.ci95 must be two extended-real values")
         if boot.get("reading") not in {
-            "ll_sa_hom better",
-            "tool better",
+            "ll_sa_hom lower interval score",
+            "tool lower interval score",
             "not separated",
             "undefined",
         }:
             errors.append(f"{path}.paired_bootstrap.reading is invalid")
+        if boot.get("interpretation") != NOMINAL_INFERENCE_NOTE:
+            errors.append(f"{path}.paired_bootstrap.interpretation must be the nominal-use warning")
 
     sign = value.get("sign_summary")
-    sign_keys = {"ll_sa_hom_wins", "tool_wins", "ties", "sign_p"}
+    sign_keys = {
+        "ll_sa_hom_wins",
+        "tool_wins",
+        "ties",
+        "nominal_sign_p_dependence_ignoring",
+        "interpretation",
+    }
     if not isinstance(sign, Mapping):
         errors.append(f"{path}.sign_summary must be an object")
     else:
@@ -671,11 +1545,13 @@ def _validate_reading(value: Any, path: str, tables_len: int, errors: list[str])
         for key in ("ll_sa_hom_wins", "tool_wins", "ties"):
             if not _plain_int(sign.get(key)) or sign.get(key, -1) < 0:
                 errors.append(f"{path}.sign_summary.{key} must be a nonnegative integer")
-        if (
-            not _finite_number(sign.get("sign_p"))
-            or not 0.0 <= float(sign.get("sign_p", math.nan)) <= 1.0
+        pkey = "nominal_sign_p_dependence_ignoring"
+        if not _finite_number(sign.get(pkey)) or not 0.0 <= float(sign.get(pkey, math.nan)) <= 1.0:
+            errors.append(f"{path}.sign_summary.{pkey} must be in [0, 1]")
+        if type(sign.get("interpretation")) is not str or "dependence-ignoring" not in sign.get(
+            "interpretation", ""
         ):
-            errors.append(f"{path}.sign_summary.sign_p must be in [0, 1]")
+            errors.append(f"{path}.sign_summary.interpretation must disclose dependence ignoring")
         if all(_plain_int(sign.get(k)) for k in ("ll_sa_hom_wins", "tool_wins", "ties")):
             if sign["ll_sa_hom_wins"] + sign["tool_wins"] + sign["ties"] != tables_len:
                 errors.append(f"{path}.sign_summary counts must sum to the number of tables")
@@ -731,7 +1607,7 @@ def _validate_table_row(value: Any, path: str, errors: list[str]) -> None:
         _exact_keys(tools, set(TOOLS), f"{path}.tools", errors)
         for tool in TOOLS:
             if tool in tools:
-                _validate_interval_row(tools[tool], f"{path}.tools.{tool}", errors)
+                _validate_tool_interval_row(tools[tool], f"{path}.tools.{tool}", errors, tool)
 
     if _plain_int(value.get("truth")):
         truth = int(value["truth"])
@@ -751,8 +1627,11 @@ def _validate_table_row(value: Any, path: str, errors: list[str]) -> None:
     if not isinstance(exist, Mapping):
         errors.append(f"{path}.existence must be an object")
     else:
-        _exact_keys(exist, {"mse"}, f"{path}.existence", errors)
+        _exact_keys(exist, {"mse", "detail", "semantics"}, f"{path}.existence", errors)
+        if exist.get("semantics") != EXISTENCE_SEMANTICS:
+            errors.append(f"{path}.existence.semantics must exactly equal the frozen mapping")
         mse = exist.get("mse")
+        detail = exist.get("detail")
         if not isinstance(mse, Mapping):
             errors.append(f"{path}.existence.mse must be an object")
         else:
@@ -760,17 +1639,353 @@ def _validate_table_row(value: Any, path: str, errors: list[str]) -> None:
             for model in model_labels():
                 if not _plain_int(mse.get(model)) or mse.get(model) not in (0, 1, 2, 3):
                     errors.append(f"{path}.existence.mse.{model} must be an integer in 0..3")
+        if not isinstance(detail, Mapping):
+            errors.append(f"{path}.existence.detail must be an object")
+        else:
+            _exact_keys(detail, set(model_labels()), f"{path}.existence.detail", errors)
+            for model in model_labels():
+                item = detail.get(model)
+                ipath = f"{path}.existence.detail.{model}"
+                if not isinstance(item, Mapping):
+                    errors.append(f"{ipath} must be an object")
+                    continue
+                _exact_keys(item, {"error", "warnings"}, ipath, errors)
+                error = item.get("error")
+                if type(error) is not str and not (
+                    isinstance(error, list) and all(type(part) is str for part in error)
+                ):
+                    errors.append(f"{ipath}.error must be a string or list of strings")
+                warnings = item.get("warnings")
+                if not isinstance(warnings, list) or not all(
+                    type(part) is str for part in warnings
+                ):
+                    errors.append(f"{ipath}.warnings must be a list of strings")
+
+
+def _validate_digest_object(value: Any, path: str, errors: list[str], allow_empty: bool) -> None:
+    keys = {"sha256", "bytes", "path"}
+    if not isinstance(value, Mapping):
+        errors.append(f"{path} must be an object")
+        return
+    _exact_keys(value, keys, path, errors)
+    if not _hex64(value.get("sha256")):
+        errors.append(f"{path}.sha256 must be lowercase 64 hex")
+    if not _plain_int(value.get("bytes")) or value.get("bytes", -1) < 0:
+        errors.append(f"{path}.bytes must be a nonnegative integer")
+    if not allow_empty and value.get("bytes") == 0:
+        errors.append(f"{path}.bytes must be positive")
+    if type(value.get("path")) is not str or not value.get("path"):
+        errors.append(f"{path}.path must be a nonempty string")
+
+
+def _validate_estimation_input(value: Any, errors: list[str]) -> None:
+    keys = {"sha256", "bytes", "rows"}
+    path = "artifact.estimation_input"
+    if not isinstance(value, Mapping):
+        errors.append(f"{path} must be an object")
+        return
+    _exact_keys(value, keys, path, errors)
+    expected = {
+        "sha256": ESTIMATION_INPUT_SHA256,
+        "bytes": ESTIMATION_INPUT_BYTES,
+        "rows": ESTIMATION_INPUT_ROWS,
+    }
+    for key, wanted in expected.items():
+        if value.get(key) != wanted:
+            errors.append(f"{path}.{key} does not match the frozen truth-limited CSV")
+
+
+def _validate_environment(value: Any, errors: list[str]) -> None:
+    path = "artifact.environment"
+    keys = {
+        "platform",
+        "r_version",
+        "base_image",
+        "image_digest",
+        "snapshot",
+        "package_installation_mode",
+        "package_lock_sha256",
+        "apt_lock_sha256",
+        "apt_package_versions",
+        "base_adjacent_package_versions",
+        "gsl",
+        "environment_variables",
+    }
+    if not isinstance(value, Mapping):
+        errors.append(f"{path} must be an object")
+        return
+    _exact_keys(value, keys, path, errors)
+    if value.get("platform") != PLATFORM:
+        errors.append(f"{path}.platform must be {PLATFORM}")
+    if value.get("r_version") != "4.4.2":
+        errors.append(f"{path}.r_version must be 4.4.2")
+    base = value.get("base_image")
+    if not isinstance(base, Mapping):
+        errors.append(f"{path}.base_image must be an object")
+    else:
+        _exact_keys(base, {"reference", "digest"}, f"{path}.base_image", errors)
+        if base.get("reference") != BASE_IMAGE_REFERENCE:
+            errors.append(f"{path}.base_image.reference does not match the frozen base")
+        if base.get("digest") != BASE_IMAGE_DIGEST:
+            errors.append(f"{path}.base_image.digest does not match the frozen base digest")
+    digest = value.get("image_digest")
+    if (
+        type(digest) is not str
+        or not digest.startswith("sha256:")
+        or not _hex64(digest.removeprefix("sha256:"))
+    ):
+        errors.append(f"{path}.image_digest must be 'sha256:' plus lowercase 64 hex")
+    snapshot = value.get("snapshot")
+    if not isinstance(snapshot, Mapping):
+        errors.append(f"{path}.snapshot must be an object")
+    else:
+        _exact_keys(snapshot, {"url", "indexes"}, f"{path}.snapshot", errors)
+        if snapshot.get("url") != SNAPSHOT_URL:
+            errors.append(f"{path}.snapshot.url does not match the frozen noble snapshot")
+        indexes = snapshot.get("indexes")
+        if not isinstance(indexes, Mapping):
+            errors.append(f"{path}.snapshot.indexes must be an object")
+        else:
+            _exact_keys(indexes, {"source", "binary"}, f"{path}.snapshot.indexes", errors)
+            for name in ("source", "binary"):
+                expected = SNAPSHOT_INDEXES[name]
+                actual = indexes.get(name)
+                ipath = f"{path}.snapshot.indexes.{name}"
+                if not isinstance(actual, Mapping):
+                    errors.append(f"{ipath} must be an object")
+                    continue
+                _exact_keys(actual, {"path", "bytes", "sha256"}, ipath, errors)
+                for key, wanted in expected.items():
+                    if actual.get(key) != wanted:
+                        errors.append(f"{ipath}.{key} does not match the frozen package index")
+    if value.get("package_installation_mode") != PACKAGE_INSTALLATION_MODE:
+        errors.append(f"{path}.package_installation_mode must be {PACKAGE_INSTALLATION_MODE}")
+    for key in ("package_lock_sha256", "apt_lock_sha256"):
+        if not _hex64(value.get(key)):
+            errors.append(f"{path}.{key} must be lowercase 64 hex")
+    if value.get("apt_package_versions") != APT_PACKAGE_VERSIONS:
+        errors.append(f"{path}.apt_package_versions must exactly equal the frozen noble GSL pins")
+    base_versions = value.get("base_adjacent_package_versions")
+    if not isinstance(base_versions, Mapping):
+        errors.append(f"{path}.base_adjacent_package_versions must be an object")
+    else:
+        _exact_keys(
+            base_versions,
+            set(BASE_ADJACENT_SNAPSHOT_VERSIONS),
+            f"{path}.base_adjacent_package_versions",
+            errors,
+        )
+        for package in BASE_ADJACENT_SNAPSHOT_VERSIONS:
+            if type(base_versions.get(package)) is not str or not base_versions.get(package):
+                errors.append(
+                    f"{path}.base_adjacent_package_versions.{package} must record a version string"
+                )
+    gsl = value.get("gsl")
+    if not isinstance(gsl, Mapping):
+        errors.append(f"{path}.gsl must be an object")
+    else:
+        _exact_keys(gsl, {"version", "linked"}, f"{path}.gsl", errors)
+        if gsl.get("version") != "2.7.1":
+            errors.append(f"{path}.gsl.version must be 2.7.1")
+        if gsl.get("linked") is not True:
+            errors.append(f"{path}.gsl.linked must be true")
+    if value.get("environment_variables") != FROZEN_ENVIRONMENT_VARIABLES:
+        errors.append(
+            f"{path}.environment_variables must exactly equal the frozen single-thread set"
+        )
+
+
+def _validate_build(value: Any, errors: list[str]) -> None:
+    path = "artifact.build"
+    keys = {
+        "dockerfile_sha256",
+        "runner_sha256",
+        "context_sha256",
+        "command_sha256",
+        "image_id",
+        "input_mounted",
+        "argv",
+        "lock_path",
+    }
+    if not isinstance(value, Mapping):
+        errors.append(f"{path} must be an object")
+        return
+    _exact_keys(value, keys, path, errors)
+    for key in ("dockerfile_sha256", "runner_sha256", "context_sha256", "command_sha256"):
+        if not _hex64(value.get(key)):
+            errors.append(f"{path}.{key} must be lowercase 64 hex")
+    image_id = value.get("image_id")
+    if (
+        type(image_id) is not str
+        or not image_id.startswith("sha256:")
+        or not _hex64(image_id.removeprefix("sha256:"))
+    ):
+        errors.append(f"{path}.image_id must be 'sha256:' plus lowercase 64 hex")
+    if value.get("input_mounted") is not False:
+        errors.append(f"{path}.input_mounted must be false: build is infrastructure only")
+    argv = value.get("argv")
+    if not isinstance(argv, list) or not argv or not all(type(v) is str and v for v in argv):
+        errors.append(f"{path}.argv must be a nonempty list of nonempty strings")
+    elif argv[:3] != ["flock", EXECUTION_LOCK_PATH, CONTAINER_ENGINE]:
+        errors.append(f"{path}.argv must start with the serialized flock docker invocation")
+    elif "build" not in argv or "--platform=linux/amd64" not in argv:
+        errors.append(f"{path}.argv must be the pinned linux/amd64 docker build command")
+    else:
+        expected = command_manifest("sha256:" + "0" * 64, 1)["build"]["argv"]
+        if argv != expected:
+            errors.append(f"{path}.argv must exactly equal the frozen build command")
+    if value.get("lock_path") != EXECUTION_LOCK_PATH:
+        errors.append(f"{path}.lock_path must be the frozen serialization lock path")
+
+
+def _validate_command(value: Any, errors: list[str]) -> None:
+    path = "artifact.command"
+    keys = {
+        "manifest_sha256",
+        "argv",
+        "input_path",
+        "output_path",
+        "network",
+        "read_only",
+        "cap_drop_all",
+        "no_new_privileges",
+        "cpus",
+        "memory",
+        "attempts",
+        "exit_status",
+        "exit_status_path",
+        "stdout_path",
+        "stderr_path",
+        "image_id",
+        "timeout_seconds",
+        "tmpfs",
+        "input_mount",
+        "output_mount",
+        "lock_path",
+    }
+    if not isinstance(value, Mapping):
+        errors.append(f"{path} must be an object")
+        return
+    _exact_keys(value, keys, path, errors)
+    if not _hex64(value.get("manifest_sha256")):
+        errors.append(f"{path}.manifest_sha256 must be lowercase 64 hex")
+    argv = value.get("argv")
+    if not isinstance(argv, list) or not argv or not all(type(v) is str and v for v in argv):
+        errors.append(f"{path}.argv must be a nonempty list of nonempty strings")
+    elif argv[:3] != ["flock", EXECUTION_LOCK_PATH, CONTAINER_ENGINE]:
+        errors.append(f"{path}.argv must start with the serialized flock docker invocation")
+    for key in ("input_path", "output_path", "stdout_path", "stderr_path", "exit_status_path"):
+        if type(value.get(key)) is not str or not value.get(key):
+            errors.append(f"{path}.{key} must be a nonempty string")
+    run_dir = EXECUTION_OUTPUT_HOST_PATH.rsplit("/", 1)[0]
+    exact_paths = {
+        "input_path": "/input/estimation.csv",
+        "output_path": "/output",
+        "stdout_path": f"{run_dir}/stdout.txt",
+        "stderr_path": f"{run_dir}/stderr.txt",
+        "exit_status_path": f"{run_dir}/exit-status.txt",
+    }
+    for key, wanted in exact_paths.items():
+        if type(value.get(key)) is str and value.get(key) != wanted:
+            errors.append(f"{path}.{key} must be the frozen path {wanted}")
+    if value.get("network") != "none":
+        errors.append(f"{path}.network must be none")
+    for key in ("read_only", "cap_drop_all", "no_new_privileges"):
+        if value.get(key) is not True:
+            errors.append(f"{path}.{key} must be true")
+    if value.get("cpus") != 2:
+        errors.append(f"{path}.cpus must be 2")
+    if value.get("memory") != "4g":
+        errors.append(f"{path}.memory must be 4g")
+    if value.get("attempts") != 1:
+        errors.append(f"{path}.attempts must be exactly 1")
+    if not _plain_int(value.get("exit_status")):
+        errors.append(f"{path}.exit_status must be an integer")
+    image_id = value.get("image_id")
+    if (
+        type(image_id) is not str
+        or not image_id.startswith("sha256:")
+        or not _hex64(image_id.removeprefix("sha256:"))
+    ):
+        errors.append(f"{path}.image_id must be 'sha256:' plus lowercase 64 hex")
+    if not _plain_int(value.get("timeout_seconds")) or value.get("timeout_seconds", 0) <= 0:
+        errors.append(f"{path}.timeout_seconds must be a positive integer")
+    if value.get("tmpfs") != "/tmp:rw,noexec,nosuid,size=128m":
+        errors.append(f"{path}.tmpfs does not match the frozen tmpfs policy")
+    input_mount = value.get("input_mount")
+    if not isinstance(input_mount, Mapping):
+        errors.append(f"{path}.input_mount must be an object")
+    else:
+        _exact_keys(input_mount, {"src", "dst", "readonly"}, f"{path}.input_mount", errors)
+        if input_mount.get("src") != EXECUTION_INPUT_HOST_PATH:
+            errors.append(f"{path}.input_mount.src must be the frozen estimation CSV path")
+        if input_mount.get("dst") != "/input/estimation.csv":
+            errors.append(f"{path}.input_mount.dst must be /input/estimation.csv")
+        if input_mount.get("readonly") is not True:
+            errors.append(f"{path}.input_mount.readonly must be true")
+    output_mount = value.get("output_mount")
+    if not isinstance(output_mount, Mapping):
+        errors.append(f"{path}.output_mount must be an object")
+    else:
+        _exact_keys(
+            output_mount,
+            {"src", "dst", "readonly", "empty_before_run"},
+            f"{path}.output_mount",
+            errors,
+        )
+        if output_mount.get("src") != EXECUTION_OUTPUT_HOST_PATH:
+            errors.append(f"{path}.output_mount.src must be the frozen empty output directory")
+        if output_mount.get("dst") != "/output":
+            errors.append(f"{path}.output_mount.dst must be /output")
+        if output_mount.get("readonly") is not False:
+            errors.append(f"{path}.output_mount.readonly must be false")
+        if output_mount.get("empty_before_run") is not True:
+            errors.append(f"{path}.output_mount.empty_before_run must be true")
+    if value.get("lock_path") != EXECUTION_LOCK_PATH:
+        errors.append(f"{path}.lock_path must be the frozen serialization lock path")
+    if isinstance(argv, list) and len(argv) >= 7:
+        if argv[-7:] != [
+            "/usr/bin/timeout",
+            f"--kill-after={TIMEOUT_KILL_AFTER}",
+            str(value.get("timeout_seconds")),
+            "Rscript",
+            "/opt/prior-tools/runner.R",
+            "/input/estimation.csv",
+            "/output",
+        ]:
+            errors.append(
+                f"{path}.argv must end with the frozen in-container timeout runner invocation"
+            )
+        elif (
+            type(image_id) is str
+            and image_id.startswith("sha256:")
+            and _hex64(image_id.removeprefix("sha256:"))
+            and _plain_int(value.get("timeout_seconds"))
+            and value.get("timeout_seconds", 0) > 0
+        ):
+            expected = command_manifest(image_id, value["timeout_seconds"])["measurement"]["argv"]
+            if argv != expected:
+                errors.append(f"{path}.argv must exactly equal the frozen measurement command")
 
 
 def validate_artifact_schema(value: Mapping[str, Any]) -> list[str]:
     """Return deep schema violations in a future real artifact; never fabricate one."""
     keys = {
         "post_hoc",
+        "inference_status",
         "commit",
-        "image_digest",
+        "environment",
+        "build",
+        "command",
         "package_versions",
+        "runtime_package_versions",
+        "transitive_package_versions",
         "tool_arguments",
         "input_sha256",
+        "estimation_input",
+        "raw_output",
+        "stdout",
+        "stderr",
         "tables",
         "readings",
         "existence_agreement",
@@ -781,6 +1996,10 @@ def validate_artifact_schema(value: Mapping[str, Any]) -> list[str]:
     _exact_keys(value, keys, "artifact", errors)
     if value.get("post_hoc") is not True:
         errors.append("artifact.post_hoc must be true")
+    if value.get("inference_status") != INFERENCE_LABEL:
+        errors.append(
+            "artifact.inference_status must exactly state the post hoc descriptive status"
+        )
     commit = value.get("commit")
     if (
         type(commit) is not str
@@ -788,15 +2007,39 @@ def validate_artifact_schema(value: Mapping[str, Any]) -> list[str]:
         or not all(c in "0123456789abcdef" for c in commit)
     ):
         errors.append("artifact.commit must be a lowercase 40-hex commit")
-    digest = value.get("image_digest")
-    if (
-        type(digest) is not str
-        or not digest.startswith("sha256:")
-        or not _hex64(digest.removeprefix("sha256:"))
-    ):
-        errors.append("artifact.image_digest must be 'sha256:' followed by lowercase 64 hex")
+    _validate_environment(value.get("environment"), errors)
+    _validate_build(value.get("build"), errors)
+    _validate_command(value.get("command"), errors)
+    environment = value.get("environment")
+    build = value.get("build")
+    command = value.get("command")
+    if isinstance(environment, Mapping) and isinstance(build, Mapping):
+        if environment.get("image_digest") != build.get("image_id"):
+            errors.append("artifact.environment.image_digest must equal artifact.build.image_id")
+    if isinstance(build, Mapping) and isinstance(command, Mapping):
+        if build.get("image_id") != command.get("image_id"):
+            errors.append("artifact.build.image_id must equal artifact.command.image_id")
+    raw_output = value.get("raw_output")
+    stdout = value.get("stdout")
+    stderr = value.get("stderr")
+    if isinstance(command, Mapping) and isinstance(stdout, Mapping):
+        if command.get("stdout_path") != stdout.get("path"):
+            errors.append("artifact.stdout.path must equal artifact.command.stdout_path")
+    if isinstance(command, Mapping) and isinstance(stderr, Mapping):
+        if command.get("stderr_path") != stderr.get("path"):
+            errors.append("artifact.stderr.path must equal artifact.command.stderr_path")
+    if isinstance(raw_output, Mapping) and type(raw_output.get("path")) is str:
+        prefix = EXECUTION_OUTPUT_HOST_PATH.rstrip("/") + "/"
+        if not raw_output["path"].startswith(prefix):
+            errors.append("artifact.raw_output.path must be inside the frozen output mount")
     if value.get("package_versions") != VERSIONS:
-        errors.append("artifact.package_versions must exactly equal the pinned versions")
+        errors.append("artifact.package_versions must exactly equal the pinned upstream versions")
+    if value.get("runtime_package_versions") != RUNTIME_PACKAGE_VERSIONS:
+        errors.append(
+            "artifact.runtime_package_versions must exactly equal pinned R runtime spellings"
+        )
+    if value.get("transitive_package_versions") != TRANSITIVE_PACKAGE_VERSIONS:
+        errors.append("artifact.transitive_package_versions must exactly equal the pinned closure")
     if value.get("tool_arguments") != TOOL_ARGUMENTS:
         errors.append("artifact.tool_arguments must exactly equal the pinned arguments")
     hashes = value.get("input_sha256")
@@ -807,6 +2050,14 @@ def validate_artifact_schema(value: Mapping[str, Any]) -> list[str]:
         for study in ("study5", "study6s", "study7s"):
             if not _hex64(hashes.get(study)):
                 errors.append(f"artifact.input_sha256.{study} must be lowercase 64 hex")
+            elif hashes.get(study) != SOURCE_ARTIFACT_SHA256[study]:
+                errors.append(
+                    f"artifact.input_sha256.{study} does not match the frozen source artifact"
+                )
+    _validate_estimation_input(value.get("estimation_input"), errors)
+    _validate_digest_object(value.get("raw_output"), "artifact.raw_output", errors, False)
+    _validate_digest_object(value.get("stdout"), "artifact.stdout", errors, True)
+    _validate_digest_object(value.get("stderr"), "artifact.stderr", errors, True)
 
     tables = value.get("tables")
     if not isinstance(tables, list) or not tables:
@@ -814,6 +2065,11 @@ def validate_artifact_schema(value: Mapping[str, Any]) -> list[str]:
         tables_len = 0
     else:
         tables_len = len(tables)
+        if tables_len != ESTIMATION_INPUT_ROWS:
+            errors.append(
+                f"artifact.tables must contain exactly {ESTIMATION_INPUT_ROWS} rows; "
+                "omission or extra-table substitution is invalid"
+            )
         seen: set[tuple[str, str]] = set()
         planned: dict[str, int] = {}
         for i, row in enumerate(tables):
@@ -848,6 +2104,10 @@ def validate_artifact_schema(value: Mapping[str, Any]) -> list[str]:
     if not isinstance(agreement, list):
         errors.append("artifact.existence_agreement must be a list")
     else:
+        if tables_len and len(agreement) != tables_len * len(model_labels()):
+            errors.append(
+                "artifact.existence_agreement must contain one row per table and identifiable model"
+            )
         for i, row in enumerate(agreement):
             path = f"artifact.existence_agreement[{i}]"
             if not isinstance(row, Mapping):
@@ -934,6 +2194,12 @@ def verify_artifact(value: Mapping[str, Any], root: Path = ROOT) -> list[str]:
     compare_json(expected_hashes, value["input_sha256"], "artifact.input_sha256", errors)
 
     rows = extract_committed_tables(root)
+    compare_json(
+        estimation_input_metadata(rows),
+        value["estimation_input"],
+        "artifact.estimation_input",
+        errors,
+    )
     tables = value["tables"]
     if len(tables) != len(rows):
         errors.append(f"artifact.tables: expected {len(rows)} committed rows, found {len(tables)}")
@@ -966,33 +2232,190 @@ def verify_artifact(value: Mapping[str, Any], root: Path = ROOT) -> list[str]:
     return errors
 
 
-def dockerfile(snapshot_url: str, base_image: str) -> str:
-    """Render the future R image text. Rendering is not pulling or execution."""
-    packages = " ".join(f'"{name}"' for name in VERSIONS)
-    checks = "; ".join(
-        f'stopifnot(as.character(packageVersion("{name}")) == "{version}")'
-        for name, version in VERSIONS.items()
-    )
-    return f"""FROM {base_image}
-RUN apt-get update && apt-get install -y --no-install-recommends libgsl-dev \\
- && rm -rf /var/lib/apt/lists/*
-RUN Rscript -e 'options(repos = c(CRAN = \"{snapshot_url}\")); install.packages(c({packages}))'
-RUN Rscript -e '{checks}'
-"""
+def dockerfile(snapshot_url: str = SNAPSHOT_URL, base_image: str = BASE_IMAGE) -> str:
+    """Return the byte-pinned runtime Dockerfile text; rendering is not pulling or execution.
+
+    The runtime lane owns the canonical file. The harness keeps this read-only
+    accessor so cross-contract tests compare the same bytes rather than a second,
+    diverging renderer. Non-default arguments are rejected because there is no
+    floating recipe to render.
+    """
+    if snapshot_url != SNAPSHOT_URL or base_image != BASE_IMAGE:
+        raise ValueError("the prior-tools Dockerfile is byte-pinned; no floating render arguments")
+    return (ROOT / "containers" / "prior-tools" / "Dockerfile").read_text()
 
 
-def argument_manifest(snapshot_url: str | None = None) -> dict[str, Any]:
-    """Pinned argument manifest for the future run; no package state is asserted."""
+def runtime_isolation_requirements() -> dict[str, Any]:
+    """The enforceable container-isolation shape the command manifest must record."""
     return {
+        "network": "none",
+        "read_only": True,
+        "cap_drop_all": True,
+        "no_new_privileges": True,
+        "cpus": 2,
+        "memory": "4g",
+        "tmpfs": "/tmp:rw,noexec,nosuid,size=128m",
+        "input_mount": {"dst": "/input/estimation.csv", "readonly": True},
+        "output_mount": {"dst": "/output", "empty_before_run": True},
+        "forbidden_mounts": [
+            "repository",
+            "home directory",
+            "docker socket",
+            "environment secrets",
+            "truth files",
+            "estimator artifacts",
+        ],
+        "timeout": {
+            "mechanism": "in-container /usr/bin/timeout",
+            "kill_after": TIMEOUT_KILL_AFTER,
+        },
+        "environment_variables": dict(FROZEN_ENVIRONMENT_VARIABLES),
+        "attempts": 1,
+    }
+
+
+def command_manifest(image_id: str, timeout_seconds: int) -> dict[str, Any]:
+    """Render the two-command pre-outcome manifest shape without executing it.
+
+    The build command is infrastructure before measurement freeze; the measurement
+    command is the single authorized container invocation after measurement freeze.
+    Redirections are represented as paths because they are shell operators rather
+    than argv entries. The caller supplies the already built local image id and the
+    frozen timeout; this function fills neither from outcome information.
+    """
+    if not image_id.startswith("sha256:") or len(image_id) != 71:
+        raise ValueError("image_id must be sha256: plus lowercase 64 hex")
+    if timeout_seconds <= 0:
+        raise ValueError("timeout_seconds must be positive")
+    image_hex = image_id.removeprefix("sha256:")
+    if not _hex64(image_hex):
+        raise ValueError("image_id must be sha256: plus lowercase 64 hex")
+    run_dir = MEASUREMENT_RUN_DIR
+    build_argv = [
+        "flock",
+        EXECUTION_LOCK_PATH,
+        CONTAINER_ENGINE,
+        "build",
+        "--platform=linux/amd64",
+        f"--iidfile={run_dir}/image.id",
+        "-t",
+        "lacuna-prior-tools:preoutcome",
+        f"{MEASUREMENT_REPO_ROOT}/containers/prior-tools",
+    ]
+    measurement_argv = [
+        "flock",
+        EXECUTION_LOCK_PATH,
+        CONTAINER_ENGINE,
+        "run",
+        "--rm",
+        "--network=none",
+        "--read-only",
+        "--cap-drop=ALL",
+        "--security-opt=no-new-privileges",
+        "--cpus=2",
+        "--memory=4g",
+        *(
+            entry
+            for name in sorted(FROZEN_ENVIRONMENT_VARIABLES)
+            for entry in ("--env", f"{name}={FROZEN_ENVIRONMENT_VARIABLES[name]}")
+        ),
+        "--tmpfs",
+        "/tmp:rw,noexec,nosuid,size=128m",
+        "--mount",
+        f"type=bind,src={EXECUTION_INPUT_HOST_PATH},dst=/input/estimation.csv,readonly",
+        "--mount",
+        f"type=bind,src={EXECUTION_OUTPUT_HOST_PATH},dst=/output",
+        image_id,
+        "/usr/bin/timeout",
+        f"--kill-after={TIMEOUT_KILL_AFTER}",
+        str(timeout_seconds),
+        "Rscript",
+        "/opt/prior-tools/runner.R",
+        "/input/estimation.csv",
+        "/output",
+    ]
+    return {
+        "schema_version": 1,
+        "lock_path": EXECUTION_LOCK_PATH,
+        "build": {
+            "stage": "infrastructure before measurement freeze",
+            "argv": build_argv,
+            "input_mounted": False,
+        },
+        "measurement": {
+            "stage": "exactly one invocation after measurement freeze",
+            "argv": measurement_argv,
+            "input_mount": {
+                "src": EXECUTION_INPUT_HOST_PATH,
+                "dst": "/input/estimation.csv",
+                "readonly": True,
+            },
+            "output_mount": {
+                "src": EXECUTION_OUTPUT_HOST_PATH,
+                "dst": "/output",
+                "readonly": False,
+                "empty_before_run": True,
+            },
+            "stdout_path": f"{run_dir}/stdout.txt",
+            "stderr_path": f"{run_dir}/stderr.txt",
+            "exit_status_path": f"{run_dir}/exit-status.txt",
+            "timeout_seconds": timeout_seconds,
+            "attempts": 1,
+        },
+    }
+
+
+def argument_manifest(snapshot_url: str | None = SNAPSHOT_URL) -> dict[str, Any]:
+    """Pinned argument/environment manifest for the future run; no execution is asserted."""
+    rows = extract_committed_tables()
+    return {
+        "inference_status": INFERENCE_LABEL,
+        "platform": PLATFORM,
+        "base_image": {"reference": BASE_IMAGE_REFERENCE, "digest": BASE_IMAGE_DIGEST},
         "snapshot_url": snapshot_url,
-        "snapshot_status": "unresolved until authorized package-manager access",
+        "snapshot_status": (
+            "pinned coordinates; no snapshot, image or package has been fetched by this harness"
+        ),
+        "snapshot_indexes": json.loads(json.dumps(SNAPSHOT_INDEXES)),
+        "package_installation_mode": PACKAGE_INSTALLATION_MODE,
         "versions": dict(VERSIONS),
+        "runtime_package_versions": dict(RUNTIME_PACKAGE_VERSIONS),
+        "transitive_package_versions": dict(TRANSITIVE_PACKAGE_VERSIONS),
+        "base_adjacent_snapshot_versions": dict(BASE_ADJACENT_SNAPSHOT_VERSIONS),
+        "apt_package_versions": dict(APT_PACKAGE_VERSIONS),
+        "ubuntu_snapshot": UBUNTU_SNAPSHOT_ID,
+        "apt_debs": json.loads(json.dumps(APT_DEBS)),
+        "environment_variables": dict(FROZEN_ENVIRONMENT_VARIABLES),
+        "estimation_input": estimation_input_metadata(rows),
+        "input_validation": {
+            "requires_exact_sha256": True,
+            "requires_exact_bytes_and_rows": True,
+            "requires_structural_zero_in_c0": True,
+            "bit_order_controls": json.loads(json.dumps(BIT_ORDER_CONTROLS)),
+        },
         "tool_arguments": json.loads(json.dumps(TOOL_ARGUMENTS)),
+        "runtime_isolation": runtime_isolation_requirements(),
+        "runner_static_requirements": {
+            "no_network_access": True,
+            "no_repository_paths": True,
+            "no_truth_score_or_estimator_join": True,
+            "no_retry_loop": True,
+            "abort_before_study_rows_on_control_failure": True,
+        },
+        "error_policy": {
+            "tool_error": "unbounded row with detail",
+            "nonfinite_or_malformed_numeric_output": "unbounded row with detail",
+            "warning": "retained as text; never alone a success or failure",
+            "missing_tool_row": "unbounded row; no omission or substitution",
+            "missing_table_row": "structural assembly failure; the run cannot be scored",
+            "infrastructure_crash_after_measurement_start": "invalid run, not a table outcome",
+        },
         "paired_bootstrap": {
             "seed": BOOT_SEED,
             "draws": BOOT_DRAWS,
             "resampling_unit": "run",
             "quantile": "exact linear percentile interpolation",
+            "interpretation": NOMINAL_INFERENCE_NOTE,
         },
     }
 
