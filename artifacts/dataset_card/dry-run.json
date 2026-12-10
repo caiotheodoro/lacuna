@@ -1,20 +1,20 @@
 {
  "about": "Written by scripts/dataset_card_dry_run.py at the commit below. The dataset was built twice and the two builds compared byte for byte; the files are listed with the card's commit stamp replaced by the placeholder, so a later commit can build again and compare. Nothing was uploaded.",
- "made_at_commit": "1caf06752472e8b962de11f06946e3abdafc59bc",
+ "made_at_commit": "82ec60014829d3e6006ecc59c22dad4cea121201",
  "python": "3.15.2",
  "target": "caiotheodoro/lacuna-capture-histories",
  "uploaded": false,
  "hub_token_in_environment": false,
  "two_builds_agree_byte_for_byte": true,
  "files": 78,
- "digest_as_built": "c3338e9a9a8efe6f4b2b1776b055ebb508f69e540eaf245396e0116c96b495ca",
- "card_sha256_as_built": "ba5a4bbef327b980fb873bbd530ce4c6f39a62dcb724b6659177cb91566ee787",
+ "digest_as_built": "c929c685db9dcf8f3f494c582baea1660f8ed6e21777d06d8df4b901fcb56e9a",
+ "card_sha256_as_built": "61484ecdebdcf820863cfb4f781893039121e8327ce98fea6bc1293781c39d05",
  "card_stamps": [
-  "1caf067",
-  "1caf067"
+  "82ec600",
+  "82ec600"
  ],
  "stamp_placeholder": "0000000",
- "digest_with_the_stamp_fixed": "fc709e289b8e56656f18545b3b4e6aef2e7704c2821ca3a56fe37e376c5524b0",
+ "digest_with_the_stamp_fixed": "7d5d8653491b432de5a484485964bcc45582d580b0f38aee51b35b8aac014667",
  "total_bytes_with_the_stamp_fixed": 8498658,
  "card_words": {
   "body": 5650,
@@ -194,7 +194,7 @@
   },
   "docs/DATASET-CAVEATS.md": {
    "bytes": 7675,
-   "sha256": "6d3d0231446714000f74975a7e729c3e7da20dc8add23ba240b653c4fc7d3f61"
+   "sha256": "1bd2cc275e87c152b8e2b335781409f8c4c4b58d6fe3827ff423c7094c51d11f"
   },
   "docs/PRE-REGISTRATION.md": {
    "bytes": 5645,

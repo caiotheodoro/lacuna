@@ -139,8 +139,7 @@ Every tracked file was read for the sha256 of another tracked file (this script'
 - As the tree is:
   - round 1: `artifacts/robustness/two-list-profile-peak-audit.json`, `docs/CARD-FLOOR-BLOCK-CONSEQUENCES.md`, `tests/fixtures/repro/statistical_claim_audit.json`, `tests/fixtures/repro/two_list_profile_peak_full_check.json`
   - round 2: `docs/DATASET-CAVEATS.md`, `tests/fixtures/dataset_upload/readiness.json`, `tests/fixtures/repro/two_list_peak_audits_held.json`
-  - round 3: `artifacts/dataset_card/dry-run.json`, `artifacts/release/manifest.json`
-  - round 4: `artifacts/release/rehearsal.json`
+  - round 3: `artifacts/dataset_card/dry-run.json`
 - With D234's record not holding the card's hash:
   - round 1: `docs/CARD-FLOOR-BLOCK-CONSEQUENCES.md`, `tests/fixtures/repro/statistical_claim_audit.json`, `tests/fixtures/repro/two_list_profile_peak_full_check.json`
 

@@ -13,7 +13,7 @@ commit of a holder is not a release under that rule.
 ## The build that would go up
 
 `artifacts/dataset_card/dry-run.json` holds it: 78 files, 8498658 bytes, digest
-`fc709e289b8e56656f18545b3b4e6aef2e7704c2821ca3a56fe37e376c5524b0` with the card's commit stamp fixed;
+`7d5d8653491b432de5a484485964bcc45582d580b0f38aee51b35b8aac014667` with the card's commit stamp fixed;
 37 validator checks passed on it. The tree this page was written
 at builds it: true. Not run on it: the dataset tests
 (`make dataset` runs them) and any upload.
@@ -22,7 +22,7 @@ Builds made again elsewhere (`--repeat`), each two builds of one tree:
 
 | record | Python | system | `datasets` | its two builds agree | validator checks failed | is the recorded build |
 |---|---|---|---|---|---|---|
-| `tests/fixtures/dataset_upload/repeats/py312-clone.json` | 3.12.16 | Linux x86_64 | 5.1.0 | yes | none | yes |
+| `tests/fixtures/dataset_upload/repeats/py312-clone.json` | 3.12.16 | Linux x86_64 | 5.1.0 | yes | none | NO |
 
 A repeat is one build environment more, on the same machine unless its record says
 otherwise. It does not run the dataset tests.
