@@ -1,11 +1,22 @@
 from __future__ import annotations
 
+import importlib.util
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def rendered_plan_status() -> str:
+    spec = importlib.util.spec_from_file_location(
+        "plan_status", ROOT / "scripts" / "plan_status.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.render()
 
 
 def rows() -> list[list[str]]:
@@ -24,6 +35,26 @@ def test_plan_status_is_current():
         capture_output=True,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+def test_stale_unintegrated_branches_sentence_cannot_return():
+    text = rendered_plan_status()
+    assert "issue branches for stakes, prior tools, τ², L2 and the" not in text
+    assert "release have not integrated" not in text
+    assert "preparation scaffolds have integrated" in text
+    assert "owner review" in text
+    assert "external assets" in text
+    assert "paid authorization" in text
+    assert "result evidence remain open" in text
+
+
+def test_stakes_trigger_requires_owner_review_without_claiming_it():
+    row = next(row for row in rows() if row[0] == "Action unit weighted by cost")
+    assert row[2] == "open"
+    assert row[3].startswith(
+        "Trigger: owner review/acceptance of the landed `artifacts/stakes.json`"
+    )
+    assert "stakes artifact lands" not in row[3]
 
 
 def test_every_open_row_has_a_trigger():
