@@ -146,10 +146,10 @@ def test_clean_archive_inventories_no_contaminants(tmp_path):
     assert "post hoc" in diag["statement"]
     assert diag["certified_sidecars_removed"] == 0
     assert diag["seal_problems_after_cleaning"] == []
-    assert diag["payload_mismatches_remain"] is False
+    assert diag["strict_seal_problems_remain"] is False
 
 
-def test_certified_sidecar_is_inventoried_removed_and_strict_still_fails(tmp_path):
+def test_run_folder_certified_sidecar_is_inventoried_removed_and_strict_still_fails(tmp_path):
     unpacked, runs, seal = toy_inventory_setup(tmp_path)
     sidecar = runs / "s5-s0-000" / "._a.txt"
     sidecar.write_bytes(APPLEDOUBLE_MAGIC + b"xattr")
@@ -163,7 +163,7 @@ def test_certified_sidecar_is_inventoried_removed_and_strict_still_fails(tmp_pat
     assert not sidecar.exists()
     # The payload itself is intact once the certified sidecar is out of the copy.
     assert diag["seal_problems_after_cleaning"] == []
-    assert diag["payload_mismatches_remain"] is False
+    assert diag["strict_seal_problems_remain"] is False
     assert "does not make verify.yml green" in diag["statement"]
     assert "never a verification of the original archive tree" in diag["statement"]
 
@@ -183,7 +183,7 @@ def test_uncertified_dot_underscore_is_reported_and_never_removed(tmp_path):
     diag = v.cleaned_payload_copy_diagnostic(unpacked, runs, seal)
     assert diag["certified_sidecars_removed"] == 0
     assert no_magic.exists() and orphan.exists()
-    assert diag["payload_mismatches_remain"] is True
+    assert diag["strict_seal_problems_remain"] is True
 
 
 def test_macosx_residue_is_inventoried_but_not_deleted(tmp_path):
@@ -198,7 +198,7 @@ def test_macosx_residue_is_inventoried_but_not_deleted(tmp_path):
     diag = v.cleaned_payload_copy_diagnostic(unpacked, runs, seal)
     assert residue.exists() and ds.exists()
     assert diag["certified_sidecars_removed"] == 0
-    assert diag["payload_mismatches_remain"] is True
+    assert diag["strict_seal_problems_remain"] is True
 
 
 def test_payload_mutation_still_mismatches_after_certified_sidecar_removal(tmp_path):
@@ -207,7 +207,7 @@ def test_payload_mutation_still_mismatches_after_certified_sidecar_removal(tmp_p
     (runs / "s5-s0-000" / "a.txt").write_text("mutated payload")
     diag = v.cleaned_payload_copy_diagnostic(unpacked, runs, seal)
     assert diag["certified_sidecars_removed"] == 1
-    assert diag["payload_mismatches_remain"] is True
+    assert diag["strict_seal_problems_remain"] is True
     assert any("not the sealed" in p for p in diag["seal_problems_after_cleaning"])
 
 
@@ -250,10 +250,50 @@ def test_end_to_end_clean_archive_reports_empty_inventory(tmp_path, monkeypatch,
     assert report["contaminants"]["certified_appledouble_sidecars"]["count"] == 0
     diag = report["post_hoc_cleaned_payload_copy_diagnostic"]
     assert diag["post_hoc"] is True
-    assert diag["payload_mismatches_remain"] is False
+    assert diag["strict_seal_problems_remain"] is False
 
 
-def test_end_to_end_contaminated_archive_keeps_strict_ok_false(tmp_path, monkeypatch, capsys):
+def test_outer_tree_residue_preserves_strict_ok_and_appears_in_diagnostic(
+    tmp_path, monkeypatch, capsys
+):
+    _archive, root, seal = make_toy_archive(tmp_path)
+    (root.parent / ".DS_Store").write_bytes(b"finder residue outside the sealed run folders")
+    residue_archive = tmp_path / "outer-residue.tar.gz"
+    with tarfile.open(residue_archive, "w:gz") as tar:
+        tar.add(root.parent, arcname="payload")
+    seal_path = tmp_path / "seal.json"
+    seal_path.write_text(json.dumps(seal))
+    pin = dict(v.load_pin())
+    pin["sha256"] = v.sha256_file(residue_archive)
+    monkeypatch.setattr(v, "load_pin", lambda: pin)
+    monkeypatch.setattr(v, "SEAL", seal_path)
+
+    status = v.main(
+        ["--archive", str(residue_archive), "--hashes-only", "--work", str(tmp_path / "work")]
+    )
+    report = json.loads(capsys.readouterr().out)
+
+    assert status == 0
+    assert report["ok"] is True
+    assert report["archive"]["is_the_pinned_one"] is True
+    assert report["seal"]["problems"] == []
+    assert report["contaminants"]["other_residue"]["count"] == 1
+    assert report["contaminants"]["other_residue"]["examples"] == ["payload/.DS_Store"]
+    diag = report["post_hoc_cleaned_payload_copy_diagnostic"]
+    assert diag["post_hoc"] is True
+    assert diag["non_sidecar_residue_before_cleaning"]["examples"] == ["payload/.DS_Store"]
+    assert diag["seal_problems_after_cleaning"] == []
+    assert diag["strict_seal_problems_remain"] is False
+    assert (tmp_path / "work" / "unpacked" / "payload" / ".DS_Store").exists()
+    assert "not an independent strict failure" in diag["statement"]
+    assert "can coexist with strict ok" in diag["statement"]
+    assert "does not hash every file in the outer unpacked tree" in diag["statement"]
+    scope = report["seal"]["scope"]
+    assert "files or directories anywhere else" in scope["seal_problems_do_not_cover"]
+    assert "not an input to seal_problems" in scope["outer_tree_residue_role"]
+
+
+def test_end_to_end_run_folder_contamination_keeps_strict_ok_false(tmp_path, monkeypatch, capsys):
     root = tmp_path / "payload" / "runs"
     folder = root / "s5-s0-000"
     folder.mkdir(parents=True)
@@ -278,6 +318,6 @@ def test_end_to_end_contaminated_archive_keeps_strict_ok_false(tmp_path, monkeyp
     assert report["contaminants"]["certified_appledouble_sidecars"]["count"] == 1
     diag = report["post_hoc_cleaned_payload_copy_diagnostic"]
     assert diag["certified_sidecars_removed"] == 1
-    assert diag["payload_mismatches_remain"] is False
+    assert diag["strict_seal_problems_remain"] is False
     assert "does not authorize archive replacement" in diag["statement"]
     assert "rederived" not in report

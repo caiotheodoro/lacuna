@@ -106,12 +106,28 @@ def seal_problems(runs: Path, seal: dict[str, Any]) -> list[str]:
 
 EXAMPLES = 5
 
+SEAL_SCOPE = {
+    "seal_problems_cover": (
+        "missing registered run folders; the hash of files beneath each present "
+        "registered run folder; extra directories named s5-* immediately beneath "
+        "the run root; the planned-and-not-made seal flag"
+    ),
+    "seal_problems_do_not_cover": ("files or directories anywhere else in the unpacked outer tree"),
+    "outer_tree_residue_role": (
+        "post hoc inventory only; it is not an input to seal_problems or a separate strict failure"
+    ),
+}
+
 POST_HOC_STATEMENT = (
     "This diagnostic is post hoc. It is a measurement of a disposable copy of the "
-    "unpacked archive, never a verification of the original archive tree: the strict "
-    "seal over every extracted file is unchanged, and this diagnostic does not make "
-    "verify.yml green, does not authorize archive replacement or reseal, and does not "
-    "teach the hash to look away."
+    "unpacked archive, never a verification of the original archive tree. The "
+    "archive-digest comparison and the pre-existing run-folder seal are unchanged. "
+    "The run-folder seal does not hash every file in the outer unpacked tree: residue outside "
+    "the registered run folders is inventoried post hoc, is not an independent strict "
+    "failure, and can coexist with strict ok when the rest of strict verification passes. "
+    "This diagnostic does not make verify.yml green, does not "
+    "authorize archive replacement or reseal, and does not teach the hash to look "
+    "away."
 )
 
 
@@ -167,14 +183,16 @@ def contaminant_inventory(root: Path) -> dict[str, Any]:
 
 
 def cleaned_payload_copy_diagnostic(
-    unpacked: Path, runs: Path, seal: dict[str, Any]
+    unpacked: Path, runs: Path, seal: dict[str, Any], inventory: dict[str, Any] | None = None
 ) -> dict[str, Any]:
     """Delete certified AppleDouble sidecars from the disposable copy, then reseal it.
 
-    The strict hash over the original extracted tree has already been computed before
-    this runs. Only files `clean_sidecars.is_sidecar` certifies are removed; nothing
-    else is touched, and the archive bytes are never copied, resealed or replaced.
+    The archive-digest comparison and the pre-existing run-folder seal have already
+    been computed before this runs. Only files `clean_sidecars.is_sidecar` certifies
+    are removed; nothing else is touched, and the archive bytes are never copied,
+    resealed or replaced.
     """
+    inventory = contaminant_inventory(unpacked) if inventory is None else inventory
     removed: list[str] = []
     for path in sorted(p for p in unpacked.rglob("._*") if not p.is_dir() or p.is_symlink()):
         if is_sidecar(path) is None:
@@ -186,8 +204,9 @@ def cleaned_payload_copy_diagnostic(
         "statement": POST_HOC_STATEMENT,
         "certified_sidecars_removed": len(removed),
         "removed_examples": removed[:EXAMPLES],
+        "non_sidecar_residue_before_cleaning": inventory["other_residue"],
         "seal_problems_after_cleaning": problems,
-        "payload_mismatches_remain": bool(problems),
+        "strict_seal_problems_remain": bool(problems),
     }
 
 
@@ -310,14 +329,19 @@ def main(argv: list[str] | None = None) -> int:
             unpacked = work / "unpacked"
             runs = unpack(archive, unpacked)
             problems = seal_problems(runs, seal)
-            report["seal"] = {"run_folders": len(seal["runs"]), "problems": problems}
+            report["seal"] = {
+                "run_folders": len(seal["runs"]),
+                "problems": problems,
+                "scope": SEAL_SCOPE,
+            }
             ok = not problems
-            # Strict semantics end above: the seal over every extracted file is the
-            # verdict and `ok` is never revisited. What follows is a post hoc forensic
-            # inventory of the disposable copy; it changes no verdict.
-            report["contaminants"] = contaminant_inventory(unpacked)
+            # Archive-digest and run-folder seal semantics end above. The post hoc
+            # inventory below does not revisit or alter that seal verdict. The
+            # run-folder seal does not cover outer-tree residue.
+            inventory = contaminant_inventory(unpacked)
+            report["contaminants"] = inventory
             report["post_hoc_cleaned_payload_copy_diagnostic"] = cleaned_payload_copy_diagnostic(
-                unpacked, runs, seal
+                unpacked, runs, seal, inventory=inventory
             )
         if ok and not args.hashes_only:
             try:
