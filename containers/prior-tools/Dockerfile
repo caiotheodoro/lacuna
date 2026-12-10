@@ -15,20 +15,17 @@ ENV DEBIAN_FRONTEND=noninteractive \
     HOME=/tmp
 
 # Ubuntu noble GSL is pinned to immutable exact deb URLs and SHA-256 digests
-# at the frozen Ubuntu snapshot. The pinned base supplies curl/coreutils; their
-# versions are captured for provenance. Hash, download, install or version
+# at the frozen Ubuntu snapshot. The pinned base supplies coreutils but no curl
+# executable; R's libcurl capability is the pinned download mechanism and its
+# evidence is captured for provenance. Hash, download, install or version
 # failure stops the build before measurement rather than floating.
 RUN set -eux; \
     install -d -m 0755 /opt/prior-tools /tmp/gsl-debs; \
     /usr/bin/sha256sum --version | sed -n '1p' > /opt/prior-tools/sha256sum-version.txt; \
-    curl --version | sed -n '1p' > /opt/prior-tools/curl-version.txt; \
+    Rscript -e 'if (!isTRUE(capabilities("libcurl"))) stop("R libcurl capability is required"); cat(R.version.string, "\n", sep = ""); cat("capabilities(libcurl)=TRUE\n")' \
+      > /opt/prior-tools/r-download-evidence.txt; \
     cd /tmp/gsl-debs; \
-    curl --fail --silent --show-error --location --proto '=https' --output libgslcblas0_2.7.1+dfsg-6ubuntu2_amd64.deb \
-      https://snapshot.ubuntu.com/ubuntu/20261023T000000Z/pool/universe/g/gsl/libgslcblas0_2.7.1+dfsg-6ubuntu2_amd64.deb; \
-    curl --fail --silent --show-error --location --proto '=https' --output libgsl27_2.7.1+dfsg-6ubuntu2_amd64.deb \
-      https://snapshot.ubuntu.com/ubuntu/20261023T000000Z/pool/universe/g/gsl/libgsl27_2.7.1+dfsg-6ubuntu2_amd64.deb; \
-    curl --fail --silent --show-error --location --proto '=https' --output libgsl-dev_2.7.1+dfsg-6ubuntu2_amd64.deb \
-      https://snapshot.ubuntu.com/ubuntu/20261023T000000Z/pool/universe/g/gsl/libgsl-dev_2.7.1+dfsg-6ubuntu2_amd64.deb; \
+    Rscript -e 'get <- function(url, dest) { status <- utils::download.file(url, dest, mode = "wb", quiet = TRUE, method = "libcurl"); if (!identical(as.integer(status), 0L)) stop("pinned Ubuntu deb download failed") }; get("https://snapshot.ubuntu.com/ubuntu/20261023T000000Z/pool/universe/g/gsl/libgslcblas0_2.7.1+dfsg-6ubuntu2_amd64.deb", "libgslcblas0_2.7.1+dfsg-6ubuntu2_amd64.deb"); get("https://snapshot.ubuntu.com/ubuntu/20261023T000000Z/pool/universe/g/gsl/libgsl27_2.7.1+dfsg-6ubuntu2_amd64.deb", "libgsl27_2.7.1+dfsg-6ubuntu2_amd64.deb"); get("https://snapshot.ubuntu.com/ubuntu/20261023T000000Z/pool/universe/g/gsl/libgsl-dev_2.7.1+dfsg-6ubuntu2_amd64.deb", "libgsl-dev_2.7.1+dfsg-6ubuntu2_amd64.deb")'; \
     printf '%s  %s\n' \
       '34ba0c31dd59224734a8cfba704ac381a11bcdb2ba91ff09888e8eda173617d4' 'libgslcblas0_2.7.1+dfsg-6ubuntu2_amd64.deb' \
       'a633774cf0eb1e5cd9fa7671da18ce503ef4d31585d52e27c56de7effcdb321e' 'libgsl27_2.7.1+dfsg-6ubuntu2_amd64.deb' \
@@ -215,7 +212,7 @@ package_lock <- list(
   ),
   system_tool_versions = list(
     sha256sum = readLines("/opt/prior-tools/sha256sum-version.txt", n = 1L, warn = FALSE),
-    curl = readLines("/opt/prior-tools/curl-version.txt", n = 1L, warn = FALSE)
+    r_download = paste(readLines("/opt/prior-tools/r-download-evidence.txt", warn = FALSE), collapse = " | ")
   ),
   r_packages = stats::setNames(lapply(seq_len(nrow(lock)), function(i) {
     list(

@@ -3,8 +3,8 @@
 # descriptive comparison. This program intentionally has no network client,
 # repository mount, score input, target column, or repeated-attempt control flow.
 
-EXPECTED_INPUT_SHA256 <- "8b1f083ef0cc29e0518361d43380980b5e58348f75a624320cfcc30f20d7c096"
-EXPECTED_INPUT_BYTES <- 20727L
+EXPECTED_INPUT_SHA256 <- "d492061c0cb1c83092317713fc847cf2e632a65d124d170ed09914b33ba8ce79"
+EXPECTED_INPUT_BYTES <- 20901L
 EXPECTED_INPUT_ROWS <- 480L
 EXPECTED_HEADER <- "study,run,table_index,c0,c1,c2,c3,c4,c5,c6,c7"
 MODEL_LABELS <- c("[1,2,3]", "[12,3]", "[13,2]", "[23,1]", "[12,13]", "[12,23]", "[13,23]", "[12,13,23]")

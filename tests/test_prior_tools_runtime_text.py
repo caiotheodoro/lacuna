@@ -16,8 +16,8 @@ PROTOCOL = ROOT / "docs" / "PRIOR-TOOLS-RUN.md"
 
 def test_implementation_file_hashes_match_the_protocol_byte_pins():
     expected = {
-        DOCKERFILE: "ffa4fddf3aa624d4d4b1c4e94c15403362b568076c6a2606cf8a652673e011c0",
-        RUNNER: "9e2914371e8a234b136baf24a84ea5bf2ee376859565f1a725719131b332c7ed",
+        DOCKERFILE: "606811a5db3a0529b135e66f7be39a94147104d694fd8eae06f5304044901655",
+        RUNNER: "4806b0220dd11a288b03e2fcd5cbc166154ea0956c3c7f0bc2b25eb19c91cba0",
     }
     protocol = PROTOCOL.read_text()
     for path, digest in expected.items():
@@ -89,11 +89,11 @@ def test_dockerfile_pins_base_snapshot_indexes_packages_and_gsl():
 def test_runner_freezes_input_controls_and_contains_no_network_or_join_surface():
     text = RUNNER.read_text()
     expected_input = (
-        'EXPECTED_INPUT_SHA256 <- "8b1f083ef0cc29e0518361d43380980b5e58348f75a624320cfcc30f'
-        '20d7c096"'
+        'EXPECTED_INPUT_SHA256 <- "d492061c0cb1c83092317713fc847cf2e632a65d124d170ed09914b'
+        '33ba8ce79"'
     )
     assert expected_input in text
-    assert "EXPECTED_INPUT_BYTES <- 20727L" in text
+    assert "EXPECTED_INPUT_BYTES <- 20901L" in text
     assert "EXPECTED_INPUT_ROWS <- 480L" in text
     assert 'EXPECTED_HEADER <- "study,run,table_index,c0,c1,c2,c3,c4,c5,c6,c7"' in text
     assert "input_sha256 <- sha256_bytes(input_raw)" in text

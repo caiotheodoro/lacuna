@@ -211,8 +211,10 @@ def test_a_home_path_is_a_finding_except_the_known_count_in_the_sealed_file():
     assert hygiene.HOME_PATHS_KNOWN
     for sealed, known in hygiene.HOME_PATHS_KNOWN.items():
         # Sealed or hash-proved evidence bytes that cannot be edited (D163 for the
-        # external package); the allowance is an exact count per file, never a pattern.
-        assert sealed.startswith("artifacts/")
+        # external package), or the D165 decision-log entry whose exact frozen host
+        # command necessarily quotes the shared-VM measurement paths; the allowance
+        # is an exact count per file, never a pattern.
+        assert sealed.startswith("artifacts/") or sealed == "docs/DECISIONS.md"
         assert hygiene.key_findings(f"{path}\n" * known, sealed) == []
         assert hygiene.key_findings(f"{path}\n" * (known + 1), sealed)
         assert hygiene.key_findings("", sealed), "a stale allowance is a finding too"

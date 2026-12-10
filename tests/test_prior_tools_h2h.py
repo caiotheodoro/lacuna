@@ -29,6 +29,16 @@ def test_the_tables_are_the_committed_ones():
     assert counts == {"study5": 277, "study6s": 149, "study7s": 54}
 
 
+def test_table_index_is_the_pooled_physical_sequence_required_by_the_runner():
+    rows = h2h.extract_committed_tables()
+    assert [row["table_index"] for row in rows] == list(range(480))
+    assert [(row["study"], row["table_index"]) for row in rows if row["run"].endswith("-000")] == [
+        ("study5", 0),
+        ("study6s", 277),
+        ("study7s", 426),
+    ]
+
+
 def test_ll_sa_hom_rows_are_copied_not_recomputed():
     rows = h2h.extract_committed_tables()
     study6 = json.loads((ROOT / "artifacts" / "study6s" / "records.json").read_text())
@@ -125,6 +135,13 @@ def test_write_estimation_input_refuses_conflicts_and_unwritable_targets(tmp_pat
     assert proc.returncode == 1
     assert "cannot write truth-limited estimation input" in proc.stderr
     assert existing.read_bytes() == b"already here"
+
+
+def test_estimation_input_writer_rejects_nonphysical_table_index_sequence():
+    rows = h2h.extract_committed_tables()
+    bad = [rows[0], dict(rows[1], table_index=0)]
+    with pytest.raises(ValueError, match="physical zero-based row sequence"):
+        h2h.estimation_input_csv(bad)
 
 
 def test_estimation_input_rejects_fields_requiring_csv_quoting():
@@ -296,8 +313,8 @@ def test_every_tool_row_names_its_version_and_arguments_in_manifest():
 def test_estimation_input_digest_is_frozen_preparation_provenance():
     rows = h2h.extract_committed_tables()
     assert h2h.estimation_input_metadata(rows) == {
-        "sha256": "8b1f083ef0cc29e0518361d43380980b5e58348f75a624320cfcc30f20d7c096",
-        "bytes": 20727,
+        "sha256": "d492061c0cb1c83092317713fc847cf2e632a65d124d170ed09914b33ba8ce79",
+        "bytes": 20901,
         "rows": 480,
     }
 
