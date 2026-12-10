@@ -2,7 +2,7 @@
  "note": "Post hoc (D252): not registered, no criterion, no verdict depends on it. One run of D234's whole check (`make two-list-profile-peak-audit-check`, as the script it calls) as one command in one process, and what it left: the rebuilt records' hashes, and D233's figures held to the D183 it rebuilt. Written by an AI assistant; the owner has not read it. No record, script or page it is about is edited. Nothing is adopted.",
  "tolerance": 2e-06,
  "run": {
-  "commit": "1c9c8dc960b1a2b9d630ddc527aa67a6cc0f53b6",
+  "commit": "e475acfd1348a7fdf6fae5ca5f0630f41596e699",
   "tree_was_clean_at_the_start": true,
   "make_target": "two-list-profile-peak-audit-check",
   "command": "PYTHONPATH=src python scripts/two_list_profile_peak_audit.py --check --scratch DIR, with OMP_NUM_THREADS, OPENBLAS_NUM_THREADS and MKL_NUM_THREADS at 1",
@@ -11,15 +11,15 @@
   "exit_status": 0,
   "last_line": "two-list profile peak audit: the artifact and the page are what the script gives",
   "passed": true,
-  "started_utc": "2026-12-03T17:20:37Z",
-  "ended_utc": "2026-12-03T18:13:34Z",
-  "output_sha256": "59c4c4decf744307724166c3579196ae6de83612531ef280d257c61669f9e1ec",
-  "error_output_sha256": "929056a0dc8d527609cd966f2d812282779d91bed4b9ba45e2a6bcdc46b99bae",
+  "started_utc": "2026-12-10T08:44:16Z",
+  "ended_utc": "2026-12-10T09:16:39Z",
+  "output_sha256": "452d77e06ca8872dc44ae7175f8e1a8b9501f5e5ddfd43f363242efd8713f0c6",
+  "error_output_sha256": "360fba9524f6aa3132541a697ec40f2c42605f040c71064ca31e965655d0f079",
   "processor": {
-   "user_seconds": 1930.03,
-   "system_seconds": 385.2,
-   "share_of_one_processor": "72%",
-   "largest_resident_set_kb": 1787820,
+   "user_seconds": 1690.78,
+   "system_seconds": 228.84,
+   "share_of_one_processor": "98%",
+   "largest_resident_set_kb": 1797564,
    "exit_status_time_saw": 0
   },
   "lines_of_progress": 197,
@@ -37,13 +37,13 @@
  },
  "pinned": {
   "MEASUREMENT_CARD.json": "ec5d6037ea5d88ae21a9e0dda50397bcdd1590af8eb3e52e2a16b3ab6153fe78",
-  "artifacts/robustness/two-list-alt-dependence.json": "8bac25b4880ecdf818f9fc21248c7b307f82f7954292ba56c52f56da1df13518",
-  "artifacts/robustness/two-list-alt-intervals.json": "56a73811fd33a189063e99c8181fbe9585170b6ec9df3f5894320fe2d9854fca",
-  "artifacts/robustness/two-list-blocks-mnar.json": "dc7908e8f101f33f34a43708b3a1243b40f4291198cd19e2bf72805fb6256bd5",
-  "artifacts/robustness/two-list-dependence.json": "868fbe5643a33723c8ab6d3b4023a33ac5c050e47cf17b118de4482e8fcd136d",
-  "artifacts/robustness/two-list-exact-coverage.json": "dffc109c42a1480d643cf213f9b632bceed8aa6bf8f7dc9081476e6596207360",
-  "artifacts/robustness/two-list-exact-peak-audit.json": "d6ca3ef2e59fb548be9184e9f65c3f8f0918f065a2c8907a37e99832160c8bb6",
-  "artifacts/robustness/two-list-profile-peak-audit.json": "cd9d97a3798b56f9ad0fee08d0a64d57904f072ab6bcc24702959fe2ddb68b5c",
+  "artifacts/robustness/two-list-alt-dependence.json": "c8ec9a123ae36aaeac318505ab7f591ede95c51ce9bf91b8b441f34905d1dc78",
+  "artifacts/robustness/two-list-alt-intervals.json": "a66709e63c7473f4db568b8e11ff905d70b8aa5c008e795996462bf499e484b6",
+  "artifacts/robustness/two-list-blocks-mnar.json": "e5dda8b97434cbb3814f579d40a23cdd5cfb93e3a8e8305d83ed875a55cc09e4",
+  "artifacts/robustness/two-list-dependence.json": "7f8ee6aa1011c404f33dc680f90faf6732697c61c1f2b1bd6e53a72c343efb2c",
+  "artifacts/robustness/two-list-exact-coverage.json": "a0a0b2b67735ae8b6c27a167bf6f3f151cbf829748d2a575b2311b2650a6cd7f",
+  "artifacts/robustness/two-list-exact-peak-audit.json": "8e51fd139c928fccde60d714a9702514f94b85a810d50fcb0b957f44d4a82c16",
+  "artifacts/robustness/two-list-profile-peak-audit.json": "e606c083aaeed11d63e6a677313a6367abe4fe0e71ea50593321502da92ab7cd",
   "docs/TWO-LIST-PROFILE-PEAK-AUDIT.md": "5501c4e2103312978cba2b0f24ddade79b86abb45e5da23c0a05ff8c278db92c",
   "scripts/two_list_alt_dependence.py": "8536e09f655b0b4cf29bcb20990aaf6bd56933cb10c2c00107894d625ddab009",
   "scripts/two_list_alt_intervals.py": "702a580ccd8eb3311bdca3598505f81ffa6cb3cf4b26581d96cef1809aa5b6f8",
@@ -53,12 +53,12 @@
   "scripts/two_list_exact_surface.py": "253c8a22fbba90a61bc656451b961342935abb96230d941e4683b2083bdee153",
   "scripts/two_list_profile_peak_audit.py": "a9bc0cf999522026ee81868876f4eaec48653533303140a9df000c94ce7164fd",
   "src/lacuna/estimators/bounds.py": "38aaa36c0c0e72adcd446984599e8bd4bd9649a67b7392b61314f94a854057d2",
-  "src/lacuna/estimators/loglinear.py": "c6087f530ba36f26b736d844085657ae32b22fd0e1452ed1cf827d8f5955cc29",
+  "src/lacuna/estimators/loglinear.py": "a475ad044cac216ae7c2184554547b9a5b36b886ccf7e802406d1769c808f3aa",
   "src/lacuna/estimators/sa_hom.py": "4937f562ef62dad421b00a2b46e6931faf6ce511682e95bfb9d40f30b82b37d2"
  },
  "rebuilt": {
   "D183": {
-   "sha256": "2e412c85b07da47843e7e4aa8370fd5c577402dd829b266b4ba8dbab7c3fb32e",
+   "sha256": "27c60cd9591f041e1ac767ae09610e76f38380db51b007fcd19ac9d0baa15a56",
    "bytes": 217209,
    "compared_again_it_gives_the_audits_block": true,
    "leaves_that_are_not_the_files": 137,
@@ -66,7 +66,7 @@
    "given_back_by_the_file_and_the_leaves": true
   },
   "D193": {
-   "sha256": "f445a68ba12c526ab73e998cae5ce35d5e11e1533f1502c8859a76011b590710",
+   "sha256": "73fb0d259ec25ebcb554812ff7a6a5fc4719a17114a3c630ab5b6b557a1ba628",
    "bytes": 60402,
    "compared_again_it_gives_the_audits_block": true,
    "leaves_that_are_not_the_files": 34,
@@ -74,7 +74,7 @@
    "given_back_by_the_file_and_the_leaves": true
   },
   "D208": {
-   "sha256": "f821ffb07fc2cd7401d7b8b86735785505c2d2aa269573b151ceb43374f3a6e7",
+   "sha256": "62bb13f54fd98a07467db845c3d841d1f1c8cfb49af1b9b03ed36411b62e9387",
    "bytes": 230309,
    "compared_again_it_gives_the_audits_block": true,
    "leaves_that_are_not_the_files": 48,
@@ -82,7 +82,7 @@
    "given_back_by_the_file_and_the_leaves": true
   },
   "D210": {
-   "sha256": "dc7908e8f101f33f34a43708b3a1243b40f4291198cd19e2bf72805fb6256bd5",
+   "sha256": "e5dda8b97434cbb3814f579d40a23cdd5cfb93e3a8e8305d83ed875a55cc09e4",
    "bytes": 134221,
    "compared_again_it_gives_the_audits_block": true,
    "leaves_that_are_not_the_files": 0,
@@ -90,7 +90,7 @@
    "given_back_by_the_file_and_the_leaves": true
   },
   "D222": {
-   "sha256": "eba89f07fe691d5b4223b369d92f63658bce374db3c9d56230ecdaf5d3cb8686",
+   "sha256": "8f4001fad5eff65ed29a260cb9e5c2714f375efc4984ca9f47c3e1c433910bff",
    "bytes": 199170,
    "compared_again_it_gives_the_audits_block": true,
    "leaves_that_are_not_the_files": 64,
@@ -374,8 +374,11 @@
   "file": "tests/fixtures/repro/two_list_profile_peak_d233_vs_rebuilt_d183.json",
   "why_it_was_not_recorded": "D247",
   "its_rebuilt_d183_sha256": "2e412c85b07da47843e7e4aa8370fd5c577402dd829b266b4ba8dbab7c3fb32e",
-  "the_same_bytes_as_this_runs": true,
-  "files_it_pinned_that_are_not_this_trees": [],
+  "the_same_bytes_as_this_runs": false,
+  "files_it_pinned_that_are_not_this_trees": [
+   "artifacts/robustness/two-list-exact-coverage.json",
+   "artifacts/robustness/two-list-exact-peak-audit.json"
+  ],
   "its_figures_are_this_runs": true
  }
 }
