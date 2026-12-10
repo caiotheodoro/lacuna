@@ -25,3 +25,9 @@ Blocked before the real entry:
 - `enforce: true` and the owner branch-protection setting.
 
 No hosted evidence exists in this branch.
+
+## Informational replay-projection harness
+
+`scripts/repro_gate.py` reads an already written `repro-report.json` and emits a machine-readable regression projection. It does not rerun the replay, write a container reference, change the workflow, or make any leg a gate; counted failures are limited to the registered non-sensitive thinning cells and the H1/H2/H4 passed/detail surfaces.
+
+Coupled-configuration sensitive-estimator mismatches, H3 dependence mismatches, aggregate `all_passed`, and sensitive-estimator nonconvergence stay in the informational inventory with explicit reasons. The harness is pre-owner-decision scaffolding only; it creates no hosted rows, efficacy evidence, numerical-independence evidence, or owner approval.
