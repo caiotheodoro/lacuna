@@ -116,7 +116,7 @@ def test_runner_freezes_input_controls_and_contains_no_network_or_join_surface()
         "httr::",
         "curl::",
         "RCurl::",
-        "/" "home/ubuntu/repos",
+        "/" + "home/ubuntu/repos",
         "ll_sa_hom",
         "union_count",
         "interval_score",
@@ -284,8 +284,8 @@ def test_protocol_measurement_command_matches_the_harness_manifest_token_sequenc
     image_id = "sha256:" + "7" * 64
     argv = h2h.command_manifest(image_id, 86400)["measurement"]["argv"]
     protocol = PROTOCOL.read_text()
-    assert ("/" "home/") not in protocol
-    assert ("/" "Users/") not in protocol
+    assert ("/" + "home/") not in protocol
+    assert ("/" + "Users/") not in protocol
     section = protocol.split("### Exactly one measurement invocation", 1)[1]
     section = section.split("The 86,400-second", 1)[0]
     position = -1
