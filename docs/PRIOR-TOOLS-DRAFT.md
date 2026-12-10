@@ -48,6 +48,20 @@ and negative infinite differences is likewise undefined, and any undefined
 bootstrap draw closes that interval instead of being dropped or ordering the
 infinities by implementation accident.
 
+The only runner input fixed here is `--write-estimation-input`: a deterministic
+LF-terminated ASCII CSV with header
+`study,run,table_index,c0,c1,c2,c3,c4,c5,c6,c7`, one row per committed analysed
+table in extraction order, exact integer count formatting, and cell zero copied
+in its structurally zero form. The file is **truth-limited, not cryptographically
+blind**: it omits truth, union counts, estimator rows, intervals, scores,
+coverage, seeds, targets and `ll_sa_hom`, but the public artifacts contain the
+source rows. The future runner must therefore receive only this CSV in an
+isolated environment and must not have repository access during estimation.
+The writer refuses to overwrite an existing output path and reports the exact
+bytes' SHA-256 with the row count; assembler, output schema, provenance ancestry
+and R invocation semantics remain unfixed until the authorized pre-outcome
+entry.
+
 The future artifact's per-table rows carry the committed input fields plus
 `tools.{mse,lcmcr,rcapture,dga}` interval rows and
 `existence.mse[model]` raw `check_extended_MLE` status integers. In that R

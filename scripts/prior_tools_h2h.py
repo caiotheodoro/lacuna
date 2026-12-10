@@ -159,6 +159,46 @@ def input_hashes(root: Path = ROOT) -> dict[str, str]:
     }
 
 
+ESTIMATION_INPUT_HEADER = "study,run,table_index,c0,c1,c2,c3,c4,c5,c6,c7"
+
+
+def estimation_input_csv(rows: Sequence[Mapping[str, Any]]) -> bytes:
+    """Truth-limited estimation input as deterministic LF-terminated ASCII bytes.
+
+    The future runner receives this CSV without the repository, so omitting
+    truth/scoring columns is a process control rather than cryptographic
+    blinding. The first table cell is copied exactly in its structurally-zero
+    form; runner-side transformations are outside this handoff.
+    """
+    lines = [ESTIMATION_INPUT_HEADER]
+    for row in rows:
+        study = str(row["study"])
+        run = str(row["run"])
+        table_index = int(row["table_index"])
+        table = [int(v) for v in row["table"]]
+        if len(table) != 8:
+            raise ValueError("estimation input requires exactly eight table cells")
+        fields = [study, run, str(table_index), *(str(v) for v in table)]
+        if any(any(c in field for c in ',\r\n"') for field in fields):
+            raise ValueError("estimation input fields must be plain comma-free ASCII values")
+        line = ",".join(fields)
+        if not line.isascii():
+            raise ValueError("estimation input fields must be ASCII")
+        lines.append(line)
+    return ("\n".join(lines) + "\n").encode("ascii")
+
+
+def write_estimation_input(path: Path, rows: Sequence[Mapping[str, Any]]) -> tuple[str, int]:
+    """Write the estimation CSV without overwriting an existing path."""
+    payload = estimation_input_csv(rows)
+    try:
+        with path.open("xb") as handle:
+            handle.write(payload)
+    except OSError:
+        raise
+    return hashlib.sha256(payload).hexdigest(), len(rows)
+
+
 def unbounded_row(n_true: int, error: str) -> dict[str, Any]:
     row = s6.interval_row(math.inf, 0.0, math.inf, n_true)
     row["detail"] = {"tool_error": error}
@@ -988,10 +1028,33 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="print extraction counts without writing anything",
     )
+    parser.add_argument(
+        "--write-estimation-input",
+        type=Path,
+        metavar="PATH",
+        help="write the truth-limited estimation CSV to a new PATH",
+    )
     args = parser.parse_args(argv)
     if args.check:
         return check_artifact()
     rows = extract_committed_tables()
+    if args.write_estimation_input is not None:
+        try:
+            digest, count = write_estimation_input(args.write_estimation_input, rows)
+        except (OSError, ValueError) as exc:
+            print(f"cannot write truth-limited estimation input: {exc}", file=sys.stderr)
+            return 1
+        print(
+            json.dumps(
+                {
+                    "path": str(args.write_estimation_input),
+                    "rows": count,
+                    "sha256": digest,
+                },
+                sort_keys=True,
+            )
+        )
+        return 0
     if args.extract_only:
         counts: dict[str, int] = {}
         for row in rows:
