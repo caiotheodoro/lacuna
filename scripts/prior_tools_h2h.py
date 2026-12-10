@@ -31,8 +31,8 @@ BOOT_SEED = 20261209
 BOOT_DRAWS = 10_000
 # Frozen preparation provenance for the truth-limited CSV. These are not
 # measurement results; the writer recomputes them and tests pin the bytes.
-ESTIMATION_INPUT_SHA256 = "8b1f083ef0cc29e0518361d43380980b5e58348f75a624320cfcc30f20d7c096"
-ESTIMATION_INPUT_BYTES = 20_727
+ESTIMATION_INPUT_SHA256 = "d492061c0cb1c83092317713fc847cf2e632a65d124d170ed09914b33ba8ce79"
+ESTIMATION_INPUT_BYTES = 20_901
 ESTIMATION_INPUT_ROWS = 480
 SOURCE_ARTIFACT_SHA256 = {
     "study5": "5c0b19b85143a4979556d062a8219c903cd248cec2113d4498ef5b7c67a7fdb5",
@@ -325,7 +325,9 @@ def extract_committed_tables(root: Path = ROOT) -> list[dict[str, Any]]:
 
     Study 5's rows are in ``artifacts/study5/confirm.json``; study 6S/7S rows
     are their committed per-run record arrays. Cell zero is set to zero by
-    ``study6s_lib.pooled``, exactly as the registered analyses do.
+    ``study6s_lib.pooled``, exactly as the registered analyses do. ``table_index``
+    is the pooled physical row index in committed-study order, not a per-study
+    restart, because the frozen runner validates the global sequence ``0..479``.
     """
     out: list[dict[str, Any]] = []
     inputs: dict[str, str] = {}
@@ -333,13 +335,14 @@ def extract_committed_tables(root: Path = ROOT) -> list[dict[str, Any]]:
     study5_path = root / "artifacts" / "study5" / "confirm.json"
     study5 = json.loads(study5_path.read_text())
     inputs["study5"] = sha256_file(study5_path)
-    for pos, record in enumerate(r for r in study5["runs"] if r["condition"] == "s1"):
+    for record in (r for r in study5["runs"] if r["condition"] == "s1"):
         table = [int(v) for v in s6.pooled(record)]
         out.append(
             {
                 "study": "study5",
                 "run": record["run"],
-                "table_index": pos,
+                # Pooled physical row index across the committed-study order.
+                "table_index": len(out),
                 "planned": int(study5["planned_by_condition"]["s1"]),
                 "table": table,
                 "truth": int(record["actions"]),
@@ -355,12 +358,13 @@ def extract_committed_tables(root: Path = ROOT) -> list[dict[str, Any]]:
         path = root / relpath
         inputs[study] = sha256_file(path)
         records = json.loads(path.read_text())
-        for pos, record in enumerate(r for r in records if r["condition"] == "s1"):
+        for record in (r for r in records if r["condition"] == "s1"):
             out.append(
                 {
                     "study": study,
                     "run": record["run"],
-                    "table_index": pos,
+                    # Pooled physical row index across the committed-study order.
+                    "table_index": len(out),
                     "planned": planned,
                     "table": [int(v) for v in s6.pooled(record)],
                     "truth": int(record["actions"]),
@@ -393,10 +397,14 @@ def estimation_input_csv(rows: Sequence[Mapping[str, Any]]) -> bytes:
     form; runner-side transformations are outside this handoff.
     """
     lines = [ESTIMATION_INPUT_HEADER]
-    for row in rows:
+    for physical_index, row in enumerate(rows):
         study = str(row["study"])
         run = str(row["run"])
         table_index = int(row["table_index"])
+        if table_index != physical_index:
+            raise ValueError(
+                "estimation input table_index must equal the physical zero-based row sequence"
+            )
         table = [int(v) for v in row["table"]]
         if len(table) != 8:
             raise ValueError("estimation input requires exactly eight table cells")

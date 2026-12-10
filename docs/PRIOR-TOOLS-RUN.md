@@ -12,7 +12,7 @@ The implementation files covered by this protocol are:
 | file | SHA-256 at implementation commit | bytes |
 |---|---:|---:|
 | `containers/prior-tools/Dockerfile` | `606811a5db3a0529b135e66f7be39a94147104d694fd8eae06f5304044901655` | 11,800 |
-| `containers/prior-tools/runner.R` | `9e2914371e8a234b136baf24a84ea5bf2ee376859565f1a725719131b332c7ed` | 24,914 |
+| `containers/prior-tools/runner.R` | `4806b0220dd11a288b03e2fcd5cbc166154ea0956c3c7f0bc2b25eb19c91cba0` | 24,914 |
 
 If either file changes before the asset freeze, these values are stale and the
 governance lane must replace them in the freeze record with the new frozen file
@@ -46,9 +46,9 @@ by a lacuna implementation, and no output may be repaired after inspection.
 The input is the deterministic LF-terminated ASCII CSV written by the already
 committed offline writer:
 
-- SHA-256: `8b1f083ef0cc29e0518361d43380980b5e58348f75a624320cfcc30f20d7c096`
+- SHA-256: `d492061c0cb1c83092317713fc847cf2e632a65d124d170ed09914b33ba8ce79`
 - rows: 480 data rows plus one header line
-- bytes: 20,727
+- bytes: 20,901
 - header: `study,run,table_index,c0,c1,c2,c3,c4,c5,c6,c7`
 
 Source artifact SHA-256 values:
@@ -200,10 +200,42 @@ Docker image is not to be redistributed. Publish the Dockerfile, lock,
 manifests, image digest and JSON evidence. License/notice review would be
 required before any derived-image redistribution.
 
+## 3A. Pre-outcome input-correction surface
+
+Independent pre-outcome verification found that the first written CSV reset
+`table_index` at study boundaries while this protocol and the runner require the
+physical pooled sequence `0..479`. No measurement invocation had happened. The
+voided input was SHA-256
+`8b1f083ef0cc29e0518361d43380980b5e58348f75a624320cfcc30f20d7c096`, 20,727
+bytes and 480 data rows. The corrected input is the SHA-256, byte count and row
+count in section 2. It preserves every `study`, `run` and `c0..c7` source field
+in committed-study order and changes only the pooled physical `table_index`.
+
+Because the runner correctly refuses unknown input bytes, correcting the input
+required a matching runner constant correction. The authorized measurement image
+is not the voided first image. It is the local image/config id
+
+`sha256:eadf81ce3858b80e94d93d615bdd102215cc8ff812fa4ec05fb7f58fe832de16`
+
+whose twelve lower layers are exactly the first image's layers and whose correction
+layer is the offline copy transaction replacing the visible
+`/opt/prior-tools/runner.R` file with the byte-pinned runner above. Docker records
+the parent directory metadata entries `/opt` and `/opt/prior-tools` as changed by
+that copy; the only changed file payload is `runner.R`. The correction was performed offline with no study input mounted
+and without executing `runner.R`; content verification copied files out of a
+never-started container and matched the package lock and runner byte-for-byte.
+This derivation is a pre-outcome input correction, not a measurement and not a
+provenance refresh. Any timeout, nonzero exit, missing or partial output,
+structural-control failure or infrastructure failure after the future invocation
+starts is a failed measurement and is never repaired or retried.
+
 ## 4. Dockerfile semantics
 
-`containers/prior-tools/Dockerfile` is the only build recipe. Its required
-semantics are:
+`containers/prior-tools/Dockerfile` is the only build recipe for the base,
+package and original runner image. The single authorized pre-outcome exception is
+the offline correction derivative in section 3A, whose lower layers are byte-for-byte
+the image produced from this recipe and whose correction layer is the audited
+offline copy transaction described there. The recipe's required semantics are:
 
 1. use the exact linux/amd64 base digest above;
 2. use the exact Ubuntu deb URLs and SHA-256 digests above;
@@ -603,8 +635,8 @@ MultipleSystemsEstimation, LCMCR, Rcapture or dga on those tables has been
 produced or inspected. Under asset-freeze entry DMMM, the measurement image was
 built without the study input. This entry freezes commit <40-hex>, protocol
 <path/hash>, runner <path/hash>, Dockerfile <path/hash>, input CSV SHA-256
-8b1f083ef0cc29e0518361d43380980b5e58348f75a624320cfcc30f20d7c096 (480 rows,
-20,727 bytes), source artifact hashes
+d492061c0cb1c83092317713fc847cf2e632a65d124d170ed09914b33ba8ce79 (480 rows,
+20,901 bytes), source artifact hashes
 5c0b19b85143a4979556d062a8219c903cd248cec2113d4498ef5b7c67a7fdb5,
 1d939f8b1de87edf1d9c3a8ae2d015c446916b738e2dfef3c03f032a0ffbe75b and
 f43f363ec6a26f4f97b6c63e3518080050e629981ae777937e475d0c88db8c66,
