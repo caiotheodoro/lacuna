@@ -12,7 +12,7 @@ The implementation files covered by this protocol are:
 | file | SHA-256 at implementation commit | bytes |
 |---|---:|---:|
 | `containers/prior-tools/Dockerfile` | `ffa4fddf3aa624d4d4b1c4e94c15403362b568076c6a2606cf8a652673e011c0` | 11,541 |
-| `containers/prior-tools/runner.R` | `a75654bc4e6210e6255291724d0d31108d0932e38242b2b4a3822ad94d71870e` | 24,941 |
+| `containers/prior-tools/runner.R` | `9e2914371e8a234b136baf24a84ea5bf2ee376859565f1a725719131b332c7ed` | 24,914 |
 
 If either file changes before the asset freeze, these values are stale and the
 governance lane must replace them in the freeze record with the new frozen file

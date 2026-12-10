@@ -17,7 +17,7 @@ PROTOCOL = ROOT / "docs" / "PRIOR-TOOLS-RUN.md"
 def test_implementation_file_hashes_match_the_protocol_byte_pins():
     expected = {
         DOCKERFILE: "ffa4fddf3aa624d4d4b1c4e94c15403362b568076c6a2606cf8a652673e011c0",
-        RUNNER: "a75654bc4e6210e6255291724d0d31108d0932e38242b2b4a3822ad94d71870e",
+        RUNNER: "9e2914371e8a234b136baf24a84ea5bf2ee376859565f1a725719131b332c7ed",
     }
     protocol = PROTOCOL.read_text()
     for path, digest in expected.items():

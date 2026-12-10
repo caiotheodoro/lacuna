@@ -109,7 +109,7 @@ tool_error <- function(message, warnings = character(0), extra = list()) {
     lo = NA_real_,
     hi = NA_real_,
     detail = c(
-      list(tool_error = message, warnings = as.list(warnings)),
+      list(tool_error = message, warnings = warnings),
       extra
     )
   )
@@ -130,7 +130,7 @@ finalize_tool <- function(captured) {
       list(raw_output_class = paste(class(value), collapse = ","))
     ))
   }
-  detail <- c(list(warnings = as.list(captured$warnings)), value$detail)
+  detail <- c(list(warnings = captured$warnings), value$detail)
   list(status = "ok", point = value$point, lo = value$lo, hi = value$hi, detail = detail)
 }
 
@@ -600,7 +600,7 @@ existence_calls <- function(zdat) {
     } else {
       cap$error
     }
-    detail[[i]] <- list(error = errors, warnings = as.list(cap$warnings))
+    detail[[i]] <- list(error = errors, warnings = cap$warnings)
   }
   list(status = values, detail = detail)
 }

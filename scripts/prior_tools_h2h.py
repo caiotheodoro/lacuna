@@ -159,7 +159,7 @@ TOOL_ARGUMENTS = {
             "zdat": (
                 "four-column positive-frequency capture-history/count matrix in lacuna "
                 "table-index order 1..7: three binary list columns then frequency; bit 0 is "
-                "witness 1; zero-frequency nonzero histories contribute no expanded row and "
+                "witness 1; zero-frequency nonzero histories are omitted and "
                 "are reconstructed as zeros with the 000 history by package ingestion; "
                 "column names are w1, w2, w3, count"
             ),
@@ -804,11 +804,17 @@ def tool_interval_from_raw(raw: Any, truth: int, tool: str | None = None) -> dic
         )
     warnings = _warnings(raw.get("warnings"))
     raw_detail = raw.get("detail")
-    if isinstance(raw_detail, Mapping) and not warnings and "warnings" in raw_detail:
+    if not isinstance(raw_detail, Mapping):
+        return unbounded_row(
+            truth,
+            "tool detail is not an object in the exact runner record shape",
+            "malformed_numeric_output",
+            {"raw_detail_type": type(raw_detail).__name__},
+        )
+    if not warnings and "warnings" in raw_detail:
         warnings = _warnings(raw_detail.get("warnings"))
     detail: dict[str, Any] = {"warnings": warnings} if warnings else {}
-    if isinstance(raw_detail, Mapping):
-        detail["tool_detail"] = _json_safe_detail(raw_detail)
+    detail["tool_detail"] = _json_safe_detail(raw_detail)
     status = raw.get("status")
     if status != "ok":
         error = raw.get("error")
@@ -1847,6 +1853,7 @@ def _validate_command(value: Any, errors: list[str]) -> None:
         "memory",
         "attempts",
         "exit_status",
+        "exit_status_path",
         "stdout_path",
         "stderr_path",
         "image_id",
@@ -1867,7 +1874,7 @@ def _validate_command(value: Any, errors: list[str]) -> None:
         errors.append(f"{path}.argv must be a nonempty list of nonempty strings")
     elif argv[:3] != ["flock", EXECUTION_LOCK_PATH, CONTAINER_ENGINE]:
         errors.append(f"{path}.argv must start with the serialized flock docker invocation")
-    for key in ("input_path", "output_path", "stdout_path", "stderr_path"):
+    for key in ("input_path", "output_path", "stdout_path", "stderr_path", "exit_status_path"):
         if type(value.get(key)) is not str or not value.get(key):
             errors.append(f"{path}.{key} must be a nonempty string")
     run_dir = EXECUTION_OUTPUT_HOST_PATH.rsplit("/", 1)[0]
@@ -1876,6 +1883,7 @@ def _validate_command(value: Any, errors: list[str]) -> None:
         "output_path": "/output",
         "stdout_path": f"{run_dir}/stdout.txt",
         "stderr_path": f"{run_dir}/stderr.txt",
+        "exit_status_path": f"{run_dir}/exit-status.txt",
     }
     for key, wanted in exact_paths.items():
         if type(value.get(key)) is str and value.get(key) != wanted:

@@ -302,6 +302,16 @@ def test_estimation_input_digest_is_frozen_preparation_provenance():
     }
 
 
+def test_runner_package_evidence_distinguishes_upstream_and_runtime_spellings():
+    evidence = h2h.runner_package_evidence()
+    assert len(evidence["upstream_version"]) == 19
+    assert evidence["upstream_version"]["Rcapture"] == "1.4-4"
+    assert evidence["runtime_version"]["Rcapture"] == "1.4.4"
+    assert evidence["upstream_version"]["MCMCpack"] == "1.7-1"
+    assert evidence["runtime_version"]["MCMCpack"] == "1.7.1"
+    assert evidence["runtime_version"]["RcppArmadillo"] == "15.6.2.1"
+
+
 def test_derived_seed_is_exact_deterministic_row_local_material():
     rows = h2h.extract_committed_tables()
     row = rows[0]
@@ -436,6 +446,7 @@ def synthetic_command():
         "exit_status": 0,
         "stdout_path": f"{h2h.MEASUREMENT_RUN_DIR}/stdout.txt",
         "stderr_path": f"{h2h.MEASUREMENT_RUN_DIR}/stderr.txt",
+        "exit_status_path": f"{h2h.MEASUREMENT_RUN_DIR}/exit-status.txt",
         "image_id": "sha256:" + "2" * 64,
         "timeout_seconds": 21600,
         "tmpfs": "/tmp:rw,noexec,nosuid,size=128m",
@@ -726,6 +737,14 @@ def test_assembler_turns_tool_error_and_nonfinite_output_into_unbounded_rows():
     assert rcapture["bounded"] is False
     assert rcapture["detail"]["error_category"] == "malformed_numeric_output"
 
+    malformed_detail = raw_runner_row(committed[0])
+    malformed_detail["tools"]["mse"]["detail"] = "not an object"
+    malformed_tables = h2h.assemble_tables([malformed_detail], committed)
+    malformed_mse = malformed_tables[0]["tools"]["mse"]
+    assert malformed_mse["bounded"] is False
+    assert malformed_mse["detail"]["error_category"] == "malformed_numeric_output"
+    assert malformed_mse["detail"]["raw_detail_type"] == "str"
+
 
 def test_assembler_missing_tool_is_unbounded_but_substitution_or_omission_fails_closed():
     committed = h2h.extract_committed_tables()[:1]
@@ -866,10 +885,14 @@ def test_schema_rejects_inconsistent_command_image_and_evidence_paths(valid_synt
     bad["command"]["image_id"] = "sha256:" + "f" * 64
     bad["stdout"]["path"] = "/wrong/stdout.txt"
     bad["raw_output"]["path"] = "/wrong/raw.json"
+    bad["command"]["stderr_path"] = "/wrong/stderr.txt"
+    bad["command"]["exit_status_path"] = "/wrong/exit-status.txt"
     errors = h2h.validate_artifact_schema(bad)
     assert any("build.image_id must equal artifact.command.image_id" in e for e in errors)
     assert any("stdout.path must equal artifact.command.stdout_path" in e for e in errors)
     assert any("raw_output.path must be inside the frozen output mount" in e for e in errors)
+    assert any("command.stderr_path must be the frozen path" in e for e in errors)
+    assert any("command.exit_status_path must be the frozen path" in e for e in errors)
 
 
 def test_cross_contract_exact_runner_shaped_payload_assembles_without_schema_rejection():
