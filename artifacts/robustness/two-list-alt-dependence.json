@@ -16,7 +16,7 @@
   "artifacts/robustness/two-list-exact-coverage.json": "a0a0b2b67735ae8b6c27a167bf6f3f151cbf829748d2a575b2311b2650a6cd7f",
   "scripts/two_list_alt_intervals.py": "702a580ccd8eb3311bdca3598505f81ffa6cb3cf4b26581d96cef1809aa5b6f8",
   "artifacts/robustness/two-list-dependence.json": "7f8ee6aa1011c404f33dc680f90faf6732697c61c1f2b1bd6e53a72c343efb2c",
-  "artifacts/robustness/two-list-alt-intervals.json": "56a73811fd33a189063e99c8181fbe9585170b6ec9df3f5894320fe2d9854fca"
+  "artifacts/robustness/two-list-alt-intervals.json": "a66709e63c7473f4db568b8e11ff905d70b8aa5c008e795996462bf499e484b6"
  },
  "margins": {
   "p_logs": 0.832,

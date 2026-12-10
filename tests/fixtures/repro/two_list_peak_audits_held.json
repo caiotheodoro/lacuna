@@ -7,7 +7,7 @@
  "pinned": {
   "artifacts/robustness/two-list-exact-coverage.json": "a0a0b2b67735ae8b6c27a167bf6f3f151cbf829748d2a575b2311b2650a6cd7f",
   "artifacts/robustness/two-list-exact-peak-audit.json": "8e51fd139c928fccde60d714a9702514f94b85a810d50fcb0b957f44d4a82c16",
-  "artifacts/robustness/two-list-profile-peak-audit.json": "ba2758404e1413a17e950a304cb8550583f8d2ca837c6fe9adba36e1bb243f44",
+  "artifacts/robustness/two-list-profile-peak-audit.json": "e606c083aaeed11d63e6a677313a6367abe4fe0e71ea50593321502da92ab7cd",
   "src/lacuna/estimators/loglinear.py": "a475ad044cac216ae7c2184554547b9a5b36b886ccf7e802406d1769c808f3aa"
  },
  "cross": {

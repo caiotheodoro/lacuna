@@ -116,7 +116,7 @@ slightly above the library's.
 | D193 | `artifacts/robustness/two-list-dependence.json` | `docs/TWO-LIST-DEPENDENCE.md` | `7f8ee6aa1011c404f33dc680f90faf6732697c61c1f2b1bd6e53a72c343efb2c` |
 | D208 | `artifacts/robustness/two-list-alt-intervals.json` | `docs/TWO-LIST-ALT-INTERVALS.md` | `a66709e63c7473f4db568b8e11ff905d70b8aa5c008e795996462bf499e484b6` |
 | D209 | `artifacts/robustness/two-list-blocks-mnar.json` | `docs/TWO-LIST-BLOCKS-MNAR.md` | `e5dda8b97434cbb3814f579d40a23cdd5cfb93e3a8e8305d83ed875a55cc09e4` |
-| D222 | `artifacts/robustness/two-list-alt-dependence.json` | `docs/TWO-LIST-ALT-DEPENDENCE.md` | `2b78eea706ea64897ad1cfa692da9dd839fdc84590c1c0bb1cff8e3500d8a408` |
+| D222 | `artifacts/robustness/two-list-alt-dependence.json` | `docs/TWO-LIST-ALT-DEPENDENCE.md` | `c8ec9a123ae36aaeac318505ab7f591ede95c51ce9bf91b8b441f34905d1dc78` |
 | D223 | `artifacts/robustness/study5-dispersion-law.json` | `docs/STUDY5-DISPERSION-LAW.md` | `5ef4e02159d7e8687eda8336058a6572e1316b2ca16c2456ddef9e3d27184b5a` |
 
 The audits, which are not in the dataset either:
@@ -124,4 +124,4 @@ The audits, which are not in the dataset either:
 | entry | record (code repository) | its page there | sha256 of the record |
 |---|---|---|---|
 | D233 | `artifacts/robustness/two-list-exact-peak-audit.json` | `docs/TWO-LIST-EXACT-PEAK-AUDIT.md` | `8e51fd139c928fccde60d714a9702514f94b85a810d50fcb0b957f44d4a82c16` |
-| D234 | `artifacts/robustness/two-list-profile-peak-audit.json` | `docs/TWO-LIST-PROFILE-PEAK-AUDIT.md` | `ba2758404e1413a17e950a304cb8550583f8d2ca837c6fe9adba36e1bb243f44` |
+| D234 | `artifacts/robustness/two-list-profile-peak-audit.json` | `docs/TWO-LIST-PROFILE-PEAK-AUDIT.md` | `e606c083aaeed11d63e6a677313a6367abe4fe0e71ea50593321502da92ab7cd` |

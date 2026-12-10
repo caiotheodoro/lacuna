@@ -13,7 +13,7 @@
   "artifacts/robustness/two-list-dependence.json": "7f8ee6aa1011c404f33dc680f90faf6732697c61c1f2b1bd6e53a72c343efb2c",
   "artifacts/robustness/two-list-alt-intervals.json": "a66709e63c7473f4db568b8e11ff905d70b8aa5c008e795996462bf499e484b6",
   "artifacts/robustness/two-list-blocks-mnar.json": "e5dda8b97434cbb3814f579d40a23cdd5cfb93e3a8e8305d83ed875a55cc09e4",
-  "artifacts/robustness/two-list-alt-dependence.json": "2b78eea706ea64897ad1cfa692da9dd839fdc84590c1c0bb1cff8e3500d8a408",
+  "artifacts/robustness/two-list-alt-dependence.json": "c8ec9a123ae36aaeac318505ab7f591ede95c51ce9bf91b8b441f34905d1dc78",
   "scripts/two_list_exact_surface.py": "253c8a22fbba90a61bc656451b961342935abb96230d941e4683b2083bdee153",
   "src/lacuna/estimators/sa_hom.py": "4937f562ef62dad421b00a2b46e6931faf6ce511682e95bfb9d40f30b82b37d2",
   "src/lacuna/estimators/bounds.py": "38aaa36c0c0e72adcd446984599e8bd4bd9649a67b7392b61314f94a854057d2",
