@@ -1,7 +1,7 @@
 {
  "note": "Post hoc (docs/DECISIONS.md D153): made after the verdicts of study 5 were read, with no registered criterion. No verdict depends on it and no sealed file was written. The tables, the dispersion and the true counts are the sealed record's and are not checked here; what is checked is that the sealed interval of the registered estimator is the interval its model has on that table, computed with no iteration. It says nothing of the estimators that choose a model, of ll_sa_hom_sig, or of another rig.",
  "made_at": {
-  "commit": "c60db37ed0fe2dee2d4dd652abc83a585f972045",
+  "commit": "938fa778e5923cbed74796577568096e4f9dc1ce",
   "dirty": false
  },
  "machine": {
@@ -19,7 +19,7 @@
  },
  "library_sources": {
   "src/lacuna/estimators/sa_hom.py": "4937f562ef62dad421b00a2b46e6931faf6ce511682e95bfb9d40f30b82b37d2",
-  "src/lacuna/estimators/loglinear.py": "c6087f530ba36f26b736d844085657ae32b22fd0e1452ed1cf827d8f5955cc29"
+  "src/lacuna/estimators/loglinear.py": "a475ad044cac216ae7c2184554547b9a5b36b886ccf7e802406d1769c808f3aa"
  },
  "method": {
   "likelihood": "l(N) = log N! - log (N-n)! + sum_j L_j log L_j + sum_k E_k log E_k - 2 N log N, the registered model's profile with the fit in closed form",
@@ -145,7 +145,7 @@
  ],
  "against_the_second_machine": {
   "path": "artifacts/robustness/study5-recompute.json",
-  "sha256": "b2d4777d9e93e5577f86a7d7f072f4ad2fcb0e89d2bdd2f619c2367474c1aa86",
+  "sha256": "3600060cc37901db1938d966bd9e232c6e758275147b6b5ac16e303ed3c7bf02",
   "runs_it_found_differing": [
    "s5-s0-021"
   ],
