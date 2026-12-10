@@ -5,7 +5,7 @@ This is a reading list only. It is not written in the owner's voice and
 records no acceptance, rejection or amendment. The owner's own dated
 decision entry remains a human action and is pending.
 
-Entries whose text says the owner has not read relevant material: **35**.
+Entries whose text says the owner has not read relevant material: **36**.
 
 | Decision | Date | Line | Heading | Artifacts named |
 |---:|---|---:|---|---|
@@ -44,6 +44,7 @@ Entries whose text says the owner has not read relevant material: **35**.
 | D162 | 2026-12-09 | 3038 | The availability lookup is refreshed, and the public surfaces correct D161's false Zenodo statement: paper-v2.2 is deposited as 10.5281/zenodo.24693360 (2026-12-09 UTC). | `artifacts/availability.json`<br>`artifacts/release/pypi-diff.json` |
 | D163 | 2026-12-09 | 3048 | An independently audited external fixed-frame controlled-loss measurement of pinned `ll_sa_hom` on SWE-Hero/OpenHands trajectories is integrated as bounded negative/inconclusive evidence; it is post hoc to every registration and changes no registered verdict (2026-12-09 UTC). | `artifacts/external/swehero-r78/`<br>`artifacts/external/swehero-r78/SUMMARY.json`<br>`artifacts/external/swehero-r78/VALIDATION.json` |
 | D164 | 2026-12-10 | 3058 | τ²-bench retail is vendored and ported as a lacuna environment; exact end-state equivalence is measured on every task, while its scripted smoke also exposes the end-state witness's union inflation before study 8 is frozen (2026-12-10 UTC). | `artifacts/release/pypi-diff.json`<br>`artifacts/tau2/`<br>`artifacts/tau2/design.json` |
+| D165 | 2026-12-10 | 3071 | The post hoc truth-limited prior-tools head-to-head assets, image and exact single measurement invocation are frozen before outcome (2026-12-10 UTC). | `artifacts/robustness/prior-tools-h2h.json`<br>`artifacts/study5/confirm.json`<br>`artifacts/study6s/records.json`<br>`artifacts/study7s/records.json` |
 
 ## Status
 
