@@ -1,7 +1,7 @@
 {
  "note": "Post hoc (docs/DECISIONS.md D140): made after the verdicts of study 5 were read, with no registered criterion. No verdict depends on it and no sealed file was written. It is a recomputation of the sealed analysis from the deposited runs on one other machine, and of nothing else: the runs were not made again, and agreement here says nothing about another rig, another interpreter or another numpy than the ones named.",
  "made_at": {
-  "commit": "2ae62b0f1c323f583ded38243f7ecf9d790a97c9",
+  "commit": "0e9cad9387e40551e74933dd50972eb3930c994d",
   "dirty": false
  },
  "machine": {
@@ -23,7 +23,7 @@
   ],
   "blas_kernel": "Haswell",
   "openblas_coretype_requested": null,
-  "openblas_num_threads": "1"
+  "openblas_num_threads": null
  },
  "sealed": {
   "analysis": {
@@ -107,7 +107,7 @@
  },
  "analysis_again": {
   "how": "study5_analysis.collect and by_condition, in process",
-  "jobs": 10,
+  "jobs": 4,
   "in_process_same_as_the_scripts_file": null,
   "identical_but_for": [
    "summarised_at",
@@ -1710,7 +1710,7 @@
   "module": "lacuna.estimators.sa_hom",
   "sources": {
    "src/lacuna/estimators/sa_hom.py": "4937f562ef62dad421b00a2b46e6931faf6ce511682e95bfb9d40f30b82b37d2",
-   "src/lacuna/estimators/loglinear.py": "c6087f530ba36f26b736d844085657ae32b22fd0e1452ed1cf827d8f5955cc29"
+   "src/lacuna/estimators/loglinear.py": "a475ad044cac216ae7c2184554547b9a5b36b886ccf7e802406d1769c808f3aa"
   },
   "against": "the sealed ll_sa_hom",
   "runs": 386,
