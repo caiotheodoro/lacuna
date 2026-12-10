@@ -43,6 +43,8 @@ Passed and skipped are raw environment-dependent counts, never compared bare. `t
 | 48294450403 | `b7a55d5` | `hillclimb/w29/lacuna-byteheadroom-295kb-governance` | 2026-12-09T11:44:30Z | failure | 569, 309, 651, 594 | 554.18, 292.91, 637.06, 580.72 | 2016.8 | 772 | 3759 | 20 | 1 | 3780 |
 | 48294686896 | `2c66b28` | `hillclimb/w29/lacuna-quiet-secondenv-evidence-preconditions` | 2026-12-09T11:45:52Z | failure | 274, 730, 290, 600 | 260.94, 715.8, 278.46, 578.36 | 1792.7 | 870 | 3749 | 20 | 1 | 3770 |
 | 48507210805 | `e475acf` | `hillclimb/w29-integrated-lacuna` | 2026-12-10T08:42:46Z | failure | 733, 359, 518, 476 | 720.64, 341.59, 502.16, 460.6 | 1976.2 | 785 | 3771 | 23 | 1 | 3795 |
+| 48513180275 | `4613593` | `hillclimb/w29-integrated-lacuna` | 2026-12-10T09:18:28Z | failure | 951, 447, 438, 481 | 926.28, 428.88, 424.0, 465.18 | 2187.5 | 980 | 3771 | 23 | 1 | 3795 |
+| 48517385057 | `5394e25` | `hillclimb/w29-integrated-lacuna` | 2026-12-10T09:42:51Z | success | 727, 480, 682, 432 | 714.53, 462.98, 665.27, 411.93 | 2210.4 | 774 | 3775 | 20 | 0 | 3795 |
 
 ## Run 46630516146
 
@@ -663,3 +665,31 @@ Commit `e475acfd1348a7fdf6fae5ca5f0630f41596e699`, `push` to `hillclimb/w29-inte
 Failed:
 
 - `tests/test_two_list_profile_peak_full_check.py::test_a_moved_file_is_named_and_fails_only_when_asked`
+
+## Run 48513180275
+
+Commit `4613593326290dedf7f0b7efa810d3f4a3f882c2`, `push` to `hillclimb/w29-integrated-lacuna`, attempt 1, conclusion failure; read 2026-12-10T10:00:39Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | failure | 951 | ubuntu-26.04 20261207.23.1 | 3.11.18 | `1 failed, 960 passed, 3 skipped, 2831 deselected in 926.28s (0:15:26)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 313 s` |
+| tests (share 1) | success | 447 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `854 passed, 12 skipped, 2929 deselected in 428.88s (0:07:08)` |
+| tests (share 2) | success | 438 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `985 passed, 6 skipped, 2804 deselected in 424.00s (0:07:03)` |
+| tests (share 3) | success | 481 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `972 passed, 2 skipped, 2821 deselected in 465.18s (0:07:45)` |
+| validate | failure | 26 | ubuntu-26.04 20261207.23.1 | 3.11.18 | `TEST SHARES: FAIL (2 found)` |
+
+Failed:
+
+- `tests/test_two_list_profile_peak_full_check.py::test_a_moved_file_is_named_and_fails_only_when_asked`
+
+## Run 48517385057
+
+Commit `5394e25320e52bad71e86a9d12e9564c70556340`, `push` to `hillclimb/w29-integrated-lacuna`, attempt 1, conclusion success; read 2026-12-10T10:00:47Z.
+
+| job | conclusion | wall s | image | Python | line of its log |
+|---|---|---|---|---|---|
+| tests (share 0) | success | 727 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `964 passed, 2831 deselected in 714.53s (0:11:54)`<br>`dataset mutation tests, run in shares: 499 passed, 0 skipped, all 499 collected, in 4 shares, 235 s` |
+| tests (share 1) | success | 480 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `854 passed, 12 skipped, 2929 deselected in 462.98s (0:07:42)` |
+| tests (share 2) | success | 682 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `985 passed, 6 skipped, 2804 deselected in 665.27s (0:11:05)` |
+| tests (share 3) | success | 432 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `972 passed, 2 skipped, 2821 deselected in 411.93s (0:06:51)` |
+| validate | success | 43 | ubuntu-26.04 20261129.15.1 | 3.11.18 | `TEST SHARES: PASS (3775 passed, 20 skipped, all 3795 collected, each run once, in 4 shares; commit 5394e25320e5 strict-endpoint-clean; skip causes: package 2, other 18, unknown 0)` |
