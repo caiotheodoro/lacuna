@@ -85,6 +85,10 @@ HOME_PATHS_KNOWN = {
     "artifacts/external/swehero-r78/VALIDATION.json": 2,
     "artifacts/external/swehero-r78/validation-report.md": 2,
     "artifacts/external/swehero-r78/validation-audit.md": 5,
+    # D165's pre-outcome execution freeze must quote the exact serialized host command
+    # and evidence paths, including the measurement root under the shared VM's user
+    # home. The count is exact: one more or fewer path in the decision log is a finding.
+    "docs/DECISIONS.md": 11,
 }
 
 
