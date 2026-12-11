@@ -1,0 +1,24 @@
+{
+  "status": "blank prefreeze template only; no price page read and no budget authorized",
+  "l2a": {
+    "draft_cap_usd": 10.0,
+    "cap_status": "draft only; not registered",
+    "estimated_cost_usd": null,
+    "model": null,
+    "price_page_url": null,
+    "price_page_accessed_utc": null,
+    "paid_budget_authorization": null,
+    "trigger": "freeze, sign, push and deposit prereg-l2, then obtain explicit paid-budget authorization before the first call"
+  },
+  "frontier": {
+    "plan_cap_usd": 100.0,
+    "cap_status": "plan cap; no frontier registration exists",
+    "committed_tokens_source": "artifacts/episodes/confirm/receipt.json",
+    "model": null,
+    "price_page_url": null,
+    "price_page_accessed_utc": null,
+    "estimated_cost_usd": null,
+    "paid_budget_authorization": null,
+    "trigger": "run when a dated provider price-page reading puts the committed confirm tokens under the cap and explicit paid-budget authorization exists"
+  }
+}

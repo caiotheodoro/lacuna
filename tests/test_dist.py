@@ -159,7 +159,9 @@ def test_the_sdist_holds_the_source_and_the_guide_and_no_study(built):
     rest = {n for n in names - top if not n.startswith("src/lacuna/")}
     assert rest == {"docs/GUIDE.md", "docs/EXTENSIONS.md"}, sorted(rest)
     assert top <= names and "src/lacuna/cli.py" in names
-    assert built["sdist"].stat().st_size < 400_000  # no artifacts, no paper, no study fixtures
+    # The τ² retail port deliberately vendors its pinned public data inside
+    # `src/lacuna`; the cap still excludes artifacts, paper sources and study fixtures.
+    assert built["sdist"].stat().st_size < 500_000
 
 
 @building

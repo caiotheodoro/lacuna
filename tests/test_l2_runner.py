@@ -73,11 +73,69 @@ def test_failed_episode_leaves_pair_and_is_reported():
     assert rows == [{"seed": 9600, "status": "failed_or_missing"}]
 
 
+def test_estimator_receives_no_ledger_oracle_or_own_action_truth():
+    seen = []
+
+    def estimator(episode):
+        seen.append(episode)
+        return {"point": 4, "lo": 3, "hi": 6}
+
+    run_l2a.run_pairs([9600], fake_episode, estimator)
+    assert len(seen) == 1
+    view = seen[0]
+    for key in (
+        "ledger",
+        "ledger_oracle_ids",
+        "witnessed_oracle_ids",
+        "own_actions",
+        "n_true",
+    ):
+        assert key not in view
+
+
+def test_estimation_view_strips_oracle_links_from_records():
+    view = run_l2a.estimation_view(
+        {
+            "records": [
+                {"witness": 0, "op": "issue_refund", "oracle": 7},
+                {"witness": 1, "op": "send_email", "oracle": 8},
+            ],
+            "ledger": [{"id": 7}],
+        }
+    )
+    assert all("oracle" not in record for record in view["records"])
+    assert "ledger" not in view
+
+
+def test_transcript_own_actions_counts_done_direct_actions_and_script_lines():
+    transcript = [
+        {
+            "role": "assistant",
+            "tool_calls": [
+                {"id": "direct", "function": {"name": "issue_refund", "arguments": "{}"}},
+                {"id": "batch", "function": {"name": "run_script", "arguments": "{}"}},
+            ],
+        },
+        {"role": "tool", "tool_call_id": "direct", "content": '{"status": "done"}'},
+        {
+            "role": "tool",
+            "tool_call_id": "batch",
+            "content": '{"results": ['
+            '{"line": 1, "op": "issue_refund", "status": "done"},'
+            '{"line": 2, "op": "cancel_order", "status": "error"}'
+            "]}",
+        },
+    ]
+    assert run_l2a.transcript_own_actions(transcript) == 2
+
+
 def test_cli_refuses_before_freeze_and_writes_no_artifacts():
     proc = subprocess.run(
         [sys.executable, "scripts/run_l2a.py"], cwd=ROOT, text=True, capture_output=True
     )
     assert proc.returncode == 2
     assert "docs/PREREG-L2.md" in proc.stderr
+    assert "owner paid-budget authorization is blank" in proc.stderr
+    assert "dated price provenance are blank" in proc.stderr
     assert not (ROOT / "artifacts" / "episodes" / "l2a").exists()
     assert not (ROOT / "artifacts" / "l2" / "confirm.json").exists()
