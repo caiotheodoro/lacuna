@@ -2170,12 +2170,20 @@
       ]
     },
     {
-      "context": "the median was [[22]]; trusting",
+      "context": "the median was [[22]]; the",
       "source": "artifacts/stakes.json",
       "path": [
         "study5_s1",
         "actions_in_no_log",
         "median"
+      ]
+    },
+    {
+      "context": "the [[23]] set-aside `s1` runs are not scored",
+      "source": "artifacts/stakes.json",
+      "path": [
+        "study5_s1",
+        "set_aside_not_scored"
       ]
     },
     {
@@ -2300,7 +2308,7 @@
       ]
     },
     {
-      "context": "the dimensionless ratio of refund money per unseen action to refund money per average action was [[0]]",
+      "context": "average action (ratio [[0]], 95% interval 0 to 0;",
       "source": "artifacts/stakes.json",
       "paths": [
         ["thinning", "fin_mid/oracle", "ratio_to_average_action", "mean"],
@@ -2310,7 +2318,7 @@
       ]
     },
     {
-      "context": "with its 95% interval [[0]] to 0 (`artifacts/stakes.json`)",
+      "context": "average action (ratio 0, 95% interval [[0]] to 0;",
       "source": "artifacts/stakes.json",
       "paths": [
         ["thinning", "fin_mid/oracle", "ratio_to_average_action", "q2_5"],
@@ -2320,7 +2328,7 @@
       ]
     },
     {
-      "context": "with its 95% interval 0 to [[0]] (`artifacts/stakes.json`)",
+      "context": "average action (ratio 0, 95% interval 0 to [[0]];",
       "source": "artifacts/stakes.json",
       "paths": [
         ["thinning", "fin_mid/oracle", "ratio_to_average_action", "q97_5"],

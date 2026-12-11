@@ -542,6 +542,7 @@ def main(argv: list[str] | None = None) -> None:
                 name: {
                     "review_minutes_per_action": row["echoed_inputs"]["review_minutes_per_action"],
                     "hourly_rate_usd": row["echoed_inputs"]["hourly_rate_usd"],
+                    "overcount_cost_per_phantom_action": row["overcount_cost_per_phantom_action"],
                     "overcount_cost_per_phantom_action_usd": row[
                         "overcount_cost_per_phantom_action_usd"
                     ],
