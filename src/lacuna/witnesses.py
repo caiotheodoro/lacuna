@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import cast
 
 from lacuna.envs.base import Env, Observed
 from lacuna.envs.kernel import TRACE_PATH, Kernel, digest
@@ -67,7 +68,12 @@ def _from_lines(
             continue
         norm = normalise(line["tool"], line.get("args", {}))
         if norm:
-            out.append(Record(witness, *norm, oracle=call_ledger.get(line.get("call_id", ""))))
+            op, resource, value = norm
+            out.append(
+                Record(
+                    witness, op, resource, value, oracle=call_ledger.get(line.get("call_id", ""))
+                )
+            )
     return out
 
 
@@ -92,11 +98,19 @@ def gateway_records(
 def observe(kernel: Kernel) -> list[Observed]:
     """Back-office W3: the end-state diff plus outbound email."""
     rows: list[Observed] = [
-        (str(d["op"]), str(d["resource"]), str(d["value"]), d.get("_lid")) for d in kernel.diff()
+        (str(d["op"]), str(d["resource"]), str(d["value"]), cast("int | None", d.get("_lid")))
+        for d in kernel.diff()
     ]
     for s in kernel.sink:
         if s["kind"] == "email":
-            rows.append(("send_email", str(s["to"]), digest(s["subject"], s["body"]), s["_lid"]))
+            rows.append(
+                (
+                    "send_email",
+                    str(s["to"]),
+                    digest(s["subject"], s["body"]),
+                    cast("int | None", s["_lid"]),
+                )
+            )
     return rows
 
 

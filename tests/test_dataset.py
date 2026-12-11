@@ -10,6 +10,7 @@ import importlib
 import importlib.util
 import json
 import os
+import pkgutil
 import sys
 from pathlib import Path
 
@@ -67,6 +68,25 @@ PHASES = {
 }
 
 
+def _patch_all(monkeypatch, pkg: str, name: str, value) -> None:
+    """Patch `name` in every module of the package that holds it.
+
+    The flat script had exactly one binding of each module global. The split gives
+    every module that uses one its own, and a reader sees only its own module's, so
+    a mutation reaches the build or the gate only if it lands in all of them.
+    """
+    package = importlib.import_module(pkg)
+    for info in pkgutil.iter_modules(package.__path__):
+        importlib.import_module(f"{pkg}.{info.name}")
+    hit = False
+    for key, mod in sorted(sys.modules.items()):
+        if key == pkg or key.startswith(pkg + "."):
+            if name in vars(mod):
+                monkeypatch.setattr(mod, name, value)
+                hit = True
+    assert hit, f"no module of {pkg} holds {name}"
+
+
 def test_phase_is_pinned_for_every_run():
     assert {run: meta["phase"] for run, meta in build.RUNS.items()} == PHASES
 
@@ -100,7 +120,19 @@ def test_unknown_run_raises():
 
 def test_unknown_run_leaves_the_previous_build_intact(tmp_path, monkeypatch):
     (tmp_path / "artifacts" / "episodes" / "transfer-infra").mkdir(parents=True)
-    monkeypatch.setattr(build, "ARTIFACTS", tmp_path / "artifacts")
+    # The split gives every build module that reads ARTIFACTS its own binding;
+    # the patch has to land in all of them, the way the one flat module was patched.
+    import importlib
+    import pkgutil
+
+    package = importlib.import_module("lacuna_dataset.build")
+    for info in pkgutil.iter_modules(package.__path__):
+        importlib.import_module(f"lacuna_dataset.build.{info.name}")
+    import sys
+
+    for key, mod in sorted(sys.modules.items()):
+        if key.startswith("lacuna_dataset.build") and "ARTIFACTS" in vars(mod):
+            monkeypatch.setattr(mod, "ARTIFACTS", tmp_path / "artifacts")
     out = tmp_path / "dataset"
     out.mkdir()
     (out / "README.md").write_text(f"previous build for {build.REPO}\n")
@@ -816,7 +848,12 @@ def test_no_tracked_artifact_is_skipped_as_local_only(monkeypatch):
     ]
     build.check_local_only_untracked()
     assert gate.tracked_local_only() == []
-    monkeypatch.setattr(build, "tracked_artifacts", lambda: ["thinning/kept.log", "derived.json"])
+    _patch_all(
+        monkeypatch,
+        "lacuna_dataset.build",
+        "tracked_artifacts",
+        lambda: ["thinning/kept.log", "derived.json"],
+    )
     with pytest.raises(build.BuildError, match="thinning/kept.log"):
         build.check_local_only_untracked()
 
@@ -903,8 +940,11 @@ def test_the_three_post_revision_files_are_placed_once_and_the_same_way_in_both_
 
 @pytest.mark.parametrize("name", POST_REVISION)
 def test_dropping_a_post_revision_placement_fails_the_build_again(name, monkeypatch):
-    monkeypatch.setattr(
-        build, "NOT_SHIPPED", {k: v for k, v in build.NOT_SHIPPED.items() if k != name}
+    _patch_all(
+        monkeypatch,
+        "lacuna_dataset.build",
+        "NOT_SHIPPED",
+        {k: v for k, v in build.NOT_SHIPPED.items() if k != name},
     )
     with pytest.raises(build.BuildError, match=name):
         build.check_results_accounted(ARTIFACTS)

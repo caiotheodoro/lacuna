@@ -1,0 +1,14 @@
+[
+  {
+    "code": "arg-type",
+    "line": "141",
+    "msg": "Argument 1 to \"_unique_solution\" has incompatible type \"list[list[Fraction | Literal[0]]]\"; expected \"list[list[Fraction]]\"",
+    "path": "src/lacuna/estimators/existence.py"
+  },
+  {
+    "code": "misc",
+    "line": "161",
+    "msg": "Generator has incompatible item type \"tuple[int, ...]\"; expected \"tuple[int, int]\"",
+    "path": "src/lacuna/estimators/existence.py"
+  }
+]

@@ -194,13 +194,36 @@ def test_the_canonical_paper_is_not_archived_and_the_drafts_are_in_one_place():
     assert V1 in TEXES and [V1] == CANONICAL
 
 
+def _patch_out(monkeypatch, tmp_path) -> None:
+    """Patch OUT in every module of the lacuna_paper package that holds it.
+
+    The flat script had exactly one OUT binding. The split gives every module
+    that writes a table its own, and a reader sees only its own module's, so
+    the patch must land wherever a table writer would look the name up."""
+    import importlib
+    import pkgutil
+
+    package = importlib.import_module("lacuna_paper")
+    for info in pkgutil.iter_modules(package.__path__):
+        importlib.import_module(f"lacuna_paper.{info.name}")
+    import sys
+
+    hit = False
+    for key, mod in sorted(sys.modules.items()):
+        if key == "lacuna_paper" or key.startswith("lacuna_paper."):
+            if "OUT" in vars(mod):
+                monkeypatch.setattr(mod, "OUT", tmp_path)
+                hit = True
+    assert hit
+
+
 def test_the_tables_are_what_the_generator_writes(tmp_path, monkeypatch):
     """Generated, not typed: the v1 paper's tables equal a fresh run over the artifacts,
     and paper/tables holds no file the generator has stopped writing."""
     sys.path.insert(0, str(ROOT / "scripts"))
     import paper_tables
 
-    monkeypatch.setattr(paper_tables, "OUT", tmp_path)
+    _patch_out(monkeypatch, tmp_path)
     paper_tables.main([])
     stale = [
         name
@@ -246,7 +269,7 @@ def test_the_set_aside_table_is_generated_and_counts_what_the_artifact_holds(tmp
     import study5_runs
 
     assert "study5_set_aside" in _inputs(V1)
-    monkeypatch.setattr(paper_tables, "OUT", tmp_path)
+    _patch_out(monkeypatch, tmp_path)
     paper_tables.study5_set_aside()
     fresh = (tmp_path / "study5_set_aside.tex").read_text()
     assert fresh == (TABLES / "study5_set_aside.tex").read_text()
@@ -295,7 +318,7 @@ def test_the_table_beside_the_power_log_is_generated_and_counts_what_the_artifac
     import paper_tables
 
     assert "study5_host" in _inputs(V1)
-    monkeypatch.setattr(paper_tables, "OUT", tmp_path)
+    _patch_out(monkeypatch, tmp_path)
     paper_tables.study5_host()
     fresh = (tmp_path / "study5_host.tex").read_text()
     assert fresh == (TABLES / "study5_host.tex").read_text()

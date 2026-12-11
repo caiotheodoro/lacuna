@@ -25,6 +25,7 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import cast
 
 import numpy as np
 
@@ -138,7 +139,7 @@ class Router:
                 out = handler(args)
                 ok = True
                 if name in actions:
-                    self.call_ledger[call_id] = int(out)  # type: ignore[arg-type]
+                    self.call_ledger[call_id] = int(cast(int, out))
                     result = {"status": "done"}
                 elif self.env and name in self.env.script_tools:
                     self.script_ledger[call_id] = list(out.ledger_ids)  # type: ignore[attr-defined]

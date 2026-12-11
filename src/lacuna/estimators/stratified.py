@@ -39,6 +39,7 @@ convolving densities spends it once, on the total.
 from __future__ import annotations
 
 import math
+from typing import Any
 
 import numpy as np
 
@@ -147,7 +148,7 @@ def quantile(offset: int, pmf: np.ndarray, p: float) -> float:
 
 
 def strat_bic(
-    per_op_tables: dict[str, np.ndarray],
+    per_op_tables: dict[Any, np.ndarray],
     level: float = 0.95,
     live: dict[str, tuple[int, ...]] | None = None,
 ) -> Estimate:

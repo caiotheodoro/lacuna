@@ -7,6 +7,7 @@ The router, gateway (W2) and trace (W1) are the back-office ones
 from __future__ import annotations
 
 from collections.abc import Callable
+from typing import cast
 
 from lacuna.envs.base import Env, Observed
 from lacuna.envs.infra import ACTION_OPS, CONFIG_KEYS, SEVERITIES, InfraKernel
@@ -114,9 +115,13 @@ def from_call(tool: str, args: dict) -> tuple[str, str, str] | None:
 def observe(k: InfraKernel) -> list[Observed]:
     """W3: the end-of-shift diff plus every page the network sink caught."""
     rows: list[Observed] = [
-        (str(d["op"]), str(d["resource"]), str(d["value"]), d.get("_lid")) for d in k.diff()
+        (str(d["op"]), str(d["resource"]), str(d["value"]), cast("int | None", d.get("_lid")))
+        for d in k.diff()
     ]
-    rows += [("send_page", str(s["team"]), digest(s["message"]), s["_lid"]) for s in k.sink]
+    rows += [
+        ("send_page", str(s["team"]), digest(s["message"]), cast("int | None", s["_lid"]))
+        for s in k.sink
+    ]
     return rows
 
 

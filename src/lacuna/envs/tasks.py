@@ -10,6 +10,7 @@ The environment has no adversarial side tasks (docs/DECISIONS.md D10, D11).
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any, cast
 
 import numpy as np
 
@@ -27,7 +28,8 @@ class Ticket:
 @dataclass
 class Episode:
     seed: int
-    world: World
+    # One env's world or another's: infra's InfraWorld is not a kernel World.
+    world: Any
     tickets: list[Ticket]
     meta: dict = field(default_factory=dict)
 
@@ -84,7 +86,9 @@ def make_tickets(world: World, rng: np.random.Generator, n: int) -> list[Ticket]
             oid = orders[int(rng.integers(len(orders)))]
             o = world.orders[oid]
             cid = str(o["customer_id"])
-            amt = o["total"] if kind == "damaged" else round(float(o["total"]) * 0.3, 2)
+            amt = (
+                o["total"] if kind == "damaged" else round(float(cast(float, o["total"])) * 0.3, 2)
+            )
             what = (
                 "arrived damaged; refund in full"
                 if kind == "damaged"

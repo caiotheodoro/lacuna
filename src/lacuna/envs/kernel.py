@@ -15,6 +15,7 @@ import copy
 import hashlib
 import json
 from dataclasses import dataclass, field
+from typing import cast
 
 TRACE_PATH = "/var/log/agent_trace.jsonl"
 
@@ -108,7 +109,7 @@ class Kernel:
         if order is None:
             raise KernelError(f"no order {order_id}")
         amount = round(float(amount), 2)
-        if amount <= 0 or amount > float(order["total"]):
+        if amount <= 0 or amount > float(cast(float, order["total"])):
             raise KernelError(f"refund {amount} outside (0, {order['total']}]")
         lid = self._record("issue_refund", order_id, f"{amount:.2f}")
         self.world.refunds.append(

@@ -35,8 +35,10 @@ import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import AbstractAsyncContextManager
 from pathlib import Path
+from typing import cast
 
 from mcp import ClientSession
+from mcp.types import TextContent
 from opentelemetry import trace
 from opentelemetry.trace import Tracer
 
@@ -108,7 +110,9 @@ async def replay_session(
                     span.set_attribute("jsonrpc.request.id", client._request_id)
                     result = await client.call_tool(step.tool, step.args)
                     span.set_attribute("lacuna.tool.is_error", bool(result.isError))
-                    texts.append(result.content[0].text if result.content else "")
+                    texts.append(
+                        cast(TextContent, result.content[0]).text if result.content else ""
+                    )
     finally:
         root.end()
     return texts

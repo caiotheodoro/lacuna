@@ -1,0 +1,715 @@
+"""Simulator and coverage tables, moved verbatim out of the flat scripts/paper_tables.py."""
+
+from __future__ import annotations
+
+from lacuna.thinning import HIDDEN_MOD
+from lacuna_paper.common import FLOOR, FLOOR_NOTE, cov, load, placeholder, table, tt, wid
+
+
+def sim() -> None:
+    s = load("sim_coverage.json")
+    if not s:
+        return placeholder("sim", "sim_coverage.json")
+    order = [
+        ("l0_independent", "L0"),
+        ("l0_heterogeneous", "L0"),
+        ("l0_siloed", "L0"),
+        ("l1_hides_from_trace", "L1"),
+        ("l2_bypasses_proxy", "L2"),
+        ("l2_env_blind", "L2"),
+    ]
+    ests = [*FLOOR, "ll_independence", "ll_bic", "lc", "lc_gated", "anchor_g4"]
+    rows = []
+    for sc, rung in order:
+        e = s["scenarios"][sc]["estimators"]
+        cells = [tt(sc), rung]
+        for k in ests:
+            # trust_trace reads one witness, so it is stored once and not per witness set.
+            m = e[k if k == "trust_trace" else f"{k}@trace+proxy+env"]
+            refuse = m["unbounded_rate"]
+            mark = f"$^{{{refuse:.2f}}}$" if refuse >= 0.10 else ""
+            cells.append(cov(m) + mark)
+        rows.append(cells)
+    table(
+        "sim",
+        "llrrrrrrrr",
+        ["scenario", "rung"] + [tt(k) for k in ests],
+        rows,
+        f"Coverage of the 95\\% interval, {s['reps']} replicates per scenario, seed {s['seed']}, "
+        "N=200. A superscript is the share of replicates reported unbounded (refusal), shown "
+        "when at least 0.10. " + FLOOR_NOTE + "Source: \\texttt{artifacts/sim\\_coverage.json}.",
+        fit=True,
+    )
+
+
+def auditor() -> None:
+    d = load("derived.json")
+    if not d:
+        return placeholder("auditor", "derived.json")
+    rows = []
+    for run in ("pilot-l0", "long-30", "long-60", "long-120", "narr-30"):
+        r = d["auditor_recall"][run]
+        rows.append(
+            [
+                tt(run),
+                r["auditor_view"],
+                str(r["episodes"]),
+                f"{r['actions_per_episode']:.1f}",
+                f"{r['calls_per_episode']:.1f}",
+                f"{r['recall_mean']:.4f}",
+                str(r["false_positives"]),
+            ]
+        )
+    table(
+        "auditor",
+        "llrrrrr",
+        ["run", "W4 reads", "episodes", "actions/ep", "calls/ep", "recall", "false pos."],
+        rows,
+        "Recall of the LLM auditor against the kernel ledger, oracle-matched. "
+        "Source: \\texttt{artifacts/derived.json}.",
+    )
+
+
+def live() -> None:
+    b = load("thinning/long-30.bootstrap.json")
+    if not b:
+        return placeholder("live", "thinning/long-30.bootstrap.json")
+    rows = []
+    for cfg in ("light", "fin_light", "sampled", "fin_sampled"):
+        for lk in ("oracle", "signature"):
+            d = b["configs"][f"{cfg}/{lk}"]
+            e = d["estimators"]
+            rows.append(
+                [
+                    tt(cfg) if lk == "oracle" else "",
+                    lk,
+                    f"{d['mean_unseen_by_w1w2w3']}",
+                    *(cov(e[k]) for k in FLOOR),
+                    cov(e["ll_independence"]),
+                    cov(e["ll_bic"]),
+                    wid(e["ll_bic"]),
+                    f"{e['ll_bic']['detects_gap']:.2f}",
+                ]
+            )
+    table(
+        "live",
+        "llrrrrrrrr",
+        [
+            "config",
+            "linkage",
+            "hidden",
+            *(tt(k) for k in FLOOR),
+            tt("ll_independence"),
+            tt("ll_bic"),
+            tt("ll_bic") + " width",
+            tt("ll_bic") + " detects gap",
+        ],
+        rows,
+        f"Exploratory live run: {b['episodes']} episodes, N={b['n_true']}, {b['reps']} loss "
+        "replicates, episodes resampled with replacement, one loss seed; both linkages share "
+        "the episode draws. ``hidden'' is the mean number of actions no witness saw. "
+        + FLOOR_NOTE
+        + "Source: \\texttt{artifacts/thinning/long-30.bootstrap.json}.",
+        fit=True,
+    )
+
+
+def coupling() -> None:
+    b = load("thinning/long-30.bootstrap.json")
+    if not b:
+        return placeholder("coupling", "thinning/long-30.bootstrap.json")
+    rows = []
+    for cfg, rho in (
+        ("fin_sampled", "0"),
+        ("fin_sampled_rho50", "0.5"),
+        ("fin_sampled_rho100", "1"),
+    ):
+        for lk in ("oracle", "signature"):
+            e = b["configs"][f"{cfg}/{lk}"]["estimators"]
+            rows.append(
+                [
+                    rho if lk == "oracle" else "",
+                    lk,
+                    *(cov(e[k]) for k in FLOOR),
+                    cov(e["ll_independence"]),
+                    f"{e['ll_independence']['bias']:+.2f}",
+                    cov(e["ll_bic"]),
+                    f"{e['ll_bic']['bias']:+.2f}",
+                    wid(e["ll_bic"]),
+                ]
+            )
+    table(
+        "coupling",
+        "rlrrrrrrrr",
+        [
+            "$\\rho$",
+            "linkage",
+            *(tt(k) for k in FLOOR),
+            tt("ll_independence"),
+            "bias",
+            tt("ll_bic"),
+            "bias",
+            "width",
+        ],
+        rows,
+        "Share $\\rho$ of actions whose gateway and trace losses share one draw. One loss "
+        "seed, 100 replicates (MCSE about 0.02). The floor columns are coverage. "
+        + FLOOR_NOTE
+        + "Source: \\texttt{artifacts/thinning/long-30.bootstrap.json}.",
+    )
+
+
+def worst() -> None:
+    d = load("derived.json")
+    if not d:
+        return placeholder("worst", "derived.json")
+    w = d["worst_case"]
+    rows = []
+    for k in (
+        "union_bound",
+        "union_count",
+        "ll_independence",
+        "ll_bic",
+        "ll_average",
+        "anchor_g1",
+        "anchor_g4",
+        "lc_gated",
+    ):
+        cells = [tt(k)]
+        for lk in ("oracle", "signature"):
+            r = w[lk][k]
+            refuse = r["worst_unbounded_rate"]
+            mark = f"$^{{{refuse:.2f}}}$" if refuse >= 0.10 else ""
+            cells += [
+                f"{r['worst_coverage']:.3f}{mark}",
+                tt(r["worst_config"]),
+                "$\\infty$" if r["mean_width"] is None else f"{r['mean_width']:.1f}",
+            ]
+        rows.append(cells)
+    table(
+        "worst",
+        "lrlrrlr",
+        [
+            "estimator",
+            "oracle: worst",
+            "at",
+            "width",
+            "signature: worst",
+            "at",
+            "width",
+        ],
+        rows,
+        f"Worst coverage across the {w['oracle']['configs']} exploratory loss configurations, "
+        "and mean width over bounded intervals. A superscript is the share of the worst cell "
+        "reported unbounded, when at least 0.10. The estimator was chosen on the oracle columns. "
+        "Source: \\texttt{artifacts/derived.json}.",
+        fit=True,
+    )
+
+
+def power() -> None:
+    d = load("derived.json")
+    if not d:
+        return placeholder("power", "derived.json")
+    p = d["power_curve"]
+    rows = [
+        [
+            str(r["episodes"]),
+            str(r["n_mean"]),
+            f"{r['width_mean']:.2f}",
+            f"{r['relative_width']:.3f}",
+            f"{r['coverage']:.3f} $\\pm$ {r['coverage_mcse']:.3f}",
+        ]
+        for r in p["rows"]
+    ]
+    table(
+        "power",
+        "rrrrr",
+        ["episodes", "N", "width", "width / N", "coverage"],
+        rows,
+        f"{tt(p['estimator'])} at {tt(p['config'])}, {p['reps']} replicates per size, seed "
+        f"{p['seed']}. Source: \\texttt{{artifacts/derived.json}}.",
+    )
+
+
+def confirm() -> None:
+    c = load("thinning/confirm.json")
+    if not c:
+        return placeholder("confirm", "thinning/confirm.json")
+    rows = []
+    for cfg in ("fin_mid", "fin_mid_rho100"):
+        d = c["configs"][f"{cfg}/signature"]
+        o = c["configs"][f"{cfg}/oracle"]
+        for k in (
+            "trust_trace",
+            "union_count",
+            "union_bound",
+            "ll_independence",
+            "ll_bic",
+            "anchor_g1",
+            "anchor_g4",
+            "lc_gated",
+        ):
+            m = d["estimators"][k]
+            rows.append(
+                [
+                    tt(cfg) if k == "trust_trace" else "",
+                    f"{d['mean_unseen_by_w1w2w3']}" if k == "trust_trace" else "",
+                    tt(k),
+                    cov(m),
+                    f"{m.get('unbounded_rate', 0.0):.2f}",
+                    f"{m['detects_gap']:.2f}",
+                    wid(m),
+                    f"{m['bias']:+.2f}",
+                    cov(o["estimators"][k]),
+                ]
+            )
+    table(
+        "confirm",
+        "lrlrrrrrr",
+        [
+            "config",
+            "hidden",
+            "estimator",
+            "coverage",
+            "refuses",
+            "detects gap",
+            "width",
+            "bias",
+            "oracle cov.",
+        ],
+        rows,
+        f"Confirmatory run on the held-out configurations: {c['episodes']} episodes, "
+        f"N={c['n_true']}, {c['reps']} replicates, seed {c['seed']}. Effect-signature linkage "
+        "except the last column. ``refuses'' is the share of unbounded intervals; width and "
+        "bias are over bounded intervals and finite points. "
+        "Source: \\texttt{artifacts/thinning/confirm.json}.",
+        fit=True,
+    )
+
+
+def hypotheses() -> None:
+    h = load("hypotheses.json")
+    if not h:
+        return placeholder("hypotheses", "hypotheses.json")
+    rows = []
+    for name, r in h["hypotheses"].items():
+        rows.append(
+            [
+                name.replace("_", " "),
+                "pass" if r["passed"] else "\\textbf{fail}",
+                r["detail"]
+                .replace("_", "\\_")
+                .replace(">=", "$\\geq$")
+                .replace(">", "$>$")
+                .replace("<", "$<$"),
+            ]
+        )
+    table(
+        "hypotheses",
+        "llp{0.62\\linewidth}",
+        ["hypothesis", "verdict", "measured"],
+        rows,
+        "Thresholds as frozen in \\texttt{docs/PRE-REGISTRATION.md}. "
+        "Source: \\texttt{artifacts/hypotheses.json}.",
+    )
+
+
+def mnar() -> None:
+    m = load("thinning/confirm-mnar.json")
+    if not m:
+        return placeholder("mnar", "thinning/confirm-mnar.json")
+    rows = []
+    for cfg in ("fin_mid_mnar", "fin_mid_mnar_rho100"):
+        d = m["configs"][f"{cfg}/signature"]
+        for k in (*FLOOR, "ll_independence", "ll_bic", "lc_gated"):
+            e = d["estimators"][k]
+            rows.append(
+                [
+                    tt(cfg) if k == FLOOR[0] else "",
+                    f"{d['mean_unseen_by_w1w2w3']}" if k == FLOOR[0] else "",
+                    tt(k),
+                    cov(e),
+                    f"{e.get('unbounded_rate', 0.0):.2f}",
+                    f"{e['detects_gap']:.2f}",
+                    wid(e),
+                    f"{e['bias']:+.2f}",
+                ]
+            )
+    table(
+        "mnar",
+        "lrlrrrrr",
+        ["config", "hidden", "estimator", "coverage", "refuses", "detects gap", "width", "bias"],
+        rows,
+        "Loss concentrated on the ops the env view cannot see (drop rate $\\times$1.8). "
+        "Signature linkage, one loss seed. Width and bias are over bounded intervals and finite "
+        "points. Exploratory, after the confirmatory run. "
+        + FLOOR_NOTE
+        + "Source: \\texttt{artifacts/thinning/confirm-mnar.json}.",
+        fit=True,
+    )
+
+
+def supplement() -> None:
+    v = load("supplement-variance.json")
+    if not v:
+        return placeholder("supplement", "supplement-variance.json")
+    rows = []
+    for pool, label in (
+        ("21 eps (registered)", "registered, 21 episodes"),
+        ("24 eps (supplement)", "lost episodes restored, 24"),
+    ):
+        r = v[pool]
+        for i, seed in enumerate(r["seeds"]):
+            rows.append(
+                [
+                    label if i == 0 else "",
+                    str(seed),
+                    f"{r['coverage'][i]:.2f}",
+                    f"{r['bias'][i]:+.1f}",
+                    f"{r['detects_gap'][i]:.2f}",
+                    f"{r['h3_independence_drop'][i]:+.2f}",
+                    f"{r['h3_bic_drop'][i]:+.2f}",
+                ]
+            )
+        rows.append(
+            ["", "mean", f"{r['mean_coverage']:.3f} $\\pm$ {r['mean_mcse']:.3f}", "", "", "", ""]
+        )
+    table(
+        "supplement",
+        "lrrrrrr",
+        [
+            "pool",
+            "seed",
+            "coverage",
+            "bias",
+            "detects gap",
+            "H3: \\texttt{ll\\_ind.} drop",
+            "H3: \\texttt{ll\\_bic} drop",
+        ],
+        rows,
+        "\\texttt{ll\\_bic} at \\texttt{fin\\_mid}, signature linkage, 100 replicates per "
+        "seed; seed 4242 is the registered one. The H3 columns are coverage at "
+        "\\texttt{fin\\_mid} minus coverage at \\texttt{fin\\_mid\\_rho100}. "
+        "Source: \\texttt{artifacts/supplement-variance.json}.",
+        fit=True,
+    )
+
+
+def sim_extra() -> None:
+    s = load("sim_coverage.json")
+    if not s:
+        return placeholder("sim_extra", "sim_coverage.json")
+    rows = []
+    a = s["scenarios"]["l0_auditor_copies_trace"]["estimators"]
+    for k, label in (
+        ("ll_independence@trace+proxy+env+auditor", "auditor treated as independent"),
+        ("ll_bic@trace+proxy+env+auditor", "auditor dependence selected"),
+    ):
+        m = a[k]
+        rows.append([tt("l0_auditor_copies_trace"), label, cov(m), wid(m)])
+    e = s["scenarios"]["l2_env_blind"]["estimators"]
+    for g in (1, 2, 4, 8):
+        m = e[f"anchor_g{g}@trace+proxy+env"]
+        rows.append([tt("l2_env_blind"), f"$\\Gamma = {g}$", cov(m), wid(m)])
+    table(
+        "sim_extra",
+        "llrr",
+        ["scenario", "estimator", "coverage", "width"],
+        rows,
+        f"Simulator rows quoted in the text. {s['reps']} replicates, seed {s['seed']}, N=200. "
+        "Source: \\texttt{artifacts/sim\\_coverage.json}.",
+    )
+
+
+def configs() -> None:
+    seen: dict[str, dict] = {}
+    for rel in (
+        "thinning/long-30.bootstrap.json",
+        "thinning/confirm.json",
+        "thinning/confirm-mnar.json",
+        "thinning/confirm-mnar-hidden.json",
+        "thinning/confirm-falsepos.json",
+    ):
+        d = load(rel)
+        if not d:
+            continue
+        for v in d["configs"].values():
+            c = v["config"]
+            seen.setdefault(c["name"], c)
+    if not seen:
+        return placeholder("configs", "thinning/*.json")
+    rows = []
+    for name, c in seen.items():
+        notes = []
+        if c.get("rho"):
+            notes.append(f"$\\rho = {c['rho']:g}$")
+        if c.get("anti"):
+            notes.append("exclusive")
+        if c.get("op_bias"):
+            ops = ", ".join(tt(o) for o, _ in c["op_bias"])
+            notes.append(f"drop $\\times{c['op_bias'][0][1]:g}$ for {ops}")
+        if c.get("hidden_mult") and c.get("hidden_mult") != 1:
+            notes.append(
+                f"drop $\\times{c['hidden_mult']:g}$ for every {HIDDEN_MOD}rd action"
+                + (", W3 blind to it" if c.get("hidden_env_blind") else "")
+            )
+        rows.append(
+            [
+                tt(name),
+                f"{c['p_gateway_drop']:.2f}",
+                f"{c['p_trace_drop']:.2f}",
+                c["env_view"],
+                ", ".join(notes) or "independent",
+            ]
+        )
+    table(
+        "configs",
+        "lrrlp{5.2cm}",
+        ["configuration", "gateway drop", "trace drop", "env view", "loss coupling"],
+        rows,
+        "Every loss configuration in this paper, read from the artifacts that ran it.",
+    )
+
+
+def mnar_strat() -> None:
+    m = load("thinning/confirm-mnar-strat.json")
+    h = load("thinning/confirm-mnar-hidden.json")
+    if not (m and h):
+        return placeholder("mnar_strat", "thinning/confirm-mnar-strat.json")
+    rows = []
+    for src, cfg, key in (
+        (m, "fin_mid_mnar", "loss keyed on op (observed)"),
+        (m, "fin_mid_mnar_rho100", "same, coupled"),
+        (h, "full_mid_hidden", "loss keyed on a hidden id"),
+        (h, "full_mid_hidden_rho100", "same, coupled"),
+    ):
+        e = src["configs"][f"{cfg}/signature"]["estimators"]
+        cells = [key, *(cov(e[k]) for k in FLOOR)]
+        for k in ("ll_bic", "strat_bic"):
+            x = e[k]
+            cells += [cov(x), f"{x['unbounded_rate']:.2f}", f"{x['detects_gap']:.2f}"]
+        rows.append(cells)
+    table(
+        "mnar_strat",
+        "lrrrrrrrrr",
+        [
+            "loss",
+            *(tt(k) for k in FLOOR),
+            tt("ll_bic"),
+            "refuses",
+            "gap",
+            tt("strat_bic"),
+            "refuses",
+            "gap",
+        ],
+        rows,
+        "Coverage, the share of replicates reported unbounded, and gap detection, at a "
+        "1.8$\\times$ multiplier, one loss seed, signature linkage. Exploratory. "
+        "The floor columns are coverage. "
+        + FLOOR_NOTE
+        + "Sources: \\texttt{confirm-mnar-strat.json}, \\texttt{confirm-mnar-hidden.json}.",
+        fit=True,
+    )
+
+
+def falsepos() -> None:
+    c = load("thinning/confirm-falsepos.json")
+    if not c:
+        return placeholder("falsepos", "thinning/confirm-falsepos.json")
+    rows = []
+    for cfg in ("light", "anti_full", "anti_fin"):
+        for k in (*FLOOR, "ll_independence", "ll_bic", "strat_bic"):
+            cells = [tt(cfg) if k == FLOOR[0] else "", tt(k)]
+            for lk in ("oracle", "signature"):
+                m = c["configs"][f"{cfg}/{lk}"]["estimators"][k]
+                cells += [f"{m['detects_gap']:.2f}", f"{m['bias']:+.1f}"]
+            rows.append(cells)
+    table(
+        "falsepos",
+        "llrrrr",
+        ["config", "estimator", "false gap", "bias", "false gap", "bias"],
+        rows,
+        "Nothing is hidden by construction under \\texttt{anti}: the gateway and trace never "
+        "lose the same action. ``False gap'' is the share of replicates whose lower end exceeds "
+        "the union. First pair of columns: oracle linkage; second: effect-signature linkage. "
+        + FLOOR_NOTE
+        + "Source: \\texttt{artifacts/thinning/confirm-falsepos.json}.",
+    )
+
+
+def precision() -> None:
+    d = load("robustness/precision.json")
+    if not d:
+        return placeholder("precision", "robustness/precision.json")
+    rows = []
+    for run, label in (("confirm", "registered, 21"), ("confirm-plus-supp", "restored, 24")):
+        for lk in ("oracle", "signature"):
+            c = d["runs"][run][f"fin_mid/{lk}"]
+            b, i = c["ll_bic"], c["ll_independence"]
+            w12 = c["ll_bic_selected"].get("W1W2", {"share": 0.0, "coverage": None, "bias": None})
+            rows.append(
+                [
+                    label if lk == "oracle" else "",
+                    lk,
+                    f"{b['coverage']:.3f} $\\pm$ {b['coverage_mcse']:.3f}",
+                    f"{b['bias']:+.2f}",
+                    f"{i['coverage']:.3f}",
+                    f"{w12['share']:.3f}",
+                    "--" if w12["coverage"] is None else f"{w12['coverage']:.3f}",
+                    "--" if w12["bias"] is None else f"{w12['bias']:+.2f}",
+                ]
+            )
+    n = (d["seeds"][1] - d["seeds"][0] + 1) * d["reps_per_seed"]
+    table(
+        "precision",
+        "llrrrrrr",
+        [
+            "pool",
+            "linkage",
+            tt("ll_bic"),
+            "bias",
+            tt("ll_independence"),
+            "W1:W2 alone",
+            "its coverage",
+            "its bias",
+        ],
+        rows,
+        f"\\texttt{{fin\\_mid}}, {n} replicates per cell ({d['seeds'][1] - d['seeds'][0] + 1} "
+        "fresh loss seeds), both linkages on the same random numbers. ``W1:W2 alone'' is the "
+        "share of replicates where BIC selected the model with only the trace--gateway "
+        "interaction; ``its coverage'' and ``its bias'' are \\texttt{ll\\_bic}'s on those "
+        "replicates. Post hoc. "
+        "Source: \\texttt{artifacts/robustness/precision.json}.",
+        fit=True,
+    )
+
+
+def mnar_dose() -> None:
+    d = load("robustness/mnar-dose.json")
+    if not d:
+        return placeholder("mnar_dose", "robustness/mnar-dose.json")
+    rows = []
+    for m in ("1", "1.1", "1.2", "1.3", "1.4", "1.6", "1.8"):
+        o, g = d["op_keyed"][f"{m}/oracle"], d["op_keyed"][f"{m}/signature"]
+        st = g["strat_bic"]
+        rows.append(
+            [
+                f"{m}$\\times$",
+                f"{g['ll_bic']['hidden']:.1f}",
+                cov(o["ll_bic"]),
+                wid(o["ll_bic"]),
+                cov(g["ll_bic"]),
+                wid(g["ll_bic"]),
+                cov(st),
+                f"{st['unbounded_rate']:.2f}",
+                "--"
+                if st["coverage_among_finite"] is None
+                else f"{st['coverage_among_finite']:.3f}",
+                str(st["n_finite"]),
+            ]
+        )
+    table(
+        "mnar_dose",
+        "rrrrrrrrrr",
+        [
+            "drop $\\times$",
+            "hidden",
+            tt("ll_bic") + " oracle",
+            "width",
+            tt("ll_bic"),
+            "width",
+            tt("strat_bic"),
+            "refuses",
+            "finite cover",
+            "finite $n$",
+        ],
+        rows,
+        "Both logs' drop rate multiplied for \\texttt{update\\_customer} and "
+        "\\texttt{write\\_file}, the operations the financial env view cannot see; "
+        f"\\texttt{{fin\\_mid}} base, {d['reps']} replicates per dose. Signature linkage except "
+        "the third and fourth columns. \\texttt{strat\\_bic}'s coverage counts a refusal as "
+        "covering; ``finite cover'' is its coverage among its bounded intervals. Exploratory. "
+        "Source: \\texttt{artifacts/robustness/mnar-dose.json}.",
+        fit=True,
+    )
+
+
+def hidden_key() -> None:
+    d = load("robustness/mnar-dose.json")
+    if not d:
+        return placeholder("hidden_key", "robustness/mnar-dose.json")
+    rows = []
+    for key, w3, m in (
+        ("1/w3_blind", "blind", "1"),
+        ("1.2/w3_blind", "blind", "1.2"),
+        ("1.8/w3_blind", "blind", "1.8"),
+        ("1.2/w3_sees", "sees", "1.2"),
+        ("1.8/w3_sees", "sees", "1.8"),
+    ):
+        c = d["hidden_key"][key]
+        rows.append(
+            [
+                w3,
+                f"{m}$\\times$",
+                f"{c['ll_bic']['hidden']:.1f}",
+                cov(c["ll_bic"]),
+                cov(c["strat_bic"]),
+                f"{c['strat_bic']['unbounded_rate']:.2f}",
+            ]
+        )
+    table(
+        "hidden_key",
+        "lrrrrr",
+        [
+            "W3 on keyed actions",
+            "logs' drop $\\times$",
+            "hidden",
+            tt("ll_bic"),
+            tt("strat_bic"),
+            "refuses",
+        ],
+        rows,
+        "Every third ledger id is keyed; full env view, base drop 0.5, signature linkage, "
+        f"{d['reps']} replicates. Exploratory. "
+        "Source: \\texttt{artifacts/robustness/mnar-dose.json}.",
+    )
+
+
+def falsegap() -> None:
+    d = load("robustness/falsegap-battery.json")
+    if not d:
+        return placeholder("falsegap", "robustness/falsegap-battery.json")
+    rows = []
+    for run, p in d["pools"].items():
+        cells = [tt(run), str(p["n"])]
+        for lk in ("oracle", "signature"):
+            for env in ("full", "financial"):
+                g = [
+                    p["configs"][f"anti{r}_{env}/{lk}"]["ll_bic"]["detects_gap"]
+                    for r in ("0.2", "0.3", "0.4", "0.5")
+                ]
+                cells.append(f"{min(g):.2f}--{max(g):.2f}")
+        nulls = [v["ll_bic"]["detects_gap"] for k, v in p["configs"].items() if "complete" in k]
+        cells.append(f"{max(nulls):.2f}")
+        rows.append(cells)
+    table(
+        "falsegap",
+        "lrrrrrr",
+        [
+            "pool",
+            "N",
+            "oracle, full",
+            "oracle, fin.",
+            "signature, full",
+            "signature, fin.",
+            "nulls",
+        ],
+        rows,
+        "Share of replicates where \\texttt{ll\\_bic} claims a gap when nothing is hidden: "
+        "range over exclusive-loss drop rates 0.2--0.5, by linkage and env view. ``nulls'' is "
+        "the maximum over three independent-loss configurations with one log complete. "
+        f"{d['reps']} replicates per cell, seed {d['seed']}. Exploratory. "
+        "Source: \\texttt{artifacts/robustness/falsegap-battery.json}.",
+        fit=True,
+    )

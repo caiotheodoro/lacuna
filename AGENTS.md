@@ -22,3 +22,7 @@ The count no witness saw has a price. `union_bound` is the floor. `README.md` is
 - Do not fit the K-way interaction. It is not identifiable; the reason is in the `estimators/loglinear.py` docstring.
 - Do not add a scenario, estimator, or witness after the freeze without a decision entry that marks every affected table as post hoc.
 - Do not report effort as elapsed time.
+
+## Verify
+
+`make lint` runs ruff and `make typecheck`, the mypy gate locked in `tools/typecheck/`; both exit 0 on a clean tree.

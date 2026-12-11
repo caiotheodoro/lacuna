@@ -20,6 +20,12 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "validate.yml"
 
 # What the gate may run: its three sub-targets and the tools they call, nothing else.
+# The type check is the separately locked tools/typecheck project (no root-lock write,
+# no network once `make install` has synced it): the frozen sync and the runner.
+TYPECHECK = (
+    "uv sync --project tools/typecheck --frozen",
+    "uv run python scripts/typecheck.py",
+)
 ALLOWED = re.compile(r"^(\S*/)?make (lint|test|privacy-gate)$|^uv run (ruff|pytest)\b|^files=")
 # Anything that reaches off the machine, builds the paper, runs a script or needs a key.
 FORBIDDEN = re.compile(
@@ -72,9 +78,13 @@ def test_validate_target_stays_offline():
     assert "uv run ruff check" in joined and "uv run ruff format --check" in joined, joined
     assert "uv run pytest -q" in joined and "privacy-gate" in joined, joined
     for c in commands:
-        assert ALLOWED.search(c), f"validate runs something not reviewed here: {c}"
+        assert ALLOWED.search(c) or c in TYPECHECK, (
+            f"validate runs something not reviewed here: {c}"
+        )
         # The privacy gate names token prefixes in its grep pattern; those are patterns, not uses.
+        # The typecheck commands are reviewed verbatim above.
         probe = c.split("xargs grep", 1)[0] if c.startswith("files=") else c
+        probe = probe if c not in TYPECHECK else ""
         assert not FORBIDDEN.search(probe), f"validate would reach out, build or run a script: {c}"
 
 

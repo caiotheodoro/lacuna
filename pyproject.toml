@@ -97,6 +97,17 @@ core-metadata-version = "2.4"
 only-include = ["src/lacuna", "docs/GUIDE.md", "docs/EXTENSIONS.md"]
 core-metadata-version = "2.4"
 
+# mypy runs from tools/typecheck, a separately locked project that is not a
+# workspace member, so this config table never moves the root uv.lock. The
+# runner is scripts/typecheck.py; modules a registration hashes are held to
+# tests/fixtures/typecheck-sealed-baseline.json because they cannot be edited.
+[tool.mypy]
+python_version = "3.11"
+files = ["src/lacuna"]
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+
 [tool.ruff]
 line-length = 100
 target-version = "py311"

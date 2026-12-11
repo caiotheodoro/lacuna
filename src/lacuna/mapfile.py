@@ -49,7 +49,7 @@ import tomllib
 from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from lacuna.core.records import Obs, WitnessSpec
 from lacuna.ingest import jsonl, otlp
@@ -231,7 +231,7 @@ def _block(d: object, i: int, planes: tuple[str, ...], env: str | None) -> Block
         raise MapError(f"{where}: `op` needs `resource` and `value`")
     return Block(
         name=name,
-        source=_text(d, "source", where, name),
+        source=cast(str, _text(d, "source", where, name)),
         format=fmt,
         pipeline=_text(d, "pipeline", where),
         plane=plane,
@@ -362,14 +362,14 @@ def _records(block: Block, lines: list[str]) -> tuple[list[dict], int, int]:
 def _action(m: Map, block: Block, rec: dict) -> tuple[str, str, str] | str:
     """(op, resource, value), or the name of the reason there is none."""
     if block.op is not None:
-        got = [_get(rec, p) for p in (block.op, block.resource, block.value)]
+        got = [_get(rec, cast(Path_, p)) for p in (block.op, block.resource, block.value)]
         if not all(_scalar(g) for g in got) or got[0] not in m.actions:
             return "not_an_action"
         return str(got[0]), str(got[1]), str(got[2])
     from lacuna.envs.registry import ENVS
 
-    env = ENVS[m.env]
-    tool, args = _get(rec, block.tool), _get(rec, block.args)
+    env = ENVS[cast(str, m.env)]
+    tool, args = _get(rec, cast(Path_, block.tool)), _get(rec, cast(Path_, block.args))
     if isinstance(args, str):
         try:
             args = json.loads(args)
@@ -403,7 +403,7 @@ def read_block(m: Map, block: Block, lines: Iterable[str]) -> tuple[list[Obs], C
             continue
         plane = block.plane
         if plane is None:
-            raw = _get(rec, block.plane_path)
+            raw = _get(rec, cast(Path_, block.plane_path))
             plane = block.plane_map.get(raw) if isinstance(raw, str) else None
         if plane is None:
             c.plane_not_mapped += 1
@@ -430,7 +430,7 @@ def read_block(m: Map, block: Block, lines: Iterable[str]) -> tuple[list[Obs], C
                 *action,
                 stratum=plane,
                 link_id=link,
-                seq=seq if _scalar(seq) else None,
+                seq=cast("int | None", seq) if _scalar(seq) else None,
                 session=session,
             )  # fmt: skip
         )

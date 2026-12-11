@@ -15,6 +15,7 @@ from __future__ import annotations
 import math
 from collections import Counter
 from dataclasses import dataclass
+from typing import Any, TypedDict, cast
 
 import numpy as np
 
@@ -123,10 +124,16 @@ MNAR = (
     Config("fin_mid_mnar_rho100", 0.50, 0.50, "financial", rho=1.0, op_bias=MNAR_BIAS),
 )
 
+
 # The boundary of op stratification (docs/MNAR-ROBUSTNESS.md), exploratory:
 # the same 1.8x drop and W3 blindness as MNAR, keyed on the ledger id instead
 # of the op, with the full env view so W3 is live in every stratum.
-_HIDDEN = {"hidden_mult": 1.8, "hidden_env_blind": True}
+class _HiddenKwargs(TypedDict):
+    hidden_mult: float
+    hidden_env_blind: bool
+
+
+_HIDDEN: _HiddenKwargs = {"hidden_mult": 1.8, "hidden_env_blind": True}
 MNAR_HIDDEN = (
     Config("full_mid_hidden", 0.50, 0.50, "full", **_HIDDEN),
     Config("full_mid_hidden_rho100", 0.50, 0.50, "full", rho=1.0, **_HIDDEN),
@@ -180,7 +187,7 @@ def thin(records: list[Record], cfg: Config, rng: np.random.Generator) -> list[R
         if total_w is not None:
             i = seen_w.get(r.witness, 0)
             seen_w[r.witness] = i + 1
-            scale = cfg.drift_scale((i + 0.5) / total_w[r.witness])
+            scale = cast(DriftConfig, cfg).drift_scale((i + 0.5) / total_w[r.witness])
             p_gw, p_tr = p_gw * scale, p_tr * scale
         if r.witness in (GATEWAY, TRACE) and r.oracle is not None and cfg.anti:
             if r.oracle not in shared:
@@ -272,7 +279,7 @@ def corrupt(
             if not corr.phantom[w]:
                 continue
             src = [r for r in pool if w != ENV or view is None or r.op in view]
-            lines = sum(r.witness == w for r in records)
+            lines: Any = sum(r.witness == w for r in records)
             if not src or not lines:
                 continue
             for _ in range(int(rng.binomial(lines, corr.phantom[w]))):

@@ -51,25 +51,49 @@ def _help(name: str) -> subprocess.CompletedProcess:
 # point and writes nothing. study8_lib.py is the same kind of pure imported library.
 LIBRARIES = {
     "loss_sim.py",
+    "prior_tools_h2h_common.py",
+    "prior_tools_h2h_stats.py",
+    "prior_tools_h2h_validation.py",
     "study5_lib.py",
     "study6s_lib.py",
     "study7s_lib.py",
     "study8_lib.py",
 }
 
+# The three thin entry points split in issue #13 delegate to the argparse parser in
+# the module named here. The help test below still runs the entry point itself.
+DELEGATING_CLIS = {
+    "build_dataset.py": "scripts/lacuna_dataset/build/cli.py",
+    "paper_tables.py": "scripts/lacuna_paper/cli.py",
+    "validate_dataset.py": "scripts/lacuna_dataset/check/validate.py",
+}
+
 
 def test_every_script_has_a_cli():
     missing = [
-        p.name for p in SCRIPTS if p.name not in LIBRARIES and "argparse" not in p.read_text()
+        p.name
+        for p in SCRIPTS
+        if p.name not in LIBRARIES
+        and p.name not in DELEGATING_CLIS
+        and "argparse" not in p.read_text()
     ]
     assert not missing, f"no argparse in: {missing}"
+
+
+def test_delegating_entry_points_keep_their_parser_in_the_cli_module():
+    missing = [
+        name
+        for name, module in DELEGATING_CLIS.items()
+        if "argparse" not in (ROOT / module).read_text()
+    ]
+    assert not missing, f"delegated CLI module has no argparse: {missing}"
 
 
 def test_help_runs_nothing_and_writes_nothing():
     before = _snapshot()
     bad = []
     for p in SCRIPTS:
-        if "argparse" not in p.read_text():
+        if p.name not in DELEGATING_CLIS and "argparse" not in p.read_text():
             continue
         r = _help(p.name)
         if r.returncode != 0:

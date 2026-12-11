@@ -19,6 +19,7 @@ after every study was run and are post hoc (docs/DECISIONS.md D125).
 from __future__ import annotations
 
 from collections.abc import Iterable, Iterator, Mapping
+from typing import Any
 
 import numpy as np
 
@@ -66,7 +67,7 @@ def capture_diagnostics(counts: np.ndarray, *, truth_known: bool = False) -> dic
     counts = np.asarray(counts)
     k = n_witnesses(counts)
     union = int(counts[1:].sum())
-    per = {}
+    per: dict[str, dict[str, Any]] = {}
     for w in range(k):
         seen = seen_by(counts, w)
         only = int(counts[1 << w])
@@ -111,7 +112,7 @@ def mean_capture(tables: list[np.ndarray]) -> dict:
     ds = [capture_diagnostics(t, truth_known=True) for t in tables]
     names = list(ds[0]["witnesses"])
 
-    def mean(get, stat=np.mean) -> float:
+    def mean(get, stat=np.mean) -> float | None:
         vals = [get(d) for d in ds]
         vals = [v for v in vals if v is not None]
         return round(float(stat(vals)), 4) if vals else None

@@ -62,7 +62,7 @@ def keyed_table(
     table = np.zeros(2 ** len(names), dtype=np.int64)
     for k in set(by_key) | set(attached):
         seen = sorted(by_key.get(k, []), key=lambda b: -bin(b).count("1"))
-        counts = attached.get(k, {})
+        counts: dict = attached.get(k, {})
         for j in range(max(len(seen), max(counts.values(), default=0))):
             bits = seen[j] if j < len(seen) else 0
             table[bits | sum(1 << w for w, c in counts.items() if j < c)] += 1

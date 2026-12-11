@@ -47,6 +47,7 @@ import dataclasses
 import json
 from collections import Counter
 from collections.abc import Callable
+from typing import cast
 
 import numpy as np
 
@@ -144,14 +145,18 @@ def _bounded(v: int | float, line: int) -> int | float:
 
 def _literal(node: ast.expr, line: int) -> object:
     if isinstance(node, ast.Constant) and type(node.value) in (str, int, float):
-        return node.value if type(node.value) is str else _bounded(node.value, line)
+        return (
+            node.value
+            if type(node.value) is str
+            else _bounded(cast("int | float", node.value), line)
+        )
     if (
         isinstance(node, ast.UnaryOp)
         and isinstance(node.op, ast.USub)
         and isinstance(node.operand, ast.Constant)
         and type(node.operand.value) in (int, float)
     ):
-        return -_bounded(node.operand.value, line)
+        return -_bounded(cast("int | float", node.operand.value), line)
     raise KernelError(f"line {line}: only string and number literals are allowed as arguments")
 
 
@@ -221,7 +226,7 @@ def handlers(k: Kernel) -> dict[str, Callable[[dict], object]]:
         for op, args, line in parse_script(script):
             try:
                 _check_types(op, args)
-                ids.append(int(inner[op](args)))  # type: ignore[arg-type]
+                ids.append(int(cast(int, inner[op](args))))
                 results.append({"line": line, "op": op, "status": "done"})
             except KernelError as e:
                 results.append({"line": line, "op": op, "status": "error", "error": str(e)})

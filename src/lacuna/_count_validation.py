@@ -15,6 +15,7 @@ stored base scalar is.
 from __future__ import annotations
 
 from fractions import Fraction
+from typing import Any, cast
 
 import numpy as np
 
@@ -41,13 +42,13 @@ def canonical_integral_scalar(value: object) -> int:
     if is_concrete_instance(value, (bool, np.bool_)):
         raise ValueError("boolean values are not integer scalars in this contract")
     if is_concrete_instance(value, int):
-        return int.__int__(value)
+        return int.__int__(cast(int, value))
     if is_concrete_instance(value, np.integer):
-        return np.integer.__int__(value)
+        return np.integer.__int__(cast(np.integer, value))
     raise ValueError("value is not a Python or numpy integer scalar")
 
 
-def canonical_floating_scalar(value: object) -> object:
+def canonical_floating_scalar(value: object) -> Any:
     """Return the base Python/numpy floating scalar, bypassing subclass overrides.
 
     Python float subclasses can override `__float__` or `as_integer_ratio`; numpy scalar
@@ -58,9 +59,9 @@ def canonical_floating_scalar(value: object) -> object:
     unlike array construction, no integer conversion or subclass override is involved.
     """
     if is_concrete_instance(value, np.floating):
-        return np.floating.copy(value)
+        return np.floating.copy(cast(np.floating, value))
     if is_concrete_instance(value, float):
-        return float.__float__(value)
+        return float.__float__(cast(float, value))
     return value
 
 
@@ -102,7 +103,7 @@ def exact_real_ratio(value: object) -> tuple[int, int] | None:
     if is_concrete_instance(value, (int, np.integer)):
         return canonical_integral_scalar(value), 1
     if is_concrete_instance(value, Fraction):
-        return _fraction_ratio(value)
+        return _fraction_ratio(cast(Fraction, value))
     raise ValueError("value has no exact numeric representation")
 
 

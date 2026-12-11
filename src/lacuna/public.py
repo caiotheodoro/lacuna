@@ -179,7 +179,7 @@ def _restore_named_estimator_floor(est: Estimate, observed: int) -> Estimate:
     """
     encoded = float(observed)
 
-    def translate(value: object) -> object:
+    def translate(value: object) -> Any:
         if is_concrete_instance(value, (float, np.floating)):
             as_float = float(canonical_floating_scalar(value))
             if math.isfinite(as_float) and as_float == encoded:
