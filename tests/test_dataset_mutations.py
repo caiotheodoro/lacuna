@@ -37,6 +37,28 @@ gate = _load("validate_dataset")
 publish = _load("publish_dataset")
 
 
+def _patch_all(monkeypatch, pkg: str, name: str, value) -> None:
+    """Patch `name` in every module of the package that holds it.
+
+    The flat script had exactly one binding of each module global. The split gives
+    every module that uses one its own, and a reader sees only its own module's, so
+    a mutation reaches the build or the gate only if it lands in all of them.
+    """
+    import importlib
+    import pkgutil
+
+    package = importlib.import_module(pkg)
+    for info in pkgutil.iter_modules(package.__path__):
+        importlib.import_module(f"{pkg}.{info.name}")
+    hit = False
+    for key, mod in sorted(sys.modules.items()):
+        if key == pkg or key.startswith(pkg + "."):
+            if name in vars(mod):
+                monkeypatch.setattr(mod, name, value)
+                hit = True
+    assert hit, f"no module of {pkg} holds {name}"
+
+
 def _validate(d: Path) -> list:
     kw = {"heavy": False} if "heavy" in inspect.signature(gate.validate).parameters else {}
     return gate.validate(d, **kw)
@@ -121,7 +143,9 @@ def test_a_relabelled_phase_fails(tmp_path, monkeypatch):
 
 def test_shipping_an_unshipped_result_fails(tmp_path, monkeypatch):
     name = "thinning/mnar-diagnostics.json"
-    monkeypatch.setattr(build, "SHIPPED_RESULTS", (*build.SHIPPED_RESULTS, name))
+    _patch_all(
+        monkeypatch, "lacuna_dataset.build", "SHIPPED_RESULTS", (*build.SHIPPED_RESULTS, name)
+    )
     monkeypatch.setattr(
         build, "NOT_SHIPPED", {k: v for k, v in build.NOT_SHIPPED.items() if k != name}
     )
@@ -531,14 +555,19 @@ def _swapped(original, *pairs):
     ids=["T2-T4 rates", "T3 coverage", "mechanism", "paid run"],
 )
 def test_a_builder_that_swaps_transfer_figures_fails(tmp_path, monkeypatch, pairs):
-    monkeypatch.setattr(build, "_transfer", _swapped(build._transfer, *pairs))
+    _patch_all(monkeypatch, "lacuna_dataset.build", "_transfer", _swapped(build._transfer, *pairs))
     out = tmp_path / "dataset"
     build.build(out)
     assert _failures(out)
 
 
 def test_a_builder_that_swaps_precision_cells_fails(tmp_path, monkeypatch):
-    monkeypatch.setattr(build, "_robustness", _swapped(build._robustness, ("reg_sig", "reg_orc")))
+    _patch_all(
+        monkeypatch,
+        "lacuna_dataset.build",
+        "_robustness",
+        _swapped(build._robustness, ("reg_sig", "reg_orc")),
+    )
     out = tmp_path / "dataset"
     build.build(out)
     assert _failures(out)
@@ -556,7 +585,7 @@ def test_a_builder_that_misreads_a_verdict_fails(tmp_path, monkeypatch):
             out["t"] = {**out["t"], "T1": {**out["t"]["T1"], "passed": True}}
         return out
 
-    monkeypatch.setattr(build, "_transfer", patched)
+    _patch_all(monkeypatch, "lacuna_dataset.build", "_transfer", patched)
     out = tmp_path / "dataset"
     build.build(out)
     assert _failures(out)
@@ -584,7 +613,7 @@ def _patched_docs(tmp_path, monkeypatch, copy, name, edit):
     shutil.copytree(ROOT / "docs", docs)
     for folder in (docs, copy / "docs"):
         (folder / name).write_text(edit((folder / name).read_text()))
-    monkeypatch.setattr(gate, "DOCS", docs)
+    _patch_all(monkeypatch, "lacuna_dataset.check", "DOCS", docs)
 
 
 def test_reasoning_prose_in_a_doc_fails(copy, tmp_path, monkeypatch):
@@ -707,7 +736,7 @@ def test_a_builder_that_swaps_linkage_arms_fails(tmp_path, monkeypatch):
         out["bo"] = bo
         return out
 
-    monkeypatch.setattr(build, "_linkage", patched)
+    _patch_all(monkeypatch, "lacuna_dataset.build", "_linkage", patched)
     out = tmp_path / "dataset"
     build.build(out)
     assert _failures(out)
@@ -721,7 +750,7 @@ def test_a_builder_that_flattens_the_bursts_fails(tmp_path, monkeypatch):
         out["bo_last"] = out["bo_first"]
         return out
 
-    monkeypatch.setattr(build, "_linkage", patched)
+    _patch_all(monkeypatch, "lacuna_dataset.build", "_linkage", patched)
     out = tmp_path / "dataset"
     build.build(out)
     assert _failures(out)
@@ -766,7 +795,7 @@ def test_a_builder_that_drops_the_full_view_shortfall_fails(tmp_path, monkeypatc
         out["bo_full"] = {**out["bo_full"], "callid": out["bo_full"]["oracle"]}
         return out
 
-    monkeypatch.setattr(build, "_linkage", patched)
+    _patch_all(monkeypatch, "lacuna_dataset.build", "_linkage", patched)
     out = tmp_path / "dataset"
     build.build(out)
     assert _failures(out)
@@ -803,7 +832,7 @@ def test_a_builder_that_keeps_the_ledger_ordered_last_writer_fails(tmp_path, mon
     def patched(*args, **kwargs):
         return {**original(*args, **kwargs), "infra_lastwriter": 0.888}
 
-    monkeypatch.setattr(build, "_linkage", patched)
+    _patch_all(monkeypatch, "lacuna_dataset.build", "_linkage", patched)
     out = tmp_path / "dataset"
     build.build(out)
     assert _failures(out)
@@ -819,7 +848,7 @@ def test_a_builder_that_counts_the_last_writer_as_a_call_id_fails(tmp_path, monk
         out["callid_gap_max"] = out["lastwriter_gap_max"]
         return out
 
-    monkeypatch.setattr(build, "_linkage", patched)
+    _patch_all(monkeypatch, "lacuna_dataset.build", "_linkage", patched)
     out = tmp_path / "dataset"
     build.build(out)
     assert _failures(out)
@@ -1125,7 +1154,7 @@ def _swap_in_bypass(monkeypatch, edit):
         out["v"] = v
         return out
 
-    monkeypatch.setattr(build, "_bypass", patched)
+    _patch_all(monkeypatch, "lacuna_dataset.build", "_bypass", patched)
 
 
 def test_a_builder_that_swaps_the_bypass_verdicts_fails(tmp_path, monkeypatch):
@@ -1256,7 +1285,9 @@ def test_an_edited_bypass_preregistration_fails(copy):
 
 
 def test_a_bypass_tag_that_is_not_the_freeze_fails(copy, monkeypatch):
-    monkeypatch.setattr(gate, "PREREG_TAGS", {"PREREG-BYPASS.md": "no-such-tag"})
+    _patch_all(
+        monkeypatch, "lacuna_dataset.check", "PREREG_TAGS", {"PREREG-BYPASS.md": "no-such-tag"}
+    )
     assert _failures(copy)
 
 
@@ -1441,19 +1472,19 @@ def test_a_wrong_pin_fails_the_study4_check(clean, monkeypatch):
     assert gate.check_study4(clean, gate.ARTIFACTS)[1]
     pins = dict(gate.RUN_PINS)
     pins["s4-l2"] = (*pins["s4-l2"][:2], "0" * 64, pins["s4-l2"][3])
-    monkeypatch.setattr(gate, "RUN_PINS", pins)
+    _patch_all(monkeypatch, "lacuna_dataset.check", "RUN_PINS", pins)
     assert not gate.check_study4(clean, gate.ARTIFACTS)[1]
 
 
 def test_a_wrong_qwen_pin_fails_the_study4_check(clean, monkeypatch):
     pins = dict(gate.RUN_PINS)
     pins["s4-qwen-bypass"] = ("qwen3.9-flash", *pins["s4-qwen-bypass"][1:])
-    monkeypatch.setattr(gate, "RUN_PINS", pins)
+    _patch_all(monkeypatch, "lacuna_dataset.check", "RUN_PINS", pins)
     assert not gate.check_study4(clean, gate.ARTIFACTS)[1]
 
 
 def test_a_wrong_study4_spend_fails(clean, monkeypatch):
-    monkeypatch.setattr(gate, "STUDY4_SPEND_USD", 5.0)
+    _patch_all(monkeypatch, "lacuna_dataset.check", "STUDY4_SPEND_USD", 5.0)
     assert not gate.check_study4(clean, gate.ARTIFACTS)[1]
 
 
@@ -2070,7 +2101,7 @@ def test_rows_that_agree_with_a_changed_analysis_still_fail_the_study5_check(cop
 )
 def test_a_wrong_study5_pin_fails(clean, monkeypatch, pin, value):
     assert gate.check_study5(clean, gate.ARTIFACTS)[1]
-    monkeypatch.setattr(gate, pin, value)
+    _patch_all(monkeypatch, "lacuna_dataset.check", pin, value)
     failed = _named(clean)
     assert "study 5" in failed or "headline figures" in failed or "card metadata" in failed
 
@@ -2080,12 +2111,14 @@ def test_an_edited_study5_registration_fails(clean, tmp_path, monkeypatch):
     shutil.copytree(ROOT / "docs", docs)
     path = docs / "PREREG-STUDY5.md"
     path.write_text(path.read_text().replace("0.90", "0.85", 1))
-    monkeypatch.setattr(gate, "DOCS", docs)
+    _patch_all(monkeypatch, "lacuna_dataset.check", "DOCS", docs)
     assert not gate.check_study5(clean, gate.ARTIFACTS)[1]
 
 
 def test_a_build_that_ships_the_decision_log_fails(tmp_path, monkeypatch):
-    monkeypatch.setattr(build, "SHIPPED_DOCS", (*build.SHIPPED_DOCS, "DECISIONS.md"))
+    _patch_all(
+        monkeypatch, "lacuna_dataset.build", "SHIPPED_DOCS", (*build.SHIPPED_DOCS, "DECISIONS.md")
+    )
     out = tmp_path / "dataset"
     build.build(out)
     failed = _named(out)
@@ -2094,7 +2127,9 @@ def test_a_build_that_ships_the_decision_log_fails(tmp_path, monkeypatch):
 
 def test_a_build_that_ships_the_analysis_fails(tmp_path, monkeypatch):
     name = "study5/confirm.json"
-    monkeypatch.setattr(build, "SHIPPED_RESULTS", (*build.SHIPPED_RESULTS, name))
+    _patch_all(
+        monkeypatch, "lacuna_dataset.build", "SHIPPED_RESULTS", (*build.SHIPPED_RESULTS, name)
+    )
     monkeypatch.setattr(
         build, "NOT_SHIPPED", {k: v for k, v in build.NOT_SHIPPED.items() if k != name}
     )
@@ -2105,14 +2140,16 @@ def test_a_build_that_ships_the_analysis_fails(tmp_path, monkeypatch):
 
 
 def test_a_relabelled_study5_phase_fails(tmp_path, monkeypatch):
-    monkeypatch.setattr(build, "STUDY5_PHASE", "exploratory")
+    _patch_all(monkeypatch, "lacuna_dataset.build", "STUDY5_PHASE", "exploratory")
     out = tmp_path / "dataset"
     build.build(out)
     assert "s5-runs rows" in _named(out)
 
 
 def test_a_builder_that_keeps_a_reason_sentence_fails(tmp_path, monkeypatch):
-    monkeypatch.setattr(build, "set_aside_kinds", lambda why: [w[:60] for w in why])
+    _patch_all(
+        monkeypatch, "lacuna_dataset.build", "set_aside_kinds", lambda why: [w[:60] for w in why]
+    )
     out = tmp_path / "dataset"
     build.build(out)
     assert "s5-runs rows" in _named(out)
@@ -2126,7 +2163,7 @@ def _swap_in_study5(monkeypatch, edit):
         edit(out)
         return out
 
-    monkeypatch.setattr(build, "_study5", patched)
+    _patch_all(monkeypatch, "lacuna_dataset.build", "_study5", patched)
 
 
 S5_BUILDER_EDITS = {
@@ -2198,13 +2235,15 @@ def test_a_decision_that_is_not_committed_cannot_be_cited(copy, tmp_path, monkey
     shutil.copytree(ROOT / "docs", docs)
     with (docs / "DECISIONS.md").open("a") as f:
         f.write("\n**D999. Not committed.**\n")
-    monkeypatch.setattr(gate, "DOCS", docs)
+    _patch_all(monkeypatch, "lacuna_dataset.check", "DOCS", docs)
     _replace(copy / "README.md", "Numbers such as D93 cite", "Numbers such as D999 cite")
     assert "D[999]" in _named(copy)["card metadata"].replace("'", "")
 
 
 def test_a_tracked_file_skipped_as_local_only_fails_the_results_check(clean, monkeypatch):
     assert gate.check_results(clean, gate.ARTIFACTS)[1]
-    monkeypatch.setattr(gate, "tracked_local_only", lambda: ["thinning/kept.log"])
+    _patch_all(
+        monkeypatch, "lacuna_dataset.check", "tracked_local_only", lambda: ["thinning/kept.log"]
+    )
     name, ok, detail = gate.check_results(clean, gate.ARTIFACTS)
     assert not ok and "thinning/kept.log" in detail

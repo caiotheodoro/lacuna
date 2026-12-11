@@ -52,7 +52,9 @@ ART = ROOT / "artifacts"
 OUT_JSON = ART / "floor" / "report.json"
 OUT_MD = ROOT / "docs" / "FLOOR-REPORT.md"
 TABLES = ROOT / "paper" / "tables"
-PAPER_TABLES = ROOT / "scripts" / "paper_tables.py"
+# The table builders live in the package the flat script was split into (issue #13);
+# the analysis reads every module, which is the same namespace the flat file was.
+PAPER_TABLES = sorted((ROOT / "scripts" / "lacuna_paper").glob("*.py"))
 PAPER = ROOT / "paper"
 BUILT = "lacuna-v1.tex"  # the one paper `make paper` builds; the rest are archived drafts
 DEBT = ROOT / "tests" / "floor_debt.json"
@@ -224,11 +226,11 @@ def _literal(node: ast.AST, consts: dict[str, str] | None = None) -> str | None:
 
 def paper_sources() -> dict[str, list[str]]:
     """table name -> artifact patterns its function (and the helpers it calls) loads."""
-    tree = ast.parse(PAPER_TABLES.read_text())
-    funcs = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
+    body = [n for source in PAPER_TABLES for n in ast.parse(source.read_text()).body]
+    funcs = {n.name: n for n in body if isinstance(n, ast.FunctionDef)}
     consts = {
         n.targets[0].id: n.value.value
-        for n in tree.body
+        for n in body
         if isinstance(n, ast.Assign)
         and isinstance(n.targets[0], ast.Name)
         and isinstance(n.value, ast.Constant)

@@ -31,6 +31,8 @@ share it has on a given pool of sessions is measured, not assumed.
 
 from __future__ import annotations
 
+from typing import cast
+
 import numpy as np
 
 from lacuna.envs.kernel import World
@@ -123,7 +125,7 @@ class _Builder:
         o = w.orders[oid]
         cid = str(o["customer_id"])
         full = bool(self.rng.integers(2))
-        amt = o["total"] if full else round(float(o["total"]) * 0.3, 2)
+        amt = o["total"] if full else round(float(cast(float, o["total"])) * 0.3, 2)
         what = f"is missing one item; refund ${amt:.2f}"
         if full:
             what = "arrived damaged; refund in full"

@@ -35,7 +35,7 @@ ANCHOR_GAMMAS = (1.0, 2.0, 4.0, 8.0)
 
 
 def witness_sets(s: Scenario) -> list[tuple[int, ...]]:
-    sets = [(0, 1, 2)]
+    sets: list[tuple[int, ...]] = [(0, 1, 2)]
     if s.k == 4:
         sets.append((0, 1, 2, 3))
     return sets

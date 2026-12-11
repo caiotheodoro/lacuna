@@ -7,15 +7,20 @@ export COPYFILE_DISABLE := 1
 # What privacy-gate greps for. scripts/hygiene.py holds the same shapes, and
 # tests/test_hygiene.py holds both to one planted corpus.
 KEY_SHAPES := (sk-[A-Za-z0-9]{20,}|sk-(ant|proj|or-v1|svcacct|admin)-[A-Za-z0-9_-]{20,}|oc_sk_[A-Za-z0-9]{20,}|hf_[A-Za-z0-9]{30,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|Bearer [A-Za-z0-9._-]{20,}|A[KS]IA[0-9A-Z]{16}|mstrl_[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|xox[abposr]-[A-Za-z0-9-]{10,}|gsk_[A-Za-z0-9]{40,}|xai-[A-Za-z0-9]{40,}|npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)
-.PHONY: stakes stakes-check help install lint test sim sim-smoke privacy-gate hygiene validate repro-headline repro-container repro-fresh study5-verify card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check floor floor-check paper-versions outage-floor outage-floor-check study6s-report study6s-report-check study6s-verify study7s-verify study7s-report study7s-report-check pypi-diff pypi-diff-check
+.PHONY: stakes stakes-check help install typecheck lint test sim sim-smoke privacy-gate hygiene validate repro-headline repro-container repro-fresh study5-verify card paper paper-check dataset rig-smoke dist-check release-bundle release-manifest release-manifest-check floor floor-check paper-versions outage-floor outage-floor-check study6s-report study6s-report-check study6s-verify study7s-verify study7s-report study7s-report-check pypi-diff pypi-diff-check
 
 help: ## List targets.
 	@grep -E '^[a-z0-9-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
 
-install: ## uv sync with the dev group.
+install: ## uv sync with the dev group, and the frozen typecheck tool project.
 	uv sync --group dev
+	uv sync --project tools/typecheck --frozen
 
-lint: ## ruff check + format check.
+typecheck: ## mypy on src/lacuna from its own locked project (tools/typecheck); modules a registration hashes are held to tests/fixtures/typecheck-sealed-baseline.json.
+	uv sync --project tools/typecheck --frozen
+	uv run python scripts/typecheck.py
+
+lint: typecheck ## ruff check + format check, after the type check.
 	uv run ruff check src tests scripts
 	uv run ruff format --check src tests scripts
 

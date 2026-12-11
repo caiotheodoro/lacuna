@@ -29,7 +29,7 @@ import numbers
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 
@@ -204,7 +204,7 @@ def _statistic_name(statistic: Callable[[np.ndarray], object]) -> str:
 
 
 def _value(x: object) -> float:
-    value = x.point if is_concrete_instance(x, Estimate) else x
+    value = cast(Estimate, x).point if is_concrete_instance(x, Estimate) else x
     if is_concrete_instance(value, (bool, np.bool_)) or not isinstance(value, numbers.Real):
         raise ValueError("a bootstrap statistic must return a real number or an Estimate")
     if is_concrete_instance(value, (float, np.floating)):
