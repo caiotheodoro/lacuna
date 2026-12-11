@@ -14,6 +14,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "tests" / "fixtures" / "typecheck-sealed-baseline.json"
 
@@ -71,3 +73,18 @@ def test_the_checker_runs_clean():
         text=True,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+def test_a_fatal_checker_failure_cannot_pass(monkeypatch):
+    """A checker invocation failure must not look like an empty findings list."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import typecheck
+
+    class Result:
+        returncode = 2
+        stdout = ""
+        stderr = "mypy: cannot read configuration\n"
+
+    monkeypatch.setattr(typecheck.subprocess, "run", lambda *a, **k: Result())
+    with pytest.raises(typecheck.TypecheckFailure):
+        typecheck.run_mypy()

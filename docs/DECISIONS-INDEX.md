@@ -5,8 +5,8 @@ The log itself remains the source of truth. Dates marked `cache` are
 first-commit dates preserved in `docs/decisions-dates.json` so shallow
 clones generate the same bytes.
 
-- Entries: **166**
-- Highest decision: **D167**
+- Entries: **167**
+- Highest decision: **D168**
 - Numbering gaps: **D140**
 
 | Decision | Date | Source | Line | Owner reading | Artifacts | Cited later by | Heading |
@@ -176,4 +176,5 @@ clones generate the same bytes.
 | D164 | 2026-12-10 | heading | 3058 | pending | `artifacts/release/pypi-diff.json`<br>`artifacts/tau2/`<br>`artifacts/tau2/design.json` | — | τ²-bench retail is vendored and ported as a lacuna environment; exact end-state equivalence is measured on every task, while its scripted smoke also exposes the end-state witness's union inflation before study 8 is frozen (2026-12-10 UTC). |
 | D165 | 2026-12-10 | heading | 3071 | pending | `artifacts/robustness/prior-tools-h2h.json`<br>`artifacts/study5/confirm.json`<br>`artifacts/study6s/records.json`<br>`artifacts/study7s/records.json` | D166 | The post hoc truth-limited prior-tools head-to-head assets, image and exact single measurement invocation are frozen before outcome (2026-12-10 UTC). |
 | D166 | 2026-12-10 | heading | 3128 | pending | `artifacts/robustness/prior-tools-h2h.json` | — | The invalid D165 prior-tools input and manifest are voided pre-outcome and replaced by the corrected input, runner-pin image and manifest as the only authorized measurement surface (2026-12-10 UTC). |
-| D167 | 2026-12-11 | heading | 3141 | pending | `artifacts/release/pypi-diff.json` | — | `make lint` runs a locked type checker that leaves `uv.lock` alone, and the oversized scripts are split into packages with byte-identical outputs (2026-12-11 UTC). |
+| D167 | 2026-12-11 | heading | 3141 | pending | `artifacts/release/pypi-diff.json` | D168 | `make lint` runs a locked type checker that leaves `uv.lock` alone, and the oversized scripts are split into packages with byte-identical outputs (2026-12-11 UTC). |
+| D168 | 2026-12-11 | heading | 3151 | pending | — | — | The issue-13 typecheck gate is fail-closed, and the byte-equivalence comparison is redefined to control only the self-recorded commit stamp (2026-12-11 UTC). |

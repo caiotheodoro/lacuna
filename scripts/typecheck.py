@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -38,6 +39,10 @@ LINE = re.compile(
 )
 
 
+class TypecheckFailure(RuntimeError):
+    """The checker itself failed; findings and invocation failure are different."""
+
+
 def run_mypy() -> list[dict]:
     out = subprocess.run(
         [
@@ -53,8 +58,22 @@ def run_mypy() -> list[dict]:
         cwd=ROOT,
         capture_output=True,
         text=True,
+        env={k: v for k, v in os.environ.items() if k != "VIRTUAL_ENV"},
     )
-    return [m.groupdict() for m in map(LINE.match, out.stdout.splitlines()) if m]
+    findings = [m.groupdict() for m in map(LINE.match, out.stdout.splitlines()) if m]
+    unparsed = [line for line in out.stdout.splitlines() if line.strip() and not LINE.match(line)]
+    errors: list[str] = []
+    if out.stderr.strip():
+        errors.append("mypy wrote stderr:\n" + out.stderr.rstrip())
+    if unparsed:
+        errors.append("mypy wrote unparsed stdout:\n" + "\n".join(unparsed))
+    if out.returncode not in (0, 1):
+        errors.append(f"mypy exited {out.returncode}")
+    elif out.returncode == 1 and not findings:
+        errors.append("mypy exited 1 without a parseable finding")
+    if errors:
+        raise TypecheckFailure("\n".join(errors))
+    return findings
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -65,7 +84,11 @@ def main(argv: list[str] | None = None) -> int:
         help="rewrite the sealed-module baseline from the current findings",
     )
     args = parser.parse_args(argv)
-    found = run_mypy()
+    try:
+        found = run_mypy()
+    except TypecheckFailure as exc:
+        print(f"typecheck failed to run cleanly: {exc}", file=sys.stderr)
+        return 1
     sealed = [f for f in found if f["path"] in SEALED]
     other = [f for f in found if f["path"] not in SEALED]
     if args.write_baseline:
