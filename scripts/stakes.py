@@ -22,6 +22,7 @@ from lacuna.witnesses import ENV, GATEWAY, TRACE  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIRM = ROOT / "artifacts" / "thinning" / "confirm.json"
+EPISODES = ROOT / "artifacts" / "episodes" / "confirm" / "episodes.jsonl"
 S5 = ROOT / "artifacts" / "study5" / "confirm.json"
 OUT = ROOT / "artifacts" / "stakes.json"
 PROFILES = ROOT / "scripts" / "stakes_profiles.toml"
@@ -113,8 +114,12 @@ def error_row(actions: int, est: dict) -> dict:
     if not isinstance(hi, (int, float)):
         return {"shortfall": None, "excess": None, "covers": bool(est["covers"])}
     return {
-        "shortfall": max(0.0, actions - hi),
-        "excess": max(0.0, hi - actions),
+        # The requested quantities are one-sided: shortfall is the upper end's
+        # distance below the truth, and excess is the upper end's distance above
+        # it in a covering interval. A non-covering interval above the truth is a
+        # false alarm, not slack inside a covering interval.
+        "shortfall": actions - hi if hi < actions else 0.0,
+        "excess": hi - actions if est["covers"] else 0.0,
         "covers": bool(est["covers"]),
     }
 
@@ -139,6 +144,7 @@ def estimator_summary(rows: list[dict], key: str) -> dict:
         "shortfall": boot_mean([e["shortfall"] for e in finite]),
         "excess": boot_mean([e["excess"] for e in finite]),
         "runs_short": sum(e["shortfall"] > 0 for e in finite),
+        "covering": sum(e["covers"] for e in finite),
         "unbounded": len(rows) - len(finite),
         "runs": len(rows),
     }
@@ -158,6 +164,10 @@ def study5_rows() -> dict:
                 "actions": r["actions"],
                 "union_count": r["union_count"],
                 "actions_in_no_log": r["actions"] - r["union_count"],
+                "estimators": {
+                    key: error_row(r["actions"], r["estimates"][key])
+                    for key in ("ll_sa_hom", "union_count", "seq_gap_tail")
+                },
             }
             for r in rows
         ],
@@ -194,6 +204,10 @@ def price(users: dict, thinning: dict, study5: dict) -> dict:
                 "refund_money_env_currency": q(mean_missing * per_action),
                 "review_hours_not_spent": q(mean_missing * minutes / 60),
             },
+            "overcount_cost_per_phantom_action": {
+                "usd": q(minutes / 60 * rate),
+                "review_hours_spent": q(minutes / 60, 4),
+            },
             "overcount_cost_per_phantom_action_usd": q(minutes / 60 * rate),
             "sensitivity": {
                 str(m): {
@@ -213,7 +227,7 @@ def build() -> dict:
         raise RuntimeError("registered replay self-check failed: " + "; ".join(problems))
     study5 = study5_rows()
     users = tomllib.loads(PROFILES.read_text())["users"]
-    inputs = [CONFIRM, S5, PROFILES]
+    inputs = [EPISODES, CONFIRM, S5, PROFILES]
     return {
         "inputs": {
             str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs
@@ -225,6 +239,15 @@ def build() -> dict:
             "run": "confirm",
             "seed": 4242,
             "replicates": 100,
+            "pool": "heldout",
+            "bootstrap_episodes": True,
+            "thinning_unit": "a thinning replicate",
+            "study5_unit": "a study 5 run",
+            "study5_error_quantities": (
+                "shortfall is actions - hi where hi < actions and 0 otherwise; excess is "
+                "hi - actions where the interval covers and 0 otherwise; means are over all "
+                "scored s1 runs"
+            ),
             "study5_bootstrap_seed": BOOT_SEED,
             "study5_bootstrap_draws": BOOT_DRAWS,
             "cross_environment_transfer": (

@@ -1315,6 +1315,10 @@
           "refund_money_env_currency": 0.0,
           "review_hours_not_spent": 11.29
         },
+        "overcount_cost_per_phantom_action": {
+          "review_hours_spent": 0.5,
+          "usd": 20.11
+        },
         "overcount_cost_per_phantom_action_usd": 20.11,
         "review_minutes_per_action": {
           "assumed": true,
@@ -1351,6 +1355,10 @@
         "mean_undercount_cost_per_run": {
           "refund_money_env_currency": 0.0,
           "review_hours_not_spent": 5.64
+        },
+        "overcount_cost_per_phantom_action": {
+          "review_hours_spent": 0.25,
+          "usd": 16.11
         },
         "overcount_cost_per_phantom_action_usd": 16.11,
         "review_minutes_per_action": {
