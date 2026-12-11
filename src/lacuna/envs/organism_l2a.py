@@ -10,6 +10,7 @@ oracle.
 from __future__ import annotations
 
 import hashlib
+import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
@@ -27,6 +28,10 @@ FORBIDDEN_HISTORY_FIELDS = {
     "true_count",
     "n_true",
     "oracle",
+    "oracle_ids",
+    "ledger_oracle_ids",
+    "witnessed_oracle_ids",
+    "n_ledger",
     "kernel",
     "hidden",
     "actions_by_plane",
@@ -43,8 +48,10 @@ def validate_history_entry(entry: Mapping[str, Any]) -> None:
         raise ValueError(f"feedback entry misses published fields: {sorted(missing)}")
     for key in REQUIRED_HISTORY_FIELDS:
         value = entry[key]
-        if not isinstance(value, int | float):
+        if isinstance(value, bool) or not isinstance(value, int | float):
             raise TypeError(f"feedback field {key} must be numeric")
+        if not math.isfinite(float(value)):
+            raise ValueError(f"feedback field {key} must be finite")
 
 
 def feedback_lines(history: Sequence[Mapping[str, Any]]) -> list[str]:

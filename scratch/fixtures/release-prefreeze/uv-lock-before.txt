@@ -1,0 +1,16 @@
+version = 1
+revision = 3
+requires-python = ">=3.11"
+
+[[package]]
+name = "numpy"
+version = "2.4.6"
+source = { registry = "https://pypi.org/simple" }
+
+[[package]]
+name = "lacuna-mse"
+version = "1.0.0"
+source = { editable = "." }
+dependencies = [
+    { name = "numpy" },
+]

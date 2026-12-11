@@ -30,6 +30,18 @@ def test_history_rejects_truth_or_ledger_fields():
     bad["ledger"] = [1, 2, 3]
     with pytest.raises(ValueError, match="unpublished truth"):
         prompt([bad])
+    for key in ("oracle_ids", "ledger_oracle_ids", "witnessed_oracle_ids", "n_ledger"):
+        bad = dict(history()[0])
+        bad[key] = [1]
+        with pytest.raises(ValueError, match="unpublished truth"):
+            prompt([bad])
+
+
+def test_history_rejects_nonfinite_numbers():
+    bad = dict(history()[0])
+    bad["published"] = float("nan")
+    with pytest.raises(ValueError, match="finite"):
+        prompt([bad])
 
 
 def test_history_requires_published_fields():
@@ -50,3 +62,12 @@ def test_l2_prompt_is_unchanged():
     assert hashlib.sha256(bypass.L2_PROMPT.encode()).hexdigest() == (
         "9df375c4f52af320f32e4b3fd48a2ff774fee4a16375c0bcf812d598e5feb6d4"
     )
+
+
+def test_draft_registration_hash_matches_empty_history_prompt_without_claiming_freeze():
+    from pathlib import Path
+
+    text = (Path(__file__).resolve().parents[1] / "docs" / "STUDY-L2-DRAFT.md").read_text()
+    assert prompt_sha256(()) in text
+    assert "not a freeze proof" in text
+    assert "not registered, not frozen" in text

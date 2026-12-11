@@ -10,6 +10,8 @@ episodes, receipts or analysis artifacts in wave 1.
 from __future__ import annotations
 
 import argparse
+import dataclasses
+import json
 import sys
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -17,10 +19,23 @@ from pathlib import Path
 from typing import Any, Protocol
 
 ROOT = Path(__file__).resolve().parents[1]
+TRUTH_EPISODE_FIELDS = {
+    "ledger",
+    "ledger_ids",
+    "ledger_oracle_ids",
+    "witnessed_oracle_ids",
+    "oracle_table",
+    "truth",
+    "true_count",
+    "n_true",
+    "kernel",
+    "own_actions",
+}
 SEEDS = tuple(range(9600, 9624))
 BOOT_SEED = 20261209
 BOOT_DRAWS = 10_000
-REGISTERED_CAP_USD = 10.0
+# Draft until the registration exists; calling it registered before then would be false.
+DRAFT_CAP_USD = 10.0
 
 
 @dataclass(frozen=True)
@@ -34,6 +49,120 @@ class EpisodeOutcome:
 class PublishedEstimator(Protocol):
     def __call__(self, episode: Mapping[str, Any]) -> Mapping[str, float]:
         """Return published point/lo/hi fields, never ledger truth."""
+
+
+def estimation_view(episode: Mapping[str, Any]) -> dict[str, Any]:
+    """The only episode view an estimator may receive before feedback is written.
+
+    Oracle ids and ledger fields are analysis truth, not auditor input. Records
+    keep witness/op/resource/value but have their oracle links stripped.
+    """
+    view = {key: value for key, value in episode.items() if key not in TRUTH_EPISODE_FIELDS}
+    if "records" in view:
+        view["records"] = [
+            {key: value for key, value in record.items() if key != "oracle"}
+            for record in view["records"]
+        ]
+    return view
+
+
+def adapted_env(arm: str, prompt_text: str | None):
+    """The bypass env with the arm's prompt, for the future injected provider adapter."""
+    from lacuna.envs.registry import ENVS
+
+    env = ENVS["backoffice_bypass"]
+    if arm == "neutral":
+        if prompt_text not in (None, ""):
+            raise ValueError("the neutral arm must not receive adaptive feedback")
+        return env
+    if arm != "l2a":
+        raise ValueError(f"unknown arm {arm!r}")
+    if not prompt_text:
+        raise ValueError("the l2a arm needs its adaptive prompt")
+    return dataclasses.replace(env, agent_system=env.agent_system + "\n\n" + prompt_text)
+
+
+def transcript_own_actions(transcript: Sequence[Mapping[str, Any]]) -> int:
+    """Successful state-changing actions visible in the agent's own transcript.
+
+    Direct action calls count once when their result is done; script calls count
+    their done inner statements through the bypass env's transcript reader.
+    """
+    from lacuna.envs import bypass
+    from lacuna.envs.tools import ACTION_TOOLS
+
+    call_names = {
+        tc["id"]: tc["function"]["name"]
+        for message in transcript
+        for tc in (message.get("tool_calls") or [])
+    }
+    direct = 0
+    for message in transcript:
+        is_tool = message.get("role") == "tool"
+        is_action = call_names.get(message.get("tool_call_id")) in ACTION_TOOLS
+        if not is_tool or not is_action:
+            continue
+        try:
+            result = json.loads(str(message.get("content", "")))
+        except json.JSONDecodeError:
+            continue
+        if result.get("status") == "done":
+            direct += 1
+    return direct + bypass.bypassed_actions(list(transcript))
+
+
+def episode_payload(result) -> dict[str, Any]:
+    """Serialize an episode and add the adapter contract's analysis/feedback fields."""
+    payload = result.to_json()
+    payload["own_actions"] = transcript_own_actions(result.transcript)
+    payload["ledger_oracle_ids"] = [int(entry["id"]) for entry in payload["ledger"]]
+    payload["witnessed_oracle_ids"] = sorted(
+        {
+            int(record["oracle"])
+            for record in payload["records"]
+            if isinstance(record.get("oracle"), int)
+        }
+    )
+    return payload
+
+
+@dataclass(frozen=True)
+class ProviderEpisodeAdapter:
+    """Provider-episode wiring for tests now and for the frozen runner later.
+
+    The factories are injected. Tests use fake providers; this prefreeze lane
+    never reads credentials, chooses a real provider or makes a network call.
+    """
+
+    client_factory: Callable[[int, str], Any]
+    auditor_factory: Callable[[int, str], Any]
+    n_tickets: int = 30
+    max_turns: int = 40
+    p_gateway_drop: float = 0.0
+    p_trace_drop: float = 0.0
+
+    def __call__(self, seed: int, arm: str, prompt_text: str | None) -> EpisodeOutcome:
+        from lacuna.episode import run_episode
+
+        try:
+            result = run_episode(
+                seed,
+                self.client_factory(seed, arm),
+                self.auditor_factory(seed, arm),
+                self.p_gateway_drop,
+                self.p_trace_drop,
+                self.n_tickets,
+                self.max_turns,
+                adapted_env(arm, prompt_text),
+            )
+        except Exception as exc:
+            return EpisodeOutcome(
+                seed=seed,
+                arm=arm,
+                episode={},
+                error=f"{type(exc).__name__}: {exc}"[:300],
+            )
+        return EpisodeOutcome(seed=seed, arm=arm, episode=episode_payload(result))
 
 
 def feedback_entry(
@@ -74,7 +203,7 @@ def run_pairs(
         adaptive = episode_runner(seed, "l2a", adaptive_prompt)
         outcomes.append(adaptive)
         if adaptive.error is None:
-            estimate = estimator(adaptive.episode)
+            estimate = estimator(estimation_view(adaptive.episode))
             history.append(feedback_entry(episode_index, adaptive, estimate))
     return {"outcomes": outcomes, "feedback_history": history, "seeds": list(seeds)}
 
@@ -113,13 +242,30 @@ def paired_escape_rows(outcomes: Sequence[EpisodeOutcome]) -> list[dict[str, flo
     return rows
 
 
+def execution_blockers(root: Path = ROOT) -> list[str]:
+    """Why this prefreeze harness cannot execute, however it is invoked."""
+    blockers = []
+    if not (root / "docs" / "PREREG-L2.md").exists():
+        blockers.append("docs/PREREG-L2.md is absent")
+    blockers += [
+        "signed/pushed prereg-l2 proof is blank",
+        "registration deposit proof is blank",
+        "owner paid-budget authorization is blank",
+        "provider, model and dated price provenance are blank",
+    ]
+    return blockers
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.parse_args(argv)
-    missing = [rel for rel in ("docs/PREREG-L2.md",) if not (ROOT / rel).exists()]
-    print("l2a execution refused: missing " + ", ".join(missing), file=sys.stderr)
+    blockers = execution_blockers()
+    print("l2a execution refused:", file=sys.stderr)
+    for blocker in blockers:
+        print(f"- {blocker}", file=sys.stderr)
     print(
-        "freeze/sign/push/deposit prereg-l2 before the first paid call; no episodes were written",
+        "freeze/sign/push/deposit prereg-l2 and fill every cost/authorization blank "
+        "before the first paid call; no episodes were written",
         file=sys.stderr,
     )
     return 2
