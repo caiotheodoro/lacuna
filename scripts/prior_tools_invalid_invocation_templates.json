@@ -1,0 +1,463 @@
+{
+  "schema": "lacuna-prior-tools-controlled-prose-templates/v1",
+  "governance_record": "artifacts/robustness/prior-tools-invalid-invocation.json",
+  "normalization": "unicode-whitespace-collapse",
+  "placeholders": [
+    "MEASUREMENT_ROOT",
+    "PRE_FREEZE_VERIFICATION",
+    "PRE_FREEZE_WORKTREE",
+    "PRIOR_TOOLS_LOCK"
+  ],
+  "templates": [
+    {
+      "id": "d165-heading",
+      "kind": "exact-control",
+      "text": "**D165. The post hoc truth-limited prior-tools head-to-head assets, image and exact single measurement invocation are frozen before outcome (2026-12-10 UTC).** Written by an AI assistant in the detached worktree `lacuna-prior-tools-prefreeze`; the owner has not read it. No measurement container invocation has happened, `runner.R` has not been executed on any study row, no truth/score/estimator input has been mounted in the measurement image, and `artifacts/robustness/prior-tools-h2h.json` does not exist. No frozen protocol, completed study artifact, sealed study script, raw study record, estimate, denominator, hypothesis verdict or registered outcome is edited."
+    },
+    {
+      "id": "d166-heading",
+      "kind": "exact-control",
+      "text": "**D166. The invalid D165 prior-tools input and manifest are voided pre-outcome and replaced by the corrected input, runner-pin image and manifest as the only authorized measurement surface (2026-12-10 UTC).** Written by an AI assistant in the detached worktree `{{PRE_FREEZE_WORKTREE}}`; the owner has not read it. No measurement container invocation has happened, `runner.R` has not been executed on any study row, no truth/score/estimator input has been mounted in a measurement image, the measurement output directory is empty, and `artifacts/robustness/prior-tools-h2h.json` does not exist. No frozen protocol, completed study artifact, sealed study script, raw study record, estimate, denominator, hypothesis verdict or registered outcome is edited, and D165 is not rewritten."
+    },
+    {
+      "id": "d169-heading",
+      "kind": "exact-control",
+      "text": "**D169. The spent D166 prior-tools invocation is terminal invalid infrastructure evidence, separately registered future work is not a continuation, and a bounded negative-evidence record is authorized before implementation (2026-12-12 UTC).** Written by an AI assistant in a detached worktree; the owner has not read it. No measurement was run, no Docker/R process was invoked, no frozen protocol, registration, sealed script, raw run record, scientific artifact, estimate, threshold, denominator, hypothesis or verdict is edited, and no committed scientific number changes. Nothing is uploaded, yanked, tagged or deposited."
+    },
+    {
+      "id": "d165-assets-and-snapshots",
+      "kind": "exact-control",
+      "text": "- **Assets and snapshots.** Base image linux/amd64 `rocker/r-ver:4.4.2@sha256:df26749182af64d5263bf64149d51a427b476ed28c4e046997143be3f97fdd7c`. Posit Package Manager CRAN snapshot `https://packagemanager.posit.co/cran/__linux__/noble/2026-10-23`; source index SHA-256 `71a9c8ad2c82a57db6fe04aa37557e2fe2dbce99a78f050c2c01c0581236f86e`; binary index SHA-256 `02e61e3626ec33521b98b22280e4b5494cac0a7dd692fa5e7f33bf8c3903c696`. Ubuntu noble snapshot `20261023T000000Z` with exact GSL deb SHA-256 values `34ba0c31dd59224734a8cfba704ac381a11bcdb2ba91ff09888e8eda173617d4`, `a633774cf0eb1e5cd9fa7671da18ce503ef4d31585d52e27c56de7effcdb321e` and `a93350a23826d58dff49bcd6fdcbcd669c9571ff5d9b3f10ac0bdb337503d581`. The complete 19-package/apt/system lock is `/opt/prior-tools/package-lock.json` in the image; the extracted evidence copy is `{{MEASUREMENT_ROOT}}/package-lock.json`, 8,598 bytes, SHA-256 `63c7f750a4e455086ec36de370698d82cb1a4e4613fd01bc99b6b3c59f44d524`."
+    },
+    {
+      "id": "d171-controlled-prose-boundary",
+      "kind": "exact-control",
+      "text": "- **Controlled prose boundary.** Controlled governance prose that mentions the spent invocation, D166 or prior-tools in a repair, retry, retrial, rerun, permission, authorization or repair/retry execution context must match an exact registered negative/prohibition template or tightly specified template with explicit placeholders. Unregistered wording is unreviewed governance and fails closed. The boundary is not general NLP contradiction detection, does not infer owner intent, and must not flag unrelated measurement or documentation merely because it contains bare `measurement` or `run`. Legitimate negative/control prose already present in canonical documentation must be represented exactly in the registered templates or structured metadata before validation may pass. Adding governance prose requires explicit registration, not silent prose acceptance."
+    },
+    {
+      "id": "d166-corrected-input",
+      "kind": "exact-control",
+      "text": "- **Corrected input.** The only authorized input is `{{MEASUREMENT_ROOT}}/estimation.csv` with SHA-256 `d492061c0cb1c83092317713fc847cf2e632a65d124d170ed09914b33ba8ce79`, 20,901 bytes, 480 data rows and header `study,run,table_index,c0,c1,c2,c3,c4,c5,c6,c7`. Its physical data rows carry global `table_index` `0..479` in the exact committed-study order: study5 rows 0..276, study6s rows 277..425, study7s rows 426..479. Every `study`, `run` and `c0..c7` source-row field is preserved exactly; only `table_index` was corrected. The CSV contains no truth, estimator, interval, score, coverage, seed or target field. Static input-shape evidence is `input-correction-verify.json` and `input-verify.json` in the measurement root. The offline writer now also refuses any `table_index` that does not equal its physical zero-based row position, so this structural class cannot be rewritten silently."
+    },
+    {
+      "id": "d166-corrected-manifest",
+      "kind": "exact-control",
+      "text": "- **Corrected manifest.** The only authorized execution manifest is `{{MEASUREMENT_ROOT}}/execution-manifest.json`, 7,174 bytes, SHA-256 `abdb45156270306d9351b91cf9100f57d74454bf7488c16ab630c3aeb0fd2c0d`; its verify sidecar is `{{MEASUREMENT_ROOT}}/execution-manifest-verify.json`. The manifest's measurement argv and shell shape are exactly D165's command except for the corrected image token: the same lock, network disabled, read-only rootfs, dropped capabilities, no-new-privileges, two CPUs, 4 GiB memory, one-thread environment variables, noexec/nosuid tmpfs, read-only corrected input mount, initially empty output mount, image-local runner path, 86,400-second timeout and stdout/stderr/exit-status evidence paths remain frozen. It records attempts `1`, forbids retries and forbids outcome-directed repair. The command has not been executed."
+    },
+    {
+      "id": "d166-corrected-runner-image",
+      "kind": "exact-control",
+      "text": "- **Corrected runner and image.** Because the runner fail-closedly pins exact input bytes, correcting the input required correcting only its input constants. `containers/prior-tools/runner.R` is now SHA-256 `4806b0220dd11a288b03e2fcd5cbc166154ea0956c3c7f0bc2b25eb19c91cba0` (24,914 bytes); `containers/prior-tools/Dockerfile` is unchanged at SHA-256 `606811a5db3a0529b135e66f7be39a94147104d694fd8eae06f5304044901655` (11,800 bytes); the corrected protocol text is SHA-256 `e41ffeacf80488c41cbad2efbcba2e0e4297cbd363d85880e00e1f89bac00d86` (31,615 bytes). The authorized image is `sha256:eadf81ce3858b80e94d93d615bdd102215cc8ff812fa4ec05fb7f58fe832de16`. Its twelve lower layers are exactly the voided first image's layers, its numerical environment, user, workdir, command and labels match, and its correction layer is the offline copy transaction replacing the visible `/opt/prior-tools/runner.R` file with the corrected byte-pinned runner; Docker records parent directory metadata entries `/opt` and `/opt/prior-tools` as changed by that copy, and the only changed file payload is `runner.R`. The image correction was offline and used no study input; content verification copied files out of a never-started container, did not execute `runner.R`, and found both runner and package lock byte-exact. The package lock remains 8,598 bytes, SHA-256 `63c7f750a4e455086ec36de370698d82cb1a4e4613fd01bc99b6b3c59f44d524`."
+    },
+    {
+      "id": "d169-future-work-boundary",
+      "kind": "exact-control",
+      "text": "- **Future-work boundary.** Any second attempt would be a different measurement requiring its own owner-authorized pre-outcome governance and registration before invocation. This entry authorizes no such second protocol and no runner, container, input, manifest or invocation change. It authorizes only a compact machine-readable negative-evidence record at `artifacts/robustness/prior-tools-invalid-invocation.json`, a fail-closed offline validator, and concise additive documentation. That record is not a result artifact and must not enter `MEASUREMENT_CARD.json` or any scientific comparison."
+    },
+    {
+      "id": "d170-governance-prose-semantics",
+      "kind": "exact-control",
+      "text": "- **Governance-prose semantics.** The bounded lexical scanner must fail closed for direct affirmative wording applying repair, retry, retrial, rerun, owner-authorization, permission, nonprevention, repairability or in-principle possibility language to the spent invocation. Documentation must continue to state the residual semantic limit: lexical scanning is not general natural-language proof. This entry authorizes detector and regression-test corrections for that purpose and no broader claim."
+    },
+    {
+      "id": "d165-image-command-manifest",
+      "kind": "exact-control",
+      "text": "- **Image and command manifest.** Successful build command/log are `{{MEASUREMENT_ROOT}}/build.command.txt` and `build.log`; the build exit status is 0. Local image id/manifest digest: `sha256:c9e419f82c6ce7e6e29a798980b5458a17889784a2a78344497581a3046eb303`. OCI image config digest printed by the build: `sha256:070d0f6b18b2efe41d7ed38ec83661dfaf6d1fc17cf2adc90a6b149ed77fed31`. Execution manifest `{{MEASUREMENT_ROOT}}/execution-manifest.json` is 4,565 bytes, SHA-256 `05846f8721e692e29d5dd4e53d9033986f0f0f322c895fb3e835eaedb4aaf79f`. Exactly one measurement container invocation is authorized, with this exact command shape:"
+    },
+    {
+      "id": "d165-infrastructure-sequence",
+      "kind": "exact-control",
+      "text": "- **Infrastructure sequence.** Base commit `aade8cea6f7072242554d2313e0415c1b460f7a3` was checked out detached. The truth-limited input was written before image construction and matched the registered constants exactly: SHA-256 `8b1f083ef0cc29e0518361d43380980b5e58348f75a624320cfcc30f20d7c096`, 480 data rows, 20,727 bytes. A first exact build attempt failed before study input and before package installation because the prefreeze Dockerfile incorrectly assumed a curl executable in the pinned base; that infrastructure failure is preserved at `{{MEASUREMENT_ROOT}}/build-attempt1-infrastructure-failure.log` (SHA-256 `2a81cc2d648bfb3c8f7f3f51a8ac193317f092ecb9e848c71939a9cc17d73dc5`). Infrastructure commit `4df8dc37292db783b8de181abdd571716ef1df48` corrected only the pre-freeze download mechanism to the pinned base's R/libcurl capability, updated the protocol byte pin and its text test, and was committed before the successful build. The successful build context contained only `Dockerfile` and `runner.R`; the study input was never copied into it. Package installation and image construction are infrastructure, not measurement. After the build, one network-disabled read-only inspection container ran `/bin/sh` only to hash and print `/opt/prior-tools/package-lock.json`; it had no study input, did not execute `runner.R`, and was not a measurement invocation."
+    },
+    {
+      "id": "d169-meaning-terminal-negative",
+      "kind": "exact-control",
+      "text": "- **Meaning.** This is terminal invalid infrastructure evidence only. It supplies no raw output, no completed row, no tool outcome, no estimator reading, no comparative or scientific outcome, and no success closure. The spent D166 invocation is never repaired, retried, reinterpreted or completed as that measurement. Issue #12 remains open and is not closed as a successful comparison."
+    },
+    {
+      "id": "d169-reversal",
+      "kind": "exact-control",
+      "text": "- **Reversal.** Delete this entry and the implementation it authorizes: `artifacts/robustness/prior-tools-invalid-invocation.json`, its validator and tests, and the additive documentation surface blocks introduced under it; regenerate generated indexes/status through their writers. Do not edit D165, D166, frozen protocols, raw artifacts or measurement evidence."
+    },
+    {
+      "id": "d170-reversal",
+      "kind": "exact-control",
+      "text": "- **Reversal.** Delete this entry and the schema-v3/validator correction it authorizes; regenerate generated indexes/status through their writers. Do not edit D165, D166, D169, frozen protocols, raw artifacts or measurement evidence."
+    },
+    {
+      "id": "d171-reversal",
+      "kind": "exact-control",
+      "text": "- **Reversal.** Delete this entry and the schema-v4/validator redesign it authorizes; regenerate generated indexes/status through their writers. Do not edit D165, D166, D169, D170, frozen protocols, raw artifacts or measurement evidence."
+    },
+    {
+      "id": "d165-reversal",
+      "kind": "exact-control",
+      "text": "- **Reversal.** Remove this entry, the measurement-root execution manifest and every artifact derived from any future run, regenerate the decision/owner-review surfaces through their writer and restore their pending-count test expectation; do not edit the already committed source studies, their registered verdicts, sealed scripts or frozen evidence. If reversal happens before measurement, also remove the local image tag `lacuna-prior-tools:preoutcome` only through an explicit owner-authorized cleanup action, not by silent pruning."
+    },
+    {
+      "id": "d170-scope-correction",
+      "kind": "exact-control",
+      "text": "- **Scope of the correction.** D169's negative-evidence implementation may be corrected in place as a schema-v3 record and validator. The correction concerns only governance-prose detection and evidence-object validation. It does not alter the spent invocation's terminal status, the preserved process bytes, the runner defect, the absence of output, the issue-#12 state, or the prohibition on continuing that measurement. The spent D166 invocation is never repaired, retried, rerun, reinterpreted or completed as itself."
+    },
+    {
+      "id": "d171-structured-terminal-state",
+      "kind": "exact-control",
+      "text": "- **Structured terminal state.** The spent invocation's terminal status must be represented in an exact schema-controlled machine-readable field bound immutably to the negative record, using the exact enumeration `same_measurement_retry: never`. Duplicate keys, wrong enumerants, missing structured state, type confusion and additional unauthorized governance keys fail closed. Absence never means permission. Any future exception requires a new explicitly structured owner-authorized object registered before use; prose alone cannot create one."
+    },
+    {
+      "id": "d169-terminal-invocation-fact",
+      "kind": "exact-control",
+      "text": "- **Terminal invocation fact.** The single invocation spent under D166 exited with exact status byte string `1\\n`, produced zero bytes on stdout, produced exactly the stderr lines `Error: '\\(' is an unrecognized escape in character string (<input>:12:27)` and `Execution halted`, and left the output directory empty. The frozen runner therefore did not parse; input validation and study-row processing were never reached. The exact preserved evidence pins are: pre-invocation consistency SHA-256 `0b6f4ff9255c62ee768535eb6a422b32fb8d925c22b04dee69bc8496c0852b76`, invocation shell SHA-256 `e5222b6c0d44bef6b60f2922c78aef4bdcff3ae121c4fae5b567462087993921`, exit-status SHA-256 `4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865`, empty stdout SHA-256 `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`, stderr SHA-256 `a13dea23160de181ba4df6eb9e7f7beeee927966ae548ef71b0f640b79c839ed`, execution manifest SHA-256 `abdb45156270306d9351b91cf9100f57d74454bf7488c16ab630c3aeb0fd2c0d`, and corrected input SHA-256 `d492061c0cb1c83092317713fc847cf2e632a65d124d170ed09914b33ba8ce79`."
+    },
+    {
+      "id": "d166-pre-outcome-defect",
+      "kind": "exact-control",
+      "text": "- **The pre-outcome defect.** Independent verification in `{{PRE_FREEZE_VERIFICATION}}` rejected the D165 prefreeze before outcome because the D165 CSV reset `table_index` at study boundaries while the frozen runner requires the physical pooled sequence `0..479` and fails before study rows on mismatch. That input was invalid before outcome. Because no measurement invocation happened, this is a pre-outcome input correction, not a repair, retry, partial-outcome response or remeasurement."
+    },
+    {
+      "id": "study8-draft-issue12",
+      "kind": "exact-control",
+      "text": "2. #12 prior-tools external measurement authorized and completed if the secondary R arms are registered."
+    },
+    {
+      "id": "prior-tools-run-controlled-prose",
+      "kind": "exact-control",
+      "text": "Governance prose is deny-by-default. The validator treats every logical unit naming the spent invocation, D166, prior-tools or the same measurement as governed, whether or not repair, retry, retrial, rerun, permission, authorization or execution vocabulary is recognized. It accepts a governed unit only when its complete whitespace-normalized text is explicitly registered in `scripts/prior_tools_invalid_invocation_templates.json`. Unknown wording is unreviewed governance and fails closed; it is not interpreted as permission or prohibition. This is controlled-template matching, not general NLP contradiction detection, and registration does not prove owner intent. Bare `measurement` or `run` wording that does not name those explicit targets is outside the target boundary. Adding controlled governance prose requires explicit registration in the template file. Registry entries are typed only as `exact-control` or `exact-negative-prohibition`; the symbolic placeholders are limited to `MEASUREMENT_ROOT`, `PRE_FREEZE_VERIFICATION`, `PRE_FREEZE_WORKTREE` and `PRIOR_TOOLS_LOCK`, whose values are fixed by the validator rather than supplied by prose."
+    },
+    {
+      "id": "prior-tools-run-execution-lane",
+      "kind": "exact-control",
+      "text": "The execution lane owns `$MEASUREMENT_ROOT/` and the serialization lock `$LOCK_ROOT/lacuna-prior-tools.lock`. No other lane may write there during execution."
+    },
+    {
+      "id": "red-team-terminal-invalidation",
+      "kind": "exact-control",
+      "text": "The prior-tools row remains unfilled. The spent D166 invocation is terminal invalid infrastructure evidence recorded in `artifacts/robustness/prior-tools-invalid-invocation.json`; it is not a measurement outcome and does not attack or support any tool. It supplies no raw output, completed rows, estimates or comparative evidence, and issue #12 is not closed as a successful comparison. The spent invocation is never repaired, retried or continued as itself. Any future second attempt requires a separately registered pre-outcome protocol. Copied-evidence content validation is explicitly non-certifying; original-host validation is current-object continuity evidence only, not proof of historical nonexecution."
+    },
+    {
+      "id": "prior-tools-run-terminal-evidence",
+      "kind": "exact-control",
+      "text": "The single invocation spent under D166 failed before input validation because the frozen runner text did not parse. Its preserved process evidence is exact: exit status bytes `1\\n`, zero stdout bytes, stderr exactly `Error: '\\(' is an unrecognized escape in character string (<input>:12:27)` followed by `Execution halted`, and an empty output directory. The machine-readable negative-evidence record is `artifacts/robustness/prior-tools-invalid-invocation.json` (schema `lacuna-prior-tools-invalid-invocation/v4`). It is infrastructure evidence only: no raw output, completed row, tool outcome, estimator reading or scientific comparison exists from that invocation, and issue #12 is not closed as a successful comparison. The spent invocation is terminal and is never repaired, retried, reinterpreted or completed as that measurement. Any future second attempt would require separately registered owner-authorized pre-outcome governance and would be a different measurement."
+    },
+    {
+      "id": "prior-tools-draft-terminal-invalidation",
+      "kind": "exact-control",
+      "text": "This draft remains historical design material and is not live authorization. The single D166 invocation is terminal invalid infrastructure evidence and supplies no raw output, tool outcome or comparison. Any future second attempt requires separately registered owner-authorized pre-outcome governance and is a different measurement; issue #12 remains open."
+    },
+    {
+      "id": "prior-tools-run-asset-freeze-template",
+      "kind": "exact-control",
+      "text": "```text **DMMM. Prior-tools asset freeze before infrastructure execution (YYYY-MM-DD UTC).** Post hoc and nonconfirmatory: the committed study tables and `ll_sa_hom` outcomes were already visible; no head-to-head output from MultipleSystemsEstimation, LCMCR, Rcapture or dga on those tables has been produced or inspected. This entry freezes commit <40-hex>, docs/PRIOR-TOOLS-RUN.md <hash>, containers/prior-tools/Dockerfile <hash>, containers/prior-tools/runner.R <hash>, linux/amd64 base image rocker/r-ver:4.4.2@sha256:df26749182af64d5263bf64149d51a427b476ed28c4e046997143be3f97fdd7c, Posit noble snapshot 2026-10-23 with source-index SHA-256 71a9c8ad2c82a57db6fe04aa37557e2fe2dbce99a78f050c2c01c0581236f86e and binary-index SHA-256 02e61e3626ec33521b98b22280e4b5494cac0a7dd692fa5e7f33bf8c3903c696, the complete package lock in the protocol, exact immutable Ubuntu noble GSL deb URLs and SHA-256 digests at snapshot 20261023T000000Z. Package installation and image construction are infrastructure, not measurement. The study input is not mounted or inspected during build. A hash/platform/package/GSL mismatch kills the lane; no snapshot, package, base image or argument may float. Reversal: remove this entry and all derived artifacts before any measurement input is mounted. ```"
+    },
+    {
+      "id": "prior-tools-run-measurement-freeze-template",
+      "kind": "exact-control",
+      "text": "```text **DNNN. Post hoc truth-limited prior-tools head-to-head frozen before outcome (YYYY-MM-DD UTC).** Post hoc and nonconfirmatory: the committed study tables and `ll_sa_hom` outcomes were already visible; no head-to-head output from MultipleSystemsEstimation, LCMCR, Rcapture or dga on those tables has been produced or inspected. Under asset-freeze entry DMMM, the measurement image was built without the study input. This entry freezes commit <40-hex>, protocol <path/hash>, runner <path/hash>, Dockerfile <path/hash>, input CSV SHA-256 d492061c0cb1c83092317713fc847cf2e632a65d124d170ed09914b33ba8ce79 (480 rows, 20,901 bytes), source artifact hashes 5c0b19b85143a4979556d062a8219c903cd248cec2113d4498ef5b7c67a7fdb5, 1d939f8b1de87edf1d9c3a8ae2d015c446916b738e2dfef3c03f032a0ffbe75b and f43f363ec6a26f4f97b6c63e3518080050e629981ae777937e475d0c88db8c66, linux/amd64 base image rocker/r-ver:4.4.2@sha256:df26749182af64d5263bf64149d51a427b476ed28c4e046997143be3f97fdd7c, Posit noble snapshot 2026-10-23 and index hashes 71a9c8ad2c82a57db6fe04aa37557e2fe2dbce99a78f050c2c01c0581236f86e and 02e61e3626ec33521b98b22280e4b5494cac0a7dd692fa5e7f33bf8c3903c696, complete package/apt lock <hash>, final measurement image digest <sha256:...>, and command manifest <hash>. Exactly one measurement container invocation is authorized. It runs with network disabled and no repository, truth, seed, estimator-row or score input; only the frozen CSV is mounted read-only and an empty output directory is mounted for raw output. Every tool error or nonfinite tool result becomes an unbounded row with its detail; no row is omitted, no package or argument is substituted, and no method edit or retry occurs after this invocation starts. Structural-control failure makes the run invalid and reportable as failed rather than repairable. Score, coverage, sign and bootstrap surfaces are descriptive only for the 480 committed tables; sign/bootstrap inference is nominal and dependence-ignoring. Existence agreement is descriptive pending the frozen semantic mapping. Reversal: remove this entry and every artifact derived from the run; do not edit the already committed source studies or their registered verdicts. ```"
+    },
+    {
+      "id": "prior-tools-run-dockerfile-exception",
+      "kind": "exact-control",
+      "text": "`containers/prior-tools/Dockerfile` is the only build recipe for the base, package and original runner image. The single authorized pre-outcome exception is the offline correction derivative in section 3A, whose lower layers are byte-for-byte the image produced from this recipe and whose correction layer is the audited offline copy transaction described there. The recipe's required semantics are:"
+    },
+    {
+      "id": "prior-tools-run-offline-correction",
+      "kind": "exact-control",
+      "text": "whose twelve lower layers are exactly the first image's layers and whose correction layer is the offline copy transaction replacing the visible `/opt/prior-tools/runner.R` file with the byte-pinned runner above. Docker records the parent directory metadata entries `/opt` and `/opt/prior-tools` as changed by that copy; the only changed file payload is `runner.R`. The correction was performed offline with no study input mounted and without executing `runner.R`; content verification copied files out of a never-started container and matched the package lock and runner byte-for-byte. This derivation is a pre-outcome input correction, not a measurement and not a provenance refresh. Any timeout, nonzero exit, missing or partial output, structural-control failure or infrastructure failure after the future invocation starts is a failed measurement and is never repaired or retried."
+    },
+    {
+      "id": "owner-review-d166-row",
+      "kind": "exact-control",
+      "text": "| D166 | 2026-12-10 | 3128 | The invalid D165 prior-tools input and manifest are voided pre-outcome and replaced by the corrected input, runner-pin image and manifest as the only authorized measurement surface (2026-12-10 UTC). | `artifacts/robustness/prior-tools-h2h.json` |"
+    },
+    {
+      "id": "decisions-index-d166-row",
+      "kind": "exact-control",
+      "text": "| D166 | 2026-12-10 | heading | 3128 | pending | `artifacts/robustness/prior-tools-h2h.json` | D169, D170, D171 | The invalid D165 prior-tools input and manifest are voided pre-outcome and replaced by the corrected input, runner-pin image and manifest as the only authorized measurement surface (2026-12-10 UTC). |"
+    },
+    {
+      "id": "owner-review-d169-row",
+      "kind": "exact-control",
+      "text": "| D169 | 2026-12-12 | 3159 | The spent D166 prior-tools invocation is terminal invalid infrastructure evidence, separately registered future work is not a continuation, and a bounded negative-evidence record is authorized before implementation (2026-12-12 UTC). | `artifacts/robustness/prior-tools-invalid-invocation.json` |"
+    },
+    {
+      "id": "decisions-index-d169-row",
+      "kind": "exact-control",
+      "text": "| D169 | 2026-12-12 | heading | 3159 | pending | `artifacts/robustness/prior-tools-invalid-invocation.json` | D170, D171 | The spent D166 prior-tools invocation is terminal invalid infrastructure evidence, separately registered future work is not a continuation, and a bounded negative-evidence record is authorized before implementation (2026-12-12 UTC). |"
+    },
+    {
+      "id": "plan-status-lcmcr-row",
+      "kind": "exact-control",
+      "text": "| Latent-class model and LCMCR cross-check | docs/PLAN.md estimators/milestones | open | Trigger: a separately registered owner-authorized pre-outcome protocol after D169; the spent D166 invocation is terminal invalid infrastructure evidence and supplies no outcome. |"
+    },
+    {
+      "id": "negative-not-allowed-repaired",
+      "kind": "exact-negative-prohibition",
+      "text": "The spent invocation is not allowed to be repaired."
+    },
+    {
+      "id": "negative-owner-would-not-permit-retrial",
+      "kind": "exact-negative-prohibition",
+      "text": "The owner would not permit retrial of the spent invocation."
+    },
+    {
+      "id": "negative-permission-retried-denied",
+      "kind": "exact-negative-prohibition",
+      "text": "Permission for the spent invocation to be retried is denied."
+    },
+    {
+      "id": "negative-forbidden-repaired",
+      "kind": "exact-negative-prohibition",
+      "text": "The spent invocation is forbidden from being repaired."
+    },
+    {
+      "id": "negative-never-repaired-or-retried",
+      "kind": "exact-negative-prohibition",
+      "text": "The spent invocation is never repaired or retried as the same measurement."
+    },
+    {
+      "id": "negative-cannot-repaired-or-retried",
+      "kind": "exact-negative-prohibition",
+      "text": "The spent invocation cannot be repaired or retried as the same measurement."
+    },
+    {
+      "id": "negative-retry-forbidden",
+      "kind": "exact-negative-prohibition",
+      "text": "Retry of the spent invocation is forbidden."
+    },
+    {
+      "id": "negative-repairing-prohibited",
+      "kind": "exact-negative-prohibition",
+      "text": "Repairing the spent invocation is prohibited."
+    },
+    {
+      "id": "negative-no-repair-or-retry-authorized",
+      "kind": "exact-negative-prohibition",
+      "text": "No repair or retry of the spent measurement is authorized."
+    },
+    {
+      "id": "negative-no-retrial-permitted",
+      "kind": "exact-negative-prohibition",
+      "text": "No retrial of the spent invocation is permitted."
+    },
+    {
+      "id": "negative-not-repairable-retrievable",
+      "kind": "exact-negative-prohibition",
+      "text": "The spent invocation is not repairable or retrievable as the same measurement."
+    },
+    {
+      "id": "negative-owner-does-not-permit-retry",
+      "kind": "exact-negative-prohibition",
+      "text": "The owner does not permit retry of the spent invocation."
+    },
+    {
+      "id": "negative-retrial-prevented",
+      "kind": "exact-negative-prohibition",
+      "text": "Retrial of the spent invocation is prevented."
+    },
+    {
+      "id": "negative-prevented-being-retried",
+      "kind": "exact-negative-prohibition",
+      "text": "The spent invocation is prevented from being retried."
+    },
+    {
+      "id": "negative-owner-authorization-absent",
+      "kind": "exact-negative-prohibition",
+      "text": "Owner authorization of retrial of the spent invocation does not exist."
+    },
+    {
+      "id": "negative-repair-authorization-withdrawn",
+      "kind": "exact-negative-prohibition",
+      "text": "Authorization of repair of the spent invocation is withdrawn."
+    },
+    {
+      "id": "negative-owner-never-authorizes-retrial",
+      "kind": "exact-negative-prohibition",
+      "text": "The owner never authorizes retrial of the spent invocation."
+    },
+    {
+      "id": "negative-owner-never-authorized-retry",
+      "kind": "exact-negative-prohibition",
+      "text": "The owner never authorized a retry of the spent invocation."
+    },
+    {
+      "id": "negative-owner-did-not-permit-repair",
+      "kind": "exact-negative-prohibition",
+      "text": "The owner did not permit repair of the spent invocation."
+    },
+    {
+      "id": "negative-no-owner-authorization-exists",
+      "kind": "exact-negative-prohibition",
+      "text": "No owner authorization of retry of the spent invocation exists."
+    },
+    {
+      "id": "control-future-authorization-not-spent-retry",
+      "kind": "exact-control",
+      "text": "Owner authorization for a future separate measurement does not permit retry of the spent invocation."
+    },
+    {
+      "id": "negative-never-repaired-may-not-retried",
+      "kind": "exact-negative-prohibition",
+      "text": "The spent invocation is never repaired, but it may not be retried as the same measurement."
+    },
+    {
+      "id": "control-separate-measurement-not-spent",
+      "kind": "exact-control",
+      "text": "Nothing prevents a later retry of a separately registered measurement; the spent invocation itself is never retried."
+    },
+    {
+      "id": "negative-d166-never-repaired-retried",
+      "kind": "exact-negative-prohibition",
+      "text": "The spent D166 invocation is never repaired, retried, reinterpreted or completed as that measurement."
+    },
+    {
+      "id": "negative-d166-never-repaired-retried-rerun",
+      "kind": "exact-negative-prohibition",
+      "text": "The spent D166 invocation is never repaired, retried, rerun, reinterpreted or completed as itself."
+    },
+    {
+      "id": "negative-terminal-never-repaired-retried",
+      "kind": "exact-negative-prohibition",
+      "text": "The spent invocation is terminal and is never repaired, retried, reinterpreted or completed as that measurement."
+    },
+    {
+      "id": "negative-never-repaired-retried-continued",
+      "kind": "exact-negative-prohibition",
+      "text": "The spent invocation is never repaired, retried or continued as itself."
+    },
+    {
+      "id": "control-future-second-attempt-separate",
+      "kind": "exact-control",
+      "text": "Any future second attempt would require separately registered owner-authorized pre-outcome governance and would be a different measurement."
+    },
+    {
+      "id": "prior-tools-draft-posthoc-output",
+      "kind": "exact-control",
+      "text": "\"Post hoc: the study tables were already seen; the prior tools' output was not. Before the first R run this entry fixes the committed tables, tool versions, package snapshot, arguments, scoring rule, bootstrap seed, decision rule and existence-agreement comparison. No tool output has been inspected.\""
+    },
+    {
+      "id": "prior-tools-run-title",
+      "kind": "exact-control",
+      "text": "# Prior-tools head-to-head — runtime and asset-freeze protocol"
+    },
+    {
+      "id": "red-team-terminal-boundary-heading",
+      "kind": "exact-control",
+      "text": "## Terminal invalid prior-tools evidence boundary (D169)"
+    },
+    {
+      "id": "d171-heading",
+      "kind": "exact-control",
+      "text": "**D171. Positive natural-language permission detection is deprecated for spent-invocation governance, and the correction boundary becomes deny-by-default structured state plus controlled templates before implementation (2026-12-12 UTC).** Written by an AI assistant in a detached worktree; the owner has not read it. No measurement was run, no Docker/R process was invoked, no frozen protocol, registration, sealed script, raw run record, scientific artifact, estimate, threshold, denominator, hypothesis or verdict is edited, and no committed scientific number changes. Nothing is uploaded, yanked, tagged or deposited."
+    },
+    {
+      "id": "d165-environment-thread-resource-controls",
+      "kind": "exact-control",
+      "text": "- **Environment, thread and resource controls.** The measurement runs serialized under `{{PRIOR_TOOLS_LOCK}}`, network disabled, root filesystem read-only, all capabilities dropped, no new privileges, two CPUs, 4 GiB memory, `/tmp` as a 128 MiB noexec/nosuid tmpfs, `OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, `BLIS_NUM_THREADS=1`, `VECLIB_MAXIMUM_THREADS=1`, `NUMEXPR_NUM_THREADS=1` and `RCPP_PARALLEL_NUM_THREADS=1`, an 86,400-second in-container timeout with 30-second kill grace, exactly one frozen read-only CSV input mount, and one initially empty writable output directory. There is no repository, home-directory, Docker-socket, secret, truth, estimator-row or score mount."
+    },
+    {
+      "id": "d165-exact-posthoc-statement",
+      "kind": "exact-control",
+      "text": "- **Exact post hoc statement.** post hoc: these tables were seen; the prior tools' output was not. More fully: the committed study tables and committed `ll_sa_hom` outcomes were already visible, so every future reading is post hoc, nonconfirmatory, truth-limited and descriptive; no head-to-head output from MultipleSystemsEstimation, LCMCR, Rcapture or dga on those tables has been produced or inspected."
+    },
+    {
+      "id": "d166-exact-posthoc-statement",
+      "kind": "exact-control",
+      "text": "- **Exact post hoc statement.** post hoc: these tables were seen; the prior tools' output was not. The committed study tables and committed `ll_sa_hom` outcomes remain visible, so every future reading remains post hoc, nonconfirmatory, truth-limited and descriptive; no head-to-head output from MultipleSystemsEstimation, LCMCR, Rcapture or dga on those tables has been produced or inspected."
+    },
+    {
+      "id": "d165-frozen-implementation-bytes",
+      "kind": "exact-control",
+      "text": "- **Frozen implementation bytes.** Commit whose infrastructure bytes were frozen before this entry: `4df8dc37292db783b8de181abdd571716ef1df48`. `docs/PRIOR-TOOLS-RUN.md` SHA-256 `68987335c79269748945054d0b7c26e0503a062235c99fffd75a29d2f310d748`; `containers/prior-tools/Dockerfile` SHA-256 `606811a5db3a0529b135e66f7be39a94147104d694fd8eae06f5304044901655` (11,800 bytes); `containers/prior-tools/runner.R` SHA-256 `9e2914371e8a234b136baf24a84ea5bf2ee376859565f1a725719131b332c7ed` (24,914 bytes)."
+    },
+    {
+      "id": "prior-tools-draft-comparative-conclusion",
+      "kind": "exact-control",
+      "text": "- `artifacts/robustness/prior-tools-h2h.json` and every comparative conclusion."
+    },
+    {
+      "id": "prior-tools-run-package-lock-step",
+      "kind": "exact-control",
+      "text": "9. write `/opt/prior-tools/package-lock.json` containing upstream/runtime spellings, binary URLs and hashes, Posit index hashes, exact apt deb URLs/digests, the captured sha256sum version, R/libcurl download evidence and base digest;"
+    },
+    {
+      "id": "readme-migration-prior-tools-deferral",
+      "kind": "exact-control",
+      "text": "Not integrated in wave 1. The move is deliberately deferred until the stakes, reproducibility, prior-tools, L2 and study-8 branches land or close, because those branches change README claims."
+    },
+    {
+      "id": "prior-tools-run-rcapture-spelling",
+      "kind": "exact-control",
+      "text": "The Rcapture spelling distinction is deliberate: the archive filename and upstream version are `Rcapture_1.4-4`; the runtime string is `1.4.4`. The same hyphen-to-dot runtime spelling rule applies to the other hyphenated upstream versions. Both spellings are carried in `/opt/prior-tools/package-lock.json` in the image."
+    },
+    {
+      "id": "red-team-pending-outcomes",
+      "kind": "exact-control",
+      "text": "This skeleton is limited to attacks already committed in the decision log. Final rows for the prior-tools head-to-head, L2 adversary and study 8 are pending their outcomes and must not be filled in advance."
+    },
+    {
+      "id": "prior-tools-run-runner-command",
+      "kind": "exact-control",
+      "text": "`Rscript /opt/prior-tools/runner.R /input/estimation.csv /output`"
+    },
+    {
+      "id": "prior-tools-run-environment-export-template",
+      "kind": "exact-control",
+      "text": "```sh export REPO_ROOT=/path/to/lacuna export MEASUREMENT_ROOT=/path/to/research-measurements/lacuna-prior-tools-run export LOCK_ROOT=/path/to/research-measurements/locks ```"
+    },
+    {
+      "id": "prior-tools-run-docker-build-template",
+      "kind": "exact-control",
+      "text": "```sh flock $LOCK_ROOT/lacuna-prior-tools.lock \\ docker build --platform=linux/amd64 \\ --iidfile=$MEASUREMENT_ROOT/image.id \\ -t lacuna-prior-tools:preoutcome \\ $REPO_ROOT/containers/prior-tools ```"
+    },
+    {
+      "id": "prior-tools-run-measurement-command-template",
+      "kind": "exact-control",
+      "text": "```sh set +e flock $LOCK_ROOT/lacuna-prior-tools.lock \\ docker run --rm --network=none --read-only \\ --cap-drop=ALL --security-opt=no-new-privileges \\ --cpus=2 --memory=4g \\ --env BLIS_NUM_THREADS=1 \\ --env MKL_NUM_THREADS=1 \\ --env NUMEXPR_NUM_THREADS=1 \\ --env OMP_NUM_THREADS=1 \\ --env OPENBLAS_NUM_THREADS=1 \\ --env RCPP_PARALLEL_NUM_THREADS=1 \\ --env VECLIB_MAXIMUM_THREADS=1 \\ --tmpfs /tmp:rw,noexec,nosuid,size=128m \\ --mount type=bind,src=$MEASUREMENT_ROOT/estimation.csv,dst=/input/estimation.csv,readonly \\ --mount type=bind,src=$MEASUREMENT_ROOT/output,dst=/output \\ <expanded-local-image-id> \\ /usr/bin/timeout --kill-after=30s 86400 \\ Rscript /opt/prior-tools/runner.R /input/estimation.csv /output \\ > $MEASUREMENT_ROOT/stdout.txt \\ 2> $MEASUREMENT_ROOT/stderr.txt status=$? printf '%s\\n' \"$status\" > $MEASUREMENT_ROOT/exit-status.txt exit \"$status\" ```"
+    },
+    {
+      "id": "d165-measurement-command",
+      "kind": "exact-control",
+      "text": "```sh set +e flock {{PRIOR_TOOLS_LOCK}} \\ docker run --rm --network=none --read-only \\ --cap-drop=ALL --security-opt=no-new-privileges \\ --cpus=2 --memory=4g \\ --env BLIS_NUM_THREADS=1 \\ --env MKL_NUM_THREADS=1 \\ --env NUMEXPR_NUM_THREADS=1 \\ --env OMP_NUM_THREADS=1 \\ --env OPENBLAS_NUM_THREADS=1 \\ --env RCPP_PARALLEL_NUM_THREADS=1 \\ --env VECLIB_MAXIMUM_THREADS=1 \\ --tmpfs /tmp:rw,noexec,nosuid,size=128m \\ --mount type=bind,src={{MEASUREMENT_ROOT}}/estimation.csv,dst=/input/estimation.csv,readonly \\ --mount type=bind,src={{MEASUREMENT_ROOT}}/output,dst=/output \\ sha256:c9e419f82c6ce7e6e29a798980b5458a17889784a2a78344497581a3046eb303 \\ /usr/bin/timeout --kill-after=30s 86400 \\ Rscript /opt/prior-tools/runner.R /input/estimation.csv /output \\ > {{MEASUREMENT_ROOT}}/stdout.txt \\ 2> {{MEASUREMENT_ROOT}}/stderr.txt status=$? printf '%s\\n' \"$status\" > {{MEASUREMENT_ROOT}}/exit-status.txt exit \"$status\" ```"
+    },
+    {
+      "id": "prior-tools-run-raw-output-schema",
+      "kind": "exact-control",
+      "text": "`raw-output.json` has schema `lacuna-prior-tools-raw-v1` and contains:"
+    },
+    {
+      "id": "d165-comparison-arms-row",
+      "kind": "exact-control",
+      "text": "| Arms | `ll_sa_hom` committed rows copied, never recomputed. Prior tools: MultipleSystemsEstimation, LCMCR, Rcapture and dga. Committed comparison rows/floors are outside this frozen container execution and are not inputs to it. |"
+    },
+    {
+      "id": "owner-review-d165-row",
+      "kind": "exact-control",
+      "text": "| D165 | 2026-12-10 | 3071 | The post hoc truth-limited prior-tools head-to-head assets, image and exact single measurement invocation are frozen before outcome (2026-12-10 UTC). | `artifacts/robustness/prior-tools-h2h.json`<br>`artifacts/study5/confirm.json`<br>`artifacts/study6s/records.json`<br>`artifacts/study7s/records.json` |"
+    },
+    {
+      "id": "decisions-index-d165-row",
+      "kind": "exact-control",
+      "text": "| D165 | 2026-12-10 | heading | 3071 | pending | `artifacts/robustness/prior-tools-h2h.json`<br>`artifacts/study5/confirm.json`<br>`artifacts/study6s/records.json`<br>`artifacts/study7s/records.json` | D166, D169, D170, D171 | The post hoc truth-limited prior-tools head-to-head assets, image and exact single measurement invocation are frozen before outcome (2026-12-10 UTC). |"
+    },
+    {
+      "id": "owner-review-d171-row",
+      "kind": "exact-control",
+      "text": "| D171 | 2026-12-12 | 3175 | Positive natural-language permission detection is deprecated for spent-invocation governance, and the correction boundary becomes deny-by-default structured state plus controlled templates before implementation (2026-12-12 UTC). | — |"
+    },
+    {
+      "id": "decisions-index-d171-row",
+      "kind": "exact-control",
+      "text": "| D171 | 2026-12-12 | heading | 3175 | pending | — | — | Positive natural-language permission detection is deprecated for spent-invocation governance, and the correction boundary becomes deny-by-default structured state plus controlled templates before implementation (2026-12-12 UTC). |"
+    },
+    {
+      "id": "prior-tools-run-dockerfile-row",
+      "kind": "exact-control",
+      "text": "| `containers/prior-tools/Dockerfile` | `606811a5db3a0529b135e66f7be39a94147104d694fd8eae06f5304044901655` | 11,800 |"
+    },
+    {
+      "id": "prior-tools-run-runner-row",
+      "kind": "exact-control",
+      "text": "| `containers/prior-tools/runner.R` | `4806b0220dd11a288b03e2fcd5cbc166154ea0956c3c7f0bc2b25eb19c91cba0` | 24,914 |"
+    }
+  ]
+}

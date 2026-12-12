@@ -1,10 +1,11 @@
 {
-  "schema": "lacuna-prior-tools-invalid-invocation/v3",
+  "schema": "lacuna-prior-tools-invalid-invocation/v4",
   "record_type": "terminal-infrastructure-negative-evidence",
   "measurement": "prior-tools-head-to-head",
   "result_artifact": false,
   "terminal": {
     "status": "invalid-terminal-no-repair-no-retry",
+    "same_measurement_retry": "never",
     "same_measurement_continuable": false,
     "repair_or_retry_permitted": false,
     "success_closure": false
@@ -14,7 +15,8 @@
       "D165",
       "D166",
       "D169",
-      "D170"
+      "D170",
+      "D171"
     ],
     "base_commit": "a55666d4a96c072e9e0599490a46ec711334fae5",
     "evidence_root": "/home/ubuntu/research-measurements/lacuna-prior-tools-run",
@@ -168,6 +170,7 @@
     ],
     "negative_record_authorized_by": "D169",
     "control_correction_authorized_by": "D170",
+    "structured_redesign_authorized_by": "D171",
     "issue_12_successful_comparison_closed": false,
     "second_attempt_protocol_registered": false,
     "second_attempt_authorized_by_record": false,
@@ -180,6 +183,8 @@
     "The spent D166 invocation is never repaired, retried, reinterpreted or completed as that measurement.",
     "Issue #12 is not closed as a successful comparison.",
     "A future second attempt would require a separately registered pre-outcome protocol and would not continue this invocation.",
+    "Unknown or absent governance wording is unreviewed and is neither permission nor prohibition.",
+    "No prose scanner or controlled-template registration proves owner intent or creates a retry exception.",
     "Copied or static content-mode agreement is not original-host certification.",
     "Original-host certification binds current-object continuity only and does not prove historical nonexecution."
   ]

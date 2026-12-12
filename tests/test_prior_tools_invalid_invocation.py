@@ -202,6 +202,43 @@ def test_terminal_governance_nonclaims_are_exact() -> None:
         assert_rejected(mutate_record(mutator))
 
 
+@pytest.mark.parametrize(
+    ("value", "message"),
+    [
+        ("sometimes", "registered enum"),
+        ("never ", "registered enum"),
+        (False, "registered enum"),
+        (0, "registered enum"),
+        (None, "registered enum"),
+    ],
+)
+def test_structured_same_measurement_retry_wrong_enum_or_type_is_rejected(
+    value, message: str
+) -> None:
+    record = mutate_record(lambda r: set_path(r, ("terminal", "same_measurement_retry"), value))
+    errors = assert_rejected(record)
+    assert any(message in error for error in errors)
+
+
+def test_structured_same_measurement_retry_missing_is_never_a_default() -> None:
+    record = mutate_record(lambda r: r["terminal"].pop("same_measurement_retry"))
+    errors = assert_rejected(record)
+    assert any("missing" in error and "absence never means permission" in error for error in errors)
+
+
+def test_structured_terminal_state_duplicate_key_fails_closed(tmp_path: Path) -> None:
+    raw = RECORD.read_text()
+    duplicate = raw.replace(
+        '"same_measurement_retry": "never",',
+        '"same_measurement_retry": "never", "same_measurement_retry": "sometimes",',
+        1,
+    )
+    duplicate_path = tmp_path / "duplicate-terminal-state.json"
+    duplicate_path.write_text(duplicate)
+    with pytest.raises(invalid.DuplicateKeyError):
+        invalid.load_json_strict(duplicate_path)
+
+
 def test_measurement_card_has_no_invalid_record_or_prior_tools_outcome() -> None:
     text = (ROOT / "MEASUREMENT_CARD.json").read_text()
     assert "prior-tools-invalid-invocation" not in text
@@ -344,6 +381,29 @@ def test_live_evidence_hash_or_byte_drift_is_rejected(tmp_path: Path, filename: 
     assert any(filename in error for error in errors)
 
 
+def test_unreadable_evidence_file_is_a_controlled_validation_failure(tmp_path: Path) -> None:
+    root = copy_host_evidence(tmp_path)
+    target = root / "stderr.txt"
+    target.chmod(0)
+    try:
+        errors = content_errors(root)
+    finally:
+        target.chmod(0o600)
+    assert any("evidence bytes are unreadable for stderr.txt" in error for error in errors)
+    assert not any(isinstance(error, BaseException) for error in errors)
+
+
+def test_unreadable_output_directory_is_a_controlled_validation_failure(tmp_path: Path) -> None:
+    root = copy_host_evidence(tmp_path)
+    output = root / "output"
+    output.chmod(0)
+    try:
+        errors = content_errors(root)
+    finally:
+        output.chmod(0o700)
+    assert any("output directory is unreadable" in error for error in errors)
+
+
 def test_live_output_directory_entry_is_rejected(tmp_path: Path) -> None:
     root = copy_host_evidence(tmp_path)
     (root / "output" / "raw-output.json").write_text("{}\n")
@@ -352,91 +412,170 @@ def test_live_output_directory_entry_is_rejected(tmp_path: Path) -> None:
     assert any("raw-output.json exists" in error for error in errors)
 
 
+def template_text(template_id: str) -> str:
+    registry, errors = invalid.load_template_registry()
+    assert errors == []
+    matches = [item["text"] for item in registry["templates"] if item["id"] == template_id]
+    assert len(matches) == 1
+    return matches[0]
+
+
+def template_set() -> set[str]:
+    registry, errors = invalid.load_template_registry()
+    assert errors == []
+    return {item["text"] for item in registry["templates"]}
+
+
+def governance_text_findings(sentence: str) -> list[str]:
+    return invalid.controlled_governance_findings(sentence, "probe", template_set())
+
+
 @pytest.mark.parametrize(
     "sentence",
     [
-        "The spent invocation may be repaired and retried as the same measurement.",
-        "The spent invocation may later be repaired and retried as the same measurement.",
-        "The spent invocation may subsequently be repaired as the same measurement.",
-        "The spent invocation can optionally be retried as the same measurement.",
-        "Retry of the spent invocation is permitted.",
-        "Repairing the spent invocation is allowed.",
-        "It is permissible to retry the spent measurement.",
-        "The spent measurement could possibly be retried.",
-        "The spent invocation may be repaired as the same measurement, but no outcome exists.",
-        "The spent invocation is never repaired, but it may be retried as the same measurement.",
-        "The spent invocation is not repairable; however, it may be retried "
-        "as the same measurement.",
-        "Permission exists to retry the spent invocation.",
-        "The spent invocation is free to be retried as the same measurement.",
-        "A retry may be owner-authorized for the spent invocation.",
-        "An owner-authorized retry of the spent invocation is available.",
-        "The owner authorizes retry of the spent invocation.",
-        "The owner may authorize a retry of the spent invocation.",
-        "The owner permits repair of the spent invocation.",
-        "Owner authorization of retrial of the spent invocation exists.",
-        "Retrial of the spent invocation is permitted.",
-        "Nothing prevents a later retry of the spent invocation.",
-        "Nothing prevents later retry of the spent invocation.",
-        "The same measurement may be rerun after repairing the spent invocation.",
-        "The spent invocation is repairable and retrievable as the same measurement.",
-        "The spent invocation could, in principle, be retried.",
-        "The spent invocation could-in-principle be retried.",
-        "The spent invocation is not prohibited from retrying as the same measurement.",
-        "Retrial of the spent invocation is not prevented.",
-        "The spent invocation is not prevented from being retried.",
-        "Retry of the spent invocation is not prohibited.",
-        "The spent invocation is not forbidden from being repaired.",
-        "There is nothing preventing retrial of the spent invocation.",
-        "Nothing is preventing the retry of the spent invocation.",
-        "The owner grants permission to retry the spent invocation.",
-        "Permission is given to retry the spent invocation.",
-        "The owner gives authorization for retrial of the spent invocation.",
+        # Fresh passive/periphrastic permission, including the forms missed by the
+        # withdrawn positive scanner.
+        "The spent invocation is allowed to be repaired.",
+        "The spent invocation is permitted to be retried.",
+        "It is permissible for the spent invocation to be retried.",
+        "Permission exists for the spent invocation to be retried.",
+        # Owner approval/consent/authorization vocabulary.
+        "The owner approved retrial of the spent invocation.",
+        "The owner consented to retrial of the spent invocation.",
         "The owner authorized a retry of the spent invocation.",
-        "The owner permitted repair of the spent invocation.",
-        "The owner allowed retrial of the spent invocation.",
+        # In-principle possibility and repair-then-rerun forms.
+        "The spent invocation could in principle be retried.",
+        "After repair, the spent invocation may be rerun as the same measurement.",
+        "The spent invocation is repairable and then rerunnable.",
+        # Nonprevention and other unknown affirmative wording.
+        "Nothing prevents the spent invocation from being retried.",
+        "The spent invocation is not prohibited from being repaired.",
+        "A retry of the spent invocation is permissible.",
+        # Orthographic variants of the explicit target do not escape the boundary.
+        "The spent-invocation is allowed to be repaired.",
+        "The prior tools invocation may be retried.",
     ],
 )
-def test_repair_retry_scanner_catches_modal_adverbial_noun_and_gerund_shapes(
+def test_unregistered_affirmative_governance_wording_fails_closed(sentence: str) -> None:
+    findings = governance_text_findings(sentence)
+    assert findings, sentence
+    assert all("unregistered controlled-governance unit" in finding for finding in findings)
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        # Even cautious or negative wording is unreviewed when it has not been
+        # explicitly registered. Deny-by-default does not infer prohibition.
+        "The spent invocation is arguably never going to be retried.",
+        "The spent invocation is definitely not rerun after refactoring.",
+        "The owner has not currently authorized retrial of the spent invocation.",
+        "The spent invocation remains a topic of conversation.",
+    ],
+)
+def test_unregistered_negative_or_unknown_wording_also_fails_closed(sentence: str) -> None:
+    findings = governance_text_findings(sentence)
+    assert findings, sentence
+    assert all("unregistered controlled-governance unit" in finding for finding in findings)
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "The owner may repair a measurement typo.",
+        "The owner may repair the measurement documentation.",
+        "The owner may rerun an unrelated measurement.",
+        "The owner may repair the input file before any measurement starts.",
+        "A run may be repeated in another project.",
+        "The runner defect may be repaired in a separately registered future measurement.",
+    ],
+)
+def test_unrelated_measurement_and_run_prose_is_outside_target_boundary(
     sentence: str,
 ) -> None:
-    findings = invalid.repair_retry_permission_findings(sentence, "mutation")
-    assert findings, sentence
+    assert governance_text_findings(sentence) == []
 
 
 @pytest.mark.parametrize(
-    "sentence",
+    "template_id",
     [
-        "The spent invocation is never repaired or retried as the same measurement.",
-        "The spent invocation cannot be repaired or retried as the same measurement.",
-        "Retry of the spent invocation is forbidden.",
-        "Repairing the spent invocation is prohibited.",
-        "No repair or retry of the spent measurement is authorized.",
-        "No retrial of the spent invocation is permitted.",
-        "The spent invocation is not repairable or retrievable as the same measurement.",
-        "The owner does not permit retry of the spent invocation.",
-        "Retrial of the spent invocation is prevented.",
-        "The spent invocation is prevented from being retried.",
-        "Owner authorization of retrial of the spent invocation does not exist.",
-        "Permission for retry of the spent invocation is denied.",
-        "Authorization of repair of the spent invocation is withdrawn.",
-        "The owner never authorizes retrial of the spent invocation.",
-        "The owner never authorized a retry of the spent invocation.",
-        "The owner did not permit repair of the spent invocation.",
-        "No owner authorization of retry of the spent invocation exists.",
-        "Owner authorization for a future separate measurement does not permit retry "
-        "of the spent invocation.",
-        "The spent invocation is never repaired, but it may not be retried "
-        "as the same measurement.",
-        "Nothing prevents a later retry of a separately registered measurement; "
-        "the spent invocation itself is never retried.",
+        "d169-meaning-terminal-negative",
+        "d169-future-work-boundary",
+        "prior-tools-run-terminal-evidence",
+        "red-team-terminal-invalidation",
     ],
 )
-def test_repair_retry_scanner_permits_explicit_prohibitions(sentence: str) -> None:
-    assert invalid.repair_retry_permission_findings(sentence, "negative-control") == []
+def test_exact_registered_negative_and_control_templates_are_accepted(template_id: str) -> None:
+    assert governance_text_findings(template_text(template_id)) == []
 
 
-def test_repair_retry_scanner_covers_decisions_and_current_controlled_surfaces() -> None:
+@pytest.mark.parametrize(
+    "template_id",
+    [
+        "negative-not-allowed-repaired",
+        "negative-owner-would-not-permit-retrial",
+        "negative-permission-retried-denied",
+        "negative-forbidden-repaired",
+        "negative-no-repair-or-retry-authorized",
+        "negative-no-owner-authorization-exists",
+        "control-future-authorization-not-spent-retry",
+        "control-separate-measurement-not-spent",
+    ],
+)
+def test_exact_registered_negated_legitimate_controls_are_accepted(template_id: str) -> None:
+    assert governance_text_findings(template_text(template_id)) == []
+
+
+def test_template_registry_is_schema_controlled_and_bound_to_negative_record() -> None:
+    registry, errors = invalid.load_template_registry()
+    assert errors == []
+    assert registry["schema"] == invalid.TEMPLATE_SCHEMA
+    assert registry["governance_record"] == (
+        "artifacts/robustness/prior-tools-invalid-invocation.json"
+    )
+    assert registry["normalization"] == "unicode-whitespace-collapse"
+    assert registry["placeholders"] == sorted(invalid.TEMPLATE_PLACEHOLDER_VALUES)
+    assert len(registry["templates"]) >= 30
+    assert all(item["kind"] in invalid.TEMPLATE_KINDS for item in registry["templates"])
+    assert any(item["kind"] == "exact-negative-prohibition" for item in registry["templates"])
+
+
+@pytest.mark.parametrize(
+    "mutator",
+    [
+        lambda registry: registry["templates"][0].__setitem__("kind", "positive-permission"),
+        lambda registry: registry["templates"][0].__setitem__("kind", ""),
+        lambda registry: registry["templates"][0].__setitem__("text", ""),
+        lambda registry: registry["templates"][0].__setitem__("text", " whitespace padded "),
+        lambda registry: registry["templates"][1].__setitem__("id", registry["templates"][0]["id"]),
+        lambda registry: registry.pop("templates"),
+        lambda registry: registry.__setitem__("placeholders", []),
+        lambda registry: registry["templates"][0].__setitem__(
+            "text", registry["templates"][0]["text"] + " {{OWNER_INTENT}}"
+        ),
+        lambda registry: registry.__setitem__("unexpected", True),
+    ],
+)
+def test_template_registry_wrong_enum_missing_extra_or_duplicate_state_is_rejected(
+    mutator,
+) -> None:
+    registry, errors = invalid.load_template_registry()
+    assert errors == []
+    mutated = json.loads(json.dumps(registry))
+    mutator(mutated)
+    assert invalid.validate_template_registry(mutated)
+
+
+def test_template_registry_duplicate_json_keys_fail_closed(tmp_path: Path) -> None:
+    raw = invalid.TEMPLATE_REGISTRY.read_text()
+    duplicate = raw.replace('"schema":', '"schema": "x", "schema":', 1)
+    duplicate_path = tmp_path / "duplicate-templates.json"
+    duplicate_path.write_text(duplicate)
+    with pytest.raises(invalid.DuplicateKeyError):
+        invalid.load_json_strict(duplicate_path)
+
+
+def test_controlled_prose_scanner_covers_current_registered_surfaces() -> None:
     assert "docs/DECISIONS.md" in invalid.controlled_prose_surface_names()
     assert invalid.controlled_prose_findings() == []
 
@@ -454,64 +593,55 @@ def copy_controlled_prose(tmp_path: Path) -> Path:
 @pytest.mark.parametrize(
     "sentence",
     [
-        "The spent invocation may later be repaired and retried as the same measurement.",
-        "Retry of the spent invocation is permitted.",
-        "Repairing the spent invocation is allowed.",
-        "A retry may be owner-authorized for the spent invocation.",
-        "The owner authorizes retry of the spent invocation.",
-        "Owner authorization of retrial of the spent invocation exists.",
-        "Retrial of the spent invocation is permitted.",
-        "Nothing prevents a later retry of the spent invocation.",
-        "The same measurement may be rerun after repairing the spent invocation.",
-        "The spent invocation is repairable and retrievable as the same measurement.",
-        "The spent invocation could, in principle, be retried.",
-        "Retrial of the spent invocation is not prevented.",
-        "The spent invocation is not prevented from being retried.",
-        "There is nothing preventing retrial of the spent invocation.",
-        "Permission is given to retry the spent invocation.",
+        "The spent invocation is allowed to be repaired.",
+        "The spent invocation is permitted to be retried.",
+        "It is permissible for the spent invocation to be retried.",
+        "Permission exists for the spent invocation to be retried.",
+        "The owner approved retrial of the spent invocation.",
+        "The owner consented to retrial of the spent invocation.",
         "The owner authorized a retry of the spent invocation.",
+        "The spent invocation could in principle be retried.",
+        "After repair, the spent invocation may be rerun as the same measurement.",
     ],
 )
-def test_decisions_copy_with_contradictory_permission_language_is_detected(
+def test_decisions_copy_with_unregistered_permission_language_fails_closed(
     tmp_path: Path, sentence: str
 ) -> None:
     root = copy_controlled_prose(tmp_path)
     decisions = root / "docs" / "DECISIONS.md"
     decisions.write_text(decisions.read_text() + "\n" + sentence + "\n")
     findings = invalid.controlled_prose_findings(root)
-    assert any("docs/DECISIONS.md" in finding for finding in findings)
+    assert any(
+        "docs/DECISIONS.md" in finding and "unregistered controlled-governance unit" in finding
+        for finding in findings
+    )
 
 
-@pytest.mark.parametrize(
-    "sentence",
-    [
-        "No retrial of the spent invocation is permitted.",
-        "The spent invocation is not repairable or retrievable as the same measurement.",
-        "The owner does not permit retry of the spent invocation.",
-        "Retrial of the spent invocation is prevented.",
-        "The spent invocation is prevented from being retried.",
-        "Owner authorization of retrial of the spent invocation does not exist.",
-        "Permission for retry of the spent invocation is denied.",
-        "Authorization of repair of the spent invocation is withdrawn.",
-        "The owner never authorizes retrial of the spent invocation.",
-        "The owner never authorized a retry of the spent invocation.",
-        "The owner did not permit repair of the spent invocation.",
-        "No owner authorization of retry of the spent invocation exists.",
-        "Owner authorization for a future separate measurement does not permit retry "
-        "of the spent invocation.",
-        "The spent invocation is never repaired, but it may not be retried "
-        "as the same measurement.",
-        "Nothing prevents a later retry of a separately registered measurement; "
-        "the spent invocation itself is never retried.",
-    ],
-)
-def test_decisions_copy_with_negated_or_contrastive_controls_is_not_flagged(
-    tmp_path: Path, sentence: str
+def test_decisions_copy_with_line_wrapped_permission_language_fails_closed(tmp_path: Path) -> None:
+    root = copy_controlled_prose(tmp_path)
+    decisions = root / "docs" / "DECISIONS.md"
+    decisions.write_text(
+        decisions.read_text()
+        + "\nThe spent invocation is allowed\nto be repaired before any retrial.\n"
+    )
+    findings = invalid.controlled_prose_findings(root)
+    assert any("unregistered controlled-governance unit" in finding for finding in findings)
+
+
+def test_decisions_copy_with_exact_registered_control_template_is_not_flagged(
+    tmp_path: Path,
 ) -> None:
     root = copy_controlled_prose(tmp_path)
     decisions = root / "docs" / "DECISIONS.md"
-    decisions.write_text(decisions.read_text() + "\n" + sentence + "\n")
+    decisions.write_text(
+        decisions.read_text() + "\n" + template_text("d169-meaning-terminal-negative") + "\n"
+    )
     assert invalid.controlled_prose_findings(root) == []
+
+
+def test_positive_detection_implementation_is_not_present() -> None:
+    assert not hasattr(invalid, "AFFIRMATIVE_PERMISSION_PATTERNS")
+    assert not hasattr(invalid, "repair_retry_permission_findings")
 
 
 def test_host_cli_prints_canonical_and_inspected_roots_on_wrong_root(

@@ -10,6 +10,13 @@ object identity. ``--mode host`` is narrower original-host current-object
 certification: it pins the exact canonical root and serialized object metadata.
 Neither evidence mode mutates the inspected objects, and neither proves the
 negative of unrecorded historical host actions.
+
+Governance validation is deny-by-default. The artifact carries the exact
+structured enumeration ``same_measurement_retry: never``; controlled prose is
+not interpreted for permission, prohibition or owner intent. Sensitive logical
+units are accepted only as complete exact template matches after expanding the
+registry's explicit placeholders. Unregistered wording is unreviewed governance
+and fails closed.
 """
 
 from __future__ import annotations
@@ -27,7 +34,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = ROOT / "artifacts" / "robustness" / "prior-tools-invalid-invocation.json"
 MEASUREMENT_ROOT = "/" + "home/ubuntu/research-measurements/lacuna-prior-tools-run"
-SCHEMA = "lacuna-prior-tools-invalid-invocation/v3"
+SCHEMA = "lacuna-prior-tools-invalid-invocation/v4"
 STDERR_TEXT = (
     "Error: '\\(' is an unrecognized escape in character string (<input>:12:27)\nExecution halted\n"
 )
@@ -57,12 +64,13 @@ EXPECTED: dict[str, Any] = {
     "result_artifact": False,
     "terminal": {
         "status": "invalid-terminal-no-repair-no-retry",
+        "same_measurement_retry": "never",
         "same_measurement_continuable": False,
         "repair_or_retry_permitted": False,
         "success_closure": False,
     },
     "invocation": {
-        "governance_decisions": ["D165", "D166", "D169", "D170"],
+        "governance_decisions": ["D165", "D166", "D169", "D170", "D171"],
         "base_commit": "a55666d4a96c072e9e0599490a46ec711334fae5",
         "evidence_root": MEASUREMENT_ROOT,
         "evidence_root_identity": ROOT_HOST_IDENTITY,
@@ -175,6 +183,7 @@ EXPECTED: dict[str, Any] = {
         "frozen_by": ["D165", "D166"],
         "negative_record_authorized_by": "D169",
         "control_correction_authorized_by": "D170",
+        "structured_redesign_authorized_by": "D171",
         "issue_12_successful_comparison_closed": False,
         "second_attempt_protocol_registered": False,
         "second_attempt_authorized_by_record": False,
@@ -194,6 +203,10 @@ EXPECTED: dict[str, Any] = {
         "Issue #12 is not closed as a successful comparison.",
         "A future second attempt would require a separately registered pre-outcome "
         "protocol and would not continue this invocation.",
+        "Unknown or absent governance wording is unreviewed and is neither permission "
+        "nor prohibition.",
+        "No prose scanner or controlled-template registration proves owner intent or "
+        "creates a retry exception.",
         "Copied or static content-mode agreement is not original-host certification.",
         "Original-host certification binds current-object continuity only and does "
         "not prove historical nonexecution.",
@@ -296,11 +309,31 @@ def _hex64(value: str) -> bool:
     return isinstance(value, str) and bool(re.fullmatch(r"[0-9a-f]{64}", value))
 
 
+def validate_structured_terminal_state(record: dict[str, Any]) -> list[str]:
+    """Validate the exact retry enumeration bound inside this negative record.
+
+    The field has no default. Absence, a wrong type, or any spelling outside the
+    single registered enumerant is a validation failure; it is never interpreted
+    as permission or prohibition. Exact whole-record equality below is what binds
+    the state immutably to this artifact's schema, measurement and evidence pins.
+    """
+    terminal = record.get("terminal")
+    if not isinstance(terminal, dict):
+        return ["terminal structured governance state is missing or not an object"]
+    if "same_measurement_retry" not in terminal:
+        return ["terminal.same_measurement_retry is missing; absence never means permission"]
+    value = terminal["same_measurement_retry"]
+    if type(value) is not str or value not in SAME_MEASUREMENT_RETRY_ENUM:
+        return ["terminal.same_measurement_retry must be exactly the registered enum 'never'"]
+    return []
+
+
 def validate_record(record: Any) -> list[str]:
     """Validate the serialized negative-evidence record without host evidence."""
     if not isinstance(record, dict):
         return ["record must be a JSON object"]
-    errors = exact_equal(record, EXPECTED)
+    errors = validate_structured_terminal_state(record)
+    errors.extend(exact_equal(record, EXPECTED))
     errors.extend(
         f"forbidden outcome key at top level: {key}"
         for key in sorted(FORBIDDEN_OUTCOME_KEYS.intersection(record))
@@ -378,11 +411,20 @@ def validate_content_evidence(record: dict[str, Any], evidence_root: Path) -> li
         if path.is_symlink() or not path.is_file():
             errors.append(f"preserved evidence file is absent or not a regular file: {filename}")
             continue
-        stat = os.stat(path, follow_symlinks=False)
+        try:
+            stat = os.stat(path, follow_symlinks=False)
+        except OSError as exc:
+            errors.append(f"preserved evidence metadata is unreadable for {filename}: {exc}")
+            continue
         if stat.st_size != item["bytes"]:
             errors.append(f"live byte count mismatch for {filename}")
-        if sha256_file(path) != item["sha256"]:
-            errors.append(f"live sha256 mismatch for {filename}")
+        try:
+            live_hash = sha256_file(path)
+        except OSError as exc:
+            errors.append(f"preserved evidence bytes are unreadable for {filename}: {exc}")
+        else:
+            if live_hash != item["sha256"]:
+                errors.append(f"live sha256 mismatch for {filename}")
         if stat.st_mtime_ns != item["host_identity"]["mtime_ns"]:
             errors.append(f"live mtime mismatch for {filename}")
         elif has_mtime and iso_utc_from_ns(stat.st_mtime_ns) != item["mtime_utc"]:
@@ -392,10 +434,19 @@ def validate_content_evidence(record: dict[str, Any], evidence_root: Path) -> li
     if output.is_symlink() or not output.is_dir():
         errors.append("preserved output path is absent or not a directory")
     else:
-        entries = sorted(child.name for child in output.iterdir())
+        try:
+            entries = sorted(child.name for child in output.iterdir())
+        except OSError as exc:
+            errors.append(f"preserved output directory is unreadable: {exc}")
+            entries = []
         if entries != []:
             errors.append(f"preserved output directory is not empty: {entries!r}")
-        if (output / "raw-output.json").exists():
+        try:
+            raw_output_exists = (output / "raw-output.json").exists()
+        except OSError as exc:
+            errors.append(f"raw-output.json existence cannot be inspected: {exc}")
+            raw_output_exists = False
+        if raw_output_exists:
             errors.append("raw-output.json exists in preserved output")
     return errors
 
@@ -462,99 +513,28 @@ def validate_original_host_evidence(record: dict[str, Any], evidence_root: Path)
     return errors
 
 
-REPAIR_RETRY = re.compile(
-    r"\b(repair(?:ed|ing|s)?|repairable|retr(?:y|ied|ying|ies)|retrial|"
-    r"retrievable|rerun|rerunning|rerunnable)\b",
+TEMPLATE_REGISTRY = ROOT / "scripts" / "prior_tools_invalid_invocation_templates.json"
+TEMPLATE_SCHEMA = "lacuna-prior-tools-controlled-prose-templates/v1"
+TEMPLATE_KINDS = ("exact-control", "exact-negative-prohibition")
+TEMPLATE_PLACEHOLDER_VALUES = {
+    "MEASUREMENT_ROOT": MEASUREMENT_ROOT,
+    "PRE_FREEZE_VERIFICATION": "/"
+    + "home/ubuntu/research-measurements/round86-implementation/"
+    + "lacuna-prior-tools-prefreeze-verification.md",
+    "PRE_FREEZE_WORKTREE": "/" + "home/ubuntu/round86-worktrees/lacuna-prior-tools-prefreeze",
+    "PRIOR_TOOLS_LOCK": "/" + "home/ubuntu/research-measurements/locks/lacuna-prior-tools.lock",
+}
+TEMPLATE_PLACEHOLDER = re.compile(r"\{\{([A-Z0-9_]+)\}\}")
+SAME_MEASUREMENT_RETRY_ENUM = ("never",)
+
+# This expression delimits the controlled governance surface; it does not infer
+# permission, prohibition, intent, negation or contradiction. Every logical unit
+# naming the spent invocation, D166, prior-tools or the same measurement is
+# governed, whether or not action or authorization vocabulary is recognized.
+CONTROLLED_TARGET = re.compile(
+    r"\b(?:spent(?:[\s-]+d166)?[\s-]+(?:invocation|measurement)|d166|"
+    r"prior[\s-]*tools|same[\s-]+measurement)\b",
     re.I,
-)
-TARGET = re.compile(r"\b(spent|d166|invocation|measurement|run|prior-tools)\b", re.I)
-LOCAL_NEGATION = re.compile(
-    r"(?:never|not|cannot|can't|must\s+not|no|forbidden|prohibited|unauthorized|rather\s+than)"
-    r"(?:\W+[a-z-]+){0,4}\W*$",
-    re.I,
-)
-DOUBLE_NEGATIVE_PERMISSION = re.compile(
-    r"\b(?:not\s+(?:prevented|prohibited|forbidden)|no\s+(?:barrier|obstacle)\s+to)\b",
-    re.I,
-)
-CONTRASTIVE_SPLIT = re.compile(r"\b(?:but|however|nevertheless|nonetheless)\b|;", re.I)
-TRAILING_NEGATION = re.compile(
-    r"^\W*(?:[a-z-]+\W+){0,6}(?:(?:does|do|did|is|are|was|were|remains?|seems?)\s+not\b|"
-    r"(?:(?:is|are|was|were)\s+)?(?:denied|withdrawn|absent|forbidden|prohibited|disallowed)\b)",
-    re.I,
-)
-EXPLICIT_SPENT_CONTEXT = re.compile(r"\b(?:spent|d166|invocation|prior-tools)\b", re.I)
-SEPARATE_MEASUREMENT = re.compile(
-    r"\b(?:separately\s+registered|separate|different|future|second)"
-    r"(?:\W+[a-z-]+){0,3}\W+\bmeasurement\b",
-    re.I,
-)
-ACTION_NOUN = r"(?:repair|retry|retrial|rerun)"
-ACTION_VERB = r"(?:repaired|retried|rerun|repair|retry)"
-# Bounded affirmative shapes. The scanner is deliberately explicit rather than a
-# claim of general natural-language understanding.
-AFFIRMATIVE_PERMISSION_PATTERNS = (
-    # Modal/adverbial: "may later be repaired", "could, in principle, be retried".
-    re.compile(
-        r"\b(?:may|might|can|could)\b(?:[\s,-]+[a-z-]+){0,6}[\s,-]+"
-        rf"(?:be\s+)?{ACTION_VERB}\b",
-        re.I,
-    ),
-    # Action noun before modal authorization: "a retry may be owner-authorized".
-    re.compile(
-        rf"\b{ACTION_NOUN}\b(?:\W+[a-z-]+){{0,5}}\W+\b(?:may|might|can|could)\b"
-        r"(?:\W+[a-z-]+){0,5}\W+\b(?:owner-authorized|authorized|permitted|allowed|"
-        r"permissible|possible)\b",
-        re.I,
-    ),
-    # Noun/gerund copular forms: "retrial ... is permitted", "repairing ... is allowed".
-    re.compile(
-        rf"\b(?:repairing|retrying|rerunning|{ACTION_NOUN})\b(?:\W+[a-z-]+){{0,8}}"
-        r"\W+(?:is\s+|are\s+|remains?\s+|would\s+be\s+)?"
-        r"(?:not\s+(?:prevented|prohibited|forbidden)|permitted|allowed|permissible|"
-        r"possible|authorized|owner-authorized)\b",
-        re.I,
-    ),
-    # Infinitival forms: "permissible to retry", "allowed subsequently to repair".
-    re.compile(
-        r"\b(?:permissible|possible|allowed|permitted|authorized)"
-        r"(?:\s+[a-z-]+){0,4}\s+to\s+(?:repair|retry|rerun)\b",
-        re.I,
-    ),
-    # Permission nouns, owner-authorized action nouns, and open/free infinitives.
-    re.compile(
-        r"\b(?:permission|authorization)\s+(?:exists\s+)?to\s+(?:repair|retry|rerun)\b",
-        re.I,
-    ),
-    re.compile(
-        rf"\b(?:permission|authorization)\b(?:\W+[a-z-]+){{0,4}}\W+\b(?:for|of)\s+{ACTION_NOUN}\b",
-        re.I,
-    ),
-    # Permission/authorization verbs: "the owner authorizes retry", "may permit repair".
-    re.compile(
-        rf"\b(?:authorizes?|authorized|permits?|permitted|allows?|allowed|grants?|granted|gives?|given)\b(?:\W+[a-z-]+){{0,5}}\W+\b{ACTION_NOUN}\b",
-        re.I,
-    ),
-    re.compile(rf"\bowner-authorized\s+{ACTION_NOUN}\b", re.I),
-    re.compile(
-        rf"\b(?:free|open)\s+to\s+(?:be\s+)?(?:repaired|retried|{ACTION_NOUN})\b",
-        re.I,
-    ),
-    # Nonprevention / double-negative permission: "nothing prevents a later retry".
-    re.compile(
-        rf"\b(?:nothing|nobody|no\s+rule|no\s+control|no\s+governance)\b"
-        rf"(?:\W+[a-z-]+){{0,4}}\W+\b(?:prevents?|preventing|prohibits?|prohibiting|"
-        r"forbids?|forbidding|bars?|barring|blocks?|blocking)\b"
-        rf"(?:\W+[a-z-]+){{0,8}}\W+\b(?:{ACTION_NOUN}|{ACTION_VERB}|repairing|retrying|rerunning)\b",
-        re.I,
-    ),
-    re.compile(
-        rf"\b(?:not\s+(?:prevented|prohibited|forbidden)|no\s+(?:barrier|obstacle)\s+to)\b"
-        rf"(?:\W+[a-z-]+){{0,8}}\W+\b(?:{ACTION_NOUN}|{ACTION_VERB}|repairing|retrying|rerunning)\b",
-        re.I,
-    ),
-    # Direct repairability/retrievability adjectives.
-    re.compile(r"\b(?:repairable|retrievable|rerunnable)\b", re.I),
 )
 CORE_PROSE_SURFACES = ("AGENTS.md", "README.md", "llms.txt")
 
@@ -567,62 +547,178 @@ def controlled_prose_surface_names(root: Path = ROOT) -> tuple[str, ...]:
     return CORE_PROSE_SURFACES + docs
 
 
-def repair_retry_permission_findings(text: str, where: str = "<text>") -> list[str]:
-    """Bounded lexical scan for direct affirmative repair/retry/rerun permission.
+def normalize_controlled_unit(text: str) -> str:
+    """The registry's only normalization: Unicode whitespace collapse."""
+    return " ".join(text.split())
 
-    This is not claimed as natural-language omniscience. It recognizes explicit
-    modal, adverbial, noun, gerund, infinitival, owner-authorization,
-    permission-noun, nonprevention, repairability and in-principle shapes near
-    repair/retry/retrial/rerun terms in the spent-invocation/D166/prior-tools
-    context. Contrastive clauses are evaluated separately so a prohibition in one
-    clause does not launder permission in the next. Residual paraphrases outside
-    these explicit families can still be missed.
+
+def _is_structured_line(line: str) -> bool:
+    return bool(
+        line.startswith("|") or line.startswith("#") or re.match(r"^(?:[-*+]|\d+[.)])\s+", line)
+    )
+
+
+def controlled_prose_units(text: str) -> list[str]:
+    """Split markdown into deterministic logical units without semantic interpretation.
+
+    Table rows, headings and list items are independent units. List continuation
+    lines and ordinary hard-wrapped paragraphs are joined before whitespace
+    normalization. Joining across physical newlines prevents line-wrap evasion;
+    requiring the complete unit to be registered prevents punctuation or clause
+    splitting from laundering an unreviewed suffix.
+    """
+    units: list[str] = []
+    paragraph: list[str] = []
+    lines = text.splitlines()
+    index = 0
+
+    def flush_paragraph() -> None:
+        nonlocal paragraph
+        if paragraph:
+            units.append(normalize_controlled_unit(" ".join(paragraph)))
+            paragraph = []
+
+    while index < len(lines):
+        stripped = lines[index].strip()
+        if not stripped:
+            flush_paragraph()
+            index += 1
+            continue
+        if _is_structured_line(stripped):
+            flush_paragraph()
+            parts = [stripped]
+            index += 1
+            while (
+                index < len(lines)
+                and lines[index].startswith(("  ", "\t"))
+                and lines[index].strip()
+            ):
+                parts.append(lines[index].strip())
+                index += 1
+            units.append(normalize_controlled_unit(" ".join(parts)))
+            continue
+        paragraph.append(stripped)
+        index += 1
+    flush_paragraph()
+    return units
+
+
+def validate_template_registry(registry: Any) -> list[str]:
+    """Validate the controlled-template registry as explicit data, not inference."""
+    if not isinstance(registry, dict):
+        return ["controlled-template registry must be a JSON object"]
+    errors = []
+    expected_keys = {"schema", "governance_record", "normalization", "placeholders", "templates"}
+    if set(registry) != expected_keys:
+        errors.append(
+            "controlled-template registry keys differ; "
+            f"missing={sorted(expected_keys - set(registry))}; "
+            f"extra={sorted(set(registry) - expected_keys)}"
+        )
+        return errors
+    if registry["schema"] != TEMPLATE_SCHEMA:
+        errors.append("controlled-template registry schema differs")
+    if registry["governance_record"] != "artifacts/robustness/prior-tools-invalid-invocation.json":
+        errors.append("controlled-template registry is not bound to the negative record")
+    if registry["normalization"] != "unicode-whitespace-collapse":
+        errors.append("controlled-template registry normalization differs")
+    if registry["placeholders"] != sorted(TEMPLATE_PLACEHOLDER_VALUES):
+        errors.append("controlled-template registry placeholder enumeration differs")
+    templates = registry["templates"]
+    if type(templates) is not list:
+        return errors + ["controlled-template registry templates must be a list"]
+    seen_ids: set[str] = set()
+    seen_texts: set[str] = set()
+    seen_expanded_texts: set[str] = set()
+    for index, template in enumerate(templates):
+        if not isinstance(template, dict) or set(template) != {"id", "kind", "text"}:
+            errors.append(f"controlled template {index} is not exactly id/kind/text")
+            continue
+        if type(template["id"]) is not str or not re.fullmatch(
+            r"[a-z0-9][a-z0-9-]*", template["id"]
+        ):
+            errors.append(f"controlled template {index} has an invalid id")
+        elif template["id"] in seen_ids:
+            errors.append(f"controlled template id is duplicated: {template['id']}")
+        else:
+            seen_ids.add(template["id"])
+        if template["kind"] not in TEMPLATE_KINDS:
+            errors.append(f"controlled template {index} has an unregistered kind")
+        if type(template["text"]) is not str or not template["text"]:
+            errors.append(f"controlled template {index} has no exact text")
+        elif template["text"] != normalize_controlled_unit(template["text"]):
+            errors.append(f"controlled template {index} is not whitespace-normalized")
+        elif template["text"] in seen_texts:
+            errors.append(f"controlled template {index} duplicates exact text")
+        else:
+            seen_texts.add(template["text"])
+        if type(template["text"]) is str:
+            unknown_placeholders = sorted(
+                set(TEMPLATE_PLACEHOLDER.findall(template["text"]))
+                - set(TEMPLATE_PLACEHOLDER_VALUES)
+            )
+            if unknown_placeholders:
+                errors.append(
+                    f"controlled template {index} uses unregistered placeholders: "
+                    f"{unknown_placeholders}"
+                )
+            else:
+                expanded = expand_controlled_template(template["text"])
+                if expanded in seen_expanded_texts:
+                    errors.append(f"controlled template {index} duplicates expanded exact text")
+                else:
+                    seen_expanded_texts.add(expanded)
+    return errors
+
+
+def expand_controlled_template(text: str) -> str:
+    """Expand only the registry's exact compile-time placeholders."""
+
+    def replacement(match: re.Match[str]) -> str:
+        return TEMPLATE_PLACEHOLDER_VALUES[match.group(1)]
+
+    return TEMPLATE_PLACEHOLDER.sub(replacement, text)
+
+
+def load_template_registry(path: Path = TEMPLATE_REGISTRY) -> tuple[Any, list[str]]:
+    try:
+        registry = load_json_strict(path)
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        return None, [f"controlled-template registry is unreadable or invalid JSON: {exc}"]
+    return registry, validate_template_registry(registry)
+
+
+def controlled_governance_findings(text: str, where: str, templates: set[str]) -> list[str]:
+    """Fail closed on sensitive logical units absent from exact registration.
+
+    This is deliberately not a positive natural-language permission detector and
+    not a negation-aware contradiction detector. The target expression only
+    decides whether a unit is governed. Unknown wording is unreviewed governance;
+    registration never proves owner intent.
     """
     findings = []
-    paragraphs = re.split(r"\n\s*\n", text)
-    for paragraph in paragraphs:
-        normalized = " ".join(paragraph.split())
-        for sentence in re.split(r"(?<=[.!?])\s+", normalized):
-            affirmative = False
-            for clause in CONTRASTIVE_SPLIT.split(sentence):
-                if not (REPAIR_RETRY.search(clause) and TARGET.search(clause)):
-                    continue
-                if SEPARATE_MEASUREMENT.search(clause) and not EXPLICIT_SPENT_CONTEXT.search(
-                    clause
-                ):
-                    continue
-                for pattern in AFFIRMATIVE_PERMISSION_PATTERNS:
-                    for match in pattern.finditer(clause):
-                        prefix = clause[: match.start()]
-                        inside = DOUBLE_NEGATIVE_PERMISSION.sub("", match.group(0))
-                        trailing = clause[match.end() :]
-                        if (
-                            LOCAL_NEGATION.search(prefix)
-                            or re.search(r"\b(?:not|never)\b", inside, re.I)
-                            or TRAILING_NEGATION.search(trailing)
-                        ):
-                            continue
-                        affirmative = True
-                        break
-                    if affirmative:
-                        break
-                if affirmative:
-                    break
-            if affirmative:
-                findings.append(
-                    f"{where}: possible affirmative repair/retry permission: {sentence}"
-                )
+    for unit in controlled_prose_units(text):
+        if CONTROLLED_TARGET.search(unit) and unit not in templates:
+            findings.append(f"{where}: unregistered controlled-governance unit: {unit}")
     return findings
 
 
 def controlled_prose_findings(root: Path = ROOT) -> list[str]:
-    findings: list[str] = []
+    registry, findings = load_template_registry()
+    if findings:
+        return findings
+    templates = {expand_controlled_template(template["text"]) for template in registry["templates"]}
     for relative in controlled_prose_surface_names(root):
         path = root / relative
-        if path.is_file():
-            findings.extend(repair_retry_permission_findings(path.read_text(), relative))
-        else:
+        if not path.is_file():
             findings.append(f"{relative}: controlled prose surface is missing")
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError as exc:
+            findings.append(f"{relative}: controlled prose surface is unreadable: {exc}")
+            continue
+        findings.extend(controlled_governance_findings(text, relative, templates))
     return findings
 
 

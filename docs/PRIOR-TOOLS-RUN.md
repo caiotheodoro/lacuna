@@ -702,7 +702,7 @@ exit status bytes `1\n`, zero stdout bytes, stderr exactly
 `Error: '\(' is an unrecognized escape in character string (<input>:12:27)`
 followed by `Execution halted`, and an empty output directory. The machine-readable
 negative-evidence record is `artifacts/robustness/prior-tools-invalid-invocation.json`
-(schema `lacuna-prior-tools-invalid-invocation/v3`). It is infrastructure evidence
+(schema `lacuna-prior-tools-invalid-invocation/v4`). It is infrastructure evidence
 only: no raw output, completed row, tool outcome, estimator reading or scientific
 comparison exists from that invocation, and issue #12 is not closed as a successful
 comparison. The spent invocation is terminal and is never repaired, retried,
@@ -741,7 +741,24 @@ That certification concerns current-object continuity at validation time only;
 it does not prove the negative of unrecorded historical host actions. All modes
 are read-only. None invokes Docker, R, a measurement runner or a repair path.
 
-The governance-prose scanner is a fail-closed lexical control over explicitly
-tested direct permission families, not general natural-language proof. It scans
-copies of whole controlled files in regression tests, including `docs/DECISIONS.md`.
-Paraphrases outside those documented families remain a residual limitation.
+The machine-readable terminal state includes the exact enumeration
+`same_measurement_retry: never`. The field has no default: absence never means
+permission, a wrong enumerant fails validation, and any exception would require a
+new explicitly structured owner-authorized object rather than prose.
+
+Governance prose is deny-by-default. The validator treats every logical unit
+naming the spent invocation, D166, prior-tools or the same measurement as
+governed, whether or not repair, retry, retrial, rerun, permission,
+authorization or execution vocabulary is recognized. It accepts a governed unit
+only when its complete whitespace-normalized text is explicitly registered in
+`scripts/prior_tools_invalid_invocation_templates.json`. Unknown wording is
+unreviewed governance and fails closed; it is not interpreted as permission or
+prohibition. This is controlled-template matching, not general NLP contradiction
+detection, and registration does not prove owner intent. Bare `measurement` or
+`run` wording that does not name those explicit targets is outside the target
+boundary. Adding controlled governance prose requires explicit registration in
+the template file. Registry entries are typed only as `exact-control` or
+`exact-negative-prohibition`; the symbolic placeholders are limited to
+`MEASUREMENT_ROOT`, `PRE_FREEZE_VERIFICATION`, `PRE_FREEZE_WORKTREE` and
+`PRIOR_TOOLS_LOCK`, whose values are fixed by the validator rather than supplied
+by prose.
