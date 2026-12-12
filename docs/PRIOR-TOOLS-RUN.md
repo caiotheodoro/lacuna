@@ -713,13 +713,13 @@ a different measurement.
 Offline validation of the record uses:
 
 ```sh
-python scripts/prior_tools_invalid_invocation.py --check --mode clean
+uv run python scripts/prior_tools_invalid_invocation.py --check --mode clean
 ```
 
 On the host preserving the static evidence, with `MEASUREMENT_ROOT` set to the preserved evidence root named exactly in the artifact, exact byte/metadata validation uses:
 
 ```sh
-python scripts/prior_tools_invalid_invocation.py --check --mode host \
+uv run python scripts/prior_tools_invalid_invocation.py --check --mode host \
   --evidence-root "$MEASUREMENT_ROOT"
 ```
 
