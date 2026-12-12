@@ -348,7 +348,7 @@ REPAIR_RETRY = re.compile(r"\b(repair(?:ed|ing|s)?|retr(?:y|ied|ying|ies))\b", r
 TARGET = re.compile(r"\b(spent|d166|invocation|measurement|run)\b", re.I)
 LOCAL_NEGATION = re.compile(
     r"(?:never|not|cannot|can't|must\s+not|no|forbidden|prohibited|unauthorized)"
-    r"(?:\W+\w+){0,4}\W*$",
+    r"(?:\W+\w+){0,1}\W*$",
     re.I,
 )
 # Bounded affirmative shapes. The scanner is deliberately explicit rather than a

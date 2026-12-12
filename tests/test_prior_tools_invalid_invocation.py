@@ -78,6 +78,8 @@ def test_committed_record_is_type_exact_and_clean_mode_passes() -> None:
         (("output_directory", "empty_at_record_time"), "true"),
         (("output_directory", "raw_output_json_present"), 0),
         (("certification", "tool_outcomes_present"), 0),
+        (("result_artifact",), 0),
+        (("result_artifact",), "false"),
         (("certification", "scientific_comparison"), 0),
         (("governance", "issue_12_successful_comparison_closed"), 0),
         (("governance", "second_attempt_protocol_registered"), 0),
@@ -96,12 +98,14 @@ def test_exact_numeric_and_boolean_fields_reject_type_confusion(path, value) -> 
         lambda r: r["output_directory"].pop("entries"),
         lambda r: r["output_directory"].pop("raw_output_json_present"),
         lambda r: r["output_directory"].__setitem__("unexpected", False),
+        lambda r: r["certification"].pop("tool_outcomes_present"),
         lambda r: r["governance"].pop("issue_12_successful_comparison_closed"),
         lambda r: r["certification"].__setitem__("tool_reading", {}),
         lambda r: r["governance"].pop("future_measurement_note"),
         lambda r: r["governance"].pop("frozen_by"),
         lambda r: r["governance"].__setitem__("retry_allowed", False),
         lambda r: r["invocation"].pop("governance_decisions"),
+        lambda r: r["invocation"].__setitem__("unexpected_invocation_fact", None),
         lambda r: r["invocation"]["runner"].pop("sha256"),
         lambda r: r["process"]["stderr"].pop("mtime_utc"),
         lambda r: r.__setitem__("rows", []),
@@ -117,6 +121,7 @@ def test_missing_or_extra_decisive_fields_are_rejected(mutator) -> None:
     ("path", "value"),
     [
         (("invocation", "runner", "sha256"), "0" * 63),
+        (("process", "stderr", "sha256"), "0" * 64),
         (("invocation", "dockerfile", "sha256"), "0" * 64),
         (("invocation", "input", "sha256"), "0" * 64),
         (("invocation", "manifest", "sha256"), "0" * 64),
@@ -131,6 +136,12 @@ def test_hash_size_case_and_value_mismatches_are_rejected(path, value) -> None:
     "mutator",
     [
         lambda r: set_path(r, ("process", "exit_status"), 0),
+        lambda r: set_path(r, ("result_artifact",), True),
+        lambda r: set_path(r, ("certification", "raw_output_present"), True),
+        lambda r: set_path(r, ("certification", "tool_outcomes_present"), True),
+        lambda r: set_path(r, ("terminal", "repair_or_retry_permitted"), True),
+        lambda r: set_path(r, ("invocation", "runner", "bytes"), 24915),
+        lambda r: set_path(r, ("invocation", "preinvocation", "path"), "/tmp/preinvocation.json"),
         lambda r: set_path(r, ("process", "exit_status_file", "text"), "0\n"),
         lambda r: set_path(r, ("process", "stderr", "text"), "Execution halted\n"),
         lambda r: set_path(r, ("process", "stderr", "mtime_utc"), "2026-12-10T20:40:30.646832441Z"),
@@ -141,6 +152,7 @@ def test_hash_size_case_and_value_mismatches_are_rejected(path, value) -> None:
         lambda r: set_path(r, ("invocation", "input", "path"), "/tmp/estimation.csv"),
         lambda r: set_path(r, ("governance", "frozen_by"), []),
         lambda r: set_path(r, ("output_directory", "entries"), ["raw-output.json"]),
+        lambda r: set_path(r, ("output_directory", "raw_output_json_present"), True),
         lambda r: set_path(r, ("output_directory", "empty_at_record_time"), False),
         lambda r: set_path(
             r, ("output_directory", "raw_output_schema"), "lacuna-prior-tools-raw-v1"
@@ -230,7 +242,7 @@ def test_host_evidence_copy_validates_with_hashes_and_mtimes(tmp_path: Path) -> 
     assert host_errors(copy_host_evidence(tmp_path)) == []
 
 
-@pytest.mark.parametrize("filename", ["stderr.txt", "exit-status.txt"])
+@pytest.mark.parametrize("filename", ["stderr.txt", "exit-status.txt", "stdout.txt"])
 def test_live_evidence_mtime_drift_is_rejected(tmp_path: Path, filename: str) -> None:
     root = copy_host_evidence(tmp_path)
     path = root / filename
@@ -240,7 +252,9 @@ def test_live_evidence_mtime_drift_is_rejected(tmp_path: Path, filename: str) ->
     assert any(f"live mtime mismatch for {filename}" in error for error in errors)
 
 
-@pytest.mark.parametrize("filename", ["stderr.txt", "execution-manifest.json", "estimation.csv"])
+@pytest.mark.parametrize(
+    "filename", ["stderr.txt", "stdout.txt", "execution-manifest.json", "estimation.csv"]
+)
 def test_live_evidence_hash_or_byte_drift_is_rejected(tmp_path: Path, filename: str) -> None:
     root = copy_host_evidence(tmp_path)
     with (root / filename).open("r+b") as handle:
@@ -271,6 +285,8 @@ def test_live_output_directory_entry_is_rejected(tmp_path: Path) -> None:
         "It is permissible to retry the spent measurement.",
         "The spent measurement could possibly be retried.",
         "The spent invocation may be repaired as the same measurement, but no outcome exists.",
+        "The spent invocation is never repaired, but it may be retried as the same measurement.",
+        "The spent invocation is not repairable; however, it may be retried as the same measurement.",
         "Permission exists to retry the spent invocation.",
         "The spent invocation is free to be retried as the same measurement.",
     ],
