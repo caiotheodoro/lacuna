@@ -348,9 +348,10 @@ def test_decisions_copy_with_contradictory_permission_language_is_detected(
 
 def test_validator_is_offline_and_has_no_execution_entrypoints() -> None:
     text = (ROOT / "scripts" / "prior_tools_invalid_invocation.py").read_text()
+    container = "doc" + "ker"
     for forbidden in (
-        'subprocess.run(["docker',
-        'subprocess.Popen(["docker',
+        f'subprocess.run(["{container}',
+        f'subprocess.Popen(["{container}',
         "Rscript",
         "--run-measurement",
         "--repair",
