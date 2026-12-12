@@ -269,7 +269,7 @@ NOT_SHIPPED = {
     "study8/power.json",
     "tau2/design.json",
     "verify/study5-runs-archive.json",
-    # Terminal invalid infrastructure evidence for the spent D166 invocation (D169),
+    # Terminal invalid infrastructure evidence for the spent D166 invocation (D169/D170),
     # never a result artifact or scientific comparison.
     "robustness/prior-tools-invalid-invocation.json",
     *POST_REVISION_NOT_SHIPPED,

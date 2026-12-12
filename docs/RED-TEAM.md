@@ -29,4 +29,6 @@ it is not a measurement outcome and does not attack or support any tool. It supp
 no raw output, completed rows, estimates or comparative evidence, and issue #12 is
 not closed as a successful comparison. The spent invocation is never repaired,
 retried or continued as itself. Any future second attempt requires a separately
-registered pre-outcome protocol.
+registered pre-outcome protocol. Copied-evidence content validation is explicitly
+non-certifying; original-host validation is current-object continuity evidence only,
+not proof of historical nonexecution.

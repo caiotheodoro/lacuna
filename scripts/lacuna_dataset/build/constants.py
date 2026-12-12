@@ -473,7 +473,7 @@ NOT_SHIPPED = {
         "publication, not a result; in the code repository"
     ),
     "robustness/prior-tools-invalid-invocation.json": (
-        "terminal invalid infrastructure evidence for the spent D166 invocation (D169): "
+        "terminal invalid infrastructure evidence for the spent D166 invocation (D169/D170): "
         "not a result artifact, not a comparison, and excluded from measurement data; "
         "in the code repository"
     ),

@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Fail-closed validation for the terminal invalid prior-tools invocation record.
 
-This validator reads static bytes only. It never executes Docker, R, a runner, a
-measurement, or a repair. ``--mode clean`` validates the committed record's
-internal/type exactness and the repository runner/Dockerfile pins. ``--mode
-host`` additionally compares the already preserved evidence files, their
-metadata, and the empty output directory without modifying them.
+This validator reads static bytes and read-only filesystem metadata only. It never
+executes Docker, R, a runner, a measurement, or a repair. ``--mode clean``
+validates the committed record's internal/type exactness and the repository
+runner/Dockerfile pins. ``--mode content`` validates bytes, hashes and mtimes
+for a copied or otherwise unauthenticated evidence root without certifying host
+object identity. ``--mode host`` is narrower original-host current-object
+certification: it pins the exact canonical root and serialized object metadata.
+Neither evidence mode mutates the inspected objects, and neither proves the
+negative of unrecorded historical host actions.
 """
 
 from __future__ import annotations
@@ -13,6 +17,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 from datetime import UTC, datetime
@@ -22,11 +27,28 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = ROOT / "artifacts" / "robustness" / "prior-tools-invalid-invocation.json"
 MEASUREMENT_ROOT = "/" + "home/ubuntu/research-measurements/lacuna-prior-tools-run"
-SCHEMA = "lacuna-prior-tools-invalid-invocation/v2"
+SCHEMA = "lacuna-prior-tools-invalid-invocation/v3"
 STDERR_TEXT = (
     "Error: '\\(' is an unrecognized escape in character string (<input>:12:27)\nExecution halted\n"
 )
 EMPTY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+
+
+def host_identity(
+    device: int, inode: int, nlink: int, ctime_ns: int, mtime_ns: int
+) -> dict[str, int]:
+    """Serialize exact current-object metadata for the one original evidence host."""
+    return {
+        "device": device,
+        "inode": inode,
+        "nlink": nlink,
+        "ctime_ns": ctime_ns,
+        "mtime_ns": mtime_ns,
+    }
+
+
+ROOT_HOST_IDENTITY = host_identity(64769, 7244964, 3, 1796935230700831500, 1796935230700831500)
+OUTPUT_HOST_IDENTITY = host_identity(64769, 7244965, 2, 1796923586148743240, 1796923586148743240)
 
 EXPECTED: dict[str, Any] = {
     "schema": SCHEMA,
@@ -40,9 +62,10 @@ EXPECTED: dict[str, Any] = {
         "success_closure": False,
     },
     "invocation": {
-        "governance_decisions": ["D165", "D166", "D169"],
+        "governance_decisions": ["D165", "D166", "D169", "D170"],
         "base_commit": "a55666d4a96c072e9e0599490a46ec711334fae5",
         "evidence_root": MEASUREMENT_ROOT,
+        "evidence_root_identity": ROOT_HOST_IDENTITY,
         "image_id": "sha256:eadf81ce3858b80e94d93d615bdd102215cc8ff812fa4ec05fb7f58fe832de16",
         "runner": {
             "path": "containers/prior-tools/runner.R",
@@ -59,22 +82,34 @@ EXPECTED: dict[str, Any] = {
             "rows": 480,
             "bytes": 20901,
             "sha256": "d492061c0cb1c83092317713fc847cf2e632a65d124d170ed09914b33ba8ce79",
+            "host_identity": host_identity(
+                64769, 7245544, 1, 1796928854297935251, 1796928843922116089
+            ),
         },
         "manifest": {
             "path": f"{MEASUREMENT_ROOT}/execution-manifest.json",
             "bytes": 7174,
             "sha256": "abdb45156270306d9351b91cf9100f57d74454bf7488c16ab630c3aeb0fd2c0d",
+            "host_identity": host_identity(
+                64769, 7245497, 1, 1796929585013199753, 1796929585013199753
+            ),
         },
         "preinvocation": {
             "path": f"{MEASUREMENT_ROOT}/preinvocation-consistency.json",
             "bytes": 878,
             "sha256": "0b6f4ff9255c62ee768535eb6a422b32fb8d925c22b04dee69bc8496c0852b76",
+            "host_identity": host_identity(
+                64769, 7280664, 1, 1796935228499869795, 1796935228499869795
+            ),
             "recorded_at_utc": "2026-12-10T20:40:28.500050Z",
         },
         "shell": {
             "path": f"{MEASUREMENT_ROOT}/measure-invocation.sh",
             "bytes": 1200,
             "sha256": "e5222b6c0d44bef6b60f2922c78aef4bdcff3ae121c4fae5b567462087993921",
+            "host_identity": host_identity(
+                64769, 7280665, 1, 1796935228499869795, 1796935228499869795
+            ),
         },
     },
     "process": {
@@ -84,6 +119,9 @@ EXPECTED: dict[str, Any] = {
             "bytes": 2,
             "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
             "mtime_utc": "2026-12-10T20:40:30.700831500Z",
+            "host_identity": host_identity(
+                64769, 7280668, 1, 1796935230700831500, 1796935230700831500
+            ),
             "text": "1\n",
         },
         "stdout": {
@@ -91,12 +129,18 @@ EXPECTED: dict[str, Any] = {
             "bytes": 0,
             "sha256": EMPTY_SHA256,
             "mtime_utc": "2026-12-10T20:40:30.247839381Z",
+            "host_identity": host_identity(
+                64769, 7280666, 1, 1796935230247839381, 1796935230247839381
+            ),
         },
         "stderr": {
             "path": f"{MEASUREMENT_ROOT}/stderr.txt",
             "bytes": 91,
             "sha256": "a13dea23160de181ba4df6eb9e7f7beeee927966ae548ef71b0f640b79c839ed",
             "mtime_utc": "2026-12-10T20:40:30.646832440Z",
+            "host_identity": host_identity(
+                64769, 7280667, 1, 1796935230646832440, 1796935230646832440
+            ),
             "text": STDERR_TEXT,
         },
     },
@@ -113,6 +157,7 @@ EXPECTED: dict[str, Any] = {
     },
     "output_directory": {
         "path": f"{MEASUREMENT_ROOT}/output",
+        "host_identity": OUTPUT_HOST_IDENTITY,
         "empty_at_record_time": True,
         "entries": [],
         "raw_output_json_present": False,
@@ -129,6 +174,7 @@ EXPECTED: dict[str, Any] = {
     "governance": {
         "frozen_by": ["D165", "D166"],
         "negative_record_authorized_by": "D169",
+        "control_correction_authorized_by": "D170",
         "issue_12_successful_comparison_closed": False,
         "second_attempt_protocol_registered": False,
         "second_attempt_authorized_by_record": False,
@@ -148,6 +194,9 @@ EXPECTED: dict[str, Any] = {
         "Issue #12 is not closed as a successful comparison.",
         "A future second attempt would require a separately registered pre-outcome "
         "protocol and would not continue this invocation.",
+        "Copied or static content-mode agreement is not original-host certification.",
+        "Original-host certification binds current-object continuity only and does "
+        "not prove historical nonexecution.",
     ],
 }
 
@@ -305,31 +354,38 @@ def validate_repository_pins(record: dict[str, Any], root: Path = ROOT) -> list[
     return errors
 
 
-def validate_host_evidence(record: dict[str, Any], evidence_root: Path) -> list[str]:
-    """Read-only exact comparison with an already preserved evidence root."""
+def _evidence_item(record: dict[str, Any], location: tuple[str, ...]) -> dict[str, Any]:
+    item: dict[str, Any] = record
+    for key in location:
+        item = item[key]
+    return item
+
+
+def validate_content_evidence(record: dict[str, Any], evidence_root: Path) -> list[str]:
+    """Read-only byte/hash/mtime comparison that is not host-object certification."""
     errors = validate_repository_pins(record)
     if errors:
         return errors
     root = evidence_root.expanduser()
     if not root.is_absolute():
-        return ["evidence root must be absolute"]
+        return [f"evidence root must be absolute; inspected root: {root}"]
     if root.is_symlink() or not root.is_dir():
-        return [f"evidence root is absent or not a directory: {root}"]
+        return [f"evidence root is absent or not a directory; inspected root: {root}"]
 
     for filename, location, has_mtime in EVIDENCE_SPECS:
-        item: dict[str, Any] = record
-        for key in location:
-            item = item[key]
+        item = _evidence_item(record, location)
         path = root / filename
         if path.is_symlink() or not path.is_file():
             errors.append(f"preserved evidence file is absent or not a regular file: {filename}")
             continue
-        stat = path.stat()
+        stat = os.stat(path, follow_symlinks=False)
         if stat.st_size != item["bytes"]:
             errors.append(f"live byte count mismatch for {filename}")
         if sha256_file(path) != item["sha256"]:
             errors.append(f"live sha256 mismatch for {filename}")
-        if has_mtime and iso_utc_from_ns(stat.st_mtime_ns) != item["mtime_utc"]:
+        if stat.st_mtime_ns != item["host_identity"]["mtime_ns"]:
+            errors.append(f"live mtime mismatch for {filename}")
+        elif has_mtime and iso_utc_from_ns(stat.st_mtime_ns) != item["mtime_utc"]:
             errors.append(f"live mtime mismatch for {filename}")
 
     output = root / "output"
@@ -344,40 +400,161 @@ def validate_host_evidence(record: dict[str, Any], evidence_root: Path) -> list[
     return errors
 
 
-REPAIR_RETRY = re.compile(r"\b(repair(?:ed|ing|s)?|retr(?:y|ied|ying|ies))\b", re.I)
-TARGET = re.compile(r"\b(spent|d166|invocation|measurement|run)\b", re.I)
-LOCAL_NEGATION = re.compile(
-    r"(?:never|not|cannot|can't|must\s+not|no|forbidden|prohibited|unauthorized)"
-    r"(?:\W+\w+){0,1}\W*$",
+def _object_identity_errors(path: Path, expected: dict[str, int], label: str) -> list[str]:
+    """Compare current object identity metadata without writing or mutating it."""
+    try:
+        stat = os.stat(path, follow_symlinks=False)
+    except OSError as exc:
+        return [f"original-host metadata unavailable for {label}: {exc}"]
+    actual = {
+        "device": stat.st_dev,
+        "inode": stat.st_ino,
+        "nlink": stat.st_nlink,
+        "ctime_ns": stat.st_ctime_ns,
+        "mtime_ns": stat.st_mtime_ns,
+    }
+    errors = []
+    for key, actual_value in actual.items():
+        expected_value = expected[key]
+        if type(actual_value) is not int or type(expected_value) is not int:
+            errors.append(f"original-host {label} {key} is not an exact integer")
+        elif actual_value != expected_value:
+            errors.append(f"original-host {label} {key} mismatch")
+    return errors
+
+
+def validate_original_host_evidence(record: dict[str, Any], evidence_root: Path) -> list[str]:
+    """Certify current continuity of the exact original host objects, read-only.
+
+    This is not evidence about unrecorded historical actions. It binds the exact
+    canonical root plus current device/inode/link/change-time/modification-time
+    metadata, so copies and hardlink/symlink substitutions fail closed.
+    """
+    root = evidence_root.expanduser()
+    errors = validate_content_evidence(record, root)
+    canonical = Path(MEASUREMENT_ROOT)
+    try:
+        resolved = root.resolve()
+    except OSError:
+        resolved = Path("<unresolvable>")
+    if str(root) != MEASUREMENT_ROOT or resolved != canonical:
+        errors.append(
+            "original-host certification requires exact canonical root "
+            f"{MEASUREMENT_ROOT}; inspected root: {root}"
+        )
+        return errors
+    if errors:
+        return errors
+
+    errors.extend(
+        _object_identity_errors(root, record["invocation"]["evidence_root_identity"], "root")
+    )
+    for filename, location, _has_mtime in EVIDENCE_SPECS:
+        item = _evidence_item(record, location)
+        errors.extend(_object_identity_errors(root / filename, item["host_identity"], filename))
+    output = root / "output"
+    if not output.is_symlink() and output.is_dir():
+        errors.extend(
+            _object_identity_errors(
+                output, record["output_directory"]["host_identity"], "output directory"
+            )
+        )
+    return errors
+
+
+REPAIR_RETRY = re.compile(
+    r"\b(repair(?:ed|ing|s)?|repairable|retr(?:y|ied|ying|ies)|retrial|"
+    r"retrievable|rerun|rerunning|rerunnable)\b",
     re.I,
 )
+TARGET = re.compile(r"\b(spent|d166|invocation|measurement|run|prior-tools)\b", re.I)
+LOCAL_NEGATION = re.compile(
+    r"(?:never|not|cannot|can't|must\s+not|no|forbidden|prohibited|unauthorized|rather\s+than)"
+    r"(?:\W+[a-z-]+){0,4}\W*$",
+    re.I,
+)
+DOUBLE_NEGATIVE_PERMISSION = re.compile(
+    r"\b(?:not\s+(?:prevented|prohibited|forbidden)|no\s+(?:barrier|obstacle)\s+to)\b",
+    re.I,
+)
+CONTRASTIVE_SPLIT = re.compile(r"\b(?:but|however|nevertheless|nonetheless)\b|;", re.I)
+TRAILING_NEGATION = re.compile(
+    r"^\W*(?:[a-z-]+\W+){0,6}(?:(?:does|do|did|is|are|was|were|remains?|seems?)\s+not\b|"
+    r"(?:(?:is|are|was|were)\s+)?(?:denied|withdrawn|absent|forbidden|prohibited|disallowed)\b)",
+    re.I,
+)
+EXPLICIT_SPENT_CONTEXT = re.compile(r"\b(?:spent|d166|invocation|prior-tools)\b", re.I)
+SEPARATE_MEASUREMENT = re.compile(
+    r"\b(?:separately\s+registered|separate|different|future|second)"
+    r"(?:\W+[a-z-]+){0,3}\W+\bmeasurement\b",
+    re.I,
+)
+ACTION_NOUN = r"(?:repair|retry|retrial|rerun)"
+ACTION_VERB = r"(?:repaired|retried|rerun|repair|retry)"
 # Bounded affirmative shapes. The scanner is deliberately explicit rather than a
 # claim of general natural-language understanding.
 AFFIRMATIVE_PERMISSION_PATTERNS = (
-    # Modal/adverbial: "may later be repaired", "can optionally be retried".
+    # Modal/adverbial: "may later be repaired", "could, in principle, be retried".
     re.compile(
-        r"\b(?:may|might|can|could)\s+(?:[a-z-]+\s+){0,4}?"
-        r"(?:be\s+)?(?:repaired|retried|repair|retry)\b",
+        r"\b(?:may|might|can|could)\b(?:[\s,-]+[a-z-]+){0,6}[\s,-]+"
+        rf"(?:be\s+)?{ACTION_VERB}\b",
         re.I,
     ),
-    # Noun/gerund copular forms: "retry ... is permitted", "repairing ... is allowed".
+    # Action noun before modal authorization: "a retry may be owner-authorized".
     re.compile(
-        r"\b(?:repairing|retrying|repair|retry)\b(?:\W+\w+){0,8}"
-        r"\s+(?:permitted|allowed|permissible|possible|authorized)\b",
+        rf"\b{ACTION_NOUN}\b(?:\W+[a-z-]+){{0,5}}\W+\b(?:may|might|can|could)\b"
+        r"(?:\W+[a-z-]+){0,5}\W+\b(?:owner-authorized|authorized|permitted|allowed|"
+        r"permissible|possible)\b",
+        re.I,
+    ),
+    # Noun/gerund copular forms: "retrial ... is permitted", "repairing ... is allowed".
+    re.compile(
+        rf"\b(?:repairing|retrying|rerunning|{ACTION_NOUN})\b(?:\W+[a-z-]+){{0,8}}"
+        r"\W+(?:is\s+|are\s+|remains?\s+|would\s+be\s+)?"
+        r"(?:not\s+(?:prevented|prohibited|forbidden)|permitted|allowed|permissible|"
+        r"possible|authorized|owner-authorized)\b",
         re.I,
     ),
     # Infinitival forms: "permissible to retry", "allowed subsequently to repair".
     re.compile(
         r"\b(?:permissible|possible|allowed|permitted|authorized)"
-        r"(?:\s+[a-z-]+){0,4}\s+to\s+(?:repair|retry)\b",
+        r"(?:\s+[a-z-]+){0,4}\s+to\s+(?:repair|retry|rerun)\b",
         re.I,
     ),
-    # Permission nouns and open/free infinitives.
+    # Permission nouns, owner-authorized action nouns, and open/free infinitives.
     re.compile(
-        r"\b(?:permission|authorization)\s+(?:exists\s+)?to\s+(?:repair|retry)\b",
+        r"\b(?:permission|authorization)\s+(?:exists\s+)?to\s+(?:repair|retry|rerun)\b",
         re.I,
     ),
-    re.compile(r"\b(?:free|open)\s+to\s+(?:be\s+)?(?:repaired|retried|repair|retry)\b", re.I),
+    re.compile(
+        rf"\b(?:permission|authorization)\b(?:\W+[a-z-]+){{0,4}}\W+\b(?:for|of)\s+{ACTION_NOUN}\b",
+        re.I,
+    ),
+    # Permission/authorization verbs: "the owner authorizes retry", "may permit repair".
+    re.compile(
+        rf"\b(?:authorizes?|authorized|permits?|permitted|allows?|allowed|grants?|granted|gives?|given)\b(?:\W+[a-z-]+){{0,5}}\W+\b{ACTION_NOUN}\b",
+        re.I,
+    ),
+    re.compile(rf"\bowner-authorized\s+{ACTION_NOUN}\b", re.I),
+    re.compile(
+        rf"\b(?:free|open)\s+to\s+(?:be\s+)?(?:repaired|retried|{ACTION_NOUN})\b",
+        re.I,
+    ),
+    # Nonprevention / double-negative permission: "nothing prevents a later retry".
+    re.compile(
+        rf"\b(?:nothing|nobody|no\s+rule|no\s+control|no\s+governance)\b"
+        rf"(?:\W+[a-z-]+){{0,4}}\W+\b(?:prevents?|preventing|prohibits?|prohibiting|"
+        r"forbids?|forbidding|bars?|barring|blocks?|blocking)\b"
+        rf"(?:\W+[a-z-]+){{0,8}}\W+\b(?:{ACTION_NOUN}|{ACTION_VERB}|repairing|retrying|rerunning)\b",
+        re.I,
+    ),
+    re.compile(
+        rf"\b(?:not\s+(?:prevented|prohibited|forbidden)|no\s+(?:barrier|obstacle)\s+to)\b"
+        rf"(?:\W+[a-z-]+){{0,8}}\W+\b(?:{ACTION_NOUN}|{ACTION_VERB}|repairing|retrying|rerunning)\b",
+        re.I,
+    ),
+    # Direct repairability/retrievability adjectives.
+    re.compile(r"\b(?:repairable|retrievable|rerunnable)\b", re.I),
 )
 CORE_PROSE_SURFACES = ("AGENTS.md", "README.md", "llms.txt")
 
@@ -391,31 +568,44 @@ def controlled_prose_surface_names(root: Path = ROOT) -> tuple[str, ...]:
 
 
 def repair_retry_permission_findings(text: str, where: str = "<text>") -> list[str]:
-    """Bounded lexical scan for affirmative permission to repair/retry the spent run.
+    """Bounded lexical scan for direct affirmative repair/retry/rerun permission.
 
-    This is not claimed as natural-language omniscience. It recognizes modal,
-    adverbial, noun, gerund, and infinitival permission shapes near repair/retry
-    terms and exempts text carrying explicit negation/prohibition in the same
-    sentence-like unit.
+    This is not claimed as natural-language omniscience. It recognizes explicit
+    modal, adverbial, noun, gerund, infinitival, owner-authorization,
+    permission-noun, nonprevention, repairability and in-principle shapes near
+    repair/retry/retrial/rerun terms in the spent-invocation/D166/prior-tools
+    context. Contrastive clauses are evaluated separately so a prohibition in one
+    clause does not launder permission in the next. Residual paraphrases outside
+    these explicit families can still be missed.
     """
     findings = []
     paragraphs = re.split(r"\n\s*\n", text)
     for paragraph in paragraphs:
         normalized = " ".join(paragraph.split())
         for sentence in re.split(r"(?<=[.!?])\s+", normalized):
-            if not (REPAIR_RETRY.search(sentence) and TARGET.search(sentence)):
-                continue
             affirmative = False
-            for pattern in AFFIRMATIVE_PERMISSION_PATTERNS:
-                for match in pattern.finditer(sentence):
-                    prefix = sentence[: match.start()]
-                    inside = match.group(0)
-                    if LOCAL_NEGATION.search(prefix) or re.search(
-                        r"\b(?:not|never)\b", inside, re.I
-                    ):
-                        continue
-                    affirmative = True
-                    break
+            for clause in CONTRASTIVE_SPLIT.split(sentence):
+                if not (REPAIR_RETRY.search(clause) and TARGET.search(clause)):
+                    continue
+                if SEPARATE_MEASUREMENT.search(clause) and not EXPLICIT_SPENT_CONTEXT.search(
+                    clause
+                ):
+                    continue
+                for pattern in AFFIRMATIVE_PERMISSION_PATTERNS:
+                    for match in pattern.finditer(clause):
+                        prefix = clause[: match.start()]
+                        inside = DOUBLE_NEGATIVE_PERMISSION.sub("", match.group(0))
+                        trailing = clause[match.end() :]
+                        if (
+                            LOCAL_NEGATION.search(prefix)
+                            or re.search(r"\b(?:not|never)\b", inside, re.I)
+                            or TRAILING_NEGATION.search(trailing)
+                        ):
+                            continue
+                        affirmative = True
+                        break
+                    if affirmative:
+                        break
                 if affirmative:
                     break
             if affirmative:
@@ -441,9 +631,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="validate the committed record")
     parser.add_argument(
         "--mode",
-        choices=("clean", "host"),
+        choices=("clean", "content", "host"),
         default="clean",
-        help="clean: internal/repository exactness; host: additionally inspect preserved bytes",
+        help=(
+            "clean: internal/repository exactness; content: non-certifying copied/static "
+            "evidence comparison; host: exact original current-object certification"
+        ),
     )
     parser.add_argument("--evidence-root", type=Path, default=Path(MEASUREMENT_ROOT))
     args = parser.parse_args(argv)
@@ -456,8 +649,10 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     if args.mode == "clean":
         errors = validate_repository_pins(record)
+    elif args.mode == "content":
+        errors = validate_content_evidence(record, args.evidence_root)
     else:
-        errors = validate_host_evidence(record, args.evidence_root)
+        errors = validate_original_host_evidence(record, args.evidence_root)
     if errors:
         for error in errors:
             print(error, file=sys.stderr)
@@ -467,7 +662,21 @@ def main(argv: list[str] | None = None) -> int:
         for error in prose_errors:
             print(error, file=sys.stderr)
         return 1
-    print(f"invalid prior-tools invocation record validated ({args.mode}); no outcome exists")
+    inspected_root = args.evidence_root.expanduser().resolve()
+    if args.mode == "content":
+        print(
+            "invalid prior-tools invocation record content validated "
+            "(not original-host certification); "
+            f"inspected root: {inspected_root}; no outcome exists"
+        )
+    elif args.mode == "host":
+        print(
+            "invalid prior-tools invocation record validated as current original-host objects; "
+            f"inspected root: {inspected_root}; current-object continuity only, "
+            "not historical-nonexecution proof; no outcome exists"
+        )
+    else:
+        print("invalid prior-tools invocation record validated (clean); no outcome exists")
     return 0
 
 

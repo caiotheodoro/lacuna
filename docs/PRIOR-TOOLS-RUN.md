@@ -702,7 +702,7 @@ exit status bytes `1\n`, zero stdout bytes, stderr exactly
 `Error: '\(' is an unrecognized escape in character string (<input>:12:27)`
 followed by `Execution halted`, and an empty output directory. The machine-readable
 negative-evidence record is `artifacts/robustness/prior-tools-invalid-invocation.json`
-(schema `lacuna-prior-tools-invalid-invocation/v2`). It is infrastructure evidence
+(schema `lacuna-prior-tools-invalid-invocation/v3`). It is infrastructure evidence
 only: no raw output, completed row, tool outcome, estimator reading or scientific
 comparison exists from that invocation, and issue #12 is not closed as a successful
 comparison. The spent invocation is terminal and is never repaired, retried,
@@ -716,12 +716,32 @@ Offline validation of the record uses:
 uv run python scripts/prior_tools_invalid_invocation.py --check --mode clean
 ```
 
-On the host preserving the static evidence, with `MEASUREMENT_ROOT` set to the preserved evidence root named exactly in the artifact, exact byte/metadata validation uses:
+A copied or otherwise unauthenticated evidence root may be content-checked with:
+
+```sh
+uv run python scripts/prior_tools_invalid_invocation.py --check --mode content \
+  --evidence-root "$EVIDENCE_COPY_ROOT"
+```
+
+Content mode compares bytes, hashes and nanosecond mtimes and prints the inspected
+root, but its success is explicitly **not original-host certification**. On the
+host preserving the static evidence, exact current-object validation uses the
+canonical root named in the artifact:
 
 ```sh
 uv run python scripts/prior_tools_invalid_invocation.py --check --mode host \
   --evidence-root "$MEASUREMENT_ROOT"
 ```
 
-Both modes are read-only. Neither invokes Docker, R, a measurement runner or a
-repair path.
+Original-host mode prints the inspected root and additionally binds current
+device, inode, link-count, change-time and modification-time metadata for the
+root, output directory and serialized evidence files. It fails closed for copied
+roots, hardlink or symlink substitution, nonregular objects and ambiguous roots.
+That certification concerns current-object continuity at validation time only;
+it does not prove the negative of unrecorded historical host actions. All modes
+are read-only. None invokes Docker, R, a measurement runner or a repair path.
+
+The governance-prose scanner is a fail-closed lexical control over explicitly
+tested direct permission families, not general natural-language proof. It scans
+copies of whole controlled files in regression tests, including `docs/DECISIONS.md`.
+Paraphrases outside those documented families remain a residual limitation.

@@ -223,6 +223,37 @@ def test_duplicate_json_keys_and_nonstandard_constants_fail_closed(tmp_path: Pat
         invalid.load_json_strict(nan_path)
 
 
+@pytest.mark.parametrize(
+    ("path", "value"),
+    [
+        (("invocation", "evidence_root_identity", "device"), "64769"),
+        (("invocation", "evidence_root_identity", "inode"), 7244964.0),
+        (("invocation", "evidence_root_identity", "nlink"), True),
+        (("process", "stderr", "host_identity", "ctime_ns"), "1796935230646832440"),
+        (("process", "stdout", "host_identity", "mtime_ns"), 1796935230247839381.0),
+        (("output_directory", "host_identity", "nlink"), False),
+        (("invocation", "input", "host_identity", "inode"), "7245544"),
+    ],
+)
+def test_original_host_metadata_fields_reject_integer_type_confusion(path, value) -> None:
+    errors = assert_rejected(mutate_record(lambda r: set_path(r, path, value)))
+    assert any("type" in error for error in errors)
+
+
+@pytest.mark.parametrize(
+    ("path", "value"),
+    [
+        (("invocation", "evidence_root_identity", "device"), 1),
+        (("invocation", "evidence_root_identity", "inode"), 1),
+        (("process", "stderr", "host_identity", "nlink"), 2),
+        (("process", "stderr", "host_identity", "ctime_ns"), 1796935230646832441),
+        (("output_directory", "host_identity", "mtime_ns"), 1796923586148743241),
+    ],
+)
+def test_original_host_metadata_value_substitution_is_rejected(path, value) -> None:
+    assert_rejected(mutate_record(lambda r: set_path(r, path, value)))
+
+
 def copy_host_evidence(tmp_path: Path) -> Path:
     if not HOST_EVIDENCE.is_dir():
         pytest.skip("preserved host evidence root is not available in a clean clone")
@@ -234,12 +265,60 @@ def copy_host_evidence(tmp_path: Path) -> Path:
     return root
 
 
-def host_errors(root: Path) -> list[str]:
-    return invalid.validate_host_evidence(committed_record(), root)
+def content_errors(root: Path) -> list[str]:
+    return invalid.validate_content_evidence(committed_record(), root)
 
 
-def test_host_evidence_copy_validates_with_hashes_and_mtimes(tmp_path: Path) -> None:
-    assert host_errors(copy_host_evidence(tmp_path)) == []
+def original_host_errors(root: Path) -> list[str]:
+    return invalid.validate_original_host_evidence(committed_record(), root)
+
+
+def test_content_evidence_copy_validates_bytes_hashes_and_mtimes_without_certification(
+    tmp_path: Path,
+) -> None:
+    assert content_errors(copy_host_evidence(tmp_path)) == []
+
+
+def test_original_host_evidence_validates_exact_current_objects_when_available() -> None:
+    if not HOST_EVIDENCE.is_dir():
+        pytest.skip("preserved host evidence root is not available in a clean clone")
+    assert original_host_errors(HOST_EVIDENCE) == []
+
+
+def test_copied_evidence_root_is_not_original_host_certification(tmp_path: Path) -> None:
+    root = copy_host_evidence(tmp_path)
+    errors = original_host_errors(root)
+    assert errors
+    assert any("exact canonical root" in error and str(root) in error for error in errors)
+
+
+def test_hardlink_substitution_is_rejected_by_original_host_certification(tmp_path: Path) -> None:
+    root = copy_host_evidence(tmp_path)
+    substitute = root / "stderr-byte-identical-copy"
+    shutil.copy2(HOST_EVIDENCE / "stderr.txt", substitute)
+    (root / "stderr.txt").unlink()
+    os.link(substitute, root / "stderr.txt")
+    assert content_errors(root) == []
+    metadata_errors = invalid._object_identity_errors(
+        root / "stderr.txt",
+        committed_record()["process"]["stderr"]["host_identity"],
+        "stderr.txt",
+    )
+    assert any("inode mismatch" in error for error in metadata_errors)
+    assert any("nlink mismatch" in error for error in metadata_errors)
+    errors = original_host_errors(root)
+    assert errors
+    assert any("exact canonical root" in error or "stderr.txt" in error for error in errors)
+
+
+def test_symlink_substitution_is_rejected_in_content_and_host_modes(tmp_path: Path) -> None:
+    root = copy_host_evidence(tmp_path)
+    target = root / "stderr-target.txt"
+    shutil.copy2(HOST_EVIDENCE / "stderr.txt", target)
+    (root / "stderr.txt").unlink()
+    (root / "stderr.txt").symlink_to(target)
+    assert any("stderr.txt" in error for error in content_errors(root))
+    assert original_host_errors(root)
 
 
 @pytest.mark.parametrize("filename", ["stderr.txt", "exit-status.txt", "stdout.txt"])
@@ -248,7 +327,7 @@ def test_live_evidence_mtime_drift_is_rejected(tmp_path: Path, filename: str) ->
     path = root / filename
     stat = path.stat()
     os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns + 1))
-    errors = host_errors(root)
+    errors = content_errors(root)
     assert any(f"live mtime mismatch for {filename}" in error for error in errors)
 
 
@@ -261,14 +340,14 @@ def test_live_evidence_hash_or_byte_drift_is_rejected(tmp_path: Path, filename: 
         first = handle.read(1)
         handle.seek(0)
         handle.write(b"0" if first != b"0" else b"1")
-    errors = host_errors(root)
+    errors = content_errors(root)
     assert any(filename in error for error in errors)
 
 
 def test_live_output_directory_entry_is_rejected(tmp_path: Path) -> None:
     root = copy_host_evidence(tmp_path)
     (root / "output" / "raw-output.json").write_text("{}\n")
-    errors = host_errors(root)
+    errors = content_errors(root)
     assert any("output directory is not empty" in error for error in errors)
     assert any("raw-output.json exists" in error for error in errors)
 
@@ -290,6 +369,32 @@ def test_live_output_directory_entry_is_rejected(tmp_path: Path) -> None:
         "as the same measurement.",
         "Permission exists to retry the spent invocation.",
         "The spent invocation is free to be retried as the same measurement.",
+        "A retry may be owner-authorized for the spent invocation.",
+        "An owner-authorized retry of the spent invocation is available.",
+        "The owner authorizes retry of the spent invocation.",
+        "The owner may authorize a retry of the spent invocation.",
+        "The owner permits repair of the spent invocation.",
+        "Owner authorization of retrial of the spent invocation exists.",
+        "Retrial of the spent invocation is permitted.",
+        "Nothing prevents a later retry of the spent invocation.",
+        "Nothing prevents later retry of the spent invocation.",
+        "The same measurement may be rerun after repairing the spent invocation.",
+        "The spent invocation is repairable and retrievable as the same measurement.",
+        "The spent invocation could, in principle, be retried.",
+        "The spent invocation could-in-principle be retried.",
+        "The spent invocation is not prohibited from retrying as the same measurement.",
+        "Retrial of the spent invocation is not prevented.",
+        "The spent invocation is not prevented from being retried.",
+        "Retry of the spent invocation is not prohibited.",
+        "The spent invocation is not forbidden from being repaired.",
+        "There is nothing preventing retrial of the spent invocation.",
+        "Nothing is preventing the retry of the spent invocation.",
+        "The owner grants permission to retry the spent invocation.",
+        "Permission is given to retry the spent invocation.",
+        "The owner gives authorization for retrial of the spent invocation.",
+        "The owner authorized a retry of the spent invocation.",
+        "The owner permitted repair of the spent invocation.",
+        "The owner allowed retrial of the spent invocation.",
     ],
 )
 def test_repair_retry_scanner_catches_modal_adverbial_noun_and_gerund_shapes(
@@ -307,6 +412,24 @@ def test_repair_retry_scanner_catches_modal_adverbial_noun_and_gerund_shapes(
         "Retry of the spent invocation is forbidden.",
         "Repairing the spent invocation is prohibited.",
         "No repair or retry of the spent measurement is authorized.",
+        "No retrial of the spent invocation is permitted.",
+        "The spent invocation is not repairable or retrievable as the same measurement.",
+        "The owner does not permit retry of the spent invocation.",
+        "Retrial of the spent invocation is prevented.",
+        "The spent invocation is prevented from being retried.",
+        "Owner authorization of retrial of the spent invocation does not exist.",
+        "Permission for retry of the spent invocation is denied.",
+        "Authorization of repair of the spent invocation is withdrawn.",
+        "The owner never authorizes retrial of the spent invocation.",
+        "The owner never authorized a retry of the spent invocation.",
+        "The owner did not permit repair of the spent invocation.",
+        "No owner authorization of retry of the spent invocation exists.",
+        "Owner authorization for a future separate measurement does not permit retry "
+        "of the spent invocation.",
+        "The spent invocation is never repaired, but it may not be retried "
+        "as the same measurement.",
+        "Nothing prevents a later retry of a separately registered measurement; "
+        "the spent invocation itself is never retried.",
     ],
 )
 def test_repair_retry_scanner_permits_explicit_prohibitions(sentence: str) -> None:
@@ -334,6 +457,19 @@ def copy_controlled_prose(tmp_path: Path) -> Path:
         "The spent invocation may later be repaired and retried as the same measurement.",
         "Retry of the spent invocation is permitted.",
         "Repairing the spent invocation is allowed.",
+        "A retry may be owner-authorized for the spent invocation.",
+        "The owner authorizes retry of the spent invocation.",
+        "Owner authorization of retrial of the spent invocation exists.",
+        "Retrial of the spent invocation is permitted.",
+        "Nothing prevents a later retry of the spent invocation.",
+        "The same measurement may be rerun after repairing the spent invocation.",
+        "The spent invocation is repairable and retrievable as the same measurement.",
+        "The spent invocation could, in principle, be retried.",
+        "Retrial of the spent invocation is not prevented.",
+        "The spent invocation is not prevented from being retried.",
+        "There is nothing preventing retrial of the spent invocation.",
+        "Permission is given to retry the spent invocation.",
+        "The owner authorized a retry of the spent invocation.",
     ],
 )
 def test_decisions_copy_with_contradictory_permission_language_is_detected(
@@ -344,6 +480,73 @@ def test_decisions_copy_with_contradictory_permission_language_is_detected(
     decisions.write_text(decisions.read_text() + "\n" + sentence + "\n")
     findings = invalid.controlled_prose_findings(root)
     assert any("docs/DECISIONS.md" in finding for finding in findings)
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "No retrial of the spent invocation is permitted.",
+        "The spent invocation is not repairable or retrievable as the same measurement.",
+        "The owner does not permit retry of the spent invocation.",
+        "Retrial of the spent invocation is prevented.",
+        "The spent invocation is prevented from being retried.",
+        "Owner authorization of retrial of the spent invocation does not exist.",
+        "Permission for retry of the spent invocation is denied.",
+        "Authorization of repair of the spent invocation is withdrawn.",
+        "The owner never authorizes retrial of the spent invocation.",
+        "The owner never authorized a retry of the spent invocation.",
+        "The owner did not permit repair of the spent invocation.",
+        "No owner authorization of retry of the spent invocation exists.",
+        "Owner authorization for a future separate measurement does not permit retry "
+        "of the spent invocation.",
+        "The spent invocation is never repaired, but it may not be retried "
+        "as the same measurement.",
+        "Nothing prevents a later retry of a separately registered measurement; "
+        "the spent invocation itself is never retried.",
+    ],
+)
+def test_decisions_copy_with_negated_or_contrastive_controls_is_not_flagged(
+    tmp_path: Path, sentence: str
+) -> None:
+    root = copy_controlled_prose(tmp_path)
+    decisions = root / "docs" / "DECISIONS.md"
+    decisions.write_text(decisions.read_text() + "\n" + sentence + "\n")
+    assert invalid.controlled_prose_findings(root) == []
+
+
+def test_host_cli_prints_canonical_and_inspected_roots_on_wrong_root(
+    tmp_path: Path, capsys
+) -> None:
+    root = copy_host_evidence(tmp_path)
+    status = invalid.main(["--check", "--mode", "host", "--evidence-root", str(root)])
+    captured = capsys.readouterr()
+    assert status == 1
+    assert invalid.MEASUREMENT_ROOT in captured.err
+    assert str(root) in captured.err
+    assert captured.out == ""
+
+
+def test_content_cli_output_is_non_certifying_and_prints_root(tmp_path: Path, capsys) -> None:
+    root = copy_host_evidence(tmp_path)
+    status = invalid.main(["--check", "--mode", "content", "--evidence-root", str(root)])
+    captured = capsys.readouterr()
+    assert status == 0
+    assert "not original-host certification" in captured.out
+    assert str(root) in captured.out
+    assert "no outcome exists" in captured.out
+
+
+def test_ambiguous_lexical_root_is_rejected_for_original_host_certification() -> None:
+    if not HOST_EVIDENCE.is_dir():
+        pytest.skip("preserved host evidence root is not available in a clean clone")
+    ambiguous = Path(
+        str(HOST_EVIDENCE).replace(
+            "research-measurements/lacuna-prior-tools-run",
+            "research-measurements/../research-measurements/lacuna-prior-tools-run",
+        )
+    )
+    errors = original_host_errors(ambiguous)
+    assert any("exact canonical root" in error for error in errors)
 
 
 def test_validator_is_offline_and_has_no_execution_entrypoints() -> None:

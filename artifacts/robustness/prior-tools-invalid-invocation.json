@@ -1,5 +1,5 @@
 {
-  "schema": "lacuna-prior-tools-invalid-invocation/v2",
+  "schema": "lacuna-prior-tools-invalid-invocation/v3",
   "record_type": "terminal-infrastructure-negative-evidence",
   "measurement": "prior-tools-head-to-head",
   "result_artifact": false,
@@ -13,10 +13,18 @@
     "governance_decisions": [
       "D165",
       "D166",
-      "D169"
+      "D169",
+      "D170"
     ],
     "base_commit": "a55666d4a96c072e9e0599490a46ec711334fae5",
     "evidence_root": "/home/ubuntu/research-measurements/lacuna-prior-tools-run",
+    "evidence_root_identity": {
+      "device": 64769,
+      "inode": 7244964,
+      "nlink": 3,
+      "ctime_ns": 1796935230700831500,
+      "mtime_ns": 1796935230700831500
+    },
     "image_id": "sha256:eadf81ce3858b80e94d93d615bdd102215cc8ff812fa4ec05fb7f58fe832de16",
     "runner": {
       "path": "containers/prior-tools/runner.R",
@@ -32,23 +40,51 @@
       "path": "/home/ubuntu/research-measurements/lacuna-prior-tools-run/estimation.csv",
       "rows": 480,
       "bytes": 20901,
-      "sha256": "d492061c0cb1c83092317713fc847cf2e632a65d124d170ed09914b33ba8ce79"
+      "sha256": "d492061c0cb1c83092317713fc847cf2e632a65d124d170ed09914b33ba8ce79",
+      "host_identity": {
+        "device": 64769,
+        "inode": 7245544,
+        "nlink": 1,
+        "ctime_ns": 1796928854297935251,
+        "mtime_ns": 1796928843922116089
+      }
     },
     "manifest": {
       "path": "/home/ubuntu/research-measurements/lacuna-prior-tools-run/execution-manifest.json",
       "bytes": 7174,
-      "sha256": "abdb45156270306d9351b91cf9100f57d74454bf7488c16ab630c3aeb0fd2c0d"
+      "sha256": "abdb45156270306d9351b91cf9100f57d74454bf7488c16ab630c3aeb0fd2c0d",
+      "host_identity": {
+        "device": 64769,
+        "inode": 7245497,
+        "nlink": 1,
+        "ctime_ns": 1796929585013199753,
+        "mtime_ns": 1796929585013199753
+      }
     },
     "preinvocation": {
       "path": "/home/ubuntu/research-measurements/lacuna-prior-tools-run/preinvocation-consistency.json",
       "bytes": 878,
       "sha256": "0b6f4ff9255c62ee768535eb6a422b32fb8d925c22b04dee69bc8496c0852b76",
+      "host_identity": {
+        "device": 64769,
+        "inode": 7280664,
+        "nlink": 1,
+        "ctime_ns": 1796935228499869795,
+        "mtime_ns": 1796935228499869795
+      },
       "recorded_at_utc": "2026-12-10T20:40:28.500050Z"
     },
     "shell": {
       "path": "/home/ubuntu/research-measurements/lacuna-prior-tools-run/measure-invocation.sh",
       "bytes": 1200,
-      "sha256": "e5222b6c0d44bef6b60f2922c78aef4bdcff3ae121c4fae5b567462087993921"
+      "sha256": "e5222b6c0d44bef6b60f2922c78aef4bdcff3ae121c4fae5b567462087993921",
+      "host_identity": {
+        "device": 64769,
+        "inode": 7280665,
+        "nlink": 1,
+        "ctime_ns": 1796935228499869795,
+        "mtime_ns": 1796935228499869795
+      }
     }
   },
   "process": {
@@ -58,19 +94,40 @@
       "bytes": 2,
       "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
       "mtime_utc": "2026-12-10T20:40:30.700831500Z",
+      "host_identity": {
+        "device": 64769,
+        "inode": 7280668,
+        "nlink": 1,
+        "ctime_ns": 1796935230700831500,
+        "mtime_ns": 1796935230700831500
+      },
       "text": "1\n"
     },
     "stdout": {
       "path": "/home/ubuntu/research-measurements/lacuna-prior-tools-run/stdout.txt",
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "mtime_utc": "2026-12-10T20:40:30.247839381Z"
+      "mtime_utc": "2026-12-10T20:40:30.247839381Z",
+      "host_identity": {
+        "device": 64769,
+        "inode": 7280666,
+        "nlink": 1,
+        "ctime_ns": 1796935230247839381,
+        "mtime_ns": 1796935230247839381
+      }
     },
     "stderr": {
       "path": "/home/ubuntu/research-measurements/lacuna-prior-tools-run/stderr.txt",
       "bytes": 91,
       "sha256": "a13dea23160de181ba4df6eb9e7f7beeee927966ae548ef71b0f640b79c839ed",
       "mtime_utc": "2026-12-10T20:40:30.646832440Z",
+      "host_identity": {
+        "device": 64769,
+        "inode": 7280667,
+        "nlink": 1,
+        "ctime_ns": 1796935230646832440,
+        "mtime_ns": 1796935230646832440
+      },
       "text": "Error: '\\(' is an unrecognized escape in character string (<input>:12:27)\nExecution halted\n"
     }
   },
@@ -84,6 +141,13 @@
   },
   "output_directory": {
     "path": "/home/ubuntu/research-measurements/lacuna-prior-tools-run/output",
+    "host_identity": {
+      "device": 64769,
+      "inode": 7244965,
+      "nlink": 2,
+      "ctime_ns": 1796923586148743240,
+      "mtime_ns": 1796923586148743240
+    },
     "empty_at_record_time": true,
     "entries": [],
     "raw_output_json_present": false,
@@ -103,6 +167,7 @@
       "D166"
     ],
     "negative_record_authorized_by": "D169",
+    "control_correction_authorized_by": "D170",
     "issue_12_successful_comparison_closed": false,
     "second_attempt_protocol_registered": false,
     "second_attempt_authorized_by_record": false,
@@ -114,6 +179,8 @@
     "This is terminal invalid infrastructure evidence, not a result artifact or scientific comparison.",
     "The spent D166 invocation is never repaired, retried, reinterpreted or completed as that measurement.",
     "Issue #12 is not closed as a successful comparison.",
-    "A future second attempt would require a separately registered pre-outcome protocol and would not continue this invocation."
+    "A future second attempt would require a separately registered pre-outcome protocol and would not continue this invocation.",
+    "Copied or static content-mode agreement is not original-host certification.",
+    "Original-host certification binds current-object continuity only and does not prove historical nonexecution."
   ]
 }
