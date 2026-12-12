@@ -296,41 +296,32 @@ def test_a_pinned_kernel_stays_inside_the_envelope_but_is_not_one_fixed_stack():
 
 def test_no_active_leg_of_the_workflow_is_a_gate_and_each_says_so():
     assert "pull_request" in WORKFLOW and "workflow_dispatch" in WORKFLOW
-    legs = re.findall(r"- kernel: (\S+)\n\s+enforce: (\S+)\n\s+os: [^\n]+\n\s+name: (.+)", WORKFLOW)
-    assert [(k, e) for k, e, _ in legs] == [
-        ("Haswell", "false"),
-        ("runner", "false"),
-        ("macos", "false"),
-    ]
-    assert all("informational, not a gate" in n for _, _, n in legs)
-    # The pin reaches the script only on the pinned Linux leg, and only a mismatch (status 1)
-    # is turned into a warning; any other status is the job's.
+    legs = re.findall(r"- kernel: (\S+)\n\s+os: [^\n]+\n\s+name: (.+)", WORKFLOW)
+    assert [k for k, _ in legs] == ["Haswell", "runner", "macos"]
+    assert all("informational, not a gate" in n for _, n in legs)
+    assert "enforce:" not in WORKFLOW and "ENFORCE" not in WORKFLOW
+    assert "NO JOB IN THIS WORKFLOW IS A GATE" in WORKFLOW
+    assert "not scientific reproduction" in WORKFLOW
+    assert "no counted" in WORKFLOW and "no privileged first run" in WORKFLOW
+    # The pin reaches the script only on the pinned Linux leg; a defined mismatch
+    # (status 1) is downgraded to a warning because the workflow is informational.
     export_line = (
         'if [ "$KERNEL" != "runner" ] && [ "$KERNEL" != "macos" ]; '
         'then export OPENBLAS_CORETYPE="$KERNEL"; fi'
     )
     assert export_line in WORKFLOW
-    assert 'if [ "$status" -eq 1 ] && [ "$ENFORCE" != "true" ]; then' in WORKFLOW
+    assert 'if [ "$status" -eq 1 ]; then' in WORKFLOW
 
 
-def test_against_reference_is_strict_field_and_stack_equality():
-    report = {
-        "outcome": "envelope",
-        "failures": [],
-        "hypotheses_mismatches": [],
-        "drift_within_envelope": ["x"],
-        "nonconverged_replicates": {},
-        "numerics": {"python": "3.11.18", "numpy": "2.4.6", "blas_kernel": "Haswell"},
-    }
-    assert rh.against_reference(report, dict(report)) == []
-    changed = json.loads(json.dumps(report))
-    changed["drift_within_envelope"] = ["y"]
-    changed["numerics"]["blas_kernel"] = "SkylakeX"
-    problems = rh.against_reference(report, changed)
-    assert problems == [
-        "drift_within_envelope: differs from the container reference",
-        "numerics/blas_kernel: 'Haswell' != 'SkylakeX'",
-    ]
+def test_the_reference_surface_is_deleted_and_the_parser_rejects_it(capsys):
+    source = (ROOT / "scripts" / "repro_headline.py").read_text()
+    assert "--reference" not in source
+    assert "against_reference" not in source
+    assert "REFERENCE_KEYS" not in source
+    with pytest.raises(SystemExit) as exc:
+        rh.main(["--reference", "anywhere.json"])
+    assert exc.value.code == 2
+    assert "unrecognized arguments" in capsys.readouterr().err
 
 
 def test_container_reference_is_not_fabricated_and_dockerfile_digests_are_unresolved():
@@ -364,3 +355,39 @@ def test_verify_workflow_is_scheduled_not_a_pr_gate_and_full_history():
     assert "fetch-depth: 0" in verify
     for target in ("make study5-verify", "make study6s-verify", "make study7s-verify"):
         assert target in verify
+
+
+def test_repro_headline_missing_or_malformed_committed_input_exits_2_without_traceback(
+    tmp_path, monkeypatch, capsys
+):
+    missing = tmp_path / "missing.json"
+    monkeypatch.setattr(rh, "THIN", missing)
+    assert rh.main([]) == 2
+    err = capsys.readouterr().err
+    assert "invalid or incomplete invocation" in err and "Traceback" not in err
+
+    malformed = tmp_path / "malformed.json"
+    malformed.write_text("{")
+    monkeypatch.setattr(rh, "THIN", malformed)
+    assert rh.main([]) == 2
+    err = capsys.readouterr().err
+    assert "invalid or incomplete invocation" in err and "Traceback" not in err
+
+
+def test_countability_machinery_and_container_surfaces_are_absent_from_the_lane():
+    assert not (ROOT / "repro" / "countability.py").exists()
+    assert not (ROOT / "repro" / "blockers.json").exists()
+    assert not (ROOT / "repro" / "verify-interface.json").exists()
+    assert not (ROOT / "tests" / "fixtures" / "repro" / "container_reference.json").exists()
+    assert "--reference" not in WORKFLOW
+    assert "container_reference" not in WORKFLOW
+    assert "enforce" not in WORKFLOW
+
+
+def test_study8_is_not_activated_or_implied_by_the_reproduction_lane():
+    verify = (ROOT / ".github" / "workflows" / "verify.yml").read_text()
+    assert "study8" not in WORKFLOW.lower()
+    assert "study8" not in verify.lower()
+    draft = (ROOT / "docs" / "REPRO-GATE-DRAFT.md").read_text()
+    assert "Study 8 remains an inactive interface shape" in draft
+    assert "no raw artifact is fabricated" in draft

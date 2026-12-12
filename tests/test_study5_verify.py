@@ -321,3 +321,27 @@ def test_end_to_end_run_folder_contamination_keeps_strict_ok_false(tmp_path, mon
     assert diag["strict_seal_problems_remain"] is False
     assert "does not authorize archive replacement" in diag["statement"]
     assert "rederived" not in report
+
+
+def test_entrypoint_missing_archive_is_invalid_exit_2_without_traceback(tmp_path, capsys):
+    missing = tmp_path / "absent.tar.gz"
+    status = v.main(["--archive", str(missing), "--hashes-only", "--work", str(tmp_path / "work")])
+    assert status == 2
+    err = capsys.readouterr().err
+    assert "invalid or incomplete input/setup" in err and "Traceback" not in err
+
+
+def test_entrypoint_malformed_archive_bytes_are_invalid_exit_2_without_traceback(
+    tmp_path, monkeypatch, capsys
+):
+    malformed = tmp_path / "malformed.tar.gz"
+    malformed.write_bytes(b"not a gzip tar archive")
+    pin = dict(v.load_pin())
+    pin["sha256"] = v.sha256_file(malformed)
+    monkeypatch.setattr(v, "load_pin", lambda: pin)
+    status = v.main(
+        ["--archive", str(malformed), "--hashes-only", "--work", str(tmp_path / "work")]
+    )
+    assert status == 2
+    err = capsys.readouterr().err
+    assert "invalid or incomplete input/setup" in err and "Traceback" not in err

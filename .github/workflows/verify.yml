@@ -25,13 +25,16 @@ jobs:
       - name: Install
         run: make install
 
-      # Network-dependent archival verification. This workflow is scheduled and
-      # manual only; it is not a pull-request gate.
+      # Network-dependent archival verification machinery. This workflow is scheduled
+      # and manual only; it is not a pull-request gate. Green output is operational
+      # provenance, not external attestation. Study 5 machinery carries pinned analysis
+      # metadata; the 6S/7S entries are nonconforming machinery because their pins lack
+      # analysis commit/lock data and analysis executes from the checkout.
       - name: Verify study 5
         run: make study5-verify
 
-      - name: Verify study 6S
+      - name: Verify study 6S (nonconforming machinery)
         run: make study6s-verify
 
-      - name: Verify study 7S
+      - name: Verify study 7S (nonconforming machinery)
         run: make study7s-verify

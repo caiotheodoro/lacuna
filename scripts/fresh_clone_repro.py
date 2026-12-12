@@ -233,6 +233,15 @@ def reproduce(
         return {
             "about": "Written by scripts/fresh_clone_repro.py. Seconds are wall-clock on "
             "this machine. `reproduced` covers the steps in `scope` and no others.",
+            "evidence_status": (
+                "local operational diagnostic provenance only; external reproduction evidence "
+                "requires independent attestation"
+            ),
+            "attestation_boundary": (
+                "Execution occurrence, byte custody, hardware truth, completeness, external "
+                "retrievability, immutability, and independent review are external facts "
+                "this report does not attest."
+            ),
             "commit": sha,
             "source_worktree_dirty": bool(changed(source)),
             "verdict": word,
@@ -251,7 +260,7 @@ def reproduce(
         }
 
 
-def main(argv: list[str] | None = None) -> int:
+def _main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
@@ -281,6 +290,20 @@ def main(argv: list[str] | None = None) -> int:
         f"({len(report['steps'])} steps{left_out if report['not_requested'] else ''})"
     )
     return report["exit_status"]
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Fail-closed command entry: reproduced 0, failed 1, incomplete/invalid 2."""
+    try:
+        return _main(argv)
+    except SystemExit as exc:
+        if isinstance(exc.code, int):
+            return exc.code
+        print(f"fresh-clone: invalid or incomplete invocation: {exc}", file=sys.stderr)
+        return 2
+    except Exception as exc:  # noqa: BLE001 - CLI boundary; no automation exception escapes
+        print(f"fresh-clone: invalid or incomplete invocation: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

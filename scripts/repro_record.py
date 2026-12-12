@@ -128,7 +128,7 @@ def rig_record(run: Path, note: str | None) -> dict:
     }
 
 
-def main(argv: list[str] | None = None) -> int:
+def _main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="what", required=True)
     s = sub.add_parser("sim")
@@ -143,6 +143,15 @@ def main(argv: list[str] | None = None) -> int:
     args.out.write_text(json.dumps(record, indent=1) + "\n")
     print(f"wrote {args.out}")
     return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Fail closed at the command boundary; malformed input or setup exits 2."""
+    try:
+        return _main(argv)
+    except Exception as exc:  # noqa: BLE001 - CLI boundary; no automation exception escapes
+        print(f"repro-record: invalid or incomplete input/setup: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

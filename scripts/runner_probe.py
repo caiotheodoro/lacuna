@@ -27,6 +27,11 @@ THREAD_VARS = (
     "OMP_NUM_THREADS",
     "NPY_DISABLE_CPU_FEATURES",
 )
+ATTESTATION_BOUNDARY = (
+    "Job-reported diagnostics only: CPU model, flags, counts, environment, and "
+    "runtime text are not proof of physical hardware, hosted occurrence, custody, "
+    "completeness, or hardware diversity."
+)
 
 
 def linux_cpuinfo(text: str) -> dict:
@@ -71,12 +76,22 @@ def probe() -> dict:
     }
 
 
-def main(argv: list[str] | None = None) -> int:
+def _main(argv: list[str] | None = None) -> int:
     argparse.ArgumentParser(
         description="Print CPU, thread, numpy, and toolchain provenance."
     ).parse_args(argv)
+    print(f"runner-probe: {ATTESTATION_BOUNDARY}", file=sys.stderr)
     print(json.dumps(probe(), indent=1, sort_keys=True))
     return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Fail closed at the command boundary; malformed input or setup exits 2."""
+    try:
+        return _main(argv)
+    except Exception as exc:  # noqa: BLE001 - CLI boundary; no automation exception escapes
+        print(f"runner-probe: invalid or incomplete input/setup: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

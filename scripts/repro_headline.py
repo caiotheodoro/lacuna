@@ -5,6 +5,8 @@ Runs `thin_episodes.py --run confirm --pool heldout --bootstrap-episodes` and
 `test_hypotheses.py` against its output, both into a temporary directory, then
 compares the result with the committed `artifacts/thinning/confirm.json` and
 `artifacts/hypotheses.json`. It calls no model and writes nothing under artifacts/.
+There is no privileged reference report: every run is compared only with the committed
+registered artifacts.
 
 Two tiers, and the second is not a pass on trust:
 
@@ -31,8 +33,9 @@ They are held to an envelope instead (ENVELOPE below), every one that differs is
 printed on every run, and the verdict line says "within the envelope", not "reproduce".
 
 Exit status: 0 when the exact tier matches and the sensitive tier is inside its
-envelope; 1 otherwise. `--strict` also exits 1 when any sensitive cell differs at all,
-which is the test an exact reproduction has to pass.
+envelope; 1 on a defined mismatch. `--strict` also exits 1 when any sensitive cell
+differs at all, which is the test an exact reproduction has to pass. Missing, malformed,
+blocked, or incomplete input/setup exits 2.
 
 Usage: uv run python scripts/repro_headline.py [--keep DIR] [--strict] [--report FILE]
 """
@@ -80,32 +83,14 @@ WIDTH_REL = 0.05
 # against 18.11 (0.78 RMSE). The bound still fails an estimator that has stopped
 # working: `ll_independence` sits five of `ll_bic`'s RMSEs away in bias.
 ERROR_RMSE = 1.0
-_PATH = re.compile(r"^/configs/(.+)/(oracle|signature)/estimators/([^/]+)/([^/]+)$")
-REFERENCE_KEYS = (
-    "outcome",
-    "failures",
-    "hypotheses_mismatches",
-    "drift_within_envelope",
-    "nonconverged_replicates",
+ATTESTATION_BOUNDARY = (
+    "This report is operational provenance only. Execution occurrence, byte custody, "
+    "hardware truth, attempt completeness, external retrievability, immutability, and "
+    "independent review are external facts it does not attest."
 )
-STACK_KEYS = ("python", "numpy", "blas_kernel")
 
 
-def against_reference(report: dict, ref: dict) -> list[str]:
-    """Every difference from the container reference; empty only on the same stack."""
-    out = [
-        f"{key}: differs from the container reference"
-        for key in REFERENCE_KEYS
-        if report.get(key) != ref.get(key)
-    ]
-    numerics = report.get("numerics", {})
-    ref_numerics = ref.get("numerics", {})
-    out += [
-        f"numerics/{key}: {numerics.get(key)!r} != {ref_numerics.get(key)!r}"
-        for key in STACK_KEYS
-        if numerics.get(key) != ref_numerics.get(key)
-    ]
-    return out
+_PATH = re.compile(r"^/configs/(.+)/(oracle|signature)/estimators/([^/]+)/([^/]+)$")
 
 
 def diff_numbers(new, old, path: str = "") -> list[str]:
@@ -232,7 +217,7 @@ def verdict(
     return 0, "exact"
 
 
-def main(argv: list[str] | None = None) -> int:
+def _main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
@@ -246,11 +231,6 @@ def main(argv: list[str] | None = None) -> int:
         "--report",
         type=Path,
         help="also write the comparison as JSON here (outcome, numerics, every differing cell)",
-    )
-    ap.add_argument(
-        "--reference",
-        type=Path,
-        help="a container reference report; equality is stricter than the envelope",
     )
     args = ap.parse_args(argv)
 
@@ -328,6 +308,11 @@ def main(argv: list[str] | None = None) -> int:
         "hypotheses_mismatches": hyp_bad,
         "failures": failures,
         "drift_within_envelope": sorted(drift),
+        "evidence_status": (
+            "comparator outcome only; reproduction evidence requires independently "
+            "attestable execution and exact bytes"
+        ),
+        "attestation_boundary": ATTESTATION_BOUNDARY,
         "envelope": {
             "config": CFG,
             "estimators": sorted(SENSITIVE_ESTIMATORS),
@@ -336,17 +321,6 @@ def main(argv: list[str] | None = None) -> int:
             "error_rmse": ERROR_RMSE,
         },
     }
-    if args.reference:
-        problems = against_reference(report, json.loads(args.reference.read_text()))
-        report["reference_problems"] = problems
-        if problems:
-            print("repro-headline: differences from the container reference:", file=sys.stderr)
-            for problem in problems:
-                print("  " + problem, file=sys.stderr)
-            status = 1
-            outcome = "failed"
-            report["outcome"] = outcome
-            report["exit_status"] = status
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps(report, indent=2) + "\n")
@@ -371,6 +345,20 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
     return status
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Fail-closed command entry: pass 0, defined mismatch 1, invalid/blocked 2.
+
+    The comparator's own negative result is the only exit-1 path. Missing committed
+    artifacts, malformed JSON, an unusable output path, or a failed replay command are
+    invalid or incomplete invocations, never mismatches and never uncaught exceptions.
+    """
+    try:
+        return _main(argv)
+    except Exception as exc:  # noqa: BLE001 - the CLI boundary reports, then fails closed
+        print(f"repro-headline: invalid or incomplete invocation: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

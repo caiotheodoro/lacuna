@@ -5,6 +5,8 @@ Fetch is blocked in wave 1 unless network/release access is authorized. The
 offline machinery here is exact: pin parsing, safe `.tar.gz` unpack, all 420
 seal checks, comparison rules, and worktree cleanup. The full rerun executes
 the registered analysis at the analysis commit, never HEAD's mutated source.
+Command exits are 0 for a pass, 1 for a defined mismatch, and 2 for invalid,
+blocked, or incomplete input/setup.
 """
 
 from __future__ import annotations
@@ -74,7 +76,7 @@ def fetch(pin: dict[str, str], to: Path, url: str | None = None) -> None:
         with urllib.request.urlopen(url) as response, to.open("wb") as out:  # noqa: S310 - pinned release URL
             shutil.copyfileobj(response, out)
     except OSError as e:
-        raise SystemExit(2) from e
+        raise ValueError(f"archive could not be fetched: {e}") from e
 
 
 def unpack(archive: Path, to: Path) -> Path:
@@ -83,7 +85,7 @@ def unpack(archive: Path, to: Path) -> Path:
         tar.extractall(to, filter="data")
     roots = {p.parent for p in to.rglob("s5-*") if p.is_dir()}
     if len(roots) != 1:
-        raise SystemExit(f"expected one folder holding s5-*, found {len(roots)}")
+        raise ValueError(f"expected one folder holding s5-*, found {len(roots)}")
     return roots.pop()
 
 
@@ -300,7 +302,7 @@ def rederive(runs: Path, work: Path, pin: dict[str, str]) -> dict[str, Any]:
         git("worktree", "remove", "--force", str(at))
 
 
-def main(argv: list[str] | None = None) -> int:
+def _main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--archive", type=Path, help="already downloaded release asset")
     parser.add_argument("--hashes-only", action="store_true")
@@ -355,6 +357,18 @@ def main(argv: list[str] | None = None) -> int:
                 for f in report["rederived"]["files"].values()
             )
         report["ok"] = ok
+        report["verification_status"] = {
+            "machinery": "machinery",
+            "evidence": (
+                "independently re-derivable evidence"
+                if ok and not args.hashes_only
+                else "operational attestation at most; no complete verification outcome"
+            ),
+            "boundary": (
+                "the report does not itself attest release custody, immutability, "
+                "or independent review; exact pinned bytes remain the evidence surface"
+            ),
+        }
     finally:
         if args.work is None:
             shutil.rmtree(work, ignore_errors=True)
@@ -367,6 +381,15 @@ def main(argv: list[str] | None = None) -> int:
         args.json.parent.mkdir(parents=True, exist_ok=True)
         args.json.write_text(text + "\n")
     return 0 if report.get("ok") else 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Fail-closed entry: verified 0, defined mismatch 1, invalid/incomplete 2."""
+    try:
+        return _main(argv)
+    except Exception as exc:  # noqa: BLE001 - CLI boundary; no automation exception escapes
+        print(f"study5-verify: invalid or incomplete input/setup: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
