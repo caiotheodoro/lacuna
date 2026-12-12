@@ -5,7 +5,7 @@ This is a reading list only. It is not written in the owner's voice and
 records no acceptance, rejection or amendment. The owner's own dated
 decision entry remains a human action and is pending.
 
-Entries whose text says the owner has not read relevant material: **40**.
+Entries whose text says the owner has not read relevant material: **41**.
 
 | Decision | Date | Line | Heading | Artifacts named |
 |---:|---|---:|---|---|
@@ -49,6 +49,7 @@ Entries whose text says the owner has not read relevant material: **40**.
 | D167 | 2026-12-11 | 3141 | `make lint` runs a locked type checker that leaves `uv.lock` alone, and the oversized scripts are split into packages with byte-identical outputs (2026-12-11 UTC). | `artifacts/release/pypi-diff.json` |
 | D168 | 2026-12-11 | 3151 | The issue-13 typecheck gate is fail-closed, and the byte-equivalence comparison is redefined to control only the self-recorded commit stamp (2026-12-11 UTC). | — |
 | D169 | 2026-12-12 | 3159 | The spent D166 prior-tools invocation is terminal invalid infrastructure evidence, separately registered future work is not a continuation, and a bounded negative-evidence record is authorized before implementation (2026-12-12 UTC). | `artifacts/robustness/prior-tools-invalid-invocation.json` |
+| D170 | 2026-12-12 | 3167 | The terminal invalid-invocation negative-evidence controls are clarified before their correction, without changing the terminal measurement facts (2026-12-12 UTC). | — |
 
 ## Status
 

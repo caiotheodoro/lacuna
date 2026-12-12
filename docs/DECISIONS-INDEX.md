@@ -5,8 +5,8 @@ The log itself remains the source of truth. Dates marked `cache` are
 first-commit dates preserved in `docs/decisions-dates.json` so shallow
 clones generate the same bytes.
 
-- Entries: **168**
-- Highest decision: **D169**
+- Entries: **169**
+- Highest decision: **D170**
 - Numbering gaps: **D140**
 
 | Decision | Date | Source | Line | Owner reading | Artifacts | Cited later by | Heading |
@@ -174,8 +174,9 @@ clones generate the same bytes.
 | D162 | 2026-12-09 | heading | 3038 | pending | `artifacts/availability.json`<br>`artifacts/release/pypi-diff.json` | — | The availability lookup is refreshed, and the public surfaces correct D161's false Zenodo statement: paper-v2.2 is deposited as 10.5281/zenodo.24693360 (2026-12-09 UTC). |
 | D163 | 2026-12-09 | heading | 3048 | pending | `artifacts/external/swehero-r78/`<br>`artifacts/external/swehero-r78/SUMMARY.json`<br>`artifacts/external/swehero-r78/VALIDATION.json` | — | An independently audited external fixed-frame controlled-loss measurement of pinned `ll_sa_hom` on SWE-Hero/OpenHands trajectories is integrated as bounded negative/inconclusive evidence; it is post hoc to every registration and changes no registered verdict (2026-12-09 UTC). |
 | D164 | 2026-12-10 | heading | 3058 | pending | `artifacts/release/pypi-diff.json`<br>`artifacts/tau2/`<br>`artifacts/tau2/design.json` | — | τ²-bench retail is vendored and ported as a lacuna environment; exact end-state equivalence is measured on every task, while its scripted smoke also exposes the end-state witness's union inflation before study 8 is frozen (2026-12-10 UTC). |
-| D165 | 2026-12-10 | heading | 3071 | pending | `artifacts/robustness/prior-tools-h2h.json`<br>`artifacts/study5/confirm.json`<br>`artifacts/study6s/records.json`<br>`artifacts/study7s/records.json` | D166, D169 | The post hoc truth-limited prior-tools head-to-head assets, image and exact single measurement invocation are frozen before outcome (2026-12-10 UTC). |
-| D166 | 2026-12-10 | heading | 3128 | pending | `artifacts/robustness/prior-tools-h2h.json` | D169 | The invalid D165 prior-tools input and manifest are voided pre-outcome and replaced by the corrected input, runner-pin image and manifest as the only authorized measurement surface (2026-12-10 UTC). |
+| D165 | 2026-12-10 | heading | 3071 | pending | `artifacts/robustness/prior-tools-h2h.json`<br>`artifacts/study5/confirm.json`<br>`artifacts/study6s/records.json`<br>`artifacts/study7s/records.json` | D166, D169, D170 | The post hoc truth-limited prior-tools head-to-head assets, image and exact single measurement invocation are frozen before outcome (2026-12-10 UTC). |
+| D166 | 2026-12-10 | heading | 3128 | pending | `artifacts/robustness/prior-tools-h2h.json` | D169, D170 | The invalid D165 prior-tools input and manifest are voided pre-outcome and replaced by the corrected input, runner-pin image and manifest as the only authorized measurement surface (2026-12-10 UTC). |
 | D167 | 2026-12-11 | heading | 3141 | pending | `artifacts/release/pypi-diff.json` | D168 | `make lint` runs a locked type checker that leaves `uv.lock` alone, and the oversized scripts are split into packages with byte-identical outputs (2026-12-11 UTC). |
 | D168 | 2026-12-11 | heading | 3151 | pending | — | — | The issue-13 typecheck gate is fail-closed, and the byte-equivalence comparison is redefined to control only the self-recorded commit stamp (2026-12-11 UTC). |
-| D169 | 2026-12-12 | heading | 3159 | pending | `artifacts/robustness/prior-tools-invalid-invocation.json` | — | The spent D166 prior-tools invocation is terminal invalid infrastructure evidence, separately registered future work is not a continuation, and a bounded negative-evidence record is authorized before implementation (2026-12-12 UTC). |
+| D169 | 2026-12-12 | heading | 3159 | pending | `artifacts/robustness/prior-tools-invalid-invocation.json` | D170 | The spent D166 prior-tools invocation is terminal invalid infrastructure evidence, separately registered future work is not a continuation, and a bounded negative-evidence record is authorized before implementation (2026-12-12 UTC). |
+| D170 | 2026-12-12 | heading | 3167 | pending | — | — | The terminal invalid-invocation negative-evidence controls are clarified before their correction, without changing the terminal measurement facts (2026-12-12 UTC). |
