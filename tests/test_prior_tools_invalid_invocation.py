@@ -286,7 +286,8 @@ def test_live_output_directory_entry_is_rejected(tmp_path: Path) -> None:
         "The spent measurement could possibly be retried.",
         "The spent invocation may be repaired as the same measurement, but no outcome exists.",
         "The spent invocation is never repaired, but it may be retried as the same measurement.",
-        "The spent invocation is not repairable; however, it may be retried as the same measurement.",
+        "The spent invocation is not repairable; however, it may be retried "
+        "as the same measurement.",
         "Permission exists to retry the spent invocation.",
         "The spent invocation is free to be retried as the same measurement.",
     ],
