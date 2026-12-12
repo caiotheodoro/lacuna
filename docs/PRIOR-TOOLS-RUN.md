@@ -689,3 +689,76 @@ After the single invocation starts, the run is invalid if any of these occurs:
 
 The correct response to a kill criterion is a reported invalid/killed run or a
 pre-outcome governance change. It is never silent substitution.
+
+## 11. Post hoc terminal invalid invocation evidence (D169)
+
+Sections 1-10 remain the frozen pre-invocation protocol history. This section is
+post hoc negative-evidence governance, not a repair, continuation, measurement
+result or second protocol.
+
+The single invocation spent under D166 failed before input validation because
+the frozen runner text did not parse. Its preserved process evidence is exact:
+exit status bytes `1\n`, zero stdout bytes, stderr exactly
+`Error: '\(' is an unrecognized escape in character string (<input>:12:27)`
+followed by `Execution halted`, and an empty output directory. The machine-readable
+negative-evidence record is `artifacts/robustness/prior-tools-invalid-invocation.json`
+(schema `lacuna-prior-tools-invalid-invocation/v4`). It is infrastructure evidence
+only: no raw output, completed row, tool outcome, estimator reading or scientific
+comparison exists from that invocation, and issue #12 is not closed as a successful
+comparison. The spent invocation is terminal and is never repaired, retried,
+reinterpreted or completed as that measurement. Any future second attempt would
+require separately registered owner-authorized pre-outcome governance and would be
+a different measurement.
+
+Offline validation of the record uses:
+
+```sh
+uv run python scripts/prior_tools_invalid_invocation.py --check --mode clean
+```
+
+A copied or otherwise unauthenticated evidence root may be content-checked with:
+
+```sh
+uv run python scripts/prior_tools_invalid_invocation.py --check --mode content \
+  --evidence-root "$EVIDENCE_COPY_ROOT"
+```
+
+Content mode compares bytes, hashes and nanosecond mtimes and prints the inspected
+root, but its success is explicitly **not original-host certification**. On the
+host preserving the static evidence, exact current-object validation uses the
+canonical root named in the artifact:
+
+```sh
+uv run python scripts/prior_tools_invalid_invocation.py --check --mode host \
+  --evidence-root "$MEASUREMENT_ROOT"
+```
+
+Original-host mode prints the inspected root and additionally binds current
+device, inode, link-count, change-time and modification-time metadata for the
+root, output directory and serialized evidence files. It fails closed for copied
+roots, hardlink or symlink substitution, nonregular objects and ambiguous roots.
+That certification concerns current-object continuity at validation time only;
+it does not prove the negative of unrecorded historical host actions. All modes
+are read-only. None invokes Docker, R, a measurement runner or a repair path.
+
+The machine-readable terminal state includes the exact enumeration
+`same_measurement_retry: never`. The field has no default: absence never means
+permission, a wrong enumerant fails validation, and any exception would require a
+new explicitly structured owner-authorized object rather than prose.
+
+Governance prose is deny-by-default. The validator treats every logical unit
+naming the spent invocation, D166, prior-tools or the same measurement as
+governed, whether or not repair, retry, retrial, rerun, permission,
+authorization or execution vocabulary is recognized. It accepts a governed unit
+only when its complete whitespace-normalized text is explicitly registered in
+`scripts/prior_tools_invalid_invocation_templates.json`. Unknown wording is
+unreviewed governance and fails closed; it is not interpreted as permission or
+prohibition. This is controlled-template matching, not general NLP contradiction
+detection, and registration does not prove owner intent. Bare `measurement` or
+`run` wording that does not name those explicit targets is outside the target
+boundary. Adding controlled governance prose requires explicit registration in
+the template file. Registry entries are typed only as `exact-control` or
+`exact-negative-prohibition`; the symbolic placeholders are limited to
+`MEASUREMENT_ROOT`, `PRE_FREEZE_VERIFICATION`, `PRE_FREEZE_WORKTREE` and
+`PRIOR_TOOLS_LOCK`, whose values are fixed by the validator rather than supplied
+by prose.

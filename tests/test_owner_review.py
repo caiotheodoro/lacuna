@@ -34,4 +34,4 @@ def test_owner_review_is_pending_and_not_a_verdict():
 def test_owner_review_covers_the_38_entries_pending_at_base():
     text = (ROOT / "docs" / "OWNER-REVIEW.md").read_text()
     listed = [int(n) for n in re.findall(r"^\| D(\d+) \|", text, re.M)]
-    assert listed == [121, 124, 128, 130, 132, 133, 134, 135, 136, 137, 139, *range(141, 169)]
+    assert listed == [121, 124, 128, 130, 132, 133, 134, 135, 136, 137, 139, *range(141, 172)]

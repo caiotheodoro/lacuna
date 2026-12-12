@@ -45,7 +45,9 @@ ROWS = [
         "Latent-class model and LCMCR cross-check",
         "docs/PLAN.md estimators/milestones",
         "open",
-        "Trigger: authorization to use pinned external R/container/CRAN assets, then the #12 pre-outcome decision entry before the first run.",
+        "Trigger: a separately registered owner-authorized pre-outcome protocol after D169; "
+        "the spent D166 invocation is terminal invalid infrastructure evidence and supplies "
+        "no outcome.",
     ),
     (
         "Log-linear MSE with interactions",

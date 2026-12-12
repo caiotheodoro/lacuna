@@ -20,3 +20,15 @@ pending their outcomes and must not be filled in advance.
   authorization; no outcome exists.
 - Study 8 held-out/frozen-rig headline: blocked on dependencies, registration,
   recording and paid execution; no outcome exists.
+
+## Terminal invalid prior-tools evidence boundary (D169)
+
+The prior-tools row remains unfilled. The spent D166 invocation is terminal invalid
+infrastructure evidence recorded in `artifacts/robustness/prior-tools-invalid-invocation.json`;
+it is not a measurement outcome and does not attack or support any tool. It supplies
+no raw output, completed rows, estimates or comparative evidence, and issue #12 is
+not closed as a successful comparison. The spent invocation is never repaired,
+retried or continued as itself. Any future second attempt requires a separately
+registered pre-outcome protocol. Copied-evidence content validation is explicitly
+non-certifying; original-host validation is current-object continuity evidence only,
+not proof of historical nonexecution.

@@ -85,3 +85,11 @@ checked by recomputation, not trusted.
 
 Trigger: authorization to use pinned public external package/image assets,
 then a dated pre-outcome decision entry before the first R run.
+
+## Historical-status note (D169)
+
+This draft remains historical design material and is not live authorization. The
+single D166 invocation is terminal invalid infrastructure evidence and supplies no
+raw output, tool outcome or comparison. Any future second attempt requires separately
+registered owner-authorized pre-outcome governance and is a different measurement;
+issue #12 remains open.
