@@ -5,7 +5,7 @@ This is a reading list only. It is not written in the owner's voice and
 records no acceptance, rejection or amendment. The owner's own dated
 decision entry remains a human action and is pending.
 
-Entries whose text says the owner has not read relevant material: **41**.
+Entries whose text says the owner has not read relevant material: **42**.
 
 | Decision | Date | Line | Heading | Artifacts named |
 |---:|---|---:|---|---|
@@ -50,6 +50,7 @@ Entries whose text says the owner has not read relevant material: **41**.
 | D168 | 2026-12-11 | 3151 | The issue-13 typecheck gate is fail-closed, and the byte-equivalence comparison is redefined to control only the self-recorded commit stamp (2026-12-11 UTC). | — |
 | D169 | 2026-12-12 | 3159 | The spent D166 prior-tools invocation is terminal invalid infrastructure evidence, separately registered future work is not a continuation, and a bounded negative-evidence record is authorized before implementation (2026-12-12 UTC). | `artifacts/robustness/prior-tools-invalid-invocation.json` |
 | D170 | 2026-12-12 | 3167 | The terminal invalid-invocation negative-evidence controls are clarified before their correction, without changing the terminal measurement facts (2026-12-12 UTC). | — |
+| D171 | 2026-12-12 | 3175 | Positive natural-language permission detection is deprecated for spent-invocation governance, and the correction boundary becomes deny-by-default structured state plus controlled templates before implementation (2026-12-12 UTC). | — |
 
 ## Status
 
