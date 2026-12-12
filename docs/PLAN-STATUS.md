@@ -12,7 +12,7 @@ external assets, paid authorization, and result evidence remain open.
 | L1 prompted hiding | docs/PLAN.md threat ladder | delivered with limitations | Study 4 L1 arm exists; limitations remain in README and decision log. |
 | L2 adaptive adversary | docs/PLAN.md threat ladder | open | Trigger: signed/pushed/deposited `prereg-l2` plus explicit paid-budget authorization before the first call. |
 | Partial-identification bounds for L2 | docs/PLAN.md estimators | open | Trigger: the L2 arm shows the point undercounts; otherwise close by a dated decision entry. |
-| Latent-class model and LCMCR cross-check | docs/PLAN.md estimators/milestones | open | Trigger: authorization to use pinned external R/container/CRAN assets, then the #12 pre-outcome decision entry before the first run. |
+| Latent-class model and LCMCR cross-check | docs/PLAN.md estimators/milestones | open | Trigger: a separately registered owner-authorized pre-outcome protocol after D169; the spent D166 invocation is terminal invalid infrastructure evidence and supplies no outcome. |
 | Log-linear MSE with interactions | docs/PLAN.md estimators | delivered | `src/lacuna/estimators/` and registered studies. |
 | Baselines trust_trace/union_count/auditor_count | docs/PLAN.md baselines | delivered with auditor caveat | `src/lacuna/estimators/baselines.py`; W4 degeneracy is documented in the decision log. |
 | OpenRouter subjects | docs/PLAN.md subjects | closed not built | Other providers were used; the plan itself names OpenRouter as never built. |

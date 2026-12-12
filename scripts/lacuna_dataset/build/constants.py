@@ -472,6 +472,11 @@ NOT_SHIPPED = {
         "the pin for the branch archive of study 5's raw run folders: a record about "
         "publication, not a result; in the code repository"
     ),
+    "robustness/prior-tools-invalid-invocation.json": (
+        "terminal invalid infrastructure evidence for the spent D166 invocation (D169): "
+        "not a result artifact, not a comparison, and excluded from measurement data; "
+        "in the code repository"
+    ),
     **_POST_REVISION,
     "paper_versions.json": (
         "git blob ids of the paper's build sources at each paper tag (D134): a record about "

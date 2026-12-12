@@ -689,3 +689,39 @@ After the single invocation starts, the run is invalid if any of these occurs:
 
 The correct response to a kill criterion is a reported invalid/killed run or a
 pre-outcome governance change. It is never silent substitution.
+
+## 11. Post hoc terminal invalid invocation evidence (D169)
+
+Sections 1-10 remain the frozen pre-invocation protocol history. This section is
+post hoc negative-evidence governance, not a repair, continuation, measurement
+result or second protocol.
+
+The single invocation spent under D166 failed before input validation because
+the frozen runner text did not parse. Its preserved process evidence is exact:
+exit status bytes `1\n`, zero stdout bytes, stderr exactly
+`Error: '\(' is an unrecognized escape in character string (<input>:12:27)`
+followed by `Execution halted`, and an empty output directory. The machine-readable
+negative-evidence record is `artifacts/robustness/prior-tools-invalid-invocation.json`
+(schema `lacuna-prior-tools-invalid-invocation/v2`). It is infrastructure evidence
+only: no raw output, completed row, tool outcome, estimator reading or scientific
+comparison exists from that invocation, and issue #12 is not closed as a successful
+comparison. The spent invocation is terminal and is never repaired, retried,
+reinterpreted or completed as that measurement. Any future second attempt would
+require separately registered owner-authorized pre-outcome governance and would be
+a different measurement.
+
+Offline validation of the record uses:
+
+```sh
+python scripts/prior_tools_invalid_invocation.py --check --mode clean
+```
+
+On the host preserving the static evidence, with `MEASUREMENT_ROOT` set to the preserved evidence root named exactly in the artifact, exact byte/metadata validation uses:
+
+```sh
+python scripts/prior_tools_invalid_invocation.py --check --mode host \
+  --evidence-root "$MEASUREMENT_ROOT"
+```
+
+Both modes are read-only. Neither invokes Docker, R, a measurement runner or a
+repair path.

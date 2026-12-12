@@ -90,6 +90,9 @@ HOME_PATHS_KNOWN = {
     # root under the shared VM's user home. The count is exact: one more or fewer
     # path in the decision log is a finding.
     "docs/DECISIONS.md": 16,
+    # D169's negative-evidence record must quote the exact preserved host evidence
+    # paths. The count is exact: one more or fewer path in the artifact is a finding.
+    "artifacts/robustness/prior-tools-invalid-invocation.json": 9,
 }
 
 
