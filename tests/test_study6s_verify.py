@@ -103,30 +103,144 @@ def test_the_pin_names_one_commit_one_hash_and_as_many_folders_as_the_seal(study
     assert pin["bytes"] > 0 and pin["file"].endswith(".tar.xz")
 
 
-def test_entrypoint_missing_archive_is_invalid_exit_2_without_traceback(tmp_path, capsys):
+@pytest.mark.parametrize("study", sorted(verify.STUDIES))
+def test_entrypoint_missing_archive_is_invalid_exit_2_without_traceback(tmp_path, capsys, study):
     missing = tmp_path / "absent.tar.xz"
     status = verify.main(
-        ["--archive", str(missing), "--hashes-only", "--work", str(tmp_path / "work")]
+        [
+            "--study",
+            study,
+            "--archive",
+            str(missing),
+            "--hashes-only",
+            "--work",
+            str(tmp_path / "work"),
+        ]
     )
     assert status == 2
     err = capsys.readouterr().err
     assert "invalid or incomplete input/setup" in err and "Traceback" not in err
 
 
+@pytest.mark.parametrize("study", sorted(verify.STUDIES))
 def test_entrypoint_malformed_archive_bytes_are_invalid_exit_2_without_traceback(
-    tmp_path, monkeypatch, capsys
+    tmp_path, monkeypatch, capsys, study
 ):
     malformed = tmp_path / "malformed.tar.xz"
     malformed.write_bytes(b"not an xz tar archive")
-    art = ROOT / "artifacts" / verify.STUDIES["6s"][0]
+    art = ROOT / "artifacts" / verify.STUDIES[study][0]
     pinned = json.loads((art / "runs-archive.json").read_text())["sha256"]
     monkeypatch.setattr(verify, "sha256_file", lambda _path: pinned)
     status = verify.main(
-        ["--archive", str(malformed), "--hashes-only", "--work", str(tmp_path / "work")]
+        [
+            "--study",
+            study,
+            "--archive",
+            str(malformed),
+            "--hashes-only",
+            "--work",
+            str(tmp_path / "work"),
+        ]
     )
     assert status == 2
     err = capsys.readouterr().err
     assert "invalid or incomplete input/setup" in err and "Traceback" not in err
+
+
+def _valid_synthetic_input(tmp_path, monkeypatch, study):
+    """A synthetic valid input boundary; no archive is fetched or really verified."""
+    archive = tmp_path / f"{study}-synthetic.tar.xz"
+    archive.write_bytes(b"synthetic bytes; archive verification seams are monkeypatched")
+    art = ROOT / "artifacts" / verify.STUDIES[study][0]
+    pin = json.loads((art / "runs-archive.json").read_text())
+    monkeypatch.setattr(verify, "sha256_file", lambda _path: pin["sha256"])
+    runs = tmp_path / f"{study}-runs"
+    runs.mkdir()
+    monkeypatch.setattr(verify, "unpack", lambda _archive, _to: runs)
+    monkeypatch.setattr(verify, "seal_problems", lambda _runs, _seal: [])
+    return archive
+
+
+def _verification_args(archive, tmp_path, study):
+    return [
+        "--study",
+        study,
+        "--archive",
+        str(archive),
+        "--work",
+        str(tmp_path / f"{study}-work"),
+    ]
+
+
+def _complete_rederived(confirm_differences=0, records_differences=0):
+    return {
+        "ran": True,
+        "files": {
+            "confirm.json": {"differences_beyond_tolerance": confirm_differences},
+            "records.json": {"differences_beyond_tolerance": records_differences},
+        },
+    }
+
+
+def _captured_without_traceback(capsys):
+    captured = capsys.readouterr()
+    assert "Traceback" not in captured.err
+    assert "Traceback" not in captured.out
+    return captured
+
+
+@pytest.mark.parametrize("study", sorted(verify.STUDIES))
+def test_analysis_subprocess_failure_is_blocked_exit_2_not_a_negative_comparison(
+    tmp_path, monkeypatch, capsys, study
+):
+    archive = _valid_synthetic_input(tmp_path, monkeypatch, study)
+    monkeypatch.setattr(
+        verify,
+        "rederive",
+        lambda *_args: {"ran": False, "stderr": "synthetic subprocess failure"},
+    )
+    status = verify.main(_verification_args(archive, tmp_path, study))
+    assert status == 2
+    captured = _captured_without_traceback(capsys)
+    report = json.loads(captured.out)
+    assert report["rederived"]["ran"] is False
+    assert report["blocked"] == "the analysis subprocess did not complete"
+    assert report["ok"] is False
+
+
+@pytest.mark.parametrize("study", sorted(verify.STUDIES))
+def test_incomplete_rederived_output_is_blocked_exit_2_not_a_pass_or_mismatch(
+    tmp_path, monkeypatch, capsys, study
+):
+    archive = _valid_synthetic_input(tmp_path, monkeypatch, study)
+    incomplete = {
+        "ran": True,
+        "files": {"confirm.json": {"differences_beyond_tolerance": 0}},
+    }
+    monkeypatch.setattr(verify, "rederive", lambda *_args: incomplete)
+    status = verify.main(_verification_args(archive, tmp_path, study))
+    assert status == 2
+    captured = _captured_without_traceback(capsys)
+    report = json.loads(captured.out)
+    assert report["blocked"] == "the analysis did not produce the complete registered output pair"
+    assert report["ok"] is False
+
+
+@pytest.mark.parametrize("study", sorted(verify.STUDIES))
+def test_complete_defined_negative_comparison_is_exit_1_without_traceback(
+    tmp_path, monkeypatch, capsys, study
+):
+    archive = _valid_synthetic_input(tmp_path, monkeypatch, study)
+    monkeypatch.setattr(
+        verify, "rederive", lambda *_args: _complete_rederived(confirm_differences=1)
+    )
+    status = verify.main(_verification_args(archive, tmp_path, study))
+    assert status == 1
+    captured = _captured_without_traceback(capsys)
+    report = json.loads(captured.out)
+    assert "blocked" not in report
+    assert report["rederived"]["files"]["confirm.json"]["differences_beyond_tolerance"] == 1
+    assert report["ok"] is False
 
 
 def test_study6s_and_7s_reports_are_labelled_nonconforming_machinery():

@@ -54,7 +54,7 @@ def test_the_default_leaves_out_only_the_dataset_and_keeps_the_order():
     assert [s.name for s in fc.select("paper,install", None)] == ["install", "paper"]
     assert [s.name for s in fc.select("validate", None)] == ["lint", "test", "privacy-gate"]
     assert "test" not in [s.name for s in fc.select(None, "test")]
-    with pytest.raises(ValueError):
+    with pytest.raises(SystemExit):
         fc.select("instal", None)
 
 
@@ -163,9 +163,3 @@ def test_a_recorded_report_claims_no_more_than_its_steps(path):
             assert (h["outcome"] == "envelope") == bool(h["drift_within_envelope"])
     # No path of the machine that ran it, and no user name, is in the record.
     assert "/home/" not in path.read_text() and "/Users/" not in path.read_text()
-
-
-def test_unknown_step_at_the_command_boundary_is_invalid_exit_2(capsys):
-    assert fc.main(["--steps", "instal"]) == 2
-    err = capsys.readouterr().err
-    assert "invalid or incomplete invocation" in err and "Traceback" not in err

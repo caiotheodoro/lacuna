@@ -77,8 +77,7 @@ def test_cpu_on_macos_reports_no_model_when_sysctl_fails(monkeypatch):
 def test_main_emits_the_reported_json_shape(capsys):
     assert rp.main([]) == 0
     out = json.loads(capsys.readouterr().out)
-    assert set(out) == {"attestation_boundary", "cpu", "env", "numpy_runtime", "toolchain"}
-    assert "not proof of physical hardware" in out["attestation_boundary"]
+    assert set(out) == {"cpu", "env", "numpy_runtime", "toolchain"}
     assert set(out["cpu"]) >= {"machine", "system", "cpus"}
     assert set(out["env"]) == set(rp.THREAD_VARS)
     assert isinstance(out["numpy_runtime"], str)

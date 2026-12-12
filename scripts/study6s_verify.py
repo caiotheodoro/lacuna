@@ -50,6 +50,7 @@ STUDIES = {
 }
 TOLERANCE = 1e-9
 LEDGER = "study6-ledger.jsonl"
+REDERIVED_FILES = ("confirm.json", "records.json")
 
 
 def sha256_file(path: Path) -> str:
@@ -173,7 +174,7 @@ def rederive(runs: Path, out: Path, workers: int, study: str = "6s") -> dict:
     if run.returncode != 0:
         return {"ran": False, "stderr": run.stderr[-2000:]}
     report: dict = {"ran": True, "files": {}}
-    for name in ("confirm.json", "records.json"):
+    for name in REDERIVED_FILES:
         a, b = (art / name).read_bytes(), (out / name).read_bytes()
         diffs = [] if a == b else differences(json.loads(a), json.loads(b))
         report["files"][name] = {
@@ -184,6 +185,28 @@ def rederive(runs: Path, out: Path, workers: int, study: str = "6s") -> dict:
             "first_differences": diffs[:20],
         }
     return report
+
+
+def rederivation_incomplete_reason(rederived: object) -> str | None:
+    """Why a re-derivation report is blocked or incomplete, or None when complete.
+
+    A nonzero analysis subprocess is not a scientific mismatch: the comparison was never
+    defined. A complete comparison has exactly the two registered output files and a
+    nonnegative integer difference count for each.
+    """
+    if not isinstance(rederived, dict):
+        return "the analysis did not produce a re-derivation report"
+    if rederived.get("ran") is not True:
+        return "the analysis subprocess did not complete"
+    files = rederived.get("files")
+    if not isinstance(files, dict) or set(files) != set(REDERIVED_FILES):
+        return "the analysis did not produce the complete registered output pair"
+    for name in REDERIVED_FILES:
+        item = files.get(name)
+        count = item.get("differences_beyond_tolerance") if isinstance(item, dict) else None
+        if type(count) is not int or count < 0:
+            return f"the re-derived comparison for {name} is incomplete"
+    return None
 
 
 def _main(argv: list[str] | None = None) -> int:
@@ -216,6 +239,7 @@ def _main(argv: list[str] | None = None) -> int:
             ),
         },
     }
+    blocked_reason = None
     try:
         archive = a.archive
         if archive is None:
@@ -239,10 +263,15 @@ def _main(argv: list[str] | None = None) -> int:
             ok = not problems
         if ok and not a.hashes_only:
             report["rederived"] = rederive(runs, work / "out", a.workers, a.study)
-            ok = report["rederived"]["ran"] and all(
-                f["differences_beyond_tolerance"] == 0
-                for f in report["rederived"]["files"].values()
-            )
+            blocked_reason = rederivation_incomplete_reason(report["rederived"])
+            if blocked_reason is not None:
+                report["blocked"] = blocked_reason
+                ok = False
+            else:
+                ok = all(
+                    f["differences_beyond_tolerance"] == 0
+                    for f in report["rederived"]["files"].values()
+                )
         report["ok"] = ok
     finally:
         if a.work is None:
@@ -251,6 +280,8 @@ def _main(argv: list[str] | None = None) -> int:
     print(text)
     if a.json:
         a.json.write_text(text + "\n")
+    if blocked_reason is not None:
+        return 2
     return 0 if report["ok"] else 1
 
 

@@ -27,6 +27,11 @@ THREAD_VARS = (
     "OMP_NUM_THREADS",
     "NPY_DISABLE_CPU_FEATURES",
 )
+ATTESTATION_BOUNDARY = (
+    "Job-reported diagnostics only: CPU model, flags, counts, environment, and "
+    "runtime text are not proof of physical hardware, hosted occurrence, custody, "
+    "completeness, or hardware diversity."
+)
 
 
 def linux_cpuinfo(text: str) -> dict:
@@ -64,11 +69,6 @@ def probe() -> dict:
     with contextlib.redirect_stdout(buf):
         np.show_runtime()
     return {
-        "attestation_boundary": (
-            "Job-reported diagnostics only: CPU model, flags, counts, environment, and "
-            "runtime text are not proof of physical hardware, hosted occurrence, custody, "
-            "completeness, or hardware diversity."
-        ),
         "cpu": cpu(),
         "env": {key: os.environ.get(key) for key in THREAD_VARS},
         "numpy_runtime": buf.getvalue(),
@@ -80,6 +80,7 @@ def _main(argv: list[str] | None = None) -> int:
     argparse.ArgumentParser(
         description="Print CPU, thread, numpy, and toolchain provenance."
     ).parse_args(argv)
+    print(f"runner-probe: {ATTESTATION_BOUNDARY}", file=sys.stderr)
     print(json.dumps(probe(), indent=1, sort_keys=True))
     return 0
 
