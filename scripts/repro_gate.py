@@ -2,10 +2,11 @@
 """Project a recorded repro-headline report onto the registered non-sensitive surface.
 
 This reads a `repro-report.json` that `scripts/repro_headline.py --report` already
-wrote. It does not rerun the replay, change the workflow, write a container reference,
-or make any leg a gate. Its output is a machine-readable regression projection: the
-mismatches that would remain after the solver-sensitive coupled configuration, H3,
-aggregate `all_passed`, and sensitive-estimator nonconvergence are inventoried rather
+wrote. It does not rerun the replay, change the workflow, create any reference
+object, or make any leg a gate. Its output is operational regression provenance only,
+never reproduction evidence: a machine-readable projection of the mismatches that
+would remain after the solver-sensitive coupled configuration, H3, aggregate
+`all_passed`, and sensitive-estimator nonconvergence are inventoried rather
 than counted.
 
 Usage: uv run python scripts/repro_gate.py REPRO_REPORT [--out FILE]
@@ -30,6 +31,11 @@ INFORMATIONAL_HYPOTHESIS = "H3 dependence"
 HYPOTHESIS_FIELDS = frozenset({"passed", "detail"})
 REQUIRED_LISTS = ("failures", "hypotheses_mismatches", "drift_within_envelope")
 OUTCOMES = frozenset({"exact", "envelope", "failed"})
+ATTESTATION_BOUNDARY = (
+    "This projection is operational regression provenance only. It does not attest "
+    "execution occurrence, byte custody, hardware truth, completeness, external "
+    "retrievability, immutability, independent review, or scientific evidence."
+)
 
 
 def _structure_problems(report: Any) -> list[str]:
@@ -71,6 +77,24 @@ def _structure_problems(report: Any) -> list[str]:
                     problems.append(
                         f"nonconverged_replicates/{config}/{estimator}: not a positive integer"
                     )
+    if "strict" in report and not isinstance(report["strict"], bool):
+        problems.append("strict: when present it must be a boolean")
+    if not problems:
+        failures = bool(report["failures"])
+        hypotheses = bool(report["hypotheses_mismatches"])
+        drift = bool(report["drift_within_envelope"])
+        strict = report.get("strict", False)
+        # Legacy hosted diagnostics predate the strict field and are read as non-strict.
+        impossible = {
+            "exact": exit_status != 0 or failures or hypotheses or drift,
+            "envelope": exit_status != 0 or failures or hypotheses or not drift or strict,
+            "failed": exit_status != 1 or not (failures or hypotheses or (strict and drift)),
+        }
+        if impossible[outcome]:
+            problems.append(
+                "outcome/exit-status/list combination is impossible for the comparator; "
+                "the report is malformed, not a variant"
+            )
     return problems
 
 
@@ -235,6 +259,10 @@ def project_report(report: Any) -> dict:
         "schema": SCHEMA,
         "kind": KIND,
         "projection_rule": RULE,
+        "evidence_status": (
+            "operational regression projection only; no execution or external reproduction evidence"
+        ),
+        "attestation_boundary": ATTESTATION_BOUNDARY,
         "status": status,
         "projection_failure_count": len(counted),
         "projection_failures": counted,
@@ -253,6 +281,10 @@ def invalid_input_projection(problem: str) -> dict:
         "schema": SCHEMA,
         "kind": KIND,
         "projection_rule": RULE,
+        "evidence_status": (
+            "operational regression projection only; no execution or external reproduction evidence"
+        ),
+        "attestation_boundary": ATTESTATION_BOUNDARY,
         "status": "invalid_report",
         "projection_failure_count": 0,
         "projection_failures": [],
@@ -265,7 +297,7 @@ def invalid_input_projection(problem: str) -> dict:
     }
 
 
-def main(argv: list[str] | None = None) -> int:
+def _main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("report", type=Path, help="the already written repro-report.json")
     ap.add_argument("--out", type=Path, help="write the projection here instead of stdout")
@@ -282,7 +314,20 @@ def main(argv: list[str] | None = None) -> int:
         args.out.write_text(text)
     else:
         print(text, end="")
-    return 0 if projection["status"] == "no_projection_failures" else 1
+    if projection["status"] == "no_projection_failures":
+        return 0
+    if projection["status"] == "projection_failures":
+        return 1
+    return 2
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Fail-closed command entry: pass 0, defined projection failure 1, invalid 2."""
+    try:
+        return _main(argv)
+    except Exception as exc:  # noqa: BLE001 - CLI boundary; no automation exception escapes
+        print(f"repro-gate: invalid or incomplete invocation: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

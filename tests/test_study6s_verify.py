@@ -101,3 +101,36 @@ def test_the_pin_names_one_commit_one_hash_and_as_many_folders_as_the_seal(study
     assert len(pin["commit"]) == 40 and len(pin["sha256"]) == 64
     assert pin["run_folders"] == len(seal["runs"]) and pin["ledgers"] == len(seal["ledgers"])
     assert pin["bytes"] > 0 and pin["file"].endswith(".tar.xz")
+
+
+def test_entrypoint_missing_archive_is_invalid_exit_2_without_traceback(tmp_path, capsys):
+    missing = tmp_path / "absent.tar.xz"
+    status = verify.main(
+        ["--archive", str(missing), "--hashes-only", "--work", str(tmp_path / "work")]
+    )
+    assert status == 2
+    err = capsys.readouterr().err
+    assert "invalid or incomplete input/setup" in err and "Traceback" not in err
+
+
+def test_entrypoint_malformed_archive_bytes_are_invalid_exit_2_without_traceback(
+    tmp_path, monkeypatch, capsys
+):
+    malformed = tmp_path / "malformed.tar.xz"
+    malformed.write_bytes(b"not an xz tar archive")
+    art = ROOT / "artifacts" / verify.STUDIES["6s"][0]
+    pinned = json.loads((art / "runs-archive.json").read_text())["sha256"]
+    monkeypatch.setattr(verify, "sha256_file", lambda _path: pinned)
+    status = verify.main(
+        ["--archive", str(malformed), "--hashes-only", "--work", str(tmp_path / "work")]
+    )
+    assert status == 2
+    err = capsys.readouterr().err
+    assert "invalid or incomplete input/setup" in err and "Traceback" not in err
+
+
+def test_study6s_and_7s_reports_are_labelled_nonconforming_machinery():
+    text = (ROOT / "scripts" / "study6s_verify.py").read_text()
+    assert "nonconforming machinery" in text
+    assert "lacks analysis-commit and registered-lock data" in text
+    assert "current checkout" in text

@@ -1,24 +1,21 @@
 name: repro-headline
 
-# INFORMATIONAL. NEITHER LEG IS A GATE. A green mark on this workflow does not say the
-# headline reproduced: read each job's summary, which carries the outcome and the cells.
+# INFORMATIONAL OPERATIONAL DIAGNOSTICS ONLY. NO JOB IN THIS WORKFLOW IS A GATE.
+# A green mark is continuous-integration provenance, not scientific reproduction,
+# portability, hardware-diversity, or externally attested execution evidence.
 #
-# It reruns the registered held-out replay and H1-H4 from the committed episodes and
-# compares them with artifacts/thinning/confirm.json and artifacts/hypotheses.json
-# (scripts/repro_headline.py; docs/DECISIONS.md D121, D143, D144). Two legs:
+# Each job reruns the registered held-out replay and H1-H4 from the committed episodes
+# and compares them with artifacts/thinning/confirm.json and artifacts/hypotheses.json
+# (scripts/repro_headline.py; docs/DECISIONS.md D121, D143, D144). There is no counted
+# denominator, no privileged first run, and no reference report. Repeated green or red
+# workflow rows are never aggregated into evidence. The uploaded probe/report bytes are
+# job-provenance diagnostics; their occurrence, custody, completeness, hardware truth,
+# and retrievability are external facts this repository cannot attest.
 #
-#   runner   the kernel OpenBLAS picks for the CPU the job lands on. On SkylakeX it
-#            left D121's envelope four jobs of four (ll_bic at fin_mid_rho100/signature;
-#            H3's detail string).
-#   Haswell  OPENBLAS_CORETYPE=Haswell. Inside the envelope three jobs of three, but
-#            not the same cells each time (28, 28, 18), so the pin is not one fixed
-#            numerical stack and this leg is not a gate either (D144 withdraws D143's
-#            gate on it).
+# Historical diagnostics recorded outside this workflow file remain non-countable:
+# runner-kernel rows left D121's envelope, while pinned-Haswell rows stayed inside the
+# envelope without becoming one fixed numerical stack. D143/D144 remain disclosed.
 #
-# A mismatch (the script's exit 1) is a warning with the report in the job summary and
-# the job is green; a crash (any other status) fails. The result is the hardware's and
-# the frozen estimator's, which no pull request causes or can fix. A leg becomes a gate
-# when the owner settles the estimator or the envelope (tests/fixtures/repro/hosted_runs.json).
 on:
   pull_request:
   workflow_dispatch:
@@ -36,23 +33,15 @@ jobs:
       matrix:
         include:
           # CONTAINER SCAFFOLD BLOCKED: repro/Dockerfile intentionally carries
-          # unresolved digest placeholders until the pre-outcome gate-rule entry
-          # fixes real pinned digests. Do not activate a container leg before then.
-          # Future first row, with no comment on the enforce line:
-          # - kernel: container
-          #   enforce: false
-          #   os: ubuntu-latest
-          #   name: repro-headline, pinned container (candidate)
+          # unresolved digest placeholders. No container leg exists here, no digest
+          # was fetched or fabricated, and this workflow adds no hosted measurement.
           - kernel: Haswell
-            enforce: false
             os: ubuntu-latest
             name: repro-headline, pinned kernel Haswell (informational, not a gate)
           - kernel: runner
-            enforce: false
             os: ubuntu-latest
             name: repro-headline, runner's kernel (informational, not a gate)
           - kernel: macos
-            enforce: false
             os: macos-latest
             name: repro-headline, macOS native (informational, not a gate)
     steps:
@@ -67,7 +56,8 @@ jobs:
         run: make install
 
       # No key, no network. The script's own status: 0 exact or inside the envelope,
-      # 1 a mismatch. The status and the report go to the summary whatever they are.
+      # 1 a defined mismatch, 2 invalid/blocked/incomplete. The status and the report
+      # go to the summary whatever they are.
       - name: Probe the runner
         shell: bash
         run: uv run python scripts/runner_probe.py > probe.json
@@ -76,7 +66,6 @@ jobs:
         shell: bash
         env:
           KERNEL: ${{ matrix.kernel }}
-          ENFORCE: ${{ matrix.enforce }}
         run: |
           if [ "$KERNEL" != "runner" ] && [ "$KERNEL" != "macos" ]; then export OPENBLAS_CORETYPE="$KERNEL"; fi
           if [ "$KERNEL" = "macos" ]; then unset OPENBLAS_CORETYPE; fi
@@ -85,17 +74,17 @@ jobs:
           status=${PIPESTATUS[0]}
           set -e
           {
-            echo "### repro-headline, kernel leg \`$KERNEL\`, enforced: $ENFORCE, exit status $status"
+            echo "### repro-headline, kernel leg \`$KERNEL\`, exit status $status"
             echo
-            echo "0 is exact or inside D121's envelope; 1 is a mismatch (docs/DECISIONS.md D143)."
+            echo "0 is exact or inside D121's envelope; 1 is a defined mismatch; 2 is invalid, blocked, or incomplete input/setup. This is operational CI provenance, not reproduction evidence."
             echo
             echo '```'
             grep -E "repro-headline|NOT AN EXACT|!=|H[1-4] " repro.log | head -120
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           if [ -f repro-report.json ]; then echo "--- report ---"; cat repro-report.json; echo; fi
-          if [ "$status" -eq 1 ] && [ "$ENFORCE" != "true" ]; then
-            echo "::warning title=repro-headline did not reproduce (kernel leg $KERNEL)::exit 1: cells outside D121's envelope or H1-H4 differ. Informational, see D144 and the job summary."
+          if [ "$status" -eq 1 ]; then
+            echo "::warning title=repro-headline did not reproduce (kernel leg $KERNEL)::exit 1: cells outside D121's envelope or H1-H4 differ. Informational operational diagnostic only."
             exit 0
           fi
           exit "$status"

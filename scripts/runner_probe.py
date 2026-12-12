@@ -64,6 +64,11 @@ def probe() -> dict:
     with contextlib.redirect_stdout(buf):
         np.show_runtime()
     return {
+        "attestation_boundary": (
+            "Job-reported diagnostics only: CPU model, flags, counts, environment, and "
+            "runtime text are not proof of physical hardware, hosted occurrence, custody, "
+            "completeness, or hardware diversity."
+        ),
         "cpu": cpu(),
         "env": {key: os.environ.get(key) for key in THREAD_VARS},
         "numpy_runtime": buf.getvalue(),
@@ -71,12 +76,21 @@ def probe() -> dict:
     }
 
 
-def main(argv: list[str] | None = None) -> int:
+def _main(argv: list[str] | None = None) -> int:
     argparse.ArgumentParser(
         description="Print CPU, thread, numpy, and toolchain provenance."
     ).parse_args(argv)
     print(json.dumps(probe(), indent=1, sort_keys=True))
     return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Fail closed at the command boundary; malformed input or setup exits 2."""
+    try:
+        return _main(argv)
+    except Exception as exc:  # noqa: BLE001 - CLI boundary; no automation exception escapes
+        print(f"runner-probe: invalid or incomplete input/setup: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

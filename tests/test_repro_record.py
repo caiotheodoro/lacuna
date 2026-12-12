@@ -70,3 +70,24 @@ def test_the_rig_smoke_record_ran_the_committed_rig_with_the_pinned_images():
     h = rec["headline"]
     assert h["actions_in_ledger"] == h["plane_a"]["actions"] + h["plane_b"]["actions"]
     assert h["union_count"] <= h["actions_in_ledger"]
+
+
+def test_missing_or_malformed_sim_input_exits_2_without_traceback(tmp_path, capsys):
+    missing = tmp_path / "absent.json"
+    assert rr.main(["sim", "--rerun", str(missing), "--out", str(tmp_path / "out.json")]) == 2
+    err = capsys.readouterr().err
+    assert "invalid or incomplete input/setup" in err and "Traceback" not in err
+
+    malformed = tmp_path / "malformed.json"
+    malformed.write_text("{")
+    assert rr.main(["sim", "--rerun", str(malformed), "--out", str(tmp_path / "out.json")]) == 2
+    err = capsys.readouterr().err
+    assert "invalid or incomplete input/setup" in err and "Traceback" not in err
+
+
+def test_incomplete_rig_run_input_exits_2_without_traceback(tmp_path, capsys):
+    empty = tmp_path / "empty-rig-run"
+    empty.mkdir()
+    assert rr.main(["rig-smoke", "--run", str(empty), "--out", str(tmp_path / "out.json")]) == 2
+    err = capsys.readouterr().err
+    assert "invalid or incomplete input/setup" in err and "Traceback" not in err

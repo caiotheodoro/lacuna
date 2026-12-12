@@ -22,8 +22,9 @@ HOSTED = json.loads((ROOT / "tests" / "fixtures" / "repro" / "hosted_runs.json")
 
 
 def report(**changes) -> dict:
+    """A structurally possible synthetic report unless a test explicitly breaks it."""
     out = {
-        "outcome": "envelope",
+        "outcome": "exact",
         "exit_status": 0,
         "failures": [],
         "hypotheses_mismatches": [],
@@ -31,6 +32,15 @@ def report(**changes) -> dict:
         "nonconverged_replicates": {},
     }
     out.update(changes)
+    if not {"outcome", "exit_status", "strict"} & set(changes):
+        failures = out.get("failures")
+        hypotheses = out.get("hypotheses_mismatches")
+        drift = out.get("drift_within_envelope")
+        if all(isinstance(x, list) for x in (failures, hypotheses, drift)):
+            if failures or hypotheses:
+                out |= {"outcome": "failed", "exit_status": 1}
+            elif drift:
+                out |= {"outcome": "envelope", "exit_status": 0}
     return out
 
 
@@ -73,6 +83,50 @@ def test_malformed_or_missing_report_structure_fails_closed(bad):
     assert out["status"] == "invalid_report"
     assert out["structure_problems"]
     assert out["kind"] == "regression projection"
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        report(
+            outcome="exact",
+            exit_status=0,
+            failures=["/configs/fin_mid/oracle/estimators/ll_bic/coverage: 1 != 2"],
+        ),
+        report(outcome="exact", exit_status=1),
+        report(outcome="envelope", exit_status=0),
+        report(
+            outcome="envelope",
+            exit_status=0,
+            drift_within_envelope=[
+                "/configs/fin_mid_rho100/oracle/estimators/ll_bic/coverage: 1 != 2"
+            ],
+            hypotheses_mismatches=["hypotheses/all_passed: False != True"],
+        ),
+        report(outcome="failed", exit_status=0),
+        report(outcome="failed", exit_status=1),
+        report(
+            outcome="failed",
+            exit_status=1,
+            strict=False,
+            drift_within_envelope=[
+                "/configs/fin_mid_rho100/oracle/estimators/ll_bic/coverage: 1 != 2"
+            ],
+        ),
+    ],
+)
+def test_impossible_verdict_combinations_are_malformed_not_variants(bad):
+    out = rg.project_report(bad)
+    assert out["status"] == "invalid_report"
+    assert any("impossible" in problem for problem in out["structure_problems"])
+
+
+@pytest.mark.parametrize(
+    ("strict", "want"),
+    [(False, (0, "envelope")), (True, (1, "failed"))],
+)
+def test_drift_under_strict_is_the_only_strict_dependent_comparator_case(strict, want):
+    assert rh.verdict([], ["drift"], [], strict=strict) == want
 
 
 @pytest.mark.parametrize(
@@ -254,10 +308,10 @@ def test_cli_writes_machine_readable_projection_and_returns_zero(tmp_path):
 
 def test_cli_fails_closed_on_a_missing_or_malformed_report(tmp_path):
     missing = tmp_path / "missing.json"
-    assert rg.main([str(missing)]) == 1
+    assert rg.main([str(missing)]) == 2
     malformed = tmp_path / "malformed.json"
     malformed.write_text("{")
-    assert rg.main([str(malformed)]) == 1
+    assert rg.main([str(malformed)]) == 2
 
 
 def test_cli_returns_one_when_a_counted_regression_exists(tmp_path, capsys):
@@ -269,3 +323,71 @@ def test_cli_returns_one_when_a_counted_regression_exists(tmp_path, capsys):
     out = json.loads(capsys.readouterr().out)
     assert out["status"] == "projection_failures"
     assert out["projection_failure_count"] == 1
+
+
+def test_cli_unknown_shape_and_unwritable_output_exit_2_without_traceback(tmp_path, capsys):
+    unknown = tmp_path / "unknown.json"
+    unknown.write_text(json.dumps(report(outcome="drifted")))
+    assert rg.main([str(unknown)]) == 2
+    out = json.loads(capsys.readouterr().out)
+    assert out["status"] == "invalid_report"
+
+    source = tmp_path / "valid.json"
+    source.write_text(json.dumps(report()))
+    assert rg.main([str(source), "--out", str(tmp_path)]) == 2
+    err = capsys.readouterr().err
+    assert "invalid or incomplete invocation" in err and "Traceback" not in err
+
+
+def test_every_verdict_list_strict_and_exit_combination_matches_the_registered_state_machine():
+    good_failure = thinning("fin_mid", "oracle", "ll_bic", "coverage")
+    good_drift = thinning("fin_mid_rho100", "oracle", "ll_bic", "coverage")
+    good_hypothesis = hypothesis("H1 recovery", "passed")
+    checked = 0
+    for outcome in ("exact", "envelope", "failed"):
+        for exit_status in (0, 1):
+            for strict in (False, True):
+                for has_failures in (False, True):
+                    for has_hypotheses in (False, True):
+                        for has_drift in (False, True):
+                            rep = report(
+                                outcome=outcome,
+                                exit_status=exit_status,
+                                strict=strict,
+                                failures=[good_failure] if has_failures else [],
+                                hypotheses_mismatches=[good_hypothesis] if has_hypotheses else [],
+                                drift_within_envelope=[good_drift] if has_drift else [],
+                            )
+                            possible = (
+                                (
+                                    outcome == "exact"
+                                    and exit_status == 0
+                                    and not (has_failures or has_hypotheses or has_drift)
+                                )
+                                or (
+                                    outcome == "envelope"
+                                    and exit_status == 0
+                                    and not strict
+                                    and not (has_failures or has_hypotheses)
+                                    and has_drift
+                                )
+                                or (
+                                    outcome == "failed"
+                                    and exit_status == 1
+                                    and (has_failures or has_hypotheses or (strict and has_drift))
+                                )
+                            )
+                            out = rg.project_report(rep)
+                            impossible = any(
+                                "impossible" in problem for problem in out["structure_problems"]
+                            )
+                            assert impossible is not possible, (
+                                outcome,
+                                exit_status,
+                                strict,
+                                has_failures,
+                                has_hypotheses,
+                                has_drift,
+                            )
+                            checked += 1
+    assert checked == 96

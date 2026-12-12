@@ -20,7 +20,8 @@ script
 Exit 0: the readings, every count and every covered/not-covered flag are the committed
 ones, and every number agrees to `TOLERANCE`. The report says whether the two files were
 also the same bytes. Exit 1: something differs; the report names it. Exit 2: the archive
-could not be had. No key; the network only when the archive is fetched.
+could not be had, or input/setup is absent, malformed, unknown, blocked, or incomplete.
+No key; the network only when the archive is fetched.
 
     uv run python scripts/study6s_verify.py                    # fetch, check, re-derive
     uv run python scripts/study6s_verify.py --archive A.tar.xz # no network
@@ -84,14 +85,14 @@ def fetch(pin: dict, remote: str, to: Path) -> None:
             break
     else:
         sys.stderr.write(got.stderr)
-        raise SystemExit(2)
+        raise ValueError("archive could not be fetched")
     with to.open("wb") as out:
         show = subprocess.run(
             ["git", "-C", str(ROOT), "cat-file", "blob", f"{commit}:{name}"], stdout=out
         )
     if show.returncode != 0:
         sys.stderr.write(f"{commit} has no {name}, or the fetch did not bring {commit}\n")
-        raise SystemExit(2)
+        raise ValueError("archive could not be fetched")
 
 
 def unpack(archive: Path, to: Path) -> Path:
@@ -101,7 +102,7 @@ def unpack(archive: Path, to: Path) -> Path:
         tar.extractall(to, filter="data")
     roots = [p for p in to.iterdir() if p.is_dir()]
     if len(roots) != 1:
-        raise SystemExit(f"the archive has {len(roots)} top folders, not one")
+        raise ValueError(f"the archive has {len(roots)} top folders, not one")
     return roots[0]
 
 
@@ -185,7 +186,7 @@ def rederive(runs: Path, out: Path, workers: int, study: str = "6s") -> dict:
     return report
 
 
-def main() -> int:
+def _main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--study", choices=sorted(STUDIES), default="6s")
     p.add_argument("--archive", type=Path, help="the archive, already on disk")
@@ -194,14 +195,27 @@ def main() -> int:
     p.add_argument("--hashes-only", action="store_true", help="do not rerun the analysis")
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--json", type=Path, help="also write the report here")
-    a = p.parse_args()
+    a = p.parse_args(argv)
 
     art = ROOT / "artifacts" / STUDIES[a.study][0]
     pin = json.loads((art / "runs-archive.json").read_text())
     seal = json.loads((art / "runs-sha256.json").read_text())
     work = a.work or Path(tempfile.mkdtemp(prefix=f"lacuna-{a.study}-"))
     work.mkdir(parents=True, exist_ok=True)
-    report: dict = {"pin": pin, "tolerance": TOLERANCE}
+    report: dict = {
+        "pin": pin,
+        "tolerance": TOLERANCE,
+        "verification_status": {
+            "machinery": "nonconforming machinery",
+            "nonconformance": [
+                "the historical pin lacks analysis-commit and registered-lock data",
+                "the verifier executes analysis from the current checkout",
+            ],
+            "evidence": (
+                "operational attestation at most, never independently re-derivable evidence"
+            ),
+        },
+    }
     try:
         archive = a.archive
         if archive is None:
@@ -238,6 +252,15 @@ def main() -> int:
     if a.json:
         a.json.write_text(text + "\n")
     return 0 if report["ok"] else 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Fail-closed entry: verified 0, defined mismatch 1, invalid/incomplete 2."""
+    try:
+        return _main(argv)
+    except Exception as exc:  # noqa: BLE001 - CLI boundary; no automation exception escapes
+        print(f"study6s-verify: invalid or incomplete input/setup: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

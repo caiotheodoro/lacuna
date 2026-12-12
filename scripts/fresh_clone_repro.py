@@ -106,7 +106,7 @@ def _names(arg: str) -> list[str]:
     names = [n.strip() for n in arg.split(",") if n.strip()]
     unknown = [n for n in names if n not in NAMES and n != "validate"]
     if unknown:
-        raise SystemExit(f"unknown step(s) {unknown}; steps are {', '.join(NAMES)}")
+        raise ValueError(f"unknown step(s) {unknown}; steps are {', '.join(NAMES)}")
     out: list[str] = []
     for n in names:
         out += ["lint", "test", "privacy-gate"] if n == "validate" else [n]
@@ -221,7 +221,7 @@ def reproduce(
     with tempfile.TemporaryDirectory(prefix="lacuna-fresh-") as tmp:
         clone = keep or Path(tmp) / "clone"
         if clone.exists() and any(clone.iterdir()):
-            raise SystemExit(f"{clone} is not empty: a fresh clone needs an empty directory")
+            raise ValueError(f"{clone} is not empty: a fresh clone needs an empty directory")
         sha = clone_commit(source, ref, clone)
         headline = Path(tmp) / "headline.json"
         records = []
@@ -233,6 +233,15 @@ def reproduce(
         return {
             "about": "Written by scripts/fresh_clone_repro.py. Seconds are wall-clock on "
             "this machine. `reproduced` covers the steps in `scope` and no others.",
+            "evidence_status": (
+                "local operational diagnostic provenance only; external reproduction evidence "
+                "requires independent attestation"
+            ),
+            "attestation_boundary": (
+                "Execution occurrence, byte custody, hardware truth, completeness, external "
+                "retrievability, immutability, and independent review are external facts "
+                "this report does not attest."
+            ),
             "commit": sha,
             "source_worktree_dirty": bool(changed(source)),
             "verdict": word,
@@ -251,7 +260,7 @@ def reproduce(
         }
 
 
-def main(argv: list[str] | None = None) -> int:
+def _main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
@@ -266,7 +275,7 @@ def main(argv: list[str] | None = None) -> int:
     steps = select(args.steps, args.skip)
     for tool in ("git", "make", "uv"):
         if shutil.which(tool) is None:
-            raise SystemExit(f"fresh-clone: needs {tool}")
+            raise ValueError(f"fresh-clone: needs {tool}")
     report = reproduce(ROOT, args.ref, steps, args.python, args.keep)
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
@@ -281,6 +290,15 @@ def main(argv: list[str] | None = None) -> int:
         f"({len(report['steps'])} steps{left_out if report['not_requested'] else ''})"
     )
     return report["exit_status"]
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Fail-closed command entry: reproduced 0, failed 1, incomplete/invalid 2."""
+    try:
+        return _main(argv)
+    except Exception as exc:  # noqa: BLE001 - CLI boundary; no automation exception escapes
+        print(f"fresh-clone: invalid or incomplete invocation: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
