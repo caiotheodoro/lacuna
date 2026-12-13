@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -717,3 +718,110 @@ def test_cli_rejects_serialized_tmp_copy_converted_into_success(tmp_path, monkey
     copy_path.write_text(json.dumps(mutate_record(convert), indent=2) + "\n")
     monkeypatch.setattr(invalid, "RECORD", copy_path)
     assert invalid.main(["--check", "--mode", "clean"]) == 1
+
+
+D172_REJECTED_BROADER_WORK = (
+    "- **Rejected broader work.** For this program, U-RIG, the prior-methods cloud rig, "
+    "the retrospective census, r78 repair, natural-loss external claims, post-outcome "
+    "correction loops, repair or continuation of the terminal invocation governed by D166, "
+    "and repair or continuation of the spent v2 line are rejected."
+)
+D166_INDEX_ROW_WITH_D172_CITATION = (
+    "| D166 | 2026-12-10 | heading | 3128 | pending | "
+    "`artifacts/robustness/prior-tools-h2h.json` | D169, D170, D171, D172 | "
+    "The invalid D165 prior-tools input and manifest are voided pre-outcome and replaced "
+    "by the corrected input, runner-pin image and manifest as the only authorized "
+    "measurement surface (2026-12-10 UTC). |"
+)
+
+
+def d172_entry_text() -> str:
+    text = (ROOT / "docs" / "DECISIONS.md").read_text()
+    start = text.index("\n\n**D172.") + 2
+    following = re.search(r"\n\n\*\*D\d+\.", text[start:])
+    end = start + following.start() if following else len(text)
+    return text[start:end]
+
+
+def registered_templates() -> dict[str, dict]:
+    registry, errors = invalid.load_template_registry()
+    assert errors == []
+    return {item["id"]: item for item in registry["templates"]}
+
+
+def expanded_registered_template_set() -> set[str]:
+    registry, errors = invalid.load_template_registry()
+    assert errors == []
+    return {invalid.expand_controlled_template(item["text"]) for item in registry["templates"]}
+
+
+def test_d172_controlled_registrations_are_exact_final_additions() -> None:
+    registry, errors = invalid.load_template_registry()
+    assert errors == []
+    assert [item["id"] for item in registry["templates"][-2:]] == [
+        "d172-rejected-broader-work",
+        "decisions-index-d166-row-with-d172-citation",
+    ]
+    templates = registered_templates()
+    assert templates["d172-rejected-broader-work"] == {
+        "id": "d172-rejected-broader-work",
+        "kind": "exact-negative-prohibition",
+        "text": D172_REJECTED_BROADER_WORK,
+    }
+    assert templates["decisions-index-d166-row-with-d172-citation"] == {
+        "id": "decisions-index-d166-row-with-d172-citation",
+        "kind": "exact-control",
+        "text": D166_INDEX_ROW_WITH_D172_CITATION,
+    }
+
+
+def test_d172_suffix_has_exactly_one_controlled_unit_and_it_is_registered() -> None:
+    entry = d172_entry_text()
+    controlled = [
+        unit
+        for unit in invalid.controlled_prose_units(entry)
+        if invalid.CONTROLLED_TARGET.search(unit)
+    ]
+    assert controlled == [D172_REJECTED_BROADER_WORK]
+    assert controlled[0] in expanded_registered_template_set()
+    assert "D166" in controlled[0]
+    assert "decision number 166" not in entry.lower()
+    assert (
+        invalid.controlled_governance_findings(
+            entry, "d172-entry", expanded_registered_template_set()
+        )
+        == []
+    )
+
+
+def test_removing_d172_registration_makes_the_exact_bullet_fail_closed() -> None:
+    registry, errors = invalid.load_template_registry()
+    assert errors == []
+    templates = {
+        invalid.expand_controlled_template(item["text"])
+        for item in registry["templates"]
+        if item["id"] != "d172-rejected-broader-work"
+    }
+    findings = invalid.controlled_governance_findings(d172_entry_text(), "d172-entry", templates)
+    assert any(
+        "unregistered controlled-governance unit" in finding
+        and D172_REJECTED_BROADER_WORK in finding
+        for finding in findings
+    )
+
+
+def test_one_nonwhitespace_token_mutation_of_d172_bullet_fails_closed() -> None:
+    mutated = d172_entry_text().replace("U-RIG", "U-RIGS", 1)
+    assert mutated != d172_entry_text()
+    findings = invalid.controlled_governance_findings(
+        mutated, "d172-entry", expanded_registered_template_set()
+    )
+    assert any("unregistered controlled-governance unit" in finding for finding in findings)
+    assert any("U-RIGS" in finding and "D166" in finding for finding in findings)
+
+
+def test_registered_d166_index_row_with_d172_citation_matches_generated_row() -> None:
+    templates = registered_templates()
+    row = templates["decisions-index-d166-row-with-d172-citation"]["text"]
+    assert row == D166_INDEX_ROW_WITH_D172_CITATION
+    assert (ROOT / "docs" / "DECISIONS-INDEX.md").read_text().count(row) == 1

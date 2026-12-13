@@ -5,7 +5,7 @@ This is a reading list only. It is not written in the owner's voice and
 records no acceptance, rejection or amendment. The owner's own dated
 decision entry remains a human action and is pending.
 
-Entries whose text says the owner has not read relevant material: **42**.
+Entries whose text says the owner has not read relevant material: **43**.
 
 | Decision | Date | Line | Heading | Artifacts named |
 |---:|---|---:|---|---|
@@ -51,6 +51,7 @@ Entries whose text says the owner has not read relevant material: **42**.
 | D169 | 2026-12-12 | 3159 | The spent D166 prior-tools invocation is terminal invalid infrastructure evidence, separately registered future work is not a continuation, and a bounded negative-evidence record is authorized before implementation (2026-12-12 UTC). | `artifacts/robustness/prior-tools-invalid-invocation.json` |
 | D170 | 2026-12-12 | 3167 | The terminal invalid-invocation negative-evidence controls are clarified before their correction, without changing the terminal measurement facts (2026-12-12 UTC). | — |
 | D171 | 2026-12-12 | 3175 | Positive natural-language permission detection is deprecated for spent-invocation governance, and the correction boundary becomes deny-by-default structured state plus controlled templates before implementation (2026-12-12 UTC). | — |
+| D172 | 2026-12-13 | 3185 | The scientific successor adjudication is recorded as governance scope before registration freezes, broader work is excluded, and final canonical claim closure remains blocked (2026-12-13 UTC). | — |
 
 ## Status
 

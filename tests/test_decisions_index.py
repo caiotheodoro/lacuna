@@ -80,3 +80,25 @@ def test_git_introduced_date_is_absent_in_a_shallow_clone(tmp_path):
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     assert module.git_introduced_date(121) is None
+
+
+D166_ROW_WITH_D172_CITATION = (
+    "| D166 | 2026-12-10 | heading | 3128 | pending | "
+    "`artifacts/robustness/prior-tools-h2h.json` | D169, D170, D171, D172 | "
+    "The invalid D165 prior-tools input and manifest are voided pre-outcome and replaced "
+    "by the corrected input, runner-pin image and manifest as the only authorized "
+    "measurement surface (2026-12-10 UTC). |"
+)
+
+
+def test_d172_directly_extends_only_the_d166_citation_set():
+    by_number = {entry.number: entry for entry in entries()}
+    assert by_number[166].cited_by == (169, 170, 171, 172)
+    for number, entry in by_number.items():
+        if number != 166:
+            assert 172 not in entry.cited_by
+
+
+def test_generated_d166_row_with_d172_citation_is_exact():
+    rows = (ROOT / "docs" / "DECISIONS-INDEX.md").read_text()
+    assert rows.count(D166_ROW_WITH_D172_CITATION) == 1

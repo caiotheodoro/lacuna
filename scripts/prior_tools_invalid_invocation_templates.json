@@ -458,6 +458,16 @@
       "id": "prior-tools-run-runner-row",
       "kind": "exact-control",
       "text": "| `containers/prior-tools/runner.R` | `4806b0220dd11a288b03e2fcd5cbc166154ea0956c3c7f0bc2b25eb19c91cba0` | 24,914 |"
+    },
+    {
+      "id": "d172-rejected-broader-work",
+      "kind": "exact-negative-prohibition",
+      "text": "- **Rejected broader work.** For this program, U-RIG, the prior-methods cloud rig, the retrospective census, r78 repair, natural-loss external claims, post-outcome correction loops, repair or continuation of the terminal invocation governed by D166, and repair or continuation of the spent v2 line are rejected."
+    },
+    {
+      "id": "decisions-index-d166-row-with-d172-citation",
+      "kind": "exact-control",
+      "text": "| D166 | 2026-12-10 | heading | 3128 | pending | `artifacts/robustness/prior-tools-h2h.json` | D169, D170, D171, D172 | The invalid D165 prior-tools input and manifest are voided pre-outcome and replaced by the corrected input, runner-pin image and manifest as the only authorized measurement surface (2026-12-10 UTC). |"
     }
   ]
 }
