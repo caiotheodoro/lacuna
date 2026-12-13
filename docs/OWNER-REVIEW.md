@@ -5,7 +5,7 @@ This is a reading list only. It is not written in the owner's voice and
 records no acceptance, rejection or amendment. The owner's own dated
 decision entry remains a human action and is pending.
 
-Entries whose text says the owner has not read relevant material: **44**.
+Entries whose text says the owner has not read relevant material: **45**.
 
 | Decision | Date | Line | Heading | Artifacts named |
 |---:|---|---:|---|---|
@@ -53,6 +53,7 @@ Entries whose text says the owner has not read relevant material: **44**.
 | D171 | 2026-12-12 | 3175 | Positive natural-language permission detection is deprecated for spent-invocation governance, and the correction boundary becomes deny-by-default structured state plus controlled templates before implementation (2026-12-12 UTC). | — |
 | D172 | 2026-12-13 | 3185 | The scientific successor adjudication is recorded as governance scope before registration freezes, broader work is excluded, and final canonical claim closure remains blocked (2026-12-13 UTC). | — |
 | D173 | 2026-12-13 | 3196 | Scientific sequencing custody is narrowed while output hygiene remains open (2026-12-13 UTC). | — |
+| D174 | 2026-12-13 | 3206 | Scientific allocation governance selects prior-sim design completion as lead and bounds parallel drafting cells (2026-12-13 UTC). | — |
 
 ## Status
 
