@@ -15,10 +15,12 @@ record gave. The decision trail on reproduction is D60 and D119 to D121 in
 
 No key and no GPU. `make validate` needs no network after `make install`.
 
-The repository does not pin an interpreter: `uv` takes the newest one it finds or can
-download that satisfies `requires-python`. CI runs 3.11. To choose, set `UV_PYTHON`
-before `make install` (`UV_PYTHON=3.11 make install`). The versions each recorded run
-got are in its report, below.
+`.python-version` requests Python 3.11, but no exact patch/build or numerical execution
+stack is pinned: the CPU, BLAS build/kernel and thread environment are not fixed. `uv`
+takes the newest one it finds or can download that satisfies `requires-python` and the
+applicable version request. CI runs 3.11. To choose, set `UV_PYTHON` before
+`make install` (`UV_PYTHON=3.11 make install`). The versions each recorded run got are
+in its report, below.
 
 ## One command
 
@@ -90,7 +92,7 @@ What passed, what was fixed and what did not finish:
 | `make repro-fresh` at `265db20` | `paper` failed: the committed `paper/lacuna-v1.build.json` named an epoch earlier than the merge `b9da59d`, the last commit touching the paper's sources. Fixed in `d2bf463` by recording the build | none committed |
 | `make repro-fresh` at `d2bf463` | install, lint, test, privacy-gate, card, tables, figures, paper, paper-check and dist-check passed; `repro-headline` and `dataset` had not finished when the work was stopped | none committed: no report is written until the run ends |
 | `make dataset` | the build stopped at three unplaced wave-1 artifacts; fixed in `265db20`. After the fix the build and the release check pass; the publish dry-run's own run of the dataset tests hit its 1800 s limit (`scripts/publish_dataset.py`) with three other jobs on the machine. Not passed | none |
-| `make sim` | a rerun at 500 reps, seed 2026 had not finished after about an hour on one core and was not compared with `artifacts/sim_coverage.json`. Not reproduced, not refuted | none |
+| `make sim` | a rerun at 500 reps, seed 2026 had not finished after about an hour on one core and was not compared with `artifacts/sim_coverage.json`; that unfinished attempt is no evidence either way. Separately, one genuine completed canonical-ref measurement, `LACUNA-SIM500-REPRO-2`, exited 0 and failed byte reproduction of `artifacts/sim_coverage.json` (`ARTIFACT_BYTE_NONREPRODUCTION`). That byte failure is not semantic validation and is not scientific refutation | `tests/fixtures/repro/sim500_byte_nonreproduction_comparison.json`<br>`tests/fixtures/repro/sim500_byte_nonreproduction_differing_cells.json` |
 
 Friction that is the machine's, not the repository's:
 

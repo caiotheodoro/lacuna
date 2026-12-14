@@ -5,7 +5,7 @@ This is a reading list only. It is not written in the owner's voice and
 records no acceptance, rejection or amendment. The owner's own dated
 decision entry remains a human action and is pending.
 
-Entries whose text says the owner has not read relevant material: **45**.
+Entries whose text says the owner has not read relevant material: **46**.
 
 | Decision | Date | Line | Heading | Artifacts named |
 |---:|---|---:|---|---|
@@ -54,6 +54,7 @@ Entries whose text says the owner has not read relevant material: **45**.
 | D172 | 2026-12-13 | 3185 | The scientific successor adjudication is recorded as governance scope before registration freezes, broader work is excluded, and final canonical claim closure remains blocked (2026-12-13 UTC). | — |
 | D173 | 2026-12-13 | 3196 | Scientific sequencing custody is narrowed while output hygiene remains open (2026-12-13 UTC). | — |
 | D174 | 2026-12-13 | 3206 | Scientific allocation governance selects prior-sim design completion as lead and bounds parallel drafting cells (2026-12-13 UTC). | — |
+| D175 | 2026-12-14 | 3221 | SIM500 artifact byte nonreproduction is placed in noncanonical custody and reproduction documentation is narrowed (2026-12-14 UTC). | `artifacts/sim_coverage.json` |
 
 ## Status
 

@@ -1,0 +1,70 @@
+{
+  "differing_cell_count": 10,
+  "extra_in_regenerated": [],
+  "json_semantics_equal": false,
+  "max_absolute_numeric_difference": 4.7000000000000455,
+  "missing_in_regenerated": [],
+  "type_mismatches": [],
+  "value_mismatches": [
+    {
+      "absolute_difference": 1,
+      "canonical_value": 481,
+      "path": "scenarios.l0_auditor_copies_trace.estimators.lc_gated@trace+proxy+env.finite_points",
+      "regenerated_value": 482
+    },
+    {
+      "absolute_difference": 0.010000000000000675,
+      "canonical_value": 6.44,
+      "path": "scenarios.l0_auditor_copies_trace.estimators.lc_gated@trace+proxy+env.mean_width",
+      "regenerated_value": 6.43
+    },
+    {
+      "absolute_difference": 0.0020000000000000018,
+      "canonical_value": 0.038,
+      "path": "scenarios.l0_auditor_copies_trace.estimators.lc_gated@trace+proxy+env.unbounded_rate",
+      "regenerated_value": 0.036
+    },
+    {
+      "absolute_difference": 0.8400000000000318,
+      "canonical_value": 529.02,
+      "path": "scenarios.l0_siloed.estimators.lc@trace+proxy+env.bias",
+      "regenerated_value": 529.86
+    },
+    {
+      "absolute_difference": 4.7000000000000455,
+      "canonical_value": 1392.85,
+      "path": "scenarios.l0_siloed.estimators.lc@trace+proxy+env.mean_width",
+      "regenerated_value": 1397.55
+    },
+    {
+      "absolute_difference": 0.7400000000000091,
+      "canonical_value": 570.71,
+      "path": "scenarios.l0_siloed.estimators.lc@trace+proxy+env.rmse",
+      "regenerated_value": 571.45
+    },
+    {
+      "absolute_difference": 0.0020000000000000018,
+      "canonical_value": 0.218,
+      "path": "scenarios.l2_env_blind.estimators.lc_gated@trace+proxy+env.coverage",
+      "regenerated_value": 0.22
+    },
+    {
+      "absolute_difference": 1,
+      "canonical_value": 499,
+      "path": "scenarios.l2_env_blind.estimators.lc_gated@trace+proxy+env.finite_points",
+      "regenerated_value": 498
+    },
+    {
+      "absolute_difference": 0.010000000000001563,
+      "canonical_value": 21.05,
+      "path": "scenarios.l2_env_blind.estimators.lc_gated@trace+proxy+env.mean_width",
+      "regenerated_value": 21.04
+    },
+    {
+      "absolute_difference": 0.002,
+      "canonical_value": 0.002,
+      "path": "scenarios.l2_env_blind.estimators.lc_gated@trace+proxy+env.unbounded_rate",
+      "regenerated_value": 0.004
+    }
+  ]
+}
