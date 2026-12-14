@@ -5,8 +5,8 @@ The log itself remains the source of truth. Dates marked `cache` are
 first-commit dates preserved in `docs/decisions-dates.json` so shallow
 clones generate the same bytes.
 
-- Entries: **173**
-- Highest decision: **D174**
+- Entries: **174**
+- Highest decision: **D175**
 - Numbering gaps: **D140**
 
 | Decision | Date | Source | Line | Owner reading | Artifacts | Cited later by | Heading |
@@ -184,3 +184,4 @@ clones generate the same bytes.
 | D172 | 2026-12-13 | heading | 3185 | pending | — | D173 | The scientific successor adjudication is recorded as governance scope before registration freezes, broader work is excluded, and final canonical claim closure remains blocked (2026-12-13 UTC). |
 | D173 | 2026-12-13 | heading | 3196 | pending | — | D174 | Scientific sequencing custody is narrowed while output hygiene remains open (2026-12-13 UTC). |
 | D174 | 2026-12-13 | heading | 3206 | pending | — | — | Scientific allocation governance selects prior-sim design completion as lead and bounds parallel drafting cells (2026-12-13 UTC). |
+| D175 | 2026-12-14 | heading | 3221 | pending | `artifacts/sim_coverage.json` | — | SIM500 artifact byte nonreproduction is placed in noncanonical custody and reproduction documentation is narrowed (2026-12-14 UTC). |

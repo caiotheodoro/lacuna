@@ -1,0 +1,32 @@
+{
+  "artifact_byte_nonreproduction": true,
+  "byte_comparison_performed": true,
+  "byte_reproduced": false,
+  "canonical_comparator": {
+    "bytes": 25208,
+    "expected_bytes": 25208,
+    "expected_sha256": "17f94c74ab86d444b9ad6b8a128d3ccdf52de79c0466272448ad62b8ec83cc02",
+    "matches_frozen_before_comparison": true,
+    "sha256": "17f94c74ab86d444b9ad6b8a128d3ccdf52de79c0466272448ad62b8ec83cc02"
+  },
+  "canonical_ref": "a2b4e8697e1327d4cdeb88400df72e8471385b34",
+  "classification": "ARTIFACT_BYTE_NONREPRODUCTION",
+  "created_utc": "2026-12-14T01:06:02.536578Z",
+  "differing_cell_count": 10,
+  "json_semantics_equal": false,
+  "max_absolute_numeric_difference": 4.7000000000000455,
+  "measured_command_started": true,
+  "measurement_exit_status": 0,
+  "operational_subclassification": null,
+  "parse_errors": {
+    "canonical": null,
+    "regenerated": null
+  },
+  "regenerated_output_bytes": 25207,
+  "regenerated_output_present": true,
+  "regenerated_output_sha256": "b1cb8d22f44c95b5cab12a95109d1ced5ac1a7041a449b4bc2aaaeeca15961e8",
+  "supervisor_exit_status": 0,
+  "supervisor_metadata_error": null,
+  "supervisor_metadata_present": true,
+  "timed_out": false
+}

@@ -4,6 +4,8 @@
 
 This is exploration, not a pre-registered result. The predictions in D7 and D8 were written before this run.
 
+Reproduction caveat (D175): exact latent-class/gated latent-class decimals are historical outputs of an incompletely provenanced numerical environment, and one completed canonical-ref measurement failed byte reproduction; that failure neither validates nor refutes these exploratory findings.
+
 ## What it says
 
 1. **The week-4 gate passes on identified scenarios, via `lc`.**
