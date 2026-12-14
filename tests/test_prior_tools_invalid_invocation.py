@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import errno
 import json
 import os
 import re
@@ -18,6 +19,62 @@ import prior_tools_invalid_invocation as invalid  # noqa: E402
 RECORD = ROOT / "artifacts" / "robustness" / "prior-tools-invalid-invocation.json"
 HOST_EVIDENCE = Path("/" + "home/ubuntu/research-measurements/lacuna-prior-tools-run")
 EVIDENCE_NAMES = tuple(name for name, _, _ in invalid.EVIDENCE_SPECS)
+
+
+def github_hosted_runner() -> bool:
+    return (
+        os.environ.get("GITHUB_ACTIONS") == "true"
+        and os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted"
+    )
+
+
+def host_evidence_available() -> bool:
+    try:
+        return HOST_EVIDENCE.is_dir()
+    except PermissionError:
+        if github_hosted_runner():
+            return False
+        raise
+
+
+def test_host_evidence_permission_error_means_unavailable_on_github_hosted_runner(
+    monkeypatch,
+) -> None:
+    class InaccessibleEvidence:
+        def is_dir(self) -> bool:
+            raise PermissionError(13, "Permission denied")
+
+    monkeypatch.setitem(globals(), "HOST_EVIDENCE", InaccessibleEvidence())
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("RUNNER_ENVIRONMENT", "github-hosted")
+    assert host_evidence_available() is False
+
+
+def test_host_evidence_permission_error_fails_closed_outside_github_hosted_runner(
+    monkeypatch,
+) -> None:
+    class InaccessibleEvidence:
+        def is_dir(self) -> bool:
+            raise PermissionError(13, "Permission denied")
+
+    monkeypatch.setitem(globals(), "HOST_EVIDENCE", InaccessibleEvidence())
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    monkeypatch.delenv("RUNNER_ENVIRONMENT", raising=False)
+    with pytest.raises(PermissionError):
+        host_evidence_available()
+
+
+def test_host_evidence_unrelated_os_error_fails_closed_on_github_hosted_runner(monkeypatch) -> None:
+    class FaultyEvidence:
+        def is_dir(self) -> bool:
+            raise OSError(errno.EIO, "simulated I/O error")
+
+    monkeypatch.setitem(globals(), "HOST_EVIDENCE", FaultyEvidence())
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("RUNNER_ENVIRONMENT", "github-hosted")
+    with pytest.raises(OSError) as excinfo:
+        host_evidence_available()
+    assert excinfo.value.errno == errno.EIO
 
 
 def committed_record() -> dict:
@@ -293,7 +350,7 @@ def test_original_host_metadata_value_substitution_is_rejected(path, value) -> N
 
 
 def copy_host_evidence(tmp_path: Path) -> Path:
-    if not HOST_EVIDENCE.is_dir():
+    if not host_evidence_available():
         pytest.skip("preserved host evidence root is not available in a clean clone")
     root = tmp_path / "evidence"
     root.mkdir()
@@ -318,7 +375,7 @@ def test_content_evidence_copy_validates_bytes_hashes_and_mtimes_without_certifi
 
 
 def test_original_host_evidence_validates_exact_current_objects_when_available() -> None:
-    if not HOST_EVIDENCE.is_dir():
+    if not host_evidence_available():
         pytest.skip("preserved host evidence root is not available in a clean clone")
     assert original_host_errors(HOST_EVIDENCE) == []
 
@@ -668,7 +725,7 @@ def test_content_cli_output_is_non_certifying_and_prints_root(tmp_path: Path, ca
 
 
 def test_ambiguous_lexical_root_is_rejected_for_original_host_certification() -> None:
-    if not HOST_EVIDENCE.is_dir():
+    if not host_evidence_available():
         pytest.skip("preserved host evidence root is not available in a clean clone")
     ambiguous = Path(
         str(HOST_EVIDENCE).replace(
